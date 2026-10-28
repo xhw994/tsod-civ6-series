@@ -39,7 +39,7 @@ Mod 名的英文统一写 `[The Sword of Dawn (TSOD)] <Name> Civilization`，中
 
 ## 3. 前缀的坑（都是实际踩过的）
 
-- **自建 ID 必须全部带前缀，包括需求与需求组。** 塞西尔有 40 个自建 ID 不带 `TSOD`（如 `UNIVERSITY_BONUS_AMENITY`），`db_load_test.py --prefix TSOD` 清不掉缓存库里的旧行，报一串假的唯一约束错误；只能把 40 个前缀全列出来（清单在塞西尔 `docs/release-checklist.md` §6）。改名会让进行中的存档丢掉这些修正，所以塞西尔没改（`docs/projects.md` 待定项）。
+- **自建 ID 必须全部带前缀，包括需求与需求组。** 塞西尔原有 40 个自建 ID 不带 `TSOD`（如 `UNIVERSITY_BONUS_AMENITY`），`db_load_test.py --prefix TSOD` 清不掉缓存库里的旧行，报一串假的唯一约束错误。10-28 统一改成 `TSOD_CE_` 前缀（提交 `a05788d`），代价是旧存档丢掉这些修正；新 mod 一开始就带前缀。
 - **`--prefix TSOD` 会连别的系列 mod 的行一起清掉**（所有系列 mod 都含 `TSOD`，脚本按子串匹配）。依赖另一个系列 mod 的联动动作因此会报出假外键违例：用 `--skip <联动 action id>` 跳过（提丰 test-log 10-25）。
 - 两个 mod 都有 `LOC_CITY_NAME_TSOD_<名>` 时，同名地理词（「北港」「白石城」）会撞同一个 tag：新 mod 的城名 tag 带国名。
 
