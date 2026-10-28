@@ -1,0 +1,66 @@
+# 系列地图：各 mod 的身份、前缀与联动
+
+仓库在本机的位置见 `local-resources.md`；本文件只记不随机器变的东西。
+**GUID 是 mod 身份，永远不改**（发新版只加 `ModVersion`）。数值有疑问时以各仓库的 `.civ6proj` / `.modinfo` 为准，改了要回来更新本表。
+
+## 1. 各 mod 一览（2026-10-27）
+
+| | 塞西尔帝国 | 提丰帝国 | 梦境之城 | 白银帝国 |
+|---|---|---|---|---|
+| 英文名 | TSOD: Cecil Empire | TSOD: Typhon Empire | Dream City | Silver Empire |
+| 状态 | 已发布（工坊 3251898146），准备更新版本 | 实现完、待发布 | 已发布 | 策划定稿，未建工程 |
+| 仓库目录 | `TSODCecilEmpire`（分支 `mainline`） | `TSODTyphonEmpire`（`main`） | `TSODDreamCity`（`master`） | `TSODSilverEmpire`（非 git） |
+| 工程形式 | ModBuddy `.civ6proj`（`src/`） | ModBuddy `.civ6proj`（`src/`） | 手写 `.modinfo`，直发 | 计划用 ModBuddy |
+| Mod GUID | `4883e185-c2d7-4031-aae3-b67e4e885a24` | `1e55d0b1-f5d9-48d4-a9b4-32e488b7bf21` | `3b138c5a-bb00-42ce-9ae2-2186fbd5595b` | 未分配（建工程时新生成） |
+| ProjectGuid | `5708e05e-1c10-490d-9b60-6fcefaec9649` | `b3d032d7-d210-46cf-b0c7-fee28a046eeb` | — | — |
+| 文件前缀 | `TsoDCE_` | `TsoDTE_` | `DreamCity_` | `TsoDSE_` |
+| 修正 / 需求前缀 | `TSOD_CE_`（另有 40 个自建 ID 不带前缀，见 §3） | `TSOD_TYPHON_`、`REQ_TSOD_TYPHON_`、`REQSET_TSOD_TYPHON_` | `MINOR_CIV_TSOD_DREAM_CITY_`、`MODTYPE_TSOD_` | `TSOD_SILVER_`、`REQ_TSOD_SILVER_`、`REQSET_TSOD_SILVER_` |
+| 内容 ID | `<类型>_TSOD_<名>` | `<类型>_TSOD_<名>` | `<类型>_TSOD_DREAM_CITY` | `<类型>_TSOD_SILVER_<名>` |
+| 文明 / 领袖 | `CIVILIZATION_TSOD_CECIL_EMPIRE` / `LEADER_TSOD_GAWAIN_CECIL` | `CIVILIZATION_TSOD_TYPHON_EMPIRE` / `LEADER_TSOD_ROSETTA_AUGUSTUS` | `CIVILIZATION_TSOD_DREAM_CITY` / `LEADER_MINOR_CIV_TSOD_DREAM_CITY` | `CIVILIZATION_TSOD_SILVER_EMPIRE` / `LEADER_TSOD_BELSETIA_MORNINGSTAR` |
+| 领袖特性（联动要引用） | `TRAIT_LEADER_TSOD_GAWAIN_CECIL` | `TRAIT_LEADER_TSOD_ROSETTA_AUGUSTUS` | — | `TRAIT_LEADER_TSOD_BELSETIA_MORNINGSTAR` |
+| XLP 包 | `TsoDCE_UITextures`、`_UILeaders`、`_UIPrideMoments`、`_LeaderFallbacks`、`_UILensAsset` | `TsoDTE_UITextures`、`_LeaderFallbacks`、`_UILensAsset`、`_UILensReligion`、`_StrategicViewReligion` | 无（散装 DDS + `ImportFiles`） | 包名带 `TsoDSE` |
+| 图集 | 一图标一图集：`ATLAS_ICON_<图标名>`（如 `ATLAS_ICON_LEADER_TSOD_GAWAIN_CECIL`） | `ICON_ATLAS_TSOD_TYPHON_<类>`（+`_FOW`） | `ATLAS_CIVILIZATION_TSOD_DREAM_CITY` | `ICON_ATLAS_TSOD_SILVER_<类>`（拟） |
+| criteria | `TsoDCE_Expansion2` | `TsoDTE_Expansion2`、`TsoDTE_ModCecil`（战神教分支另加 `TsoDTE_WarGodReligion`，未合并） | `Expansion2`（`GameCoreInUse`）、`CivitasCityStates` | — |
+| Mod 名 LOC | `LOC_TSOD_CECIL_EMPIRE_MOD_TITLE` / `_TEASER` / `_DESCRIPTION` | `LOC_TSOD_TYPHON_EMPIRE_MOD_*` | `LOC_TSOD_DREAM_CITY_MOD_*` | `LOC_TSOD_SILVER_EMPIRE_MOD_*`（拟） |
+| 依赖 | 风云变幻、迭起兴衰、越南与忽必烈包、埃塞俄比亚包 | 风云变幻、迭起兴衰、埃塞俄比亚包 | 风云变幻 | 未定 |
+| 作者署名 | `Brus Gwyn Fuchkyo` | 同左 | 同左 | 同左 |
+
+Mod 名的英文统一写 `[The Sword of Dawn (TSOD)] <Name> Civilization`，中文 `《黎明之剑》<名>文明`（写在 `.civ6proj` 的 `LocalizedTextData`，不进 `Texts/`）。
+工坊标题另起：`TSOD: <Name>` / `黎明之剑：<名>`。
+
+## 2. 新 mod 怎么取前缀
+
+1. 选一个两三个字母的缩写 `XX`，文件前缀 `TsoDXX_`（Cecil Empire → CE，Typhon Empire → TE，Silver Empire → SE）。先在上表和各仓库里 grep，确认没人用过。
+2. 修正、需求、需求组、AI 清单、百科分组、相邻加成 ID、玩家属性键：一律 `TSOD_<国名>_`，需求前面再加 `REQ_` / `REQSET_`。
+3. 内容 ID 照官方 `<类型>_TSOD_<名>`。名字可能与别的系列 mod 撞时（地名、通用词），把国名也放进去：白银帝国定的就是 `<类型>_TSOD_SILVER_<名>`，城名 `LOC_CITY_NAME_TSOD_SILVER_<KEY>`。
+4. XLP 包名、图集名带 `TsoDXX` / `TSOD_<国名>`：ArtDef 按包名找贴图，与另一个系列 mod 的 `UITextures` 同名就会撞。
+5. 新生成 Mod GUID 与 ProjectGuid，`.civ6proj` 的 `Guid` 与 `*.Art.xml` 的 `<id>` 用同一个。**绝不复制别的系列 mod 的 GUID。**
+6. 把新 mod 加进 §1 这张表和 `local-resources.md`。
+
+## 3. 前缀的坑（都是实际踩过的）
+
+- **自建 ID 必须全部带前缀，包括需求与需求组。** 塞西尔有 40 个自建 ID 不带 `TSOD`（如 `UNIVERSITY_BONUS_AMENITY`），`db_load_test.py --prefix TSOD` 清不掉缓存库里的旧行，报一串假的唯一约束错误；只能把 40 个前缀全列出来（清单在塞西尔 `docs/release-checklist.md` §6）。改名会让进行中的存档丢掉这些修正，所以塞西尔没改（`docs/projects.md` 待定项）。
+- **`--prefix TSOD` 会连别的系列 mod 的行一起清掉**（所有系列 mod 都含 `TSOD`，脚本按子串匹配）。依赖另一个系列 mod 的联动动作因此会报出假外键违例：用 `--skip <联动 action id>` 跳过（提丰 test-log 10-25）。
+- 两个 mod 都有 `LOC_CITY_NAME_TSOD_<名>` 时，同名地理词（「北港」「白石城」）会撞同一个 tag：新 mod 的城名 tag 带国名。
+
+## 4. 联动：怎么互相发现
+
+现有联动（2026-10-27）：
+
+| 联动 | 写在 | 机制 | criteria / LoadOrder |
+|---|---|---|---|
+| 罗塞塔 ↔ 高文：互为「宿敌亦是同类」，外交态度各 +6 | 提丰 `Core/TsoDTE_Compat_Cecil.sql` + `Texts/TsoDTE_Text_Compat.sql` | 两条 `MODIFIER_PLAYER_DIPLOMACY_SIMPLE_MODIFIER`，条件 `REQUIREMENT_PLAYER_LEADER_TYPE_MATCHES`（`LeaderType` = 对方领袖），挂在**双方各自的领袖特性**上；不写 `StatementKey`（不是议程，AI 不会因此夸或警告） | 数据：`TsoDTE_ModCecil` = `ModInUse <塞西尔 GUID>` **且** `RuleSetInUse RULESET_EXPANSION_2`，LoadOrder 200；文本：独立 action、**无 criteria**、LoadOrder 200、只进 InGame |
+| 梦境之城 ↔ CIVITAS City-States（第三方） | 梦境之城 `Data/DreamCity_Compat_CIVITAS.sql` | 往对方的 `CSE_ClassTypes` 插一行 | `ModInUse 7d0b57ba-…`，LoadOrder > 20（对方文档要求） |
+
+已删除、不要再提：提丰当梦境之城宗主时法师塔城市 +1 宜居度（用户 2026-10-21 删）。
+
+### 加一条新联动
+
+1. **只改后来的那个 mod**，不动对方仓库；双向的效果也都写在这一个 mod 里（对方的领袖特性可以直接引用，前提是对方已加载）。
+2. 数据 action 单独一个，criteria = `ModInUse <对方 GUID>`；被引用的内容只在某规则集下存在时，同一个 `<Criteria>` 里再加 `RuleSetInUse`（同一个 Criteria 内是 AND）。LoadOrder 高于双方的主数据动作（现用 200）。
+3. 文本另起一个 UpdateText action，不挂 criteria：对方没装时这些 tag 没人引用，无害；挂了 criteria 反而容易在对方装了、规则集不同时漏文本。
+4. 需求 / 修正 ID 用本 mod 前缀加对方名（`TSOD_TYPHON_CECIL_*`），登记进本 mod `docs/ids.md` §1 与 §4。
+5. 测：只装本 mod 时联动文件不加载（`Modding.log`）；同开时态度条目出现。**必须新开局**——特性修正只在开局挂上，读旧存档看不到。
+6. 写进双方 README 的「MOD 兼容性」一节（对方 README 下次发版时补）。
+
+通用写法（ModInUse、criteria 组合、第三方 mod 兼容）在 `civ6-modding-compatibility`。
