@@ -8,13 +8,13 @@
 | | 塞西尔帝国 | 提丰帝国 | 梦境之城 | 白银帝国 |
 |---|---|---|---|---|
 | 英文名 | TSOD: Cecil Empire | TSOD: Typhon Empire | Dream City | Silver Empire |
-| 状态 | 已发布（工坊 3251898146），准备更新版本 | 实现完、待发布 | 已发布 | 策划定稿，未建工程 |
+| 状态 | 已发布（工坊 3251898146），版本 2 就绪（10-28） | 已发布（工坊 3829307748，10-28） | 已发布 | 策划定稿，未建工程 |
 | 仓库目录 | `TSODCecilEmpire`（分支 `mainline`） | `TSODTyphonEmpire`（`main`） | `TSODDreamCity`（`master`） | `TSODSilverEmpire`（非 git） |
 | 工程形式 | ModBuddy `.civ6proj`（`src/`） | ModBuddy `.civ6proj`（`src/`） | 手写 `.modinfo`，直发 | 计划用 ModBuddy |
 | Mod GUID | `4883e185-c2d7-4031-aae3-b67e4e885a24` | `1e55d0b1-f5d9-48d4-a9b4-32e488b7bf21` | `3b138c5a-bb00-42ce-9ae2-2186fbd5595b` | 未分配（建工程时新生成） |
 | ProjectGuid | `5708e05e-1c10-490d-9b60-6fcefaec9649` | `b3d032d7-d210-46cf-b0c7-fee28a046eeb` | — | — |
 | 文件前缀 | `TsoDCE_` | `TsoDTE_` | `DreamCity_` | `TsoDSE_` |
-| 修正 / 需求前缀 | `TSOD_CE_`（另有 40 个自建 ID 不带前缀，见 §3） | `TSOD_TYPHON_`、`REQ_TSOD_TYPHON_`、`REQSET_TSOD_TYPHON_` | `MINOR_CIV_TSOD_DREAM_CITY_`、`MODTYPE_TSOD_` | `TSOD_SILVER_`、`REQ_TSOD_SILVER_`、`REQSET_TSOD_SILVER_` |
+| 修正 / 需求前缀 | `TSOD_CE_`（10-28 起全部自建 ID 都带，见 §3） | `TSOD_TYPHON_`、`REQ_TSOD_TYPHON_`、`REQSET_TSOD_TYPHON_` | `MINOR_CIV_TSOD_DREAM_CITY_`、`MODTYPE_TSOD_` | `TSOD_SILVER_`、`REQ_TSOD_SILVER_`、`REQSET_TSOD_SILVER_` |
 | 内容 ID | `<类型>_TSOD_<名>` | `<类型>_TSOD_<名>` | `<类型>_TSOD_DREAM_CITY` | `<类型>_TSOD_SILVER_<名>` |
 | 文明 / 领袖 | `CIVILIZATION_TSOD_CECIL_EMPIRE` / `LEADER_TSOD_GAWAIN_CECIL` | `CIVILIZATION_TSOD_TYPHON_EMPIRE` / `LEADER_TSOD_ROSETTA_AUGUSTUS` | `CIVILIZATION_TSOD_DREAM_CITY` / `LEADER_MINOR_CIV_TSOD_DREAM_CITY` | `CIVILIZATION_TSOD_SILVER_EMPIRE` / `LEADER_TSOD_BELSETIA_MORNINGSTAR` |
 | 领袖特性（联动要引用） | `TRAIT_LEADER_TSOD_GAWAIN_CECIL` | `TRAIT_LEADER_TSOD_ROSETTA_AUGUSTUS` | — | `TRAIT_LEADER_TSOD_BELSETIA_MORNINGSTAR` |
