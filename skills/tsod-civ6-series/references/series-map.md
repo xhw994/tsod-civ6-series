@@ -8,7 +8,7 @@
 | | 塞西尔帝国 | 提丰帝国 | 梦境之城 | 白银帝国 |
 |---|---|---|---|---|
 | 英文名 | TSOD: Cecil Empire | TSOD: Typhon Empire | Dream City | Silver Empire |
-| 状态 | 已发布（工坊 3251898146），版本 2 就绪（10-28） | 已发布（工坊 3829307748，10-28） | 已发布 | 策划定稿，未建工程 |
+| 状态 | 已发布（工坊 3251898146），版本 2 于 10-28 上传 | 已发布（工坊 3829307748，10-28） | 已发布 | 策划定稿，未建工程 |
 | 仓库目录 | `TSODCecilEmpire`（分支 `mainline`） | `TSODTyphonEmpire`（`main`） | `TSODDreamCity`（`master`） | `TSODSilverEmpire`（非 git） |
 | 工程形式 | ModBuddy `.civ6proj`（`src/`） | ModBuddy `.civ6proj`（`src/`） | 手写 `.modinfo`，直发 | 计划用 ModBuddy |
 | Mod GUID | `4883e185-c2d7-4031-aae3-b67e4e885a24` | `1e55d0b1-f5d9-48d4-a9b4-32e488b7bf21` | `3b138c5a-bb00-42ce-9ae2-2186fbd5595b` | 未分配（建工程时新生成） |
