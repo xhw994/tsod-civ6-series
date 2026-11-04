@@ -1,6 +1,5 @@
--- WP5 ledger carriers: binary internal buildings that hold the forest-tourism, tower and support totals.
--- Lua (TsoDSE_Accounting.lua) creates/removes the bits so that the sum of the bits on a city equals the amount that is owed now.
--- Generated per family and bit: building BUILDING_TSOD_SILVER_LEDGER_<FAMILY>_<BIT> = 2^BIT units. GROVE unit = 3 tourism (per point of summed appeal), TOWER unit = 6 culture + 6 tourism (per tower), FAVOR unit = 1 support.
+-- WP5 ledger carriers: binary internal buildings; Lua keeps the sum of the bits on a city equal to the amount owed now.
+-- BUILDING_TSOD_SILVER_LEDGER_<FAMILY>_<BIT> = 2^BIT units: GROVE 3 tourism, TOWER 6 culture + 6 tourism, FAVOR 1 support.
 
 -- 1. Requirements: which district a tourism modifier lands on (the city's districts are collected, then filtered)
 INSERT INTO Requirements (RequirementId, RequirementType) VALUES

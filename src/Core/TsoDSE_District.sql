@@ -68,9 +68,8 @@ INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
 
 INSERT INTO GameModifiers (ModifierId) VALUES ('TSOD_SILVER_ACTIVATE_GROVE_CULTURE_BOMB');
 
--- 4. Production around the Grove / Guilds / Sanctuary: unimproved woods or rainforest next to an own Ancestral Grove that holds the building.
--- The plot collection only reaches the player's own plots, and each modifier gives a plot its bonus once however many districts are adjacent.
--- Plot requirements REQ_TSOD_SILVER_PLOT_* and REQ_TSOD_SILVER_PLAYER_HAS_GUILDS are defined in TsoDSE_CivTrait.sql.
+-- 4. Production on unimproved woods/rainforest next to an own Ancestral Grove holding the Grove or Sanctuary; one definition per plot, so overlapping districts never stack.
+-- REQ_TSOD_SILVER_PLOT_* and REQ_TSOD_SILVER_PLAYER_HAS_GUILDS are defined in TsoDSE_CivTrait.sql.
 INSERT INTO Requirements (RequirementId, RequirementType) VALUES
     ('REQ_TSOD_SILVER_PLOT_NEAR_GROVE_DISTRICT',     'REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES'),
     ('REQ_TSOD_SILVER_PLOT_NEAR_GROVE_BUILDING',     'REQUIREMENT_PLOT_ADJACENT_BUILDING_TYPE_MATCHES'),

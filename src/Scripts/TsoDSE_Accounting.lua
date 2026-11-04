@@ -1,6 +1,5 @@
--- WP5 ledger (Gameplay): keeps the Silver totals (Ancestral Grove tourism, tower culture/tourism, Sacred Covenant support) as binary internal buildings.
--- Target-state sync: every pass computes what is owed now and creates/removes only the bits that differ, so nothing accumulates.
--- Inputs: ExposedMembers.TsoDSE_ForestRegistry.Scan, PlayerDiplomacy (friendship, alliance) and ExposedMembers.TsoDSE_Watchtower.GetTowers (tower registry of WP4).
+-- WP5 ledger (Gameplay): keeps the Silver totals (Grove tourism, tower culture/tourism, Sacred Covenant support) in binary internal buildings, synced to the target state each pass.
+-- Inputs: TsoDSE_ForestRegistry.Scan, PlayerDiplomacy friendship/alliance, and ExposedMembers.TsoDSE_Watchtower.GetTowers (WP4).
 
 local TRAIT_CIV = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE'
 local TRAIT_LEADER = 'TRAIT_LEADER_TSOD_BELSETIA_MORNINGSTAR'

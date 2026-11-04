@@ -38,9 +38,8 @@ INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
     ('REQSET_TSOD_SILVER_JUNGLE_CONSERVATION', 'REQ_TSOD_SILVER_PLOT_NO_IMPROVEMENT'),
     ('REQSET_TSOD_SILVER_JUNGLE_CONSERVATION', 'REQ_TSOD_SILVER_PLAYER_HAS_CONSERVATION');
 
--- 3. Modifiers: forest and rainforest plot yields (+1 food/+1 culture; +2 production unimproved; +3 culture/+2 faith unimproved after Conservation),
--- city growth -20 (Hanging Gardens type with a negative amount), early planting (Vietnam type, unlocked by Code of Laws which the heritage grants),
--- and Holy Site woods faith: the base 1 per 2 woods is cancelled and 1 per wood is added, so the total is exactly 1 per wood for odd counts too.
+-- 3. Modifiers: plot yields (Maori pattern), growth -20 (Hanging Gardens type), early planting (Vietnam type, unlocked by Code of Laws) and Holy Site woods faith.
+-- The base Holy Site rule of 1 faith per 2 woods is cancelled, then 1 per wood is added, so the total is exactly 1 per wood.
 INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
     ('TSOD_SILVER_FOREST_FOOD', 'MODIFIER_PLAYER_ADJUST_PLOT_YIELD', 'REQSET_TSOD_SILVER_FOREST'),
     ('TSOD_SILVER_FOREST_CULTURE', 'MODIFIER_PLAYER_ADJUST_PLOT_YIELD', 'REQSET_TSOD_SILVER_FOREST'),
