@@ -14,8 +14,8 @@
     <SupportsHotSeat>true</SupportsHotSeat>
     <CompatibleVersions>2.0</CompatibleVersions>
     <ActionCriteriaData><![CDATA[<ActionCriteria><Criteria id="TsoDSE_Expansion2"><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria><Criteria id="TsoDSE_ModCecil"><ModInUse>4883e185-c2d7-4031-aae3-b67e4e885a24</ModInUse><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria><Criteria id="TsoDSE_ModTyphon"><ModInUse>1e55d0b1-f5d9-48d4-a9b4-32e488b7bf21</ModInUse><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria><Criteria id="TsoDSE_ModDreamCity"><ModInUse>3b138c5a-bb00-42ce-9ae2-2186fbd5595b</ModInUse><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria></ActionCriteria>]]></ActionCriteriaData>
-    <InGameActionData><![CDATA[<InGameActions><UpdateArt id="TsoDSE_IG_Art"><Properties><LoadOrder>16300</LoadOrder></Properties><File>(Mod Art Dependency File)</File></UpdateArt></InGameActions>]]></InGameActionData>
-    <FrontEndActionData><![CDATA[<FrontEndActions><UpdateArt id="TsoDSE_FE_Art"><Properties><LoadOrder>16300</LoadOrder></Properties><File>(Mod Art Dependency File)</File></UpdateArt></FrontEndActions>]]></FrontEndActionData>
+    <InGameActionData><![CDATA[<InGameActions><UpdateDatabase id="TsoDSE_IG_Types" criteria="TsoDSE_Expansion2"><Properties><LoadOrder>16000</LoadOrder></Properties><File>Core/TsoDSE_Civilization.sql</File><File>Core/TsoDSE_Leader.sql</File></UpdateDatabase><UpdateDatabase id="TsoDSE_IG_Core" criteria="TsoDSE_Expansion2"><Properties><LoadOrder>16100</LoadOrder></Properties><File>Core/TsoDSE_OathRing.sql</File></UpdateDatabase><UpdateColors id="TsoDSE_IG_Colors"><Properties><LoadOrder>16000</LoadOrder></Properties><File>Core/TsoDSE_Colors.sql</File></UpdateColors><UpdateText id="TsoDSE_IG_Text"><Properties><LoadOrder>16300</LoadOrder></Properties><File>Texts/TsoDSE_Text_CivLeader.sql</File><File>Texts/TsoDSE_Text_OathRing.sql</File></UpdateText><UpdateIcons id="TsoDSE_IG_Icons"><Properties><LoadOrder>16300</LoadOrder></Properties><File>Icons/TsoDSE_Icons_Aliases.sql</File></UpdateIcons><UpdateArt id="TsoDSE_IG_Art"><Properties><LoadOrder>16300</LoadOrder></Properties><File>(Mod Art Dependency File)</File></UpdateArt></InGameActions>]]></InGameActionData>
+    <FrontEndActionData><![CDATA[<FrontEndActions><UpdateDatabase id="TsoDSE_FE_Config"><Properties><LoadOrder>16000</LoadOrder></Properties><File>Core/TsoDSE_Config.sql</File></UpdateDatabase><UpdateColors id="TsoDSE_FE_Colors"><Properties><LoadOrder>16000</LoadOrder></Properties><File>Core/TsoDSE_Colors.sql</File></UpdateColors><UpdateText id="TsoDSE_FE_Text"><Properties><LoadOrder>16300</LoadOrder></Properties><File>Texts/TsoDSE_Text_CivLeader.sql</File></UpdateText><UpdateIcons id="TsoDSE_FE_Icons"><Properties><LoadOrder>16300</LoadOrder></Properties><File>Icons/TsoDSE_Icons_Aliases.sql</File></UpdateIcons><UpdateArt id="TsoDSE_FE_Art"><Properties><LoadOrder>16300</LoadOrder></Properties><File>(Mod Art Dependency File)</File></UpdateArt></FrontEndActions>]]></FrontEndActionData>
     <LocalizedTextData><![CDATA[<LocalizedText><Text id="LOC_TSOD_SILVER_EMPIRE_MOD_TITLE"><en_US>[The Sword of Dawn (TSOD)] Silver Empire Civilization</en_US><zh_Hans_CN>《黎明之剑》白银帝国文明</zh_Hans_CN></Text><Text id="LOC_TSOD_SILVER_EMPIRE_MOD_TEASER"><en_US>New Civilization and Leader - Silver Empire led by Belsetia Morningstar, from the web novel The Sword of Dawn.</en_US><zh_Hans_CN>新文明和领袖——贝尔塞提娅·晨星领导的白银帝国文明</zh_Hans_CN></Text><Text id="LOC_TSOD_SILVER_EMPIRE_MOD_DESCRIPTION"><en_US>This MOD adds the civilization Silver Empire from the online novel "The Sword of Dawn", led by Queen Belsetia Morningstar.[NEWLINE][NEWLINE]Requires the Gathering Storm ruleset, Rise and Fall, and the Vietnam and Kublai Khan Pack.</en_US><zh_Hans_CN>此模组添加了来自网络小说《黎明之剑》的文明“白银帝国”，领袖为女皇贝尔塞提娅·晨星。[NEWLINE][NEWLINE]需要《风云变幻》规则集、《迭起兴衰》以及《越南与忽必烈包》。</zh_Hans_CN></Text></LocalizedText>]]></LocalizedTextData>
     <AssemblyName>TSODSilverEmpire</AssemblyName>
     <RootNamespace>TSODSilverEmpire</RootNamespace>
@@ -42,6 +42,30 @@
     <Folder Include="XLPs\" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Core\TsoDSE_Civilization.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_Colors.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_Config.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_Leader.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_OathRing.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Texts\TsoDSE_Text_CivLeader.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Texts\TsoDSE_Text_OathRing.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Icons\TsoDSE_Icons_Aliases.sql">
+      <SubType>Content</SubType>
+    </Content>
   </ItemGroup>
   <Import Project="$(MSBuildLocalExtensionPath)Civ6.targets" />
 </Project>
