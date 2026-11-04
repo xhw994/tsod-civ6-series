@@ -1,0 +1,9 @@
+cooker.log
+/Cooked
+*.civ6suo
+
+/art/
+/models/
+/docs/
+.claude/
+__pycache__/
