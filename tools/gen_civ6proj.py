@@ -77,6 +77,7 @@ def build_actions():
     ui_xml = files("UI", ".xml")
     ui_lua = files("UI", ".lua")
     panel = [f for f in ui_lua if stem(f) == "UnitPanel_TsoDSE"]
+    art = ["(Mod Art Dependency File)"] if files("ArtDefs", ".artdef") or files("XLPs", ".xlp") else []
     ui_import = [f for f in ui_lua if f not in panel and not (SRC / "UI" / (stem(f) + ".xml")).exists()]
 
     ig = [
@@ -86,7 +87,7 @@ def build_actions():
         action("UpdateColors", f"{P}_IG_Colors", 16000, colors),
         action("UpdateText", f"{P}_IG_Text", 16300, texts_main),
         action("UpdateIcons", f"{P}_IG_Icons", 16300, icons),
-        action("UpdateArt", f"{P}_IG_Art", 16300, ["(Mod Art Dependency File)"]),
+        action("UpdateArt", f"{P}_IG_Art", 16300, art),
         action("AddGameplayScripts", f"{P}_IG_Scripts", 16400, scripts, XP2),
         action("ImportFiles", f"{P}_IG_ImportUI", 16400, ui_import, XP2),
     ]
@@ -112,7 +113,7 @@ def build_actions():
         action("UpdateColors", f"{P}_FE_Colors", 16000, colors),
         action("UpdateText", f"{P}_FE_Text", 16300, fe_texts),
         action("UpdateIcons", f"{P}_FE_Icons", 16300, icons),
-        action("UpdateArt", f"{P}_FE_Art", 16300, ["(Mod Art Dependency File)"]),
+        action("UpdateArt", f"{P}_FE_Art", 16300, art),
     ]
     crit = [f'<Criteria id="{XP2}"><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria>']
     for _, (cid, guid) in COMPAT.items():
