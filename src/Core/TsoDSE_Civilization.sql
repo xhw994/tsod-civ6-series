@@ -37,9 +37,9 @@ VALUES
     ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'FEATURE_FOREST', 2),
     ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'FEATURE_JUNGLE', 3);
 
--- 5. City names: 20, capital first
+-- 5. City names: 25, capital first
 -- Insertion order is the auto-increment ID order; the game picks names in this order (random within RandomCityNameDepth).
--- Two cities named in the novel, 15 place names from the hand-drawn main-island map, then places named in the novel.
+-- Two cities named in the novel, 13 names from the hand-drawn main-island map (月亮谷 is also in the novel), 5 places named in the novel, then 5 outposts and defence lines named in the novel.
 INSERT INTO CityNames (CivilizationType, CityName)
 VALUES
     ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'LOC_CITY_NAME_TSOD_SILVER_001'),
@@ -61,7 +61,12 @@ VALUES
     ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'LOC_CITY_NAME_TSOD_SILVER_017'),
     ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'LOC_CITY_NAME_TSOD_SILVER_018'),
     ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'LOC_CITY_NAME_TSOD_SILVER_019'),
-    ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'LOC_CITY_NAME_TSOD_SILVER_020');
+    ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'LOC_CITY_NAME_TSOD_SILVER_020'),
+    ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'LOC_CITY_NAME_TSOD_SILVER_021'),
+    ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'LOC_CITY_NAME_TSOD_SILVER_022'),
+    ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'LOC_CITY_NAME_TSOD_SILVER_023'),
+    ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'LOC_CITY_NAME_TSOD_SILVER_024'),
+    ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'LOC_CITY_NAME_TSOD_SILVER_025');
 
 -- 6. Citizen names: Female 1 = female. Gender follows the novel where it states one, otherwise the user's call.
 INSERT INTO CivilizationCitizenNames (CivilizationType, CitizenName, Female)
