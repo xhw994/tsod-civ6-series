@@ -46,7 +46,13 @@ VALUES
     ('zh_Hans_CN', 'LOC_CITIZEN_NAME_TSOD_SILVER_KILIYE', '姬莉叶'),
     ('zh_Hans_CN', 'LOC_CITIZEN_NAME_TSOD_SILVER_SHEVA', '希瓦'),
     ('zh_Hans_CN', 'LOC_CITIZEN_NAME_TSOD_SILVER_LERNA', '蕾尔娜'),
-    ('zh_Hans_CN', 'LOC_CITIZEN_NAME_TSOD_SILVER_FILNA', '菲尔娜');
+    ('zh_Hans_CN', 'LOC_CITIZEN_NAME_TSOD_SILVER_FILNA', '菲尔娜'),
+    ('zh_Hans_CN', 'LOC_CITIZEN_NAME_TSOD_SILVER_BANNER', '班纳'),
+    ('zh_Hans_CN', 'LOC_CITIZEN_NAME_TSOD_SILVER_ORAN', '奥兰'),
+    ('zh_Hans_CN', 'LOC_CITIZEN_NAME_TSOD_SILVER_AZMOR', '阿兹莫尔'),
+    ('zh_Hans_CN', 'LOC_CITIZEN_NAME_TSOD_SILVER_KARL', '卡尔'),
+    ('zh_Hans_CN', 'LOC_CITIZEN_NAME_TSOD_SILVER_KOSTINA', '科斯蒂娜'),
+    ('zh_Hans_CN', 'LOC_CITIZEN_NAME_TSOD_SILVER_VI', '薇');
 
 -- en_US
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
@@ -93,4 +99,10 @@ VALUES
     ('en_US', 'LOC_CITIZEN_NAME_TSOD_SILVER_KILIYE', 'Kiliye'),
     ('en_US', 'LOC_CITIZEN_NAME_TSOD_SILVER_SHEVA', 'Sheva'),
     ('en_US', 'LOC_CITIZEN_NAME_TSOD_SILVER_LERNA', 'Lerna'),
-    ('en_US', 'LOC_CITIZEN_NAME_TSOD_SILVER_FILNA', 'Filna');
+    ('en_US', 'LOC_CITIZEN_NAME_TSOD_SILVER_FILNA', 'Filna'),
+    ('en_US', 'LOC_CITIZEN_NAME_TSOD_SILVER_BANNER', 'Banner'),
+    ('en_US', 'LOC_CITIZEN_NAME_TSOD_SILVER_ORAN', 'Oran'),
+    ('en_US', 'LOC_CITIZEN_NAME_TSOD_SILVER_AZMOR', 'Azmor'),
+    ('en_US', 'LOC_CITIZEN_NAME_TSOD_SILVER_KARL', 'Karl'),
+    ('en_US', 'LOC_CITIZEN_NAME_TSOD_SILVER_KOSTINA', 'Kostina'),
+    ('en_US', 'LOC_CITIZEN_NAME_TSOD_SILVER_VI', 'Vi');
