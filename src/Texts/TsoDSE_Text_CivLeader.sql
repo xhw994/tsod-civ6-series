@@ -9,7 +9,7 @@ VALUES
     ('zh_Hans_CN', 'LOC_CIVILIZATION_TSOD_SILVER_EMPIRE_DESCRIPTION', '白银帝国'),
     ('zh_Hans_CN', 'LOC_CIVILIZATION_TSOD_SILVER_EMPIRE_ADJECTIVE', '白银的'),
     ('zh_Hans_CN', 'LOC_LEADER_TSOD_BELSETIA_MORNINGSTAR_NAME', '贝尔塞提娅·晨星'),
-    -- City names (25, same order as CityNames)
+    -- City names (20, same order as CityNames)
     ('zh_Hans_CN', 'LOC_CITY_NAME_TSOD_SILVER_001', '精灵王城'),
     ('zh_Hans_CN', 'LOC_CITY_NAME_TSOD_SILVER_002', '白石城'),
     ('zh_Hans_CN', 'LOC_CITY_NAME_TSOD_SILVER_003', '风谷城'),
@@ -30,11 +30,6 @@ VALUES
     ('zh_Hans_CN', 'LOC_CITY_NAME_TSOD_SILVER_018', '归乡者之桥'),
     ('zh_Hans_CN', 'LOC_CITY_NAME_TSOD_SILVER_019', '回流海岸'),
     ('zh_Hans_CN', 'LOC_CITY_NAME_TSOD_SILVER_020', '灰眼海岸'),
-    ('zh_Hans_CN', 'LOC_CITY_NAME_TSOD_SILVER_021', '远行者岗哨'),
-    ('zh_Hans_CN', 'LOC_CITY_NAME_TSOD_SILVER_022', '112号哨站'),
-    ('zh_Hans_CN', 'LOC_CITY_NAME_TSOD_SILVER_023', '林海防线'),
-    ('zh_Hans_CN', 'LOC_CITY_NAME_TSOD_SILVER_024', '一号护林塔'),
-    ('zh_Hans_CN', 'LOC_CITY_NAME_TSOD_SILVER_025', '蓝岩丘陵'),
     -- Citizen names
     ('zh_Hans_CN', 'LOC_CITIZEN_NAME_TSOD_SILVER_VALENDIAN', '瓦伦迪安'),
     ('zh_Hans_CN', 'LOC_CITIZEN_NAME_TSOD_SILVER_SOLDELIN', '索尔德林'),
@@ -67,7 +62,7 @@ VALUES
     ('en_US', 'LOC_CIVILIZATION_TSOD_SILVER_EMPIRE_DESCRIPTION', 'Silver Empire'),
     ('en_US', 'LOC_CIVILIZATION_TSOD_SILVER_EMPIRE_ADJECTIVE', 'Silver'),
     ('en_US', 'LOC_LEADER_TSOD_BELSETIA_MORNINGSTAR_NAME', 'Belsetia Morningstar'),
-    -- City names (25, same order as CityNames)
+    -- City names (20, same order as CityNames)
     ('en_US', 'LOC_CITY_NAME_TSOD_SILVER_001', 'Elven Royal City'),
     ('en_US', 'LOC_CITY_NAME_TSOD_SILVER_002', 'Whitestone City'),
     ('en_US', 'LOC_CITY_NAME_TSOD_SILVER_003', 'Windvalley City'),
@@ -88,11 +83,6 @@ VALUES
     ('en_US', 'LOC_CITY_NAME_TSOD_SILVER_018', 'Homecomer''s Bridge'),
     ('en_US', 'LOC_CITY_NAME_TSOD_SILVER_019', 'Backflow Coast'),
     ('en_US', 'LOC_CITY_NAME_TSOD_SILVER_020', 'Grayeye Coast'),
-    ('en_US', 'LOC_CITY_NAME_TSOD_SILVER_021', 'Farwalker Outpost'),
-    ('en_US', 'LOC_CITY_NAME_TSOD_SILVER_022', 'Outpost 112'),
-    ('en_US', 'LOC_CITY_NAME_TSOD_SILVER_023', 'Woodsea Line'),
-    ('en_US', 'LOC_CITY_NAME_TSOD_SILVER_024', 'Woodwarden Tower One'),
-    ('en_US', 'LOC_CITY_NAME_TSOD_SILVER_025', 'Bluerock Hills'),
     -- Citizen names
     ('en_US', 'LOC_CITIZEN_NAME_TSOD_SILVER_VALENDIAN', 'Valendian'),
     ('en_US', 'LOC_CITIZEN_NAME_TSOD_SILVER_SOLDELIN', 'Soldelin'),

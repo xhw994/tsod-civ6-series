@@ -1,6 +1,14 @@
--- Temporary icons: civ and leader borrow the Vietnam pack's woodland civ and queen until the own atlases land.
--- WP10 deletes these two rows when real IconDefinitions for the same names are registered.
+-- Temporary icons: each own icon name borrows an official icon until the own atlases land.
+-- WP10 deletes a row when a real IconDefinition for the same name is registered.
 INSERT INTO IconAliases (Name, OtherName)
 VALUES
-    ('ICON_CIVILIZATION_TSOD_SILVER_EMPIRE', 'ICON_CIVILIZATION_VIETNAM'),
-    ('ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR', 'ICON_LEADER_LADY_TRIEU');
+    ('ICON_CIVILIZATION_TSOD_SILVER_EMPIRE',       'ICON_CIVILIZATION_VIETNAM'),
+    ('ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR',      'ICON_LEADER_LADY_TRIEU'),
+    ('ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE',  'ICON_DISTRICT_PRESERVE'),
+    ('ICON_IMPROVEMENT_TSOD_SILVER_WATCHTOWER',    'ICON_IMPROVEMENT_FORT'),
+    ('ICON_UNIT_TSOD_SILVER_STAR_TEMPLE',          'ICON_UNIT_GIANT_DEATH_ROBOT'),
+    ('ICON_PROJECT_TSOD_SILVER_REFIT_TEMPLE',      'ICON_PROJECT_LAUNCH_EARTH_SATELLITE'),
+    ('ICON_PROJECT_TSOD_SILVER_SETTLE_GARDEN',     'ICON_PROJECT_CARBON_RECAPTURE'),
+    ('ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN',     'ICON_BUILDING_AQUARIUM'),
+    ('ICON_BUILDING_TSOD_SILVER_OATH_RING',        'ICON_BUILDING_STONEHENGE'),
+    ('ICON_UNITOPERATION_TSOD_SILVER_CRASH',       'ICON_UNITOPERATION_WMD_STRIKE');
