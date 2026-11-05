@@ -1,0 +1,62 @@
+-- WP7 action text (InGame UpdateText): the Build Watchtower and Twilight of the Stars buttons, the refusal reasons, the crash confirmation and the Elder War Cry.
+-- The refusal keys are shared by the Gameplay report and the disabled tooltip (LOC_TSOD_SILVER_TOWER_FAIL_<KEY>).
+
+INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
+    -- Build Watchtower
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_BUTTON_NAME', '建造监视塔'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_BUTTON_NAME', 'Build Watchtower'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_BUTTON_DESCRIPTION', '在所在单元格建造监视塔，消耗1次建造机会，并用尽本回合的行动力。剩余建造机会：{1_Num}'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_BUTTON_DESCRIPTION', 'Builds a Watchtower on this tile, using 1 build and the rest of the unit''s movement this turn. Builds left: {1_Num}'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_BUILT', '传讯节点已建立。信使与观察者会把消息带回帝国。'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_BUILT', 'Signal node established. Messengers and watchers will carry word back to the empire.'),
+
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_NOT_SILVER', '只有白银帝国可以建造监视塔。'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_NOT_SILVER', 'Only the Silver Empire can build Watchtowers.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_NO_UNIT', '找不到这个单位。'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_NO_UNIT', 'The unit cannot be found.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_NOT_RECON', '只有侦察系单位可以建造监视塔。'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_NOT_RECON', 'Only Recon-class units can build Watchtowers.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_NO_CHARGES', '这个单位已经没有建造机会。'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_NO_CHARGES', 'This unit has no builds left.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_NO_MOVES', '行动力不足。'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_NO_MOVES', 'Not enough movement.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_STALE_PLOT', '单位所在的单元格已经改变。'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_STALE_PLOT', 'The unit is no longer on that tile.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_BLOCKED', '城市和区域上不能建造监视塔。'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_BLOCKED', 'A Watchtower cannot be built on a city or district.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_DUPLICATE', '这里已经有监视塔。'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_DUPLICATE', 'There is already a Watchtower here.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_OCCUPIED', '这里已经有其他改良设施。'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_OCCUPIED', 'There is already another improvement here.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_INVALID_PLOT', '这里的地形或地貌不能建造监视塔。'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_INVALID_PLOT', 'The terrain or feature here cannot hold a Watchtower.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_OWN_LAND', '监视塔只能建在本国领土之外。'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_OWN_LAND', 'Watchtowers can only be built outside own borders.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_AT_WAR', '不能在交战国的领土上建造监视塔。'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_AT_WAR', 'A Watchtower cannot be built in the territory of a civilization at war.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_NO_PERMISSION', '在他国领土上建造监视塔，需要对方开放边界或与其结为同盟。'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_NO_PERMISSION', 'Building in foreign territory needs open borders or an alliance with its owner.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_PLACE_FAILED', '监视塔未能建成，没有消耗建造机会。'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_PLACE_FAILED', 'The Watchtower could not be built; no build was used.'),
+
+    -- Twilight of the Stars (crash button)
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_CRASH_BUTTON_NAME', '群星的落幕'),
+    ('en_US',      'LOC_TSOD_SILVER_CRASH_BUTTON_NAME', 'Twilight of the Stars'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_CRASH_BUTTON_DESCRIPTION',
+     '坠毁群星圣殿，清除所在单元格及相邻一圈单元格内的所有单位，包括己方、盟友、中立和敌方单位。不破坏城市、区域和改良设施。坠毁后，白银的所有陆、海、空军事单位获得古精灵战吼。'),
+    ('en_US',      'LOC_TSOD_SILVER_CRASH_BUTTON_DESCRIPTION',
+     'Crashes the Star Temple and removes every unit on its tile and the ring of tiles around it, whether own, allied, neutral or enemy. Cities, districts and improvements are not harmed. Afterwards all Silver land, sea and air military units gain the Ancient Elven War Cry.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_CRASH_CONFIRM', '圣殿将坠毁，并清除当前格及相邻一格内的所有单位，包括己方、盟友与中立单位。此操作无法撤销。'),
+    ('en_US',      'LOC_TSOD_SILVER_CRASH_CONFIRM', 'The Temple will crash and remove every unit on this tile and the tiles next to it, including own, allied and neutral units. This cannot be undone.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_CRASH_COUNTS', '视野内将被清除的单位：己方{1_Num}个，盟友{2_Num}个，其他{3_Num}个；视野外的单位同样会被清除。[NEWLINE][NEWLINE]是否继续？'),
+    ('en_US',      'LOC_TSOD_SILVER_CRASH_COUNTS', 'Visible units to be removed: own {1_Num}, allied {2_Num}, other {3_Num}. Units out of sight are removed as well.[NEWLINE][NEWLINE]Continue?'),
+
+    -- Ancient Elven War Cry
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_SILVER_ELDER_WARCRY_NAME', '古精灵战吼'),
+    ('en_US',      'LOC_ABILITY_TSOD_SILVER_ELDER_WARCRY_NAME', 'Ancient Elven War Cry'),
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_SILVER_ELDER_WARCRY_DESCRIPTION', '+5 战斗力。'),
+    ('en_US',      'LOC_ABILITY_TSOD_SILVER_ELDER_WARCRY_DESCRIPTION', '+5 Combat Strength.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_WARCRY_SUMMARY', '古精灵战吼'),
+    ('en_US',      'LOC_TSOD_SILVER_WARCRY_SUMMARY', 'Ancient Elven War Cry'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_WARCRY_MESSAGE', '群星圣殿已落幕。前线白银精灵发色由金转银，所有军事单位+5战斗力，持续{1_Num}回合。'),
+    ('en_US',      'LOC_TSOD_SILVER_WARCRY_MESSAGE', 'The Star Temple has fallen. On the front line the hair of the Silver elves turns from gold to silver; all military units gain +5 Combat Strength for {1_Num} turns.');
