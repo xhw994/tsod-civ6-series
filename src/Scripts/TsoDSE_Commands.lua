@@ -11,7 +11,11 @@ local EVENT_TERMINATED = 'TSOD_SILVER_TEMPLE_TERMINATED'   -- fallback hook when
 -- Saved state: the unit lock, the player-wide marker that outlives the handler, and the War Cry end turn.
 local KEY_LOCK = 'TSOD_SILVER_CRASH_IN_PROGRESS'
 local KEY_TXN = 'TSOD_SILVER_CRASH_TXN'
+local KEY_TXN_TURN = 'TSOD_SILVER_CRASH_TXN_TURN'
 local KEY_UNTIL = 'TSOD_SILVER_WARCRY_UNTIL'
+local KEY_TEMPLE_STATE = 'TSOD_SILVER_TEMPLE_STATE'
+local KEY_TEMPLE_UNIT = 'TSOD_SILVER_TEMPLE_UNIT_ID'
+local TEMPLE_ALIVE = 2
 
 local CRASH_RANGE = 1
 local WARCRY_TURNS = 10           -- at standard speed
@@ -99,12 +103,12 @@ local function ApplyWarcry(iPlayer)
     return iChanged
 end
 
--- Units that changed hands while the cry lasted are cleared too, whichever player holds them now.
-local function ClearWarcryEverywhere()
+-- Clear captured units too, except when their current owner still has an active cry.
+local function ClearInactiveWarcries()
     local iChanged = 0
     for iOwner = 0, PlayerSlots() - 1 do
         local pOwner = Players[iOwner]
-        if pOwner ~= nil and pOwner:GetUnits() ~= nil then
+        if pOwner ~= nil and not WarcryActive(iOwner) and pOwner:GetUnits() ~= nil then
             for _, pUnit in pOwner:GetUnits():Members() do
                 if SetWarcry(pUnit, false) then
                     iChanged = iChanged + 1
@@ -144,28 +148,6 @@ local function OnUnitAdded(iPlayer, iUnit)
     local pUnit = FindUnit(iPlayer, iUnit)
     if pUnit ~= nil and tMilitaryTypes[pUnit:GetType()] then
         SetWarcry(pUnit, true)
-    end
-end
-
--- Per turn start: expire a finished cry, or re-attach it to units that lack it (after a load or a new unit).
-local function OnPlayerTurn(iPlayer)
-    local pPlayer = Players[iPlayer]
-    if pPlayer == nil or not IsSilverPlayer(iPlayer) then
-        return
-    end
-    local iTxn = pPlayer:GetProperty(KEY_TXN)
-    if iTxn ~= nil and FindUnit(iPlayer, iTxn) == nil then
-        pPlayer:SetProperty(KEY_TXN, nil)
-    end
-    local iUntil = pPlayer:GetProperty(KEY_UNTIL)
-    if iUntil == nil then
-        return
-    end
-    if Game.GetCurrentGameTurn() >= iUntil then
-        pPlayer:SetProperty(KEY_UNTIL, nil)
-        Log('Elder War Cry of player ' .. iPlayer .. ' ended, cleared from ' .. ClearWarcryEverywhere() .. ' units')
-    else
-        ApplyWarcry(iPlayer)
     end
 end
 
@@ -236,6 +218,7 @@ function Commands.Crash(iPlayer, iUnit)
     end
 
     pPlayer:SetProperty(KEY_TXN, iUnit)
+    pPlayer:SetProperty(KEY_TXN_TURN, Game.GetCurrentGameTurn())
     pTemple:SetProperty(KEY_LOCK, 1)
     local iX, iY = pTemple:GetX(), pTemple:GetY()
     local tVictims = CollectVictims(iX, iY, iPlayer, iUnit)
@@ -261,6 +244,7 @@ function Commands.Crash(iPlayer, iUnit)
     if pLast ~= nil then
         pLast:SetProperty(KEY_LOCK, nil)
         pPlayer:SetProperty(KEY_TXN, nil)
+        pPlayer:SetProperty(KEY_TXN_TURN, nil)
         Log('the temple could not be removed, crash abandoned after removing ' .. iRemoved .. ' units')
         return false, 'KILL_FAILED'
     end
@@ -280,6 +264,100 @@ end
 function Commands.GetWarcryUntil(iPlayer)
     local pPlayer = Players[iPlayer]
     return pPlayer ~= nil and pPlayer:GetProperty(KEY_UNTIL) or nil
+end
+
+-- ---------------------------------------------------------------- AI crash and turn handling
+
+local function CanTargetOwner(iPlayer, iOwner)
+    local pPlayer, pOwner = Players[iPlayer], Players[iOwner]
+    if pOwner == nil then
+        return false
+    end
+    local bOk, bEnemy = pcall(function()
+        if pOwner:IsMajor() ~= true or pOwner:IsAlive() ~= true then
+            return false
+        end
+        local iTeam, iOtherTeam = pPlayer:GetTeam(), pOwner:GetTeam()
+        if type(iTeam) ~= 'number' or type(iOtherTeam) ~= 'number'
+            or iTeam < 0 or iOtherTeam < 0 or iTeam == iOtherTeam then
+            return false
+        end
+        return pPlayer:GetDiplomacy():IsAtWarWith(iOwner) == true
+            and pOwner:GetDiplomacy():IsAtWarWith(iPlayer) == true
+    end)
+    return bOk and bEnemy == true
+end
+
+-- Conservative opportunity: three substantial enemy units, with no other Silver or protected units in range.
+local function TryAutoCrash(iPlayer, pPlayer)
+    if pPlayer:GetProperty(KEY_TXN) ~= nil or pPlayer:GetProperty(KEY_TEMPLE_STATE) ~= TEMPLE_ALIVE then
+        return
+    end
+    local bOk, bAi = pcall(function() return pPlayer:IsHuman() == false and pPlayer:IsAlive() == true end)
+    if not bOk or not bAi then
+        return
+    end
+    local iTemple = pPlayer:GetProperty(KEY_TEMPLE_UNIT)
+    local pTemple = iTemple ~= nil and FindUnit(iPlayer, iTemple) or nil
+    if pTemple == nil or pTemple:GetType() ~= iTempleType or pTemple:GetProperty(KEY_LOCK) ~= nil then
+        return
+    end
+    local iX, iY = pTemple:GetX(), pTemple:GetY()
+    if Map.GetPlot(iX, iY) == nil then
+        return
+    end
+
+    local iEnemies, iStrength = 0, 0
+    for _, tVictim in ipairs(CollectVictims(iX, iY, iPlayer, iTemple)) do
+        if tVictim.owner == iPlayer or not CanTargetOwner(iPlayer, tVictim.owner) then
+            return
+        end
+        local pUnit = FindUnit(tVictim.owner, tVictim.id)
+        local tUnit = pUnit ~= nil and GameInfo.Units[pUnit:GetType()] or nil
+        if tUnit == nil then
+            return
+        end
+        if tMilitaryTypes[tUnit.Index] then
+            iEnemies = iEnemies + 1
+            iStrength = iStrength + math.max(tUnit.Combat or 0, tUnit.RangedCombat or 0, tUnit.Bombard or 0)
+        end
+    end
+    if iEnemies >= 3 and iStrength >= 120 then
+        local bCrashed = Commands.Crash(iPlayer, iTemple)
+        if bCrashed then
+            Log('AI crash approved for player ' .. iPlayer .. ': ' .. iEnemies .. ' military units, strength ' .. iStrength)
+        end
+    end
+end
+
+local function OnPlayerTurn(iPlayer)
+    local pPlayer = Players[iPlayer]
+    if pPlayer == nil or not IsSilverPlayer(iPlayer) then
+        return
+    end
+    local iTurn = Game.GetCurrentGameTurn()
+    local iUntil = pPlayer:GetProperty(KEY_UNTIL)
+    local iTxn = pPlayer:GetProperty(KEY_TXN)
+    if iTxn ~= nil and FindUnit(iPlayer, iTxn) == nil then
+        local iTxnTurn = pPlayer:GetProperty(KEY_TXN_TURN)
+        -- Old saves have only the unit marker; the War Cry records when a completed crash occurred.
+        if iTxnTurn == nil and iUntil ~= nil then
+            iTxnTurn = iUntil - WarcryTurns()
+        end
+        if iTxnTurn ~= iTurn then
+            pPlayer:SetProperty(KEY_TXN, nil)
+            pPlayer:SetProperty(KEY_TXN_TURN, nil)
+        end
+    end
+    if iUntil ~= nil then
+        if iTurn >= iUntil then
+            pPlayer:SetProperty(KEY_UNTIL, nil)
+            Log('Elder War Cry of player ' .. iPlayer .. ' ended, cleared from ' .. ClearInactiveWarcries() .. ' units')
+        else
+            ApplyWarcry(iPlayer)
+        end
+    end
+    TryAutoCrash(iPlayer, pPlayer)
 end
 
 -- ---------------------------------------------------------------- command entry points

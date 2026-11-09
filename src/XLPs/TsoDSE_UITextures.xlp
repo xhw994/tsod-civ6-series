@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<AssetObjects..XLP>
+	<m_Version>
+		<major>1</major>
+		<minor>0</minor>
+		<build>0</build>
+		<revision>0</revision>
+	</m_Version>
+	<m_ClassName text="UITexture"/>
+	<m_PackageName text="TsoDSE_UITextures"/>
+	<m_Entries>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_128"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_200"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_200"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_22"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_256"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_30"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_30"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_32"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_36"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_36"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_44"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_44"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_45"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_45"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_48"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_48"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_50"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_64"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_64"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_80"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_256"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_32"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_45"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_45"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_48"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_48"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_50"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_55"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_55"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_64"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_64"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_80"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="LEADER_TSOD_BELSETIA_MORNINGSTAR_BACKGROUND"/>
+			<m_ObjectName text="LEADER_TSOD_BELSETIA_MORNINGSTAR_BACKGROUND"/>
+		</Element>
+		<Element>
+			<m_EntryID text="LEADER_TSOD_BELSETIA_MORNINGSTAR_DIPLOMACY_BACKGROUND"/>
+			<m_ObjectName text="LEADER_TSOD_BELSETIA_MORNINGSTAR_DIPLOMACY_BACKGROUND"/>
+		</Element>
+		<Element>
+			<m_EntryID text="LEADER_TSOD_BELSETIA_MORNINGSTAR_LOADING_BACKGROUND"/>
+			<m_ObjectName text="LEADER_TSOD_BELSETIA_MORNINGSTAR_LOADING_BACKGROUND"/>
+		</Element>
+		<Element>
+			<m_EntryID text="LEADER_TSOD_BELSETIA_MORNINGSTAR_LOADING_FOREGROUND"/>
+			<m_ObjectName text="LEADER_TSOD_BELSETIA_MORNINGSTAR_LOADING_FOREGROUND"/>
+		</Element>
+		<Element>
+			<m_EntryID text="LEADER_TSOD_BELSETIA_MORNINGSTAR_NEUTRAL"/>
+			<m_ObjectName text="LEADER_TSOD_BELSETIA_MORNINGSTAR_NEUTRAL"/>
+		</Element>
+	</m_Entries>
+	<m_AllowedPlatforms>
+		<Element>WINDOWS</Element>
+		<Element>MACOS</Element>
+		<Element>IOS</Element>
+		<Element>LINUX</Element>
+		<Element>XBONE</Element>
+		<Element>PS4</Element>
+		<Element>SWITCH</Element>
+		<Element>STADIA</Element>
+	</m_AllowedPlatforms>
+</AssetObjects..XLP>

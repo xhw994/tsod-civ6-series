@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <AssetObjects..GameArtSpecification>
 	<id>
-		<name text="TSOD Silver Empire Civilization"/>
+		<name text="TSODSilverEmpire"/>
 		<id text="ee886c1e-b449-4f75-8fd6-c130914b33d6"/>
 	</id>
 	<artConsumers>
@@ -16,11 +16,10 @@
 		<Element>
 			<consumerName text="Audio" />
 			<relativeArtDefPaths>
+				<Element text="Units.artdef"/>
+				<Element text="Improvements.artdef"/>
 				<Element text="Districts.artdef"/>
-				<Element text="Landmarks.artdef"/>
 				<Element text="Buildings.artdef"/>
-				<Element text="Civilizations.artdef"/>
-				<Element text="Cultures.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 			</libraryDependencies>
@@ -38,7 +37,6 @@
 		<Element>
 			<consumerName text="Civilizations"/>
 			<relativeArtDefPaths>
-				<Element text="Civilizations.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 			</libraryDependencies>
@@ -65,8 +63,6 @@
 		<Element>
 			<consumerName text="Cultures"/>
 			<relativeArtDefPaths>
-				<Element text="Civilizations.artdef"/>
-				<Element text="Cultures.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 			</libraryDependencies>
@@ -138,6 +134,7 @@
 		<Element>
 			<consumerName text="Improvements"/>
 			<relativeArtDefPaths>
+				<Element text="Improvements.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 			</libraryDependencies>
@@ -146,6 +143,7 @@
 		<Element>
 			<consumerName text="IndirectGrid"/>
 			<relativeArtDefPaths>
+				<Element text="Improvements.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 			</libraryDependencies>
@@ -154,11 +152,9 @@
 		<Element>
 			<consumerName text="Landmarks"/>
 			<relativeArtDefPaths>
+				<Element text="Improvements.artdef"/>
 				<Element text="Districts.artdef"/>
-				<Element text="Landmarks.artdef"/>
 				<Element text="Buildings.artdef"/>
-				<Element text="Civilizations.artdef"/>
-				<Element text="Cultures.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 				<Element text="CityBuildings"/>
@@ -256,7 +252,6 @@
 		<Element>
 			<consumerName text="StrategicView_Properties"/>
 			<relativeArtDefPaths>
-				<Element text="StrategicView.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 			</libraryDependencies>
@@ -265,7 +260,6 @@
 		<Element>
 			<consumerName text="StrategicView_Route"/>
 			<relativeArtDefPaths>
-				<Element text="StrategicView.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 				<Element text="StrategicView_Route"/>
@@ -277,11 +271,7 @@
 			<consumerName text="StrategicView_Sprite"/>
 			<relativeArtDefPaths>
 				<Element text="Districts.artdef"/>
-				<Element text="Landmarks.artdef"/>
 				<Element text="Buildings.artdef"/>
-				<Element text="Civilizations.artdef"/>
-				<Element text="Cultures.artdef"/>
-				<Element text="StrategicView.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 				<Element text="StrategicView_Sprite"/>
@@ -292,7 +282,6 @@
 		<Element>
 			<consumerName text="StrategicView_TerrainBlend"/>
 			<relativeArtDefPaths>
-				<Element text="StrategicView.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 				<Element text="StrategicView_TerrainBlend"/>
@@ -303,7 +292,6 @@
 		<Element>
 			<consumerName text="StrategicView_TerrainBlendCorners"/>
 			<relativeArtDefPaths>
-				<Element text="StrategicView.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 				<Element text="StrategicView_TerrainBlendCorners"/>
@@ -314,7 +302,6 @@
 		<Element>
 			<consumerName text="StrategicView_TerrainType"/>
 			<relativeArtDefPaths>
-				<Element text="StrategicView.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 				<Element text="StrategicView_TerrainBlend"/>
@@ -327,12 +314,9 @@
 		<Element>
 			<consumerName text="StrategicView_Translate"/>
 			<relativeArtDefPaths>
+				<Element text="Improvements.artdef"/>
 				<Element text="Districts.artdef"/>
-				<Element text="Landmarks.artdef"/>
 				<Element text="Buildings.artdef"/>
-				<Element text="Civilizations.artdef"/>
-				<Element text="Cultures.artdef"/>
-				<Element text="StrategicView.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 			</libraryDependencies>
@@ -388,6 +372,7 @@
 		<Element>
 			<consumerName text="UnitSimulation"/>
 			<relativeArtDefPaths>
+				<Element text="Improvements.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 			</libraryDependencies>
@@ -398,8 +383,6 @@
 			<relativeArtDefPaths>
 				<Element text="Units.artdef"/>
 				<Element text="Buildings.artdef"/>
-				<Element text="Civilizations.artdef"/>
-				<Element text="Cultures.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 				<Element text="Unit"/>
@@ -440,6 +423,7 @@
 		<Element>
 			<consumerName text="WonderMovie"/>
 			<relativeArtDefPaths>
+				<Element text="WonderMovie.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 				<Element text="WonderMovie"/>
@@ -462,11 +446,9 @@
 		<Element>
 			<consumerName text="WorldView_Translate"/>
 			<relativeArtDefPaths>
+				<Element text="Improvements.artdef"/>
 				<Element text="Districts.artdef"/>
-				<Element text="Landmarks.artdef"/>
 				<Element text="Buildings.artdef"/>
-				<Element text="Civilizations.artdef"/>
-				<Element text="Cultures.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 			</libraryDependencies>
@@ -568,7 +550,6 @@
 		<Element>
 			<libraryName text="StrategicView_Sprite"/>
 			<relativePackagePaths>
-				<Element text="TsoDSE_StrategicViewReligion"/>
 			</relativePackagePaths>
 		</Element>
 		<Element>
@@ -610,7 +591,6 @@
 			<libraryName text="UILensAsset"/>
 			<relativePackagePaths>
 				<Element text="TsoDSE_UILensAsset"/>
-				<Element text="TsoDSE_UILensReligion"/>
 			</relativePackagePaths>
 		</Element>
 		<Element>
