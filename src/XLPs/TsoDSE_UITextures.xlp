@@ -10,6 +10,102 @@
 	<m_PackageName text="TsoDSE_UITextures"/>
 	<m_Entries>
 		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_OATH_RING_128"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_OATH_RING_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_OATH_RING_256"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_OATH_RING_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_OATH_RING_32"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_OATH_RING_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_OATH_RING_38"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_OATH_RING_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_OATH_RING_50"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_OATH_RING_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_OATH_RING_80"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_OATH_RING_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_OATH_RING_FOW_128"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_OATH_RING_FOW_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_OATH_RING_FOW_256"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_OATH_RING_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_OATH_RING_FOW_32"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_OATH_RING_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_OATH_RING_FOW_38"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_OATH_RING_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_OATH_RING_FOW_50"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_OATH_RING_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_OATH_RING_FOW_80"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_OATH_RING_FOW_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_128"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_256"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_32"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_38"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_50"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_80"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_FOW_128"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_FOW_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_FOW_256"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_FOW_32"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_FOW_38"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_FOW_50"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_FOW_80"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_SILVER_QUIET_GARDEN_FOW_80"/>
+		</Element>
+		<Element>
 			<m_EntryID text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_128"/>
 			<m_ObjectName text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_128"/>
 		</Element>
@@ -62,6 +158,78 @@
 			<m_ObjectName text="ICON_CIVILIZATION_TSOD_SILVER_EMPIRE_80"/>
 		</Element>
 		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_128"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_22"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_256"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_32"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_38"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_50"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_80"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_FOW_128"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_FOW_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_FOW_22"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_FOW_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_FOW_256"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_FOW_32"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_FOW_38"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_FOW_50"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_FOW_80"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_FOW_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_IMPROVEMENT_TSOD_SILVER_WATCHTOWER_256"/>
+			<m_ObjectName text="ICON_IMPROVEMENT_TSOD_SILVER_WATCHTOWER_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_IMPROVEMENT_TSOD_SILVER_WATCHTOWER_38"/>
+			<m_ObjectName text="ICON_IMPROVEMENT_TSOD_SILVER_WATCHTOWER_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_IMPROVEMENT_TSOD_SILVER_WATCHTOWER_50"/>
+			<m_ObjectName text="ICON_IMPROVEMENT_TSOD_SILVER_WATCHTOWER_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_IMPROVEMENT_TSOD_SILVER_WATCHTOWER_80"/>
+			<m_ObjectName text="ICON_IMPROVEMENT_TSOD_SILVER_WATCHTOWER_80"/>
+		</Element>
+		<Element>
 			<m_EntryID text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_256"/>
 			<m_ObjectName text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_256"/>
 		</Element>
@@ -92,6 +260,150 @@
 		<Element>
 			<m_EntryID text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_80"/>
 			<m_ObjectName text="ICON_LEADER_TSOD_BELSETIA_MORNINGSTAR_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_SILVER_REFIT_TEMPLE_256"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_SILVER_REFIT_TEMPLE_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_SILVER_REFIT_TEMPLE_30"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_SILVER_REFIT_TEMPLE_30"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_SILVER_REFIT_TEMPLE_32"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_SILVER_REFIT_TEMPLE_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_SILVER_REFIT_TEMPLE_38"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_SILVER_REFIT_TEMPLE_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_SILVER_REFIT_TEMPLE_50"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_SILVER_REFIT_TEMPLE_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_SILVER_REFIT_TEMPLE_70"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_SILVER_REFIT_TEMPLE_70"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_SILVER_REFIT_TEMPLE_80"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_SILVER_REFIT_TEMPLE_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_SILVER_SETTLE_GARDEN_256"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_SILVER_SETTLE_GARDEN_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_SILVER_SETTLE_GARDEN_30"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_SILVER_SETTLE_GARDEN_30"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_SILVER_SETTLE_GARDEN_32"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_SILVER_SETTLE_GARDEN_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_SILVER_SETTLE_GARDEN_38"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_SILVER_SETTLE_GARDEN_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_SILVER_SETTLE_GARDEN_50"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_SILVER_SETTLE_GARDEN_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_SILVER_SETTLE_GARDEN_70"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_SILVER_SETTLE_GARDEN_70"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_SILVER_SETTLE_GARDEN_80"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_SILVER_SETTLE_GARDEN_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_FOW_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_FOW_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_FOW_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_FOW_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_FOW_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_FOW_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_FOW_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_FOW_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_PORTRAIT_200"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_PORTRAIT_200"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_PORTRAIT_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_PORTRAIT_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_PORTRAIT_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_PORTRAIT_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_PORTRAIT_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_PORTRAIT_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_PORTRAIT_70"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_PORTRAIT_70"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_PORTRAIT_95"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_PORTRAIT_95"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNITOPERATION_TSOD_SILVER_CRASH_256"/>
+			<m_ObjectName text="ICON_UNITOPERATION_TSOD_SILVER_CRASH_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNITOPERATION_TSOD_SILVER_CRASH_38"/>
+			<m_ObjectName text="ICON_UNITOPERATION_TSOD_SILVER_CRASH_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNITOPERATION_TSOD_SILVER_CRASH_50"/>
+			<m_ObjectName text="ICON_UNITOPERATION_TSOD_SILVER_CRASH_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNITOPERATION_TSOD_SILVER_CRASH_80"/>
+			<m_ObjectName text="ICON_UNITOPERATION_TSOD_SILVER_CRASH_80"/>
 		</Element>
 		<Element>
 			<m_EntryID text="LEADER_TSOD_BELSETIA_MORNINGSTAR_BACKGROUND"/>
