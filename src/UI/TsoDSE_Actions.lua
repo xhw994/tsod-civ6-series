@@ -241,6 +241,25 @@ local function RelayoutUnitPanel()
     end
 end
 
+-- One line per change of what the selection shows, so a missing button can be traced from the log.
+local m_sLastTrace = ""
+
+local function TraceRefresh(pUnit, bTower, bCrash)
+    local sLine
+    if pUnit == nil then
+        sLine = "no local unit selected"
+    else
+        local eType = pUnit:GetType()
+        sLine = "unit type " .. tostring(eType) .. ", owner " .. tostring(pUnit:GetOwner()) .. ", silver " .. tostring(IsSilver(pUnit:GetOwner()))
+            .. ", recon " .. tostring(m_ReconTypes[eType] == true) .. ", temple " .. tostring(eType == m_TempleType)
+            .. ", tower button " .. tostring(bTower) .. ", crash button " .. tostring(bCrash)
+    end
+    if sLine ~= m_sLastTrace then
+        m_sLastTrace = sLine
+        Log("refresh: " .. sLine)
+    end
+end
+
 local function Refresh()
     m_bDirty = false
     local bTower, bCrash = false, false
@@ -256,6 +275,7 @@ local function Refresh()
     Controls.BuildTowerButton:SetHide(not bTower)
     Controls.CrashButton:SetHide(not bCrash)
     RelayoutUnitPanel()
+    TraceRefresh(pUnit, bTower, bCrash)
 end
 
 local function OnUpdate()
@@ -317,7 +337,15 @@ local function CollectData()
     end
 end
 
+-- The per-frame update may not run for a context nobody shows, so a selection change also refreshes at once.
+local function OnSelectionChanged()
+    Log("selection changed")
+    Refresh()
+end
+
 local function OnInit()
+    -- An added in-game context starts hidden, and a hidden context gets no per-frame update.
+    ContextPtr:SetHide(false)
     CollectData()
     m_Dialog = PopupDialog:new("TsoDSE_CrashDialog")
     Controls.BuildTowerIcon:SetIcon(PickIcon(TOWER_ICONS))
@@ -326,7 +354,7 @@ local function OnInit()
     Controls.CrashButton:RegisterCallback(Mouse.eLClick, OnCrashClicked)
     ContextPtr:SetUpdate(OnUpdate)
 
-    Events.UnitSelectionChanged.Add(MarkDirty)
+    Events.UnitSelectionChanged.Add(OnSelectionChanged)
     Events.UnitMoveComplete.Add(MarkDirty)
     Events.UnitMovementPointsChanged.Add(MarkDirty)
     Events.UnitMovementPointsCleared.Add(MarkDirty)
@@ -338,6 +366,15 @@ local function OnInit()
     Events.PlayerTurnActivated.Add(MarkDirty)
     Events.LocalPlayerChanged.Add(MarkDirty)
     MoveIntoUnitPanel()
+    local iCivs, iRecon = 0, 0
+    for _ in pairs(m_SilverCivs) do iCivs = iCivs + 1 end
+    for _ in pairs(m_ReconTypes) do iRecon = iRecon + 1 end
+    Log("ready: silver civs " .. iCivs .. ", recon unit types " .. iRecon .. ", temple type " .. m_TempleType .. ", tower index " .. m_TowerIndex .. ", buttons in unit panel " .. tostring(m_bMoved))
+    local bOk, sState = pcall(function()
+        return "context hidden " .. tostring(ContextPtr:IsHidden()) .. ", size " .. tostring(ContextPtr:GetSizeX()) .. "x" .. tostring(ContextPtr:GetSizeY())
+    end)
+    Log(bOk and sState or ("context state unreadable: " .. tostring(sState)))
 end
 
+Log("script loaded")
 Events.LoadGameViewStateDone.Add(OnInit)

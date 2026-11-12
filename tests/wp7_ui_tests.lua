@@ -44,7 +44,15 @@ local function Setup(opts)
         function d:ShowOkCancelDialog(text, ok, cancel) table.insert(W.dialogs, { text = text, ok = ok, cancel = cancel }) end
         return d
     end }
-    ContextPtr = { SetUpdate = function(_, f) W.update = f end, LookUpControl = function(_, path) return W.lookup[path] end }
+    W.contextHidden = true
+    ContextPtr = {
+        SetUpdate = function(_, f) W.update = f end,
+        LookUpControl = function(_, path) return W.lookup[path] end,
+        SetHide = function(_, bHide) W.contextHidden = bHide end,
+        IsHidden = function() return W.contextHidden end,
+        GetSizeX = function() return 1920 end,
+        GetSizeY = function() return 1353 end,
+    }
     Mouse = { eLClick = 'click' }
     Events = setmetatable({}, { __index = function(t, k)
         local e = { Add = function(f) W.handlers[k] = W.handlers[k] or {}; table.insert(W.handlers[k], f) end }

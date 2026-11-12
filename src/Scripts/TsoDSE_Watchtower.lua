@@ -470,6 +470,30 @@ local function ForeignLandAllowed(iPlayer, iOwner)
     return true
 end
 
+-- One log line saying what the engine answered for the tower and for an official improvement on the same plot, so a refusal can be told apart from a call that failed.
+local function TraceEngineRefusal(iPlayer, pPlot, iTeam)
+    local function Name(sTable, iIndex)
+        if iIndex == nil or iIndex < 0 then
+            return 'none'
+        end
+        local bOk, tRow = pcall(function() return GameInfo[sTable][iIndex] end)
+        return bOk and tRow ~= nil and tRow[sTable == 'Terrains' and 'TerrainType' or (sTable == 'Features' and 'FeatureType' or 'ResourceType')] or ('#' .. tostring(iIndex))
+    end
+    local function Ask(iImprovement, iAsk)
+        if iImprovement == nil or iImprovement < 0 then
+            return 'no index'
+        end
+        local bOk, vAnswer = pcall(function() return ImprovementBuilder.CanHaveImprovement(pPlot, iImprovement, iAsk) end)
+        return bOk and tostring(vAnswer) or ('error: ' .. tostring(vAnswer))
+    end
+    local tFort = GameInfo.Improvements['IMPROVEMENT_FORT']
+    local iFort = tFort ~= nil and tFort.Index or -1
+    Log('engine refused plot ' .. pPlot:GetIndex() .. ': terrain ' .. Name('Terrains', pPlot:GetTerrainType()) .. ', feature ' .. Name('Features', pPlot:GetFeatureType())
+        .. ', resource ' .. Name('Resources', pPlot:GetResourceType()) .. ', owner ' .. tostring(pPlot:GetOwner()) .. ', tower index ' .. tostring(iTowerIndex)
+        .. ', tower/no team ' .. Ask(iTowerIndex, NO_TEAM) .. ', tower/team ' .. tostring(iTeam) .. ' ' .. Ask(iTowerIndex, iTeam or NO_TEAM)
+        .. ', fort/no team ' .. Ask(iFort, NO_TEAM))
+end
+
 -- Terrain, feature and conflict rules of the engine. Whether it counts foreign land as valid without the builder's team is unknown, so the team is tried second.
 local function EngineAllows(iPlayer, pPlot)
     local function Can(iTeam)
@@ -480,7 +504,11 @@ local function EngineAllows(iPlayer, pPlot)
         return true
     end
     local bTeamOk, iTeam = pcall(function() return Players[iPlayer]:GetTeam() end)
-    return bTeamOk and iTeam ~= nil and Can(iTeam)
+    if bTeamOk and iTeam ~= nil and Can(iTeam) then
+        return true
+    end
+    pcall(TraceEngineRefusal, iPlayer, pPlot, bTeamOk and iTeam or nil)
+    return false
 end
 
 -- Returns nil when the scout may build on its plot, otherwise the reason key.

@@ -77,12 +77,21 @@ local function OnButton()
 end
 
 local function OnInit()
+    -- An added in-game context starts hidden, so its button never shows until the context is shown.
+    ContextPtr:SetHide(false)
     Controls.LedgerButton:RegisterCallback(Mouse.eLClick, OnButton)
     Events.LocalPlayerTurnBegin.Add(Refresh)
     Events.PlayerTurnActivated.Add(function() Refresh() end)
     Events.LocalPlayerChanged.Add(Refresh)
     Events.CityTransfered.Add(function() Refresh() end)
     Refresh()
+    local bOk, sState = pcall(function()
+        return 'ledger button shown ' .. tostring(not Controls.LedgerButton:IsHidden())
+            .. ', context hidden ' .. tostring(ContextPtr:IsHidden()) .. ', context size ' .. tostring(ContextPtr:GetSizeX()) .. 'x' .. tostring(ContextPtr:GetSizeY())
+            .. ', button size ' .. tostring(Controls.LedgerButton:GetSizeX()) .. 'x' .. tostring(Controls.LedgerButton:GetSizeY())
+    end)
+    print('[TsoDSE] Sources: ready, ' .. (bOk and sState or ('state unreadable: ' .. tostring(sState))))
 end
 
+print('[TsoDSE] Sources: script loaded')
 Events.LoadGameViewStateDone.Add(OnInit)
