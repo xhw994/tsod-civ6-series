@@ -408,10 +408,8 @@ local function TestDeaths()
     w2.Events.UnitKilledInCombat.Call(0, u2.id, 1, 55)
     check(State(w2, 0) == 'TERMINATED', 'the combat receipt arriving later terminates')
 
-    -- disband: no termination, no garden, carrier gone
+    -- disband: the engine reports nothing, so a removal with no battle behind it is a disband: no termination, no garden, carrier gone
     local w3 = NewWorld(); LandTemple(w3)
-    local u3 = TheTemple(w3, 0)
-    w3.Events.UnitCommandStarted.Call(0, u3.id, 'DELETE', 0)
     RemoveTemple(w3, 0)
     TurnStart(w3, 0); TurnStart(w3, 0)
     check(State(w3, 0) == 'ALIVE' and w3.players[0]:GetProperty('TSOD_SILVER_TEMPLE_UNIT_ID') == nil, 'disbanding does not terminate')
@@ -420,24 +418,65 @@ local function TestDeaths()
     CompleteRefit(w3, 0, 1)
     check(Temples(w3, 0) == 0, 'no second temple after a disband')
 
-    -- unexplained removal: default is a death, found at the next turn start
-    local w4 = NewWorld(); LandTemple(w4)
-    RemoveTemple(w4, 0)
-    TurnStart(w4, 0)
-    check(State(w4, 0) == 'TERMINATED' and w4.players[0]:GetProperty('TSOD_SILVER_TEMPLE_END_REASON') == 3, 'an unexplained removal ends as UNKNOWN at the next turn start')
-    -- same, with the default flipped
-    local w5 = NewWorld(nil, { patchTemple = function(s) return (s:gsub('UNEXPLAINED_AS_DEATH = true', 'UNEXPLAINED_AS_DEATH = false')) end })
+    check(w3.players[0]:GetProperty('TSOD_SILVER_TEMPLE_END_REASON') == 4, 'reason code DISBAND is saved')
+
+    -- a combat event naming the temple, then a removal with no kill receipt: a battle death, found at the next turn start
+    for _, side in ipairs({ 'attacker', 'defender' }) do
+        local wc = NewWorld(); LandTemple(wc)
+        local uc = TheTemple(wc, 0)
+        if side == 'attacker' then
+            wc.GameEvents.OnCombatOccurred.Call(0, uc.id, 1, 77)
+        else
+            wc.GameEvents.OnCombatOccurred.Call(1, 77, 0, uc.id)
+        end
+        RemoveTemple(wc, 0)
+        check(State(wc, 0) == 'TERMINATED' and wc.players[0]:GetProperty('TSOD_SILVER_TEMPLE_END_REASON') == 2, 'the temple as ' .. side .. ' in a combat and then removed is a battle death')
+        check(Count(wc, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 1, 'the battle death opens the garden project (' .. side .. ')')
+    end
+
+    -- the combat happened during the enemy turn, the removal is found at the owner's next turn start
+    local wn = NewWorld(); LandTemple(wn)
+    local un = TheTemple(wn, 0)
+    wn.GameEvents.OnCombatOccurred.Call(1, 77, 0, un.id)
+    DropUnit(wn, un)
+    wn.turn = wn.turn + 1
+    TurnStart(wn, 0)
+    check(State(wn, 0) == 'TERMINATED' and wn.players[0]:GetProperty('TSOD_SILVER_TEMPLE_END_REASON') == 2, 'a combat one turn back still explains the removal')
+
+    -- an old battle does not turn a later disband into a death; the combat marker is saved with the player
+    local wo = NewWorld(); LandTemple(wo)
+    local uo = TheTemple(wo, 0)
+    wo.GameEvents.OnCombatOccurred.Call(0, uo.id, 1, 77)
+    wo.turn = wo.turn + 5
+    wo = NewWorld(wo)
+    RemoveTemple(wo, 0)
+    TurnStart(wo, 0)
+    check(State(wo, 0) == 'ALIVE' and wo.players[0]:GetProperty('TSOD_SILVER_TEMPLE_END_REASON') == 4, 'a battle five turns back does not make a disband a death')
+
+    -- combat events about other units or other players leave the temple alone
+    local wm = NewWorld(); LandTemple(wm)
+    local um = TheTemple(wm, 0)
+    wm.GameEvents.OnCombatOccurred.Call(0, um.id + 50, 1, 77)
+    wm.GameEvents.OnCombatOccurred.Call(2, um.id, 1, 77)
+    wm.GameEvents.OnCombatOccurred.Call(-1, -1, 0, -1)
+    wm.GameEvents.OnCombatOccurred.Call(nil, nil, nil, nil)
+    RemoveTemple(wm, 0)
+    TurnStart(wm, 0)
+    check(State(wm, 0) == 'ALIVE' and wm.players[0]:GetProperty('TSOD_SILVER_TEMPLE_END_REASON') == 4, 'combats of other units or players do not explain the removal')
+
+    -- the removal-without-receipt default can be flipped to death
+    local w5 = NewWorld(nil, { patchTemple = function(s) return (s:gsub('UNEXPLAINED_AS_DEATH = false', 'UNEXPLAINED_AS_DEATH = true')) end })
     LandTemple(w5)
     RemoveTemple(w5, 0)
     TurnStart(w5, 0)
-    check(State(w5, 0) == 'ALIVE' and w5.players[0]:GetProperty('TSOD_SILVER_TEMPLE_UNIT_ID') == nil, 'with the default flipped an unexplained removal is a disband')
+    check(State(w5, 0) == 'TERMINATED' and w5.players[0]:GetProperty('TSOD_SILVER_TEMPLE_END_REASON') == 3, 'with the default flipped an unexplained removal ends as UNKNOWN at the next turn start')
 
     -- unit lost while the game was not running the events (a load): detected at the turn start
     local w6 = NewWorld(); LandTemple(w6)
     DropUnit(w6, TheTemple(w6, 0))
     w6 = NewWorld(w6)
     TurnStart(w6, 0)
-    check(State(w6, 0) == 'TERMINATED', 'a missing unit with no event is resolved at the turn start after a load')
+    check(State(w6, 0) == 'ALIVE' and w6.players[0]:GetProperty('TSOD_SILVER_TEMPLE_UNIT_ID') == nil, 'a missing unit with no event is resolved at the turn start after a load (a disband by default)')
 
     -- a removal that does not remove the unit is ignored
     local w7 = NewWorld(); LandTemple(w7)

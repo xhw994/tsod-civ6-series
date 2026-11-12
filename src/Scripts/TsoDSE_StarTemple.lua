@@ -17,21 +17,25 @@ local KEY_PENDING = 'TSOD_SILVER_TEMPLE_PENDING'            -- id of the city wh
 local KEY_REMOVED = 'TSOD_SILVER_TEMPLE_REMOVED_TURN'       -- turn of a removal that no receipt explained yet
 local KEY_REASON = 'TSOD_SILVER_TEMPLE_END_REASON'          -- 1 crash, 2 death, 3 unexplained removal, 4 disbanded
 local KEY_CRASH_TXN = 'TSOD_SILVER_CRASH_TXN'               -- written by TsoDSE_Commands from the start of a crash until the owner's next turn
+local KEY_COMBAT_TURN = 'TSOD_SILVER_TEMPLE_COMBAT_TURN'    -- last game turn in which the temple attacked or was attacked
 
 local S = { LOCKED = 0, AVAILABLE = 1, ALIVE = 2, TERMINATED = 3, GARDEN_SETTLED = 4 }
 local STATE_NAMES = { [0] = 'LOCKED', 'AVAILABLE', 'ALIVE', 'TERMINATED', 'GARDEN_SETTLED' }
 local NEXT_STATE = { [S.LOCKED] = S.AVAILABLE, [S.AVAILABLE] = S.ALIVE, [S.ALIVE] = S.TERMINATED, [S.TERMINATED] = S.GARDEN_SETTLED }
 local REASON_CODES = { CRASH = 1, DEATH = 2, UNKNOWN = 3, DISBAND = 4 }
 
--- A removal with no combat or disband receipt is treated as a death, so a missing combat event cannot lock the garden; set false to treat it as a disband.
-local UNEXPLAINED_AS_DEATH = true
+-- Nothing identifies a delete to Gameplay: a Gameplay UnitCommandStarted subscription gets no call for it, and neither does the UI's UnitCommandStarted.
+-- A removal is therefore a battle death only when the temple fought in the last COMBAT_WINDOW turns (GameEvents.OnCombatOccurred, or UnitKilledInCombat);
+-- a removal with no crash and no such combat is a disband. Set true to treat an unexplained removal as a death instead.
+local UNEXPLAINED_AS_DEATH = false
+local COMBAT_WINDOW = 1
 local LANDING_RANGE = 2
 local NOTIFY_SLOT = 'USER_DEFINED_7'
 
 local Temple = {}
 local tSilverCivs = {}
 local tCombatReceipts = {}      -- ["player:unit"] = true, this session only
-local tDisbandReceipts = {}
+local bCombatEventSeen, bKilledEventSeen = false, false
 local iUnitType, iProject, iTech, iCarrier = -1, -1, -1, -1
 local hNotify = nil
 
@@ -246,7 +250,7 @@ local function Terminate(iPlayer, sReason)
     return true
 end
 
--- A temple that was disbanded stays ALIVE in the saved state with no unit: no garden, no new temple, no faith bonus.
+-- A temple that was disbanded (or removed with no battle behind it) stays ALIVE in the saved state with no unit: no garden, no new temple, no faith bonus.
 local function Forfeit(iPlayer)
     local pPlayer = Players[iPlayer]
     pPlayer:SetProperty(KEY_REASON, REASON_CODES.DISBAND)
@@ -259,6 +263,15 @@ end
 
 local function ReceiptKey(iPlayer, iUnit)
     return tostring(iPlayer) .. ':' .. tostring(iUnit)
+end
+
+-- True when the temple was killed by a combat event this session, or fought in the current or previous turn (the owner's turn start finds a removal made during the enemy's turn).
+local function HasCombatReceipt(iPlayer, iUnit)
+    if tCombatReceipts[ReceiptKey(iPlayer, iUnit)] then
+        return true
+    end
+    local iFought = Players[iPlayer]:GetProperty(KEY_COMBAT_TURN)
+    return iFought ~= nil and Game.GetCurrentGameTurn() - iFought <= COMBAT_WINDOW
 end
 
 -- The crash command's player-wide marker (WP7 key); the same fact ExposedMembers.TsoDSE_Commands.IsCrashing reports.
@@ -274,11 +287,8 @@ local function ResolveRemoval(iPlayer)
         pPlayer:SetProperty(KEY_REMOVED, nil)
         return
     end
-    local sKey = ReceiptKey(iPlayer, iUnit)
-    if tCombatReceipts[sKey] then
+    if HasCombatReceipt(iPlayer, iUnit) then
         Terminate(iPlayer, 'DEATH')
-    elseif tDisbandReceipts[sKey] then
-        Forfeit(iPlayer)
     elseif UNEXPLAINED_AS_DEATH then
         Terminate(iPlayer, 'UNKNOWN')
     else
@@ -289,6 +299,10 @@ end
 -- ---------------------------------------------------------------- events
 
 local function OnUnitKilledInCombat(iKilledPlayer, iKilledUnit)
+    if not bKilledEventSeen then
+        bKilledEventSeen = true
+        Log('UnitKilledInCombat reaches this script')
+    end
     local pPlayer = Players[iKilledPlayer]
     if pPlayer == nil or pPlayer:GetProperty(KEY_UNIT) ~= iKilledUnit or ReadState(iKilledPlayer) ~= S.ALIVE then
         return
@@ -300,15 +314,26 @@ local function OnUnitKilledInCombat(iKilledPlayer, iKilledUnit)
     end
 end
 
-local function OnUnitCommandStarted(iPlayer, iUnit, hCommand)
-    local pPlayer = Players[iPlayer]
-    if pPlayer == nil or UnitCommandTypes == nil or hCommand ~= UnitCommandTypes.DELETE or pPlayer:GetProperty(KEY_UNIT) ~= iUnit then
+local function MarkFought(iPlayer, iUnit)
+    local pPlayer = iPlayer ~= nil and Players[iPlayer] or nil
+    if pPlayer == nil or iUnit == nil or pPlayer:GetProperty(KEY_UNIT) ~= iUnit or ReadState(iPlayer) ~= S.ALIVE then
         return
     end
-    tDisbandReceipts[ReceiptKey(iPlayer, iUnit)] = true
+    pPlayer:SetProperty(KEY_COMBAT_TURN, Game.GetCurrentGameTurn())
+    Log('player ' .. iPlayer .. ' temple took part in a combat')
 end
 
--- UnitRemovedFromMap carries no reason: the crash path, a combat receipt and a disband receipt are the only ways to tell the causes apart.
+-- Every combat the engine reports: the temple's own battles are what separates a battle death from a disband.
+local function OnCombatOccurred(iAttackerPlayer, iAttackerUnit, iDefenderPlayer, iDefenderUnit)
+    if not bCombatEventSeen then
+        bCombatEventSeen = true
+        Log('OnCombatOccurred reaches this script')
+    end
+    MarkFought(iAttackerPlayer, iAttackerUnit)
+    MarkFought(iDefenderPlayer, iDefenderUnit)
+end
+
+-- UnitRemovedFromMap carries no reason: the crash path and a combat receipt are the only ways to tell the causes apart.
 local function OnUnitRemovedFromMap(iPlayer, iUnit)
     local pPlayer = Players[iPlayer]
     if pPlayer == nil or pPlayer:GetProperty(KEY_UNIT) ~= iUnit or ReadState(iPlayer) ~= S.ALIVE then
@@ -317,11 +342,8 @@ local function OnUnitRemovedFromMap(iPlayer, iUnit)
     if StoredTemple(iPlayer) ~= nil or CrashInProgress(iPlayer) then
         return
     end
-    local sKey = ReceiptKey(iPlayer, iUnit)
-    if tCombatReceipts[sKey] then
+    if HasCombatReceipt(iPlayer, iUnit) then
         Terminate(iPlayer, 'DEATH')
-    elseif tDisbandReceipts[sKey] then
-        Forfeit(iPlayer)
     else
         pPlayer:SetProperty(KEY_REMOVED, Game.GetCurrentGameTurn())
     end
@@ -427,7 +449,7 @@ local function Initialize()
     Subscribe('CityProjectCompleted', function() Events.CityProjectCompleted.Add(OnProjectCompleted) end)
     Subscribe('UnitRemovedFromMap', function() Events.UnitRemovedFromMap.Add(OnUnitRemovedFromMap) end)
     Subscribe('UnitKilledInCombat', function() Events.UnitKilledInCombat.Add(OnUnitKilledInCombat) end)
-    Subscribe('UnitCommandStarted', function() Events.UnitCommandStarted.Add(OnUnitCommandStarted) end)
+    Subscribe('OnCombatOccurred', function() GameEvents.OnCombatOccurred.Add(OnCombatOccurred) end)
     Subscribe('PlayerTurnStarted', function() GameEvents.PlayerTurnStarted.Add(OnPlayerTurn) end)
     -- Second entry point after a load; every step above is safe to repeat.
     Subscribe('PlayerTurnActivated', function() Events.PlayerTurnActivated.Add(OnPlayerTurn) end)
