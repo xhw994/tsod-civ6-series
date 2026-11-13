@@ -34,7 +34,6 @@ local FAIL_TEXT = {
     INVALID_PLOT = "LOC_TSOD_SILVER_TOWER_FAIL_INVALID_PLOT",
     OWN_LAND = "LOC_TSOD_SILVER_TOWER_FAIL_OWN_LAND",
     AT_WAR = "LOC_TSOD_SILVER_TOWER_FAIL_AT_WAR",
-    NO_PERMISSION = "LOC_TSOD_SILVER_TOWER_FAIL_NO_PERMISSION",
     PLACE_FAILED = "LOC_TSOD_SILVER_TOWER_FAIL_PLACE_FAILED",
 }
 
@@ -125,18 +124,8 @@ local function TowerBlockReason(pUnit)
     local iOwner = pPlot:GetOwner()
     if iOwner == iLocal then
         return "OWN_LAND"
-    elseif iOwner >= 0 then
-        local pDiplomacy = Players[iLocal]:GetDiplomacy()
-        if pDiplomacy:IsAtWarWith(iOwner) then
-            return "AT_WAR"
-        end
-        local pOwner = Players[iOwner]
-        if pOwner ~= nil and pOwner:IsMajor() then
-            local bOk, bAllowed = pcall(function() return pDiplomacy:HasAllied(iOwner) or pDiplomacy:HasOpenBordersFrom(iOwner) end)
-            if bOk and not bAllowed then
-                return "NO_PERMISSION"
-            end
-        end
+    elseif iOwner >= 0 and Players[iLocal]:GetDiplomacy():IsAtWarWith(iOwner) then
+        return "AT_WAR"
     end
     return nil
 end

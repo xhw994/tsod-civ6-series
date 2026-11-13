@@ -348,14 +348,11 @@ local function TestBuildLegality()
     ok, why = ExposedMembers.TsoDSE_Watchtower.TryBuild(0, s9.id, { X = 1, Y = 1 })
     check(ok == false and why == 'STALE_PLOT', 'a plot that differs from the unit\'s own is refused')
 
-    -- foreign land: open borders, no permission, war, minor power, allied
+    -- foreign land: a major civilization, war, an ally, a minor power. The scout standing there is the permission, so no open borders data is read.
     local f1 = Scout(silver, 3, 9)
     W.plots[9 * MAP_W + 3].owner = 1
-    ok, why = Build(silver, f1)
-    check(ok == false and why == 'NO_PERMISSION', 'foreign land without open borders is refused')
-    silver.openBorders[1] = true
     ok = Build(silver, f1)
-    check(ok == true and Tower(W.plots[9 * MAP_W + 3]), 'open borders allow a tower on foreign land')
+    check(ok == true and Tower(W.plots[9 * MAP_W + 3]), 'a major civilization\'s land is allowed when not at war')
     check(W.plots[9 * MAP_W + 3].owner == 1, 'the tile keeps its owner')
     local f2 = Scout(silver, 4, 9)
     W.plots[9 * MAP_W + 4].owner = 1
@@ -363,7 +360,6 @@ local function TestBuildLegality()
     ok, why = Build(silver, f2)
     check(ok == false and why == 'AT_WAR', 'land of a civilization at war is refused')
     silver.war[1] = nil
-    silver.openBorders[1] = nil
     silver.allied[1] = true
     ok = Build(silver, f2)
     check(ok == true, 'an ally\'s land is allowed')

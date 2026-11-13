@@ -179,13 +179,10 @@ local function TestScout()
     check(Controls.BuildTowerButton.hidden == false and Controls.BuildTowerButton.disabled == true and string.find(Controls.BuildTowerButton.tip, 'FAIL_OWN_LAND', 1, true) ~= nil, 'own land disables the button and says why')
     W.Plot(5, 5).owner = -1
 
-    -- foreign land
+    -- foreign land: only war disables it
     W.Plot(5, 5).owner = 1
     Select(s)
-    check(Controls.BuildTowerButton.disabled == true and string.find(Controls.BuildTowerButton.tip, 'FAIL_NO_PERMISSION', 1, true) ~= nil, 'foreign land without open borders is disabled')
-    W.diplo.open[1] = true
-    Select(s)
-    check(Controls.BuildTowerButton.disabled == false, 'open borders enable it')
+    check(Controls.BuildTowerButton.disabled == false, 'a major civilization\'s land enables it')
     W.diplo.war[1] = true
     Select(s)
     check(Controls.BuildTowerButton.disabled == true and string.find(Controls.BuildTowerButton.tip, 'FAIL_AT_WAR', 1, true) ~= nil, 'war disables it')

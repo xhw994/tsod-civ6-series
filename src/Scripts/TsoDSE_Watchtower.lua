@@ -31,7 +31,6 @@ local FAIL_TEXT = {
     INVALID_PLOT = 'LOC_TSOD_SILVER_TOWER_FAIL_INVALID_PLOT',
     OWN_LAND = 'LOC_TSOD_SILVER_TOWER_FAIL_OWN_LAND',
     AT_WAR = 'LOC_TSOD_SILVER_TOWER_FAIL_AT_WAR',
-    NO_PERMISSION = 'LOC_TSOD_SILVER_TOWER_FAIL_NO_PERMISSION',
     PLACE_FAILED = 'LOC_TSOD_SILVER_TOWER_FAIL_PLACE_FAILED',
 }
 
@@ -45,7 +44,6 @@ local tRecentRemoved = {}         -- [player] = list of { turn, type, plot, char
 local tVisionApplied = {}         -- [plot index] = founder whose references this session holds
 local tVisionAppliedTurn = {}     -- [plot index] = turn the references were added
 local tVisionChecked = {}         -- [plot index] = true once the references were seen to work
-local bPermissionWarned = false
 
 local function Log(sText)
     print('[TsoDSE] Watchtower: ' .. sText)
@@ -439,33 +437,16 @@ end
 
 -- ---------------------------------------------------------------- build rules
 
--- Foreign land is legal only where the scout may stand and the owner is not an enemy: allied, open borders, or a minor power.
+-- Foreign land is legal unless the owner is an enemy. No permission is read: Gameplay cannot read open borders, and none is needed.
+-- The engine keeps a unit out of foreign territory without open borders, an alliance grants open borders, and until its owner has
+-- the Early Empire civic a civilization's borders are open to everyone. So a scout standing on the plot already has the permission.
 local function ForeignLandAllowed(iPlayer, iOwner)
     local pOwner = Players[iOwner]
     if pOwner == nil or not pOwner:IsAlive() then
         return false, 'INVALID_PLOT'
     end
-    local pDiplomacy = Players[iPlayer]:GetDiplomacy()
-    if pDiplomacy:IsAtWarWith(iOwner) then
+    if Players[iPlayer]:GetDiplomacy():IsAtWarWith(iOwner) then
         return false, 'AT_WAR'
-    end
-    if not pOwner:IsMajor() then
-        return true
-    end
-    local bOk, bAllied = pcall(function() return pDiplomacy:HasAllied(iOwner) end)
-    if bOk and bAllied == true then
-        return true
-    end
-    local bOpenOk, bOpen = pcall(function() return pDiplomacy:HasOpenBordersFrom(iOwner) end)
-    if bOpenOk then
-        if bOpen == true then
-            return true
-        end
-        return false, 'NO_PERMISSION'
-    end
-    if not bPermissionWarned then
-        bPermissionWarned = true
-        Log('HasOpenBordersFrom is not available here; foreign land is allowed where the scout stands and no war exists')
     end
     return true
 end

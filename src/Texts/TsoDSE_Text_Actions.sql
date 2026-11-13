@@ -34,8 +34,6 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_OWN_LAND', 'Watchtowers can only be built outside own borders.'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_AT_WAR', '不能在交战国的领土上建造监视塔。'),
     ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_AT_WAR', 'A Watchtower cannot be built in the territory of a civilization at war.'),
-    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_NO_PERMISSION', '在他国领土上建造监视塔，需要对方开放边界或与其结为同盟。'),
-    ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_NO_PERMISSION', 'Building in foreign territory needs open borders or an alliance with its owner.'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_PLACE_FAILED', '监视塔未能建成，没有消耗建造机会。'),
     ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_PLACE_FAILED', 'The Watchtower could not be built; no build was used.'),
 
