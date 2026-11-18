@@ -47,7 +47,7 @@ INSERT INTO CivilizationTraits (CivilizationType, TraitType)
 VALUES
     ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'TRAIT_CIVILIZATION_IMPROVEMENT_TSOD_SILVER_WATCHTOWER');
 
--- 4. Garrison sight: Silver units standing on a tower see 2 further and through forest and jungle (Sailor watchtower and Joao III patterns).
+-- 4. Garrison sight (the ability has no name or description, so no unit panel lists it; the improvement text explains it): Silver units standing on a tower see 2 further and through forest and jungle (Sailor watchtower and Joao III patterns).
 -- Unit abilities with CLASS_ALL_UNITS are granted by the trait modifier, the plot test is on the unit's own plot.
 INSERT INTO Requirements (RequirementId, RequirementType, Inverse)
 VALUES
@@ -73,9 +73,7 @@ VALUES
 -- Elder War Cry is Inactive: the script attaches it with ChangeAbilityCount, nothing grants it by itself.
 INSERT INTO UnitAbilities (UnitAbilityType, Name, Description, Inactive)
 VALUES
-    ('ABILITY_TSOD_SILVER_WATCHTOWER_SIGHT',
-     'LOC_ABILITY_TSOD_SILVER_WATCHTOWER_SIGHT_NAME',
-     'LOC_ABILITY_TSOD_SILVER_WATCHTOWER_SIGHT_DESCRIPTION', 1),
+    ('ABILITY_TSOD_SILVER_WATCHTOWER_SIGHT', NULL, NULL, 1),
     ('ABILITY_TSOD_SILVER_ELDER_WARCRY',
      'LOC_ABILITY_TSOD_SILVER_ELDER_WARCRY_NAME',
      'LOC_ABILITY_TSOD_SILVER_ELDER_WARCRY_DESCRIPTION', 1);

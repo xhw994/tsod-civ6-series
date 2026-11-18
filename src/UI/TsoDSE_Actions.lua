@@ -267,7 +267,41 @@ local function Refresh()
     TraceRefresh(pUnit, bTower, bCrash)
 end
 
+-- The crash effect: Gameplay writes the crash tile and a counter to ExposedMembers.TsoDSE_CrashFx; every client plays the one-off WMD blast when the counter moves.
+-- The effect name is registered in ArtDefs/VFX.artdef (NormalVFX). It is shown only where the local player can see the tile.
+local CRASH_EFFECT = "TSOD_SILVER_TEMPLE_CRASH"
+local m_iLastCrashFx = 0
+
+local function CrashFxCounter()
+    local tFx = ExposedMembers ~= nil and ExposedMembers.TsoDSE_CrashFx or nil
+    return tFx ~= nil and tFx.seq or 0, tFx
+end
+
+local function PlayCrashEffect()
+    local iSeq, tFx = CrashFxCounter()
+    if iSeq == m_iLastCrashFx then
+        return
+    end
+    m_iLastCrashFx = iSeq
+    if tFx == nil then
+        return
+    end
+    local iLocal = Game.GetLocalPlayer()
+    local bVisible = true
+    if iLocal ~= nil and iLocal >= 0 then
+        local bOk, bResult = pcall(function() return Players[iLocal]:GetVisibility():IsVisible(tFx.x, tFx.y) end)
+        if bOk then
+            bVisible = bResult == true
+        end
+    end
+    if bVisible then
+        local bOk, sErr = pcall(function() WorldView.PlayEffectAtXY(CRASH_EFFECT, tFx.x, tFx.y, true) end)
+        Log("crash effect at (" .. tFx.x .. "," .. tFx.y .. ") " .. (bOk and "played" or ("failed: " .. tostring(sErr))))
+    end
+end
+
 local function OnUpdate()
+    PlayCrashEffect()
     if m_bDirty then
         Refresh()
     end
@@ -341,6 +375,7 @@ local function OnInit()
     Controls.CrashIcon:SetIcon(PickIcon(CRASH_ICONS))
     Controls.BuildTowerButton:RegisterCallback(Mouse.eLClick, OnBuildTower)
     Controls.CrashButton:RegisterCallback(Mouse.eLClick, OnCrashClicked)
+    m_iLastCrashFx = CrashFxCounter()
     ContextPtr:SetUpdate(OnUpdate)
 
     Events.UnitSelectionChanged.Add(OnSelectionChanged)

@@ -251,6 +251,10 @@ function Commands.Crash(iPlayer, iUnit)
         return false, 'KILL_FAILED'
     end
 
+    -- The blast effect is played by the UI contexts (Actions.lua) when this counter moves.
+    ExposedMembers = ExposedMembers or {}
+    local tOld = ExposedMembers.TsoDSE_CrashFx
+    ExposedMembers.TsoDSE_CrashFx = { x = iX, y = iY, seq = (tOld ~= nil and tOld.seq or 0) + 1 }
     NotifyTempleTerminated(iPlayer)
     StartWarcry(iPlayer, iX, iY)
     Log('player ' .. iPlayer .. ' crashed the temple at (' .. iX .. ',' .. iY .. '), removed ' .. iRemoved .. ' other units')

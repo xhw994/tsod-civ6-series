@@ -192,6 +192,9 @@
     <Content Include="ArtDefs\Units.artdef">
       <SubType>Content</SubType>
     </Content>
+    <Content Include="ArtDefs\VFX.artdef">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="ArtDefs\WonderMovie.artdef">
       <SubType>Content</SubType>
     </Content>

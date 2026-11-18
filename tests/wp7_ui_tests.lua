@@ -256,7 +256,37 @@ local function TestNoUnitPanel()
     check(Controls.BuildTowerButton.hidden == false, 'and still work there')
 end
 
-for i, fTest in ipairs({ TestScout, TestTemple, TestNoUnitPanel }) do
+local function TestCrashEffect()
+    Setup()
+    local played = {}
+    WorldView = { PlayEffectAtXY = function(name, x, y, force) table.insert(played, { name = name, x = x, y = y, force = force }) end }
+    ExposedMembers = {}
+    LoadScript()
+    W.update()
+    check(#played == 0, 'no effect without a crash')
+    ExposedMembers.TsoDSE_CrashFx = { x = 7, y = 9, seq = 1 }
+    W.update()
+    check(#played == 1 and played[1].name == 'TSOD_SILVER_TEMPLE_CRASH' and played[1].x == 7 and played[1].y == 9 and played[1].force == true, 'a crash plays the blast effect once at its tile')
+    W.update()
+    check(#played == 1, 'the same crash does not play again')
+    ExposedMembers.TsoDSE_CrashFx = { x = 3, y = 4, seq = 2 }
+    Players[0].GetVisibility = function() return { IsVisible = function() return false end } end
+    W.update()
+    check(#played == 1, 'a crash out of sight plays nothing')
+    ExposedMembers.TsoDSE_CrashFx = { x = 5, y = 6, seq = 3 }
+    Players[0].GetVisibility = function() return { IsVisible = function() return true end } end
+    W.update()
+    check(#played == 2 and played[2].x == 5, 'a later crash in sight plays')
+    -- a loaded game starts from the current counter and does not replay an old crash
+    Setup()
+    played = {}
+    ExposedMembers = { TsoDSE_CrashFx = { x = 1, y = 1, seq = 4 } }
+    LoadScript()
+    W.update()
+    check(#played == 0, 'a crash from before the load is not replayed')
+end
+
+for i, fTest in ipairs({ TestScout, TestTemple, TestNoUnitPanel, TestCrashEffect }) do
     local ok, err = pcall(fTest)
     if not ok then failures = failures + 1; io.write('ERROR in test ' .. i .. ': ' .. tostring(err) .. '\n') end
 end

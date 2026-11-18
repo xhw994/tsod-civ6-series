@@ -1,5 +1,5 @@
 -- WP3 Ancestral Grove: replaces the Preserve (DistrictReplaces) at half cost and carries the Preserve's own rows over (source: the Vietnam pack Districts file).
--- The Silver production bonus around the Grove/Garden/Sanctuary is a player plot-yield modifier (one definition per plot, so overlapping districts never stack it).
+-- The Silver production bonus (+3 with the Grove building, +2 more with Guilds, +5 with the Sanctuary) is a player plot-yield modifier (one definition per plot, so overlapping districts never stack it).
 
 -- 1. Types, district row, replacement, civ trait
 INSERT INTO Types (Type, Kind) VALUES
@@ -22,6 +22,12 @@ VALUES
 
 INSERT INTO DistrictReplaces (CivUniqueDistrictType, ReplacesDistrictType)
 VALUES ('DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE', 'DISTRICT_PRESERVE');
+
+-- Built only on Woods or Rainforest, which stay on the tile (the Kongo Mbanza rows).
+INSERT INTO District_RequiredFeatures (DistrictType, FeatureType)
+VALUES
+    ('DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE', 'FEATURE_FOREST'),
+    ('DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE', 'FEATURE_JUNGLE');
 
 INSERT INTO Traits (TraitType, Name)
 VALUES ('TRAIT_CIVILIZATION_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE', 'LOC_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_NAME');
@@ -126,13 +132,13 @@ INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
 
 INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('TSOD_SILVER_FOREST_NEAR_GROVE_PRODUCTION', 'YieldType', 'YIELD_PRODUCTION'),
-    ('TSOD_SILVER_FOREST_NEAR_GROVE_PRODUCTION', 'Amount', '1'),
+    ('TSOD_SILVER_FOREST_NEAR_GROVE_PRODUCTION', 'Amount', '3'),
     ('TSOD_SILVER_FOREST_NEAR_GUILDS_PRODUCTION', 'YieldType', 'YIELD_PRODUCTION'),
     ('TSOD_SILVER_FOREST_NEAR_GUILDS_PRODUCTION', 'Amount', '2'),
     ('TSOD_SILVER_FOREST_NEAR_SANCTUARY_PRODUCTION', 'YieldType', 'YIELD_PRODUCTION'),
     ('TSOD_SILVER_FOREST_NEAR_SANCTUARY_PRODUCTION', 'Amount', '5'),
     ('TSOD_SILVER_JUNGLE_NEAR_GROVE_PRODUCTION', 'YieldType', 'YIELD_PRODUCTION'),
-    ('TSOD_SILVER_JUNGLE_NEAR_GROVE_PRODUCTION', 'Amount', '1'),
+    ('TSOD_SILVER_JUNGLE_NEAR_GROVE_PRODUCTION', 'Amount', '3'),
     ('TSOD_SILVER_JUNGLE_NEAR_GUILDS_PRODUCTION', 'YieldType', 'YIELD_PRODUCTION'),
     ('TSOD_SILVER_JUNGLE_NEAR_GUILDS_PRODUCTION', 'Amount', '2'),
     ('TSOD_SILVER_JUNGLE_NEAR_SANCTUARY_PRODUCTION', 'YieldType', 'YIELD_PRODUCTION'),

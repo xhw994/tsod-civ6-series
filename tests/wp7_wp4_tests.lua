@@ -552,6 +552,7 @@ local function TestCrash()
     local alive = {}
     local ok = ExposedMembers.TsoDSE_Commands.Crash(0, temple.id)
     check(ok == true, 'the crash runs')
+    check(ExposedMembers.TsoDSE_CrashFx ~= nil and ExposedMembers.TsoDSE_CrashFx.seq == 1 and ExposedMembers.TsoDSE_CrashFx.x == temple:GetX() and ExposedMembers.TsoDSE_CrashFx.y == temple:GetY(), 'the blast effect counter and tile are set for the UI')
     for name, u in pairs(c) do alive[name] = u.owner:GetUnits():FindID(u.id) ~= nil end
     check(not alive.centerOwn and not alive.centerEnemy and not alive.ringBuilder and not alive.ringMinor and not alive.ringSea and not alive.ringAir,
         'every unit within one tile goes, whoever owns it and whatever it is')
