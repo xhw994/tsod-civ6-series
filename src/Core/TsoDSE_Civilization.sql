@@ -31,11 +31,11 @@ INSERT INTO CivilizationTraits (CivilizationType, TraitType)
 VALUES
     ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE');
 
--- 4. Start bias: forest is favored, not guaranteed (lower Tier = stronger bias)
+-- 4. Start bias: forest is the strongest tier, rainforest one step below (lower Tier = stronger bias)
 INSERT INTO StartBiasFeatures (CivilizationType, FeatureType, Tier)
 VALUES
-    ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'FEATURE_FOREST', 2),
-    ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'FEATURE_JUNGLE', 3);
+    ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'FEATURE_FOREST', 1),
+    ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'FEATURE_JUNGLE', 2);
 
 -- 5. City names: 20, capital first
 -- Insertion order is the auto-increment ID order; the game picks names in this order (random within RandomCityNameDepth).
