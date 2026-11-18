@@ -136,7 +136,7 @@ local function ShowTowerButton(pUnit)
         return false
     end
     local sReason = TowerBlockReason(pUnit)
-    local sTip = Locale.Lookup("LOC_TSOD_SILVER_TOWER_BUTTON_NAME") .. "[NEWLINE][NEWLINE]" .. Locale.Lookup("LOC_TSOD_SILVER_TOWER_BUTTON_DESCRIPTION", iCharges)
+    local sTip = Locale.Lookup("LOC_TSOD_SILVER_TOWER_BUTTON_NAME") .. "[NEWLINE][NEWLINE]" .. Locale.Lookup("LOC_TSOD_SILVER_TOWER_BUTTON_DESCRIPTION")
     if sReason ~= nil then
         sTip = sTip .. "[NEWLINE][NEWLINE][COLOR:Red]" .. Locale.Lookup(FAIL_TEXT[sReason] or FAIL_TEXT.PLACE_FAILED) .. "[ENDCOLOR]"
     end

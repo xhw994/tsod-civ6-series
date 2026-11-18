@@ -1,4 +1,4 @@
--- WP8 Quiet Garden: national project, display building and the permanent Grove bonus. Data only; the claim lock and the carrier sync are in Scripts/TsoDSE_QuietGarden.lua.
+-- WP8 Serene Garden: national project, display building and the permanent Grove bonus. Data only; the claim lock and the carrier sync are in Scripts/TsoDSE_SereneGarden.lua.
 -- Loads before TsoDSE_StarTemple.sql (same action, file-name order), so nothing here may depend on that file's rows.
 
 -- 1. Types
@@ -6,9 +6,10 @@ INSERT INTO Types (Type, Kind)
 VALUES
     ('PROJECT_TSOD_SILVER_SETTLE_GARDEN',              'KIND_PROJECT'),
     ('MODIFIER_PLAYER_ALLOW_PROJECT_TSOD_SILVER_GARDEN', 'KIND_MODIFIER'),
-    ('BUILDING_TSOD_SILVER_QUIET_GARDEN',              'KIND_BUILDING'),
+    ('BUILDING_TSOD_SILVER_SERENE_GARDEN',              'KIND_BUILDING'),
     ('BUILDING_TSOD_SILVER_GARDEN_RIGHT',              'KIND_BUILDING'),
-    ('BUILDING_TSOD_SILVER_GARDEN_LEGACY',             'KIND_BUILDING');
+    ('BUILDING_TSOD_SILVER_GARDEN_LEGACY',             'KIND_BUILDING'),
+    ('TRAIT_CIVILIZATION_BUILDING_TSOD_SILVER_SERENE_GARDEN', 'KIND_TRAIT');
 
 -- 2. Project: fixed 30 (no progression model, scales with game speed only), once per player. No PrereqCivic/PrereqTech/PrereqDistrict: the other civs' trees would list it.
 INSERT INTO Projects
@@ -24,19 +25,30 @@ VALUES
 
 -- 3. Buildings. The display building is the visible module of the finishing city: zero upkeep, no production and no purchase (MustPurchase without PurchaseYield).
 -- RIGHT and LEGACY are internal carriers kept by Lua from the saved state: RIGHT opens the project, LEGACY holds the national Grove bonus.
-INSERT INTO Buildings
-    (BuildingType, Name, Description, Cost, PrereqDistrict, MustPurchase, Maintenance, InternalOnly)
+-- The display building carries a civilization trait so that the official unique-building historic moment (MOMENT_BUILDING_CONSTRUCTED_FIRST_UNIQUE) can fire when it is placed.
+INSERT INTO Traits (TraitType, Name, Description)
 VALUES
-    ('BUILDING_TSOD_SILVER_QUIET_GARDEN',
-     'LOC_BUILDING_TSOD_SILVER_QUIET_GARDEN_NAME',
-     'LOC_BUILDING_TSOD_SILVER_QUIET_GARDEN_DESCRIPTION',
-     1, 'DISTRICT_CITY_CENTER', 1, 0, 0),
+    ('TRAIT_CIVILIZATION_BUILDING_TSOD_SILVER_SERENE_GARDEN',
+     'LOC_BUILDING_TSOD_SILVER_SERENE_GARDEN_NAME',
+     'LOC_BUILDING_TSOD_SILVER_SERENE_GARDEN_DESCRIPTION');
+
+INSERT INTO CivilizationTraits (CivilizationType, TraitType)
+VALUES
+    ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'TRAIT_CIVILIZATION_BUILDING_TSOD_SILVER_SERENE_GARDEN');
+
+INSERT INTO Buildings
+    (BuildingType, Name, Description, Cost, PrereqDistrict, MustPurchase, Maintenance, InternalOnly, TraitType)
+VALUES
+    ('BUILDING_TSOD_SILVER_SERENE_GARDEN',
+     'LOC_BUILDING_TSOD_SILVER_SERENE_GARDEN_NAME',
+     'LOC_BUILDING_TSOD_SILVER_SERENE_GARDEN_DESCRIPTION',
+     1, 'DISTRICT_CITY_CENTER', 1, 0, 0, 'TRAIT_CIVILIZATION_BUILDING_TSOD_SILVER_SERENE_GARDEN'),
     ('BUILDING_TSOD_SILVER_GARDEN_RIGHT',
      'LOC_BUILDING_TSOD_SILVER_GARDEN_CARRIER_NAME', NULL,
-     1, 'DISTRICT_CITY_CENTER', 0, 0, 1),
+     1, 'DISTRICT_CITY_CENTER', 0, 0, 1, NULL),
     ('BUILDING_TSOD_SILVER_GARDEN_LEGACY',
      'LOC_BUILDING_TSOD_SILVER_GARDEN_CARRIER_NAME', NULL,
-     1, 'DISTRICT_CITY_CENTER', 0, 0, 1);
+     1, 'DISTRICT_CITY_CENTER', 0, 0, 1, NULL);
 
 INSERT INTO CivilopediaPageExcludes (SectionId, PageId)
 VALUES

@@ -7,7 +7,7 @@ local PROJECT_TYPE = 'PROJECT_TSOD_SILVER_REFIT_TEMPLE'
 local TECH_TYPE = 'TECH_MACHINERY'
 local CARRIER_TYPE = 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE'
 local EVENT_TERMINATED = 'TSOD_SILVER_TEMPLE_TERMINATED'    -- also raised by TsoDSE_Commands when this module is not reachable
-local EVENT_GARDEN = 'TSOD_SILVER_GARDEN_SETTLED'           -- fallback for TsoDSE_QuietGarden
+local EVENT_GARDEN = 'TSOD_SILVER_GARDEN_SETTLED'           -- fallback for TsoDSE_SereneGarden
 
 -- Saved state. Numbers only: no official script stores a string property.
 local KEY_STATE = 'TSOD_SILVER_TEMPLE_STATE'
@@ -146,7 +146,7 @@ local function SyncCarrier(iPlayer)
 end
 
 local function SyncGarden(iPlayer)
-    local tGarden = ExposedMembers ~= nil and ExposedMembers.TsoDSE_QuietGarden or nil
+    local tGarden = ExposedMembers ~= nil and ExposedMembers.TsoDSE_SereneGarden or nil
     if tGarden ~= nil and tGarden.Sync ~= nil then
         local bOk, sErr = pcall(tGarden.Sync, iPlayer)
         if not bOk then

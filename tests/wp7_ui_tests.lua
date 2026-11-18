@@ -167,7 +167,7 @@ local function TestScout()
     local s = NewUnit(0, 'UNIT_SCOUT', 5, 5)
     Select(s)
     check(Controls.BuildTowerButton.hidden == false and Controls.BuildTowerButton.disabled == false and Controls.CrashButton.hidden == true, 'a fresh Silver Scout on neutral land can build')
-    check(string.find(Controls.BuildTowerButton.tip, 'BUTTON_DESCRIPTION(1)', 1, true) ~= nil, 'the tooltip shows the builds left')
+    check(string.find(Controls.BuildTowerButton.tip, 'BUTTON_DESCRIPTION', 1, true) ~= nil and string.find(Controls.BuildTowerButton.tip, 'BUTTON_DESCRIPTION(', 1, true) == nil, 'the tooltip shows the description without a builds-left number')
     check(W.base.sizeX == 400 + 18, 'the unit panel is widened for the extra button')
     Click(Controls.BuildTowerButton)
     check(#W.requests == 1 and W.requests[1].cmd == 'exec' and W.requests[1].params.pn == 'TSOD_SILVER_BUILD_WATCHTOWER' and W.requests[1].params.px == 5 and W.requests[1].params.py == 5,

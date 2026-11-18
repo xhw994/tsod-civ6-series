@@ -5,8 +5,8 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     -- Build Watchtower
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_BUTTON_NAME', '建造监视塔'),
     ('en_US',      'LOC_TSOD_SILVER_TOWER_BUTTON_NAME', 'Build Watchtower'),
-    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_BUTTON_DESCRIPTION', '在所在单元格建造监视塔，消耗1次建造机会，并用尽本回合的行动力。剩余建造机会：{1_Num}'),
-    ('en_US',      'LOC_TSOD_SILVER_TOWER_BUTTON_DESCRIPTION', 'Builds a Watchtower on this tile, using 1 build and the rest of the unit''s movement this turn. Builds left: {1_Num}'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_BUTTON_DESCRIPTION', '建造监视塔。'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_BUTTON_DESCRIPTION', 'Builds a Watchtower.'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_BUILT', '传讯节点已建立。信使与观察者会把消息带回帝国。'),
     ('en_US',      'LOC_TSOD_SILVER_TOWER_BUILT', 'Signal node established. Messengers and watchers will carry word back to the empire.'),
 

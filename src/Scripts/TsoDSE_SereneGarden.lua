@@ -1,9 +1,9 @@
--- WP8 Quiet Garden (Gameplay): the one-time claim of the garden project, its display building, and the carriers that open the project and hold the national Grove bonus.
+-- WP8 Serene Garden (Gameplay): the one-time claim of the garden project, its display building, and the carriers that open the project and hold the national Grove bonus.
 -- The temple state lives in TsoDSE_StarTemple; this module only reads it and moves it from TERMINATED to GARDEN_SETTLED.
 
 local TRAIT_CIV = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE'
 local PROJECT_TYPE = 'PROJECT_TSOD_SILVER_SETTLE_GARDEN'
-local DISPLAY_TYPE = 'BUILDING_TSOD_SILVER_QUIET_GARDEN'
+local DISPLAY_TYPE = 'BUILDING_TSOD_SILVER_SERENE_GARDEN'
 local RIGHT_TYPE = 'BUILDING_TSOD_SILVER_GARDEN_RIGHT'
 local LEGACY_TYPE = 'BUILDING_TSOD_SILVER_GARDEN_LEGACY'
 local ATTACHED_MODIFIER = 'TSOD_SILVER_GARDEN_PROJECT_ALLOW_ATTACHED'
@@ -23,7 +23,7 @@ local iProject, iDisplay, iRight, iLegacy = -1, -1, -1, -1
 local hNotify = nil
 
 local function Log(sText)
-    print('[TsoDSE] QuietGarden: ' .. sText)
+    print('[TsoDSE] SereneGarden: ' .. sText)
 end
 
 local function IsSilver(iPlayer)
@@ -225,7 +225,7 @@ local function Initialize()
     Subscribe('PlayerTurnActivated', function() Events.PlayerTurnActivated.Add(OnPlayerTurn) end)
 
     ExposedMembers = ExposedMembers or {}
-    ExposedMembers.TsoDSE_QuietGarden = Garden
+    ExposedMembers.TsoDSE_SereneGarden = Garden
     Log('module initialized')
 end
 

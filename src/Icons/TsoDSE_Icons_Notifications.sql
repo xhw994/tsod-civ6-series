@@ -3,4 +3,4 @@
 -- Official scenarios register their USER_DEFINED slots the same way (Pirates, Civ Royale, Black Death).
 INSERT INTO IconDefinitions (Name, Atlas, "Index") VALUES
     ('ICON_NOTIFICATION_USER_DEFINED_6', 'ICON_ATLAS_NOTIFICATIONS', 54),   -- Ancient Elven War Cry; official UNIT_PROMOTION_AVAILABLE
-    ('ICON_NOTIFICATION_USER_DEFINED_7', 'ICON_ATLAS_NOTIFICATIONS', 57);   -- Star Temple landed / crashed, Quiet Garden; official WONDER_COMPLETED
+    ('ICON_NOTIFICATION_USER_DEFINED_7', 'ICON_ATLAS_NOTIFICATIONS', 57);   -- Star Temple landed / crashed, Serene Garden; official WONDER_COMPLETED

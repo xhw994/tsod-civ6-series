@@ -55,7 +55,7 @@ local function BuildGameInfo()
         Buildings = MakeInfoTable({
             { BuildingType = 'BUILDING_PALACE' },
             { BuildingType = 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE' },
-            { BuildingType = 'BUILDING_TSOD_SILVER_QUIET_GARDEN' },
+            { BuildingType = 'BUILDING_TSOD_SILVER_SERENE_GARDEN' },
             { BuildingType = 'BUILDING_TSOD_SILVER_GARDEN_RIGHT' },
             { BuildingType = 'BUILDING_TSOD_SILVER_GARDEN_LEGACY' },
         }, 'BuildingType'),
@@ -332,7 +332,7 @@ end
 -- Exact alphabetical load order from src/TSODSilverEmpire.civ6proj AddGameplayScripts.
 local function LoadAllGameplayModules()
     LoadScript('src/Scripts/TsoDSE_Commands.lua')
-    LoadScript('src/Scripts/TsoDSE_QuietGarden.lua')
+    LoadScript('src/Scripts/TsoDSE_SereneGarden.lua')
     LoadScript('src/Scripts/TsoDSE_StarTemple.lua')
     LoadScript('src/Scripts/TsoDSE_Watchtower.lua')
 end

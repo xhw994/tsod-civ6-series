@@ -1,4 +1,4 @@
--- Stub tests for the WP6 / WP8 Gameplay scripts (StarTemple, QuietGarden). Run from the mod root: luajit tests/wp6_wp8_tests.lua
+-- Stub tests for the WP6 / WP8 Gameplay scripts (StarTemple, SereneGarden). Run from the mod root: luajit tests/wp6_wp8_tests.lua
 -- The stubs follow the engine facts the scripts rely on (unset properties return no value, removal events arrive after the call that removed the unit).
 -- They do not prove that the project unlocks, that the carriers' modifiers act, or that the combat events reach Gameplay; those need the game.
 
@@ -25,7 +25,7 @@ local function BuildGameInfo()
         Projects = MakeInfoTable({ { ProjectType = 'PROJECT_OTHER' }, { ProjectType = 'PROJECT_TSOD_SILVER_REFIT_TEMPLE' }, { ProjectType = 'PROJECT_TSOD_SILVER_SETTLE_GARDEN' } }, 'ProjectType'),
         Technologies = MakeInfoTable({ { TechnologyType = 'TECH_POTTERY' }, { TechnologyType = 'TECH_MACHINERY' } }, 'TechnologyType'),
         Buildings = MakeInfoTable({ { BuildingType = 'BUILDING_PALACE' }, { BuildingType = 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE' },
-            { BuildingType = 'BUILDING_TSOD_SILVER_QUIET_GARDEN' }, { BuildingType = 'BUILDING_TSOD_SILVER_GARDEN_RIGHT' },
+            { BuildingType = 'BUILDING_TSOD_SILVER_SERENE_GARDEN' }, { BuildingType = 'BUILDING_TSOD_SILVER_GARDEN_RIGHT' },
             { BuildingType = 'BUILDING_TSOD_SILVER_GARDEN_LEGACY' } }, 'BuildingType'),
         CivilizationTraits = MakeInfoTable({ { CivilizationType = 'CIVILIZATION_TSOD_SILVER_EMPIRE', TraitType = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE' } }),
     }
@@ -228,7 +228,7 @@ local function NewWorld(prev, opts)
     }
     local env = MakeEnv(world)
     world.env = env
-    LoadScript('src/Scripts/TsoDSE_QuietGarden.lua', env)
+    LoadScript('src/Scripts/TsoDSE_SereneGarden.lua', env)
     LoadScript('src/Scripts/TsoDSE_StarTemple.lua', env, opts.patchTemple)
     return world
 end
@@ -280,7 +280,7 @@ local function TestInitAndContract()
     local w = NewWorld()
     local t = w.exposed.TsoDSE_StarTemple
     check(t ~= nil and t.GetState and t.IsAliveTemple and t.OnTempleTerminated and t.MarkGardenSettled, 'StarTemple exposes the agreed contract')
-    check(w.exposed.TsoDSE_QuietGarden ~= nil and w.exposed.TsoDSE_QuietGarden.Sync ~= nil, 'QuietGarden exposes Sync')
+    check(w.exposed.TsoDSE_SereneGarden ~= nil and w.exposed.TsoDSE_SereneGarden.Sync ~= nil, 'SereneGarden exposes Sync')
     check(State(w, 0) == 'LOCKED', 'a new Silver player starts LOCKED')
     check(t.IsAliveTemple(0, 1) == false and t.IsAliveTemple(1, 1) == false, 'IsAliveTemple is false without a temple')
     check(t.OnTempleTerminated(0, 'CRASH') == false and State(w, 0) == 'LOCKED', 'a crash report without a living temple changes nothing')
@@ -512,7 +512,7 @@ end
 
 local function TestGarden()
     local w = NewWorld(); LandTemple(w)
-    local g = w.exposed.TsoDSE_QuietGarden
+    local g = w.exposed.TsoDSE_SereneGarden
     CompleteGarden(w, 0, 2)
     check(not g.IsClaimed(0) and Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY') == 0, 'a garden completion before the temple ended gives nothing')
     local u = TheTemple(w, 0)
@@ -528,10 +528,10 @@ local function TestGarden()
     check(g.IsClaimed(0) and g.GetClaimCityID(0) == 2, 'the first city holds the claim')
     check(State(w, 0) == 'GARDEN_SETTLED', 'state moves to GARDEN_SETTLED')
     check(Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY') == 1 and Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 0, 'LEGACY replaces RIGHT')
-    check(w.players[0]:GetCities():FindID(2).buildings[BuildingIndex(w, 'BUILDING_TSOD_SILVER_QUIET_GARDEN')] == true and Count(w, 0, 'BUILDING_TSOD_SILVER_QUIET_GARDEN') == 1, 'one display building, in the claiming city')
+    check(w.players[0]:GetCities():FindID(2).buildings[BuildingIndex(w, 'BUILDING_TSOD_SILVER_SERENE_GARDEN')] == true and Count(w, 0, 'BUILDING_TSOD_SILVER_SERENE_GARDEN') == 1, 'one display building, in the claiming city')
     check(#w.notes == notes + 1 and w.notes[#w.notes].message == 'LOC_TSOD_SILVER_GARDEN_SETTLED_MESSAGE', 'one settled notification')
     TurnStart(w, 0); TurnStart(w, 0)
-    check(Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY') == 1 and Count(w, 0, 'BUILDING_TSOD_SILVER_QUIET_GARDEN') == 1, 'turns change nothing')
+    check(Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY') == 1 and Count(w, 0, 'BUILDING_TSOD_SILVER_SERENE_GARDEN') == 1, 'turns change nothing')
     check(w.exposed.TsoDSE_StarTemple.OnTempleTerminated(0, 'CRASH') == false, 'a settled garden cannot be reopened')
 
     -- the receiving city is lost: the legacy stays, nothing is rebuilt elsewhere
@@ -541,7 +541,7 @@ local function TestGarden()
     -- the carrier sat in the capital (city 1), which is still ours
     TurnStart(w, 0)
     check(g.IsClaimed(0) and State(w, 0) == 'GARDEN_SETTLED' and Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY') == 1, 'losing the display city keeps the national bonus')
-    check(Count(w, 0, 'BUILDING_TSOD_SILVER_QUIET_GARDEN') == 0, 'a lost display building is not replaced')
+    check(Count(w, 0, 'BUILDING_TSOD_SILVER_SERENE_GARDEN') == 0, 'a lost display building is not replaced')
     -- the carrier's city is lost too: it is rebuilt in the remaining city
     local cap = w.players[0].capital
     local extra = NewCity(w, 0, 9, 7, 7)
@@ -568,14 +568,14 @@ local function TestGardenGuards()
     w2.players[0]:SetProperty('TSOD_SILVER_GARDEN_CITY_ID', 2)
     w2 = NewWorld(w2)
     TurnStart(w2, 0)
-    check(Count(w2, 0, 'BUILDING_TSOD_SILVER_QUIET_GARDEN') == 1 and Count(w2, 0, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY') == 1, 'a claim cut off after the lock is completed after a load')
+    check(Count(w2, 0, 'BUILDING_TSOD_SILVER_SERENE_GARDEN') == 1 and Count(w2, 0, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY') == 1, 'a claim cut off after the lock is completed after a load')
     -- the property fallback: StarTemple not reachable
     local w3 = NewWorld(); LandTemple(w3)
     w3.Events.UnitKilledInCombat.Call(0, TheTemple(w3, 0).id, 1, 55)
     RemoveTemple(w3, 0)
     w3.exposed.TsoDSE_StarTemple = nil
     CompleteGarden(w3, 0, 1)
-    check(w3.exposed.TsoDSE_QuietGarden.IsClaimed(0) and w3.players[0]:GetProperty('TSOD_SILVER_TEMPLE_STATE') == 4, 'without ExposedMembers the GameEvents fallback still settles the state')
+    check(w3.exposed.TsoDSE_SereneGarden.IsClaimed(0) and w3.players[0]:GetProperty('TSOD_SILVER_TEMPLE_STATE') == 4, 'without ExposedMembers the GameEvents fallback still settles the state')
 end
 
 local function TestLoad()
