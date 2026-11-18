@@ -7,7 +7,7 @@ INSERT INTO
 VALUES
     ('BUILDING_TSOD_SILVER_OATH_RING', 'KIND_BUILDING');
 
--- 2. Wonder row; model borrows BUILDING_STONEHENGE (no ArtDef here)
+-- 2. Wonder row; model borrows BUILDING_STONEHENGE (no ArtDef here). The built-wonder popup reads Quote and fails without it; QuoteAudio stays empty (no quote voice).
 INSERT INTO
     Buildings (
         BuildingType,
@@ -18,7 +18,8 @@ INSERT INTO
         AdvisorType,
         MaxWorldInstances,
         IsWonder,
-        RequiresPlacement
+        RequiresPlacement,
+        Quote
     )
 VALUES
     (
@@ -30,7 +31,8 @@ VALUES
         'ADVISOR_GENERIC',
         1,
         1,
-        1
+        1,
+        'LOC_BUILDING_TSOD_SILVER_OATH_RING_QUOTE'
     );
 
 -- 3. Placement: the five flat land terrains and no Building_ValidFeatures rows, the same shape as Stonehenge

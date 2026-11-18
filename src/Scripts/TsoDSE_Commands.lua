@@ -108,8 +108,10 @@ local function ClearInactiveWarcries()
     local iChanged = 0
     for iOwner = 0, PlayerSlots() - 1 do
         local pOwner = Players[iOwner]
-        if pOwner ~= nil and not WarcryActive(iOwner) and pOwner:GetUnits() ~= nil then
-            for _, pUnit in pOwner:GetUnits():Members() do
+        -- Unused player slots answer GetUnits() with nil but crash the engine on GetProperty, so ask for the units first.
+        local pUnits = pOwner ~= nil and pOwner:GetUnits() or nil
+        if pUnits ~= nil and not WarcryActive(iOwner) then
+            for _, pUnit in pUnits:Members() do
                 if SetWarcry(pUnit, false) then
                     iChanged = iChanged + 1
                 end

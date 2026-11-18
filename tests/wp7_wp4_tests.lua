@@ -653,6 +653,9 @@ local function TestWarcry()
     Fire('G:PlayerTurnStarted', 0)
     check(land.abilities[A] == 1, 'the turn start rebuilds a missing ability inside the window')
 
+    -- an unused player slot: the engine returns nil units and crashes on GetProperty, so the expiry must not touch it
+    Players[6] = { GetUnits = function() return nil end, GetProperty = function() error('unused slot: GetProperty would crash the engine') end }
+
     -- expiry
     W.turn = 14
     Fire('G:PlayerTurnStarted', 0)

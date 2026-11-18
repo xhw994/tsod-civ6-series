@@ -5,6 +5,8 @@ OR REPLACE INTO LocalizedText (Language, Tag, Text)
 VALUES
     ('zh_Hans_CN', 'LOC_BUILDING_TSOD_SILVER_OATH_RING_NAME', '誓约石环'),
     ('en_US', 'LOC_BUILDING_TSOD_SILVER_OATH_RING_NAME', 'Oath Ring'),
+    ('zh_Hans_CN', 'LOC_BUILDING_TSOD_SILVER_OATH_RING_QUOTE', '“您建立这样一个联盟，真的只是为了这个世界的安全以及凡人文明的未来么？”[NEWLINE]——贝尔塞提娅·晨星'),
+    ('en_US', 'LOC_BUILDING_TSOD_SILVER_OATH_RING_QUOTE', '"Did you build this alliance only for the safety of this world and the future of the mortal civilizations?"[NEWLINE]- Belsetia Morningstar'),
     (
         'zh_Hans_CN',
         'LOC_BUILDING_TSOD_SILVER_OATH_RING_DESCRIPTION',
