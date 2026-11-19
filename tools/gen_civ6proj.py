@@ -27,6 +27,7 @@ COMPAT = {  # filename suffix -> (criteria id, GUID of the other series mod)
     "Cecil": ("ModCecil", "4883e185-c2d7-4031-aae3-b67e4e885a24"),
     "Typhon": ("ModTyphon", "1e55d0b1-f5d9-48d4-a9b4-32e488b7bf21"),
     "DreamCity": ("ModDreamCity", "3b138c5a-bb00-42ce-9ae2-2186fbd5595b"),
+    "Sorin": ("ModSorin", "286fcfa0-3cbe-4b1b-a917-66e252b6e986"),  # Sorin Giant Tree wonder
 }
 TYPES_SHELL = ("Civilization", "Leader")  # Core files at 16000; everything else in Core at 16100
 FE_TEXTS = ("CivLeader", "CivTrait", "LeaderTrait", "District", "Watchtower", "StarTemple", "Amorn")
@@ -51,7 +52,7 @@ def stem(path):
 
 
 def compat_of(path):
-    m = re.search(r"_(Cecil|Typhon|DreamCity)$", stem(path))
+    m = re.search(r"_(Cecil|Typhon|DreamCity|Sorin)$", stem(path))
     return m.group(1) if m else None
 
 
@@ -137,7 +138,7 @@ def build_actions():
                     f'<RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria>')
     stray = [f for f in files("Compat", ".sql", ".lua") if f not in used]
     if stray:
-        sys.exit(f"Compat files without a _Cecil/_Typhon/_DreamCity suffix: {stray}")
+        sys.exit(f"Compat files without a _Cecil/_Typhon/_DreamCity/_Sorin suffix: {stray}")
     return "<ActionCriteria>" + "".join(crit) + "</ActionCriteria>", "".join(ig), "".join(fe)
 
 
