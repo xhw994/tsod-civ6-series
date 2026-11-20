@@ -204,6 +204,9 @@
     <Content Include="ArtDefs\WonderMovie.artdef">
       <SubType>Content</SubType>
     </Content>
+    <Content Include="XLPs\TSOD_StarTemple.xlp">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="XLPs\TsoDSE_LeaderFallbacks.xlp">
       <SubType>Content</SubType>
     </Content>
