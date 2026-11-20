@@ -1,0 +1,136 @@
+-- Silver Empire (Gameplay): woods and rainforest stay under districts, wonders and new cities.
+-- The engine removes the feature when a district, wonder or city centre is placed (the "valid feature" modifiers of Egypt and Sumeru do not stop it: a live test removed the rainforest under a Neighborhood anyway),
+-- and it does so before the placement events fire. So a per-turn snapshot of the plots a district or settler can reach tells what stood there, and the placement event puts it back with TerrainBuilder.SetFeatureType.
+-- A plot chopped by a Builder earlier in the same turn is still in the snapshot; founding or building on exactly that plot the same turn would bring the feature back.
+
+local TRAIT_CIV = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE'
+local SETTLER_RANGE = 4           -- a settler moves, then founds the city on the same turn
+
+local tSilverCivs = {}            -- [CivilizationType] = true
+local tSnapshot = {}              -- [playerID][plotIndex] = featureType (woods or rainforest only), rebuilt at each of that player's turn starts
+local iForest, iJungle = -1, -1
+
+local function Log(sText)
+    print('[TsoDSE] FeatureKeep: ' .. sText)
+end
+
+local function IsSilver(iPlayer)
+    local pPlayer = Players[iPlayer]
+    local pConfig = PlayerConfigurations[iPlayer]
+    return pPlayer ~= nil and pConfig ~= nil and pPlayer:IsMajor() and tSilverCivs[pConfig:GetCivilizationTypeName()] == true
+end
+
+local function IsKept(iFeature)
+    return iFeature ~= nil and iFeature >= 0 and (iFeature == iForest or iFeature == iJungle)
+end
+
+local function Remember(tPlots, pPlot)
+    if pPlot ~= nil then
+        local iFeature = pPlot:GetFeatureType()
+        if IsKept(iFeature) then
+            tPlots[pPlot:GetIndex()] = iFeature
+        end
+    end
+end
+
+-- Every plot of the player's cities (districts and wonders go there) and the plots around each settler (cities go there).
+local function Snapshot(iPlayer)
+    local tPlots = {}
+    tSnapshot[iPlayer] = tPlots
+    local pPlayer = Players[iPlayer]
+    if pPlayer == nil then
+        return
+    end
+    for _, pCity in pPlayer:GetCities():Members() do
+        for _, pPlot in ipairs(pCity:GetOwnedPlots()) do
+            Remember(tPlots, pPlot)
+        end
+    end
+    local pUnits = pPlayer:GetUnits()
+    if pUnits ~= nil then
+        for _, pUnit in pUnits:Members() do
+            local tRow = GameInfo.Units[pUnit:GetType()]
+            if tRow ~= nil and tRow.FoundCity then
+                for dx = -SETTLER_RANGE, SETTLER_RANGE do
+                    for dy = -SETTLER_RANGE, SETTLER_RANGE do
+                        Remember(tPlots, Map.GetPlotXYWithRangeCheck(pUnit:GetX(), pUnit:GetY(), dx, dy, SETTLER_RANGE))
+                    end
+                end
+            end
+        end
+    end
+    local iCount = 0
+    for _ in pairs(tPlots) do iCount = iCount + 1 end
+    Log('snapshot for player ' .. iPlayer .. ': ' .. iCount .. ' woods plots')
+end
+
+local function Restore(sWhat, iPlayer, iX, iY)
+    local pPlot = Map.GetPlot(iX, iY)
+    if pPlot == nil then
+        return
+    end
+    local iNow = pPlot:GetFeatureType()
+    local iBefore = tSnapshot[iPlayer] ~= nil and tSnapshot[iPlayer][pPlot:GetIndex()] or nil
+    Log(sWhat .. ' at ' .. iX .. ',' .. iY .. ': feature before ' .. tostring(iBefore) .. ', now ' .. tostring(iNow))
+    if iBefore ~= nil and (iNow == nil or iNow < 0) then
+        TerrainBuilder.SetFeatureType(pPlot, iBefore)
+        Log('restored feature ' .. iBefore .. ' at ' .. iX .. ',' .. iY .. ' (now ' .. tostring(pPlot:GetFeatureType()) .. ')')
+    end
+end
+
+local function OnTurnStarted(iPlayer)
+    if IsSilver(iPlayer) then
+        Snapshot(iPlayer)
+    end
+end
+
+local function OnCityBuilt(iPlayer, iCityID, iX, iY)
+    if IsSilver(iPlayer) then
+        Restore('city', iPlayer, iX, iY)
+    end
+end
+
+local function OnDistrictAdded(iPlayer, iDistrictID, iCityID, iX, iY, iDistrictType, iPercent)
+    if IsSilver(iPlayer) then
+        local tRow = GameInfo.Districts[iDistrictType]
+        Restore('district ' .. tostring(tRow and tRow.DistrictType or iDistrictType), iPlayer, iX, iY)
+    end
+end
+
+local function OnFeatureRemoved(iX, iY)
+    local pPlot = Map.GetPlot(iX, iY)
+    local bKnown = false
+    for _, tPlots in pairs(tSnapshot) do
+        bKnown = bKnown or tPlots[pPlot ~= nil and pPlot:GetIndex() or -1] ~= nil
+    end
+    if bKnown then
+        Log('feature removed at ' .. iX .. ',' .. iY .. ' (district ' .. tostring(pPlot:GetDistrictType()) .. ', city ' .. tostring(pPlot:IsCity()) .. ')')
+    end
+end
+
+local function Register(sKind, sName, fCallback)
+    local bOk, sErr = pcall(function()
+        local tOwner = sKind == 'game' and GameEvents or Events
+        tOwner[sName].Add(fCallback)
+    end)
+    if not bOk then
+        Log('event ' .. sName .. ' not available: ' .. tostring(sErr))
+    end
+end
+
+local function Initialize()
+    for tRow in GameInfo.CivilizationTraits() do
+        if tRow.TraitType == TRAIT_CIV then
+            tSilverCivs[tRow.CivilizationType] = true
+        end
+    end
+    iForest = GameInfo.Features['FEATURE_FOREST'] and GameInfo.Features['FEATURE_FOREST'].Index or -1
+    iJungle = GameInfo.Features['FEATURE_JUNGLE'] and GameInfo.Features['FEATURE_JUNGLE'].Index or -1
+    Register('game', 'PlayerTurnStarted', OnTurnStarted)
+    Register('events', 'PlayerTurnActivated', OnTurnStarted)
+    Register('game', 'CityBuilt', OnCityBuilt)
+    Register('events', 'DistrictAddedToMap', OnDistrictAdded)
+    Register('events', 'FeatureRemovedFromMap', OnFeatureRemoved)
+end
+
+Initialize()

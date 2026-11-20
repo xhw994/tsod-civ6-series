@@ -1,0 +1,131 @@
+-- Stub tests for TsoDSE_FeatureKeep (Gameplay). Run from the mod root: luajit tests/featurekeep_tests.lua
+-- The stubs follow what a live test showed: the engine has already removed the feature when the placement event fires, and the snapshot taken at the turn start still knows it.
+-- They do not prove that the engine accepts a feature on a city centre; the live log "feature before 3, now 3" does.
+
+local failures, passes = 0, 0
+local function check(ok, name)
+    if ok then passes = passes + 1 else failures = failures + 1; io.write('FAIL: ' .. name .. '\n') end
+end
+
+local FOREST, JUNGLE = 3, 2
+local handlers, plots, setCalls
+
+local function NewPlot(x, y)
+    local p = { x = x, y = y, index = y * 10 + x, feature = -1 }
+    function p:GetX() return self.x end
+    function p:GetY() return self.y end
+    function p:GetIndex() return self.index end
+    function p:GetFeatureType() return self.feature end
+    function p:GetDistrictType() return -1 end
+    function p:IsCity() return false end
+    return p
+end
+
+local function Setup(civ)
+    handlers, setCalls, plots = {}, {}, {}
+    for y = 0, 9 do for x = 0, 9 do plots[y * 10 + x] = NewPlot(x, y) end end
+    local function events()
+        return setmetatable({}, { __index = function(t, k)
+            local e = { Add = function(f) handlers[k] = handlers[k] or {}; table.insert(handlers[k], f) end }
+            rawset(t, k, e); return e
+        end })
+    end
+    Events, GameEvents = events(), events()
+    local function rows(list, key)
+        local t = {}
+        for i, r in ipairs(list) do r.Index = i - 1; if key then t[r[key]] = r end; t[r.Index] = r end
+        return setmetatable(t, { __call = function() local i = 0; return function() i = i + 1; return list[i] end end })
+    end
+    GameInfo = {
+        CivilizationTraits = rows({ { CivilizationType = 'CIVILIZATION_TSOD_SILVER_EMPIRE', TraitType = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE' } }),
+        Features = rows({ { FeatureType = 'FEATURE_JUNGLE' }, { FeatureType = 'FEATURE_FLOODPLAINS' }, { FeatureType = 'FEATURE_FOREST' } }, 'FeatureType'),
+        Units = rows({ { UnitType = 'UNIT_SETTLER', FoundCity = true }, { UnitType = 'UNIT_SCOUT' } }, 'UnitType'),
+        Districts = rows({ { DistrictType = 'DISTRICT_CITY_CENTER' }, { DistrictType = 'DISTRICT_CAMPUS' } }, 'DistrictType'),
+    }
+    -- feature index in this stub: JUNGLE 0 would clash with "no feature" (-1) only for -1, so the stub indices are used as they are.
+    FOREST, JUNGLE = GameInfo.Features['FEATURE_FOREST'].Index, GameInfo.Features['FEATURE_JUNGLE'].Index
+    local settlers = {}
+    local pPlayer = { id = 0 }
+    function pPlayer:IsMajor() return true end
+    function pPlayer:GetCities()
+        return { Members = function() return function() end end }
+    end
+    function pPlayer:GetUnits()
+        return { Members = function()
+            local i = 0
+            return function() i = i + 1; local u = settlers[i]; if u then return i, u end end
+        end }
+    end
+    PlayerConfigurations = { [0] = { GetCivilizationTypeName = function() return civ end } }
+    Players = { [0] = pPlayer }
+    Map = {
+        GetPlot = function(x, y) return plots[y * 10 + x] end,
+        GetPlotByIndex = function(i) return plots[i] end,
+        GetPlotXYWithRangeCheck = function(x, y, dx, dy, r)
+            local nx, ny = x + dx, y + dy
+            if nx < 0 or ny < 0 or nx > 9 or ny > 9 or math.max(math.abs(dx), math.abs(dy)) > r then return nil end
+            return plots[ny * 10 + nx]
+        end,
+    }
+    TerrainBuilder = { SetFeatureType = function(p, f) table.insert(setCalls, { p, f }); p.feature = f end }
+    local f = assert(loadfile('src/Scripts/TsoDSE_FeatureKeep.lua'))
+    f()
+    return settlers
+end
+
+local function Fire(name, ...) for _, f in ipairs(handlers[name] or {}) do f(...) end end
+local function AddSettler(settlers, x, y)
+    local u = { x = x, y = y }
+    function u:GetType() return GameInfo.Units['UNIT_SETTLER'].Index end
+    function u:GetX() return self.x end
+    function u:GetY() return self.y end
+    table.insert(settlers, u)
+end
+
+-- A settler's surroundings are remembered at the turn start; the city founded there gets its woods back.
+local settlers = Setup('CIVILIZATION_TSOD_SILVER_EMPIRE')
+plots[33].feature = JUNGLE
+AddSettler(settlers, 3, 2)
+Fire('PlayerTurnStarted', 0)
+plots[33].feature = -1                       -- the engine removed the feature while founding
+Fire('CityBuilt', 0, 1, 3, 3)
+check(plots[33].feature == JUNGLE and #setCalls == 1, 'city on rainforest: feature restored once')
+
+-- A district placed on woods inside the snapshot gets its woods back; the event carries the district type.
+settlers = Setup('CIVILIZATION_TSOD_SILVER_EMPIRE')
+plots[44].feature = FOREST
+AddSettler(settlers, 4, 4)
+Fire('PlayerTurnStarted', 0)
+plots[44].feature = -1
+Fire('DistrictAddedToMap', 0, 7, 1, 4, 4, GameInfo.Districts['DISTRICT_CAMPUS'].Index, 0)
+check(plots[44].feature == FOREST, 'district on woods: feature restored')
+
+-- Nothing to restore when the feature is still there, and a plot that was never woods stays bare.
+settlers = Setup('CIVILIZATION_TSOD_SILVER_EMPIRE')
+plots[55].feature = FOREST
+AddSettler(settlers, 5, 5)
+Fire('PlayerTurnStarted', 0)
+Fire('CityBuilt', 0, 1, 5, 5)
+Fire('CityBuilt', 0, 2, 6, 6)
+check(#setCalls == 0, 'feature still present or plot never woods: no write')
+
+-- A plot outside every snapshot (no settler near, no city) is left alone.
+settlers = Setup('CIVILIZATION_TSOD_SILVER_EMPIRE')
+plots[99].feature = FOREST
+AddSettler(settlers, 1, 1)
+Fire('PlayerTurnStarted', 0)
+plots[99].feature = -1
+Fire('CityBuilt', 0, 1, 9, 9)
+check(#setCalls == 0, 'plot outside the snapshot: not restored')
+
+-- Another civilization gets no special handling.
+settlers = Setup('CIVILIZATION_ENGLAND')
+plots[33].feature = JUNGLE
+AddSettler(settlers, 3, 2)
+Fire('PlayerTurnStarted', 0)
+plots[33].feature = -1
+Fire('CityBuilt', 0, 1, 3, 3)
+check(#setCalls == 0 and plots[33].feature == -1, 'other civilization: untouched')
+
+io.write(string.format('featurekeep_tests: %d passed, %d failed\n', passes, failures))
+os.exit(failures == 0 and 0 or 1)
