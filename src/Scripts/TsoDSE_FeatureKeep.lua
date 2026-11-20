@@ -1,7 +1,7 @@
 -- Silver Empire (Gameplay): woods and rainforest stay under districts, wonders and new cities.
 -- The engine removes the feature when a district, wonder or city centre is placed (the "valid feature" modifiers of Egypt and Sumeru do not stop it: a live test removed the rainforest under a Neighborhood anyway),
 -- and it does so before the placement events fire. So a per-turn snapshot of the plots a district or settler can reach tells what stood there, and the placement event puts it back with TerrainBuilder.SetFeatureType.
--- A plot chopped by a Builder earlier in the same turn is still in the snapshot; founding or building on exactly that plot the same turn would bring the feature back.
+-- Plots whose feature changes during the turn (a Builder chops or plants, a wildfire burns) are corrected in the snapshot by the feature events, so the snapshot never lags behind the map.
 
 local TRAIT_CIV = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE'
 local SETTLER_RANGE = 4           -- a settler moves, then founds the city on the same turn
@@ -97,14 +97,24 @@ local function OnDistrictAdded(iPlayer, iDistrictID, iCityID, iX, iY, iDistrictT
     end
 end
 
-local function OnFeatureRemoved(iX, iY)
+-- A feature event is a chop, a planting or a burn, unless the plot already holds a district or a city: then it is the placement itself and the snapshot must keep what stood there.
+local function OnFeatureChanged(iX, iY)
     local pPlot = Map.GetPlot(iX, iY)
-    local bKnown = false
-    for _, tPlots in pairs(tSnapshot) do
-        bKnown = bKnown or tPlots[pPlot ~= nil and pPlot:GetIndex() or -1] ~= nil
+    if pPlot == nil then
+        return
     end
-    if bKnown then
-        Log('feature removed at ' .. iX .. ',' .. iY .. ' (district ' .. tostring(pPlot:GetDistrictType()) .. ', city ' .. tostring(pPlot:IsCity()) .. ')')
+    local iIndex = pPlot:GetIndex()
+    local iFeature = pPlot:GetFeatureType()
+    local bPlaced = pPlot:IsCity() or pPlot:GetDistrictType() >= 0
+    for iPlayer, tPlots in pairs(tSnapshot) do
+        if IsKept(iFeature) then
+            local iOwner = pPlot:GetOwner()
+            if iOwner == -1 or iOwner == iPlayer then
+                tPlots[iIndex] = iFeature
+            end
+        elseif not bPlaced and tPlots[iIndex] ~= nil then
+            tPlots[iIndex] = nil
+        end
     end
 end
 
@@ -130,7 +140,9 @@ local function Initialize()
     Register('events', 'PlayerTurnActivated', OnTurnStarted)
     Register('game', 'CityBuilt', OnCityBuilt)
     Register('events', 'DistrictAddedToMap', OnDistrictAdded)
-    Register('events', 'FeatureRemovedFromMap', OnFeatureRemoved)
+    Register('events', 'FeatureRemovedFromMap', OnFeatureChanged)
+    Register('events', 'FeatureAddedToMap', OnFeatureChanged)
+    Register('events', 'FeatureChanged', OnFeatureChanged)
 end
 
 Initialize()

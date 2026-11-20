@@ -16,8 +16,9 @@ local function NewPlot(x, y)
     function p:GetY() return self.y end
     function p:GetIndex() return self.index end
     function p:GetFeatureType() return self.feature end
-    function p:GetDistrictType() return -1 end
-    function p:IsCity() return false end
+    function p:GetDistrictType() return self.district or -1 end
+    function p:IsCity() return self.city == true end
+    function p:GetOwner() return -1 end
     return p
 end
 
@@ -126,6 +127,37 @@ Fire('PlayerTurnStarted', 0)
 plots[33].feature = -1
 Fire('CityBuilt', 0, 1, 3, 3)
 check(#setCalls == 0 and plots[33].feature == -1, 'other civilization: untouched')
+
+-- A Builder chops the woods after the turn start: the snapshot is corrected, so a city founded there the same turn does not get the woods back.
+settlers = Setup('CIVILIZATION_TSOD_SILVER_EMPIRE')
+plots[33].feature = JUNGLE
+AddSettler(settlers, 3, 2)
+Fire('PlayerTurnStarted', 0)
+plots[33].feature = -1
+Fire('FeatureRemovedFromMap', 3, 3)          -- chop: no district or city on the plot
+Fire('CityBuilt', 0, 1, 3, 3)
+check(#setCalls == 0 and plots[33].feature == -1, 'chopped earlier in the turn: no restore')
+
+-- The removal event of the placement itself (district already on the plot) keeps the snapshot.
+settlers = Setup('CIVILIZATION_TSOD_SILVER_EMPIRE')
+plots[44].feature = FOREST
+AddSettler(settlers, 4, 4)
+Fire('PlayerTurnStarted', 0)
+plots[44].feature = -1
+plots[44].district = 1
+Fire('FeatureRemovedFromMap', 4, 4)
+Fire('DistrictAddedToMap', 0, 7, 1, 4, 4, GameInfo.Districts['DISTRICT_CAMPUS'].Index, 0)
+check(plots[44].feature == FOREST, 'removal event of a district placement: still restored')
+
+-- Woods planted after the turn start enter the snapshot and are kept like the rest.
+settlers = Setup('CIVILIZATION_TSOD_SILVER_EMPIRE')
+AddSettler(settlers, 6, 6)
+Fire('PlayerTurnStarted', 0)
+plots[66].feature = FOREST
+Fire('FeatureAddedToMap', 6, 6)
+plots[66].feature = -1
+Fire('CityBuilt', 0, 1, 6, 6)
+check(plots[66].feature == FOREST, 'planted earlier in the turn: restored')
 
 io.write(string.format('featurekeep_tests: %d passed, %d failed\n', passes, failures))
 os.exit(failures == 0 and 0 or 1)
