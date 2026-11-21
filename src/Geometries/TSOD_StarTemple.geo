@@ -16,12 +16,12 @@
         <Element>
           <m_Name text="StarTemple_Hull" />
           <m_nFirstPrim>0</m_nFirstPrim>
-          <m_nPrims>3042</m_nPrims>
+          <m_nPrims>5236</m_nPrims>
         </Element>
       </m_Groups>
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
-      <m_nPrimitiveCount>3042</m_nPrimitiveCount>
-      <m_nVertexCount>1832</m_nVertexCount>
+      <m_nPrimitiveCount>5236</m_nPrimitiveCount>
+      <m_nVertexCount>10063</m_nVertexCount>
     </Element>
     <Element>
       <m_Name text="StarTemple_Garden" />
