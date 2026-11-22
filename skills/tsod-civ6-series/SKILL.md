@@ -42,6 +42,7 @@ metadata:
 10. **代码注释用英文，代码即注释**：说明最多 2 行、坑最多 3 行，长依据进 `docs/notes.md`。
 11. **最终美术由用户生图。** Claude 写规格、抠图缩放、登记；不自己生成成品图。
 12. **发布文案照塞西尔的三份 README 版式。**
+13. **每个 mod 目录从第一个文件起就是 git 仓库**，手写 `.modinfo` 的单奇观小 mod 也一样：`git init -b main`；`.gitattributes` 写 `* -text`（保住 ini 等文件的 CR LF）；`.gitignore` 排除构建中间产物和 `docs/`；入库的是发布文件和能重建它们的源，脚本不从被忽略的目录读输入。做法见套件 `civ6-modding/domains/plan/source-control-first.md`。
 
 ## 路由
 
@@ -87,7 +88,7 @@ python scripts/term_check.py <仓库…> --dump             # 合并后的对照
 3. **master plan** 按 `workflow.md` 的骨架写，用户逐节拍板；「明确不做」「延后」写进修订记录。
 4. **取前缀、建 ids.md**（`series-map.md` §2）：新 GUID，前缀先 grep 防撞；§6 用 `term_check.py --dump` 起底稿，已有的译名照抄。
 5. **impl plan**：工作包、独占文件、依赖图、派发模板、需实证项总表（项 | 包 | 不成立时的退路）。
-6. **骨架**：ModBuddy 工程照塞西尔 / 提丰（`src/` 下 `Core/` `Texts/` `Icons/` `ArtDefs/` `XLPs/` `Scripts/` `UI/`；`tools/`；`tests/`）；`.gitignore` 照提丰。
+6. **骨架**：ModBuddy 工程照塞西尔 / 提丰（`src/` 下 `Core/` `Texts/` `Icons/` `ArtDefs/` `XLPs/` `Scripts/` `UI/`；`tools/`；`tests/`）；先 `git init`（铁律 13），`.gitignore` 照提丰。
 7. **美术**：`icon-prompts.md` 写规格交给用户；先用 `IconAliases` 借官方图标，图来了再换。
 8. **每次集成**：静态检查 → 数据库加载测试 → 构建部署 → 用户实测 → 写 test-log。
 9. **发布**：三份 README、封面、发布清单；加入系列合集；在 `series-map.md` 登记新 mod。
