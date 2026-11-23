@@ -43,7 +43,7 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_CRASH_BUTTON_DESCRIPTION',
      '坠毁群星圣殿，清除所在单元格及相邻一圈单元格内的所有单位，包括己方、盟友、中立和敌方单位。不破坏城市、区域和改良设施。坠毁后，白银的所有陆、海、空军事单位获得古精灵战吼。'),
     ('en_US',      'LOC_TSOD_SILVER_CRASH_BUTTON_DESCRIPTION',
-     'Crashes the Star Temple and removes every unit on its tile and the ring of tiles around it, whether own, allied, neutral or enemy. Cities, districts and improvements are not harmed. Afterwards all Silver land, sea and air military units gain the Ancient Elven War Cry.'),
+     'Crashes the Sacred Stars Temple and removes every unit on its tile and the ring of tiles around it, whether own, allied, neutral or enemy. Cities, districts and improvements are not harmed. Afterwards all Silver land, sea and air military units gain the Ancient Elven War Cry.'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_CRASH_CONFIRM', '圣殿将坠毁，并清除当前格及相邻一格内的所有单位，包括己方、盟友与中立单位。此操作无法撤销。'),
     ('en_US',      'LOC_TSOD_SILVER_CRASH_CONFIRM', 'The Temple will crash and remove every unit on this tile and the tiles next to it, including own, allied and neutral units. This cannot be undone.'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_CRASH_COUNTS', '视野内将被清除的单位：己方{1_Num}个，盟友{2_Num}个，其他{3_Num}个；视野外的单位同样会被清除。[NEWLINE][NEWLINE]是否继续？'),
@@ -57,4 +57,4 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_WARCRY_SUMMARY', '古精灵战吼'),
     ('en_US',      'LOC_TSOD_SILVER_WARCRY_SUMMARY', 'Ancient Elven War Cry'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_WARCRY_MESSAGE', '群星圣殿已落幕。前线白银精灵发色由金转银，所有军事单位+5战斗力，持续{1_Num}回合。'),
-    ('en_US',      'LOC_TSOD_SILVER_WARCRY_MESSAGE', 'The Star Temple has fallen. On the front line the hair of the Silver elves turns from gold to silver; all military units gain +5 Combat Strength for {1_Num} turns.');
+    ('en_US',      'LOC_TSOD_SILVER_WARCRY_MESSAGE', 'The Sacred Stars Temple has fallen. On the front line the hair of the Silver elves turns from gold to silver; all military units gain +5 Combat Strength for {1_Num} turns.');
