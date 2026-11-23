@@ -152,13 +152,13 @@ def content_files():
 
 MOD_TEXT = (
     '<LocalizedText>'
-    '<Text id="LOC_TSOD_SILVER_EMPIRE_MOD_TITLE"><en_US>[The Sword of Dawn (TSOD)] Silver Empire Civilization</en_US>'
+    '<Text id="LOC_TSOD_SILVER_EMPIRE_MOD_TITLE"><en_US>[Sword of Dawnbreaker] Silver Empire Civilization</en_US>'
     '<zh_Hans_CN>《黎明之剑》白银帝国文明</zh_Hans_CN></Text>'
     '<Text id="LOC_TSOD_SILVER_EMPIRE_MOD_TEASER"><en_US>New Civilization and Leader - Silver Empire led by '
-    'Belsetia Morningstar, from the web novel The Sword of Dawn.</en_US>'
+    'Belsetia Morningstar, from the web novel Sword of Dawnbreaker.</en_US>'
     '<zh_Hans_CN>新文明和领袖——贝尔塞提娅·晨星领导的白银帝国文明</zh_Hans_CN></Text>'
     '<Text id="LOC_TSOD_SILVER_EMPIRE_MOD_DESCRIPTION"><en_US>This MOD adds the civilization Silver Empire from the online '
-    'novel "The Sword of Dawn", led by Queen Belsetia Morningstar.[NEWLINE][NEWLINE]Requires the Gathering Storm ruleset, '
+    'novel "Sword of Dawnbreaker", led by Empress Belsetia Morningstar.[NEWLINE][NEWLINE]Requires the Gathering Storm ruleset, '
     'Rise and Fall, and the Vietnam and Kublai Khan Pack.</en_US>'
     '<zh_Hans_CN>此模组添加了来自网络小说《黎明之剑》的文明“白银帝国”，领袖为女皇贝尔塞提娅·晨星。[NEWLINE][NEWLINE]'
     '需要《风云变幻》规则集、《迭起兴衰》以及《越南与忽必烈包》。</zh_Hans_CN></Text>'
