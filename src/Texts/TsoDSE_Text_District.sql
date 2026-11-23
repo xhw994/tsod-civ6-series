@@ -3,7 +3,7 @@
 
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('zh_Hans_CN', 'LOC_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_NAME', '先祖林地'),
-    ('en_US',      'LOC_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_NAME', 'Ancestral Grove'),
+    ('en_US',      'LOC_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_NAME', 'Ancestral Forest'),
 
     ('zh_Hans_CN', 'LOC_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_DESCRIPTION',
      '白银帝国特色区域。替代“保护区”，且建造花费更低。只能建造在树林或雨林上，不会移除地貌。可基于魅力最高提供3点 [ICON_Housing] 住房。对相邻的中立单元格施放文化炸弹，并使其魅力增加1级。[NEWLINE]“古树林”为相邻的未改良树林和雨林+3 [ICON_Production] 生产力，研究“行会”市政后额外+2；“避难所”再额外+5 [ICON_Production] 生产力。[NEWLINE]研究“保护地球”市政后，每片相邻且己方拥有的未改良树林和雨林为此区域提供相当于该单元格魅力3倍的 [ICON_Tourism] 旅游业绩。'),

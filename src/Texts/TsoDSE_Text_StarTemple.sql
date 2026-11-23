@@ -3,12 +3,12 @@
 
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('zh_Hans_CN', 'LOC_UNIT_TSOD_SILVER_STAR_TEMPLE_NAME', '群星圣殿'),
-    ('en_US',      'LOC_UNIT_TSOD_SILVER_STAR_TEMPLE_NAME', 'Star Temple'),
+    ('en_US',      'LOC_UNIT_TSOD_SILVER_STAR_TEMPLE_NAME', 'Sacred Stars Temple'),
 
     ('zh_Hans_CN', 'LOC_UNIT_TSOD_SILVER_STAR_TEMPLE_DESCRIPTION',
      '白银帝国特色战斗单位。研究“机械”后，可通过国家项目“改造深层动力舱”取得，每个白银玩家整局一次。[NEWLINE]存续期间，拥有已完工先祖林地的城市 [ICON_Faith] 信仰+15%。圣殿主动坠毁或阵亡后，解锁项目“安置静谧花园”。'),
     ('en_US',      'LOC_UNIT_TSOD_SILVER_STAR_TEMPLE_DESCRIPTION',
-     'Unique Silver Empire combat unit. After researching Machinery, it can be obtained once per Silver player through the national project Retrofit Deep Power Chamber.[NEWLINE]While it exists, cities with a finished Ancestral Grove get +15% [ICON_Faith] Faith. After the Temple is crashed or killed in battle, the project Settle the Serene Garden is unlocked.'),
+     'Unique Silver Empire combat unit. After researching Machinery, it can be obtained once per Silver player through the national project Retrofit Deep Power Chamber.[NEWLINE]While it exists, cities with a finished Ancestral Forest get +15% [ICON_Faith] Faith. After the Temple is crashed or killed in battle, the project Settle the Tranquil Garden is unlocked.'),
 
     -- Growth steps: Ballistics 70/85, Advanced Ballistics 100/90 (melee/ranged). The preview line is shown in the ranged combat preview only.
     ('zh_Hans_CN', 'LOC_ABILITY_TSOD_SILVER_TEMPLE_BALLISTICS_NAME', '第一次修复'),
@@ -33,26 +33,26 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('zh_Hans_CN', 'LOC_PROJECT_TSOD_SILVER_REFIT_TEMPLE_DESCRIPTION',
      '借助新技术修复衰退中的群星圣殿，完成后获得群星圣殿。城市周围没有空位时，圣殿保留到有空位的下回合再降落。'),
     ('en_US',      'LOC_PROJECT_TSOD_SILVER_REFIT_TEMPLE_DESCRIPTION',
-     'Repairs the declining Star Temple with new technology and grants the Star Temple on completion. If no tile around the city is free, the Temple waits and lands on a later turn.'),
+     'Repairs the declining Sacred Stars Temple with new technology and grants the Sacred Stars Temple on completion. If no tile around the city is free, the Temple waits and lands on a later turn.'),
 
     -- Names of the internal carrier (never shown in the city list)
     ('zh_Hans_CN', 'LOC_BUILDING_TSOD_SILVER_TEMPLE_ALIVE_NAME', '群星圣殿存续'),
-    ('en_US',      'LOC_BUILDING_TSOD_SILVER_TEMPLE_ALIVE_NAME', 'Star Temple Active'),
+    ('en_US',      'LOC_BUILDING_TSOD_SILVER_TEMPLE_ALIVE_NAME', 'Sacred Stars Temple Active'),
 
     -- Notifications (slot USER_DEFINED_7)
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_TEMPLE_READY_MESSAGE', '群星圣殿的修复已完成，圣殿已降落就位。'),
-    ('en_US',      'LOC_TSOD_SILVER_TEMPLE_READY_MESSAGE', 'The Star Temple has been repaired and has landed.'),
+    ('en_US',      'LOC_TSOD_SILVER_TEMPLE_READY_MESSAGE', 'The Sacred Stars Temple has been repaired and has landed.'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_TEMPLE_READY_SUMMARY', '群星圣殿就位'),
-    ('en_US',      'LOC_TSOD_SILVER_TEMPLE_READY_SUMMARY', 'Star Temple Ready'),
+    ('en_US',      'LOC_TSOD_SILVER_TEMPLE_READY_SUMMARY', 'Sacred Stars Temple Ready'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_TEMPLE_WAITING_MESSAGE', '修复已完成，但城市周围没有可供群星圣殿降落的空位。腾出空位后，圣殿会在下一回合降落。'),
-    ('en_US',      'LOC_TSOD_SILVER_TEMPLE_WAITING_MESSAGE', 'The refit is done, but no tile around the city is free for the Star Temple. It will land on the next turn after a tile is cleared.'),
+    ('en_US',      'LOC_TSOD_SILVER_TEMPLE_WAITING_MESSAGE', 'The refit is done, but no tile around the city is free for the Sacred Stars Temple. It will land on the next turn after a tile is cleared.'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_TEMPLE_WAITING_SUMMARY', '圣殿等待降落'),
-    ('en_US',      'LOC_TSOD_SILVER_TEMPLE_WAITING_SUMMARY', 'Star Temple Waiting'),
+    ('en_US',      'LOC_TSOD_SILVER_TEMPLE_WAITING_SUMMARY', 'Sacred Stars Temple Waiting'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_TEMPLE_FALLEN_MESSAGE', '群星圣殿在战斗中陨落。项目“安置静谧花园”已开放。'),
-    ('en_US',      'LOC_TSOD_SILVER_TEMPLE_FALLEN_MESSAGE', 'The Star Temple has fallen in battle. The project Settle the Serene Garden is now open.'),
+    ('en_US',      'LOC_TSOD_SILVER_TEMPLE_FALLEN_MESSAGE', 'The Sacred Stars Temple has fallen in battle. The project Settle the Tranquil Garden is now open.'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_TEMPLE_FALLEN_SUMMARY', '群星圣殿陨落'),
-    ('en_US',      'LOC_TSOD_SILVER_TEMPLE_FALLEN_SUMMARY', 'Star Temple Fallen'),
+    ('en_US',      'LOC_TSOD_SILVER_TEMPLE_FALLEN_SUMMARY', 'Sacred Stars Temple Fallen'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_TEMPLE_CRASHED_MESSAGE', '项目“安置静谧花园”已开放。'),
-    ('en_US',      'LOC_TSOD_SILVER_TEMPLE_CRASHED_MESSAGE', 'The project Settle the Serene Garden is now open.'),
+    ('en_US',      'LOC_TSOD_SILVER_TEMPLE_CRASHED_MESSAGE', 'The project Settle the Tranquil Garden is now open.'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_TEMPLE_CRASHED_SUMMARY', '静谧花园可安置'),
-    ('en_US',      'LOC_TSOD_SILVER_TEMPLE_CRASHED_SUMMARY', 'Serene Garden Available');
+    ('en_US',      'LOC_TSOD_SILVER_TEMPLE_CRASHED_SUMMARY', 'Tranquil Garden Available');

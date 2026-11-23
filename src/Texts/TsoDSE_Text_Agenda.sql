@@ -1,7 +1,7 @@
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
 VALUES
     ('zh_Hans_CN', 'LOC_AGENDA_TSOD_SILVER_COVENANT_KEEPER_NAME', '盟约的守望者'),
-    ('en_US', 'LOC_AGENDA_TSOD_SILVER_COVENANT_KEEPER_NAME', 'Keeper of the Covenant'),
+    ('en_US', 'LOC_AGENDA_TSOD_SILVER_COVENANT_KEEPER_NAME', 'Keeper of the Sacred Alliance'),
     ('zh_Hans_CN', 'LOC_AGENDA_TSOD_SILVER_COVENANT_KEEPER_DESCRIPTION',
      '喜欢愿意建立长久同盟的文明，厌恶攻击或谴责其朋友与盟友的文明。'),
     ('en_US', 'LOC_AGENDA_TSOD_SILVER_COVENANT_KEEPER_DESCRIPTION',

@@ -3,7 +3,7 @@
 
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('zh_Hans_CN', 'LOC_TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE_NAME', '原初精灵的失落传承'),
-    ('en_US',      'LOC_TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE_NAME', 'Lost Legacy of the Primal Elves'),
+    ('en_US',      'LOC_TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE_NAME', 'Lost Legacy of the Primordial Elves'),
 
     ('zh_Hans_CN', 'LOC_TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE_DESCRIPTION',
      '城市人口增长-20%。[NEWLINE]树林和雨林+1 [ICON_Food] 食物、+1 [ICON_Culture] 文化值。研究“历史记录”市政后，未改良的树林和雨林再+3 [ICON_Culture] 文化值、+2 [ICON_Faith] 信仰值。[NEWLINE]游戏开始时即可使用建造者植树。树林为圣地提供大量相邻加成。区域、奇观和新城建在树林与雨林上时，不会移除地貌。[NEWLINE]游戏开始时获得随机的2项当前时代科技和市政、1项下一世代的科技和市政。'),
@@ -11,7 +11,7 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
      '-20% city population growth.[NEWLINE]Woods and Rainforest tiles get +1 [ICON_Food] Food and +1 [ICON_Culture] Culture. After researching Recorded History, unimproved Woods and Rainforest tiles get a further +3 [ICON_Culture] Culture and +2 [ICON_Faith] Faith.[NEWLINE]Builders can plant Woods from the start of the game. Woods give Holy Sites a large adjacency bonus. Districts, wonders and new cities built on Woods or Rainforest do not remove them.[NEWLINE]The game starts with 2 random technologies and 2 random civics of the current era, and 1 random technology and 1 random civic of the next era.'),
 
     ('zh_Hans_CN', 'LOC_TRAIT_LEADER_TSOD_BELSETIA_MORNINGSTAR_NAME', '神圣盟约'),
-    ('en_US',      'LOC_TRAIT_LEADER_TSOD_BELSETIA_MORNINGSTAR_NAME', 'Sacred Covenant'),
+    ('en_US',      'LOC_TRAIT_LEADER_TSOD_BELSETIA_MORNINGSTAR_NAME', 'Sacred Alliance'),
 
     ('zh_Hans_CN', 'LOC_TRAIT_LEADER_TSOD_BELSETIA_MORNINGSTAR_DESCRIPTION',
      '每个已宣布友谊的主要文明 +1 [ICON_Favor] 每回合外交支持。如果是盟友则额外 +2 [ICON_Favor] 每回合外交支持。[NEWLINE]完好的境外监视塔若与其他仍存活的主要文明的领土相邻，每个被观察的文明+1 [ICON_Favor] 外交支持/回合，同一文明只计一次。'),

@@ -4,7 +4,7 @@ INSERT
 OR REPLACE INTO LocalizedText (Language, Tag, Text)
 VALUES
     ('zh_Hans_CN', 'LOC_BUILDING_TSOD_SILVER_OATH_RING_NAME', '誓约石环'),
-    ('en_US', 'LOC_BUILDING_TSOD_SILVER_OATH_RING_NAME', 'Oath Ring'),
+    ('en_US', 'LOC_BUILDING_TSOD_SILVER_OATH_RING_NAME', 'Oath Stone Circle'),
     ('zh_Hans_CN', 'LOC_BUILDING_TSOD_SILVER_OATH_RING_QUOTE', '“您建立这样一个联盟，真的只是为了这个世界的安全以及凡人文明的未来么？”[NEWLINE]——贝尔塞提娅·晨星'),
     ('en_US', 'LOC_BUILDING_TSOD_SILVER_OATH_RING_QUOTE', '"Did you build this alliance only for the safety of this world and the future of the mortal civilizations?"[NEWLINE]- Belsetia Morningstar'),
     (
@@ -25,5 +25,5 @@ VALUES
     (
         'en_US',
         'LOC_PEDIA_WONDERS_PAGE_BUILDING_TSOD_SILVER_OATH_RING_CHAPTER_HISTORY_PARA_1',
-        'The Oath Ring was the venue of the 112 Conference. For the length of the meeting the elves raised a ring of great standing stones on the open plain by means of a vast projection and held it there for ten days; when the conference ended, the image of the ring faded away. Its model was the ancient ritual ground of the nature god, whose projection the elves have preserved through the ancestral memory of generation after generation. The alliance of human nations was founded here, and the Typhon Empire and the Silver Empire each announced within the ring that they would join the Theocratic Council.'
+        'The Oath Stone Circle was the venue of the 112 Conference. For the length of the meeting the elves raised a ring of great standing stones on the open plain by means of a vast projection and held it there for ten days; when the conference ended, the image of the ring faded away. Its model was the ancient ritual ground of the nature god, whose projection the elves have preserved through the ancestral memory of generation after generation. The alliance of human nations was founded here, and the Typhon Empire and the Silver Empire each announced within the ring that they would join the Theocracy Council.'
     );
