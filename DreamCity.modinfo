@@ -137,15 +137,15 @@
 
   <LocalizedText>
     <Text id="LOC_TSOD_DREAM_CITY_MOD_TITLE">
-      <en_US>TSOD: Dream City</en_US>
+      <en_US>SoD: Dream City</en_US>
       <zh_Hans_CN>黎明之剑：梦境之城</zh_Hans_CN>
     </Text>
     <Text id="LOC_TSOD_DREAM_CITY_MOD_TEASER">
-      <en_US>An entertainment city-state watched over by the High Narrator, from the web novel The Sword of Dawn.</en_US>
+      <en_US>An entertainment city-state watched over by the High Narrator, from the web novel Sword of Dawnbreaker.</en_US>
       <zh_Hans_CN>来自网络小说《黎明之剑》、由上层叙事者看顾的娱乐城邦。</zh_Hans_CN>
     </Text>
     <Text id="LOC_TSOD_DREAM_CITY_MOD_DESCRIPTION">
-      <en_US>Adds Dream City, an entertainment city-state from the online novel "The Sword of Dawn".[NEWLINE][NEWLINE]Requires the Gathering Storm ruleset.</en_US>
+      <en_US>Adds Dream City, an entertainment city-state from the online novel "Sword of Dawnbreaker".[NEWLINE][NEWLINE]Requires the Gathering Storm ruleset.</en_US>
       <zh_Hans_CN>添加了来自网络小说《黎明之剑》的娱乐城邦「梦境之城」。[NEWLINE][NEWLINE]需要《风云变幻》规则集。</zh_Hans_CN>
     </Text>
   </LocalizedText>

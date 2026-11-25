@@ -30,7 +30,7 @@ import make_icon  # noqa: E402  —— 复用同一只蜘蛛，不另画一份
 
 SIZE = 1024
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                   "DreamCity.jpg")
+                   "imgs", "icon.jpg")
 
 AMBER      = (245, 190, 55)
 BG_CENTER  = (26, 30, 46)
@@ -45,7 +45,7 @@ WEB_SPOKES    = 12
 WEB_MAX_R     = 560
 
 # ---- 顶部小标题 ------------------------------------------------------------
-TOP_TITLE       = "The Sword of Dawn"            # 置空则不画
+TOP_TITLE       = "Sword of Dawnbreaker"            # 置空则不画
 TOP_TITLE_FONT  = r"C:\Windows\Fonts\segoeuil.ttf"   # Segoe UI Light
 TOP_TITLE_SIZE  = 32
 TOP_TITLE_TRACK = 0.50       # em 为单位；PS 字符面板里的字距填 500
@@ -67,7 +67,7 @@ SHADOW_BLUR  = 19    # PS 的「大小 38」约等于这个半径
 SHADOW_ALPHA = 0.50
 
 TEXT_CN      = "黎明之剑：梦境之城"
-TEXT_EN      = "TSOD: Dream City"
+TEXT_EN      = "SoD: Dream City"
 FONT_CN      = r"C:\Windows\Fonts\simkai.ttf"    # 楷体
 FONT_EN      = r"C:\Windows\Fonts\Candara.ttf"
 SIZE_CN      = 76
