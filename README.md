@@ -10,7 +10,7 @@
 
 ## Overview
 
-Dream City is a city in the novel's sandbox, watched over by the High Narrator, a vast spider whose threads run through every mind in the city. When the city was destroyed, the threads remained and became the Narrator Neural Network.
+Dream City is a city in the novel's sandbox, watched over by the Supreme Narrator, a vast spider whose threads run through every mind in the city. When the city was destroyed, the threads remained and became the Narrator Neural Network.
 
 In the game it is an **Entertainment city-state**, the seventh category after Cultural, Industrial, Militaristic, Religious, Scientific and Trade. Its envoy bonuses reward Entertainment Complexes and Water Parks with amenities, and its suzerain bonus speeds up research and civics.
 
