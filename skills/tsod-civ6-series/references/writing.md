@@ -35,7 +35,8 @@ python scripts/novel_grep.py --chapter 1024 --lines 60  # 读一章的开头
 
 ## 4. 专名的中英对照
 
-- 每个 mod 的对照表在它 `docs/ids.md` §6（「中文 | 英文」两列，`A / B` 的格按位置配对）。子代理写英文一律照表，表外新造的专名写进回报，由统筹者补登。
+- **官方英译本优先**：素材库 `英文版/` 是官方英译本（Atlas Studios，书名 Sword of Dawnbreaker，缩写 SoD；不再写 The Sword of Dawn、TSOD）。英文专名以 `英文版/译名对照.md` 为准；表里没有的，先在 `Sword_of_Dawnbreaker_Ch1-1319.txt` 里查：取中文词所在的章，在同一章里看相同段落序号的英文段落（对章方法见 `英文版/README.md`）。译本只译到中文第 1313 章，之后的章节没有官方写法，才自拟，并补进译名对照。游戏机制名（Great Scientist、Eureka 等）仍照 Civ6 官方文本。
+- 每个 mod 的对照表在它 `docs/ids.md` §6，与译名对照冲突时以译名对照为准（「中文 | 英文」两列，`A / B` 的格按位置配对）。子代理写英文一律照表，表外新造的专名写进回报，由统筹者补登。
 - **跨 mod 一致**：同一个人、地、组织在所有系列 mod 里只有一种写法。动笔前、发版前各跑一次：
 
   ```bash
@@ -45,16 +46,16 @@ python scripts/novel_grep.py --chapter 1024 --lines 60  # 读一章的开头
   ```
 
   它读各仓库的 §6 和全部文本 SQL 里的名字类 tag，列出「一个中文名两种英文」「一个英文名两个中文」，并标出处。是不是错由人判断（城名「塞西尔城」与文明名「塞西尔」都译 Cecil 就是待定项）。
-- 已有的英文译名照抄：`Gawain Cecil`（不是 Gavin）、`Rosetta Augustus`、`Ordenan`、`Winterhold`……新 mod 先 `--find` 再定。
+- 已有的英文译名照抄：`Gawain Cecil`（不是 Gavin）、`Rosetta Augustus`、`Aldernon`、`Winterhold`……新 mod 先 `--find` 再定。
 
 ### 城市名的英文
 
 提丰 ids.md §7.1 定下的规则，新 mod 照用：
 
 - §6 已定的照抄；有通行译名的用通行译名；常见西文名用原名。
-- 有字面义的意译：郡 → Shire、镇 → Town、岛 → Isle、「金沙郡」→ Goldsand Shire、「黑山郡」→ Blackmountain Shire。
-- 「X堡」→ `Xhold`（冬堡 Winterhold、瑞文堡 Ravenhold）；冬狼堡 Winterwolf Keep 是例外。
-- 音译的习惯：词尾「尔」→ l（Orandel、Hemil），「伦」→ ren，「雷」→ ray，「卡」→ K，「亚」→ A，地名词尾「兰」→ land。
+- 译本有的照译本（郡 County：Hall County、Enqihok County；岛 Island：Tasos Island；Mobius Port）；自拟的才意译：镇 → Town、郡 → County。
+- 「X堡」译本里 Fortress、Castle、hold 都有（Winterwolf Fortress、Silver Castle、Winterhold），先查译本。
+- 音译跟译本的拼法，不自己推（奥尔德南 Aldernon、奥兰戴尔 Orlandeau、赫蒂 Heidi、赛琳娜 Selena Gerfen）；译本里同一个名字有两种拼法时，选次数多的。
 - 同源的名字保持同源（杜沃松 Duvosson / 杜松 Dusson，苏提姆 Sutim / 苏提尼 Sutini）。
 - 城市英文名由子代理拟、用户过目后才算定。
 
