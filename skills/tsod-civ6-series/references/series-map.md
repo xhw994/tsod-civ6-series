@@ -7,7 +7,7 @@
 
 | | 塞西尔帝国 | 提丰帝国 | 梦境之城 | 白银帝国 |
 |---|---|---|---|---|
-| 英文名 | TSOD: Cecil Empire | TSOD: Typhon Empire | Dream City | Silver Empire |
+| 英文名 | SoD: Cecil Empire | SoD: Typhon Empire | SoD: Dream City | Silver Empire |
 | 状态 | 已发布（工坊 3251898146），版本 2 于 10-28 上传 | 已发布（工坊 3829307748，10-28） | 已发布（工坊 3795364293） | 策划定稿，未建工程 |
 | 仓库目录 | `TSODCecilEmpire`（分支 `mainline`） | `TSODTyphonEmpire`（`main`） | `TSODDreamCity`（`master`） | `TSODSilverEmpire`（非 git） |
 | 工程形式 | ModBuddy `.civ6proj`（`src/`） | ModBuddy `.civ6proj`（`src/`） | 手写 `.modinfo`，直发 | 计划用 ModBuddy |
@@ -25,8 +25,8 @@
 | 依赖 | 风云变幻、迭起兴衰、越南与忽必烈包、埃塞俄比亚包 | 风云变幻、迭起兴衰、埃塞俄比亚包 | 风云变幻 | 未定 |
 | 作者署名 | `Brus Gwyn Fuchkyo` | 同左 | 同左 | 同左 |
 
-Mod 名的英文统一写 `[The Sword of Dawn (TSOD)] <Name> Civilization`，中文 `《黎明之剑》<名>文明`（写在 `.civ6proj` 的 `LocalizedTextData`，不进 `Texts/`）。
-工坊标题另起：`TSOD: <Name>` / `黎明之剑：<名>`。
+Mod 名的英文统一写 `[Sword of Dawnbreaker (SoD)] <Name> Civilization`，中文 `《黎明之剑》<名>文明`（写在 `.civ6proj` 的 `LocalizedTextData`，不进 `Texts/`）。
+工坊标题另起：`SoD: <Name>` / `黎明之剑：<名>`。
 
 ## 2. 新 mod 怎么取前缀
 

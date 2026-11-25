@@ -1,7 +1,7 @@
 ---
 name: tsod-civ6-series
 description: >
-  《黎明之剑》（The Sword of Dawn, TSOD）系列《文明6》mod 的系列知识与用户的工作规矩：
+  《黎明之剑》（Sword of Dawnbreaker, SoD）系列《文明6》mod 的系列知识与用户的工作规矩：
   各 mod 的 GUID、ID / 文件 / XLP 前缀与新 mod 取前缀，mod 之间的联动（ModInUse、Compat 文件、
   领袖互相的外交态度），按原著考据并标章节，中英专名跨 mod 一致，效果文本与台词的写法，
   素材库与出图规格，文档套件与分包统筹，发布文案版式。通用的 Civ6 做法交给 civ6-modding 套件。

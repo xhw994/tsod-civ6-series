@@ -1,6 +1,6 @@
 # tsod-civ6-series
 
-《黎明之剑》（The Sword of Dawn）系列《文明6》mod 的技能：系列知识与作者的工作规矩。
+《黎明之剑》（Sword of Dawnbreaker）系列《文明6》mod 的技能：系列知识与作者的工作规矩。
 它建立在 `civ6-modding` 技能套件之上，通用的 Civ6 做法都交给套件，这里只放本系列特有的内容。
 
 ## 内容

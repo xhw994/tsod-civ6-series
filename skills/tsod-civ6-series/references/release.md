@@ -56,13 +56,13 @@ tldr：<胜利方式>
 
 ### GitHub README 骨架（照提丰 `README.md`）
 
-`# <Name> — Civilization VI Mod` → 引言一句（*Sword of Dawn (黎明之剑)*）→ 徽章（Steam Workshop、Civ VI 规则集、Lua）→ `## Overview` → `## Civilization Features`（能力用要点，特色项用 Attribute | Value 表）→ 领袖、议程 → `## Recommended Victory Paths` → `## Installation`（Workshop / Manual / Requirements）→ `## Compatibility` → `## Credits`（表）→ `## License`（同人、非商业）→ `## Feedback & Contributing` → 指向中文 README。
+`# <Name> — Civilization VI Mod` → 引言一句（*Sword of Dawnbreaker (黎明之剑)*）→ 徽章（Steam Workshop、Civ VI 规则集、Lua）→ `## Overview` → `## Civilization Features`（能力用要点，特色项用 Attribute | Value 表）→ 领袖、议程 → `## Recommended Victory Paths` → `## Installation`（Workshop / Manual / Requirements）→ `## Compatibility` → `## Credits`（表）→ `## License`（同人、非商业）→ `## Feedback & Contributing` → 指向中文 README。
 英文专名照 `ids.md` §6（塞西尔的 GitHub README 还写着 Gavin，应为 Gawain）。
 
 ## 2. 封面
 
 - 1024×1024 JPEG，小于 1 MB。工坊主预览只显示约 268×268，标题要大到缩小后还看得清。
-- 版式统一：顶上一行 `The Sword of Dawn`（细体、大字距），下三分之一一块黑色标题牌加金色细边，两行金字：`黎明之剑：<国名>`（楷体）与 `TSOD: <Name>`（Candara）。
+- 版式统一：顶上一行 `Sword of Dawnbreaker`（细体、大字距），下三分之一一块黑色标题牌加金色细边，两行金字：`黎明之剑：<国名>`（楷体）与 `SoD: <Name>`（Candara）。
 - 脚本：复制梦境之城 `tools/make_cover.py`（标题牌参数在文件里：方框 `(52, 676, 972, 984)`、填充 `(9, 9, 11)`、3px 描边、外发光与投影），把主体换成素材库里的插画裁方，改标题和配色。
 - 预览图是上传器里单独选的文件，不必放进 mod；塞西尔把 jpg 登记成了工程内容，新 mod 推荐不放（订阅者下载小一点）。
 - 人物立绘的方图要**切近**：人物上身（肩到肩，含披风）占图宽 60% 以上，脸和手里的东西都能在标题牌之上看清；头顶留出顶上标题的位置。提丰的坑（10-30）：原来的裁切里罗塞塔只占宽度 30%，缩略图上看不清脸。`make_cover.py --crop` 要正方形。
@@ -81,7 +81,7 @@ tldr：<胜利方式>
 0. **身份**：GUID、工坊条目号、`<Homepage>`、`ModVersion`（每次发布加一）。
 1. **更新会影响老玩家的地方**（只对更新）：规则集、依赖变化、存档影响 → 写进更新说明。
 2. **封面**（§2）与**截图**：1920×1080，主要几张用英文界面拍，补两张中文；新开局、只开相关 mod；按「场景 | 要拍到什么 | 备注」列 8–10 张。
-3. **标题与标签**：英文 `TSOD: <Name>`（上传器里填），中文 `黎明之剑：<国名>`（网页端补）。标签按内容勾；只支持风云变幻就**不勾 Base Game**。
+3. **标题与标签**：英文 `SoD: <Name>`（上传器里填），中文 `黎明之剑：<国名>`（网页端补）。标签按内容勾；只支持风云变幻就**不勾 Base Game**。
 4. **简介**：数英文字数；找出非 ASCII 字符（`↑`、作者名「远瞳」）——上传器里先填一句纯 ASCII，传完到网页端整段粘 BBCode。
 5. **上传前**：`--clean` 构建并部署 → 对部署目录跑四条静态检查 → `db_load_test.py`（前缀见 `series-map.md` §3）→ `luajit tests/run_tests.lua` → 清掉 test-log 里的「待测」→ 英文校对已应用 → 依赖齐全、`<Files>` 里没有开发文件 → Steam 客户端切英文。
    - 部署目录里只留 mod 用的文件：两个文明 mod 走 `.civ6proj` 构建，只会部署工程登记的内容；梦境之城是手写 `.modinfo` 直发，仓库里有 README、`imgs/`、`tools/`，上传前用 `build_mod.py <目录> --files-only`（10-29 实测 39 个文件 2.3 MB → 24 个 0.6 MB）。
