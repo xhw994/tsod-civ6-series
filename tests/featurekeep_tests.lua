@@ -159,5 +159,23 @@ plots[66].feature = -1
 Fire('CityBuilt', 0, 1, 6, 6)
 check(plots[66].feature == FOREST, 'planted earlier in the turn: restored')
 
+-- The snapshot rebuild at the turn start does not drop woods the feature events already know (planted by a Builder; the second turn-start event rebuilds the snapshot).
+settlers = Setup('CIVILIZATION_TSOD_SILVER_EMPIRE')
+AddSettler(settlers, 6, 6)
+Fire('PlayerTurnStarted', 0)
+plots[66].feature = FOREST
+Fire('FeatureAddedToMap', 6, 6)
+plots[88].feature = FOREST                   -- stale entry: woods gone later without a district or city on the plot
+Fire('FeatureAddedToMap', 8, 8)
+plots[88].feature = -1
+Fire('PlayerTurnActivated', 0)               -- rebuild
+plots[66].feature = -1
+plots[66].district = 1
+Fire('DistrictAddedToMap', 0, 7, 1, 6, 6, GameInfo.Districts['DISTRICT_CAMPUS'].Index, 0)
+check(plots[66].feature == FOREST, 'rebuild keeps woods known from events: restored')
+plots[88].district = 1
+Fire('DistrictAddedToMap', 0, 8, 1, 8, 8, GameInfo.Districts['DISTRICT_CAMPUS'].Index, 0)
+check(plots[88].feature == -1, 'rebuild drops entries whose woods are gone')
+
 io.write(string.format('featurekeep_tests: %d passed, %d failed\n', passes, failures))
 os.exit(failures == 0 and 0 or 1)

@@ -36,7 +36,14 @@ end
 -- Every plot of the player's cities (districts and wonders go there) and the plots around each settler (cities go there).
 local function Snapshot(iPlayer)
     local tPlots = {}
+    local tOld = tSnapshot[iPlayer]
     tSnapshot[iPlayer] = tPlots
+    -- Plots the feature events already put in (a Builder planted woods there this turn) stay as long as the woods are still on them.
+    if tOld ~= nil then
+        for iIndex in pairs(tOld) do
+            Remember(tPlots, Map.GetPlotByIndex(iIndex))
+        end
+    end
     local pPlayer = Players[iPlayer]
     if pPlayer == nil then
         return
