@@ -177,6 +177,35 @@ local function OnUnitAdded(iPlayer, iUnit)
     CacheUnit(iPlayer, pUnit, iCharges)
 end
 
+-- The cached plot follows the unit: an upgrade removes the old unit before the new one appears, and the two are matched by plot.
+-- At removal time the unit already reads as off the map, so the position has to be kept while it is still on it.
+local function RefreshCachedPlot(iPlayer, iUnit)
+    local tUnits = tChargeCache[iPlayer]
+    local tEntry = tUnits ~= nil and tUnits[iUnit] or nil
+    if tEntry == nil then
+        return
+    end
+    local pUnit = FindUnit(iPlayer, iUnit)
+    local pPlot = pUnit ~= nil and PlotOf(pUnit) or nil
+    if pPlot ~= nil then
+        tEntry.plot = pPlot:GetIndex()
+    end
+end
+
+-- Turn-start pass: every recon unit is cached where it stands, also after a load or a move no event reported.
+local function CacheReconUnits(iPlayer)
+    local pPlayer = Players[iPlayer]
+    local pUnits = pPlayer ~= nil and pPlayer:GetUnits() or nil
+    if pUnits == nil then
+        return
+    end
+    for _, pUnit in pUnits:Members() do
+        if IsRecon(pUnit) then
+            CacheUnit(iPlayer, pUnit, Watchtower.GetCharges(pUnit))
+        end
+    end
+end
+
 local function OnUnitRemoved(iPlayer, iUnit)
     local tUnits = tChargeCache[iPlayer]
     local tEntry = tUnits ~= nil and tUnits[iUnit] or nil
@@ -641,6 +670,7 @@ local function OnPlayerTurn(iPlayer)
     if not IsSilverPlayer(iPlayer) then
         return
     end
+    CacheReconUnits(iPlayer)
     Watchtower.Refresh(iPlayer)
     Watchtower.AutoBuild(iPlayer)
 end
@@ -670,6 +700,8 @@ local function Initialize()
     Subscribe('UnitAddedToMap', function() Events.UnitAddedToMap.Add(OnUnitAdded) end)
     Subscribe('UnitRemovedFromMap', function() Events.UnitRemovedFromMap.Add(OnUnitRemoved) end)
     Subscribe('UnitUpgraded', function() Events.UnitUpgraded.Add(OnUnitUpgraded) end)
+    Subscribe('UnitMoveComplete', function() Events.UnitMoveComplete.Add(RefreshCachedPlot) end)
+    Subscribe('UnitTeleported', function() Events.UnitTeleported.Add(RefreshCachedPlot) end)
     Subscribe('ImprovementChanged', function() Events.ImprovementChanged.Add(OnImprovementChanged) end)
     Subscribe('ImprovementRemovedFromMap', function() Events.ImprovementRemovedFromMap.Add(OnImprovementRemoved) end)
     Subscribe('PlayerDefeat', function() Events.PlayerDefeat.Add(OnPlayerDefeat) end)

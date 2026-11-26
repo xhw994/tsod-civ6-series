@@ -277,6 +277,26 @@ local function TestCharges()
     local new = NewUnit(silver, 'UNIT_SKIRMISHER', 6, 6)
     Fire('E:UnitAddedToMap', silver.id, new.id)
     check(new:GetProperty('TSOD_SILVER_TOWER_CHARGES') == 0, 'a replacing upgrade carries the spent charge over')
+    -- the same after the unit walked away from where it was first seen (the removal comes before the new unit is added)
+    local walker = Scout(silver, 2, 2)
+    walker:SetProperty('TSOD_SILVER_TOWER_CHARGES', 0)
+    walker.x, walker.y = 2, 4
+    Fire('E:UnitMoveComplete', silver.id, walker.id, 2, 4)
+    Fire('E:UnitRemovedFromMap', silver.id, walker.id)
+    for i, v in ipairs(silver.units) do if v == walker then table.remove(silver.units, i) break end end
+    local walked = NewUnit(silver, 'UNIT_SKIRMISHER', 2, 4)
+    Fire('E:UnitAddedToMap', silver.id, walked.id)
+    check(walked:GetProperty('TSOD_SILVER_TOWER_CHARGES') == 0, 'a replacing upgrade after a move carries the spent charge over')
+    -- a move with no move event is picked up at the turn start
+    local quiet = Scout(silver, 4, 2)
+    quiet:SetProperty('TSOD_SILVER_TOWER_CHARGES', 0)
+    quiet.x, quiet.y = 4, 4
+    Fire('G:PlayerTurnStarted', silver.id)
+    Fire('E:UnitRemovedFromMap', silver.id, quiet.id)
+    for i, v in ipairs(silver.units) do if v == quiet then table.remove(silver.units, i) break end end
+    local rested = NewUnit(silver, 'UNIT_SKIRMISHER', 4, 4)
+    Fire('E:UnitAddedToMap', silver.id, rested.id)
+    check(rested:GetProperty('TSOD_SILVER_TOWER_CHARGES') == 0, 'a replacing upgrade after a turn-start refresh carries the spent charge over')
     -- an unrelated new Scout on another tile is fresh
     local fresh = Scout(silver, 9, 9)
     check(fresh:GetProperty('TSOD_SILVER_TOWER_CHARGES') == 1, 'an unrelated Scout is fresh')
