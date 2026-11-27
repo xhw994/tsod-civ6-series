@@ -46,7 +46,8 @@ VALUES
     ('UNIT_TSOD_SILVER_STAR_TEMPLE', 'UNITTYPE_RANGED'),
     ('UNIT_TSOD_SILVER_STAR_TEMPLE', 'UNITTYPE_LAND_COMBAT');
 
--- 3. Tags: the unit class tag keeps the two growth abilities on this unit only.
+-- 3. Tags: the unit class tag keeps the two growth abilities on this unit only, and gives it the Helicopter's two movement abilities.
+-- With 1 movement point the floating temple could not enter woods, rainforest or hills at all; mountains and water stay closed to it.
 INSERT INTO Tags (Tag, Vocabulary)
 VALUES
     ('CLASS_TSOD_SILVER_STAR_TEMPLE', 'ABILITY_CLASS');
@@ -56,7 +57,9 @@ VALUES
     ('UNIT_TSOD_SILVER_STAR_TEMPLE',              'CLASS_RANGED'),
     ('UNIT_TSOD_SILVER_STAR_TEMPLE',              'CLASS_TSOD_SILVER_STAR_TEMPLE'),
     ('ABILITY_TSOD_SILVER_TEMPLE_BALLISTICS',     'CLASS_TSOD_SILVER_STAR_TEMPLE'),
-    ('ABILITY_TSOD_SILVER_TEMPLE_ADV_BALLISTICS', 'CLASS_TSOD_SILVER_STAR_TEMPLE');
+    ('ABILITY_TSOD_SILVER_TEMPLE_ADV_BALLISTICS', 'CLASS_TSOD_SILVER_STAR_TEMPLE'),
+    ('ABILITY_IGNORE_TERRAIN_COST',               'CLASS_TSOD_SILVER_STAR_TEMPLE'),
+    ('ABILITY_IGNORE_CROSSING_RIVERS_COST',       'CLASS_TSOD_SILVER_STAR_TEMPLE');
 
 -- 4. Growth 50/60 -> 70/85 (Ballistics) -> 100/90 (Advanced Ballistics), melee/ranged; the trait grants each Inactive ability once the tech is known.
 -- Base-strength modifiers move only the melee number, so ranged growth is a combat-strength modifier while attacking at range (Typhon Battle Mage, in game).
