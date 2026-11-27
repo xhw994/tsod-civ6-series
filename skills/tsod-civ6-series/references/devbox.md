@@ -1,11 +1,11 @@
 # 在 Linux 盒子上开发和实测
 
-系列 mod 的开发和实机测试在一台装 Steam 版《文明 VI》的 Linux 小主机上进行。Windows 工作机只负责需要 SDK 的事：烘焙美术、生成 `.modinfo`、模型转换。
+系列 mod 的开发和实机测试在一台装 Steam 版《文明 VI》的 Linux 小主机上进行。需要 SDK 的事（烘焙美术、生成 `.modinfo`、模型转换）在 Windows 工作机做。
 
 ## 1. 接手顺序
 
 1. 本页。
-2. 套件仓库的 `maintenance/handoff/linux-box.md`：套件脚本在 Linux 上的限制和套件自己的待测项。
+2. 套件仓库的 `maintenance/handoff/linux-box.md`：套件自己的限制和待测项。
 3. 要做的 mod 仓库里的 `docs/`（不进 Git，已单独拷到盒子）：测试记录 `test-log.md`；白银另有 `handoff-star-temple-modeling.md`、`handoff-oath-ring.md`；塞西尔的琥珀模型看 `amber-model.md`。
 
 ## 2. 目录
@@ -16,41 +16,37 @@
 |---|---|---|
 | 五个 mod 仓库 | `~/Workspace/TSOD{Cecil,Typhon,Silver}Empire`、`TSODDreamCity`、`TSODSorinGiantTree` | `github.com/xhw994/<仓库名>` |
 | 通用套件、系列技能 | `~/Workspace/Civ6 modding/civ6-modding-suite`、`tsod-civ6-series` | 同上 |
-| 素材库（含小说原文） | `~/Workspace/Civ6 modding/黎明之剑-素材` | 从 Windows 直接拷，不进 Git |
+| 素材库（含小说原文）、套件资料源 | `~/Workspace/Civ6 modding/黎明之剑-素材`、`civ6-sources` | 从 Windows 直接拷，不进 Git |
 | 各仓库的 `docs/`、`art/` | 在各仓库目录下 | 从 Windows 直接拷 |
-| Windows 构建好的 mod 包 | `~/Workspace/mods-cooked/<mod>` | 从 Windows 的 `Mods` 目录拷 |
+| Windows 构建好的 mod 包 | `~/Workspace/mods-cooked/<mod>`，已装进游戏的 `Mods/` | 从 Windows 的 `Mods` 目录拷 |
 | 技能链接 | `~/.claude/skills/civ6-modding`、`tsod-civ6-series` | 指向上面两个仓库 |
 | 记忆 | `~/.claude/projects/-home-xegnal-Workspace-Civ6-modding/memory` | 会话从 `~/Workspace/Civ6 modding` 打开时读到。里面的 Windows 路径和操作按本页换算 |
 
-白银、索林、套件、系列技能是私有仓库；塞西尔、提丰、梦境之城是公开仓库。
+白银、索林、套件、系列技能是私有仓库；塞西尔、提丰、梦境之城是公开仓库。盒子上拉取和推送私有仓库要先 `gh auth login`。
 
-## 3. 游戏：用 Proton
+## 3. 游戏
 
-测试用 Proton 跑 Windows 版，与 Windows 工作机同一版本（1.0.12.74 (1331792)）。盒子上装着原生 Linux 版（1.0.12.9），需要切换一次：
+- Proton Experimental 跑 Windows 版 1.0.12.74 (1331792)，DLC 全装（含领袖通行证），与 Windows 工作机一致。
+- 游戏语言 `zh_Hans_CN`，窗口 1440×900，跳过片头，`EnableTuner 1`。
+- 模组分组 `SilverTest`（选中）：官方内容、五个系列 mod、Advanced Cheat Menu (Light)、Enhanced Mod Manager；其余订阅停用。兼容测试另开 BuilderLagFix（工坊 2024939221）。
+- Steam 在线，与 Windows 工作机是同一个账号：两边不能同时开游戏。
+- 路径变量在 `~/.civ6env`（`~/.profile` 和 `~/.bashrc` 自动加载）：`CIV6_GAME_DIR`、`CIV6_USER_DIR`（`Mods/`、`Saves/`）、`CIV6_LOGS_DIR`、`CIV6_PFX`、`CIV6_WORKSHOP_DIR`。`AppOptions.txt`、`Mods.sqlite` 在 `$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/`。
 
-1. Steam → 库 → 文明 VI → 属性 → 兼容性 → 强制使用 Proton，等下载完成。
-2. 启动一次，进主菜单后退出。
-3. 在 `Startup.log` 核对 `Game Version`。
+## 4. 操作
 
-切换后的位置（首次启动后核对）：
+脚本在本技能的 `scripts/`。图形会话是 `:0`，SSH 里操作窗口要带 `DISPLAY=:0 XAUTHORITY=/run/user/1000/gdm/Xauthority`（`devbox_start.sh` 已设）。
 
-```bash
-STEAM="$HOME/.steam/debian-installation/steamapps"
-export CIV6_GAME_DIR="$STEAM/common/Sid Meier's Civilization VI"
-PFX="$STEAM/compatdata/289070/pfx/drive_c/users/steamuser"
-export CIV6_USER_DIR="$PFX/Documents/My Games/Sid Meier's Civilization VI"
-export CIV6_LOGS_DIR="$PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Logs"
-```
-
-`~/.local/share/aspyr-media/` 是原生版的用户目录，Proton 版不读它。
-
-## 4. 一次性设置
-
-1. `gh auth login`，`git config --global user.name` 和 `user.email`。
-2. `sudo apt install gh luajit`（桩测试用 `luajit`）。
-3. 游戏关闭时把 `AppOptions.txt` 的 `EnableTuner` 设为 1。
-4. 游戏关闭时把 `~/Workspace/mods-cooked/` 下的五个目录复制进 `$CIV6_USER_DIR/Mods/`。
-5. 在 Enhanced Mod Manager 里建分组 `SilverTest`：五个系列 mod、Advanced Cheat Menu (Light)（工坊 1528155583）、Enhanced Mod Manager（1601259406），加游戏自带 DLC。兼容测试另加 BuilderLagFix（2024939221）。这些工坊项目盒子已订阅。
+| 做什么 | 怎么做 |
+|---|---|
+| 启动到主菜单 | `devbox_start.sh` |
+| 启动并开一局 | `devbox_start.sh LEADER_TSOD_BELSETIA_MORNINGSTAR` |
+| 发 Lua | 套件 `scripts/check/tuner_client.py states` / `run <状态> -e ...`；状态 `MainMenu`、`InGame`、`GameCore_Tuner` |
+| 关游戏 | `tuner_client.py run InGame -e 'Events.UserConfirmedClose()'`（主菜单用状态 `MainMenu`） |
+| 看日志 | `devbox_logs.sh`，原文件在 `$CIV6_LOGS_DIR` |
+| 截图 | `scrot -o <文件>`，整屏 1920×1080，能截到游戏画面 |
+| 点击和按键 | `xdotool mousemove <x> <y> click 1`、`xdotool key Escape` |
+| 重建测试分组 | 关游戏后 `python3 devbox_modgroup.py "<上面的 AppData 目录>/Mods.sqlite"` |
+| 判断游戏在不在跑 | `ps -eo comm \| grep CivilizationVI`（`pgrep -f` 会匹配到自己的命令行） |
 
 ## 5. 日常流程
 
@@ -60,13 +56,15 @@ export CIV6_LOGS_DIR="$PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization 
 rsync -rc --existing --exclude 'ArtDefs/' --exclude 'Artdefs/' ~/Workspace/TSODSilverEmpire/src/ "$CIV6_USER_DIR/Mods/TSODSilverEmpire/"
 ```
 
-`--existing` 只更新包里已有的文件。ArtDef 排除在外，因为包里的是烘焙后的版本。梦境之城和索林巨树没有 `src/`，源目录是仓库根。
+`--existing` 只更新包里已有的文件。ArtDef 排除在外，因为包里的是烘焙后的版本。梦境之城和索林巨树没有 `src/`，源目录是仓库根。桩测试用 `luajit tests/<文件>.lua`，在 mod 仓库根运行。
 
 **新增或删除文件、改工程清单、改美术和模型**：在 Windows 上 `git pull`，用套件的 `build_mod.py` 构建，把新包拷到盒子的 `mods-cooked/` 和游戏 `Mods/`。游戏运行时不改 `Mods/`。
 
-**取证**：调试端口发 Lua（套件 `scripts/check/tuner_client.py`）加读日志。端口 4318 在 Proton 下是否可用、盒子上怎么截图看画面，都还没验证；SSH 会话里没有 computer use。
+**取证**：结论以日志为准，画面问题用截图。
 
 **提交**：做完就提交，只提交本轮改的文件。推送要用户明说。
+
+测完删掉自己开局产生的存档和临时 mod。
 
 ## 6. 现在要测的
 
@@ -87,4 +85,4 @@ rsync -rc --existing --exclude 'ArtDefs/' --exclude 'Artdefs/' ~/Workspace/TSODS
 
 - 模型工作文件（各仓库的 `models/`，塞西尔的脚本部分在 Git 里）、烘焙用的 SDK、改过的 CivNexus6。
 - 白银 `docs/dispatch/` 里的构建包和日志（回执 `.md` 已带过来）。
-- 早期一次性建模脚本、游戏存档、临时测试 mod。
+- 早期一次性建模脚本、游戏存档。

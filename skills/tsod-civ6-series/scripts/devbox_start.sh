@@ -1,0 +1,40 @@
+#!/bin/bash
+# On the Linux box: launch Civ VI and, optionally, start a small Gathering Storm game through the tuner port.
+# Usage: devbox_start.sh                 stop at the main menu
+#        devbox_start.sh <LeaderType>    start a duel-size game as that leader
+. "$HOME/.civ6env"
+export DISPLAY=:0 XAUTHORITY=/run/user/1000/gdm/Xauthority XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+cd "$HOME/Workspace/Civ6 modding/civ6-modding-suite" || exit 1
+tuner() { timeout 90 python3 scripts/check/tuner_client.py "$@" 2>&1; }
+running() { ps -eo comm | grep -q CivilizationVI; }
+
+running || setsid -f /usr/games/steam -applaunch 289070 >/dev/null 2>&1
+for _ in $(seq 1 50); do
+    tuner states | grep -q ' MainMenu$' && break
+    sleep 6
+done
+tuner states | grep -q ' MainMenu$' || { echo "main menu not reached"; exit 1; }
+sleep 20
+echo "main menu reached"
+[ -n "$1" ] || exit 0
+
+lua=$(mktemp)
+cat > "$lua" <<EOF
+GameConfiguration.SetToDefaults()
+GameConfiguration.SetRuleSet("RULESET_EXPANSION_2")
+MapConfiguration.SetMapSize("MAPSIZE_DUEL")
+PlayerConfigurations[0]:SetLeaderTypeName("$1")
+print("ruleset", GameConfiguration.GetRuleSet(), "leader", PlayerConfigurations[0]:GetLeaderTypeName())
+Network.HostGame(ServerType.SERVER_TYPE_NONE)
+EOF
+tuner run MainMenu "$lua" | head -6
+rm -f "$lua"
+
+# The loading screen waits for input; Escape continues.
+for _ in $(seq 1 40); do
+    sleep 8
+    tuner states | grep -q ' InGame$' && { echo "in game"; exit 0; }
+    xdotool key Escape 2>/dev/null
+done
+echo "InGame state not seen"
+exit 1
