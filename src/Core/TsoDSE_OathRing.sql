@@ -7,7 +7,8 @@ INSERT INTO
 VALUES
     ('BUILDING_TSOD_SILVER_OATH_RING', 'KIND_BUILDING');
 
--- 2. Wonder row; model borrows BUILDING_STONEHENGE (no ArtDef here). The built-wonder popup reads Quote and fails without it; QuoteAudio stays empty (no quote voice).
+-- 2. Wonder row. ArtDefs/WonderMovie.artdef binds the custom TSOD_OathRingMovie package.
+-- The built-wonder popup reads Quote. QuoteAudio stays empty because there is no quote voice.
 INSERT INTO
     Buildings (
         BuildingType,

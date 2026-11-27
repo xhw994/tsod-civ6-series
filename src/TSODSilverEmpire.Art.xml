@@ -270,6 +270,7 @@
 		<Element>
 			<consumerName text="StrategicView_Sprite"/>
 			<relativeArtDefPaths>
+				<Element text="StrategicView.artdef"/>
 				<Element text="Districts.artdef"/>
 				<Element text="Buildings.artdef"/>
 			</relativeArtDefPaths>
@@ -551,6 +552,7 @@
 		<Element>
 			<libraryName text="StrategicView_Sprite"/>
 			<relativePackagePaths>
+				<Element text="strategicview/TSOD_OathRingStrategic"/>
 			</relativePackagePaths>
 		</Element>
 		<Element>
@@ -586,6 +588,7 @@
 		<Element>
 			<libraryName text="TileBase"/>
 			<relativePackagePaths>
+				<Element text="landmarks/TSOD_OathRingTile"/>
 			</relativePackagePaths>
 		</Element>
 		<Element>
@@ -624,6 +627,7 @@
 		<Element>
 			<libraryName text="WonderMovie"/>
 			<relativePackagePaths>
+				<Element text="TSOD_OathRingMovie"/>
 			</relativePackagePaths>
 		</Element>
 	</gameLibraries>

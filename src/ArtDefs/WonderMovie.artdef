@@ -15,10 +15,10 @@
 				<m_Fields>
 					<m_Values>
 						<Element class="AssetObjects..BLPEntryValue">
-							<m_EntryName text="BUILDING_STONEHENGE" />
+							<m_EntryName text="BUILDING_TSOD_SILVER_OATH_RING" />
 							<m_XLPClass text="WonderMovie" />
-							<m_XLPPath text="WonderMovie.xlp" />
-							<m_BLPPackage text="WonderMovie" />
+							<m_XLPPath text="TSOD_OathRingMovie.xlp" />
+							<m_BLPPackage text="TSOD_OathRingMovie" />
 							<m_LibraryName text="WonderMovie" />
 							<m_ParamName text="Asset" />
 						</Element>

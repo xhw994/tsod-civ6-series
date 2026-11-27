@@ -195,6 +195,9 @@
     <Content Include="ArtDefs\Overlay.artdef">
       <SubType>Content</SubType>
     </Content>
+    <Content Include="ArtDefs\StrategicView.artdef">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="ArtDefs\Units.artdef">
       <SubType>Content</SubType>
     </Content>
@@ -202,6 +205,15 @@
       <SubType>Content</SubType>
     </Content>
     <Content Include="ArtDefs\WonderMovie.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TSOD_OathRingMovie.xlp">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TSOD_OathRingStrategic.xlp">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TSOD_OathRingTile.xlp">
       <SubType>Content</SubType>
     </Content>
     <Content Include="XLPs\TSOD_StarTemple.xlp">
