@@ -76,9 +76,21 @@ local function OnButton()
     end
 end
 
+-- The game hides its HUD for diplomacy, wonder and other full-screen views, but not added contexts: the ledger moves into the HUD so it hides with it.
+local function MoveIntoHud()
+    local pHud = ContextPtr:LookUpControl('/InGame/HUD')
+    if pHud == nil then
+        print('[TsoDSE] Sources: HUD container not found, the ledger stays above full-screen views')
+        return
+    end
+    Controls.LedgerButton:ChangeParent(pHud)
+    Controls.LedgerPanel:ChangeParent(pHud)
+end
+
 local function OnInit()
     -- An added in-game context starts hidden, so its button never shows until the context is shown.
     ContextPtr:SetHide(false)
+    MoveIntoHud()
     Controls.LedgerButton:RegisterCallback(Mouse.eLClick, OnButton)
     Events.LocalPlayerTurnBegin.Add(Refresh)
     Events.PlayerTurnActivated.Add(function() Refresh() end)
