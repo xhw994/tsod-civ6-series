@@ -33,7 +33,7 @@ INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
     ('REQSET_TSOD_SILVER_JUNGLE_RECORDED_HISTORY', 'REQ_TSOD_SILVER_PLAYER_HAS_RECORDED_HISTORY');
 
 -- 3. Modifiers: plot yields (Maori pattern), growth -20 (Hanging Gardens type), early planting (Vietnam type, unlocked by Code of Laws) and Holy Site woods faith.
--- The base Holy Site rule of 1 faith per 2 woods is cancelled, then 1 per wood is added, so the total is exactly 1 per wood.
+-- The base rule of 1 faith per 2 woods is excluded for the civ trait (section 4), so this 1 per wood is the whole woods bonus.
 INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
     ('TSOD_SILVER_FOREST_FOOD', 'MODIFIER_PLAYER_ADJUST_PLOT_YIELD', 'REQSET_TSOD_SILVER_FOREST'),
     ('TSOD_SILVER_FOREST_CULTURE', 'MODIFIER_PLAYER_ADJUST_PLOT_YIELD', 'REQSET_TSOD_SILVER_FOREST'),
@@ -45,7 +45,6 @@ INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
     ('TSOD_SILVER_JUNGLE_HISTORY_FAITH', 'MODIFIER_PLAYER_ADJUST_PLOT_YIELD', 'REQSET_TSOD_SILVER_JUNGLE_RECORDED_HISTORY'),
     ('TSOD_SILVER_CITY_GROWTH', 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_GROWTH', NULL),
     ('TSOD_SILVER_PLANT_FOREST_EARLY', 'MODIFIER_PLAYER_ADJUST_FEATURE_UNLOCK', NULL),
-    ('TSOD_SILVER_HOLY_SITE_FOREST_BASE_CANCEL', 'MODIFIER_PLAYER_CITIES_FEATURE_ADJACENCY', NULL),
     ('TSOD_SILVER_HOLY_SITE_FOREST_FAITH', 'MODIFIER_PLAYER_CITIES_FEATURE_ADJACENCY', NULL);
 
 INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
@@ -68,12 +67,6 @@ INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('TSOD_SILVER_CITY_GROWTH', 'Amount', '-20'),
     ('TSOD_SILVER_PLANT_FOREST_EARLY', 'FeatureType', 'FEATURE_FOREST'),
     ('TSOD_SILVER_PLANT_FOREST_EARLY', 'CivicType', 'CIVIC_CODE_OF_LAWS'),
-    ('TSOD_SILVER_HOLY_SITE_FOREST_BASE_CANCEL', 'DistrictType', 'DISTRICT_HOLY_SITE'),
-    ('TSOD_SILVER_HOLY_SITE_FOREST_BASE_CANCEL', 'FeatureType', 'FEATURE_FOREST'),
-    ('TSOD_SILVER_HOLY_SITE_FOREST_BASE_CANCEL', 'YieldType', 'YIELD_FAITH'),
-    ('TSOD_SILVER_HOLY_SITE_FOREST_BASE_CANCEL', 'Amount', '-1'),
-    ('TSOD_SILVER_HOLY_SITE_FOREST_BASE_CANCEL', 'TilesRequired', '2'),
-    ('TSOD_SILVER_HOLY_SITE_FOREST_BASE_CANCEL', 'Description', 'LOC_TSOD_SILVER_HOLY_SITE_FOREST_BASE_CANCEL'),
     ('TSOD_SILVER_HOLY_SITE_FOREST_FAITH', 'DistrictType', 'DISTRICT_HOLY_SITE'),
     ('TSOD_SILVER_HOLY_SITE_FOREST_FAITH', 'FeatureType', 'FEATURE_FOREST'),
     ('TSOD_SILVER_HOLY_SITE_FOREST_FAITH', 'YieldType', 'YIELD_FAITH'),
@@ -92,5 +85,8 @@ INSERT INTO TraitModifiers (TraitType, ModifierId) VALUES
     ('TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE', 'TSOD_SILVER_JUNGLE_HISTORY_FAITH'),
     ('TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE', 'TSOD_SILVER_CITY_GROWTH'),
     ('TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE', 'TSOD_SILVER_PLANT_FOREST_EARLY'),
-    ('TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE', 'TSOD_SILVER_HOLY_SITE_FOREST_BASE_CANCEL'),
     ('TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE', 'TSOD_SILVER_HOLY_SITE_FOREST_FAITH');
+
+-- 4. The official Holy Site and Lavra woods rule (1 faith per 2) does not apply to the civ (the table Gaul and Amazon use for their exclusions).
+INSERT INTO ExcludedAdjacencies (TraitType, YieldChangeId) VALUES
+    ('TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE', 'Forest_Faith');

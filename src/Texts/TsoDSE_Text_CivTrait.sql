@@ -18,8 +18,6 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('en_US',      'LOC_TRAIT_LEADER_TSOD_BELSETIA_MORNINGSTAR_DESCRIPTION',
      '+1 [ICON_Favor] Diplomatic Favor per turn for each major civilization with which you have declared friendship. +2 [ICON_Favor] more for each ally.[NEWLINE]An intact Watchtower outside own borders that is adjacent to the territory of another living major civilization gives +1 [ICON_Favor] Favor per turn for each civilization observed, counted once per civilization.'),
 
-    -- Holy Site adjacency lines ({1_num} is filled in by the game; the cancel line replaces the base 1 per 2 Woods)
+    -- Holy Site adjacency line ({1_num} is filled in by the game)
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_HOLY_SITE_FOREST_FAITH', '每个相邻的树林单元格提供+{1_num} [ICON_Faith] 信仰值。'),
-    ('en_US',      'LOC_TSOD_SILVER_HOLY_SITE_FOREST_FAITH', '+{1_num} [ICON_Faith] Faith from each adjacent Woods tile.'),
-    ('zh_Hans_CN', 'LOC_TSOD_SILVER_HOLY_SITE_FOREST_BASE_CANCEL', '{1_num} [ICON_Faith] 信仰值：原版“每2个相邻树林+1”由“每个相邻树林+1”取代。'),
-    ('en_US',      'LOC_TSOD_SILVER_HOLY_SITE_FOREST_BASE_CANCEL', '{1_num} [ICON_Faith] Faith: the base bonus of 1 per 2 adjacent Woods tiles is replaced by +1 per Woods tile.');
+    ('en_US',      'LOC_TSOD_SILVER_HOLY_SITE_FOREST_FAITH', '+{1_num} [ICON_Faith] Faith from each adjacent Woods tile.');
