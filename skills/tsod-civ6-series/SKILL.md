@@ -61,6 +61,7 @@ metadata:
 | 历史时刻、国徽、配色、模型 | `references/art.md` §4–5 | `civ6-modding/domains/art/index.md` |
 | 构建、部署、日志排错 | — | `civ6-modding/domains/build/index.md`、代理 `civ6-modding-debugger` |
 | 实测轮次、test-log、桩测试、数据库加载测试 | `references/workflow.md` §4 | `civ6-modding/domains/test/index.md` |
+| 在 Linux 盒子上开发、部署、实测 | `references/devbox.md` | `civ6-modding/domains/test/index.md` |
 | README、封面、发布清单 | `references/release.md` | `civ6-modding/domains/publish/index.md` |
 | 本机路径 | `references/local-resources.md` | — |
 

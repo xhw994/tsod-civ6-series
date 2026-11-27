@@ -14,6 +14,7 @@ skills/tsod-civ6-series/
 │  ├─ art.md                   素材库、出图规格、各 mod 的美术工具
 │  ├─ workflow.md              文档套件、分包统筹、提交、实测
 │  ├─ release.md               三份 README、封面、发布清单
+│  ├─ devbox.md                Linux 盒子上的开发和实测环境
 │  └─ local-resources.md       本机路径（换机器只改这一份）
 └─ scripts/
    ├─ novel_grep.py            查原著并给出处（卷、章、标题、行）
