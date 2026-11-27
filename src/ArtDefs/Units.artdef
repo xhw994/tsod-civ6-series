@@ -137,94 +137,13 @@
       </Element>
     </Element>
     <Element>
-      <m_CollectionName text="UnitMovementTypes" />
-      <m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
-      <Element>
-        <m_Fields>
-          <m_Values>
-            <Element class="AssetObjects..FloatValue">
-              <m_fValue>0.000000</m_fValue>
-              <m_ParamName text="EaseIn" />
-            </Element>
-            <Element class="AssetObjects..FloatValue">
-              <m_fValue>0.000000</m_fValue>
-              <m_ParamName text="EaseOut" />
-            </Element>
-            <Element class="AssetObjects..FloatValue">
-              <m_fValue>1.900000</m_fValue>
-              <m_ParamName text="TotalTime" />
-            </Element>
-            <Element class="AssetObjects..FloatValue">
-              <m_fValue>0.000000</m_fValue>
-              <m_ParamName text="MemberDelay" />
-            </Element>
-            <Element class="AssetObjects..FloatValue">
-              <m_fValue>0.000000</m_fValue>
-              <m_ParamName text="RowDelay" />
-            </Element>
-            <Element class="AssetObjects..FloatValue">
-              <m_fValue>0.000000</m_fValue>
-              <m_ParamName text="Roll" />
-            </Element>
-            <Element class="AssetObjects..IntValue">
-              <m_nValue>1</m_nValue>
-              <m_ParamName text="Subdivisions" />
-            </Element>
-            <Element class="AssetObjects..FloatValue">
-              <m_fValue>40.000000</m_fValue>
-              <m_ParamName text="FlyingHeight" />
-            </Element>
-            <Element class="AssetObjects..BoolValue">
-              <m_bValue>true</m_bValue>
-              <m_ParamName text="CanHover" />
-            </Element>
-            <Element class="AssetObjects..FloatValue">
-              <m_fValue>0.000000</m_fValue>
-              <m_ParamName text="RunStopTime" />
-            </Element>
-            <Element class="AssetObjects..FloatValue">
-              <m_fValue>0.000000</m_fValue>
-              <m_ParamName text="RunStartTime" />
-            </Element>
-            <Element class="AssetObjects..FloatValue">
-              <m_fValue>16.000000</m_fValue>
-              <m_ParamName text="MaxWaterDepth" />
-            </Element>
-            <Element class="AssetObjects..FloatValue">
-              <m_fValue>100.000000</m_fValue>
-              <m_ParamName text="JumpHeight" />
-            </Element>
-            <Element class="AssetObjects..FloatValue">
-              <m_fValue>0.150000</m_fValue>
-              <m_ParamName text="JumpStopTime" />
-            </Element>
-            <Element class="AssetObjects..FloatValue">
-              <m_fValue>1.500000</m_fValue>
-              <m_ParamName text="JumpTotalTime" />
-            </Element>
-            <Element class="AssetObjects..IntValue">
-              <m_nValue>1</m_nValue>
-              <m_ParamName text="JumpSubdivisions" />
-            </Element>
-            <Element class="AssetObjects..FloatValue">
-              <m_fValue>2.300000</m_fValue>
-              <m_ParamName text="JumpLeadTime" />
-            </Element>
-          </m_Values>
-        </m_Fields>
-        <m_ChildCollections />
-        <m_Name text="TSOD_StarTemple_Float" />
-        <m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
-      </Element>
-    </Element>
-    <Element>
       <m_CollectionName text="UnitMemberTypes" />
       <m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
       <Element>
         <m_Fields>
           <m_Values>
             <Element class="AssetObjects..ArtDefReferenceValue">
-              <m_ElementName text="TSOD_StarTemple_Float" />
+              <m_ElementName text="GDR" />
               <m_RootCollectionName text="UnitMovementTypes" />
               <m_ArtDefPath text="Units.artdef" />
               <m_CollectionIsLocked>true</m_CollectionIsLocked>

@@ -62,7 +62,8 @@ for part, (mat, vertices, faces) in src.items():
     assert len(faces) == len(new_faces) and len(vertices) == len(new_vertices)
     assert faces == new_faces, part
     max_diff = [max(abs(v[i] - w[i]) for v, w in zip(vertices, new_vertices)) for i in range(14)]
-    assert max(max_diff[:3]) < 5e-5 and max(max_diff[3:12]) < 0.003 and max(max_diff[12:]) < 0.001, (part, max_diff)
+    # Positions are exported with 4 decimals (5e-5 rounding) and stored as float32, whose spacing adds to that above 256 units.
+    assert max(max_diff[:3]) < 1e-4 and max(max_diff[3:12]) < 0.003 and max(max_diff[12:]) < 0.001, (part, max_diff)
     assert all(v[18] == 0 and v[26] == 255 and not any(v[27:34]) for v in new_vertices)
     readback[part] = {'vertices': len(vertices), 'triangles': len(faces), 'max_error_xyz_n_t_b_uv': max_diff}
 assert sum(part['triangles'] for part in readback.values()) == expected_tris

@@ -31,6 +31,8 @@ points = [obj.matrix_world @ v.co for objs in parts.values() for obj in objs for
 ymin, ymax = min(v.y for v in points), max(v.y for v in points)
 zmin = min(v.z for v in points)
 scale = 420 / (ymax - ymin)
+# Lowest point above the ground in host units. This is what makes the temple float: ArtDef FlyingHeight does nothing for a land unit.
+HOVER = 165
 center_y = (ymin + ymax) / 2
 
 
@@ -110,7 +112,7 @@ for kind, objects in parts.items():
                 loop = mesh.loops[corner]
                 p = matrix @ mesh.vertices[loop.vertex_index].co
                 pos = orient(Vector((p.x, p.y - center_y, p.z - zmin))) * scale
-                pos.z += 45
+                pos.z += HOVER
                 normal = orient(normal_matrix @ normals[corner].vector).normalized()
                 if atlas:
                     tangent = fallback_tangent(normal)
@@ -141,5 +143,5 @@ assert triangles == expected
 (OUT / f'star-temple-{version}.cn6').write_text('\n'.join([*data, 'end', '']), encoding='ascii')
 (OUT / 'cn6-source.json').write_text(json.dumps({'binding': 'Root', 'weight': 255, 'host_bones': len(header[2:]),
     'game_space': '(-Y, X, Z), Z-up, wide open deck end forward', 'normal_units_scale': scale,
-    'length_model_units': 420, 'minimum_height_model_units': 45, 'meshes': summary}, indent=2), encoding='utf-8')
+    'length_model_units': 420, 'minimum_height_model_units': HOVER, 'meshes': summary}, indent=2), encoding='utf-8')
 print('HEADLESS ' + json.dumps({'triangles': triangles, 'meshes': len(summary), 'bone': 'Root'}))
