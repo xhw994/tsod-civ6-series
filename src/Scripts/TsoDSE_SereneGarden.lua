@@ -176,9 +176,25 @@ local function OnProjectCompleted(iPlayer, iCity, iProjectIndex, iBuilding, iX, 
     Log('player ' .. iPlayer .. ' settled the garden in city ' .. tostring(iCity))
 end
 
+-- A captured city keeps its buildings and a carrier's bonus follows the city's owner, so a civilization that is not Silver gives both carriers up.
+local function StripForeign(iPlayer)
+    if Players[iPlayer] ~= nil and not IsSilver(iPlayer) then
+        EnsureCarrier(iPlayer, iRight, false)
+        EnsureCarrier(iPlayer, iLegacy, false)
+    end
+end
+
 local function OnPlayerTurn(iPlayer)
     if IsSilver(iPlayer) then
         Garden.Sync(iPlayer)
+    else
+        StripForeign(iPlayer)
+    end
+end
+
+local function OnCityTransfered()
+    for _, pPlayer in ipairs(PlayerManager.GetAlive()) do
+        StripForeign(pPlayer:GetID())
     end
 end
 
@@ -223,6 +239,7 @@ local function Initialize()
     Subscribe('PlayerTurnStarted', function() GameEvents.PlayerTurnStarted.Add(OnPlayerTurn) end)
     -- Second entry point after a load; Sync is safe to repeat.
     Subscribe('PlayerTurnActivated', function() Events.PlayerTurnActivated.Add(OnPlayerTurn) end)
+    Subscribe('CityTransfered', function() Events.CityTransfered.Add(OnCityTransfered) end)
 
     ExposedMembers = ExposedMembers or {}
     ExposedMembers.TsoDSE_SereneGarden = Garden

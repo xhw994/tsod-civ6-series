@@ -375,6 +375,10 @@ end
 
 local function OnPlayerTurn(iPlayer)
     if not IsSilver(iPlayer) then
+        -- A captured Silver city arrives with the faith carrier still in it.
+        if Players[iPlayer] ~= nil then
+            SyncCarrier(iPlayer)
+        end
         return
     end
     local pPlayer = Players[iPlayer]
@@ -392,6 +396,14 @@ local function OnPlayerTurn(iPlayer)
     TryLand(iPlayer, false)
     SyncCarrier(iPlayer)
     SyncGarden(iPlayer)
+end
+
+local function OnCityTransfered()
+    for _, pPlayer in ipairs(PlayerManager.GetAlive()) do
+        if not IsSilver(pPlayer:GetID()) then
+            SyncCarrier(pPlayer:GetID())
+        end
+    end
 end
 
 -- ---------------------------------------------------------------- exposed contract
@@ -453,6 +465,7 @@ local function Initialize()
     Subscribe('PlayerTurnStarted', function() GameEvents.PlayerTurnStarted.Add(OnPlayerTurn) end)
     -- Second entry point after a load; every step above is safe to repeat.
     Subscribe('PlayerTurnActivated', function() Events.PlayerTurnActivated.Add(OnPlayerTurn) end)
+    Subscribe('CityTransfered', function() Events.CityTransfered.Add(OnCityTransfered) end)
     Subscribe(EVENT_TERMINATED, function() GameEvents[EVENT_TERMINATED].Add(Temple.OnTempleTerminated) end)
     Subscribe(EVENT_GARDEN, function() GameEvents[EVENT_GARDEN].Add(Temple.MarkGardenSettled) end)
 

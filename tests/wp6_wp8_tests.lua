@@ -76,6 +76,7 @@ end
 local function NewPlayer(world, id, civ, human)
     local p = { id = id, civ = civ, human = human, props = {}, cities = {}, units = {}, techs = {}, attached = {}, nextUnit = 100 + id * 100, capital = nil }
     function p:IsMajor() return true end
+    function p:GetID() return self.id end
     function p:IsHuman() return self.human end
     function p:GetProperty(k) return self.props[k] end
     function p:SetProperty(k, v) self.props[k] = v end
@@ -163,6 +164,7 @@ local function MakeEnv(world)
         pairs, ipairs, pcall, tostring, tonumber, type, math, string, table, setmetatable, next
     env.GameInfo = world.GameInfo
     env.Players = world.players
+    env.PlayerManager = { GetAlive = function() local t = {} for i = 0, 2 do table.insert(t, world.players[i]) end return t end }
     env.PlayerConfigurations = world.configs
     env.Events = world.Events
     env.GameEvents = world.GameEvents
@@ -578,6 +580,25 @@ local function TestGardenGuards()
     check(w3.exposed.TsoDSE_SereneGarden.IsClaimed(0) and w3.players[0]:GetProperty('TSOD_SILVER_TEMPLE_STATE') == 4, 'without ExposedMembers the GameEvents fallback still settles the state')
 end
 
+-- A captured city keeps its buildings; the carriers' bonuses follow the owner, so a civ that is not Silver must lose them.
+local function TestCapturedByForeigner()
+    local names = { 'BUILDING_TSOD_SILVER_GARDEN_LEGACY', 'BUILDING_TSOD_SILVER_GARDEN_RIGHT', 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE' }
+    local function Give(w)
+        for _, n in ipairs(names) do w.players[1].cities[1].buildings[BuildingIndex(w, n)] = true end
+    end
+    local function Held(w) return Count(w, 1, names[1]) + Count(w, 1, names[2]) + Count(w, 1, names[3]) end
+    local w = NewWorld()
+    Give(w)
+    w.Events.CityTransfered.Call(1, 7)
+    check(Held(w) == 0, 'a captured city loses the Silver carriers as soon as it changes hands')
+    Give(w)
+    TurnStart(w, 1)
+    check(Held(w) == 0, 'a foreign owner that already holds carriers loses them at its turn start')
+    local w2 = NewWorld(); LandTemple(w2)
+    w2.Events.CityTransfered.Call(0, 1)
+    check(Count(w2, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE') == 1, 'a Silver city keeps its carrier')
+end
+
 local function TestLoad()
     local w = NewWorld(); LandTemple(w)
     local id = TheTemple(w, 0).id
@@ -602,6 +623,7 @@ TestDeaths()
 TestCrash()
 TestGarden()
 TestGardenGuards()
+TestCapturedByForeigner()
 TestLoad()
 
 io.write(string.format('%d passed, %d failed\n', passes, failures))
