@@ -10,7 +10,7 @@
 | 塞西尔帝国仓库 | `C:\Users\xegna\Documents\Workspace\TSODCecilEmpire\` |
 | 提丰帝国仓库 | `C:\Users\xegna\Documents\Workspace\TSODTyphonEmpire\`（另有 worktree 在 `.claude\worktrees\`） |
 | 梦境之城仓库 | `C:\Users\xegna\Documents\Workspace\TSODDreamCity\` |
-| 白银帝国（策划，非 git） | `C:\Users\xegna\Documents\Workspace\TSODSilverEmpire\`；另一套独立方案在 `C:\Users\xegna\Documents\Workspace\Civ6 modding\白银帝国-独立方案\` |
+| 白银帝国仓库（分支 `main`，`docs/` 不入库） | `C:\Users\xegna\Documents\Workspace\TSODSilverEmpire\`；独立方案与对照稿在它的 `docs\master-plan-独立版.md`、`docs\对比与建议.md` |
 | 素材库 | `C:\Users\xegna\Documents\Workspace\Civ6 modding\黎明之剑-素材\` |
 | 小说全文 | 素材库的 `小说\`（六卷 txt + epub + `名字.md`） |
 | 本技能仓库 | `C:\Users\xegna\Documents\Workspace\Civ6 modding\tsod-civ6-series\` |
@@ -38,4 +38,4 @@ python scripts/term_check.py "C:/Users/xegna/Documents/Workspace/TSODCecilEmpire
 | 游戏日志 | `%LOCALAPPDATA%\Firaxis Games\Sid Meier's Civilization VI\Logs\`（`Lua.log`、`Database.log`、`Modding.log`、`ArtDef.log`；每次启动游戏覆盖） |
 | 缓存库（`db_load_test.py` 的底座） | `%LOCALAPPDATA%\Firaxis Games\Sid Meier's Civilization VI\Cache\DebugGameplay.sqlite` |
 
-套件自己的本机资源（PS 模板、官方参考图、辅助工具）在 `civ6-modding` 技能的 `references/local-resources.md`。
+套件自己的本机资源（PS 模板、官方参考图、辅助工具）在 `civ6-modding` 技能的 `knowledge-base/local-resources.md`。

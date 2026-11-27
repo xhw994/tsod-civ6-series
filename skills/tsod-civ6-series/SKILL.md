@@ -48,20 +48,20 @@ metadata:
 
 | 要做的事 | 先读 | 通用做法加载 |
 |---|---|---|
-| 各 mod 的 GUID、前缀、仓库；新 mod 取前缀 | `references/series-map.md` §1–3 | `civ6-modding-project` |
-| 两个系列 mod 联动（外交态度、宗主效果等） | `references/series-map.md` §4 | `civ6-modding-compatibility`、`civ6-modding-modifier` |
-| 新 mod 立项、写 master plan / impl plan | `references/workflow.md` §1 | `civ6-modding-plan` |
+| 各 mod 的 GUID、前缀、仓库；新 mod 取前缀 | `references/series-map.md` §1–3 | `civ6-modding/domains/project/index.md` |
+| 两个系列 mod 联动（外交态度、宗主效果等） | `references/series-map.md` §4 | `civ6-modding/domains/compatibility/index.md`、`civ6-modding/domains/modifier/index.md` |
+| 新 mod 立项、写 master plan / impl plan | `references/workflow.md` §1 | `civ6-modding/domains/plan/index.md` |
 | 分包派子代理、开独立会话、worktree | `references/workflow.md` §2 | — |
 | 查原著：人名、地名、台词、章节 | `references/writing.md` §1 | — |
-| 效果文本、百科、外交台词、通知 | `references/writing.md` §2–3 | `civ6-modding-text`、`civ6-modding-lua`（通知） |
-| 专名中英对照、城市英文名、英文校对 | `references/writing.md` §4 | `civ6-modding-text` |
+| 效果文本、百科、外交台词、通知 | `references/writing.md` §2–3 | `civ6-modding/domains/text/index.md`、`civ6-modding/domains/lua/index.md`（通知） |
+| 专名中英对照、城市英文名、英文校对 | `references/writing.md` §4 | `civ6-modding/domains/text/index.md` |
 | 命名、被否掉的名字 | `references/writing.md` §5 | — |
-| 图源放哪、写出图规格、用户的美术偏好 | `references/art.md` §1–2 | `civ6-modding-art` |
-| 各 mod 的美术工具、套件里的对应脚本 | `references/art.md` §3 | `civ6-modding-art` |
-| 历史时刻、国徽、配色、模型 | `references/art.md` §4–5 | `civ6-modding-art` |
-| 构建、部署、日志排错 | — | `civ6-modding-build`、代理 `civ6-modding-debugger` |
-| 实测轮次、test-log、桩测试、数据库加载测试 | `references/workflow.md` §4 | `civ6-modding-test` |
-| README、封面、发布清单 | `references/release.md` | `civ6-modding-publish` |
+| 图源放哪、写出图规格、用户的美术偏好 | `references/art.md` §1–2 | `civ6-modding/domains/art/index.md` |
+| 各 mod 的美术工具、套件里的对应脚本 | `references/art.md` §3 | `civ6-modding/domains/art/index.md` |
+| 历史时刻、国徽、配色、模型 | `references/art.md` §4–5 | `civ6-modding/domains/art/index.md` |
+| 构建、部署、日志排错 | — | `civ6-modding/domains/build/index.md`、代理 `civ6-modding-debugger` |
+| 实测轮次、test-log、桩测试、数据库加载测试 | `references/workflow.md` §4 | `civ6-modding/domains/test/index.md` |
+| README、封面、发布清单 | `references/release.md` | `civ6-modding/domains/publish/index.md` |
 | 本机路径 | `references/local-resources.md` | — |
 
 数据、修正、内容类型、AI、UI 这些与系列无关的问题，直接走 `civ6-modding` 的路由，本技能不参与。

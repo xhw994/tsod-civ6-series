@@ -8,11 +8,11 @@
 | | 塞西尔帝国 | 提丰帝国 | 梦境之城 | 白银帝国 |
 |---|---|---|---|---|
 | 英文名 | SoD: Cecil Empire | SoD: Typhon Empire | SoD: Dream City | Silver Empire |
-| 状态 | 已发布（工坊 3251898146），版本 2 于 10-28 上传 | 已发布（工坊 3829307748，10-28） | 已发布（工坊 3795364293） | 策划定稿，未建工程 |
-| 仓库目录 | `TSODCecilEmpire`（分支 `mainline`） | `TSODTyphonEmpire`（`main`） | `TSODDreamCity`（`master`） | `TSODSilverEmpire`（非 git） |
-| 工程形式 | ModBuddy `.civ6proj`（`src/`） | ModBuddy `.civ6proj`（`src/`） | 手写 `.modinfo`，直发 | 计划用 ModBuddy |
-| Mod GUID | `4883e185-c2d7-4031-aae3-b67e4e885a24` | `1e55d0b1-f5d9-48d4-a9b4-32e488b7bf21` | `3b138c5a-bb00-42ce-9ae2-2186fbd5595b` | 未分配（建工程时新生成） |
-| ProjectGuid | `5708e05e-1c10-490d-9b60-6fcefaec9649` | `b3d032d7-d210-46cf-b0c7-fee28a046eeb` | — | — |
+| 状态 | 已发布（工坊 3251898146），版本 2 于 10-28 上传 | 已发布（工坊 3829307748，10-28） | 已发布（工坊 3795364293） | 实现中（工程 2026-11-03 建立，未发布） |
+| 仓库目录 | `TSODCecilEmpire`（分支 `mainline`） | `TSODTyphonEmpire`（`main`） | `TSODDreamCity`（`master`） | `TSODSilverEmpire`（`main`） |
+| 工程形式 | ModBuddy `.civ6proj`（`src/`） | ModBuddy `.civ6proj`（`src/`） | 手写 `.modinfo`，直发 | ModBuddy `.civ6proj`（`src/`，由 `tools/gen_civ6proj.py` 生成） |
+| Mod GUID | `4883e185-c2d7-4031-aae3-b67e4e885a24` | `1e55d0b1-f5d9-48d4-a9b4-32e488b7bf21` | `3b138c5a-bb00-42ce-9ae2-2186fbd5595b` | `ee886c1e-b449-4f75-8fd6-c130914b33d6` |
+| ProjectGuid | `5708e05e-1c10-490d-9b60-6fcefaec9649` | `b3d032d7-d210-46cf-b0c7-fee28a046eeb` | — | `a4269b48-43b7-4815-af9e-06d961171d13` |
 | 文件前缀 | `TsoDCE_` | `TsoDTE_` | `DreamCity_` | `TsoDSE_` |
 | 修正 / 需求前缀 | `TSOD_CE_`（10-28 起全部自建 ID 都带，见 §3） | `TSOD_TYPHON_`、`REQ_TSOD_TYPHON_`、`REQSET_TSOD_TYPHON_` | `MINOR_CIV_TSOD_DREAM_CITY_`、`MODTYPE_TSOD_` | `TSOD_SILVER_`、`REQ_TSOD_SILVER_`、`REQSET_TSOD_SILVER_` |
 | 内容 ID | `<类型>_TSOD_<名>` | `<类型>_TSOD_<名>` | `<类型>_TSOD_DREAM_CITY` | `<类型>_TSOD_SILVER_<名>` |
@@ -63,4 +63,4 @@ Mod 名的英文统一写 `[Sword of Dawnbreaker (SoD)] <Name> Civilization`，�
 5. 测：只装本 mod 时联动文件不加载（`Modding.log`）；同开时态度条目出现。**必须新开局**——特性修正只在开局挂上，读旧存档看不到。
 6. 写进双方 README 的「MOD 兼容性」一节（对方 README 下次发版时补）。
 
-通用写法（ModInUse、criteria 组合、第三方 mod 兼容）在 `civ6-modding-compatibility`。
+通用写法（ModInUse、criteria 组合、第三方 mod 兼容）在 `civ6-modding/domains/compatibility/index.md`。

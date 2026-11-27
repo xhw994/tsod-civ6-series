@@ -1,6 +1,6 @@
 # 文本：考据、措辞、命名、术语
 
-LOC tag、语言代码、控制码、`UpdateText` 这些通用写法在 `civ6-modding-text`；本文件只写本系列的规矩。
+LOC tag、语言代码、控制码、`UpdateText` 这些通用写法在 `civ6-modding/domains/text/index.md`；本文件只写本系列的规矩。
 
 ## 1. 考据：先查原著，引用写章节
 
@@ -26,12 +26,12 @@ python scripts/novel_grep.py --chapter 1024 --lines 60  # 读一章的开头
 - **一个领袖能力只有一个名字**（如「凡人的韧性」）。不给它拆子名称，原著里的地名、概念（黄昏宫殿等）只能在百科里出现。通知摘要也用这个名字。
 - **百科**：原创行文，依据原著改写，章节记在 master plan 出处表。人物、地点页放在本 mod 的百科分组（如 `TSOD_TYPHON_PEOPLE` / `_PLACES`）。
 - **外交台词**：先做对照表 `docs/dialogue-draft.md`（情境 | 现台词 | 拟定台词 | 出处 | 契合度），用户逐条点头后再写进 SQL。改写的原则：保留原句的标志性措辞和语气，改成对玩家说话，不整段照搬；契合度分「高（情境同构）/ 中（需迁移）/ 保留」。用户没采用的那条照原稿留着，并记进 test-log 的决定表。
-- **通知**：Gameplay Lua 发通知用官方的 `NotificationTypes.USER_DEFINED_1..9`，不登记自定义通知类型（实机不显示，见 `civ6-modding-lua`）。每个 mod 在 `docs/ids.md` 里登记各编号的用途，别让两个功能共用一个编号。
+- **通知**：Gameplay Lua 发通知用官方的 `NotificationTypes.USER_DEFINED_1..9`，不登记自定义通知类型（实机不显示，见 `civ6-modding/domains/lua/index.md`）。每个 mod 在 `docs/ids.md` 里登记各编号的用途，别让两个功能共用一个编号。
 
 ## 3. 中文用官方译法
 
 游戏里已有的概念，中文照官方简体中文文本写，不自创：晋升写「免费升级」（官方：「单位初始便获得一次免费升级」），特色建筑的特性名写「日本特色建筑：电子厂」这种格式。
-动笔前在官方文本里搜一次（`civ6-modding` 技能的 `gamefiles_grep.py "免费升级" --kind xml --scope all`；英文同理搜 `Text/en_US`），做法见 `civ6-modding-text`「游戏术语照官方译法」。
+动笔前在官方文本里搜一次（`civ6-modding` 技能的 `gamefiles_grep.py "免费升级" --kind xml --scope all`；英文同理搜 `Text/en_US`），做法见 `civ6-modding/domains/text/index.md`「游戏术语照官方译法」。
 
 ## 4. 专名的中英对照
 

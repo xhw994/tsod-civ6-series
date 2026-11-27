@@ -1,6 +1,6 @@
 # 发布：三份 README、封面、清单
 
-上传器的硬性要求、ASCII 问题、Committing Changes、版本号与 GUID 的规矩在 `civ6-modding-publish`；本文件写本系列的版式与清单。上传器与日志在本机的位置见 `local-resources.md`。
+上传器的硬性要求、ASCII 问题、Committing Changes、版本号与 GUID 的规矩在 `civ6-modding/domains/publish/index.md`；本文件写本系列的版式与清单。上传器与日志在本机的位置见 `local-resources.md`。
 
 ## 1. 三份文案（照塞西尔）
 

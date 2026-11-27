@@ -1,6 +1,6 @@
 # 工程流程：文档、分包、会话、提交、测试
 
-通用的规划方法（范围、模块、LoadOrder、criteria、可行性）在 `civ6-modding-plan`；测试分层与测试记录的写法在 `civ6-modding-test`。本文件写本系列怎么组织这些。
+通用的规划方法（范围、模块、LoadOrder、criteria、可行性）在 `civ6-modding/domains/plan/index.md`；测试分层与测试记录的写法在 `civ6-modding/domains/test/index.md`。本文件写本系列怎么组织这些。
 
 ## 1. 文档套件（`docs/`，只在本地）
 
@@ -62,7 +62,7 @@
   ```
 
 - 日志排错交给 `civ6-modding-debugger` 代理，只带回结论。
-- 大块的独立工作（如可选宗教、发布准备）可开**独立会话**，在 git worktree 里做；合并要点（会冲突的文件、怎么解）写进会话组共用的笔记文件夹。worktree 里构建输出到 `<worktree>/Cooked`（不入库），别输出到更深的路径（见 `civ6-modding-build` 的路径长度一条）。
+- 大块的独立工作（如可选宗教、发布准备）可开**独立会话**，在 git worktree 里做；合并要点（会冲突的文件、怎么解）写进会话组共用的笔记文件夹。worktree 里构建输出到 `<worktree>/Cooked`（不入库），别输出到更深的路径（见 `civ6-modding/domains/build/index.md` 的路径长度一条）。
 - 会话之间的交接、大段发现写进共用笔记文件夹，不贴进消息。
 
 ## 3. 代码与提交

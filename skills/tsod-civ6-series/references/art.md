@@ -1,6 +1,6 @@
 # 美术：素材库、出图规格、各 mod 的工具
 
-尺寸、DDS / XLP、ArtDef、抠图算法、FOW、历史时刻的官方样式这些通用做法都在 `civ6-modding-art`；本文件只写本系列的约定。
+尺寸、DDS / XLP、ArtDef、抠图算法、FOW、历史时刻的官方样式这些通用做法都在 `civ6-modding/domains/art/index.md`；本文件只写本系列的约定。
 
 ## 1. 素材库
 
@@ -52,16 +52,16 @@
 逐条：抠图方式、尺寸列表、FOW、底座颜色、改哪个登记文件、构建部署
 ```
 
-背景色按类型（照 `civ6-modding-art`「用生图工具出源图」）：单位、文明、宗教、晋升图案用纯黑剪影 + 纯白底；单位肖像、建筑用彩绘 + 纯品红底；区域、项目只画中间图案 + 纯黑底。
+背景色按类型（照 `civ6-modding/domains/art/index.md`「用生图工具出源图」）：单位、文明、宗教、晋升图案用纯黑剪影 + 纯白底；单位肖像、建筑用彩绘 + 纯品红底；区域、项目只画中间图案 + 纯黑底。
 
 ### 用户的美术偏好（各 mod test-log 的决定表）
 
-- 图标里**不要新月、星星、十字、六芒星**这类会被读成宗教或国旗的符号（塞西尔「暗夜神选」第一版因此重做）。
+- 图标里**不要新月、星星、十字、六芒星**这类会被读成宗教或国旗的符号（塞西尔「暗夜神选」第一版因此重做）。取自素材库旗面的国徽照原样保留（白银国徽顶端的十字星芒）。
 - 单位图标要**宽**、有攻击感；「细杆顶一个圆」在旗帜上像棒棒糖 / 变身杖（提丰战斗法师第一版）。两根细长物交叉在 22px 会糊成一个叉。
 - 宗教标志不要和本国国徽撞（不要四分盾、皇冠），也不要像官方已有的宗教符号。
 - 领袖头像以**头部居中**，不加圆环、红边（官方领袖都没有）。立绘**近身裁切，人物占满画面**。
 - 外交立绘不做边缘虚化（窄图虚化后像人棍），用抠图的整个宽度，**不做 AI 补图**。
-- 用户没给图源的伟人肖像等，不拿 AI 硬做；先借官方图标或放弃，问过用户再定。
+- 原作者许可本系列使用 AI 生成的美术与模型。缺图源的（伟人肖像、背景、历史时刻、模型等）照该 mod 的 `icon-prompts.md` 写规格，由用户用外部工具生成。
 
 ## 3. 各 mod 的美术工具与套件里的对应物
 
@@ -72,8 +72,8 @@ mod 自己的 `tools/` 是为该 mod 写死参数的版本；新 mod 优先直�
 | 塞西尔 / 提丰 `tools/make_art.py` | 从素材库裁出领袖立绘、背景、外交背景、历史时刻、晋升、巨作等全部贴图 → `src/Textures/*.dds` + `.tex`、`art/generated/*.png`；`--preview DIR` 出对照拼图；顶部常量 `IMG` 指向素材库 | `art_pipeline.py texture` / `icon` / `xlp` |
 | 提丰 `tools/icon_art.py` | 用户交的源图 → 单位、肖像、区域、建筑、项目图标全尺寸 + FOW | `art_pipeline.py icon <类型>` |
 | 提丰 `tools/make_unit_artdef.py` | 照抄官方单位条目 + 换成员 + `USE_CIV_COLOR` 写 `Units.artdef` | `unit_artdef.py` |
-| 提丰 `tools/make_building_artdef.py` | 特色建筑替换区域里的原版建筑：`Buildings.artdef` + `Landmarks.artdef`（照日本电子厂） | 无脚本；做法在 `civ6-modding-art`「区域与建筑模型」 |
-| 提丰 `tools/make_culture_artdef.py` | `Civilizations.artdef`（音频）与 `Cultures.artdef`（城市风格、单位外观），照一个官方文明追加 | 无脚本；做法在 `civ6-modding-art`「文化外观」 |
+| 提丰 `tools/make_building_artdef.py` | 特色建筑替换区域里的原版建筑：`Buildings.artdef` + `Landmarks.artdef`（照日本电子厂） | 无脚本；做法在 `civ6-modding/domains/art/index.md`「区域与建筑模型」 |
+| 提丰 `tools/make_culture_artdef.py` | `Civilizations.artdef`（音频）与 `Cultures.artdef`（城市风格、单位外观），照一个官方文明追加 | 无脚本；做法在 `civ6-modding/domains/art/index.md`「文化外观」 |
 | 提丰 `tools/make_loyalty_overlay.py` | 忠诚度 Overlay 512 / Pressure 128 | `art_pipeline.py loyalty` |
 | 提丰 `tools/make_religion_art.py` | 可选宗教：宗教图标 22/50/100/270、3D 宗教透镜（Overlay 512、Pressure 128）、2D 战略视图 128、历史时刻印章 166×122，并切换登记 | 无（结构见提丰 `docs/ids.md` §10，未实测） |
 | 塞西尔 / 提丰 `tools/restore_cooked_entries.py` | 构建后把 cooker 改成 `TB_ERROR` 的 DLC 引用还原 | `restore_cooked.py`（`build_mod.py` 构建后自动跑） |
@@ -85,7 +85,7 @@ mod 自己的 `tools/` 是为该 mod 写死参数的版本；新 mod 优先直�
 
 两个文明 mod 的历史时刻都已改成官方的**单色速写样式**（456×332、棕黄单色、四边渐隐；塞西尔 `d029699`、提丰 `f87250c`）：`art_pipeline.py texture <图> MOMENT_<类型>_<ID> --moment [--mask 模板.psd]`。新 mod 照这个出，不放不透明的彩色截图。
 
-- 每个特色单位 / 区域 / 建筑一张，登记进 `MomentIllustrations`（见 `civ6-modding-art`）。
+- 每个特色单位 / 区域 / 建筑一张，登记进 `MomentIllustrations`（见 `civ6-modding/domains/art/index.md`）。
 - 宗教的「创立宗教」时刻不是整幅画：官方所有宗教共用一本摊开的圣典，只在左页盖一个 166×122 的棕色印章。
 - 图源从素材库挑：场景图、设定图截取主体（提丰的法师塔时刻经用户同意借了塞西尔的塔身）。
 
