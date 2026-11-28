@@ -79,11 +79,11 @@ rsync -rc --existing --exclude 'ArtDefs/' --exclude 'Artdefs/' ~/Workspace/TSODS
 | 白银 | 群星圣殿被击毁时没有阵亡动作（悬停后直接消失）：回 Windows 改模型，不加特效顶替 |
 | 白银 | 静谧花园的显示建筑在城被占后消失，与设计“随城易主”不符，未改 |
 | 白银 | 群星圣殿、誓约石环外形暂定现状，用户回 Windows 用 Blender 再看 |
-| 塞西尔 | 琥珀单位模型实机已看（见 `docs/test-log.md`），分支 `wip/amber` 先不并入 `mainline`；读旧存档、英文专名（G 组）未测 |
+| 塞西尔 | 版本 3 只发英文专名（G1–G5、F2 已通过）。琥珀 3D 模型做失败，不进版本 3；分支 `wip/amber` 不并入 `mainline`。盒子上装的塞西尔包带这个模型，不能当上传包 |
 
 其余 mod 的状态看各自的 `docs/test-log.md`。盒子上的 `docs/` 记录比 Windows 工作机的拷贝新，回 Windows 前先拷过去。
 
-塞西尔的 Windows 工作区留着与 `wip/amber` 相同的未提交改动。分支并入 `mainline` 后，Windows 端丢弃这些改动再拉取。
+塞西尔的 Windows 工作区留着与 `wip/amber` 相同的未提交改动：版本 3 的上传包只能从 `mainline` 的干净检出构建。
 
 ## 7. 只在 Windows 上做的事
 
