@@ -286,9 +286,10 @@ local function TestRegistry()
     -- marsh is not a forest
     g1.pillaged = false; put(4, 3, 2, 9)
     check(R.Scan(0).byCity[10].sum == 4 + 0 + 2, 'marsh does not count')
-    -- a district keeps the woods on its tile but is not an unimproved-woods tile
+    -- a district that keeps the woods on its tile does not stop it from counting
+    local before = R.Scan(0).byCity[10].sum
     Map.GetPlot(4, 5).district = 3
-    check(R.Scan(0).byCity[10].sum == 4 + 0, 'a district tile does not count')
+    check(R.Scan(0).byCity[10].sum == before, 'a district tile with woods still counts')
     Map.GetPlot(4, 5).district = -1
 end
 

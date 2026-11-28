@@ -1,4 +1,4 @@
--- Series crossover (Cecil): when Belsetia greets a Gawain player, the leader screen shows her line to him.
+-- Series crossover (Cecil): the leader screen shows Belsetia's own lines to a Gawain player, one for greetings and one for a surprise war.
 -- Dialogue keys have no "other leader" slot, so the line is written into the base view's label after it applies the statement.
 
 local BELSETIA = 'LEADER_TSOD_BELSETIA_MORNINGSTAR'
@@ -10,11 +10,20 @@ local function LeaderOf(iPlayer)
     return pConfig and pConfig:GetLeaderTypeName() or nil
 end
 
-local function IsGreeting(sType, sSubType)
-    if sType == nil or (sSubType ~= nil and sSubType ~= 'NONE') then
-        return false
+-- The line for this statement, or nil to keep the leader's usual one. A greeting counts only when Belsetia is the one speaking first;
+-- a surprise war counts whichever side declares it.
+local function LineFor(sType, sSubType, sSpeaker)
+    if sType == nil then
+        return nil
     end
-    return sType == 'GREETING' or string.sub(sType, 1, 10) == 'FIRST_MEET'
+    if sType == 'DECLARE_SURPRISE_WAR' then
+        return 'LOC_TSOD_SILVER_SURPRISE_WAR_GAWAIN'
+    end
+    if (sSubType == nil or sSubType == 'NONE') and sSpeaker == BELSETIA
+        and (sType == 'GREETING' or string.sub(sType, 1, 10) == 'FIRST_MEET') then
+        return 'LOC_TSOD_SILVER_GREETING_GAWAIN'
+    end
+    return nil
 end
 
 local function OnDiplomacyStatement(iFrom, iTo, kVariants)
@@ -22,16 +31,15 @@ local function OnDiplomacyStatement(iFrom, iTo, kVariants)
     if iFrom ~= iLocal and iTo ~= iLocal then
         return
     end
-    if LeaderOf(iLocal) ~= GAWAIN or LeaderOf(kVariants.FromPlayer) ~= BELSETIA then
+    local iOther = iFrom == iLocal and iTo or iFrom
+    if LeaderOf(iLocal) ~= GAWAIN or LeaderOf(iOther) ~= BELSETIA then
         return
     end
-    local sSubType = DiplomacyManager.GetKeyName(kVariants.StatementSubType)
-    if not IsGreeting(DiplomacyManager.GetKeyName(kVariants.StatementType), sSubType) then
-        return
-    end
-    local pLabel = ContextPtr:LookUpControl(LABEL)
+    local sLine = LineFor(DiplomacyManager.GetKeyName(kVariants.StatementType),
+        DiplomacyManager.GetKeyName(kVariants.StatementSubType), LeaderOf(kVariants.FromPlayer))
+    local pLabel = sLine and ContextPtr:LookUpControl(LABEL)
     if pLabel ~= nil then
-        pLabel:SetText(Locale.Lookup('LOC_TSOD_SILVER_GREETING_GAWAIN'))
+        pLabel:SetText(Locale.Lookup(sLine))
     end
 end
 

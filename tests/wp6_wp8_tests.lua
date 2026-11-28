@@ -26,7 +26,7 @@ local function BuildGameInfo()
         Technologies = MakeInfoTable({ { TechnologyType = 'TECH_POTTERY' }, { TechnologyType = 'TECH_MACHINERY' } }, 'TechnologyType'),
         Buildings = MakeInfoTable({ { BuildingType = 'BUILDING_PALACE' }, { BuildingType = 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE' },
             { BuildingType = 'BUILDING_TSOD_SILVER_SERENE_GARDEN' }, { BuildingType = 'BUILDING_TSOD_SILVER_GARDEN_RIGHT' },
-            { BuildingType = 'BUILDING_TSOD_SILVER_GARDEN_LEGACY' }, { BuildingType = 'BUILDING_TSOD_SILVER_WARCRY_MOMENT' } }, 'BuildingType'),
+            { BuildingType = 'BUILDING_TSOD_SILVER_GARDEN_LEGACY' } }, 'BuildingType'),
         CivilizationTraits = MakeInfoTable({ { CivilizationType = 'CIVILIZATION_TSOD_SILVER_EMPIRE', TraitType = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE' } }),
     }
 end
@@ -497,11 +497,6 @@ local function TestCrash()
     w.Events.UnitRemovedFromMap.Call(0, u.id)
     check(ok == true and State(w, 0) == 'TERMINATED', 'the crash call terminates')
     check(w.players[0]:GetProperty('TSOD_SILVER_TEMPLE_END_REASON') == 1, 'reason code CRASH is saved')
-    local iMoment = BuildingIndex(w, 'BUILDING_TSOD_SILVER_WARCRY_MOMENT')
-    local capital = w.players[0].capital
-    local placed = 0
-    for _, i in ipairs(capital.created) do if i == iMoment then placed = placed + 1 end end
-    check(placed == 1 and capital.buildings[iMoment] == nil, 'a crash places the moment building once and leaves nothing')
     check(Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE') == 0 and Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 1, 'carriers follow at once, no turn needed')
     local notes = #w.notes
     check(w.exposed.TsoDSE_StarTemple.OnTempleTerminated(0, 'CRASH') == false and #w.notes == notes, 'a second crash call does nothing')

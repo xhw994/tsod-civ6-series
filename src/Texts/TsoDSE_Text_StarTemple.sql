@@ -56,11 +56,3 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('en_US',      'LOC_TSOD_SILVER_TEMPLE_CRASHED_MESSAGE', 'The project Settle the Tranquil Garden is now open.'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_TEMPLE_CRASHED_SUMMARY', '静谧花园可安置'),
     ('en_US',      'LOC_TSOD_SILVER_TEMPLE_CRASHED_SUMMARY', 'Tranquil Garden Available');
-
--- Crash historic moment carrier (listed among the uniques on the loading screen and in the Civilopedia).
-INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
-    ('zh_Hans_CN', 'LOC_BUILDING_TSOD_SILVER_WARCRY_MOMENT_DESCRIPTION',
-     '主动坠毁群星圣殿时记入历史的时刻。不能建造。'),
-    ('en_US',      'LOC_BUILDING_TSOD_SILVER_WARCRY_MOMENT_DESCRIPTION',
-     'The moment recorded in history when the Sacred Stars Temple is deliberately crashed. Cannot be built.');
-
