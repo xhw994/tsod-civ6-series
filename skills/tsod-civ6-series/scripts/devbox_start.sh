@@ -18,6 +18,8 @@ sleep 20
 echo "main menu reached"
 [ -n "$1" ] || exit 0
 
+ready() { grep -c 'OnLoadGameViewStateDone' "$CIV6_LOGS_DIR/Lua.log" 2>/dev/null || true; }
+before=$(ready)
 lua=$(mktemp)
 cat > "$lua" <<EOF
 GameConfiguration.SetToDefaults()
@@ -30,11 +32,17 @@ EOF
 tuner run MainMenu "$lua" | head -6
 rm -f "$lua"
 
-# The loading screen waits for input; Escape continues.
-for _ in $(seq 1 40); do
-    sleep 8
-    tuner states | grep -q ' InGame$' && { echo "in game"; exit 0; }
+# The loading screen waits for input once the log reports the view is ready; Escape continues.
+# Escape before that cancels the load and returns to the main menu.
+for _ in $(seq 1 80); do
+    sleep 5
+    [ "$(ready)" -gt "${before:-0}" ] && break
+done
+for _ in $(seq 1 10); do
+    sleep 4
     xdotool key Escape 2>/dev/null
+    sleep 4
+    tuner states | grep -q ' InGame$' && { echo "in game"; exit 0; }
 done
 echo "InGame state not seen"
 exit 1

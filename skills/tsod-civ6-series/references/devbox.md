@@ -44,6 +44,8 @@
 | 关游戏 | `tuner_client.py run InGame -e 'Events.UserConfirmedClose()'`（主菜单用状态 `MainMenu`） |
 | 看日志 | `devbox_logs.sh`，原文件在 `$CIV6_LOGS_DIR` |
 | 截图 | `scrot -o <文件>`，整屏 1920×1080，能截到游戏画面 |
+| 看动作 | `ffmpeg -f x11grab -framerate 15 -video_size 1440x900 -i :0+273,120 -t 10 out.mp4` 录游戏窗口，再抽帧拼图；逐张 `scrot` 抓不到动作 |
+| 弹窗 | 开局前把 `UserOptions.txt` 的 `TutorialLevel` 设成 -1 可关掉顾问（测完改回 1）；全图揭示会连出顾问和历史时刻弹窗，只给需要的格子加视野 |
 | 点击和按键 | `xdotool mousemove <x> <y> click 1`、`xdotool key Escape` |
 | 重建测试分组 | 关游戏后 `python3 devbox_modgroup.py "<上面的 AppData 目录>/Mods.sqlite"` |
 | 判断游戏在不在跑 | `ps -eo comm \| grep CivilizationVI`（`pgrep -f` 会匹配到自己的命令行） |
@@ -71,13 +73,13 @@ rsync -rc --existing --exclude 'ArtDefs/' --exclude 'Artdefs/' ~/Workspace/TSODS
 | mod | 项 |
 |---|---|
 | 白银 | 多人联机和 AI 同步 |
-| 白银 | 群星圣殿：死亡动作、远景与迷雾；外形和离地高度等用户确认 |
+| 白银 | 群星圣殿被击毁时没有阵亡动作（悬停后直接消失），未修；外形和离地高度等用户确认 |
 | 白银 | 群星圣殿挂了直升机的无视地形移动能力（`17ba9ff`），保不保留等用户定 |
 | 白银 | 静谧花园的显示建筑在城被占后消失，与设计“随城易主”不符，未改 |
-| 白银 | 誓约石环外观：完工态、完工弹窗镜头、施工占位、迷雾与战略视图、掠夺与修复 |
-| 塞西尔 | 琥珀单位模型进游戏验收。装好的包里含它；源文件在分支 `wip/amber`，验收通过后并入 `mainline` |
+| 白银 | 誓约石环外观实机已看正常，等用户确认 |
+| 塞西尔 | 琥珀单位模型实机已看（见 `docs/test-log.md`），等用户认可后把分支 `wip/amber` 并入 `mainline`；读旧存档、英文专名（G 组）未测 |
 
-其余 mod 的状态看各自的 `docs/test-log.md`。
+其余 mod 的状态看各自的 `docs/test-log.md`。盒子上的 `docs/` 记录比 Windows 工作机的拷贝新，回 Windows 前先拷过去。
 
 塞西尔的 Windows 工作区留着与 `wip/amber` 相同的未提交改动。分支并入 `mainline` 后，Windows 端丢弃这些改动再拉取。
 
