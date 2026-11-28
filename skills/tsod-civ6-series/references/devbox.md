@@ -64,7 +64,7 @@ rsync -rc --existing --exclude 'ArtDefs/' --exclude 'Artdefs/' ~/Workspace/TSODS
 
 **取证**：结论以日志为准，画面问题用截图。
 
-**提交**：做完就提交，只提交本轮改的文件。推送要用户明说。
+**提交**：做完就提交，只提交本轮改的文件。提交后直接推送，不用问。
 
 测完删掉自己开局产生的存档和临时 mod。
 
@@ -73,11 +73,10 @@ rsync -rc --existing --exclude 'ArtDefs/' --exclude 'Artdefs/' ~/Workspace/TSODS
 | mod | 项 |
 |---|---|
 | 白银 | 多人联机和 AI 同步 |
-| 白银 | 群星圣殿被击毁时没有阵亡动作（悬停后直接消失），未修；外形和离地高度等用户确认 |
-| 白银 | 群星圣殿挂了直升机的无视地形移动能力（`17ba9ff`），保不保留等用户定 |
+| 白银 | 群星圣殿被击毁时没有阵亡动作（悬停后直接消失）：回 Windows 改模型，不加特效顶替 |
 | 白银 | 静谧花园的显示建筑在城被占后消失，与设计“随城易主”不符，未改 |
-| 白银 | 誓约石环外观实机已看正常，等用户确认 |
-| 塞西尔 | 琥珀单位模型实机已看（见 `docs/test-log.md`），等用户认可后把分支 `wip/amber` 并入 `mainline`；读旧存档、英文专名（G 组）未测 |
+| 白银 | 群星圣殿、誓约石环外形暂定现状，用户回 Windows 用 Blender 再看 |
+| 塞西尔 | 琥珀单位模型实机已看（见 `docs/test-log.md`），分支 `wip/amber` 先不并入 `mainline`；读旧存档、英文专名（G 组）未测 |
 
 其余 mod 的状态看各自的 `docs/test-log.md`。盒子上的 `docs/` 记录比 Windows 工作机的拷贝新，回 Windows 前先拷过去。
 

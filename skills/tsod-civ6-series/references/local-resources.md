@@ -16,7 +16,7 @@
 | 本技能仓库 | `C:\Users\xegna\Documents\Workspace\Civ6 modding\tsod-civ6-series\` |
 | 通用技能套件仓库 | `C:\Users\xegna\Documents\Workspace\Civ6 modding\civ6-modding-suite\` |
 
-GitHub 远端都在 `xhw994/<仓库名>`。白银、索林、两个技能仓库是私有的，其余公开。**不推送**，除非用户明说。
+GitHub 远端都在 `xhw994/<仓库名>`。白银、索林、两个技能仓库是私有的，其余公开。提交后直接推送。
 
 脚本找素材库的顺序：`--library` 参数 → 环境变量 `TSOD_LIBRARY` → 从脚本真实位置往上找第一个含 `黎明之剑-素材` 的文件夹（本技能仓库与素材库同在 `Civ6 modding\` 下，联接安装也能找到）。换机器时素材库不在旁边，就设 `TSOD_LIBRARY`。
 
