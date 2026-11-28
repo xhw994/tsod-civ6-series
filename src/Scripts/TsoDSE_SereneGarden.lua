@@ -11,6 +11,8 @@ local EVENT_SETTLED = 'TSOD_SILVER_GARDEN_SETTLED'          -- fallback hook han
 
 local KEY_CLAIMED = 'TSOD_SILVER_GARDEN_CLAIMED'
 local KEY_CITY = 'TSOD_SILVER_GARDEN_CITY_ID'
+local KEY_X = 'TSOD_SILVER_GARDEN_X'         -- the garden's city by plot: a captured city gets a new ID
+local KEY_Y = 'TSOD_SILVER_GARDEN_Y'
 local NOTIFY_SLOT = 'USER_DEFINED_7'
 
 -- Second unlock route beside the RIGHT carrier; set false to test the carrier route alone. Both are closed by the project's one-per-player limit once it is done.
@@ -98,6 +100,35 @@ local function Notify(iPlayer, iX, iY)
     end
 end
 
+local function CityAt(iX, iY)
+    for _, pPlayer in ipairs(PlayerManager.GetAlive()) do
+        for _, pCity in pPlayer:GetCities():Members() do
+            if pCity:GetX() == iX and pCity:GetY() == iY then
+                return pCity
+            end
+        end
+    end
+    return nil
+end
+
+-- The display building moves with its city to a new owner. It carries the civilization trait, so the engine removes it on capture; it is put back on the same plot.
+local function RestoreDisplays()
+    if iDisplay < 0 then
+        return
+    end
+    for iPlayer = 0, 62 do
+        local pPlayer = Players[iPlayer]
+        if pPlayer ~= nil and IsSilver(iPlayer) and pPlayer:GetProperty(KEY_CLAIMED) ~= nil then
+            local iX, iY = pPlayer:GetProperty(KEY_X), pPlayer:GetProperty(KEY_Y)
+            local pCity = iX ~= nil and iY ~= nil and CityAt(iX, iY) or nil
+            if pCity ~= nil and not pCity:GetBuildings():HasBuilding(iDisplay) then
+                pCity:GetBuildQueue():CreateBuilding(iDisplay)
+                Log('garden display restored at ' .. iX .. ',' .. iY .. ' for player ' .. pCity:GetOwner())
+            end
+        end
+    end
+end
+
 local function DisplayExistsAnywhere(iPlayer)
     for _, pCity in Players[iPlayer]:GetCities():Members() do
         if pCity:GetBuildings():HasBuilding(iDisplay) then
@@ -129,6 +160,10 @@ function Garden.Sync(iPlayer)
         -- A claim interrupted before the building was made is finished here; a lost city is not replaced.
         local iCity = pPlayer:GetProperty(KEY_CITY)
         local pCity = iCity ~= nil and pPlayer:GetCities():FindID(iCity) or nil
+        if pCity ~= nil and pPlayer:GetProperty(KEY_X) == nil then
+            pPlayer:SetProperty(KEY_X, pCity:GetX())
+            pPlayer:SetProperty(KEY_Y, pCity:GetY())
+        end
         if pCity ~= nil and not pCity:GetBuildings():HasBuilding(iDisplay) and not DisplayExistsAnywhere(iPlayer) then
             pCity:GetBuildQueue():CreateBuilding(iDisplay)
         end
@@ -190,12 +225,14 @@ local function OnPlayerTurn(iPlayer)
     else
         StripForeign(iPlayer)
     end
+    RestoreDisplays()
 end
 
 local function OnCityTransfered()
     for _, pPlayer in ipairs(PlayerManager.GetAlive()) do
         StripForeign(pPlayer:GetID())
     end
+    RestoreDisplays()
 end
 
 function Garden.IsClaimed(iPlayer)

@@ -16,9 +16,10 @@ local function HasConservation(pPlayer)
     return iCivic ~= nil and pPlayer:GetCulture():HasCivic(iCivic) == true
 end
 
--- A plot counts when the player owns it, it holds woods or rainforest and it has no improvement (a pillaged improvement is still an improvement).
+-- A plot counts when the player owns it, it holds woods or rainforest and it has neither an improvement (a pillaged one is still an improvement) nor a district:
+-- a district tile has no plot yields in the base game, so no unimproved-woods bonus reaches it.
 local function PlotQualifies(pPlot, iPlayer, iForest, iJungle)
-    if pPlot == nil or pPlot:GetOwner() ~= iPlayer then
+    if pPlot == nil or pPlot:GetOwner() ~= iPlayer or pPlot:GetDistrictType() >= 0 then
         return false
     end
     local iFeature = pPlot:GetFeatureType()

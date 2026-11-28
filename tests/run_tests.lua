@@ -68,7 +68,7 @@ local function BuildMap()
     local plots = {}
     for y = 0, MAP_H - 1 do
         for x = 0, MAP_W - 1 do
-            local p = { x = x, y = y, owner = -1, feature = -1, improvement = -1, appeal = 0, props = {} }
+            local p = { x = x, y = y, owner = -1, feature = -1, improvement = -1, district = -1, appeal = 0, props = {} }
             p.index = y * MAP_W + x
             function p:GetX() return self.x end
             function p:GetY() return self.y end
@@ -76,6 +76,7 @@ local function BuildMap()
             function p:GetOwner() return self.owner end
             function p:GetFeatureType() return self.feature end
             function p:GetImprovementType() return self.improvement end
+            function p:GetDistrictType() return self.district end
             function p:GetAppeal() return self.appeal end
             plots[p.index] = p
         end
@@ -285,6 +286,10 @@ local function TestRegistry()
     -- marsh is not a forest
     g1.pillaged = false; put(4, 3, 2, 9)
     check(R.Scan(0).byCity[10].sum == 4 + 0 + 2, 'marsh does not count')
+    -- a district keeps the woods on its tile but is not an unimproved-woods tile
+    Map.GetPlot(4, 5).district = 3
+    check(R.Scan(0).byCity[10].sum == 4 + 0, 'a district tile does not count')
+    Map.GetPlot(4, 5).district = -1
 end
 
 -- ------------------------------------------------------------------ Accounting

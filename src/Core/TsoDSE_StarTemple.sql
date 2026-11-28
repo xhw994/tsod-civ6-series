@@ -10,7 +10,9 @@ VALUES
     ('ABILITY_TSOD_SILVER_TEMPLE_ADV_BALLISTICS',         'KIND_ABILITY'),
     ('PROJECT_TSOD_SILVER_REFIT_TEMPLE',                  'KIND_PROJECT'),
     ('MODIFIER_PLAYER_ALLOW_PROJECT_TSOD_SILVER_TEMPLE',  'KIND_MODIFIER'),
-    ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE',                 'KIND_BUILDING');
+    ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE',                 'KIND_BUILDING'),
+    ('BUILDING_TSOD_SILVER_WARCRY_MOMENT',                'KIND_BUILDING'),
+    ('TRAIT_CIVILIZATION_BUILDING_TSOD_SILVER_WARCRY',    'KIND_TRAIT');
 
 -- 2. Unit trait, then the unit. CanTrain=0 and no PurchaseYield: the only way in is the Refit project, which Lua turns into one unit.
 INSERT INTO Traits (TraitType, Name, Description)
@@ -186,6 +188,33 @@ VALUES
 INSERT INTO CivilopediaPageExcludes (SectionId, PageId)
 VALUES
     ('BUILDINGS', 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE');
+
+-- 7. Crash historic moment: a unique building placed and removed at once by Lua, which records the official first-unique-building moment under the War Cry's name.
+-- The moment fires only for a trait the civilization holds, so the loading screen and Civilopedia list the building among the uniques.
+INSERT INTO Traits (TraitType, Name, Description)
+VALUES
+    ('TRAIT_CIVILIZATION_BUILDING_TSOD_SILVER_WARCRY',
+     'LOC_ABILITY_TSOD_SILVER_ELDER_WARCRY_NAME',
+     'LOC_BUILDING_TSOD_SILVER_WARCRY_MOMENT_DESCRIPTION');
+
+INSERT INTO CivilizationTraits (CivilizationType, TraitType)
+VALUES
+    ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'TRAIT_CIVILIZATION_BUILDING_TSOD_SILVER_WARCRY');
+
+INSERT INTO Buildings (BuildingType, Name, Description, Cost, PrereqDistrict, MustPurchase, InternalOnly, TraitType)
+VALUES
+    ('BUILDING_TSOD_SILVER_WARCRY_MOMENT', 'LOC_ABILITY_TSOD_SILVER_ELDER_WARCRY_NAME',
+     'LOC_BUILDING_TSOD_SILVER_WARCRY_MOMENT_DESCRIPTION', 1, 'DISTRICT_CITY_CENTER', 1, 1,
+     'TRAIT_CIVILIZATION_BUILDING_TSOD_SILVER_WARCRY');
+
+INSERT INTO CivilopediaPageExcludes (SectionId, PageId)
+VALUES
+    ('BUILDINGS', 'BUILDING_TSOD_SILVER_WARCRY_MOMENT');
+
+-- Placeholder illustration (an official unique-building picture) until the Silver one is cooked.
+INSERT INTO MomentIllustrations (MomentIllustrationType, MomentDataType, GameDataType, Texture)
+VALUES
+    ('MOMENT_ILLUSTRATION_UNIQUE_BUILDING', 'MOMENT_DATA_BUILDING', 'BUILDING_TSOD_SILVER_WARCRY_MOMENT', 'Moment_Infrastructure_Georgia.dds');
 
 INSERT INTO Requirements (RequirementId, RequirementType)
 VALUES

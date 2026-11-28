@@ -6,6 +6,7 @@ local UNIT_TYPE = 'UNIT_TSOD_SILVER_STAR_TEMPLE'
 local PROJECT_TYPE = 'PROJECT_TSOD_SILVER_REFIT_TEMPLE'
 local TECH_TYPE = 'TECH_MACHINERY'
 local CARRIER_TYPE = 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE'
+local MOMENT_TYPE = 'BUILDING_TSOD_SILVER_WARCRY_MOMENT'
 local EVENT_TERMINATED = 'TSOD_SILVER_TEMPLE_TERMINATED'    -- also raised by TsoDSE_Commands when this module is not reachable
 local EVENT_GARDEN = 'TSOD_SILVER_GARDEN_SETTLED'           -- fallback for TsoDSE_SereneGarden
 
@@ -229,6 +230,17 @@ end
 
 -- ---------------------------------------------------------------- ending
 
+-- Places and removes the War Cry building: the official unique-building historic moment stays on the timeline, the city keeps nothing.
+local function RecordCrashMoment(iPlayer)
+    local tRow = GameInfo.Buildings[MOMENT_TYPE]
+    local pCity = CapitalOrFirstCity(iPlayer)
+    if tRow == nil or pCity == nil then
+        return
+    end
+    pCity:GetBuildQueue():CreateBuilding(tRow.Index)
+    pCity:GetBuildings():RemoveBuilding(tRow.Index)
+end
+
 -- ALIVE -> TERMINATED, once. The garden project opens only through this path.
 local function Terminate(iPlayer, sReason)
     local pPlayer = Players[iPlayer]
@@ -242,6 +254,7 @@ local function Terminate(iPlayer, sReason)
     SyncCarrier(iPlayer)
     SyncGarden(iPlayer)
     if sReason == 'CRASH' then
+        RecordCrashMoment(iPlayer)
         Notify(iPlayer, 'LOC_TSOD_SILVER_TEMPLE_CRASHED_MESSAGE', 'LOC_TSOD_SILVER_TEMPLE_CRASHED_SUMMARY')
     else
         Notify(iPlayer, 'LOC_TSOD_SILVER_TEMPLE_FALLEN_MESSAGE', 'LOC_TSOD_SILVER_TEMPLE_FALLEN_SUMMARY')

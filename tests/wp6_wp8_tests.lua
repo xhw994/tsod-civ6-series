@@ -26,7 +26,7 @@ local function BuildGameInfo()
         Technologies = MakeInfoTable({ { TechnologyType = 'TECH_POTTERY' }, { TechnologyType = 'TECH_MACHINERY' } }, 'TechnologyType'),
         Buildings = MakeInfoTable({ { BuildingType = 'BUILDING_PALACE' }, { BuildingType = 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE' },
             { BuildingType = 'BUILDING_TSOD_SILVER_SERENE_GARDEN' }, { BuildingType = 'BUILDING_TSOD_SILVER_GARDEN_RIGHT' },
-            { BuildingType = 'BUILDING_TSOD_SILVER_GARDEN_LEGACY' } }, 'BuildingType'),
+            { BuildingType = 'BUILDING_TSOD_SILVER_GARDEN_LEGACY' }, { BuildingType = 'BUILDING_TSOD_SILVER_WARCRY_MOMENT' } }, 'BuildingType'),
         CivilizationTraits = MakeInfoTable({ { CivilizationType = 'CIVILIZATION_TSOD_SILVER_EMPIRE', TraitType = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE' } }),
     }
 end
@@ -59,6 +59,7 @@ local function NewCity(world, owner, id, x, y)
     function city:GetID() return self.id end
     function city:GetX() return self.x end
     function city:GetY() return self.y end
+    function city:GetOwner() return self.owner end
     function city:GetBuildings()
         local c = self
         return {
@@ -496,6 +497,11 @@ local function TestCrash()
     w.Events.UnitRemovedFromMap.Call(0, u.id)
     check(ok == true and State(w, 0) == 'TERMINATED', 'the crash call terminates')
     check(w.players[0]:GetProperty('TSOD_SILVER_TEMPLE_END_REASON') == 1, 'reason code CRASH is saved')
+    local iMoment = BuildingIndex(w, 'BUILDING_TSOD_SILVER_WARCRY_MOMENT')
+    local capital = w.players[0].capital
+    local placed = 0
+    for _, i in ipairs(capital.created) do if i == iMoment then placed = placed + 1 end end
+    check(placed == 1 and capital.buildings[iMoment] == nil, 'a crash places the moment building once and leaves nothing')
     check(Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE') == 0 and Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 1, 'carriers follow at once, no turn needed')
     local notes = #w.notes
     check(w.exposed.TsoDSE_StarTemple.OnTempleTerminated(0, 'CRASH') == false and #w.notes == notes, 'a second crash call does nothing')
@@ -536,7 +542,27 @@ local function TestGarden()
     check(Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY') == 1 and Count(w, 0, 'BUILDING_TSOD_SILVER_SERENE_GARDEN') == 1, 'turns change nothing')
     check(w.exposed.TsoDSE_StarTemple.OnTempleTerminated(0, 'CRASH') == false, 'a settled garden cannot be reopened')
 
-    -- the receiving city is lost: the legacy stays, nothing is rebuilt elsewhere
+    -- the receiving city is captured: the engine removes the unique building, the script puts it back for the new owner
+    do
+        local wc = NewWorld(w)
+        local iDisplay = BuildingIndex(wc, 'BUILDING_TSOD_SILVER_SERENE_GARDEN')
+        local city = wc.players[0]:GetCities():FindID(2)
+        for i, c in ipairs(wc.players[0].cities) do if c == city then table.remove(wc.players[0].cities, i); break end end
+        city.buildings[iDisplay] = nil
+        city.owner = 1; city.id = 77
+        table.insert(wc.players[1].cities, city)
+        wc.Events.CityTransfered.Call(1, 77)
+        check(city.buildings[iDisplay] == true, 'a captured garden city keeps its display building')
+        TurnStart(wc, 1); TurnStart(wc, 0)
+        check(Count(wc, 1, 'BUILDING_TSOD_SILVER_SERENE_GARDEN') == 1 and Count(wc, 0, 'BUILDING_TSOD_SILVER_SERENE_GARDEN') == 0, 'one display building, with the new owner')
+        check(Count(wc, 1, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY') == 0, 'the new owner gets no garden bonus')
+        for i, c in ipairs(wc.players[1].cities) do if c == city then table.remove(wc.players[1].cities, i); break end end
+        city.buildings[iDisplay] = nil
+        table.insert(wc.players[0].cities, city); city.owner = 0; city.id = 2
+        city.buildings[iDisplay] = true
+    end
+
+    -- the receiving city is gone: the legacy stays, nothing is rebuilt elsewhere
     local lost = w.players[0]:GetCities():FindID(2)
     for i, c in ipairs(w.players[0].cities) do if c == lost then table.remove(w.players[0].cities, i); break end end
     w.players[0].capital = w.players[0].cities[1]
