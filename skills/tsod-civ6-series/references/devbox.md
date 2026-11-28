@@ -1,6 +1,6 @@
 # 在 Linux 盒子上开发和实测
 
-系列 mod 的开发和实机测试在一台装 Steam 版《文明 VI》的 Linux 小主机上进行。需要 SDK 的事（烘焙美术、生成 `.modinfo`、模型转换）在 Windows 工作机做。
+系列 mod 的开发和实机测试在一台装 Steam 版《文明 VI》的 Linux 小主机上进行。分工：模型和美术建模、转 FGX、烘焙、构建 mod 包在 Windows 工作机做，构建好的包拷到盒子；盒子只做脚本、SQL、文本和实机测试。
 
 ## 1. 接手顺序
 
@@ -10,14 +10,17 @@
 
 ## 2. 目录
 
-盒子的 `~/Workspace/` 与 Windows 的 `Workspace\` 同名同结构，仓库之间的相对路径可用。
+盒子的 `~/Workspace/` 与 Windows 的 `Workspace\` 同名同结构，仓库之间的相对路径可用。Windows 上的 Civ6 与系列文件、会话记录都在盒子上有拷贝。
 
 | 内容 | 盒子路径 | 来源 |
 |---|---|---|
 | 五个 mod 仓库 | `~/Workspace/TSOD{Cecil,Typhon,Silver}Empire`、`TSODDreamCity`、`TSODSorinGiantTree` | `github.com/xhw994/<仓库名>` |
 | 通用套件、系列技能 | `~/Workspace/Civ6 modding/civ6-modding-suite`、`tsod-civ6-series` | 同上 |
 | 素材库（含小说原文）、套件资料源 | `~/Workspace/Civ6 modding/黎明之剑-素材`、`civ6-sources` | 从 Windows 直接拷，不进 Git |
-| 各仓库的 `docs/`、`art/` | 在各仓库目录下 | 从 Windows 直接拷 |
+| 各仓库的 `docs/`、`art/`、`models/`、未跟踪的 `tools/` 脚本 | 在各仓库目录下 | 从 Windows 直接拷。`models/` 在盒子上只供查阅 |
+| 索林巨树构建中间件、套件与 skill-forge 的资料源 | `TSODSorinGiantTree/.sorin-build`、`Civ6 modding/.kb-src`、`.sf-src` | 同上 |
+| Windows 的游戏存档 | `~/Workspace/windows-saves`（要用时拷进 `$CIV6_USER_DIR/Saves/`） | 同上 |
+| Windows 的会话记录 | `~/.claude/projects/` | 同上 |
 | Windows 构建好的 mod 包 | `~/Workspace/mods-cooked/<mod>`，已装进游戏的 `Mods/` | 从 Windows 的 `Mods` 目录拷 |
 | 技能链接 | `~/.claude/skills/civ6-modding`、`tsod-civ6-series` | 指向上面两个仓库 |
 | 记忆 | `~/.claude/projects/-home-xegnal-Workspace-Civ6-modding/memory` | 会话从 `~/Workspace/Civ6 modding` 打开时读到。里面的 Windows 路径和操作按本页换算 |
@@ -60,7 +63,7 @@ rsync -rc --existing --exclude 'ArtDefs/' --exclude 'Artdefs/' ~/Workspace/TSODS
 
 `--existing` 只更新包里已有的文件。ArtDef 排除在外，因为包里的是烘焙后的版本。梦境之城和索林巨树没有 `src/`，源目录是仓库根。桩测试用 `luajit tests/<文件>.lua`，在 mod 仓库根运行。
 
-**新增或删除文件、改工程清单、改美术和模型**：在 Windows 上 `git pull`，用套件的 `build_mod.py` 构建，把新包拷到盒子的 `mods-cooked/` 和游戏 `Mods/`。游戏运行时不改 `Mods/`。
+**新增或删除文件、改工程清单、改美术和模型**：在 Windows 上做。Windows 上 `git pull`，用套件的 `build_mod.py` 构建，把新包拷到盒子的 `mods-cooked/` 和游戏 `Mods/`。游戏运行时不改 `Mods/`。
 
 **取证**：结论以日志为准，画面问题用截图。
 
@@ -82,8 +85,8 @@ rsync -rc --existing --exclude 'ArtDefs/' --exclude 'Artdefs/' ~/Workspace/TSODS
 
 塞西尔的 Windows 工作区留着与 `wip/amber` 相同的未提交改动。分支并入 `mainline` 后，Windows 端丢弃这些改动再拉取。
 
-## 7. 只在 Windows 上的东西
+## 7. 只在 Windows 上做的事
 
-- 模型工作文件（各仓库的 `models/`，塞西尔的脚本部分在 Git 里）、烘焙用的 SDK、改过的 CivNexus6。
-- 白银 `docs/dispatch/` 里的构建包和日志（回执 `.md` 已带过来）。
-- 早期一次性建模脚本、游戏存档。
+- 模型和美术建模（Blender）。
+- 转 FGX（SDK 导入器、改过的 CivNexus6）、烘焙、MSBuild 构建 mod 包。这些依赖 SDK 和 Windows 程序，盒子上没有。
+- 做完把构建好的包拷到盒子的 `mods-cooked/` 和游戏 `Mods/`。
