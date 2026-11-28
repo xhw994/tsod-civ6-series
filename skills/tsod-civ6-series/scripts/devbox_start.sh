@@ -17,6 +17,8 @@ tuner states | grep -q ' MainMenu$' || { echo "main menu not reached"; exit 1; }
 sleep 20
 echo "main menu reached"
 [ -n "$1" ] || exit 0
+# Hosting right after the menu appears can drop back to the menu.
+sleep 25
 
 ready() { grep -c 'OnLoadGameViewStateDone' "$CIV6_LOGS_DIR/Lua.log" 2>/dev/null || true; }
 before=$(ready)
