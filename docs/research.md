@@ -467,3 +467,44 @@ SecretSocieties (SecretSocietyType, Name, Description, DiscoveryText, Membership
 | 版本 | 日期 | 内容 |
 |---|---|---|
 | v0.1 | 2026-11-29 | 初稿：原著考据（三个子代理按章检索、主会话抽查原句）、官方结社机制、三个结社方案、伟人、美术清单、风险与待定。未进游戏 |
+
+## 9. 补充研究（2026-11-29 下午，未完成，见 9.4）
+
+### 9.1 先例 mod 对照（四个都是 UFO300 一系，本机 `workshop/content/289070/` 已下载）
+
+| mod | 发现触发 | 内容 | 弹窗 | Lua |
+|---|---|---|---|---|
+| 2960570207 神级作者-千古歌 | 四列都 100 | 用 SQL 把全部万神殿、信仰、宗主加成、领袖与文明特性复制成晋升修正（人类 `PLAYER_IS_HUMAN`）；假建筑 + `MutuallyExclusiveBuildings` 让各结社建筑共存；`QGG_Texts.xml` 第 140 行 XML 不合法 | PPK 式 | 无 Gameplay Lua |
+| 2857891721 万机之母-蒸汽机 | 城邦 80（与夜鹰共用） | 特色建筑替工作坊；四级送蒸汽飞艇（借观测气球模型）；项目「回到过去」 | PPK 式，另对自身贴图写死特例（作者注：肖像贴图直接用时不显示） | 无 |
+| 2848749321 自然控制机器-深绿 | **自然奇观 100**（不是部落村庄） | 一级 `MODIFIER_PLAYER_ADJUST_FEATURE_UNLOCK`（`FEATURE_FOREST` + `CIVIC_CODE_OF_LAWS`）提前种树，该修正类型定义在越南包，mod 声明了依赖；三级「无改良的树林/雨林 +3 生产力」用官方需求组 `PLOT_HAS_FOREST_NO_IMPROVEMENT_REQUIREMENTS`；三级引用了不存在的修正 `NATURAL_PLOT_YIELD_GOLD_1` | 克隆官方脚本，查表取图 | 无 |
+| 2839817606 达贡密教 | 部落村庄 70（与虚空吟唱者共用） | 每级送「深潜者」（借长枪兵模型，`IGNORE_SHORES` + `EMBARK_UNIT_PASS` 做两栖）；深潜者可建海上改良「深渊漩涡」；祭坛替纪念碑 | 克隆官方脚本 | 无 |
+
+共同框架：各 mod 都建同一张表 `Mod_SecretSocietyPopupData`（从 `Governors.PortraitImageSelected` 取图），并 `ImportFiles` 一份 `TechAndCivicUnlockables_FuzzleSecretSocieties.lua`（官方 `TechAndCivicUnlockables.lua` 第 264 行按前缀通配 include，官方埃塞俄比亚版写死了炼金学会、镀金宝库）。弹窗两种做法：PPK 式 = `ReplaceUIScript` 一个 `include("SecretSocietyPopup")` 后再挂第二个监听器补图；克隆式 = 整份复制官方脚本改成查表。两种都占同一个 `LuaContext`，多个结社 mod 同开时只有一份生效，但查的是同一张表，所以都能显示。
+白银参考：白银 `TsoDSE_CivTrait.sql` 已用同一修正（`CIVIC_MYSTICISM`）并声明越南包依赖，做法与深绿一致。
+
+### 9.2 实测（盒子，CultTest 分组 = 官方 + 上面四个 mod，风云变幻小地图，第 1 回合，调试端口驱动）
+
+证据：引擎日志 `Logs/Game_SecretSocietyManager.csv`（DLL 里的文件名，表头 `Turn, SecretSociety, Event`，逐条记「Attempted Discovery by Player N (chance = X out of 100)」「Discovered by Player N」）。
+
+| # | 做法 | 结果 |
+|---|---|---|
+| 1 | Gameplay / UI 两环境列 `PlayerGovernors` 全部方法 | Gameplay 只有 `ChangeGovernorPoints`、`GetGovernorPoints`、`GetGovernorPointsSpent`；UI 多 `GetSecretSociety`、`IsAwareOfSecretSociety` 等只读方法。**没有发现或加入结社的接口**；DLL 字符串里结社表只读四个几率列 |
+| 2 | Lua `ImprovementBuilder.SetImprovementType` 放部落村庄，`UnitManager.MoveUnit` 瞬移进去 | **触发**。虚空吟唱者、达贡、千古歌**各掷一次**，一次同时发现达贡和千古歌 |
+| 3 | 同上放在**海岸格**，Lua 生成桨帆船开进去 | **触发**（虚空吟唱者被发现）→ 海上触发可做 |
+| 4 | 不动单位，`PlayersVisibility[4]:ChangeVisibilityCount` 给自然奇观视野 | **触发**（黄金黎明、深绿、千古歌各掷） |
+| 5 | Lua 放蛮族营地，`UnitManager.Kill` 守军后进营 | **触发**（血色契约、千古歌各掷，未中） |
+| 6 | Lua 放官方陨石坑 `IMPROVEMENT_METEOR_GOODY`（另一种 `Goody=true` 改良，有自己的 `GoodyHuts` 奖励表）后进入 | **算部落村庄触发**（三个都被发现） |
+| 7 | 城邦首次使者 | 没测（第 1 回合城邦还没建城） |
+
+结论：
+- **共用触发不会互相挤**：每次触发，所有该列非零的结社各自独立掷骰，一次可发现多个。方案 A（与官方共存）成立。
+- **实际几率被引擎修正**：同一基础 70 的出现过 70、42、35、58、63；100 的出现过 100、91、83、80、60、51、43。规律像是「本玩家已发现越多越低」「别人已发现过的更低」，公式没测全。
+- **额外触发可以做**：引擎只认四种事件，但 Lua 可以在任意自定义条件下**制造**这些事件——在条件满足时放一个自定义 `Goody=true` 改良（带自己的空奖励表）或营地，让单位走进去，或给自然奇观视野。例：风暴之子 = 船第一次进入远洋时在旁边生成「风暴遗骸」（海上村庄类改良）。代价：同列的其他结社也会跟着掷骰；单位必须走进去（AI 会不会去捡要测）。
+
+### 9.3 Dylan 11-29 16:01 的决定（已记录，方案修订未写完）
+
+伟人：不强求每个结社都给；风暴之子不给；避开赛琳娜和塞西尔已用的人物；万物终亡会可选贝尔提拉、巴德·温德尔、白霜精灵女教长，先送巴德再送贝尔提拉；永眠者送温蒂、丹尼尔·弗莱德（替尤里）。万物终亡会：土壤改造方向的苗圃、养人口换产出（食物再加）、晶簇巨人 +8 且不能回血、终极项目改扣约 5 人口并降低生产力需求、去掉进行时转科技。永眠者：不做替代大学，改成娱乐区——一级娱乐区建筑后每 2 人口 +1 科技，二级后每 2 人口 +1 文化，三级后翻倍；间谍容量 +2；第零号项目不扣人口、进行时转科技、完成随机一个尤里卡或鼓舞；与梦境之城联动 +1 使者。风暴之子：档位重排（一档观星高塔 + 海洋资源 +1 科技 + 海洋 +1 食物 + 海军 +2 移动；二档中世纪符文快船，中世纪船 +5 起、随时代取最强 +5；三档风暴免疫；四档娜迦，模型网上找），强度约原作 1.5 倍。联动：索林巨树 +1（树林相关）、梦境之城 +1 使者。R8 AI 倾向 SQL 做不到就砍。视觉只写提示词；晶簇巨人、娜迦找现成模型并列来源与许可。
+
+### 9.4 还没做
+
+城邦使者触发实测；几率修正公式；§3 方案按 9.3 重写与 1.5 倍数值模拟；现成 3D 模型来源与许可调研（晶簇巨人参考《光与影：33号远征队》岩石巨人、娜迦）；弹窗是否替换的讨论稿。
