@@ -25,7 +25,10 @@ check(run(0, 0, 1, 1, 'GREETING') == 'LOC_TSOD_SILVER_GREETING_GAWAIN', 'greetin
 check(run(0, 1, 0, 1, 'DECLARE_SURPRISE_WAR') == 'LOC_TSOD_SILVER_SURPRISE_WAR_GAWAIN', 'Belsetia declares a surprise war')
 check(run(0, 0, 1, 0, 'DECLARE_SURPRISE_WAR') == 'LOC_TSOD_SILVER_SURPRISE_WAR_GAWAIN', 'Gawain declares a surprise war')
 check(run(0, 2, 0, 2, 'DECLARE_SURPRISE_WAR') == nil, 'a surprise war with another leader keeps its line')
-check(run(0, 1, 0, 1, 'DECLARE_FORMAL_WAR') == nil, 'a formal war keeps its line')
+for _, t in ipairs({ 'DECLARE_FORMAL_WAR', 'DECLARE_HOLY_WAR', 'DECLARE_GOLDEN_WAR', 'DECLARE_WAR_OF_RETRIBUTION' }) do
+    check(run(0, 0, 1, 1, t) == 'LOC_TSOD_SILVER_WAR_GAWAIN', t .. ' uses the war line')
+end
+check(run(0, 1, 0, 1, 'DECLARE_FRIEND') == nil, 'a friendship declaration keeps its line')
 check(run(0, 1, 0, 1, 'GREETING', 'AI_ACCEPT') == nil, 'sub-statements keep their line')
 check(run(0, 2, 0, 2, 'GREETING') == nil, 'other leaders keep their line')
 check(run(2, 1, 2, 1, 'GREETING') == nil, 'only a Gawain player sees it')

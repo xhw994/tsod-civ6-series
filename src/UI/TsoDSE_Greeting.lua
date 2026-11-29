@@ -1,4 +1,4 @@
--- Series crossover (Cecil): the leader screen shows Belsetia's own lines to a Gawain player, one for greetings and one for a surprise war.
+-- Series crossover (Cecil): the leader screen shows Belsetia's own lines to a Gawain player, for greetings, for a surprise war and for other wars.
 -- Dialogue keys have no "other leader" slot, so the line is written into the base view's label after it applies the statement.
 
 local BELSETIA = 'LEADER_TSOD_BELSETIA_MORNINGSTAR'
@@ -11,13 +11,16 @@ local function LeaderOf(iPlayer)
 end
 
 -- The line for this statement, or nil to keep the leader's usual one. A greeting counts only when Belsetia is the one speaking first;
--- a surprise war counts whichever side declares it.
+-- a war counts whichever side declares it. Every other war type is a DECLARE_..._WAR statement (golden age and retribution included).
 local function LineFor(sType, sSubType, sSpeaker)
     if sType == nil then
         return nil
     end
     if sType == 'DECLARE_SURPRISE_WAR' then
         return 'LOC_TSOD_SILVER_SURPRISE_WAR_GAWAIN'
+    end
+    if string.sub(sType, 1, 8) == 'DECLARE_' and string.find(sType, 'WAR', 9, true) ~= nil then
+        return 'LOC_TSOD_SILVER_WAR_GAWAIN'
     end
     if (sSubType == nil or sSubType == 'NONE') and sSpeaker == BELSETIA
         and (sType == 'GREETING' or string.sub(sType, 1, 10) == 'FIRST_MEET') then
