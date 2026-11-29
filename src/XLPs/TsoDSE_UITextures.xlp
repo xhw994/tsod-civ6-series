@@ -425,6 +425,42 @@
 			<m_EntryID text="LEADER_TSOD_BELSETIA_MORNINGSTAR_NEUTRAL"/>
 			<m_ObjectName text="LEADER_TSOD_BELSETIA_MORNINGSTAR_NEUTRAL"/>
 		</Element>
+		<Element>
+			<m_EntryID text="ICON_ATLAS_TSOD_SILVER_NOTIFICATION_40"/>
+			<m_ObjectName text="ICON_ATLAS_TSOD_SILVER_NOTIFICATION_40"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_ATLAS_TSOD_SILVER_NOTIFICATION_100"/>
+			<m_ObjectName text="ICON_ATLAS_TSOD_SILVER_NOTIFICATION_100"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_ATLAS_TSOD_SILVER_RELIGION_22"/>
+			<m_ObjectName text="ICON_ATLAS_TSOD_SILVER_RELIGION_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_ATLAS_TSOD_SILVER_RELIGION_50"/>
+			<m_ObjectName text="ICON_ATLAS_TSOD_SILVER_RELIGION_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_ATLAS_TSOD_SILVER_RELIGION_100"/>
+			<m_ObjectName text="ICON_ATLAS_TSOD_SILVER_RELIGION_100"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_ATLAS_TSOD_SILVER_RELIGION_270"/>
+			<m_ObjectName text="ICON_ATLAS_TSOD_SILVER_RELIGION_270"/>
+		</Element>
+		<Element>
+			<m_EntryID text="MOMENT_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE"/>
+			<m_ObjectName text="MOMENT_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE"/>
+		</Element>
+		<Element>
+			<m_EntryID text="MOMENT_IMPROVEMENT_TSOD_SILVER_WATCHTOWER"/>
+			<m_ObjectName text="MOMENT_IMPROVEMENT_TSOD_SILVER_WATCHTOWER"/>
+		</Element>
+		<Element>
+			<m_EntryID text="PM_FoundedReligion_TsoDSE_Amorn"/>
+			<m_ObjectName text="PM_FoundedReligion_TsoDSE_Amorn"/>
+		</Element>
 	</m_Entries>
 	<m_AllowedPlatforms>
 		<Element>WINDOWS</Element>

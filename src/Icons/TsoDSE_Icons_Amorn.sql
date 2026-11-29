@@ -1,3 +1,8 @@
--- InGame UpdateIcons. Borrow the matching official symbol until WP10 provides Amorn's icon.
-INSERT INTO IconAliases (Name, OtherName)
-VALUES ('ICON_RELIGION_TSOD_SILVER_AMORN', 'ICON_RELIGION_CUSTOM_8');
+-- Amorn's own symbol (stag antlers around an oak leaf), white like the official religion icons.
+INSERT INTO IconTextureAtlases (Name, IconSize, IconsPerRow, IconsPerColumn, Filename) VALUES
+    ('ICON_ATLAS_TSOD_SILVER_RELIGION', 22, 1, 1, 'ICON_ATLAS_TSOD_SILVER_RELIGION_22'),
+    ('ICON_ATLAS_TSOD_SILVER_RELIGION', 50, 1, 1, 'ICON_ATLAS_TSOD_SILVER_RELIGION_50'),
+    ('ICON_ATLAS_TSOD_SILVER_RELIGION', 100, 1, 1, 'ICON_ATLAS_TSOD_SILVER_RELIGION_100'),
+    ('ICON_ATLAS_TSOD_SILVER_RELIGION', 270, 1, 1, 'ICON_ATLAS_TSOD_SILVER_RELIGION_270');
+INSERT INTO IconDefinitions (Name, Atlas, "Index") VALUES
+    ('ICON_RELIGION_TSOD_SILVER_AMORN', 'ICON_ATLAS_TSOD_SILVER_RELIGION', 0);
