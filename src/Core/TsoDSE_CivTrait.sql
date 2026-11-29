@@ -32,7 +32,7 @@ INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
     ('REQSET_TSOD_SILVER_JUNGLE_RECORDED_HISTORY', 'REQ_TSOD_SILVER_PLOT_NO_IMPROVEMENT'),
     ('REQSET_TSOD_SILVER_JUNGLE_RECORDED_HISTORY', 'REQ_TSOD_SILVER_PLAYER_HAS_RECORDED_HISTORY');
 
--- 3. Modifiers: plot yields (Maori pattern), growth -20 (Hanging Gardens type), early planting (Vietnam type, unlocked by Code of Laws) and Holy Site woods faith.
+-- 3. Modifiers: plot yields (Maori pattern), growth -20 (Hanging Gardens type), early planting (Vietnam type, unlocked by Code of Laws, which the game starts researching) and Holy Site woods faith.
 -- The base rule of 1 faith per 2 woods is excluded for the civ trait (section 4), so this 1 per wood is the whole woods bonus.
 INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
     ('TSOD_SILVER_FOREST_FOOD', 'MODIFIER_PLAYER_ADJUST_PLOT_YIELD', 'REQSET_TSOD_SILVER_FOREST'),

@@ -1,16 +1,18 @@
--- WP5 ledger (Gameplay): keeps the Silver totals (Grove tourism, tower culture/tourism, Sacred Covenant support) in binary internal buildings, synced to the target state each pass.
+-- WP5 ledger (Gameplay): keeps the Silver totals (Grove tourism, tower culture/tourism, Sacred Covenant support) in binary plot properties, synced to the target state each pass.
+-- The record of what is applied is this log; players see only the resulting yields.
 -- Inputs: TsoDSE_ForestRegistry.Scan, PlayerDiplomacy friendship/alliance, and ExposedMembers.TsoDSE_Watchtower.GetTowers (WP4).
 
 local TRAIT_CIV = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE'
 local TRAIT_LEADER = 'TRAIT_LEADER_TSOD_BELSETIA_MORNINGSTAR'
-local BUILDING_PREFIX = 'BUILDING_TSOD_SILVER_LEDGER_'
 local PROP = 'TSOD_SILVER_LEDGER_'
 
 -- Bits per family; a value above 2^bits - 1 is clamped and logged.
 local FAMILY_BITS = { GROVE = 10, TOWER = 8, FAVOR = 7 }
+local GROVE_PLOT = PROP .. 'GROVE_PLOT'   -- on the city: plot index holding its Grove bits
+local MARKS = PROP .. 'MARKS'             -- on the player: indexes of every plot holding bits, because a plot keeps them after its city is razed or taken
 local TOWER_UNIT = 6              -- culture and tourism per intact tower once Conservation is known
 
--- 'CARRIER' feeds the support through the FAVOR bits (per-turn breakdown); 'BALANCE' pays it with ChangeFavor once per turn. Exactly one is active.
+-- 'CARRIER' feeds the support through the FAVOR bits (per-turn income); 'BALANCE' pays it with ChangeFavor once per turn. Exactly one is active.
 local FAVOR_ROUTE = 'CARRIER'
 
 local Accounting = {}
@@ -56,23 +58,6 @@ end
 
 -- ---------------------------------------------------------------- carriers
 
-local tCarrierIndex = {}          -- [family][bit] = Buildings index
-
-local function CarrierIndex(sFamily, iBit)
-    local tFamily = tCarrierIndex[sFamily]
-    if tFamily == nil then
-        tFamily = {}
-        tCarrierIndex[sFamily] = tFamily
-    end
-    local iIndex = tFamily[iBit]
-    if iIndex == nil then
-        local tRow = GameInfo.Buildings[BUILDING_PREFIX .. sFamily .. '_' .. iBit]
-        iIndex = tRow and tRow.Index or -1
-        tFamily[iBit] = iIndex
-    end
-    return iIndex
-end
-
 local function ClampValue(sFamily, iValue, sWho)
     local iMax = 2 ^ FAMILY_BITS[sFamily] - 1
     iValue = math.max(0, math.floor(iValue or 0))
@@ -83,35 +68,56 @@ local function ClampValue(sFamily, iValue, sWho)
     return iValue
 end
 
--- Brings the bits of one family on one city to the target value; returns the number of buildings created or removed.
-local function SetCityBits(pCity, sFamily, iValue)
-    local pBuildings = pCity:GetBuildings()
-    local pQueue = pCity:GetBuildQueue()
+-- Sets the bits of one family on one plot; returns the number of properties changed.
+local function SetPlotBits(pPlot, sFamily, iValue)
     local iChanges = 0
+    if pPlot == nil then
+        return iChanges
+    end
     for iBit = 0, FAMILY_BITS[sFamily] - 1 do
-        local iIndex = CarrierIndex(sFamily, iBit)
-        if iIndex >= 0 then
-            local bWant = math.floor(iValue / 2 ^ iBit) % 2 == 1
-            local bHave = pBuildings:HasBuilding(iIndex)
-            if bWant and not bHave then
-                pQueue:CreateBuilding(iIndex)
-                iChanges = iChanges + 1
-            elseif bHave and not bWant then
-                pBuildings:RemoveBuilding(iIndex)
-                iChanges = iChanges + 1
-            end
+        local sKey = PROP .. sFamily .. '_' .. iBit
+        local bWant = math.floor(iValue / 2 ^ iBit) % 2 == 1
+        local bHave = (pPlot:GetProperty(sKey) or 0) >= 1
+        if bWant ~= bHave then
+            pPlot:SetProperty(sKey, bWant and 1 or 0)
+            iChanges = iChanges + 1
         end
     end
+    return iChanges
+end
+
+local function CarrierPlot(pCity, sFamily)
+    if sFamily == 'GROVE' then
+        local iIndex = pCity:GetProperty(GROVE_PLOT)
+        return iIndex ~= nil and iIndex >= 0 and Map.GetPlotByIndex(iIndex) or nil
+    end
+    return Map.GetPlot(pCity:GetX(), pCity:GetY())
+end
+
+-- Brings one family on one city to the target value. iGrovePlot is where the Grove stands (GROVE only).
+local function SetCityBits(pCity, sFamily, iValue, iGrovePlot)
+    local iChanges = 0
+    if sFamily == 'GROVE' then
+        local pOld = CarrierPlot(pCity, sFamily)
+        local iNew = iGrovePlot or (pOld ~= nil and pOld:GetIndex()) or -1
+        if pOld ~= nil and pOld:GetIndex() ~= iNew then
+            iChanges = SetPlotBits(pOld, sFamily, 0)
+        end
+        pCity:SetProperty(GROVE_PLOT, iNew)
+    end
+    iChanges = iChanges + SetPlotBits(CarrierPlot(pCity, sFamily), sFamily, iValue)
     pCity:SetProperty(PROP .. sFamily, iValue)
     return iChanges
 end
 
 local function ReadCityBits(pCity, sFamily)
     local iValue = 0
-    local pBuildings = pCity:GetBuildings()
+    local pPlot = CarrierPlot(pCity, sFamily)
+    if pPlot == nil then
+        return iValue
+    end
     for iBit = 0, FAMILY_BITS[sFamily] - 1 do
-        local iIndex = CarrierIndex(sFamily, iBit)
-        if iIndex >= 0 and pBuildings:HasBuilding(iIndex) then
+        if (pPlot:GetProperty(PROP .. sFamily .. '_' .. iBit) or 0) >= 1 then
             iValue = iValue + 2 ^ iBit
         end
     end
@@ -205,16 +211,31 @@ end
 
 -- ---------------------------------------------------------------- reconcile
 
-local function CarrierBuildingsOf(pCity)
-    for sFamily, iBits in pairs(FAMILY_BITS) do
-        for iBit = 0, iBits - 1 do
-            local iIndex = CarrierIndex(sFamily, iBit)
-            if iIndex >= 0 and pCity:GetBuildings():HasBuilding(iIndex) then
-                return true
-            end
+local function CarriesBits(pCity)
+    for sFamily in pairs(FAMILY_BITS) do
+        if ReadCityBits(pCity, sFamily) > 0 then
+            return true
         end
     end
     return false
+end
+
+-- Clears the bits on every plot the player marked before and no longer uses (all of them when tKeep is nil), then records the plots in use.
+local function UpdateMarks(pPlayer, tKeep)
+    local tNow = {}
+    for sIndex in string.gmatch(pPlayer:GetProperty(MARKS) or '', '%d+') do
+        local iIndex = tonumber(sIndex)
+        if tKeep == nil or not tKeep[iIndex] then
+            for sFamily in pairs(FAMILY_BITS) do
+                SetPlotBits(Map.GetPlotByIndex(iIndex), sFamily, 0)
+            end
+        end
+    end
+    for iIndex in pairs(tKeep or {}) do
+        table.insert(tNow, iIndex)
+    end
+    table.sort(tNow)
+    pPlayer:SetProperty(MARKS, table.concat(tNow, ','))
 end
 
 -- Foreign owners (a captured Silver city) must not keep Silver's carriers.
@@ -224,7 +245,7 @@ local function StripPlayer(iPlayer)
         return
     end
     for _, pCity in pPlayer:GetCities():Members() do
-        if CarrierBuildingsOf(pCity) then
+        if CarriesBits(pCity) then
             ClearCity(pCity)
         end
     end
@@ -273,22 +294,32 @@ local function ReconcilePlayer(iPlayer, bPayBalance)
     local pCapital = pPlayer:GetCities():GetCapitalCity()
     local iCapitalID = pCapital ~= nil and pCapital:GetID() or -1
     local iChanges = 0
+    local tUsed = {}
     for _, pCity in pPlayer:GetCities():Members() do
         local bCapital = pCity:GetID() == iCapitalID
         local tGrove = tRegistry.byCity[pCity:GetID()]
         local tOver = tOverrides[pCity:GetID()] or {}
         local iGrove = tOver.GROVE or (tGrove and tGrove.sum or 0)
-        iChanges = iChanges + SetCityBits(pCity, 'GROVE', ClampValue('GROVE', iGrove, 'city ' .. pCity:GetID()))
+        iChanges = iChanges + SetCityBits(pCity, 'GROVE', ClampValue('GROVE', iGrove, 'city ' .. pCity:GetID()), tGrove and tGrove.plotIndex)
         iChanges = iChanges + SetCityBits(pCity, 'TOWER', bCapital and ClampValue('TOWER', tOver.TOWER or iTowerBits, 'player ' .. iPlayer) or 0)
         iChanges = iChanges + SetCityBits(pCity, 'FAVOR', bCapital and ClampValue('FAVOR', tOver.FAVOR or iFavorBits, 'player ' .. iPlayer) or 0)
+        local pGrovePlot = CarrierPlot(pCity, 'GROVE')
+        if pGrovePlot ~= nil then
+            tUsed[pGrovePlot:GetIndex()] = true
+        end
+        if bCapital then
+            tUsed[CarrierPlot(pCity, 'TOWER'):GetIndex()] = true
+        end
     end
+    UpdateMarks(pPlayer, tUsed)
     SetPlayerProps(pPlayer, tBreakdown)
     if FAVOR_ROUTE == 'BALANCE' and bPayBalance then
         PayFavorBalance(pPlayer, tBreakdown.favor)
     end
     if iChanges > 0 then
         Log('player ' .. iPlayer .. ' grove sum ' .. tBreakdown.groveSum .. ', towers ' .. iTowers .. ', support F ' .. iFriends
-            .. ' A ' .. iAllies .. ' B ' .. iObserved .. ' = ' .. tBreakdown.favor .. ', ' .. iChanges .. ' carrier changes')
+            .. ' A ' .. iAllies .. ' B ' .. iObserved .. ' = ' .. tBreakdown.favor .. ', grove tourism ' .. tBreakdown.groveTourism
+            .. ', tower culture and tourism ' .. tBreakdown.towerYield .. ', ' .. iChanges .. ' carrier changes')
     end
     return tBreakdown
 end
@@ -303,6 +334,10 @@ local function Reconcile(iPlayer, bPayBalance)
     local bOk, vResult = pcall(function()
         if IsLedgerPlayer(iPlayer) then
             return ReconcilePlayer(iPlayer, bPayBalance)
+        end
+        local pPlayer = Players[iPlayer]
+        if pPlayer ~= nil and pPlayer:GetProperty(MARKS) ~= nil then
+            UpdateMarks(pPlayer, nil)
         end
         StripPlayer(iPlayer)
         return nil
@@ -395,10 +430,13 @@ local function Initialize()
     Register('events', 'DiplomacyMakePeace', MarkAll)
     Register('events', 'AllianceAvailable', MarkAll)
     Register('events', 'AllianceEnded', MarkAll)
-    Register('events', 'PlayerDefeat', MarkAll)
+    Register('events', 'PlayerDefeat', function(iPlayer)
+        tDirty[iPlayer] = true   -- a defeated player is no longer listed as alive, yet its plots must be cleared
+        MarkDirty(nil)
+    end)
     Register('events', 'GameCoreEventPublishComplete', Flush)
 
-    -- Public interface (also used by the tower module and the ledger panel)
+    -- Public interface (also used by the tower module)
     ExposedMembers = ExposedMembers or {}
     ExposedMembers.TsoDSE_Accounting = Accounting
     Log('module initialized, support route ' .. FAVOR_ROUTE)
@@ -428,7 +466,7 @@ function Accounting.DebugOverride(iPlayer, iCity, sFamily, iValue)
     return Reconcile(iPlayer, false)
 end
 
--- The value held by the carrier bits right now, read back from the buildings (for the ledger panel and tests).
+-- The value held by the carrier bits right now, read back from the plot (for tests and the console).
 function Accounting.ReadCity(pCity, sFamily)
     return ReadCityBits(pCity, sFamily)
 end

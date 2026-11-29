@@ -45,7 +45,7 @@ local function BuildGameInfo()
     return {
         Technologies = MakeInfoTable(techs, 'TechnologyType'),
         Civics = MakeInfoTable(civics, 'CivicType'),
-        CivicPrereqs = MakeInfoTable({ { Civic = 'CIVIC_GUILDS', PrereqCivic = 'CIVIC_CONSERVATION' } }),
+        Eras = MakeInfoTable({ { EraType = 'ERA_ANCIENT' }, { EraType = 'ERA_CLASSICAL' }, { EraType = 'ERA_MEDIEVAL' } }, 'EraType'),
         Governments = MakeInfoTable({ { GovernmentType = 'GOVERNMENT_CHIEFDOM', PrereqCivic = 'CIVIC_CODE_OF_LAWS' } }, 'GovernmentType'),
         Buildings = MakeInfoTable(buildings, 'BuildingType'),
         Districts = MakeInfoTable({ { DistrictType = 'DISTRICT_CITY_CENTER' }, { DistrictType = 'DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE' } }, 'DistrictType'),
@@ -78,6 +78,13 @@ local function BuildMap()
             function p:GetFeatureType() return self.feature end
             function p:GetImprovementType() return self.improvement end
             function p:GetDistrictType() return self.district end
+            function p:GetProperty(k) return self.props[k] end
+            function p:SetProperty(k, v)
+                if string.find(k, 'TSOD_SILVER_LEDGER_', 1, true) == 1 and (self.props[k] or 0) ~= v then
+                    if v >= 1 then W.created = W.created + 1 else W.removed = W.removed + 1 end
+                end
+                self.props[k] = v
+            end
             function p:GetAppeal() return self.appeal end
             plots[p.index] = p
         end
@@ -99,10 +106,11 @@ local function NewPlayer(id, civ, leader, major)
     function p:IsMajor() return self.major end
     function p:GetProperty(k) local v = self.props[k]; if v == nil then return end; return v end
     function p:SetProperty(k, v) self.props[k] = v end
-    p.techObj = { HasTech = function(_, i) return p.techs[i] == true end, SetTech = function(_, i, v) p.techs[i] = v end }
+    p.techObj = { HasTech = function(_, i) return p.techs[i] == true end, SetTech = function(_, i, v) p.techs[i] = v end,
+        GetResearchingTech = function() return p.researching or -1 end }
     p.cultureObj = { HasCivic = function(_, i) return p.civics[i] == true end, SetCivic = function(_, i, v) p.civics[i] = v end,
         UnlockGovernment = function(_, i) p.props['_gov' .. i] = true end,
-        GetProgressingCivic = function() return p.progressing or 0 end, SetProgressingCivic = function(_, i) p.progressing = i end }
+        GetProgressingCivic = function() return p.progressing or 0 end }
     p.diploObj = { HasAllied = function(_, o) return p.allied[o] == true end, HasDeclaredFriendship = function(_, o) return p.friend[o] == true end,
         ChangeFavor = function(_, n) p.favorPaid = p.favorPaid + n end }
     function p:GetTechs() return self.techObj end
@@ -121,6 +129,8 @@ end
 local function NewCity(p, id, x, y)
     local c = { id = id, owner = p, props = {}, built = {}, x = x, y = y }
     function c:GetID() return self.id end
+    function c:GetX() return self.x end
+    function c:GetY() return self.y end
     function c:GetProperty(k) local v = self.props[k]; if v == nil then return end; return v end
     function c:SetProperty(k, v) self.props[k] = v end
     function c:GetBuildings() return { HasBuilding = function(_, i) return c.built[i] == true end, RemoveBuilding = function(_, i) c.built[i] = nil; W.removed = W.removed + 1 end } end
@@ -157,6 +167,7 @@ local function SetupWorld()
     Players = setmetatable({}, { __index = function(t, k) return W.players[k] end })
     PlayerManager = { GetAlive = function() local l = {}; for i = 0, 15 do if W.players[i] and W.players[i].alive then table.insert(l, W.players[i]) end end; return l end }
     Game = { GetCurrentGameTurn = function() return W.turn end,
+             GetEras = function() return { GetCurrentEra = function() return 0 end } end,
              GetRandNum = function(n, reason) W.randCalls = W.randCalls + 1; local v = (W.randCursor or 0) % n; W.randCursor = (W.randCursor or 0) + 7; return v end }
     print = function() end
     W.silver = NewPlayer(0, 'CIVILIZATION_TSOD_SILVER_EMPIRE', 'LEADER_TSOD_BELSETIA_MORNINGSTAR')
@@ -193,22 +204,12 @@ local function TestHeritage()
         check(p.civics[c.Index] == true, 'civic granted ' .. c.CivicType)
     end
     check(techCost >= 220 and techCost <= 300, 'tech cost band 220-300 (' .. techCost .. ')')
-    check(civicCost >= 180 and civicCost <= 250, 'civic cost band 180-250 (' .. civicCost .. ')')
+    check(civicCost >= 200 and civicCost <= 290, 'civic cost band 200-290 (' .. civicCost .. ')')
     check(techs[1].EraType == 'ERA_ANCIENT' and techs[2].EraType == 'ERA_ANCIENT' and techs[3].EraType == 'ERA_CLASSICAL', 'techs: two Ancient, one Classical')
-    check(civics[1].CivicType == 'CIVIC_CODE_OF_LAWS' and civics[2].EraType == 'ERA_ANCIENT' and civics[3].EraType == 'ERA_CLASSICAL', 'civics: Code of Laws, Ancient, Classical')
+    check(civics[1].EraType == 'ERA_ANCIENT' and civics[2].EraType == 'ERA_ANCIENT' and civics[3].EraType == 'ERA_CLASSICAL' and civics[1] ~= civics[2], 'civics: two Ancient, one Classical')
+    check(civics[1].CivicType ~= 'CIVIC_CODE_OF_LAWS' and civics[2].CivicType ~= 'CIVIC_CODE_OF_LAWS', 'the civic being researched is not granted')
     check(civics[3].CivicType ~= 'CIVIC_POLITICAL_PHILOSOPHY', 'Political Philosophy is never drawn')
     check(not string.find(techs[1].TechnologyType .. techs[2].TechnologyType, 'TSOD'), 'foreign-mod tech is never drawn')
-    check(p.props['_gov0'] == true, 'government unlock attempted for Code of Laws')
-    -- the starting target (Code of Laws) is now owned, so the choice moves to an open civic
-    local iNext = p.progressing
-    check(iNext ~= nil and not p.civics[iNext], 'research target left the owned civic')
-    check(GameInfo.Civics[iNext].CivicType ~= 'CIVIC_GUILDS', 'a civic with a missing prerequisite is not chosen')
-    p.progressing = 0                                     -- a save made while stuck
-    Fire('GE:PlayerTurnStarted', 0)
-    check(p.progressing == iNext, 'an already stuck save recovers at the next turn start')
-    p.progressing = GameInfo.Civics['CIVIC_GUILDS'].Index
-    Fire('GE:PlayerTurnStarted', 0)
-    check(p.progressing == GameInfo.Civics['CIVIC_GUILDS'].Index, 'a choice that is not owned stays')
     -- no prerequisite filling: only six items owned
     local nT, nC = 0, 0
     for _ in pairs(p.techs) do nT = nT + 1 end
@@ -238,7 +239,7 @@ local function TestHeritageCounts()
     print = function(s) table.insert(logs, s) end
     Fire('GE:PlayerTurnStarted', 0)
     local joined = table.concat(logs, '\n')
-    check(string.find(joined, '260 tech and 28 civic combinations', 1, true) ~= nil, 'enumerates 260 tech and 28 civic combinations')
+    check(string.find(joined, '260 tech and 78 civic combinations', 1, true) ~= nil, 'enumerates 260 tech and 78 civic combinations')
     print = function() end
 end
 
@@ -256,6 +257,35 @@ local function TestHeritageReceiptRepair()
     check(p:GetProperty('TSOD_SILVER_HERITAGE_GRANTED') == 63, 'missing slots are granted, owned ones counted')
     check(p.techs[0] == nil, 'slot 1 tech is not granted a second time')
     check(p.techs[3] == true and p.civics[0] == true and p.civics[9] == true, 'pending items granted')
+end
+
+local function TestHeritageRandomAndEras()
+    -- whatever the random number, the package never holds the current research target
+    local seen = {}
+    for seed = 0, 40 do
+        SetupWorld(); LoadScript('TsoDSE_Heritage.lua')
+        Game.GetRandNum = function(n) return (seed * 7) % n end
+        W.silver.progressing = GameInfo.Civics['CIVIC_MYSTICISM'].Index
+        W.silver.civics[GameInfo.Civics['CIVIC_CODE_OF_LAWS'].Index] = true
+        Fire('GE:PlayerTurnStarted', 0)
+        for i = 1, 3 do
+            local v = W.silver:GetProperty('TSOD_SILVER_HERITAGE_CIVIC_' .. i)
+            seen[GameInfo.Civics[v - 1].CivicType] = true
+        end
+    end
+    check(not seen['CIVIC_MYSTICISM'] and not seen['CIVIC_CODE_OF_LAWS'], 'current target and owned civics are never drawn')
+    check(seen['CIVIC_RECORDED_HISTORY'] == true, 'Recorded History stays drawable')
+    local n = 0 for _ in pairs(seen) do n = n + 1 end
+    check(n >= 8, 'draws vary with the random number (' .. n .. ' civics seen)')
+    -- a classical start draws classical and medieval items, without the ancient cost band
+    SetupWorld(); LoadScript('TsoDSE_Heritage.lua')
+    Game.GetEras = function() return { GetCurrentEra = function() return 1 end } end
+    Fire('GE:PlayerTurnStarted', 0)
+    local p = W.silver
+    local function era(key, i, tbl) local v = p:GetProperty(key .. i) return v > 0 and GameInfo[tbl][v - 1].EraType or nil end
+    check(era('TSOD_SILVER_HERITAGE_CIVIC_', 1, 'Civics') == 'ERA_CLASSICAL' and era('TSOD_SILVER_HERITAGE_CIVIC_', 2, 'Civics') == 'ERA_CLASSICAL', 'later start: civics of the starting era')
+    check(era('TSOD_SILVER_HERITAGE_TECH_', 1, 'Technologies') == 'ERA_CLASSICAL', 'later start: techs of the starting era')
+    check(p:GetProperty('TSOD_SILVER_HERITAGE_GRANTED') == 63, 'empty slots count as received')
 end
 
 -- ------------------------------------------------------------------ Registry
@@ -355,7 +385,7 @@ local function TestLedgerBits()
     SetAppeals(3); local c0, r0 = W.created, W.removed
     A.Refresh(0)
     check(W.created - c0 == 2 and W.removed - r0 == 2, 'bit diff 72->3 is 2 created, 2 removed')
-    -- reload: engine keeps buildings, script state is lost; the same pass must not add anything
+    -- reload: engine keeps plot properties, script state is lost; the same pass must not add anything
     local keep = city.built
     W.handlers = {}; LoadScript('TsoDSE_Accounting.lua')
     local b2 = W.created + W.removed
@@ -491,7 +521,26 @@ local function TestDirtyFlush()
     check(Bits(city, 'GROVE') == 5, 'dirty players are rebuilt at the publish-complete point')
 end
 
-for _, t in ipairs({ TestHeritage, TestHeritageCounts, TestHeritageReceiptRepair, TestRegistry, TestLedgerBits, TestLedgerConservationAndGroveLoss,
+local function TestLedgerRazedCapital()
+    SetupWorld(); BuildMap()
+    LoadScript('TsoDSE_ForestRegistry.lua'); LoadScript('TsoDSE_Accounting.lua')
+    local p = W.silver
+    local cap = NewCity(p, 10, 2, 2); local second = NewCity(p, 11, 6, 6); p.capital = cap
+    W.other1.friend[0] = true; p.friend[1] = true
+    local A = ExposedMembers.TsoDSE_Accounting
+    A.Refresh(0)
+    local old = Map.GetPlot(2, 2)
+    check(old:GetProperty('TSOD_SILVER_LEDGER_FAVOR_0') == 1, 'setup: support bit on the capital plot')
+    p.cities = { second }; p.capital = second          -- the capital is razed: its city object is gone
+    A.Refresh(0)
+    check(old:GetProperty('TSOD_SILVER_LEDGER_FAVOR_0') == 0, 'the razed capital plot is cleared')
+    check(Map.GetPlot(6, 6):GetProperty('TSOD_SILVER_LEDGER_FAVOR_0') == 1, 'the bit moves to the new capital plot')
+    p.alive = false
+    A.Refresh(0)
+    check(Map.GetPlot(6, 6):GetProperty('TSOD_SILVER_LEDGER_FAVOR_0') == 0, 'a defeated player leaves no bits behind')
+end
+
+for _, t in ipairs({ TestLedgerRazedCapital, TestHeritage, TestHeritageCounts, TestHeritageReceiptRepair, TestHeritageRandomAndEras, TestRegistry, TestLedgerBits, TestLedgerConservationAndGroveLoss,
                      TestLedgerFavor, TestLedgerTowers, TestLedgerCapture, TestBalanceRoute, TestDirtyFlush }) do
     local ok, err = pcall(t)
     if not ok then failures = failures + 1; io.write('ERROR: ' .. tostring(err) .. '\n') end
