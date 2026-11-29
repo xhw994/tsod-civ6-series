@@ -32,7 +32,7 @@
 - Proton Experimental 跑 Windows 版 1.0.12.74 (1331792)，DLC 全装（含领袖通行证），与 Windows 工作机一致。
 - 游戏语言 `zh_Hans_CN`，窗口 1440×900，跳过片头，`EnableTuner 1`。
 - 模组分组 `SilverTest`（选中）：官方内容、五个系列 mod、Advanced Cheat Menu (Light)、Enhanced Mod Manager；其余订阅停用。兼容测试另开 BuilderLagFix（工坊 2024939221）。
-- Steam 在线，与 Windows 工作机是同一个账号：两边不能同时开游戏。
+- Steam 用离线模式开游戏，不要切回在线、不要登录别的账号（用户定，2026-11-28）。
 - 路径变量在 `~/.civ6env`（`~/.profile` 和 `~/.bashrc` 自动加载）：`CIV6_GAME_DIR`、`CIV6_USER_DIR`（`Mods/`、`Saves/`）、`CIV6_LOGS_DIR`、`CIV6_PFX`、`CIV6_WORKSHOP_DIR`。`AppOptions.txt`、`Mods.sqlite` 在 `$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/`。
 
 ## 4. 操作
@@ -77,7 +77,7 @@ rsync -rc --existing --exclude 'ArtDefs/' --exclude 'Artdefs/' ~/Workspace/TSODS
 |---|---|
 | 白银 | 多人联机和 AI 同步 |
 | 白银 | 群星圣殿被击毁时没有阵亡动作（悬停后直接消失）：回 Windows 改模型，不加特效顶替 |
-| 白银 | 到 `987ee2d` 的脚本、数据、文本改动已实测（含读档后建区域丢树、AI 市政停滞两处修复）；`3d0a06a` 的新图标和时刻图要烘焙后才能看。要在 Windows 重新构建才进正式包。账本隐藏建筑露在界面上，等决定。清单见 `docs/windows-todo.md` |
+| 白银 | 到 `c4e1ec8` 的脚本、数据、文本已实测（开局遗产随机且不送在研项；账本改为地块属性，界面无账本）；`3d0a06a` 的新图要烘焙后才能看。清单见 `docs/windows-todo.md` |
 | 白银 | 群星圣殿、誓约石环外形暂定现状，用户回 Windows 用 Blender 再看 |
 | 塞西尔 | 版本 3 只发英文专名（G1–G5、F2 已通过）。琥珀 3D 模型做失败，不进版本 3；分支 `wip/amber` 不并入 `mainline`。盒子上装的塞西尔包带这个模型，不能当上传包 |
 
