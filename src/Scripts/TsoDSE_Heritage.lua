@@ -163,6 +163,40 @@ local function GrantPending(pPlayer)
     end
 end
 
+-- The cheapest civic still missing whose prerequisites are all owned.
+local function NextOpenCivic(pCulture)
+    local tBlocked = {}
+    for tRow in GameInfo.CivicPrereqs() do
+        local tPrereq = GameInfo.Civics[tRow.PrereqCivic]
+        local tCivic = GameInfo.Civics[tRow.Civic]
+        if tCivic ~= nil and tPrereq ~= nil and not pCulture:HasCivic(tPrereq.Index) then
+            tBlocked[tCivic.Index] = true
+        end
+    end
+    local tBest = nil
+    for tRow in GameInfo.Civics() do
+        if not tBlocked[tRow.Index] and not pCulture:HasCivic(tRow.Index) and (tBest == nil or tRow.Cost < tBest.Cost) then
+            tBest = tRow
+        end
+    end
+    return tBest
+end
+
+-- The game starts on Code of Laws, which the package grants. The engine never leaves an owned civic by itself: an AI then completes no civic at all,
+-- so move the choice to an open one (a human can change it as usual).
+local function LeaveOwnedCivic(pPlayer)
+    local pCulture = pPlayer:GetCulture()
+    local iNow = pCulture:GetProgressingCivic()
+    if iNow == nil or iNow < 0 or not pCulture:HasCivic(iNow) then
+        return
+    end
+    local tNext = NextOpenCivic(pCulture)
+    if tNext ~= nil then
+        pCulture:SetProgressingCivic(tNext.Index)
+        Log('player ' .. pPlayer:GetID() .. ' moved from an owned civic to ' .. tNext.CivicType)
+    end
+end
+
 function Heritage.Process(iPlayer)
     if not IsSilverPlayer(iPlayer) then
         return
@@ -174,6 +208,7 @@ function Heritage.Process(iPlayer)
         end
     end
     GrantPending(pPlayer)
+    LeaveOwnedCivic(pPlayer)
 end
 
 local function Initialize()

@@ -45,6 +45,7 @@ local function BuildGameInfo()
     return {
         Technologies = MakeInfoTable(techs, 'TechnologyType'),
         Civics = MakeInfoTable(civics, 'CivicType'),
+        CivicPrereqs = MakeInfoTable({ { Civic = 'CIVIC_GUILDS', PrereqCivic = 'CIVIC_CONSERVATION' } }),
         Governments = MakeInfoTable({ { GovernmentType = 'GOVERNMENT_CHIEFDOM', PrereqCivic = 'CIVIC_CODE_OF_LAWS' } }, 'GovernmentType'),
         Buildings = MakeInfoTable(buildings, 'BuildingType'),
         Districts = MakeInfoTable({ { DistrictType = 'DISTRICT_CITY_CENTER' }, { DistrictType = 'DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE' } }, 'DistrictType'),
@@ -100,7 +101,8 @@ local function NewPlayer(id, civ, leader, major)
     function p:SetProperty(k, v) self.props[k] = v end
     p.techObj = { HasTech = function(_, i) return p.techs[i] == true end, SetTech = function(_, i, v) p.techs[i] = v end }
     p.cultureObj = { HasCivic = function(_, i) return p.civics[i] == true end, SetCivic = function(_, i, v) p.civics[i] = v end,
-        UnlockGovernment = function(_, i) p.props['_gov' .. i] = true end }
+        UnlockGovernment = function(_, i) p.props['_gov' .. i] = true end,
+        GetProgressingCivic = function() return p.progressing or 0 end, SetProgressingCivic = function(_, i) p.progressing = i end }
     p.diploObj = { HasAllied = function(_, o) return p.allied[o] == true end, HasDeclaredFriendship = function(_, o) return p.friend[o] == true end,
         ChangeFavor = function(_, n) p.favorPaid = p.favorPaid + n end }
     function p:GetTechs() return self.techObj end
@@ -197,6 +199,16 @@ local function TestHeritage()
     check(civics[3].CivicType ~= 'CIVIC_POLITICAL_PHILOSOPHY', 'Political Philosophy is never drawn')
     check(not string.find(techs[1].TechnologyType .. techs[2].TechnologyType, 'TSOD'), 'foreign-mod tech is never drawn')
     check(p.props['_gov0'] == true, 'government unlock attempted for Code of Laws')
+    -- the starting target (Code of Laws) is now owned, so the choice moves to an open civic
+    local iNext = p.progressing
+    check(iNext ~= nil and not p.civics[iNext], 'research target left the owned civic')
+    check(GameInfo.Civics[iNext].CivicType ~= 'CIVIC_GUILDS', 'a civic with a missing prerequisite is not chosen')
+    p.progressing = 0                                     -- a save made while stuck
+    Fire('GE:PlayerTurnStarted', 0)
+    check(p.progressing == iNext, 'an already stuck save recovers at the next turn start')
+    p.progressing = GameInfo.Civics['CIVIC_GUILDS'].Index
+    Fire('GE:PlayerTurnStarted', 0)
+    check(p.progressing == GameInfo.Civics['CIVIC_GUILDS'].Index, 'a choice that is not owned stays')
     -- no prerequisite filling: only six items owned
     local nT, nC = 0, 0
     for _ in pairs(p.techs) do nT = nT + 1 end
