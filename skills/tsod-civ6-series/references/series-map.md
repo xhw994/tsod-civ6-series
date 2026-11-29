@@ -50,7 +50,7 @@ Mod 名的英文统一写 `[Sword of Dawnbreaker (SoD)] <Name> Civilization`，�
 | 联动 | 写在 | 机制 | criteria / LoadOrder |
 |---|---|---|---|
 | 罗塞塔 ↔ 高文：互为「宿敌亦是同类」，外交态度各 +6 | 提丰 `Core/TsoDTE_Compat_Cecil.sql` + `Texts/TsoDTE_Text_Compat.sql` | 两条 `MODIFIER_PLAYER_DIPLOMACY_SIMPLE_MODIFIER`，条件 `REQUIREMENT_PLAYER_LEADER_TYPE_MATCHES`（`LeaderType` = 对方领袖），挂在**双方各自的领袖特性**上；不写 `StatementKey`（不是议程，AI 不会因此夸或警告） | 数据：`TsoDTE_ModCecil` = `ModInUse <塞西尔 GUID>` **且** `RuleSetInUse RULESET_EXPANSION_2`，LoadOrder 200；文本：独立 action、**无 criteria**、LoadOrder 200、只进 InGame |
-| 贝尔塞提娅 ↔ 高文：态度各 +6；高文玩家与她会面或问候时她说“高文叔叔，我们可以不用这样绷着，对吧？”，两人间的突袭战争她说“高文叔叔，茶凉了。” | 白银 `Compat/TsoDSE_Compat_Cecil.sql` + `Texts/TsoDSE_Text_Compat.sql` + `UI/TsoDSE_Greeting.lua` | 态度照上一行的配对；专属问候由 UI 脚本写进外交界面台词控件（套件 `domains/text/diplomacy/pair-greeting.md`） | 数据：`TsoDSE_ModCecil`，LoadOrder 17100；文本与脚本不带联动条件 |
+| 贝尔塞提娅 ↔ 高文：态度各 +6；高文玩家与她会面或问候时她说“高文叔叔，我们可以不用这样绷着，对吧？”，两人间的突袭战争她说“高文叔叔，茶凉了。”，其他宣战另有一句 | 白银 `Compat/TsoDSE_Compat_Cecil.sql` + `Texts/TsoDSE_Text_Compat.sql` + `UI/TsoDSE_Greeting.lua` | 态度照上一行的配对；专属问候由 UI 脚本写进外交界面台词控件（套件 `domains/text/diplomacy/pair-greeting.md`） | 数据：`TsoDSE_ModCecil`，LoadOrder 17100；文本与脚本不带联动条件 |
 | 梦境之城 ↔ CIVITAS City-States（第三方） | 梦境之城 `Data/DreamCity_Compat_CIVITAS.sql` | 往对方的 `CSE_ClassTypes` 插一行 | `ModInUse 7d0b57ba-…`，LoadOrder > 20（对方文档要求） |
 
 已删除、不要再提：提丰当梦境之城宗主时法师塔城市 +1 宜居度（用户 2026-10-21 删）。

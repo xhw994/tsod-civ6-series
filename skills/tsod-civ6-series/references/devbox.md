@@ -77,7 +77,7 @@ rsync -rc --existing --exclude 'ArtDefs/' --exclude 'Artdefs/' ~/Workspace/TSODS
 |---|---|
 | 白银 | 多人联机和 AI 同步 |
 | 白银 | 群星圣殿被击毁时没有阵亡动作（悬停后直接消失）：回 Windows 改模型，不加特效顶替 |
-| 白银 | 花园随城、花园历史时刻、高文分场景台词、区域格算未改良林地、林地可贴市中心已改并实测（`d22d8e5`）；联动新增的 4 个文件要在 Windows 重新构建才进正式包。AI 主动突袭高文时的台词未实测。Windows 待办见 `docs/windows-todo.md` |
+| 白银 | 花园随城、花园历史时刻、高文分场景台词、区域格算未改良林地、林地可贴市中心已改并实测（`327cf59`）；联动新增的 4 个文件要在 Windows 重新构建才进正式包。AI 主动向高文宣战时的台词未实测。Windows 待办见 `docs/windows-todo.md` |
 | 白银 | 群星圣殿、誓约石环外形暂定现状，用户回 Windows 用 Blender 再看 |
 | 塞西尔 | 版本 3 只发英文专名（G1–G5、F2 已通过）。琥珀 3D 模型做失败，不进版本 3；分支 `wip/amber` 不并入 `mainline`。盒子上装的塞西尔包带这个模型，不能当上传包 |
 
