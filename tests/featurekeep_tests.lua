@@ -22,7 +22,7 @@ local function NewPlot(x, y)
     return p
 end
 
-local function Setup(civ)
+local function Setup(civ, prepare)
     handlers, setCalls, plots = {}, {}, {}
     for y = 0, 9 do for x = 0, 9 do plots[y * 10 + x] = NewPlot(x, y) end end
     local function events()
@@ -69,6 +69,8 @@ local function Setup(civ)
         end,
     }
     TerrainBuilder = { SetFeatureType = function(p, f) table.insert(setCalls, { p, f }); p.feature = f end }
+    PlayerManager = { GetAliveMajorIDs = function() return { 0 } end }
+    if prepare then prepare(settlers) end
     local f = assert(loadfile('src/Scripts/TsoDSE_FeatureKeep.lua'))
     f()
     return settlers
@@ -176,6 +178,21 @@ check(plots[66].feature == FOREST, 'rebuild keeps woods known from events: resto
 plots[88].district = 1
 Fire('DistrictAddedToMap', 0, 8, 1, 8, 8, GameInfo.Districts['DISTRICT_CAMPUS'].Index, 0)
 check(plots[88].feature == -1, 'rebuild drops entries whose woods are gone')
+
+-- A loaded save has no turn start before the player acts: the snapshot taken when the script loads still restores the woods.
+settlers = nil
+Setup('CIVILIZATION_TSOD_SILVER_EMPIRE', function(list)
+    plots[55].feature = FOREST
+    local u = { x = 5, y = 5 }
+    function u:GetType() return GameInfo.Units['UNIT_SETTLER'].Index end
+    function u:GetX() return self.x end
+    function u:GetY() return self.y end
+    table.insert(list, u)
+end)
+plots[55].feature = -1
+plots[55].district = 1
+Fire('DistrictAddedToMap', 0, 9, 1, 5, 5, GameInfo.Districts['DISTRICT_CAMPUS'].Index, 0)
+check(plots[55].feature == FOREST, 'placement right after loading a save: restored')
 
 io.write(string.format('featurekeep_tests: %d passed, %d failed\n', passes, failures))
 os.exit(failures == 0 and 0 or 1)

@@ -150,6 +150,10 @@ local function Initialize()
     Register('events', 'FeatureRemovedFromMap', OnFeatureChanged)
     Register('events', 'FeatureAddedToMap', OnFeatureChanged)
     Register('events', 'FeatureChanged', OnFeatureChanged)
+    -- A loaded save runs this script again with an empty snapshot and no turn start until next turn, so take one now.
+    for _, iPlayer in ipairs(PlayerManager.GetAliveMajorIDs()) do
+        OnTurnStarted(iPlayer)
+    end
 end
 
 Initialize()
