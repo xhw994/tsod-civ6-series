@@ -1,0 +1,101 @@
+{
+  "version": "0.4",
+  "ability_name": "神圣盟约",
+  "formula": "F_union + 2*A + B",
+  "recipient": "White Silver player only",
+  "scenarios": [
+    {
+      "name": "初期",
+      "friends": 3,
+      "alliances": 0,
+      "observed_nations": 2,
+      "white_favor": 5,
+      "partner_bonus": 0
+    },
+    {
+      "name": "中期",
+      "friends": 4,
+      "alliances": 2,
+      "observed_nations": 3,
+      "white_favor": 11,
+      "partner_bonus": 0
+    },
+    {
+      "name": "后期",
+      "friends": 6,
+      "alliances": 4,
+      "observed_nations": 6,
+      "white_favor": 20,
+      "partner_bonus": 0
+    },
+    {
+      "name": "标准8人理想上限",
+      "friends": 7,
+      "alliances": 5,
+      "observed_nations": 7,
+      "white_favor": 24,
+      "partner_bonus": 0
+    },
+    {
+      "name": "巨大12人理想上限",
+      "friends": 11,
+      "alliances": 5,
+      "observed_nations": 11,
+      "white_favor": 32,
+      "partner_bonus": 0
+    }
+  ],
+  "amendments": [
+    "2026-10-28 誓约石环：+2外交胜利点、同盟点数加速；外交支持度数字不变"
+  ],
+  "dvp_required": 20,
+  "dvp_sources": [
+    {
+      "name": "自由女神像（官方奇观）",
+      "dvp": 4,
+      "unlock": "官方奇观",
+      "note": "STATUELIBERTY_DIPLOVP",
+      "share_of_victory": 0.2
+    },
+    {
+      "name": "誓约石环（本mod，所有文明可建）",
+      "dvp": 2,
+      "unlock": "外交事务",
+      "note": "照摩诃菩提寺；另有同盟点数加速",
+      "share_of_victory": 0.1
+    },
+    {
+      "name": "摩诃菩提寺（官方奇观）",
+      "dvp": 2,
+      "unlock": "神学",
+      "note": "MAHABODHI_DIPLOVP，另送2使徒",
+      "share_of_victory": 0.1
+    },
+    {
+      "name": "布达拉宫（官方奇观）",
+      "dvp": 1,
+      "unlock": "官方奇观",
+      "note": "POTALA_DIPLOVP，另加1外交政策槽",
+      "share_of_victory": 0.05
+    },
+    {
+      "name": "全球变暖缓解（官方市政）",
+      "dvp": 1,
+      "unlock": "市政",
+      "note": "CIVIC_MITIGATION_GRANT_DIPLOVP",
+      "share_of_victory": 0.05
+    }
+  ],
+  "oath_ring": {
+    "dvp": 2,
+    "share_of_victory": 0.1,
+    "alliance_points_amount": 1,
+    "alliance_points_text": "+0.25/回合（照民主兵工厂官方文本）",
+    "official_alliance_params": {
+      "level_two_xp": 320,
+      "level_three_xp": 960,
+      "points_multiplier": 4
+    },
+    "recipient": "builder only; any civilization can build"
+  }
+}

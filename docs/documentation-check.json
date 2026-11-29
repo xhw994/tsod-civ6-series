@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "scope": "documentation/arithmetic/quote-source only; no game test",
+  "active_documents": 13,
+  "local_links": 137,
+  "unique_city_candidates": 51,
+  "verified_quote_fragments": 21,
+  "adapted_diplomacy_lines": 31,
+  "oath_ring_dvp": 2,
+  "queen_appearance_fragments_checked": 4,
+  "no_gameplay_features_removed_for_implementation_difficulty": true,
+  "custom_voice_cancelled_by_user": true
+}

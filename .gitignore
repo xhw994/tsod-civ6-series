@@ -4,6 +4,14 @@ cooker.log
 
 /art/
 /models/
-/docs/
+# docs/ is tracked; build copies, databases, screenshots, logs and agent transcripts stay local
+docs/dispatch/**/evidence/
+docs/dispatch/**/omp-session/
+docs/**/*.sqlite
+docs/**/*.log
+docs/**/*.png
+docs/**/*.dds
+docs/**/*.blp
+docs/**/*.jsonl
 .claude/
 __pycache__/
