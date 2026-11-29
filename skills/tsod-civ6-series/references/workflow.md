@@ -2,9 +2,9 @@
 
 通用的规划方法（范围、模块、LoadOrder、criteria、可行性）在 `civ6-modding/domains/plan/index.md`；测试分层与测试记录的写法在 `civ6-modding/domains/test/index.md`。本文件写本系列怎么组织这些。
 
-## 1. 文档套件（`docs/`，只在本地）
+## 1. 文档套件（`docs/`）
 
-每个 mod 仓库的 `docs/` 都在 `.gitignore` 里（`/docs/`），不入库、不推送。新 mod 照提丰建齐：
+白银的 `docs/` 入库（忽略规则见它的 `.gitignore`）；其余 mod 的 `docs/` 仍在 `.gitignore` 里，公开仓库要入库先问。新 mod 照提丰建齐：
 
 | 文件 | 内容 | 谁改 |
 |---|---|---|
@@ -71,7 +71,7 @@
 - 每个工作包本地提交一次；提交说明英文，前缀照仓库历史：`feat:` `fix:` `text:` `art:` `chore:`，末尾带署名行。
 - **提交后直接推送，不用问**。公开仓库（见 `local-resources.md`）推送即公开。
 - 只提交自己改的文件；别的会话可能同时在改同一个仓库（例如 `.gitignore`），看见不是自己改的未提交改动就不要碰。
-- `docs/` 不入库；`art/generated/`、`Cooked/`、`cooker.log`、`.claude/`、`__pycache__/` 也不入库。
+- `docs/` 按上面第 1 节；`art/generated/`、`Cooked/`、`cooker.log`、`.claude/`、`__pycache__/` 也不入库。
 
 ## 4. 每轮实测
 

@@ -6,7 +6,7 @@
 
 1. 本页。
 2. 套件仓库的 `maintenance/handoff/linux-box.md`：套件自己的限制和待测项。
-3. 要做的 mod 仓库里的 `docs/`（不进 Git，已单独拷到盒子）：测试记录 `test-log.md`；白银另有 `handoff-star-temple-modeling.md`、`handoff-oath-ring.md`；塞西尔的琥珀模型看 `amber-model.md`。
+3. 要做的 mod 仓库里的 `docs/`（白银的进 Git；其余不进，已单独拷到盒子）：测试记录 `test-log.md`；白银另有 `handoff-star-temple-modeling.md`、`handoff-oath-ring.md`；塞西尔的琥珀模型看 `amber-model.md`。
 
 ## 2. 目录
 
@@ -77,11 +77,11 @@ rsync -rc --existing --exclude 'ArtDefs/' --exclude 'Artdefs/' ~/Workspace/TSODS
 |---|---|
 | 白银 | 多人联机和 AI 同步 |
 | 白银 | 群星圣殿被击毁时没有阵亡动作（悬停后直接消失）：回 Windows 改模型，不加特效顶替 |
-| 白银 | 到植树改动的脚本、数据、文本已实测（开局遗产随机且不送在研项；账本改为地块属性；开局即可植树）；`3d0a06a` 的新图要烘焙后才能看。清单见 `docs/windows-todo.md` |
+| 白银 | 到植树改动的脚本、数据、文本已实测（开局遗产随机且不送在研项；账本改为地块属性；植树在神秘主义解锁）；`3d0a06a` 的新图要烘焙后才能看。清单见 `docs/windows-todo.md` |
 | 白银 | 群星圣殿、誓约石环外形暂定现状，用户回 Windows 用 Blender 再看 |
 | 塞西尔 | 版本 3 只发英文专名（G1–G5、F2 已通过）。琥珀 3D 模型做失败，不进版本 3；分支 `wip/amber` 不并入 `mainline`。盒子上装的塞西尔包带这个模型，不能当上传包 |
 
-其余 mod 的状态看各自的 `docs/test-log.md`。盒子上的 `docs/` 记录比 Windows 工作机的拷贝新，回 Windows 前先拷过去。
+其余 mod 的状态看各自的 `docs/test-log.md`。白银的记录随 `git pull` 带到 Windows（先把那边原有的 `docs/` 改名备份）；其余 mod 盒子上的 `docs/` 回 Windows 前要拷过去。
 
 塞西尔的 Windows 工作区留着与 `wip/amber` 相同的未提交改动：版本 3 的上传包只能从 `mainline` 的干净检出构建。
 
