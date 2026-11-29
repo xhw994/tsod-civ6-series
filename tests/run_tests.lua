@@ -38,6 +38,7 @@ local function BuildGameInfo()
     for _, t in ipairs(CLASSICAL_CIVICS) do table.insert(civics, { CivicType = t[1], EraType = 'ERA_CLASSICAL', Cost = t[2] }) end
     table.insert(civics, { CivicType = 'CIVIC_CONSERVATION', EraType = 'ERA_MODERN', Cost = 1540 })
     table.insert(civics, { CivicType = 'CIVIC_GUILDS', EraType = 'ERA_MEDIEVAL', Cost = 420 })
+    table.insert(civics, { CivicType = 'CIVIC_TSOD_SILVER_TREE_PLANTING', EraType = 'ERA_ANCIENT', Cost = 99999 })
     local buildings = {}
     for fam, bits in pairs(FAMILY_BITS) do
         for b = 0, bits - 1 do table.insert(buildings, { BuildingType = 'BUILDING_TSOD_SILVER_LEDGER_' .. fam .. '_' .. b }) end
@@ -214,7 +215,7 @@ local function TestHeritage()
     local nT, nC = 0, 0
     for _ in pairs(p.techs) do nT = nT + 1 end
     for _ in pairs(p.civics) do nC = nC + 1 end
-    check(nT == 3 and nC == 3, 'no prerequisites added')
+    check(nT == 3 and nC == 4, 'no prerequisites added: three drawn civics plus the planting civic')
     -- reload: same properties, script loaded again, event fires again
     local saved = p.props
     local snapshotTech = p:GetProperty('TSOD_SILVER_HERITAGE_TECH_1')
@@ -230,6 +231,51 @@ local function TestHeritage()
     -- non-Silver players are ignored
     Fire('GE:PlayerTurnStarted', 1)
     check(W.other1:GetProperty('TSOD_SILVER_HERITAGE_PACKAGE') == nil, 'other civilizations get no package')
+end
+
+local function TestPlantingCivic()
+    local function Index() return GameInfo.Civics['CIVIC_TSOD_SILVER_TREE_PLANTING'].Index end
+    local function Counting(p)
+        local n = { calls = 0 }
+        local set = p.cultureObj.SetCivic
+        p.cultureObj.SetCivic = function(self, i, v) if i == Index() then n.calls = n.calls + 1 end; set(self, i, v) end
+        return n
+    end
+    SetupWorld()
+    local n = Counting(W.silver)
+    LoadScript('TsoDSE_Heritage.lua')
+    check(W.silver.civics[Index()] == true, 'planting civic granted when the script loads')
+    check(W.other1.civics[Index()] and W.other2.civics[Index()] and W.minor.civics[Index()], 'every player owns it, so nobody researches it')
+    for i = 0, 3 do Fire('GE:PlayerTurnStarted', i); Fire('PlayerTurnActivated', i) end
+    check(n.calls == 1, 'planting civic is set once')
+    check(W.other1:GetProperty('TSOD_SILVER_HERITAGE_PACKAGE') == nil, 'the grant gives others no heritage package')
+    W.handlers = {}; LoadScript('TsoDSE_Heritage.lua'); Fire('GE:PlayerTurnStarted', 0)
+    check(n.calls == 1, 'reload does not set it again')
+    -- missing after a load (older save): the turn event repairs it
+    W.silver.civics[Index()] = nil
+    Fire('GE:PlayerTurnStarted', 0)
+    check(W.silver.civics[Index()] == true, 'the turn event grants a missing planting civic')
+    -- a player that appears later (free cities) is covered by its turn event
+    local late = NewPlayer(5, 'CIVILIZATION_FREE_CITIES', 'LEADER_FREE_CITIES', false)
+    W.players[5] = late
+    Fire('GE:PlayerTurnStarted', 5)
+    check(late.civics[Index()] == true, 'a later player gets it on its turn')
+    Fire('PlayerTurnActivated', 9)   -- no such player: ignored
+    -- later start eras, and any random number: granted, never part of the package
+    for era = 0, 2 do
+        for seed = 0, 20 do
+            SetupWorld()
+            Game.GetEras = function() return { GetCurrentEra = function() return era end } end
+            Game.GetRandNum = function(k) return (seed * 7) % k end
+            LoadScript('TsoDSE_Heritage.lua')
+            W.silver.civics = {}   -- even while it is not owned the draw must skip it
+            ExposedMembers.TsoDSE_Heritage.Process(0)
+            check(W.silver.civics[Index()] == true, 'granted in era ' .. era)
+            for i = 1, 3 do
+                check(W.silver:GetProperty('TSOD_SILVER_HERITAGE_CIVIC_' .. i) ~= Index() + 1, 'draw never picks the planting civic')
+            end
+        end
+    end
 end
 
 local function TestHeritageCounts()
@@ -540,7 +586,7 @@ local function TestLedgerRazedCapital()
     check(Map.GetPlot(6, 6):GetProperty('TSOD_SILVER_LEDGER_FAVOR_0') == 0, 'a defeated player leaves no bits behind')
 end
 
-for _, t in ipairs({ TestLedgerRazedCapital, TestHeritage, TestHeritageCounts, TestHeritageReceiptRepair, TestHeritageRandomAndEras, TestRegistry, TestLedgerBits, TestLedgerConservationAndGroveLoss,
+for _, t in ipairs({ TestLedgerRazedCapital, TestHeritage, TestPlantingCivic, TestHeritageCounts, TestHeritageReceiptRepair, TestHeritageRandomAndEras, TestRegistry, TestLedgerBits, TestLedgerConservationAndGroveLoss,
                      TestLedgerFavor, TestLedgerTowers, TestLedgerCapture, TestBalanceRoute, TestDirtyFlush }) do
     local ok, err = pcall(t)
     if not ok then failures = failures + 1; io.write('ERROR: ' .. tostring(err) .. '\n') end

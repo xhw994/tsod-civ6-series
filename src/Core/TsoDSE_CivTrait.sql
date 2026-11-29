@@ -32,7 +32,7 @@ INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
     ('REQSET_TSOD_SILVER_JUNGLE_RECORDED_HISTORY', 'REQ_TSOD_SILVER_PLOT_NO_IMPROVEMENT'),
     ('REQSET_TSOD_SILVER_JUNGLE_RECORDED_HISTORY', 'REQ_TSOD_SILVER_PLAYER_HAS_RECORDED_HISTORY');
 
--- 3. Modifiers: plot yields (Maori pattern), growth -20 (Hanging Gardens type), early planting (Vietnam type, unlocked by Code of Laws, which the game starts researching) and Holy Site woods faith.
+-- 3. Modifiers: plot yields (Maori pattern), growth -20 (Hanging Gardens type), early planting (Vietnam type, unlocked by the civic of section 5) and Holy Site woods faith.
 -- The base rule of 1 faith per 2 woods is excluded for the civ trait (section 4), so this 1 per wood is the whole woods bonus.
 INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
     ('TSOD_SILVER_FOREST_FOOD', 'MODIFIER_PLAYER_ADJUST_PLOT_YIELD', 'REQSET_TSOD_SILVER_FOREST'),
@@ -66,7 +66,7 @@ INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('TSOD_SILVER_JUNGLE_HISTORY_FAITH', 'Amount', '2'),
     ('TSOD_SILVER_CITY_GROWTH', 'Amount', '-20'),
     ('TSOD_SILVER_PLANT_FOREST_EARLY', 'FeatureType', 'FEATURE_FOREST'),
-    ('TSOD_SILVER_PLANT_FOREST_EARLY', 'CivicType', 'CIVIC_CODE_OF_LAWS'),
+    ('TSOD_SILVER_PLANT_FOREST_EARLY', 'CivicType', 'CIVIC_TSOD_SILVER_TREE_PLANTING'),
     ('TSOD_SILVER_HOLY_SITE_FOREST_FAITH', 'DistrictType', 'DISTRICT_HOLY_SITE'),
     ('TSOD_SILVER_HOLY_SITE_FOREST_FAITH', 'FeatureType', 'FEATURE_FOREST'),
     ('TSOD_SILVER_HOLY_SITE_FOREST_FAITH', 'YieldType', 'YIELD_FAITH'),
@@ -90,3 +90,14 @@ INSERT INTO TraitModifiers (TraitType, ModifierId) VALUES
 -- 4. The official Holy Site and Lavra woods rule (1 faith per 2) does not apply to the civ (the table Gaul and Amazon use for their exclusions).
 INSERT INTO ExcludedAdjacencies (TraitType, YieldChangeId) VALUES
     ('TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE', 'Forest_Faith');
+
+-- 5. Planting from turn 1: Scripts/TsoDSE_Heritage.lua sets this civic for every player, so it is never researched; only the Silver trait reads it.
+-- No CivicPrereqs row may point at itself: the game hangs computing the civic path.
+INSERT INTO Types (Type, Kind) VALUES
+    ('CIVIC_TSOD_SILVER_TREE_PLANTING', 'KIND_CIVIC');
+
+INSERT INTO Civics (CivicType, Name, Description, EraType, Cost, UITreeRow) VALUES
+    ('CIVIC_TSOD_SILVER_TREE_PLANTING', 'LOC_CIVIC_TSOD_SILVER_TREE_PLANTING_NAME', 'LOC_CIVIC_TSOD_SILVER_TREE_PLANTING_DESCRIPTION', 'ERA_ANCIENT', 99999, 3);
+
+INSERT INTO CivilopediaPageExcludes (SectionId, PageId) VALUES
+    ('CIVICS', 'CIVIC_TSOD_SILVER_TREE_PLANTING');
