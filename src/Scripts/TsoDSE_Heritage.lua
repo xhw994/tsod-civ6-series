@@ -5,7 +5,6 @@
 
 local TRAIT_CIV = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE'
 local CIVIC_EXCLUDED = 'CIVIC_POLITICAL_PHILOSOPHY'
-local CIVIC_PLANTING = 'CIVIC_TSOD_SILVER_TREE_PLANTING'
 local TECH_BAND = { 220, 300 }
 local CIVIC_BAND = { 200, 290 }
 
@@ -182,21 +181,7 @@ local function GrantPending(pPlayer)
     end
 end
 
--- The civic behind early Woods planting is set for every player so that nobody researches it (see Core/TsoDSE_CivTrait.sql).
-local function GrantPlanting(pPlayer)
-    local tRow = GameInfo.Civics[CIVIC_PLANTING]
-    if tRow == nil or pPlayer == nil then
-        return
-    end
-    local pCulture = pPlayer:GetCulture()
-    if not pCulture:HasCivic(tRow.Index) then
-        pCulture:SetCivic(tRow.Index, true)
-        Log('player ' .. pPlayer:GetID() .. ' received ' .. CIVIC_PLANTING)
-    end
-end
-
 function Heritage.Process(iPlayer)
-    GrantPlanting(Players[iPlayer])
     if not IsSilverPlayer(iPlayer) then
         return
     end
@@ -219,10 +204,6 @@ local function Initialize()
     pcall(function() Events.PlayerTurnActivated.Add(Heritage.Process) end)
     ExposedMembers = ExposedMembers or {}
     ExposedMembers.TsoDSE_Heritage = Heritage
-    -- Also on script load, before anyone picks a civic and so the first Builder can plant.
-    for _, pPlayer in ipairs(PlayerManager.GetAlive()) do
-        GrantPlanting(pPlayer)
-    end
     Log('module initialized')
 end
 
