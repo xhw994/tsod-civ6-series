@@ -13,6 +13,14 @@
 			<m_EntryID text="FALLBACK_NEUTRAL_LEADER_TSOD_BELSETIA_MORNINGSTAR"/>
 			<m_ObjectName text="FALLBACK_NEUTRAL_LEADER_TSOD_BELSETIA_MORNINGSTAR"/>
 		</Element>
+		<Element>
+			<m_EntryID text="FALLBACK_HAPPY_LEADER_TSOD_BELSETIA_MORNINGSTAR"/>
+			<m_ObjectName text="FALLBACK_HAPPY_LEADER_TSOD_BELSETIA_MORNINGSTAR"/>
+		</Element>
+		<Element>
+			<m_EntryID text="FALLBACK_ANGRY_LEADER_TSOD_BELSETIA_MORNINGSTAR"/>
+			<m_ObjectName text="FALLBACK_ANGRY_LEADER_TSOD_BELSETIA_MORNINGSTAR"/>
+		</Element>
 	</m_Entries>
 	<m_AllowedPlatforms>
 		<Element>WINDOWS</Element>
