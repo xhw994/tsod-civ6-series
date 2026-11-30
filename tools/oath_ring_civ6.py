@@ -12,7 +12,7 @@ import subprocess
 from xml.etree import ElementTree as ET
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageFilter
 
 
 NAME = 'TSOD_OathRing'
@@ -22,6 +22,11 @@ MOVIE = NAME + 'Movie'
 STRATEGIC = NAME + 'Strategic'
 PACKAGES = {'TileBase': f'landmarks/{TILE}', 'WonderMovie': MOVIE,
             'StrategicView_Sprite': f'strategicview/{STRATEGIC}'}
+# Fog look shared with the series' other wonder: dark outline, and vanilla's ochre ramp over luminance.
+OUTLINE = (22, 15, 10)
+RAMP_L = [0, 16, 47, 79, 111, 143, 175, 207, 239, 255]
+RAMP = np.array([(63, 52, 15), (66, 55, 17), (86, 71, 29), (113, 92, 43), (132, 107, 54),
+                 (152, 124, 66), (170, 138, 76), (194, 158, 91), (211, 171, 101), (216, 175, 104)])
 
 
 def name(node, field, value):
@@ -137,7 +142,12 @@ def strategic_texture(render):
     shadow = shadow.filter(ImageFilter.GaussianBlur(6))
     sprite = Image.new('RGBA',(256,256))
     sprite.putalpha(shadow)
-    sprite.alpha_composite(subject,(x,y))
+    layer = Image.new('RGBA',(256,256))
+    layer.alpha_composite(subject,(x,y))
+    stroke = Image.new('RGBA',(256,256),OUTLINE+(0,))
+    stroke.putalpha(layer.getchannel('A').filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(.7)))
+    sprite.alpha_composite(stroke)
+    sprite.alpha_composite(layer)
     build = sprite.copy()
     badge = Image.new('RGBA',(160,160))
     d = ImageDraw.Draw(badge)
@@ -147,7 +157,9 @@ def strategic_texture(render):
     build.alpha_composite(badge.resize((80,80),Image.Resampling.LANCZOS),(88,88))
 
     def revealed(img):
-        tint = ImageOps.colorize(img.convert('L'),(63,52,15),(216,175,104)).convert('RGBA')
+        lum = np.asarray(img.convert('L'),dtype=float)
+        ramp = np.stack([np.interp(lum,RAMP_L,RAMP[:,i]) for i in range(3)],-1)
+        tint = Image.fromarray(np.rint(ramp).astype('uint8')).convert('RGBA')
         tint.putalpha(img.getchannel('A'))
         return tint
 
