@@ -16,12 +16,12 @@
 				<Element>
 					<m_Name text="TSOD_OathRing" />
 					<m_nFirstPrim>0</m_nFirstPrim>
-					<m_nPrims>4736</m_nPrims>
+					<m_nPrims>2784</m_nPrims>
 				</Element>
 			</m_Groups>
 			<m_nBoundBoneCount>1</m_nBoundBoneCount>
-			<m_nPrimitiveCount>4736</m_nPrimitiveCount>
-			<m_nVertexCount>9457</m_nVertexCount>
+			<m_nPrimitiveCount>2784</m_nPrimitiveCount>
+			<m_nVertexCount>4618</m_nVertexCount>
 		</Element>
 	</m_Meshes>
 	<m_Bones>
