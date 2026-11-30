@@ -10,7 +10,7 @@
 
 ## 2. 目录
 
-盒子的 `~/Workspace/` 与 Windows 的 `Workspace\` 同名同结构，仓库之间的相对路径可用。Windows 上的 Civ6 与系列文件、会话记录都在盒子上有拷贝。
+Windows 那边的 SSH 别名 `claw` 指的就是这台盒子。盒子的 `~/Workspace/` 与 Windows 的 `Workspace\` 同名同结构，仓库之间的相对路径可用。Windows 上的 Civ6 与系列文件、会话记录都在盒子上有拷贝。
 
 | 内容 | 盒子路径 | 来源 |
 |---|---|---|
@@ -77,8 +77,8 @@ rsync -rc --existing --exclude 'ArtDefs/' --exclude 'Artdefs/' ~/Workspace/TSODS
 |---|---|
 | 白银 | 多人联机和 AI 同步 |
 | 白银 | 群星圣殿被击毁时没有阵亡动作（悬停后直接消失）：回 Windows 改模型，不加特效顶替 |
-| 白银 | 到植树改动的脚本、数据、文本已实测（开局遗产随机且不送在研项；账本改为地块属性；植树在神秘主义解锁）；`3d0a06a` 的新图要烘焙后才能看。清单见 `docs/windows-todo.md` |
-| 白银 | 群星圣殿、誓约石环外形暂定现状，用户回 Windows 用 Blender 再看 |
+| 白银 | 11-30 的 Windows 构建在盒子上回归通过（`docs/test-log.md` 第二十四、二十五轮）。没进包的：女皇三态立绘、誓约石环 v03、载入背景和群星的落幕插图。清单见 `docs/windows-todo.md` |
+| 白银 | 群星圣殿三套终稿候选等用户选；选定前不动模型接入 |
 | 索林巨树 | 后期科技值（电脑）已实测，工坊未上传；施工模型的转换烘焙要在 Windows 做，且地图上施工中显示的是完工树。清单见仓库 `docs/windows-todo.md` |
 | 塞西尔 | 版本 3 只发英文专名（G1–G5、F2 已通过）。琥珀 3D 模型做失败，不进版本 3；分支 `wip/amber` 不并入 `mainline`。盒子上装的塞西尔包带这个模型，不能当上传包 |
 
