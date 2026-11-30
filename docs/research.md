@@ -554,7 +554,7 @@ SecretSocieties (SecretSocietyType, Name, Description, DiscoveryText, Membership
 | UI 的 `PlayerGovernors` | 只有只读方法和 `CanAppointGovernor` 等判断；`IsAwareOfSecretSociety` 只读 |
 | `APPOINT_GOVERNOR` 请求（本地玩家 UI） | 已发现的结社能直接加入；未发现的被拒绝。传 `Hash` 会崩溃 |
 | `Game` / `UnitManager` / `ImprovementBuilder` 等全局表里的 "soci" / "governor" / "goody" / "discover" 成员 | 只有 `Player.GetGovernors`，没有别的 |
-| 修正效果（`EFFECT_*GOVERNOR*`、`EFFECT_GRANT_*` 共 40 余个） | 没有任何「授予 / 发现 / 加入结社」的效果 |
+| 修正效果：风云变幻 GameCore DLL 里共 775 个 `EFFECT_*` 字符串（其中 66 个 `EFFECT_GRANT_*`），按 SOCIET / GOVERNOR / DISCOVER / UNLOCK / SECRET 过滤 | 没有任何「授予 / 发现 / 加入结社」的效果。英雄模式有 `EFFECT_PLAYER_DISCOVER_HERO`，结社没有对应的。相邻可用的是 `EFFECT_ADJUST_PLAYER_GOVERNOR_POINTS`（给头衔） |
 | DLL 字符串 | `Game_SecretSocietyManager` 只读四个几率列，另有「发现」「加入」「升级」通知，没有脚本接口 |
 | 绕开法：制造官方认的四种触发（放村庄 / 营地 / 给视野 / 送使者） | **有效**（9.2、9.5）；配合本地玩家的 `APPOINT_GOVERNOR` 请求可以做到「触发 → 自动加入」，但 AI 玩家走不了这条请求 |
 | 没试：用 `SetLocalPlayerAndObserver` 替 AI 发请求 | 调试用手段，不适合正式内容 |
