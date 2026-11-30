@@ -114,7 +114,7 @@ Gameplay脚本之间只经`ExposedMembers`取对方模块，调用时才取，�
 | 百科与加载文字 | `LOC_PEDIA_LEADERS_PAGE_LEADER_TSOD_BELSETIA_MORNINGSTAR_QUOTE`、`LOC_LOADING_INFO_LEADER_TSOD_BELSETIA_MORNINGSTAR` | `TsoDSE_Text_Pedia.sql` 的 27 个双语位仅局内载入；引语经 `TsoDSE_Leader_Pedia.sql` 绑定，加载页走官方默认 LOC 命名 |
 | 私有图集 | `ICON_ATLAS_CIVILIZATION_TSOD_SILVER_EMPIRE`、`ICON_ATLAS_LEADER_TSOD_BELSETIA_MORNINGSTAR` | 两个同名旧图标别名移除，前端与局内登记定义 |
 | 美术包 | `TsoDSE_UITextures`、`TsoDSE_LeaderFallbacks`、`TsoDSE_UILensAsset` | 国徽、领袖五种界面图、中性外交立绘及忠诚度透镜 |
-| 外交后备与透镜 | `FALLBACK_NEUTRAL_LEADER_TSOD_BELSETIA_MORNINGSTAR`、`Loyalty_Overlay_TsoDSE_Box`、`Loyalty_Pressure_TsoDSE_Box` | 由 `FallbackLeaders.artdef` 与 `Overlay.artdef` 引用 |
+| 外交后备与透镜 | `FALLBACK_{NEUTRAL,HAPPY,ANGRY}_LEADER_TSOD_BELSETIA_MORNINGSTAR`、`Loyalty_Overlay_TsoDSE_Box`、`Loyalty_Pressure_TsoDSE_Box` | 由 `FallbackLeaders.artdef` 与 `Overlay.artdef` 引用。`DEFAULT`=NEUTRAL（平静），`HAPPY_IDLE`=HAPPY（微笑），`UNHAPPY_IDLE`、`DECLARE_WAR_FROM_HUMAN`、`DECLARE_WAR_FROM_AI`=ANGRY（愤怒） |
 | 地图模型 | `UNIT_TSOD_SILVER_STAR_TEMPLE`、`DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE`、`IMPROVEMENT_TSOD_SILVER_WATCHTOWER`、`BUILDING_TSOD_SILVER_OATH_RING` | 圣殿是 GDR 宿主骨架上的自定义模型，石环是自定义奇观模型；林地引用原版保护区，监视塔引用要塞。越南保护区链接由白银工程在 SDK 烘焙后恢复 |
 
 ## 10. 联动：索林巨树（2026-11-18）
@@ -173,3 +173,12 @@ Gameplay脚本之间只经`ExposedMembers`取对方模块，调用时才取，�
 
 - 图集：`ICON_ATLAS_TSOD_SILVER_RELIGION`、`ICON_ATLAS_TSOD_SILVER_NOTIFICATION`
 - 贴图：`MOMENT_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE`、`MOMENT_IMPROVEMENT_TSOD_SILVER_WATCHTOWER`、`PM_FoundedReligion_TsoDSE_Amorn`
+- 时刻速写预留贴图名（源图见 [icon-prompts.md](icon-prompts.md)）：`MOMENT_UNIT_TSOD_SILVER_STAR_TEMPLE`、`MOMENT_FALL_TSOD_SILVER_STAR_TEMPLE`、`MOMENT_BUILDING_TSOD_SILVER_SERENE_GARDEN`
+
+## 13. 美术脚本
+
+| 脚本 | 产出 | 输入 |
+|---|---|---|
+| `tools/make_art.py` | 领袖立绘五张贴图、创立印章 → `src/Textures/`；`--preview` 出对照图 | 素材库的三张透明底立绘与 `自然之神信仰标志.png`；套件 `art_pipeline.py`（`CIV6_MODDING`、`TSOD_LIBRARY` 可改位置） |
+| `tools/make_cover.py` | 工坊横版封面 → `art/generated/TSODSilverEmpire_cover_{wide,banner}.jpg` | 素材库的载入背景、平静与微笑立绘、石环渲染 |
+| `tools/render_cover_ring.py` | 石环透明底渲染（Blender 脚本，不保存 .blend） | `models/oath-ring/redesign-v02/modular-v03/oath-ring-v03-final.blend` |
