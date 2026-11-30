@@ -1,6 +1,6 @@
 # 白银帝国 · ID与文件契约（初版）
 
-本表保留设计预留与已登记实现，实际进度见 [项目进度板](project-status.md)。统筹者指定当批唯一登记者，各工作包按本表使用 ID。新增 ID 随实现回执交登记者复核。`TSOD_SILVER_`/`TsoDSE_` 用于区分塞西尔、提丰、梦境之城。
+本表登记设计预留与已实现的 ID，进度见 [待办](windows-todo.md) 与 [实测记录](test-log.md)。统筹者指定当批唯一登记者，各工作包按本表使用 ID。新增 ID 随实现回执交登记者复核。`TSOD_SILVER_`/`TsoDSE_` 用于区分塞西尔、提丰、梦境之城。
 
 ## 1. 内容ID
 
@@ -91,7 +91,7 @@ Gameplay脚本之间只经`ExposedMembers`取对方模块，调用时才取，�
 |---|---|---|
 | GameEvents（备用） | `TSOD_SILVER_TEMPLE_TERMINATED`、`TSOD_SILVER_GARDEN_SETTLED` | 取不到`ExposedMembers`时的回退 |
 | 命令事件 | `TSOD_SILVER_BUILD_WATCHTOWER`、`TSOD_SILVER_CRASH_TEMPLE` | UI→Gameplay，只带`PARAM_NAME/X/Y` |
-| 通知槽 | `USER_DEFINED_6`（古精灵战吼）、`USER_DEFINED_7`（圣殿与花园）；图标登记在 `Icons/TsoDSE_Icons_Notifications.sql`，现借官方通知图集第 54、57 格 | 提丰占`1–5`，塞西尔与梦境之城没用槽位 |
+| 通知槽 | `USER_DEFINED_6`（古精灵战吼）、`USER_DEFINED_7`（圣殿与花园）；图标登记在 `Icons/TsoDSE_Icons_Notifications.sql`：6 用私有号角图标，7 借官方通知图集第 57 格 | 提丰占`1–5`，塞西尔与梦境之城没用槽位 |
 | 玩家属性 | `TSOD_SILVER_CRASH_TXN`、`TSOD_SILVER_CRASH_TXN_TURN`、`TSOD_SILVER_TEMPLE_{STATE,UNIT_ID,GENERATION,PENDING,REMOVED_TURN,COMBAT_TURN,END_REASON}`、`TSOD_SILVER_GARDEN_{CLAIMED,CITY_ID,X,Y}`、`TSOD_SILVER_HERITAGE_GRANTED` | 圣殿状态存数字0–4；坠毁窗口随存档记录回合 |
 | 单位/地块属性 | `TSOD_SILVER_TOWER_CHARGES`、`TSOD_SILVER_TOWER_{FOUNDER,GENERATION,VISION}`、`TSOD_SILVER_WATCHTOWER_REGISTRY` | 登记表存条数，条目`_<i>`值为`plotIndex×1000+代次` |
 | 单位类型修正 | `MODIFIER_PLAYER_ALLOW_PROJECT_TSOD_SILVER_TEMPLE`、`…_GARDEN` | 项目开放 |
@@ -99,14 +99,14 @@ Gameplay脚本之间只经`ExposedMembers`取对方模块，调用时才取，�
 | 能力 | `ABILITY_TSOD_SILVER_WATCHTOWER_SIGHT`、`ABILITY_TSOD_SILVER_ELDER_WARCRY`、`ABILITY_TSOD_SILVER_TEMPLE_{BALLISTICS,ADV_BALLISTICS}` | |
 | 项目 | `PROJECT_TSOD_SILVER_REFIT_TEMPLE`、`PROJECT_TSOD_SILVER_SETTLE_GARDEN` | WP9登记AI偏好 |
 | 修正族 | `TSOD_SILVER_{FOREST,JUNGLE}_*`（WP2/3）、`TSOD_SILVER_LEDGER_*`（WP5）、`TSOD_SILVER_WATCHTOWER_*`、`TSOD_SILVER_ELDER_WARCRY_STRENGTH`（WP4/7）、`TSOD_SILVER_TEMPLE_*`、`TSOD_SILVER_GARDEN_*`（WP6/8） | 需求与需求集同前缀`REQ_`/`REQSET_` |
-| 文本前缀 | `LOC_TSOD_SILVER_{SOURCES,TOWER,CRASH,WARCRY,TEMPLE,GARDEN,HOLY_SITE}_*`、`LOC_ABILITY_TSOD_SILVER_*` | |
+| 文本前缀 | `LOC_TSOD_SILVER_{TOWER,CRASH,WARCRY,TEMPLE,GARDEN,HOLY_SITE}_*`、`LOC_ABILITY_TSOD_SILVER_*` | |
 | 内容图标名 | `ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE`、`ICON_IMPROVEMENT_TSOD_SILVER_WATCHTOWER`、`ICON_UNIT_TSOD_SILVER_STAR_TEMPLE`（含 `_PORTRAIT`、`_FOW`）、`ICON_PROJECT_TSOD_SILVER_{REFIT_TEMPLE,SETTLE_GARDEN}`、`ICON_BUILDING_TSOD_SILVER_{SERENE_GARDEN,OATH_RING}`、`ICON_UNITOPERATION_TSOD_SILVER_CRASH` | 私有图集 `ICON_ATLAS_*`；改良与单位动作走官方的 `ICON_ATLAS_UNIT_ACTIONS` 尺寸（38/50/80/256），建造监视塔的动作与改良共用一个图标 |
 
 ## 9. WP9–WP12 首批集成登记（2026-11-08）
 
 | 类别 | ID | 用途 |
 |---|---|---|
-| 可选宗教 | `RELIGION_TSOD_SILVER_AMORN`、`COLOR_RELIGION_TSOD_SILVER_AMORN`、`ICON_RELIGION_TSOD_SILVER_AMORN` | 公共可创立。图标和创立时刻暂用原版 Custom8，暂未加宗教地图透镜 |
+| 可选宗教 | `RELIGION_TSOD_SILVER_AMORN`、`COLOR_RELIGION_TSOD_SILVER_AMORN`、`ICON_RELIGION_TSOD_SILVER_AMORN` | 公共可创立。图标与创立印章是私有资产（§12），无宗教地图透镜与战略视图符号 |
 | 开局配置 | `TsodSilverAmornReligion`、`Game/TSOD_SILVER_AMORN_RELIGION`、`TsoDSE_AmornReligion` | 高级设置默认开启。风云变幻且值为 1 时载入宗教数据、颜色和图标。开关文字独立载入 |
 | 议程 | `TRAIT_AGENDA_TSOD_SILVER_COVENANT_KEEPER`、`TSOD_SILVER_AGENDA_COVENANT_{FRIEND,DENOUNCED_FRIEND}` | 复制恩奇都之友条件与权重，白银独立文本 |
 | 原生 AI | `TSOD_SILVER_COVENANT_{DIPLOMACY,DISCUSSIONS}`、`TSOD_SILVER_BELSETIA_{VICTORIES,DISTRICTS,BUILDINGS,PROJECTS,SETTLEMENT}` | 独立议程和领袖偏好列表，行为待实机 |
@@ -115,7 +115,7 @@ Gameplay脚本之间只经`ExposedMembers`取对方模块，调用时才取，�
 | 私有图集 | `ICON_ATLAS_CIVILIZATION_TSOD_SILVER_EMPIRE`、`ICON_ATLAS_LEADER_TSOD_BELSETIA_MORNINGSTAR` | 两个同名旧图标别名移除，前端与局内登记定义 |
 | 美术包 | `TsoDSE_UITextures`、`TsoDSE_LeaderFallbacks`、`TsoDSE_UILensAsset` | 国徽、领袖五种界面图、中性外交立绘及忠诚度透镜 |
 | 外交后备与透镜 | `FALLBACK_NEUTRAL_LEADER_TSOD_BELSETIA_MORNINGSTAR`、`Loyalty_Overlay_TsoDSE_Box`、`Loyalty_Pressure_TsoDSE_Box` | 由 `FallbackLeaders.artdef` 与 `Overlay.artdef` 引用 |
-| 地图宿主 | `UNIT_TSOD_SILVER_STAR_TEMPLE`、`DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE`、`IMPROVEMENT_TSOD_SILVER_WATCHTOWER`、`BUILDING_TSOD_SILVER_OATH_RING` | 沿用既有 ID，分别引用 GDR、原版保护区、要塞、巨石阵。越南保护区链接由白银工程在 SDK 烘焙后恢复 |
+| 地图模型 | `UNIT_TSOD_SILVER_STAR_TEMPLE`、`DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE`、`IMPROVEMENT_TSOD_SILVER_WATCHTOWER`、`BUILDING_TSOD_SILVER_OATH_RING` | 圣殿是 GDR 宿主骨架上的自定义模型，石环是自定义奇观模型；林地引用原版保护区，监视塔引用要塞。越南保护区链接由白银工程在 SDK 烘焙后恢复 |
 
 ## 10. 联动：索林巨树（2026-11-18）
 

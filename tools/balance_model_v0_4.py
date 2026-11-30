@@ -4,7 +4,7 @@ Not a game simulation. Uses the preserved v0.3 raw-data helpers and input.
 """
 from pathlib import Path
 import json
-from balance_model_v0_3 import y, add, mul, native, legacy, table, FIELDS, LABELS
+from balance_model_v0_3 import y, add, mul, native, legacy
 
 DOCS = Path(__file__).resolve().parents[1] / 'docs'
 
@@ -108,34 +108,6 @@ def run():
             tower_culture_tourism=6, no_workforce_for_tourism=True,
             garden_and_earth_goddess_excluded=True, actual_map_geometry_not_simulated=True))
     (DOCS/'balance-results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
-    names = dict(vanilla='原版',maori='毛利',russia='俄国冻土',teddy='文美双条件',silver='白银v0.4')
-    report = ['# 白银帝国 v0.4：林地、文美与额外旅游模型\n',
-        '由 `tools/balance_model.py` / `balance_model_v0_4.py` 重算。相同工作人口、地块数，分时代核算。强化改良另见[研究表](research-improvements-v0.4.md)。未模拟实际地图几何和胜利回合。\n',
-        '## 1. 单格收益\n',table(['状态',*LABELS,'六项未加权合计'],[[r['name'],*(r[k] for k in FIELDS),r['raw_sum']] for r in tiles]),
-        '\n文美按同格双条件+2文化/+2科技计算。白银在保护地球后为未改良森林/雨林再+3文化/+2信仰，保留原生产阶梯。后期核心31/19＝1.63倍。六项之和只是预算检查，粮食、金币、科研并非同等价值；大地女神等公共奖励双方均未计。\n',
-        '## 1a. 强化改良终局对照\n',
-        table(['样本',*LABELS,'地块六项合计','仅鲁尔20%后的比较预算','白银核心31/比较预算'],[[r['name'],*(r[k] for k in FIELDS),r['raw_sum'],r['effective_budget'],r['silver_core_ratio']] for r in improvements]),
-        '\n高卢煤矿：平原丘陵2锤＋煤2＋满级矿4＋鲁尔1＋匠神1＝10锤，另1食物/1文化/1信仰；只有该对照再单独按鲁尔20%得到12边际生产，非地块显示12。石头采石场含资源、石圈、银行业金币与鲁尔。白银未加同类城市乘数。于是强叠加样本综合预算约2.07–2.35倍，较简单的加拿大强化格约3.88倍；不是所有单项或所有时代都严格两倍。来源见研究表与机制审计。\n',
-        '## 2. 4/7人口城市生产\n',table(['阶段',*names.values()],[[s['name'],*(next(r['production'] for r in s['rows'] if r['civ']==c) for c in names)] for s in scenarios]),
-        '\n白银后期外围改用未改良森林：总生产58，同时提高文化与信仰。保留外围伐木场可得原方案61生产，六项总额151；改用未改良林地为163。文美外围仍用惊艳双条件伐木场。毛利后期外围选未改良。\n',
-        table(['后期7人口',*LABELS,'六项合计'],[[names[r['civ']],*(r[k] for k in FIELDS),r['raw_sum']] for r in scenarios[-1]['rows'] if r['civ'] in ('teddy','silver')]),
-        '\n同布局白银163/文美109＝1.495（约1.50倍）。白银科技较少，食物/生产/文化/信仰较高；不是每种收益都乘1.5。静谧花园、圣殿信仰百分比、宫殿、人口自产和圣地建筑未计。\n',
-        '## 3. 完整核动力圣地基准\n',table(['阶段','俄国＋18核动力','白银＋4森林职业道德','白银＋6森林职业道德'],[[s['name'],s['russia_nuclear'],s['silver_four_woods'],s['silver_six_woods']] for s in scenarios]),
-        '\n俄国六冻土森林：(极光6＋森林3)×经典2＝18，再由职业道德镜像生产。白银圣地4/6森林政策后为8/12生产。都按能获得职业道德的独立对局比较，两区域基础成本合计均81。\n',
-        '## 4. 旅游是额外的\n',
-        '原版保护区、园林、避难所本身没有固定旅游。白银保护地球后，每片相邻、己方未改良森林/雨林提供 **3×max(魅力,0)额外旅游**，记在先祖林地上，同格仅归一个区域；不要求工作。国家公园照常另算，不把文化自动变旅游。\n',
-        '标准对照：每城4片有效林地和1座四格国家公园，双方原魅力相同，文美加城市+1魅力，并计电影制片厂+100%（双方现代且已生效）。园区部分地块可在保护区环外，不要求四格全邻接保护区。\n',
-        table(['共同魅力','白银保护区额外','白银公园','白银总旅游','文美公园×电影厂','倍数'],[[r['appeal'],r['extra_preserve'],r['silver_park'],r['silver_total'],r['teddy_total'],r['ratio']] for r in tourists]),
-        '\n标准布局1.60–1.78倍，尚不含监视塔。共同电脑/环保/开放边界/商路等修正不计；不假定双方同时拥有独占奇观。电影厂未生效时其比较值减半。\n',
-        '## 5. 布局敏感性\n',table(['有效林地','公园数','白银旅游，魅力6','文美含电影厂','倍数'],[[r['woods'],r['parks'],r['silver_total'],r['teddy_total'],r['ratio'] if r['ratio'] is not None else '基准为0'] for r in sensitivity]),
-        '\n1.5–2倍是代表性布局目标，不是每种地图保证。相同环林、多建公园会提高文美的共同基数；六片环林只配一园又会提高白银比值。实际公园菱形、地块归属和布局成本需实机核实。\n',
-        '## 6. 国家规模\n',
-        '各城示例一座公园、共同魅力6。监视塔每座6文化＋6旅游，按建造者收取，不需工作。外交另按不同观察国家去重，每国1。\n',
-        table(['城市','林地/城','塔','保护区额外','公园','塔文化/旅游各','白银总旅游','文美同城公园＋电影厂'],[[r['cities'],r['woods'],r['towers'],r['extra_preserve'],r['parks'],r['tower_tourism'],r['silver_total'],r['teddy_total']] for r in empire]),
-        '\n以上为旅游压力预算，不是外国游客/回合。需比较真实保护地球/无线电解锁、自然学家信仰、电影厂投入、魅力工程和塔损毁。\n',
-        '## 7. 增长与来源\n',table(['阶段','白银食物','消费后盈余','−20%有效增长'],[[s['name'],next(r['food'] for r in s['rows'] if r['civ']=='silver'),next(r['surplus'] for r in s['rows'] if r['civ']=='silver'),next(r['growth'] for r in s['rows'] if r['civ']=='silver')] for s in scenarios]),
-        '\n−20%只作为早期高食物制动。输入在 `balance-baseline.json`，来源与限制见机制审计、三份v0.4定向研究。没有修改游戏数据或宣称实机生效。\n']
-    (DOCS/'balance-model.md').write_text('\n'.join(report),encoding='utf-8')
     print(json.dumps(dict(version='0.4',production=[next(r['production'] for r in s['rows'] if r['civ']=='silver') for s in scenarios],late_city_ratio=scenarios[-1]['ratio'],tourism=tourists),ensure_ascii=False))
 
 

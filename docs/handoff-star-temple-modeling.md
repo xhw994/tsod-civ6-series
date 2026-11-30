@@ -1,6 +1,6 @@
 # 群星圣殿 3D 交接
 
-更新于 2026-11-26。范围是单位 `UNIT_TSOD_SILVER_STAR_TEMPLE` 的地图模型。当前版本是 v018（v017 外形，整体抬高 120 宿主单位），源码、游戏包和本地安装一致。
+范围是单位 `UNIT_TSOD_SILVER_STAR_TEMPLE` 的地图模型。当前版本是 v018（v017 外形，整体抬高 120 宿主单位）。
 
 ## 当前版本
 
@@ -37,7 +37,7 @@
 
 - `Units.artdef` 里自定义成员是 `TSOD_StarTemple_Member`，移动类型和战斗用官方 `GDR` / `GDR_Combat`。调大小改这里的 `Scale`（单位条目 0.75，另有 0.9 和 1.0 两处），不用重做模型。
 - 离地高度在网格里：`tools/star_temple_civ6_export.py` 的 `HOVER`。ArtDef 的 `FlyingHeight` 对陆地单位没有作用（实机改到 200 位置不变）；带自定义移动类型时，远程攻击后模型停在原格之外，直到下一次移动。
-- 以上源文件已提交。`Art.xml` 里还登记着誓约石环的封包，见 [誓约石环交接](handoff-oath-ring.md)。
+- 以上源文件在 Git 里。`Art.xml` 里还登记着誓约石环的封包，见 [誓约石环交接](handoff-oath-ring.md)。
 - 本地模组 `C:\Users\xegna\Documents\My Games\Sid Meier's Civilization VI\Mods\TSODSilverEmpire` 是从 `src` 全量构建的 v018。v018 的 CN6、FGX 回读核对和隔离 pantry 在 `models/star-temple/redesign-v01/assembly-v018/civ6`。
 - 回退到 v013 的 BLP 和 [安装记录](../models/star-temple/redesign-v01/assembly-v017/civ6/deployment-backups/20261121-015616-731514Z/receipt.json) 在备份目录。
 - 模型包引用 `SHARED_DATA` 里的动画和贴图，所以部署用 `src` 全量构建，不单独复制 BLP。游戏运行时不要覆盖 Mods 目录。
@@ -72,22 +72,21 @@ python -B -X utf8 "../Civ6 modding/civ6-modding-suite/scripts/make/build_mod.py"
 
 建模环境：Blender 5.2.3 LTS（`D:/Games/Steam/steamapps/common/Blender/blender.exe`），DSH × Blender 插件。建模技能是 [blender-modeling](C:/Users/xegna/Documents/Workspace/Blender/dsh-blender-plugin/docs/feedback/skill-v2/SKILL.md)。渲染、烘焙和批量几何走异步作业。
 
-上表的脚本和公共模块 `star_temple_palace_common.py` 在 Git 里。`tools/` 里其余 `star_temple_*.py` 是早期版本脚本，未纳入 Git。`docs/`、`art/`、`models/` 受 `.gitignore` 忽略，换机器或换工作树时要随工作区另行保留。
+上表的脚本和公共模块 `star_temple_palace_common.py` 在 Git 里。`tools/` 里其余 `star_temple_*.py` 是早期版本脚本，未纳入 Git。`art/`、`models/` 受 `.gitignore` 忽略，只在 Windows 工作机，换机器或换工作树时要随工作区另行保留。
 
 ## 验收状态和下一步
 
 已完成：三档 GLB 重新导入核对；FGX 回读 160 根骨骼、4 组网格、14,512 tris 一致；Windows 和 macOS 烘焙成功。游戏里单位能带自定义模型落地，日志无资源报错。SDK 打包 GDR 自带动画时提示部分文件有四个 track group。
 
-实机已看（近景，2026-11-26）：浮在地面上方，地面有错开的影子；移动一格后高度保持，船头朝移动方向；远程攻击时转向目标，攻击后停在自己格子上。
+实机已看（[test-log](test-log.md) 第十三、十四轮）：浮在地面上方，地面有错开的影子；移动后高度保持，船头朝移动方向；远程攻击时转向目标，攻击后停在自己格子上；拉到最远时只剩旗标和很小的舰体，没有异常。
 
-待实机检查：
+要做的（见 [windows-todo](windows-todo.md)）：
 
-1. 死亡动作。
-2. 远近镜头下的配色和轮廓，迷雾中的显示。
-3. 用户对外形和离地高度的确认。
+1. **阵亡动作**：被击毁时舰体悬着不动，几秒后消失。推断是网格整体刚性绑在 `Root`，官方死亡动作转的是别的骨头（未在模型工具里核对）。改绑或做自己的死亡动画，转 FGX、烘焙；不加爆炸特效。
+2. **外形**：在 Blender 里再看一遍，没有明确想改的地方就定稿。
 
 LOD1、LOD2 没有进游戏包，实机性能或远景有问题时再接入。
 
 ## 历史记录
 
-版本演进、各部件生成回执和早期恢复记录见 [历史交接](archive/handoff-star-temple-modeling-history.md)、[v013 验收](star-temple-acceptance-v013.md)、[v012 修整](star-temple-finish-v001.md)、[船体 v02](star-temple-hull-v02.md)、[主殿](star-temple-palace-v002.md)、[引擎](star-temple-engine-v001.md)、[花园](star-temple-garden-v002.md)、[清理](star-temple-cleanup-v003.md)。
+版本演进、各部件生成回执和验收记录在 git 提交 `68d68b4` 的 `docs/` 里（`archive/handoff-star-temple-modeling-history.md`、`star-temple-*.md`、`model-specs.md`）。

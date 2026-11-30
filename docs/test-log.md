@@ -1,5 +1,7 @@
 # 白银帝国 · 检查记录
 
+记录里以代码样式给出的回执与旧文档路径，原件在 git 提交 `68d68b4` 的 `docs/` 里。
+
 ## 2026-10-27：初版定稿文档
 
 ### 已做
@@ -8,7 +10,7 @@
 - 只读查询官方游戏表/效果/API与场景源码，及已安装Watchtower、Foreign Resource Extraction、CityBits/PlotProperty等模组代码。详见impl plan §8。
 - 原著三路便宜代理广搜；地名报告按最近章节自动回查并修正卷章错配。最终对白短引另由本项目脚本逐行执行包含检查，不把补句号或拼接片段当逐字原句。
 - 数学结果沿用并核查v0.4，统一生成balance-analysis；没有修改已确认玩法数字。
-- 当前文档本地链接、UTF-8替换字符、模型关键值、城市名去重与原文短引由`tools/validate_docs.py`检查；机器结果见[documentation-check.json](documentation-check.json)。
+- 当前文档本地链接、UTF-8替换字符、模型关键值、城市名去重与原文短引由`tools/validate_docs.py`检查；机器结果见`documentation-check.json`。
 
 ### 尚未做
 
@@ -174,20 +176,20 @@
 - 基线 `d82ad94`。现有部署 manifest GUID `ee886c1e-b449-4f75-8fd6-c130914b33d6`，32 个内容文件全部与源码哈希一致。
 - 复跑部署包结构、LOC、XP2 Modifier 和 Lua 静态检查。前三项通过，Lua 0 错误、26 条联机相关提示。四套 LuaJIT 桩共 286 通过、0 失败。
 - 以 10-29 风云变幻 Gameplay 缓存副本回放部署包的 9 个 Gameplay SQL 文件，0 语句错误、0 新增外键违例。当前检查口径为已部署 manifest 的 InGame `UpdateDatabase` 动作。
-- 本机游戏日志早于部署，白银首轮实机尚无证据。各工作包状态、优先级与已有美术候选见 [项目进度板](project-status.md)。
+- 本机游戏日志早于部署，白银首轮实机尚无证据。各工作包状态、优先级与已有美术候选见 项目进度板（`project-status.md`）。
 
 ## 2026-11-08 接手盘点与 I0 预检
 
-- [INV-001](dispatch/INV-001/receipt.md) 复核 `main@d82ad94` 与部署的 32 个内容文件逐一匹配。源码为 20 个城名、22 个市民名。v012 整舰、部件和现有源图在位。
-- [I0-QA-001](dispatch/I0-QA-001/receipt.md) 独立验收代理复核同一候选的 manifest SHA-256，确认三项所需 DLC 目录可读。已有游戏占用桌面，Civ6 未启动。白银选人、新开局、结束回合与 T06 中立地建塔均未测。
+- INV-001（`dispatch/INV-001/receipt.md`） 复核 `main@d82ad94` 与部署的 32 个内容文件逐一匹配。源码为 20 个城名、22 个市民名。v012 整舰、部件和现有源图在位。
+- I0-QA-001（`dispatch/I0-QA-001/receipt.md`） 独立验收代理复核同一候选的 manifest SHA-256，确认三项所需 DLC 目录可读。已有游戏占用桌面，Civ6 未启动。白银选人、新开局、结束回合与 T06 中立地建塔均未测。
 - 五份 10-29 旧日志已保存为预检对照。实际 UI 日志为 `UserInterface.log`，本机日志目录为 `C:/Users/xegna/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Logs/`。桌面空闲后续跑 I0，按同一候选回填新局证据。
 
 ## 2026-11-09 第一批功能补全、独立离线验收与部署
 
-- 本地提交 `1ce608c`。接入可选阿莫恩宗教、公开议程、原生 AI 偏好、AI 坠毁、双语对白与百科，以及国徽、领袖头像、中性立绘、忠诚度和四种地图占位。构建目录、SDK 产物和 65 文件清单见 [整合回执](dispatch/BATCH-01-INTEGRATE/receipt.md)。
-- 独立 QA 对冻结包复验。宗教开/关 SQL 副本均 0 语句错误、0 新增外键违例。五套 LuaJIT 桩 314 项通过，12 条独立风险断言覆盖不一致敌对、错峰战吼与同回合重载。候选 manifest SHA-256 `d9d2da2b22147ef4b321d25ff4b885acef7bbbd26c107d393d05fb2f3e52dc78`。见 [验收回执](dispatch/BATCH-01-QA/receipt.md)。
-- 00:34（America/Vancouver）部署到本机唯一白银目录，65 文件与候选逐一匹配，旧包 33 文件已备份。见 [部署与回退回执](dispatch/BATCH-01-DEPLOY/receipt.md)。
-- 真实桌面已有游戏运行，本轮 Civ6 未启动。待桌面空闲后沿用 [BATCH-01-QA](dispatch/BATCH-01-QA/task.md) 跑同候选实机，技能证据等级保持原样。关于命令桥、宗教条件和虚拟载体的实机证据按 [验收矩阵](dispatch/BATCH-01-QA/evidence/acceptance-matrix.md) 分项记录。
+- 本地提交 `1ce608c`。接入可选阿莫恩宗教、公开议程、原生 AI 偏好、AI 坠毁、双语对白与百科，以及国徽、领袖头像、中性立绘、忠诚度和四种地图占位。构建目录、SDK 产物和 65 文件清单见 整合回执（`dispatch/BATCH-01-INTEGRATE/receipt.md`）。
+- 独立 QA 对冻结包复验。宗教开/关 SQL 副本均 0 语句错误、0 新增外键违例。五套 LuaJIT 桩 314 项通过，12 条独立风险断言覆盖不一致敌对、错峰战吼与同回合重载。候选 manifest SHA-256 `d9d2da2b22147ef4b321d25ff4b885acef7bbbd26c107d393d05fb2f3e52dc78`。见 验收回执（`dispatch/BATCH-01-QA/receipt.md`）。
+- 00:34（America/Vancouver）部署到本机唯一白银目录，65 文件与候选逐一匹配，旧包 33 文件已备份。见 部署与回退回执（`dispatch/BATCH-01-DEPLOY/receipt.md`）。
+- 真实桌面已有游戏运行，本轮 Civ6 未启动。待桌面空闲后沿用 BATCH-01-QA（`dispatch/BATCH-01-QA/task.md`） 跑同候选实机，技能证据等级保持原样。关于命令桥、宗教条件和虚拟载体的实机证据按 验收矩阵（`dispatch/BATCH-01-QA/evidence/acceptance-matrix.md`） 分项记录。
 
 ## 2026-11-10 用户送来的一批图标：验收与取舍
 

@@ -1,6 +1,6 @@
 # 待生成图片：提示词与规格（白银帝国）
 
-还差 4 项：⑬ ⑯ ⑱ 和可选的 ⑲（⑯ 重做中）。每项只要 1 张图（⑫ 出两个方案由用户挑）；抠图、缩放到全部尺寸、FOW、DDS 与登记都由工程这边的 agent 做，生图的人只负责出图和按文件名存放。原作者许可本系列使用 AI 生成的美术，所以缺的图都照这里生成。
+还差 4 项：⑬ ⑯ ⑱ 和可选的 ⑲（⑯ 重做中）。每项只要 1 张图；抠图、缩放到全部尺寸、FOW、DDS 与登记都由工程这边的 agent 做，生图的人只负责出图和按文件名存放。原作者许可本系列使用 AI 生成的美术，所以缺的图都照这里生成。
 
 已经收到、不用再出的：见下面的「已收到」表。女皇立绘也有了（`黎明之剑-素材/模组/白银帝国/加工图/` 的四张），领袖头像直接从平静版裁出。
 
@@ -9,20 +9,20 @@
 | # | 资产 | 类 | 游戏里在哪、最小多大 | 要出的图 | 优先 |
 |---|---|---|---|---|---|
 | ⑬ | 载入画面背景 | 大图 | 1920×960 | 横幅彩绘 | P1 |
-| ⑯ | 群星圣殿历史时刻 | 时刻 | 同上 | 同上 | P1 |
-| ⑱ | 群星的落幕插图 | 时刻 / 宣传 | 同上；也可作封面素材 | 同上 | P2 |
+| ⑯ | 群星圣殿历史时刻 | 时刻 | 历史时刻弹窗 456×332 | 单色墨线速写，横幅 4:3 | P1 |
+| ⑱ | 群星的落幕插图 | 时刻 / 宣传 | 同上；也可作封面素材 | 单色墨线速写，横幅 4:3 | P2 |
 | ⑲ | 女皇其它表情（可选） | 立绘 | 外交画面 825×1024 | 照立绘改表情，品红底 | P2 |
 
-派生、不需要单独出图的：宗教的「创立宗教」印章（由 ⑪ 派生）、忠诚度透镜（由国徽派生）、遗产领取 / 塔网变化 / 花园待安置三种通知（由已收到的 ⑤ ⑧ ⑥ 派生）。
+派生、不需要单独出图的：宗教地图透镜与战略视图符号（由 ⑪ 派生）、忠诚度透镜（由国徽派生）、遗产领取 / 塔网变化 / 花园待安置三种通知（由已收到的 ⑤ ⑧ ⑥ 派生）。
 
-## 已收到（2026-11-10 验收）
+## 已收到
 
 | # | 资产 | 源图文件（`黎明之剑-素材/模组/白银帝国/图标源图/`） |
 |---|---|---|
 | ① | 文明图标（国徽） | `白银国徽.png`（从旗面抠出） |
 | ② | 群星圣殿单位图标 | `群星圣殿单位图标.png` |
 | ③ | 群星圣殿单位肖像 | `群星圣殿肖像.png` |
-| ④ | 先祖林地区域图案 | `先祖林地区域图案-v3.png`（2026-11-28 换用：绿色树形徽记；六边形底色 74,132,32，主体占比 0.58） |
+| ④ | 先祖林地区域图案 | `先祖林地区域图案-v3.png`（绿色树形徽记；六边形底色 74,132,32，主体占比 0.58） |
 | ⑤ | 改造深层动力舱（项目） | `改造深层动力舱项目.png` |
 | ⑥ | 安置静谧花园（项目） | `安置静谧花园项目.png`（只画了花园模块，没有湖面涟漪，照用） |
 | ⑦ | 静谧花园（城市条目） | `静谧花园建筑.png` |
@@ -37,62 +37,20 @@
 
 ## 风格参考图
 
-官方同类图标由工程这边现裁（`art_pipeline.py ref`，放 `TSODSilverEmpire/art/generated/refs/`）。出图时把对应那张一起发给生图工具。
-
-| 参考图 | 对应 |
-|---|---|
-| `ICON_RELIGION_TAOISM_100.png` | ⑪ |
-| `ICON_UNIT_BOMBARD_256.png`、`ICON_NOTIFICATION_DECLARE_WAR_100.png` | ⑫ |
-
-设计参考：
+出图时把对应那张一起发给生图工具。
 
 | 图 | 用于 |
 |---|---|
 | `TSODSilverEmpire/art/star-temple/star-temple-concept-v1.png` | ⑬ ⑯ ⑱ 里的群星圣殿 |
 | `黎明之剑-素材/模组/白银帝国/图标源图/外交场景背景.png` | ⑬ 的色调与明亮感 |
 | `黎明之剑-素材/模组/白银帝国/加工图/贝尔塞提娅-立绘-平静-油画底.png` | ⑬ 的画风；⑲ 的输入图 |
-| `黎明之剑-素材/模组/白银帝国/图标源图/先祖林地区域图案-v2.png` | ⑮ 的树；⑪ 要避开它（它是枝杈合围成圆的树形徽记，⑪ 是鹿角带橡叶） |
 
 ## 通用规格（每张都要满足）
 
-- 图标（⑪ ⑫）：正方形 1:1，至少 1024×1024，PNG；主体居中，四周留白约 6%。
-- 背景按每项写的纯色：白 `#FFFFFF`、黑 `#000000` 或品红 `#FF00FF`；无渐变、无纹理、无地面阴影；品红底的图里，主体身上不能出现品红色。
-- 不要文字、水印、签名、边框；光源左上。
+- 不要文字、水印、签名、边框。
+- 需要抠图的图用纯色底：无渐变、无纹理、无地面阴影；品红底的图里，主体身上不能出现品红色。
 - 图标里不要星星、新月、十字、六芒星（会被读成宗教或国旗）。
 - 存放：`黎明之剑-素材/模组/白银帝国/图标源图/`，文件名照每项写的。
-
----
-
-## ⑪ 自然之神信仰 → `图标源图/自然之神信仰标志.png`
-
-- 游戏里：宗教面板与城市旗，最小 22px；官方宗教符号是单色的简洁图形。
-- 要画：鹿角像树枝一样向上分叉成冠，中间夹着一片橡叶（巨鹿阿莫恩）。
-- 避开：翅膀（国徽）、星星、新月、十字；不要像官方已有宗教的符号；**不要画成树**——先祖林地的区域图案已经是一棵树，会撞。
-
-> 中文：纯黑平面图形，纯白背景。一对对称的鹿角从下方一点向上分叉，枝杈像树枝一样展开成冠形，两支鹿角之间夹着一片竖立的橡树叶。线条粗细适中、干净简洁，像一个宗教徽记。没有星星、新月、十字、翅膀、文字、边框。正方形构图，主体居中。
-
-> English: Pure black flat graphic on a pure white background. A symmetrical pair of stag antlers rising from a single point and branching upward like tree limbs into a crown shape, with one upright oak leaf between them. Clean medium-weight lines, simple like a religious emblem. No star, no crescent, no cross, no wings, no text, no border. Square, centered.
-
-- 验收：缩到 22px 认得出「鹿角」，和白银国徽、官方宗教符号都不撞。
-
-## ⑫ 古精灵战吼 → `图标源图/古精灵战吼通知图标.png`
-
-- 游戏里：右侧通知栏，最小 40px，白剪影。
-- 要画：精灵战士的侧脸在呐喊，长发向后飞扬成几道锋利的发束，尖耳明显（原作：发色由金转银，发出古精灵战吼）。
-
-> 中文：纯黑平面剪影，纯白背景。一个精灵战士的侧脸轮廓，张口呐喊，尖耳清晰，长发向后猛烈飞扬，散成四五道锋利的发束，占据画面右半边。粗线条、大块面，整体宽度大于高度。无文字、无边框、无阴影。正方形构图，主体居中。
-
-> English: Pure black flat silhouette on a pure white background. Profile of an elven warrior shouting a battle cry, pointed ear clearly visible, long hair whipping backward into four or five sharp strands that fill the right half. Bold chunky shapes, wider than tall. No text, no border, no shadow. Square, centered.
-
-- 验收：缩到 40px 认得出「呐喊的尖耳侧脸」。
-
-**方案 B：战号角**（40px 下轮廓清楚；侧脸缩小后糊成一团时用它；两个方案都出，由用户挑）
-
-> 中文：纯黑平面剪影，纯白背景。一支古老的弯曲战号角，喇叭口朝右上，号口喷出四五道向后飞扬的锋利发束状丝带，像被号声吹散的长发。粗线条、大块面，整体宽度大于高度。没有星星、新月、十字、文字、边框、阴影。正方形构图，主体居中。
-
-> English: Pure black flat silhouette on a pure white background. An ancient curved war horn with its bell pointing to the upper right, four or five sharp ribbon-like strands streaming backward from the mouth like hair blown by the blast. Bold chunky shapes, wider than tall. No star, no crescent, no cross, no text, no border, no shadow. Square, centered.
-
-- 文件名：方案 B 存为 `图标源图/古精灵战吼通知图标-号角.png`。
 
 ---
 
@@ -111,29 +69,17 @@
 
 ---
 
-## ⑮–⑱ 历史时刻插图
+## ⑯ ⑱ 历史时刻插图
 
-**四张都必须出横幅 4:3（例如 1536×1152），不要竖图**：竖图裁成 456×332 会丢主体。
+**两张都必须出横幅 4:3（例如 1536×1152），不要竖图**：竖图裁成 456×332 会丢主体。
 
 官方历史时刻是棕黄单色墨线速写，四边渐隐。我会用脚本把你的图转成官方色调、裁到 456×332、做渐隐边，所以直接出**单色墨线素描**最好；构图横幅约 4:3，主体居中，四周留出淡出的余地。
-
-### ⑮ 先祖林地 → `图标源图/先祖林地历史时刻.png`
-
-> 中文：单色棕色墨线素描，浅色纸底，横幅 4:3。古老的精灵林地：参天古树之间散落着白色流线型的精灵建筑，一条小河从中流过，细长的石桥跨过河面，林间小路上有一圈刻着符文的石环。线条细腻，排线表现明暗，像旅行家的速写本。无文字。
-
-> English: Monochrome brown ink sketch on light paper, 4:3 landscape. An ancient elven grove: white streamlined elven buildings among towering old trees, a small river winding through, slender stone bridges over it, a ring of rune-carved stones on a forest path. Fine linework with hatching, like a traveller's sketchbook. No text.
 
 ### ⑯ 群星圣殿 → `图标源图/群星圣殿历史时刻.png`
 
 > 中文：单色棕色墨线素描，浅色纸底，横幅 4:3。参考图里的浮空要塞飞过一望无际的丛林上空，尖塔与主殿清晰，底部圆形引擎下方有光晕；要塞周围有几只巨鹰和两三艘小型魔法飞舟伴飞。仰视角度，显出它的庞大。无文字。
 
 > English: Monochrome brown ink sketch on light paper, 4:3 landscape. The floating fortress from the reference flies over an endless jungle, spires and central palace clearly drawn, halos of light under its round engines; a few giant eagles and two or three small magic airships fly alongside. Low angle to show its scale. No text.
-
-### ⑰ 监视塔 → `图标源图/监视塔历史时刻.png`
-
-> 中文：单色棕色墨线素描，浅色纸底，横幅 4:3。异国山丘上一座修长的白色精灵哨塔，塔顶嵌着一颗晶体；塔下一位披斗篷、背长弓的精灵游侠远眺山下陌生的城镇与田野。傍晚，风吹动斗篷。无文字。
-
-> English: Monochrome brown ink sketch on light paper, 4:3 landscape. A slender white elven watchtower on a hill in a foreign land, a crystal set into its tip; below it an elven ranger in a cloak with a longbow on the back gazes out over an unfamiliar town and fields. Evening, the wind tugging the cloak. No text.
 
 ### ⑱ 群星的落幕（P2） → `图标源图/群星的落幕插图.png`
 
@@ -160,10 +106,9 @@
 
 ## 工程这边拿到图后做的事
 
-1. **⑪ ⑫**：`art_pipeline.py` 按白底黑剪影抠图；⑪ 出宗教图标 22/50/100/270、3D 宗教透镜、2D 战略视图、历史时刻印章 166×122；⑫ 出通知 40/100。
-2. **⑬**：裁成 1920×960 的 `LEADER_TSOD_BELSETIA_MORNINGSTAR_LOADING_BACKGROUND`，替换上一批借用的背景。
-3. **⑮–⑱**：`art_pipeline.py texture --moment` 转成 456×332 官方速写样式，登记进 `MomentIllustrations`。
-4. **⑲**：缩放成 825×1024 的备用立绘，登记到对应情绪。
-5. **登记与构建**：图集登记进 `IconTextureAtlases` / `IconDefinitions`；⑫ 替换 `Icons/TsoDSE_Icons_Notifications.sql` 里借用的官方通知图标；构建后在 test-log 记一轮，请用户进游戏看。
+1. **⑬**：裁成 1920×960 的 `LEADER_TSOD_BELSETIA_MORNINGSTAR_LOADING_BACKGROUND`，替换借用的背景。
+2. **⑯ ⑱**：`art_pipeline.py texture --moment` 转成 456×332 官方速写样式，登记进 `MomentIllustrations`。
+3. **⑲**：缩放成 825×1024 的备用立绘，登记到对应情绪。
+4. **⑪ 的派生件**：宗教地图 3D 透镜与 2D 战略视图符号（要 ArtDef 与烘焙，见 [windows-todo.md](windows-todo.md)）。
+5. **登记与构建**：图集登记进 `IconTextureAtlases` / `IconDefinitions`；构建后在 test-log 记一轮，请用户进游戏看。
 6. **素材库**：源图在素材库 `README.md` 与 `catalogue.csv` 登记。
-

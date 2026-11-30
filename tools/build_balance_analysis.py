@@ -17,8 +17,9 @@ def run():
     docs=[
         '# 白银帝国 · 模型与平衡计算（初版定稿）\n',
         '2026-10-27，10-28在§7补誓约石环的外交胜利点。将林地、俄罗斯、强化改良、文美、旅游、外交、人口与遗产预算合并到一个新文档。与[master plan](master-plan.md)相同，沿用已确认v0.4数字；不是新的平衡版本，也不是游戏实测报告。\n',
+        '**读表须知**：本文表格按 v0.4 输入计算，与现行数值（[master plan](master-plan.md) §4、§6.2 与代码）有三处不同。现行是：①文明能力不给未改良林地生产力，相邻古树林 +3、行会再 +2、避难所再 +5；②未改良林地的 +3 文化 +2 信仰由“历史记录”触发（本文按保护地球）；③开局遗产全部随机、不送正在研究的法典，远古市政组合成本 200–290（本文 §8 按法典固定、180–250）。本文只用于看比较口径与量级，绝对数值以 master plan 为准。\n',
         '## 0. 复算与口径\n',
-        '依次运行 `python tools/balance_model.py`、`python tools/diplomacy_model.py`、`python tools/build_balance_analysis.py`。前两者输出JSON和分项报告，最后一条只从JSON构建本文。保存输入为[balance-baseline.json](balance-baseline.json)，输出为[balance-results.json](balance-results.json)与[diplomacy-results.json](diplomacy-results.json)。\n',
+        '依次运行 `python tools/balance_model.py`、`python tools/diplomacy_model.py`、`python tools/build_balance_analysis.py`。前两者输出JSON，最后一条只从JSON构建本文。保存输入为[balance-baseline.json](balance-baseline.json)，输出为[balance-results.json](balance-results.json)与[diplomacy-results.json](diplomacy-results.json)。\n',
         '- 市中心统一固定2食物/1生产；只计实际工作地块，旅游另算未工作有效地块。\n'
         '- 森林本底/魅力建筑、伐木场科技成长均取保存的原版指定数据；俄国地块用冻土，不偷换成草原。\n'
         '- 六项收益直接相加仅为预算，不表示1金币等价1科技。旅游不是文化，也不是外国游客/回合。\n'
@@ -44,7 +45,7 @@ def run():
         table(['终局样本',*LABELS,'地块合计','单独计鲁尔20%后的预算','白银31/预算'],[[r['name'],*(r[k] for k in FIELDS),r['raw_sum'],r['effective_budget'],r['silver_core_ratio']] for r in b['improved_plots']]),
         '\n高卢煤矿分解：平原丘陵2P＋煤2P＋满级矿4P＋鲁尔1P＋匠神1P＝10P，另1食/1文/1信；鲁尔城市20%单独给边际生产2，预算15。采石样本含石头、全部科技成长、银行业金币、石圈和鲁尔，预算13.2。白银核心31对这两种强叠加样本约2.07/2.35倍；没有再给白银加相同城市乘数。\n',
         '生产单项不是始终翻倍：加拿大强化矿早中期4/5P可与白银园林4/5P持平；后期7P对12P约1.71倍。含资源/鲁尔的极高锤矿可能更接近，白银靠食物、文化和信仰补足综合优势。只拿裸矿+1P做比较会低估原版。\n',
-        '来源与成长节点见[强化改良研究](research-improvements-v0.4.md)，匠神+1P/+1信与城市百分比独立计算见[机制审计](mechanic-audit.md)。\n',
+        '来源与成长节点见[强化改良研究](research-improvements-v0.4.md)，匠神+1P/+1信与城市百分比独立计算。\n',
         '## 5. 文美后期地块与城市\n',
         '文美采用较强的同格双条件：惊艳且邻森林/奇观+2文化，同时邻山/自然奇观+2科技。双方都计完整园林/避难所。\n',
         table(['后期7人口',*LABELS,'六项合计'],[[names[r['civ']],*(r[k] for k in FIELDS),r['raw_sum']] for r in b['scenarios'][-1]['rows'] if r['civ'] in ('teddy','silver')]),

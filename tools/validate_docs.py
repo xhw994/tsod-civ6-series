@@ -1,30 +1,26 @@
-"""Check local links, frozen arithmetic, naming uniqueness and quote evidence."""
+"""Check local links, frozen arithmetic, naming uniqueness and quote evidence. Reads only; prints the result."""
 from pathlib import Path
 import json,re
 ROOT=Path(__file__).resolve().parents[1]
 D=ROOT/'docs'
 
 def run():
-    files=['README.md','master-plan.md','impl-plan.md','balance-analysis.md',
-           'assets-needed.md','icon-prompts.md','art-prompts.md','art-production-plan.md',
-           'research/queen-visual-reference.md',
-           'names.md','dialogue-draft.md','ids.md','test-log.md']
+    files=sorted(D.glob('*.md'))+sorted((D/'research').glob('*.md'))
     links=0
-    deferred_output_links=[]
-    for name in files:
-        p=D/name
+    broken=[]
+    for p in files:
         text=p.read_text(encoding='utf-8-sig')
-        assert '\ufffd' not in text,(name,'invalid replacement character')
-        for match in re.findall(r'\]\(([^)]+)\)',text):
+        assert chr(0xFFFD) not in text,(p.name,'invalid replacement character')
+        prose=re.sub(r'`[^`\n]*`','',re.sub(r'```.*?```','',text,flags=re.S))
+        for match in re.findall(r'\]\((<[^>]*>|[^()\s]*(?:\([^()]*\))?[^()]*)\)',prose):
             target=match.strip('<>').split('#')[0]
             if not target or target.startswith(('https:','http:')): continue
-            resolved=p.parent/target
-            if resolved == D/'documentation-check.json':
-                deferred_output_links.append(resolved)
-            else:
-                assert resolved.exists(),(name,target)
+            # art/ and models/ are ignored by Git and exist only on the Windows workstation.
+            local_only=target.startswith(('../art/','../models/'))
+            if not local_only and not (p.parent/target).exists():
+                broken.append((p.name,target))
             links+=1
-    assert (D/'master-plan.md').read_bytes()==(D/'archive'/'master-plan-v1.0.md').read_bytes()
+    assert not broken,broken
     b=json.loads((D/'balance-results.json').read_text(encoding='utf-8'))
     f=json.loads((D/'diplomacy-results.json').read_text(encoding='utf-8'))
     n=json.loads((D/'names-pool.json').read_text(encoding='utf-8'))
@@ -61,13 +57,9 @@ def run():
     assert '用户取消领袖配音、单位语音与TTS' in master
     assert '唤醒群星圣殿' not in master  # replaced by the refit project on 2026-10-28
     out=dict(status='passed',scope='documentation/arithmetic/quote-source only; no game test',
-             active_documents=len(files),local_links=links,unique_city_candidates=51,
+             documents=len(files),local_links=links,unique_city_candidates=51,
              verified_quote_fragments=21,adapted_diplomacy_lines=31,oath_ring_dvp=2,
-             queen_appearance_fragments_checked=len(visual_checks),
-             no_gameplay_features_removed_for_implementation_difficulty=True,
-             custom_voice_cancelled_by_user=True)
-    (D/'documentation-check.json').write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
-    assert all(path.exists() for path in deferred_output_links)
+             queen_appearance_fragments_checked=len(visual_checks))
     print(json.dumps(out,ensure_ascii=False))
 
 if __name__=='__main__': run()

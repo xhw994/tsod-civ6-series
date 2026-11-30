@@ -1,12 +1,12 @@
 # 白银帝国：待办清单
 
-更新于 2026-11-28，对应提交 `a650577`。第一部分要在 Windows 做（SDK、Blender、出图、发布）；第二部分是盒子上还能测或做的。
+对应代码提交 `a650577`。第一部分要在 Windows 做（SDK、Blender、出图、发布）；第二部分是盒子上还能测或做的。
 
 ## 一、Windows 上要做的（按顺序）
 
 | 顺序 | 事项 | 具体做什么 | 建议 |
 |---|---|---|---|
-| 0 | 同步记录和代码 | `docs/` 已进 git。**拉取前先把 Windows 上原有的 `docs/` 整个改名备份**（否则 `git pull` 会因未跟踪文件拒绝），拉完把备份里 `dispatch/**/evidence`、`omp-session` 等本地大文件移回。套件仓库照常 `git pull` | 先做。以盒子推上来的记录为准，备份里有更新的内容再手工并入 |
+| 0 | 同步套件仓库 | 套件仓库 `git pull` | 先做 |
 | 1 | 构建新包 | 工程清单删了 `TsoDSE_Sources.{lua,xml}` 和 `TsoDSE_Text_Accounting.sql`，构建后确认包里没有残留。套件 `scripts/make/build_mod.py src/TSODSilverEmpire.civ6proj`（关游戏后部署）。构建后：`validate_mod.py` 0 错误；`restore_cooked.py src/ArtDefs <包> --check` 0 项（越南保护区链接在内）；`loc_audit.py` 通过；包里有 `ArtDefs/VFX.artdef`；`.modinfo` 里有 `TsoDSE_Compat_Cecil.sql`、`TsoDSE_Text_Compat.sql`、`TsoDSE_Greeting.{lua,xml}` | 工程清单已重新生成，不用手改。用新开局验收，旧存档不会挂上新的修正 |
 | 2 | 新包拷到盒子 | 游戏关着时拷进盒子的 `mods-cooked/` 和游戏 `Mods/` | 紧接着 1 做。盒子上现在装的是旧构建，本批改动都只靠临时补丁测过 |
 | 3 | 群星圣殿阵亡动作 | 被击毁时舰体悬着不动、几秒后消失。推断是网格整体绑在 `Root`，官方死亡动作转别的骨头。改绑到死亡动作会动的骨头，或做一段自己的死亡动画；转 FGX、烘焙 | 只改模型和动画，不加爆炸特效。做完让盒子录屏复验 |
