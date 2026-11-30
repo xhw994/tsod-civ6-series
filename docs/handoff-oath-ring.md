@@ -4,38 +4,58 @@
 
 ## 当前版本
 
-- 采用原著场景的十二根石柱、悬挑环梁、垂旗和中央水池。象牙白、金边和绿叶纹取自图标。正门用宽入口、踏石和绿金冠饰辨认，模型直接贴地。
-- 中央水池已抬高。十二把座椅朝向池心，与柱位一一对应。椅背约为环梁顶高的 10%，座椅圈半径为 3.31 个建模单位。灌木、阔叶和小花集中在内庭座椅外侧，正门通道留空。
-- 完工模型共 28,388 tris。柱环等部分为 23,652 tris，水池为 4,736 tris。共用一套 UV 和一个 Landmark 材质组。BaseColor 中画入叶纹亮部，另有 Normal 和按 `1 − roughness` 制作的 Gloss。原点在地面，正面朝 `-Y`，`Z` 向上，FBX 已三角化并按巨石阵占地定了初始比例。
+- 外形是 v03 分部件模型：十二根带金色花苞顶饰的凹槽石柱和环梁，正门尖拱、两座晶灯与台阶，十一张朝向池心的高背石椅，十一面列国垂旗，符文环形石桌，八丛常春藤，中央抬高的泉池，外缘一圈草地与石沿。
+- 原点在地面，正面朝 `-Y`，`Z` 向上。占地为六边形边心距 162 游戏单位（源模型 ×25.92），高 98.5，泉池半径 70。
+- 共 45,214 三角面：源模型 41,923 面，加 3,291 面反向副本。游戏剔除背面，凡能从某个方向看到背面的面（常春藤 2,972，其余是椅脚、石柱、拱门的小缺口）都补了一张反面。
+- 地块资产 `TSOD_OathRingTile` 有两个网格：`TSOD_OathRingTile`（台基、环梁、石桌、拱门、椅子、旗，17,414 面 / 30,225 顶点）和 `TSOD_OathRingColumns`（石柱与常春藤，25,016 / 55,644）。水池资产 `TSOD_OathRingMovie` 一个网格（2,784 / 4,618）。每个网格的顶点数必须在 65,535 以内，`.ast` 给两个地块网格各写五个状态。
+- 一个 Landmark 材质 `TSOD_OathRing`，2048 的 BaseColor、Normal、Gloss（Gloss = 1 − roughness）。图集由六套源材质的 UV 岛按遮罩重排而成：同一母件的各个实例共用一块，不同内容之间不重叠。法线强度已写进贴图，符文和晶灯的发光叠进 BaseColor，金属度没有对应贴图。
 - 所有文明在市政「外交事务」后可在平坦、无地貌的陆地格建造。见 [设计 §6.5](master-plan.md#65-世界奇观誓约石环) 和 [实测记录](test-log.md)。
 
-| 交付物 | 路径 |
+| 交付物 | 路径（`models/` 不入库） |
 |---|---|
-| 可编辑模型与完整 FBX | [Blender](../models/oath-ring/oath-ring.blend) · [FBX](../models/oath-ring/TSOD_OathRing.fbx) |
-| 最新渲染 | [斜俯视](../models/oath-ring/views/hero.png) · [正视](../models/oath-ring/views/front.png) · [侧视](../models/oath-ring/views/side.png) · [俯视](../models/oath-ring/views/top.png) |
-| 贴图与验证数据 | [贴图](../models/oath-ring/textures) · [FBX 检查](../models/oath-ring/mesh-check.json) · [FGX 回读](../models/oath-ring/civ6/fgx-check.json) |
+| 源模型（只读） | [oath-ring-v03-final.blend](../models/oath-ring/redesign-v02/modular-v03/oath-ring-v03-final.blend) |
+| 工作输出 | [models/oath-ring/v03](../models/oath-ring/v03)：图集、FBX、`oath-ring-v03-atlas.blend` |
+| 预览 | [斜俯视](../models/oath-ring/v03/views/hero.png) · [正视](../models/oath-ring/v03/views/front.png) · [侧视](../models/oath-ring/v03/views/side.png) · [俯视](../models/oath-ring/v03/views/top.png) |
+| 源与图集对比 | [compare](../models/oath-ring/v03/compare)：`source`、`source-plain`（去掉金属与发光）、`atlas` 三组同机位 |
+| 核对数据 | [图集](../models/oath-ring/v03/atlas.json) · [FBX 检查](../models/oath-ring/v03/mesh-check.json) · [FGX 回读](../models/oath-ring/v03/civ6/fgx-check.json) |
 
-## 游戏源码与安装
+## 游戏源码
 
-沿用星舰圣殿的源资产目录、XLP、`.Art.xml` 和 SDK 构建链。奇观走 `WonderMovie` 和 `TileBase`，星舰圣殿走 `Unit`。正式构建直接读取 [src 工程](../src/TSODSilverEmpire.civ6proj)。
+沿用星舰圣殿的源资产目录、XLP、`.Art.xml` 和 SDK 构建链。奇观走 `WonderMovie` 和 `TileBase`。正式构建直接读取 [src 工程](../src/TSODSilverEmpire.civ6proj)，模组 GUID 为 `ee886c1e-b449-4f75-8fd6-c130914b33d6`。
 
-1. [WonderMovie.artdef](../src/ArtDefs/WonderMovie.artdef) 中的建筑类型指向 [TSOD_OathRingMovie.xlp](../src/XLPs/TSOD_OathRingMovie.xlp)。`TSOD_OathRingMovie.ast` 的主模型是水池，通过根节点挂载 `TSOD_OathRingTile`，其余主体由 `TileBase` 提供。`.ast`、`.geo/.fgx`、`.mtl`、`.tex/.dds` 分别在 `src/Assets`、`Geometries`、`Materials`、`Textures`。
-2. [Buildings.artdef](../src/ArtDefs/Buildings.artdef) 指向 [StrategicView.artdef](../src/ArtDefs/StrategicView.artdef) 的施工、完工、掠夺条目。[TSOD_OathRingStrategic.xlp](../src/XLPs/TSOD_OathRingStrategic.xlp) 有完工和施工的可见、已探索四张精灵，掠夺条目复用完工精灵。
-3. [TSODSilverEmpire.Art.xml](../src/TSODSilverEmpire.Art.xml) 登记三套封包。官方构建生成 `.dep` 和 `.modinfo`，由现有 `UpdateArt` 加载。Windows 和 macOS 均有 `TSOD_OathRingMovie.blp`、`landmarks/TSOD_OathRingTile.blp`、`strategicview/TSOD_OathRingStrategic.blp` 和共享纹理。
+1. [WonderMovie.artdef](../src/ArtDefs/WonderMovie.artdef) 中的建筑类型指向 [TSOD_OathRingMovie.xlp](../src/XLPs/TSOD_OathRingMovie.xlp)。`TSOD_OathRingMovie.ast` 的主模型是水池，通过根节点挂载 `TSOD_OathRingTile`，其余主体由 `TileBase` 提供。掠夺态两个资产都用 `DefaultBurnMaterial`。
+2. [Buildings.artdef](../src/ArtDefs/Buildings.artdef) 指向 [StrategicView.artdef](../src/ArtDefs/StrategicView.artdef) 的施工、完工、掠夺条目。[TSOD_OathRingStrategic.xlp](../src/XLPs/TSOD_OathRingStrategic.xlp) 有完工和施工的可见、已探索四张精灵，掠夺条目复用完工精灵。精灵由模型渲染经 `strategic_texture` 加深色描边，迷雾版用官方赭色阶。
+3. [TSODSilverEmpire.Art.xml](../src/TSODSilverEmpire.Art.xml) 登记三套封包。官方构建生成 `.dep` 和 `.modinfo`，由现有 `UpdateArt` 加载。
 
-模组 GUID 为 `ee886c1e-b449-4f75-8fd6-c130914b33d6`。[隔离构建包](../models/oath-ring/staged/Mods/TSODSilverEmpire) 和 [回退备份](../models/oath-ring/staged/backup-before-oath-ring-20261122-233823)（含巨石阵占位版的 `.modinfo`、`.dep`、两份 ArtDef 和新增文件清单）在 `models/`。
-
-石环的源码、资产和三个生成脚本在 Git 里。`models/` 受项目 `.gitignore` 忽略，Blender 源档和核对记录需随工作区另行保留。
+图标 `ICON_BUILDING_TSOD_SILVER_OATH_RING` 是模型渲染（32、38、50、80、128、256）。登记在 `TsoDSE_Icons_Content.sql`：迷雾图集只有 38 号，读正常图标的 38 号文件。`src/Textures` 的 6 张 `_FOW` 贴图和 `TsoDSE_UITextures.xlp` 里对应的条目没有图标引用。图标源图在素材库 `模组/白银帝国/图标源图/誓约石环奇观.png`。
 
 ## 复现入口
 
-- 仅重新构建游戏包时，从 `src` 运行 `python -B -X utf8 'C:/Users/xegna/.codex/skills/civ6-modding/scripts/make/build_mod.py' TSODSilverEmpire.civ6proj --to <隔离用户目录的绝对路径>`。对输出包运行同一技能里的 `validate_mod.py` 和 `restore_cooked.py <src/ArtDefs> <输出包> --check`。
-- 修改网格或贴图时，[oath_ring_textures.py](../tools/oath_ring_textures.py) 生成贴图，[oath_ring_model.py](../tools/oath_ring_model.py) 由 Blender 生成源场景、FBX 与渲染，[oath_ring_civ6.py](../tools/oath_ring_civ6.py) 用 SDK FBX 导入器转换、用 CivNexus6 回读，并写入游戏源码。转换脚本的 `--help` 列出 SDK pantry、导入 DLL 和 CivNexus6 参数。
-- 核查路线参照 Civ VI 模组技能 `domains/model3d/tilebase-fbx.md`、`wonder-art-link.md`、`wonder-strategic-sprite.md` 和 `domains/build/cooker/check-staged-output.md`。备份旁的部署脚本只用于从巨石阵占位版迁移。
+从仓库根目录依次运行。`<blend>` 是源模型，`<work>` 是 `models/oath-ring/v03`，Blender 一律 `-b` 无界面。
+
+| 步 | 命令 | 做什么 |
+|---:|---|---|
+| 1 | `blender -b <blend> --python tools/oath_ring_model.py -- dump <work>` | 导出三角化后的网格数据与材质表 |
+| 2 | `python tools/oath_ring_textures.py <work> models/oath-ring/redesign-v02/modular-v03/textures` | 图集与新 UV（约 3 分钟） |
+| 3 | `blender -b <blend> --python tools/oath_ring_model.py -- export <work>` | 反向副本、分网格、缩放、三个 FBX、逐角数据 |
+| 4 | `blender -b --factory-startup --python tools/oath_ring_model.py -- render <work> <blend>` | 对比图、预览、战略视图与图标底图；省掉 `<blend>` 就不画对比 |
+| 5 | `python tools/oath_ring_civ6.py <work> --pantry <SDK Assets 的 Civ6/pantry> --importer <AssetEditor/FbxImporter_Release.dll> --nexus <带命令行的 CivNexus6 目录>` | FGX、`.geo`、`.ast` 状态、贴图、精灵写入 `src/` |
+| 6 | `python tools/oath_ring_icons.py <work> --suite <civ6-modding-suite> --source <素材库源图路径>` | 图标；源图已存在时先改名备份 |
+
+本机的 CivNexus6 在 `models/star-temple/toolchain/civnexus6/bin`。构建检查用套件 `scripts/make/build_mod.py <工程> --to <隔离目录>`，再跑 `validate_mod.py` 和 `restore_cooked.py <src/ArtDefs> <输出包> --check`。
+
+转换链的两个坑：
+
+- SDK 的 `FbxImporter` 不写 Tangent / Binormal，烘焙后顶点切线字节全为 0，法线贴图没有切线基。第 5 步先用导入器转换并逐面回读，再把 Blender 的切线写进 CN6，用 CivNexus6 `overwrite` 灌进官方地标格式的宿主 FGX（pantry 的 `WON_Stonehenge_StoneS.fgx`）。
+- 宿主保留自己的名字和地图摆放偏移；[oath_ring_fgx.cs](../tools/oath_ring_fgx.cs) 把模型、骨骼名和摆放改回导入器的值。不改的话石环会偏出格子。CivNexus6 只写 16 位索引，所以每个网格限 65,535 顶点。
+
+源模型的搭建脚本 `tools/oath_ring_v03_*.py` 未入库；当前链路只读终稿 `.blend`。
 
 ## 验收证据和下一步
 
-- FBX 回读和 FGX 逐三角面对照通过，UV 匹配，法线最大角误差低于 0.04°。SDK 构建、安装清单、ArtDef 和包哈希核对通过。
-- 实机已看（[test-log](test-log.md) 第十四轮）：施工占位、完工模型、完工弹窗、掠夺态（读档后仍在）、修复、迷雾下的 3D 模型和战略视图精灵，都正常。第二十六轮发现迷雾战略视图里石环太淡，精灵源图已加描边、改赭色阶，待烘焙复看。玩法：建成外交胜利点 +2、同盟点数增速、随城易手见同一记录的 T17。
-- 当前为静态 WonderMovie，没有专属施工动画或运镜。
-- 剩下的只有外形：在 Blender 里再看一遍，没有明确想改的地方就定稿（见 [windows-todo](windows-todo.md)）。
+- 导入器 FGX 与最终 FGX 逐三角面对照 Blender：45,214 面全部配对且绕序一致，位置差 ≤0.00005，法线 ≤0.06°，切线与副切线 ≤0.04°。UV 一致，只有 66 个角点被导入器按约 1 个像素焊并。
+- 图集渲染对“去掉金属与发光的源模型”，五个机位平均像素差 0.75–1.11 / 255。
+- 隔离构建成功，`validate_mod` 0 错误，ArtDef 核对 0 项。烘焙包里地块网格的顶点切线全部非零，两个网格各自的索引范围正确（共 42,430 面），抽样的三角面与源一致。
+- 当前版本还没进过游戏。要在 Linux 盒子看：施工占位、完工模型（石柱和常春藤这第二个网格是否显示、常春藤有没有洞、法线光照有没有异样、金边和晶灯的亮度、大小和贴地）、完工弹窗、掠夺（水池是否还在，[test-log](test-log.md) 第二十五轮记到掠夺后水池消失）与读档、修复、迷雾 3D、有视野和迷雾的战略视图精灵、生产列表与百科里的图标、`Database.log` / `Modding.log` / `ArtDef.log` 无新错误。
+- 为静态 WonderMovie，没有专属施工动画或运镜。
+- 玩法实测见 [test-log](test-log.md)：建成外交胜利点 +2、同盟点数增速、随城易手记在 T17。
