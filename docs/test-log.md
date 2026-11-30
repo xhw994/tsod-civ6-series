@@ -791,6 +791,51 @@ Dylan 的决定：静谧花园出现在载入画面与百科的特色列表里�
 - 官方提前植树的越南只有选址偏好（`VietnamSettlePreferences`），没有种树偏好。
 - 结论：没有数据层写法，不做。
 
+## 2026-11-30 Windows 构建、烘焙新图、拷到盒子（只做离线检查）
+
+提交 `8656dfa`（基于 `48f07b2`，`src/` 里的代码、数据、文本是 `a650577` 的内容）。套件 `7f353b8`。
+
+### Dylan 的决定
+
+- 构建并烘焙新图，把包拷回盒子复测；暂不发布。
+
+### ⑬ 载入画面背景
+
+- 源图 `art/scenes/13_loading_bg_2048x1024.png` 复制到素材库 `图标源图/载入画面背景.png`（逐字节相同），在素材库 `README.md` 与 `catalogue.csv` 登记。
+- 做成 1920×960 的 `LEADER_TSOD_BELSETIA_MORNINGSTAR_LOADING_BACKGROUND`（载入画面）和 `…_BACKGROUND`（开局设置界面），两张内容相同，原先都是借来的尘世黎明号图。`.tex`、XLP、`LoadingInfo`、`Players.PortraitBackground` 原样。
+- 对照出图规格：尺寸、格式、晨光、白墙与细长桥、密林与河、右上空中浮空要塞、中下部无人物、无文字水印，符合。出入：王庭架在河边的连拱高台和长桥上，不是肋骨状弧架托在河道正上方；浮空要塞的造型与概念图不同；舰身有一圈装饰性发光符文。
+
+### 构建与离线检查
+
+- 本机游戏在运行，用 `build_mod.py src/TSODSilverEmpire.civ6proj --to Cooked` 构建到仓库内忽略目录：173 个文件，Windows、macOS 各 7 个 BLP，`.dep` 在，烘焙日志无错误和警告。
+- `validate_mod` 0 错误；`restore_cooked --check` 0 项，`Districts.artdef` 里越南保护区链接在；`loc_audit` 通过（中英各 198 个 tag）。
+- 包里有 `ArtDefs/VFX.artdef`；`.modinfo` 里有 `TsoDSE_Compat_Cecil.sql`、`TsoDSE_Text_Compat.sql`、`TsoDSE_Greeting.{lua,xml}`；没有 `TsoDSE_Sources.{lua,xml}`、`TsoDSE_Text_Accounting.sql`。与 11-28 的包相比少且只少这三个文件。
+- 数据库加载测试：`--prefix TSOD --skip TsoDSE_IG_Compat_Cecil` 与 `--prefix TSOD_SILVER --prefix BELSETIA_MORNINGSTAR` 两种口径都是语句错误 0、新增外键违例 0。只用 `--prefix TSOD` 会清掉塞西尔的行，报一条塞西尔领袖特性的假外键违例。
+- `modifier_lint` 0 错误（9 条提示）；`lua_lint` 0 错误（28 条提示）；LuaJIT 桩 7 个文件全过。
+
+### 新图进包的证据（`TsoDSE_UITextures.blp`，Windows 与 macOS 逐字节相同）
+
+- 条目 104 → 113。新增 9 项：阿莫恩宗教图标 22/50/100/270、战吼通知 40/100、先祖林地与监视塔时刻图、`PM_FoundedReligion_TsoDSE_Amorn`，记录里的尺寸与源 `.dds` 一致。
+- 先祖林地区域图标 14 项的记录与 11-28 的包不同，其余可比对的 85 项相同。
+- 两张领袖背景的像素逐字节在包里，旧借图的像素不在。
+- 登记行指向这些名字：`TsoDSE_Icons_{Content,Amorn,Notifications}.sql`、三条 `MomentIllustrations`（`TsoDSE_District.sql`、`TsoDSE_Watchtower.sql`、`TsoDSE_Religion_Amorn.sql`）。
+
+### 创立印章对照
+
+- 导出 `art/generated/preview/PM_FoundedReligion_TsoDSE_Amorn.png`，与官方佛教、天主教印章按官方界面偏移叠在创立圣典上的合成图 `founding-stamp-compare.png` 在同一目录（`art/` 不入库）。
+- 差别：官方印章顺着书页斜放、较小、半透明（最大不透明度 194/255）；我们的正放、较大、全不透明，左侧鹿角伸到书页边缘。贴图未改，等 Dylan 看。
+
+### 拷到盒子
+
+- 盒子游戏未运行。删掉两处旧目录后解包：`~/Workspace/mods-cooked/TSODSilverEmpire/` 和游戏 `Mods/TSODSilverEmpire/`。两处各 173 个文件，sha256 与本机构建逐个一致。拷之前两处是同一个 11-28 构建。
+
+### 没做
+
+- 本机游戏 `Mods/` 里是 11-28 的构建。
+- ⑯⑱ 只有彩色版，清单要单色墨线，没有登记；⑲ 没做。
+- 女皇立绘没换：游戏里的贴图出自 `加工图/_backup_r0_20261129/` 的版本（逐像素比对），`加工图/` 现有的同名文件是另一版。
+- 游戏内一项都没看。
+
 ## 2026-11-30 第二十四轮：Windows 新构建的包回归（Linux 盒子，Steam 离线）
 
 包：`mods-cooked/` 11-30 00:19 的 Windows 构建，脚本、数据、文本与仓库 `a650577` 逐文件一致，未打任何补丁。白银（贝尔塞提娅）开局，阿莫恩宗教开关打开。零 `Runtime Error`、零 Gameplay 数据库错误。

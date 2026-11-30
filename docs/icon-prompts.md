@@ -1,6 +1,6 @@
 # 待生成图片：提示词与规格（白银帝国）
 
-还差 4 项：⑬ ⑯ ⑱ 和可选的 ⑲（⑯ 重做中）。每项只要 1 张图；抠图、缩放到全部尺寸、FOW、DDS 与登记都由工程这边的 agent 做，生图的人只负责出图和按文件名存放。原作者许可本系列使用 AI 生成的美术，所以缺的图都照这里生成。
+还差 3 项：⑯ ⑱ 和可选的 ⑲（⑯ 重做中）。每项只要 1 张图；抠图、缩放到全部尺寸、FOW、DDS 与登记都由工程这边的 agent 做，生图的人只负责出图和按文件名存放。原作者许可本系列使用 AI 生成的美术，所以缺的图都照这里生成。
 
 已经收到、不用再出的：见下面的「已收到」表。女皇立绘也有了（`黎明之剑-素材/模组/白银帝国/加工图/` 的四张），领袖头像直接从平静版裁出。
 
@@ -8,7 +8,6 @@
 
 | # | 资产 | 类 | 游戏里在哪、最小多大 | 要出的图 | 优先 |
 |---|---|---|---|---|---|
-| ⑬ | 载入画面背景 | 大图 | 1920×960 | 横幅彩绘 | P1 |
 | ⑯ | 群星圣殿历史时刻 | 时刻 | 历史时刻弹窗 456×332 | 单色墨线速写，横幅 4:3 | P1 |
 | ⑱ | 群星的落幕插图 | 时刻 / 宣传 | 同上；也可作封面素材 | 单色墨线速写，横幅 4:3 | P2 |
 | ⑲ | 女皇其它表情（可选） | 立绘 | 外交画面 825×1024 | 照立绘改表情，品红底 | P2 |
@@ -33,6 +32,7 @@
 | ⑫ | 古精灵战吼通知 | `古精灵战吼通知图标-号角.png`（用户定号角版） |
 | ⑮ | 先祖林地历史时刻 | `先祖林地历史时刻.png` |
 | ⑰ | 监视塔历史时刻 | `监视塔历史时刻.png` |
+| ⑬ | 载入画面与开局设置界面背景 | `载入画面背景.png`（精灵王城与浮空要塞，2048×1024；缩到 1920×960） |
 | ⑭ | 外交场景背景 | `外交场景背景.png`（精灵圆桌议会大厅，已定稿） |
 
 ## 风格参考图
@@ -41,9 +41,8 @@
 
 | 图 | 用于 |
 |---|---|
-| `TSODSilverEmpire/art/star-temple/star-temple-concept-v1.png` | ⑬ ⑯ ⑱ 里的群星圣殿 |
-| `黎明之剑-素材/模组/白银帝国/图标源图/外交场景背景.png` | ⑬ 的色调与明亮感 |
-| `黎明之剑-素材/模组/白银帝国/加工图/贝尔塞提娅-立绘-平静-油画底.png` | ⑬ 的画风；⑲ 的输入图 |
+| `TSODSilverEmpire/art/star-temple/star-temple-concept-v1.png` | ⑯ ⑱ 里的群星圣殿 |
+| `黎明之剑-素材/模组/白银帝国/加工图/贝尔塞提娅-立绘-平静-油画底.png` | ⑲ 的输入图 |
 
 ## 通用规格（每张都要满足）
 
@@ -54,24 +53,11 @@
 
 ---
 
-## ⑬ 载入画面背景 → `图标源图/载入画面背景.png`
-
-- 游戏里：开局载入画面，1920×960。中央偏左会盖一条约占画宽三成的半透明文字栏，中央偏右站着女皇立绘，所以关键景物放在画面左侧和右上方，中下部不放最抢眼的东西。
-- 场景（原作第 1043 章）：清晨的精灵王城，城在密林深处；白色高墙、流线型屋顶、高挑纤细的桥；一条河穿城而过，河道中段，纯白的精灵王庭被一百七十七道肋骨般的弧形骨架托在半空；西侧天空里群星圣殿正低速飞过。
-- 画风附上女皇立绘（油画底版）作参考，圣殿外形附上 `star-temple-concept-v1.png`。
-- 外交场景背景已经定稿（明亮通透的白色大理石、翠绿与暖金，文件 `图标源图/外交场景背景.png`）。⑬ 附上它作画风参考，用同样明亮的色调，不要画成暗色调。
-
-> 中文：横幅 2:1 风景插画，二次元油画厚涂风格，和参考立绘同一画风。清晨的精灵王城藏在茂密的热带丛林里：洁白的高墙、流线型的屋顶、细长的高桥连接各城区，一条波光粼粼的河穿城而过；画面左侧，纯白的王庭宫殿被许多道肋骨般的弧形骨架高高托起，悬在河道上空；右上方天空里，参考图中的浮空要塞正缓缓飞过，底部引擎泛着淡蓝光。晨光从森林后升起，暖金与翠绿为主调。画面中下部保持开阔，不放人物，不要文字。
-
-> English: Wide 2:1 landscape illustration in anime oil-painting style, matching the reference portrait. The elven royal city at dawn, hidden in dense tropical jungle: pure white walls, streamlined roofs, tall slender bridges linking the districts, a glittering river running through the city. On the left, a pure white palace is held high above the river by many rib-like curved arches. In the upper right sky, the floating fortress from the reference drifts slowly past, its engines glowing pale blue. Morning light rising behind the forest, warm gold and jade green. Keep the lower middle open, no people, no text.
-
-- 验收：缩成缩略图也能认出「悬在河上的白色宫殿」和「天上的浮城」。
-
----
-
 ## ⑯ ⑱ 历史时刻插图
 
 **两张都必须出横幅 4:3（例如 1536×1152），不要竖图**：竖图裁成 456×332 会丢主体。
+
+`art/scenes/` 里有这两张的彩色版（`16_star_temple_fullcolor.jpg`、`18_fall_of_stars_fullcolor.jpg`），不是单色墨线，没有登记。
 
 官方历史时刻是棕黄单色墨线速写，四边渐隐。我会用脚本把你的图转成官方色调、裁到 456×332、做渐隐边，所以直接出**单色墨线素描**最好；构图横幅约 4:3，主体居中，四周留出淡出的余地。
 
@@ -106,9 +92,8 @@
 
 ## 工程这边拿到图后做的事
 
-1. **⑬**：裁成 1920×960 的 `LEADER_TSOD_BELSETIA_MORNINGSTAR_LOADING_BACKGROUND`，替换借用的背景。
-2. **⑯ ⑱**：`art_pipeline.py texture --moment` 转成 456×332 官方速写样式，登记进 `MomentIllustrations`。
-3. **⑲**：缩放成 825×1024 的备用立绘，登记到对应情绪。
-4. **⑪ 的派生件**：宗教地图 3D 透镜与 2D 战略视图符号（要 ArtDef 与烘焙，见 [windows-todo.md](windows-todo.md)）。
-5. **登记与构建**：图集登记进 `IconTextureAtlases` / `IconDefinitions`；构建后在 test-log 记一轮，请用户进游戏看。
-6. **素材库**：源图在素材库 `README.md` 与 `catalogue.csv` 登记。
+1. **⑯ ⑱**：`art_pipeline.py texture --moment` 转成 456×332 官方速写样式，登记进 `MomentIllustrations`。
+2. **⑲**：缩放成 825×1024 的备用立绘，登记到对应情绪。
+3. **⑪ 的派生件**：宗教地图 3D 透镜与 2D 战略视图符号（要 ArtDef 与烘焙，见 [windows-todo.md](windows-todo.md)）。
+4. **登记与构建**：图集登记进 `IconTextureAtlases` / `IconDefinitions`；构建后在 test-log 记一轮，请用户进游戏看。
+5. **素材库**：源图在素材库 `README.md` 与 `catalogue.csv` 登记。
