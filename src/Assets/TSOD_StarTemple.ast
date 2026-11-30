@@ -18,11 +18,11 @@
           </Element>
           <Element>
             <m_SlotName text="DEATH_1" />
-            <m_AnimationName text="GDR_Death" />
+            <m_AnimationName text="TSOD_StarTemple_Death" />
           </Element>
           <Element>
             <m_SlotName text="DEATH_A" />
-            <m_AnimationName text="GDR_Death" />
+            <m_AnimationName text="TSOD_StarTemple_Death" />
           </Element>
           <Element>
             <m_SlotName text="RUN_COMBAT" />
@@ -169,56 +169,28 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="StarTemple_Hull" />
+                  <m_ObjectName text="StarTemple_Deck" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
               </m_Values>
             </m_Values>
-            <m_GroupName text="StarTemple_Hull" />
-            <m_MeshName text="StarTemple_Hull" />
+            <m_GroupName text="StarTemple_Deck" />
+            <m_MeshName text="StarTemple_Deck" />
             <m_StateName text="Default" />
           </Element>
           <Element>
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="StarTemple_Garden" />
+                  <m_ObjectName text="StarTemple_Keel" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
               </m_Values>
             </m_Values>
-            <m_GroupName text="StarTemple_Garden" />
-            <m_MeshName text="StarTemple_Garden" />
-            <m_StateName text="Default" />
-          </Element>
-          <Element>
-            <m_Values>
-              <m_Values>
-                <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="StarTemple_Palace" />
-                  <m_eObjectType>MATERIAL</m_eObjectType>
-                  <m_ParamName text="Material" />
-                </Element>
-              </m_Values>
-            </m_Values>
-            <m_GroupName text="StarTemple_Palace" />
-            <m_MeshName text="StarTemple_Palace" />
-            <m_StateName text="Default" />
-          </Element>
-          <Element>
-            <m_Values>
-              <m_Values>
-                <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="StarTemple_Engine" />
-                  <m_eObjectType>MATERIAL</m_eObjectType>
-                  <m_ParamName text="Material" />
-                </Element>
-              </m_Values>
-            </m_Values>
-            <m_GroupName text="StarTemple_Engine" />
-            <m_MeshName text="StarTemple_Engine" />
+            <m_GroupName text="StarTemple_Keel" />
+            <m_MeshName text="StarTemple_Keel" />
             <m_StateName text="Default" />
           </Element>
         </m_GroupStates>

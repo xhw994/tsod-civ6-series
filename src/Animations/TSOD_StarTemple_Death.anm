@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<AssetObjects..AnimationInstance>
+  <m_CookParams>
+    <m_Values />
+  </m_CookParams>
+  <m_Version>
+    <major>1</major>
+    <minor>0</minor>
+    <build>0</build>
+    <revision>0</revision>
+  </m_Version>
+  <m_fDuration>4.666667</m_fDuration>
+  <m_SourceFilePath text="" />
+  <m_SourceObjectName text="TSOD_StarTemple_Death" />
+  <m_ImportedTime>0</m_ImportedTime>
+  <m_ExportedTime>4137160573</m_ExportedTime>
+  <m_ClassName text="Unit" />
+  <m_DataFiles>
+    <Element>
+      <m_ID text="GR2" />
+      <m_RelativePath text="TSOD_StarTemple_Death.fgx" />
+    </Element>
+  </m_DataFiles>
+  <m_Name text="TSOD_StarTemple_Death" />
+  <m_Description text="" />
+  <m_Tags>
+    <Element text="Unit" />
+  </m_Tags>
+</AssetObjects..AnimationInstance>

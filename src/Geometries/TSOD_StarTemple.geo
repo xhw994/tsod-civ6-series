@@ -11,56 +11,30 @@
   </m_Version>
   <m_Meshes>
     <Element>
-      <m_Name text="StarTemple_Hull" />
+      <m_Name text="StarTemple_Deck" />
       <m_Groups>
         <Element>
-          <m_Name text="StarTemple_Hull" />
+          <m_Name text="StarTemple_Deck" />
           <m_nFirstPrim>0</m_nFirstPrim>
-          <m_nPrims>5236</m_nPrims>
+          <m_nPrims>16151</m_nPrims>
         </Element>
       </m_Groups>
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
-      <m_nPrimitiveCount>5236</m_nPrimitiveCount>
-      <m_nVertexCount>10063</m_nVertexCount>
+      <m_nPrimitiveCount>16151</m_nPrimitiveCount>
+      <m_nVertexCount>25182</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="StarTemple_Garden" />
+      <m_Name text="StarTemple_Keel" />
       <m_Groups>
         <Element>
-          <m_Name text="StarTemple_Garden" />
+          <m_Name text="StarTemple_Keel" />
           <m_nFirstPrim>0</m_nFirstPrim>
-          <m_nPrims>1936</m_nPrims>
+          <m_nPrims>19285</m_nPrims>
         </Element>
       </m_Groups>
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
-      <m_nPrimitiveCount>1936</m_nPrimitiveCount>
-      <m_nVertexCount>2357</m_nVertexCount>
-    </Element>
-    <Element>
-      <m_Name text="StarTemple_Palace" />
-      <m_Groups>
-        <Element>
-          <m_Name text="StarTemple_Palace" />
-          <m_nFirstPrim>0</m_nFirstPrim>
-          <m_nPrims>4388</m_nPrims>
-        </Element>
-      </m_Groups>
-      <m_nBoundBoneCount>1</m_nBoundBoneCount>
-      <m_nPrimitiveCount>4388</m_nPrimitiveCount>
-      <m_nVertexCount>3641</m_nVertexCount>
-    </Element>
-    <Element>
-      <m_Name text="StarTemple_Engine" />
-      <m_Groups>
-        <Element>
-          <m_Name text="StarTemple_Engine" />
-          <m_nFirstPrim>0</m_nFirstPrim>
-          <m_nPrims>2952</m_nPrims>
-        </Element>
-      </m_Groups>
-      <m_nBoundBoneCount>1</m_nBoundBoneCount>
-      <m_nPrimitiveCount>2952</m_nPrimitiveCount>
-      <m_nVertexCount>3138</m_nVertexCount>
+      <m_nPrimitiveCount>19285</m_nPrimitiveCount>
+      <m_nVertexCount>21351</m_nVertexCount>
     </Element>
   </m_Meshes>
   <m_Bones>
