@@ -479,7 +479,7 @@ SecretSocieties (SecretSocietyType, Name, Description, DiscoveryText, Membership
 | 2848749321 自然控制机器-深绿 | **自然奇观 100**（不是部落村庄） | 一级 `MODIFIER_PLAYER_ADJUST_FEATURE_UNLOCK`（`FEATURE_FOREST` + `CIVIC_CODE_OF_LAWS`）提前种树，该修正类型定义在越南包，mod 声明了依赖；三级「无改良的树林/雨林 +3 生产力」用官方需求组 `PLOT_HAS_FOREST_NO_IMPROVEMENT_REQUIREMENTS`；三级引用了不存在的修正 `NATURAL_PLOT_YIELD_GOLD_1` | 克隆官方脚本，查表取图 | 无 |
 | 2839817606 达贡密教 | 部落村庄 70（与虚空吟唱者共用） | 每级送「深潜者」（借长枪兵模型，`IGNORE_SHORES` + `EMBARK_UNIT_PASS` 做两栖）；深潜者可建海上改良「深渊漩涡」；祭坛替纪念碑 | 克隆官方脚本 | 无 |
 
-共同框架：各 mod 都建同一张表 `Mod_SecretSocietyPopupData`（从 `Governors.PortraitImageSelected` 取图），并 `ImportFiles` 一份 `TechAndCivicUnlockables_FuzzleSecretSocieties.lua`（官方 `TechAndCivicUnlockables.lua` 第 264 行按前缀通配 include，官方埃塞俄比亚版写死了炼金学会、镀金宝库）。弹窗两种做法：PPK 式 = `ReplaceUIScript` 一个 `include("SecretSocietyPopup")` 后再挂第二个监听器补图；克隆式 = 整份复制官方脚本改成查表。两种都占同一个 `LuaContext`，多个结社 mod 同开时只有一份生效，但查的是同一张表，所以都能显示。
+共同框架：各 mod 都建同一张表 `Mod_SecretSocietyPopupData`（从 `Governors.PortraitImageSelected` 取图），并 `ImportFiles` 一份 `TechAndCivicUnlockables_FuzzleSecretSocieties.lua`（官方 `TechAndCivicUnlockables.lua` 第 264 行按前缀通配 include，官方埃塞俄比亚版写死了炼金学会、镀金宝库）。弹窗两种做法：PPK 式（千古歌、蒸汽机、后来下的 Paragons）= `ReplaceUIScript` 一个 `include("SecretSocietyPopup")` 的脚本，再挂第二个监听器补图；克隆式（深绿、达贡、Fuzzle 两个）= 用 `ImportFiles` 放一个**同名的 `SecretSocietyPopup.lua`**（整份复制官方脚本、改成查表）覆盖官方文件，没有 `ReplaceUIScript`。多个结社 mod 同开时同名文件只有一份生效，PPK 的 `include` 拿到的就是它；查的都是同一张 `Mod_SecretSocietyPopupData`，所以图一般能显示（没有逐组实测）。第二批 5 个 mod（2471117981、2943003598、3102595288、2787079756、2566402054）里前两个只改数值、不加新结社，后三个都处理了弹窗。
 白银参考：白银 `TsoDSE_CivTrait.sql` 已用同一修正（`CIVIC_MYSTICISM`）并声明越南包依赖，做法与深绿一致。
 
 ### 9.2 实测（盒子，CultTest 分组 = 官方 + 上面四个 mod，风云变幻小地图，第 1 回合，调试端口驱动）
