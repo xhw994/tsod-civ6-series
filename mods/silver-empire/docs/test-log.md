@@ -975,3 +975,9 @@ Dylan 的决定：静谧花园出现在载入画面与百科的特色列表里�
 - ⑯、⑱、⑳ 时刻图（Nano Banana 工具连不上）。
 - 工坊横版封面两张未定，方图缺。
 - 领袖头像图标仍裁自上一版立绘。
+
+## 2026-11-30 Windows 构建：领袖头像换新立绘、工坊方图（只做离线检查）
+
+- 领袖头像图标 8 个尺寸改裁自现在的平静立绘（`tools/make_art.py icon`），圆形、近黑底、边距同原图标；`.tex` 与登记不变。
+- 工坊方图 1024×1024（`tools/make_cover.py --layout square`，303 KB）：女皇上身近景，圣殿在右上，石环在其后；成品在 `art/generated/`，不入库、未上传。
+- 构建部署到本机 Mods，157 个文件；`validate_mod` 0 错误，`restore_cooked --check` 0 项，`loc_audit` 通过，数据库加载测试语句错误 0、新增外键违例 0，Lua 桩 7 个文件 0 失败，`validate_docs` 通过。

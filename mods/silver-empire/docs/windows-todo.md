@@ -8,9 +8,8 @@
 |---|---|---|---|
 | 0 | 同步 | — | 白银与套件仓库 `git pull` |
 | 1 | 历史时刻图 ⑯、⑳（⑱ 只做资产） | 没做：生图工具 Nano Banana 连不上。⑯ 没有插画行，⑳ 借官方插画 | 照 [icon-prompts.md](icon-prompts.md) 出图、接入、构建、拷到盒子 |
-| 2 | 工坊封面和文案 | 横版封面两张在 `art/generated/`（`TSODSilverEmpire_cover_wide.jpg`、`TSODSilverEmpire_cover_banner.jpg`），未定；方图缺。README / 简介没写 | 选定版式、补方图；README / 简介按系列版式 |
+| 2 | 工坊封面和文案 | 封面三张在 `art/generated/`：方图 `TSODSilverEmpire_cover_square.jpg`（上传器预览用）、横版 `_wide.jpg`、`_banner.jpg`，未定。README / 简介由盒子起草 | 看封面定稿；README / 简介按系列版式 |
 | 3 | 发布 | 未发布 | 盒子复验过后干净检出构建、上传创意工坊。上传前要明确点头 |
-| — | 领袖头像图标 | 裁自上一版立绘，耳坠、冠饰、项链与现在的立绘不同 | 视情况重裁 |
 | — | 先祖林地、监视塔地图模型 | 官方占位 | 首版保留占位 |
 
 石环的 6 张 `_FOW` 贴图在 `TsoDSE_UITextures.xlp` 和 `src/Textures/` 里保留，没有图标引用。⑪ 派生的宗教透镜和战略视图符号首版可不做。
