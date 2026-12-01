@@ -317,7 +317,7 @@
 
 ## 12. 原作出处
 
-全文源：`C:/Users/xegna/Documents/Workspace/Civ6 modding/黎明之剑-素材/小说/`六份UTF-8校对本，引用行号均为对应卷1-based行。
+全文源：`library/小说/`六份UTF-8校对本，引用行号均为对应卷1-based行。
 
 | 章节 | 主题 | 文档入口 |
 |---|---|---|

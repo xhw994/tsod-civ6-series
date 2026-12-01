@@ -75,8 +75,8 @@ python -B -X utf8 "../Civ6 modding/civ6-modding-suite/scripts/make/build_mod.py"
 - P9B 终稿工程由 `tools/` 里的 `star_temple_retopo10k_finalize.py`、`star_temple_retopo10k_clean_p1.py` 到 `_p4.py`、`_p9b_tripo.py` 依次生成，输出在 `models/star-temple/redesign-v02/` 的同名目录。下船体的 Tripo 收到件是 `retopo10k-clean-p9b-tripo/tripo_lower_hull_h35_retopo10k.glb`。
 - 图标源图在素材库 `模组/白银帝国/图标源图/群星圣殿单位图标.png`、`群星圣殿肖像.png`。第 6 步覆盖前，目标名下的另一张图只在第一次改名保留（`-旧版浮岛.png`）。
 - 第 2 步用 `tools/star_temple_granny.cs`（脚本自行用 .NET Framework 的 `csc.exe` 编译），`tools/star_temple_game_scene.py` 是第 5、6 步共用的场景代码。
-- 转换用的本机输入在 [toolchain](../models/star-temple/toolchain)：`host/host-gdr.cn6`、`host-gdr.fgx`（GDR 宿主）；`civnexus6/bin/CivNexus6.exe` 带命令行入口，`cli.patch` 是相对 [上游提交 fc3ac86](https://github.com/deliverator23/CivNexus6/tree/fc3ac86c2ef3b02459e101b5930df95e0b68f70d) 的改动。它写网格时只写 UV1。
-- 另需 SDK 与 SDK Assets（动画、材质模板、cooker，路径写在打包脚本头部），建模环境是 `D:/Games/Steam/steamapps/common/Blender/blender.exe`。
+- 转换用的本机输入在 [toolchain](../../../../TSODSilverEmpire/models/star-temple/toolchain)：`host/host-gdr.cn6`、`host-gdr.fgx`（GDR 宿主）；`civnexus6/bin/CivNexus6.exe` 带命令行入口，`cli.patch` 是相对 [上游提交 fc3ac86](https://github.com/deliverator23/CivNexus6/tree/fc3ac86c2ef3b02459e101b5930df95e0b68f70d) 的改动。它写网格时只写 UV1。
+- 另需 SDK 与 SDK Assets（动画、材质模板、cooker，路径写在打包脚本头部），建模环境是 `$BLENDER`。
 - `art/`、`models/` 受 `.gitignore` 忽略，只在 Windows 工作机，换机器或换工作树时要随工作区另行保留。
 
 ## 核对数据和渲染

@@ -12,15 +12,19 @@ Usage: python tools/make_strategic_view.py [--tree PNG|JPG] [--badge PNG|JPG] [-
 import argparse
 import os
 import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
+
+sys.path[:0] = [str(p / "tools") for p in Path(__file__).resolve().parents if (p / "AGENTS.md").is_file()][:1]
+import paths
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'SourceArt', 'StrategicView')
 OUT = os.path.join(ROOT, '.sorin-build', 'strategic-view', 'out')
 TEX = os.path.join(ROOT, 'ArtSource', 'Textures')
-VANILLA = r"D:\Games\Steam\steamapps\common\Sid Meier's Civilization VI SDK Assets\Civ6\pantry\Textures"
+VANILLA = str(paths.civ6_sdk_assets() / "Civ6/pantry/Textures")
 
 S = 256
 NAME = 'Wonders_SorinGreatTree'

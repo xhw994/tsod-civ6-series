@@ -32,9 +32,25 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
-LOREN_P5_PATH = Path(
-    r"C:\Users\xegna\Documents\Workspace\Civ6 modding\黎明之剑-素材\徽记与地图\洛伦五常.png"
-)
+
+def _load_paths():
+    import sys
+    from pathlib import Path
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "AGENTS.md").is_file() and (parent / "tools" / "paths.py").is_file():
+            tool = str(parent / "tools")
+            if tool not in sys.path:
+                sys.path.insert(0, tool)
+            import paths
+            return paths
+    raise SystemExit("series repo not found")
+
+
+paths = _load_paths()
+
+
+LOREN_P5_PATH = paths.library() / "徽记与地图" / "洛伦五常.png"
 DEFAULT_OUT_DIR = Path(__file__).resolve().parents[1] / 'models/oath-ring/redesign-v02/modular-v03/textures'
 
 ATLAS_W = 2048

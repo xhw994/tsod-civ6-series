@@ -21,6 +21,24 @@ import sys
 
 from PIL import Image
 
+
+def _load_paths():
+    import sys
+    from pathlib import Path
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "AGENTS.md").is_file() and (parent / "tools" / "paths.py").is_file():
+            tool = str(parent / "tools")
+            if tool not in sys.path:
+                sys.path.insert(0, tool)
+            import paths
+            return paths
+    raise SystemExit("series repo not found")
+
+
+paths = _load_paths()
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from stage_scout import (ALBEDO_SIZE, ASSET, geometry_cn6, read, text, validate_fgx, value, write,
@@ -30,7 +48,7 @@ AMBER = HERE.parent
 REPO = AMBER.parent.parent
 CIVNEXUS = AMBER / 'civnexus6' / 'bin' / 'Release' / 'CivNexus6.exe'
 TEMPLATE = AMBER / 'smart-weight' / 'civ6' / '_local' / f'{ASSET}.fgx'
-CSC = Path(r'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe')
+CSC = paths.csc()
 
 
 def run_tool(*args):

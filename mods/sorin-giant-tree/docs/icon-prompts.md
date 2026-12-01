@@ -20,7 +20,7 @@
 
 ## 风格参考图
 
-放在 `C:\Users\xegna\Documents\Workspace\TSODSorinGiantTree\.sorin-build\strategic-view\refs\`，出图时一并发给生图工具。原版图是 256 像素，我已放大到 768 并垫了品红底。
+放在 `$TSOD_WORKSPACE/TSODSorinGiantTree\.sorin-build\strategic-view\refs\`，出图时一并发给生图工具。原版图是 256 像素，我已放大到 768 并垫了品红底。
 
 | 参考图 | 用在 | 看什么 |
 |---|---|---|

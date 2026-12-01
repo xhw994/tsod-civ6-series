@@ -112,7 +112,7 @@
 ### 5.1 上传前
 
 1. 构建并部署到 `Mods\TSODTyphonEmpire\`（`.modinfo` 是构建时生成的，所以检查要对**部署出来的目录**跑）。
-2. 在 `civ6-modding` 技能目录（`C:\Users\xegna\.claude\skills\civ6-modding\`）里跑四条检查，参数是部署目录：
+2. 在 `civ6-modding` 技能目录（`vendor/civ6-modding-suite/`）里跑四条检查，参数是部署目录：
    ```
    python scripts/validate_mod.py <部署目录>
    python scripts/loc_audit.py <部署目录>
@@ -131,7 +131,7 @@
 
 ### 5.2 上传
 
-1. 启动上传器：`D:\Games\Steam\steamapps\common\Sid Meier's Civilization VI SDK\ModUploader\Firaxis.SteamWorkshop.exe`（也可以从 SDK 启动器里选「Steam 创意工坊上传器」）。
+1. 启动上传器：`$CIV6_SDK_DIR\ModUploader\Firaxis.SteamWorkshop.exe`（也可以从 SDK 启动器里选「Steam 创意工坊上传器」）。
 2. 新 mod：右上角 `Upload…`，三点浏览选 `Mods\TSODTyphonEmpire\TSODTyphonEmpire.modinfo`。
 3. 填英文标题、短 ASCII 简介；**预览图选封面 jpg**；勾标签；选可见性；上传。
 4. 如果卡在 `Committing Changes`：这是已知现象。去创意工坊页面看最后更新时间，是刚才就说明已经成功，直接关掉上传器。

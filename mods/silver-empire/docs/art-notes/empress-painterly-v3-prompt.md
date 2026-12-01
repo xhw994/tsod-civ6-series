@@ -2,8 +2,8 @@
 
 2026-10-28。用户认可v2方向，要求减少AI式过度精致，增强油画感。本次使用内置image_gen对v2进行风格编辑，保留同一角色脸部、服装配色、构图和外交手势；原图另存，不覆盖。
 
-- 输入：[v2](portraits/belsetia-anime-oil-v2.png)。本次只有这张编辑目标，没有重新混入其它人物身份。
-- 输出：[v3](portraits/belsetia-anime-oil-v3.png)。生成器结果原样保存；尚待用户选择，不替换游戏正式纹理。
+- 输入：[v2](../../../../../TSODSilverEmpire/art/portraits/belsetia-anime-oil-v2.png)。本次只有这张编辑目标，没有重新混入其它人物身份。
+- 输出：[v3](../../../../../TSODSilverEmpire/art/portraits/belsetia-anime-oil-v3.png)。生成器结果原样保存；尚待用户选择，不替换游戏正式纹理。
 - 观察：零碎链饰/小星饰减少，发束归为更大块面，裙装高光减少，衣料与发束增加可见笔触；保持二次元脸部。没有叠加噪点滤镜或通过代码改图。
 
 ## 实际编辑提示词

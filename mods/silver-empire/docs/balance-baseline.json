@@ -1,5 +1,5 @@
 {
-  "source": "C:\\Users\\xegna\\AppData\\Local\\Firaxis Games\\Sid Meier's Civilization VI\\Cache\\DebugGameplay.sqlite",
+  "source": "$LOCALAPPDATA\\Firaxis Games\\Sid Meier's Civilization VI\\Cache\\DebugGameplay.sqlite",
   "cross_check": "Specified vanilla XML rows inspected 2026-10-26/27; v0.3 adds tundra and Russia/Scripture/Work Ethic sources.",
   "terrain": [
     {

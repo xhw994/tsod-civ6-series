@@ -1,7 +1,7 @@
 """Oath Ring (誓约石环) Tripo H3.5 Direct Finalization, 2K PBR De-Washout & 4-Distance LOD Showcase.
 
 Usage (runs all 3 stages end-to-end cleanly via system Python + Blender 5.3):
-    python C:\\Users\\xegna\\Documents\\Workspace\\TSODSilverEmpire\\tools\\oath_ring_h35_finalize.py
+    python mods/silver-empire/tools/oath_ring_h35_finalize.py
 
 Stages:
   1) calibrate : Extracts 4K PBR maps from oath-ring-v4-h35-retopo15k-seg.glb, dilates UV gutters
@@ -26,12 +26,30 @@ import sys
 from io import BytesIO
 from pathlib import Path
 
+
+def _load_paths():
+    import sys
+    from pathlib import Path
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "AGENTS.md").is_file() and (parent / "tools" / "paths.py").is_file():
+            tool = str(parent / "tools")
+            if tool not in sys.path:
+                sys.path.insert(0, tool)
+            import paths
+            return paths
+    raise SystemExit("series repo not found")
+
+
+paths = _load_paths()
+
+
 ROOT = Path(__file__).resolve().parents[1] / 'models/oath-ring/redesign-v02/tripo-h35'
 SRC_GLB = ROOT / "oath-ring-v4-h35-retopo15k-seg.glb"
 TEX_DIR = ROOT / "textures"
 RENDER_DIR = ROOT / "renders"
-BOARD_PATH = Path(r"C:\Users\xegna\.gemini\antigravity-cli\brain\5eb95c7b-2f3e-42fd-93d9-fba8371baf22\v07_oath_ring_h35_distance_board.jpg")
-BLENDER_EXE = Path(r"D:\Games\Steam\steamapps\common\Blender\blender.exe")
+BOARD_PATH = paths.home() / ".gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v07_oath_ring_h35_distance_board.jpg"
+BLENDER_EXE = paths.blender()
 
 # Verified 7 segmented hanging banner part indices from Tripo H3.5 (preserved 100% untouched!)
 BANNER_PART_IDS = {7, 8, 11, 17, 21, 26, 29}
@@ -1079,9 +1097,9 @@ def stitch_distance_board():
 
     def load_font(size: int):
         for p in [
-            r"C:\Windows\Fonts\msyhbd.ttc",
-            r"C:\Windows\Fonts\msyh.ttc",
-            r"C:\Windows\Fonts\arialbd.ttf",
+            paths.win_font("msyhbd.ttc"),
+            paths.win_font("msyh.ttc"),
+            paths.win_font("arialbd.ttf"),
         ]:
             if Path(p).exists():
                 return ImageFont.truetype(p, size)

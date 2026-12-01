@@ -6,22 +6,22 @@
 
 ## 1. 三套终稿候选同机位 3×3 横向终选板
 
-![群星圣殿三套终稿候选 3×3 同机位横向对比：P9A 黑曜鎏金版 vs P9A 象牙白石硬表面版 vs P9B Tripo 白石精雕石舰版](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v11_star_temple_3way_finalists.jpg)
+![群星圣殿三套终稿候选 3×3 同机位横向对比：P9A 黑曜鎏金版 vs P9A 象牙白石硬表面版 vs P9B Tripo 白石精雕石舰版](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v11_star_temple_3way_finalists.jpg)
 
 | 候选方案 | 面数 | 拓扑与风格特点 | 成品路径 |
 |---|---:|---|---|
-| **Option 1 · `P9A 皇家黑曜鎏金版`** | `36,103` | 两处红圈彻底修净（舰首尖收束完全让开金色饰弧、船尾清杂散斜条改规整鎏金框）；深蓝灰硬表面装甲 + **香槟金涡轮串联导流带**，硬朗高贵 | [star-temple-retopo10k-clean-p9a-gold.blend](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-clean-p9a/star-temple-retopo10k-clean-p9a-gold.blend) · [GLB](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-clean-p9a/star-temple-retopo10k-clean-p9a-gold-lod0.glb) |
-| **Option 2 · `P9A-Ivory 象牙白石鎏金版`** | `36,103` | 同套 `0` 开口边硬表面几何重涂**暖象牙大理石 + 香槟金连杆 + 深蓝灰内凹能源舱**；上下半船色调完全统一、利落建筑折面零扫描软边 | [star-temple-retopo10k-clean-p9a-ivory.blend](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-clean-p9a/star-temple-retopo10k-clean-p9a-ivory.blend) · [GLB](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-clean-p9a/star-temple-retopo10k-clean-p9a-ivory-lod0.glb) |
-| **Option 3 · `P9B Tripo H3.5 精雕白石石舰版`** | `35,436` | Nano Banana 白石雕设定图 → Tripo H3.5 + 10K 四边重拓扑 + 英雄侧左右镜像 + 2K PBR 去泛白无损嫁接；弧面雕琢古精灵石舰感与星芒白石喷嘴浑然天成 | [star-temple-retopo10k-clean-p9b-tripo.blend](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-clean-p9b-tripo/star-temple-retopo10k-clean-p9b-tripo.blend) · [GLB](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-clean-p9b-tripo/star-temple-retopo10k-clean-p9b-tripo-lod0.glb) |
+| **Option 1 · `P9A 皇家黑曜鎏金版`** | `36,103` | 两处红圈彻底修净（舰首尖收束完全让开金色饰弧、船尾清杂散斜条改规整鎏金框）；深蓝灰硬表面装甲 + **香槟金涡轮串联导流带**，硬朗高贵 | [star-temple-retopo10k-clean-p9a-gold.blend](../../../../../TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-clean-p9a/star-temple-retopo10k-clean-p9a-gold.blend) · [GLB](../../../../../TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-clean-p9a/star-temple-retopo10k-clean-p9a-gold-lod0.glb) |
+| **Option 2 · `P9A-Ivory 象牙白石鎏金版`** | `36,103` | 同套 `0` 开口边硬表面几何重涂**暖象牙大理石 + 香槟金连杆 + 深蓝灰内凹能源舱**；上下半船色调完全统一、利落建筑折面零扫描软边 | [star-temple-retopo10k-clean-p9a-ivory.blend](../../../../../TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-clean-p9a/star-temple-retopo10k-clean-p9a-ivory.blend) · [GLB](../../../../../TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-clean-p9a/star-temple-retopo10k-clean-p9a-ivory-lod0.glb) |
+| **Option 3 · `P9B Tripo H3.5 精雕白石石舰版`** | `35,436` | Nano Banana 白石雕设定图 → Tripo H3.5 + 10K 四边重拓扑 + 英雄侧左右镜像 + 2K PBR 去泛白无损嫁接；弧面雕琢古精灵石舰感与星芒白石喷嘴浑然天成 | [star-temple-retopo10k-clean-p9b-tripo.blend](../../../../../TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-clean-p9b-tripo/star-temple-retopo10k-clean-p9b-tripo.blend) · [GLB](../../../../../TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-clean-p9b-tripo/star-temple-retopo10k-clean-p9b-tripo-lod0.glb) |
 
 ---
 
 ## 2. 分方案高清 6 视图详情（含素模与底视对照）
 
 ````carousel
-![Pass 9A 双配色（皇家黑曜鎏金 vs 象牙白石鎏金）六视图详解](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v11_star_temple_p9a_board.jpg)
+![Pass 9A 双配色（皇家黑曜鎏金 vs 象牙白石鎏金）六视图详解](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v11_star_temple_p9a_board.jpg)
 <!-- slide -->
-![Pass 9B（Nano Banana 设定图 -> Tripo H3.5 精雕白石下船体）素模、贴图与底视六视图详解](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v11_star_temple_p9b_tripo_board.jpg)
+![Pass 9B（Nano Banana 设定图 -> Tripo H3.5 精雕白石下船体）素模、贴图与底视六视图详解](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v11_star_temple_p9b_tripo_board.jpg)
 ````
 
 ---

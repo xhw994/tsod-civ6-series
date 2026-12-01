@@ -30,7 +30,7 @@ SHOW_TOP_TITLE = True
 GOLD = (228, 182, 78)
 
 TOP_TITLE = 'Sword of Dawnbreaker'
-TOP_TITLE_FONT = r'C:\Windows\Fonts\segoeuil.ttf'
+TOP_TITLE_FONT = paths.win_font("segoeuil.ttf")
 TOP_TITLE_SIZE = 32
 TOP_TITLE_TRACK = 0.50
 TOP_TITLE_TOP = 24
@@ -43,8 +43,8 @@ SHADOW_ANGLE, SHADOW_DIST, SHADOW_BLUR, SHADOW_ALPHA = 30, 5, 19, 0.50
 
 TEXT_CN = '黎明之剑：提丰帝国'
 TEXT_EN = 'SoD: Typhon Empire'
-FONT_CN = r'C:\Windows\Fonts\simkai.ttf'
-FONT_EN = r'C:\Windows\Fonts\Candara.ttf'
+FONT_CN = paths.win_font("simkai.ttf")
+FONT_EN = paths.win_font("Candara.ttf")
 SIZE_CN, SIZE_EN = 76, 68
 MID_CN, MID_EN = 762, 906
 TRACK_CN, TRACK_EN = 0.06, 0.02

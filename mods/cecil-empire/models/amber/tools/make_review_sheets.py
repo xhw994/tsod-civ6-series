@@ -9,8 +9,26 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 
-FONT = 'C:/Windows/Fonts/msyh.ttc'
-FONT_BOLD = 'C:/Windows/Fonts/msyhbd.ttc'
+def _load_paths():
+    import sys
+    from pathlib import Path
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "AGENTS.md").is_file() and (parent / "tools" / "paths.py").is_file():
+            tool = str(parent / "tools")
+            if tool not in sys.path:
+                sys.path.insert(0, tool)
+            import paths
+            return paths
+    raise SystemExit("series repo not found")
+
+
+paths = _load_paths()
+
+
+
+FONT = paths.win_font("msyh.ttc")
+FONT_BOLD = paths.win_font("msyhbd.ttc")
 INK = '#e1e3e3'
 MUTED = '#a9b5b9'
 CARD = '#111517'

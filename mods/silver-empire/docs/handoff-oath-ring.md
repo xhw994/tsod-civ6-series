@@ -13,11 +13,11 @@
 
 | 交付物 | 路径（`models/` 不入库） |
 |---|---|
-| 源模型（只读） | [oath-ring-v03-final.blend](../models/oath-ring/redesign-v02/modular-v03/oath-ring-v03-final.blend) |
-| 工作输出 | [models/oath-ring/v03](../models/oath-ring/v03)：图集、FBX、`oath-ring-v03-atlas.blend` |
-| 预览 | [斜俯视](../models/oath-ring/v03/views/hero.png) · [正视](../models/oath-ring/v03/views/front.png) · [侧视](../models/oath-ring/v03/views/side.png) · [俯视](../models/oath-ring/v03/views/top.png) |
-| 源与图集对比 | [compare](../models/oath-ring/v03/compare)：`source`、`source-plain`（去掉金属与发光）、`atlas` 三组同机位 |
-| 核对数据 | [图集](../models/oath-ring/v03/atlas.json) · [FBX 检查](../models/oath-ring/v03/mesh-check.json) · [FGX 回读](../models/oath-ring/v03/civ6/fgx-check.json) |
+| 源模型（只读） | [oath-ring-v03-final.blend](../../../../TSODSilverEmpire/models/oath-ring/redesign-v02/modular-v03/oath-ring-v03-final.blend) |
+| 工作输出 | [models/oath-ring/v03](../../../../TSODSilverEmpire/models/oath-ring/v03)：图集、FBX、`oath-ring-v03-atlas.blend` |
+| 预览 | [斜俯视](../../../../TSODSilverEmpire/models/oath-ring/v03/views/hero.png) · [正视](../../../../TSODSilverEmpire/models/oath-ring/v03/views/front.png) · [侧视](../../../../TSODSilverEmpire/models/oath-ring/v03/views/side.png) · [俯视](../../../../TSODSilverEmpire/models/oath-ring/v03/views/top.png) |
+| 源与图集对比 | [compare](../../../../TSODSilverEmpire/models/oath-ring/v03/compare)：`source`、`source-plain`（去掉金属与发光）、`atlas` 三组同机位 |
+| 核对数据 | [图集](../../../../TSODSilverEmpire/models/oath-ring/v03/atlas.json) · [FBX 检查](../../../../TSODSilverEmpire/models/oath-ring/v03/mesh-check.json) · [FGX 回读](../../../../TSODSilverEmpire/models/oath-ring/v03/civ6/fgx-check.json) |
 
 ## 游戏源码
 

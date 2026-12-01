@@ -634,7 +634,7 @@ PROJECT_TSOD_DESANCTIFICATION          WC_RES_TSOD_THEOCRATIC_COUNCIL
 - **军队回血**：只给军队，用 Lua。
 - **宗教名**：战神教。
 - **法师塔模型**：炼金学会做主体，依赖埃塞俄比亚包；地脉光效测试时视情况砍。
-- **仓库**：`C:\Users\xegna\Documents\Workspace\TSODTyphonEmpire`，与塞西尔、梦境之城同级。
+- **仓库**：`$TSOD_WORKSPACE/TSODTyphonEmpire`，与塞西尔、梦境之城同级。
 
 - **系列合集**：塞西尔、提丰、梦境之城做一个工坊合集。
 

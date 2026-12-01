@@ -33,7 +33,7 @@
 
 ## 重建和导出
 
-Blender 是 5.3（`D:\Games\Steam\steamapps\common\Blender\blender.exe`），在 `models/amber` 下跑。
+Blender 是 5.3（`$BLENDER`），在 `models/amber` 下跑。
 
 | 步 | 命令 | 做什么 |
 |---|---|---|

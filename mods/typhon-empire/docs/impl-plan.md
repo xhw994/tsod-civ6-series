@@ -35,7 +35,7 @@
 | 存档 | 新开局 | 不考虑中途加入 |
 | 工程形式 | ModBuddy 工程（`.civ6proj`），照抄塞西尔 | 要烘焙 ArtDef 和 XLP，必须走 SDK |
 | 数据格式 | SQL 为主；图标登记沿用塞西尔的 XML | 见 memory「SQL 优先」 |
-| 仓库 | `C:\Users\xegna\Documents\Workspace\TSODTyphonEmpire` | 与塞西尔、梦境之城同级 |
+| 仓库 | `$TSOD_WORKSPACE/TSODTyphonEmpire` | 与塞西尔、梦境之城同级 |
 
 **为什么不用技能里的 civ6-mod-creator 快车道**：它只能从官方现成的特色项里挑，不能定义新的单位、区域、建筑，而且产出的是 XML。只借它的 ComfyUI 生图工作流（`vendor/civ6-mod-creator/workflows/`）给美术用，见 WP9、WP11。
 
@@ -493,7 +493,7 @@ master plan §4 的三条：
 ```
 你负责《黎明之剑》提丰帝国文明 mod 的工作包 <WPn：名称>。
 
-仓库：C:\Users\xegna\Documents\Workspace\TSODTyphonEmpire
+仓库：$TSOD_WORKSPACE/TSODTyphonEmpire
 必读（只读这些）：
 - docs/impl-plan.md 的 §1、§3 和 §5 里 <WPn> 那一节
 - docs/master-plan.md 的 <章节号>

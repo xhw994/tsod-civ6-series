@@ -8,6 +8,24 @@ from math import cos, pi, sin
 from pathlib import Path
 import sys
 
+
+def _load_paths():
+    import sys
+    from pathlib import Path
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "AGENTS.md").is_file() and (parent / "tools" / "paths.py").is_file():
+            tool = str(parent / "tools")
+            if tool not in sys.path:
+                sys.path.insert(0, tool)
+            import paths
+            return paths
+    raise SystemExit("series repo not found")
+
+
+paths = _load_paths()
+
+
 SIZE = 512
 TILES = (
     'ivory', 'marble_floor', 'stone_trim', 'gold',
@@ -16,9 +34,7 @@ TILES = (
     'flag_io', 'flag_scales', 'flag_eagle', 'flag_ember',
 )
 
-LOREN_P5_PATH = Path(
-    r'C:\Users\xegna\Documents\Workspace\Civ6 modding\黎明之剑-素材\徽记与地图\洛伦五常.png'
-)
+LOREN_P5_PATH = paths.library() / "徽记与地图" / "洛伦五常.png"
 
 
 def _clear_top_shadow(arr, fabric_rgb, rows_frac=0.22):

@@ -37,9 +37,9 @@ LAYOUTS = {
                    ring=(0.47, 700), queen=(1.42, 48), crop_left=0.84, face_x=372),
 }
 GOLD = (228, 182, 78)
-TOP_TITLE, TOP_FONT, TOP_SIZE, TOP_TRACK, TOP_Y = 'Sword of Dawnbreaker', r'C:\Windows\Fonts\segoeuil.ttf', 32, 0.50, 24
+TOP_TITLE, TOP_FONT, TOP_SIZE, TOP_TRACK, TOP_Y = 'Sword of Dawnbreaker', paths.win_font("segoeuil.ttf"), 32, 0.50, 24
 TEXT_CN, TEXT_EN = '黎明之剑：白银帝国', 'SoD: Silver Empire'
-FONT_CN, FONT_EN = r'C:\Windows\Fonts\simkai.ttf', r'C:\Windows\Fonts\Candara.ttf'
+FONT_CN, FONT_EN = paths.win_font("simkai.ttf"), paths.win_font("Candara.ttf")
 SIZE_CN, SIZE_EN, TRACK_CN, TRACK_EN = 76, 68, 0.06, 0.02
 FACE_X = 640            # face centre column in the 1122x1402 portrait
 

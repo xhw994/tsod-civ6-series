@@ -1,8 +1,8 @@
 ﻿# 白银帝国 · 第二轮视觉方案（区域图标 / 历史时刻滤镜 / 誓约石环升级）
 
 本轮已按你的拍板清理并同步目录状态：
-- **群星圣殿 3D 模型**：已锁定 **方案 B · 翼塔版**（[star-temple-concept-B-alt-winged.png](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/art/star-temple/redesign-v02/star-temple-concept-B-alt-winged.png)），连带主体、静谧花园与圣殿单位图标/肖像统一重做；`群星的落幕动作图标.png` 保留不动。
-- **⑫ 古精灵战吼**：已锁定 **号角版**（[古精灵战吼通知图标-号角.png](file:///C:/Users/xegna/Documents/Workspace/Civ6%20modding/黎明之剑-素材/模组/白银帝国/图标源图/古精灵战吼通知图标-号角.png)）；侧脸版已归档至 `加工图/备选-古精灵战吼通知图标-侧脸.png`。
+- **群星圣殿 3D 模型**：已锁定 **方案 B · 翼塔版**（[star-temple-concept-B-alt-winged.png](../../../../../TSODSilverEmpire/art/star-temple/redesign-v02/star-temple-concept-B-alt-winged.png)），连带主体、静谧花园与圣殿单位图标/肖像统一重做；`群星的落幕动作图标.png` 保留不动。
+- **⑫ 古精灵战吼**：已锁定 **号角版**（[古精灵战吼通知图标-号角.png](../../../../library/模组/白银帝国/图标源图/古精灵战吼通知图标-号角.png)）；侧脸版已归档至 `加工图/备选-古精灵战吼通知图标-侧脸.png`。
 - **⑯ 群星圣殿历史时刻**：偏卡通的旧墨线稿已移出 `图标源图/`，后续改按 TSOD 系列原版管线（**全彩史诗比例原图 → 官方滤镜 + PSD 笔触模板**）重做。
 
 ---
@@ -13,7 +13,7 @@
 
 在保留 `v2` 鹿角合围树冠 + 三瓣嫩芽设计的基础上，重新按官方着色算法做出 3 套绿调候选（均已通过 `art_pipeline.py` 的 `key_black` + `badge` 实测，外描边亮度专门高于阈值 28 保证抠图完整保留）：
 
-![先祖林地区域图标文明 6 官方风格三套配色 vs 旧版 v2 vs 官方对照](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/ancestral_grove_civ6_labeled.png)
+![先祖林地区域图标文明 6 官方风格三套配色 vs 旧版 v2 vs 官方对照](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/ancestral_grove_civ6_labeled.png)
 
 - **新 A · 翡翠深绿（`--hex 31,90,68`，推荐）**：沿用白银帝国现有六边形底色，与白银国徽、女皇服饰和圣殿翡翠嵌板色系完全统一，观感最像官方 DLC 特色保护区。
 - **新 B · 森翠绿（`--hex 44,124,72`）**：整体更明快通透，在 22px / 38px 缩略尺寸下更跳脱。
@@ -21,15 +21,15 @@
 
 > [!TIP]
 > **已按你的拍板定稿并入库（方案 C · 原版水渠草绿 + 收窄留白 padding）**：
-> 已保存至 [先祖林地区域图案-v3.png](file:///C:/Users/xegna/Documents/Workspace/Civ6%20modding/黎明之剑-素材/模组/白银帝国/图标源图/先祖林地区域图案-v3.png)，给 `art_pipeline.py` 传入 `--hex 74,132,32 --fill 0.58`（实测图纹完全收在内框内，四周留白与官方社区/水渠齐平）：
+> 已保存至 [先祖林地区域图案-v3.png](../../../../library/模组/白银帝国/图标源图/先祖林地区域图案-v3.png)，给 `art_pipeline.py` 传入 `--hex 74,132,32 --fill 0.58`（实测图纹完全收在内框内，四周留白与官方社区/水渠齐平）：
 >
-> ![先祖林地 v3 草绿收窄留白实测（fill=0.58 / 0.62 vs 官方社区与水渠）](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/grove_v3_padded_preview.png)
+> ![先祖林地 v3 草绿收窄留白实测（fill=0.58 / 0.62 vs 官方社区与水渠）](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/grove_v3_padded_preview.png)
 
 ---
 
 ## 二、TSOD 系列历史时刻官方管线查证与实测
 
-在 [TSODCecilEmpire/tools/make_art.py](file:///C:/Users/xegna/Documents/Workspace/TSODCecilEmpire/tools/make_art.py#L506-L539) 与 [TSODTyphonEmpire/tools/make_art.py](file:///C:/Users/xegna/Documents/Workspace/TSODTyphonEmpire/tools/make_art.py#L175-L209) 中找到了完全一致的原版流程：
+在 [TSODCecilEmpire/tools/make_art.py](../../../../../TSODCecilEmpire/tools/make_art.py#L506-L539) 与 [TSODTyphonEmpire/tools/make_art.py](../../../../../TSODTyphonEmpire/tools/make_art.py#L175-L209) 中找到了完全一致的原版流程：
 1. **源图是全彩精细场景插画**（而不是直接画单色卡通线稿），既能保留彩图做封面/展示，信息密度和光影体积也远高于纯线稿；
 2. 裁切缩放到 `456×332` 后跑 **`sketch_gray(blur=5, mix=0.6, lift=0.75)`**（反相模糊颜色减淡提取铅笔线条 + 提亮原图叠底保留立体明暗）；
 3. 映射到从 288 张官方 `Moment*.dds` 采样的 11 档 **`MOMENT_RAMP`** 棕黄色带；
@@ -37,7 +37,7 @@
 
 下面用同一套官方算法和 PSD 模板做了实测对比（上排是现成 ⑮⑰ 墨线稿套官方笔触；下排是全彩原图经 `sketch_gray + PSD` 转换的效果）：
 
-![TSOD 系列官方历史时刻滤镜实测对比](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/moment_filter_labeled.png)
+![TSOD 系列官方历史时刻滤镜实测对比](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/moment_filter_labeled.png)
 
 可以看出下排的“全彩原图 → 官方滤镜”确实更有文明 6 时代画卷那种柔和炭笔水彩质感（**更对味**）！因此接下来的出图策略统一调整为：
 - **⑯ 群星圣殿**：彻底抛弃卡通比例，按定稿的 **B-翼塔版** 出**全彩史诗大尺度原图**（高空远景俯瞰无边林海与云层，圣殿巨舰如悬浮山城，巨鹰与飞舟缩为极小剪影以衬托千米级巨构压迫感），再过官方滤镜 + PSD。
@@ -48,14 +48,14 @@
 
 ## 三、誓约石环（Oath Ring）奇观 3D 升级蓝图
 
-对照原著设定图（[场景-联盟成立-誓约石环.jpg](file:///C:/Users/xegna/Documents/Workspace/Civ6%20modding/黎明之剑-素材/地点与场景/场景-联盟成立-誓约石环.jpg)）、图标（[誓约石环奇观.png](file:///C:/Users/xegna/Documents/Workspace/Civ6%20modding/黎明之剑-素材/模组/白银帝国/图标源图/誓约石环奇观.png)）与现版 Blender 模型（[oath_ring_model.py](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/tools/oath_ring_model.py)），现版作为世界奇观显得偏素、不够大气的主要原因有五处：
+对照原著设定图（[场景-联盟成立-誓约石环.jpg](../../../../library/地点与场景/场景-联盟成立-誓约石环.jpg)）、图标（[誓约石环奇观.png](../../../../library/模组/白银帝国/图标源图/誓约石环奇观.png)）与现版 Blender 模型（[oath_ring_model.py](../../tools/oath_ring_model.py)），现版作为世界奇观显得偏素、不够大气的主要原因有五处：
 
 ````carousel
-![现版誓约石环 3D 模型（偏平顶圆环、缺少礼仪基座与视觉中心）](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/current_oath_ring_hero.png)
+![现版誓约石环 3D 模型（偏平顶圆环、缺少礼仪基座与视觉中心）](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/current_oath_ring_hero.png)
 <!-- slide -->
-![原著场景参考：石梁青藤垂挂、列国巨幅礼旗林立、广阔水池与高空符文光环](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/ref_oath_ring_scene.jpg)
+![原著场景参考：石梁青藤垂挂、列国巨幅礼旗林立、广阔水池与高空符文光环](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/ref_oath_ring_scene.jpg)
 <!-- slide -->
-![奇观图标参考：阶梯石台、尖顶叶纹石柱、十字石道与中央树印发光祭坛](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/ref_oath_ring_icon.png)
+![奇观图标参考：阶梯石台、尖顶叶纹石柱、十字石道与中央树印发光祭坛](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/ref_oath_ring_icon.png)
 ````
 
 因为誓约石环是 **纯 Blender Python 程序化建模**（本机已检测到 `Blender 5.2.3 LTS`），不用等生图额度或 Tripo 就能直接升级，建议做这 **5 项精雕升级**：

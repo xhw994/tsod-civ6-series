@@ -38,7 +38,7 @@ Civ6 modding/
 │  ├─ 模组/塞西尔帝国/旧版导出/                30  早期工具导出的 DDS + XML，已被 src/Textures 取代，留档
 │  ├─ 模组/提丰帝国/图标源图/                  5  提丰照 docs/icon-prompts.md 生成的源图，tools/icon_art.py / make_religion_art.py 直接读
 │  ├─ 模组/白银帝国/加工图/                  10  白银的女皇全身立绘母图（平静 / 微笑 / 愤怒，各有透明底与油画底两版）、资产设定集概念拼图、群星圣殿肖像与誓约石环的备选版、誓约石环模型渲染
-│  ├─ 模组/白银帝国/图标源图/                 16  白银照 docs/icon-prompts.md 生成或抠出的源图，文件名照提示词文档
+│  ├─ 模组/白银帝国/图标源图/                 24  白银照 docs/icon-prompts.md 生成或抠出的源图，文件名照提示词文档
 │  ├─ 模组/系列合集/                         2  Steam 工坊「黎明之剑系列」合集封面（正方形与合集页横幅各一，高文、琥珀与同伴 + 标题牌），提丰的 tools/make_cover.py 生成
 │  ├─ 新素材/                           0  新图先放这里
 │  └─ README.md、catalogue.csv
@@ -314,6 +314,9 @@ Civ6 modding/
 | [监视塔改良图标.png](<模组/白银帝国/图标源图/监视塔改良图标.png>) | 监视塔改良图标源图：精灵翡翠水晶瞭望塔，银白塔身与暖光窗口，塔顶绿水晶，两侧各一座尖碑，黑底 | 1254×1254 · 1.0 MB | 白银：ICON_IMPROVEMENT_TSOD_SILVER_WATCHTOWER（建造监视塔的动作共用） | 用户生成（ChatGPT 图像），2026-11-10 验收；下载时文件名「精灵翡翠水晶瞭望塔.png」 |
 | [群星的落幕动作图标.png](<模组/白银帝国/图标源图/群星的落幕动作图标.png>) | 群星的落幕动作图标源图：坠落的浮空圣殿拖着光迹砸向地面，金色线条，一道开口圆环，黑底；原图顶部的四角星已抹成纯黑（docs/dispatch/ART-ICONS-002/evidence/erase_star.py），原始版本未存 | 1254×1254 · 994 KB | 白银：ICON_UNITOPERATION_TSOD_SILVER_CRASH | 用户生成（ChatGPT 图像），2026-11-10 验收；下载时文件名「坠落星环要塞.png」 |
 | [誓约石环奇观.png](<模组/白银帝国/图标源图/誓约石环奇观.png>) | 誓约石环奇观源图：游戏模型四分之三俯视渲染，十二石柱与环梁、正门尖拱与晶灯、列国垂旗、石椅环绕的符文石桌和中央泉池，透明底 | 1024×1024 · 1.0 MB | 白银：ICON_BUILDING_TSOD_SILVER_OATH_RING（+_FOW） | `TSODSilverEmpire/tools/oath_ring_icons.py` 从游戏模型渲染 |
+| [群星圣殿历史时刻.png](<模组/白银帝国/图标源图/群星圣殿历史时刻.png>) | 群星圣殿时刻源图：浮空要塞飞过丛林，几只巨鹰和两艘精灵飞舟伴飞，单色棕褐钢笔速写 | 2400×1792 · 7.4 MB | 白银：MOMENT_UNIT_TSOD_SILVER_STAR_TEMPLE | 用户生成（Gemini），2026-12-01 验收；下载时文件名「Gemini_Generated_Image_k8qjfgk8qjfgk8qj.jpg」，原图 JPG 无损转存为 PNG |
+| [群星的落幕插图.png](<模组/白银帝国/图标源图/群星的落幕插图.png>) | 群星的落幕插图源图：浮空要塞冲向旋涡屏障，地面精灵举起兵器相送，单色棕褐钢笔速写 | 2400×1792 · 7.4 MB | 白银：MOMENT_FALL_TSOD_SILVER_STAR_TEMPLE | 用户生成（Gemini），2026-12-01 验收；下载时文件名「Gemini_Generated_Image_7szx4l7szx4l7szx.jpg」，原图 JPG 无损转存为 PNG |
+| [静谧花园历史时刻.png](<模组/白银帝国/图标源图/静谧花园历史时刻.png>) | 静谧花园时刻源图：湖上的圆形花园平台，岸边古树与尖顶建筑、小舟和精灵，单色棕褐钢笔速写 | 2400×1792 · 7.4 MB | 白银：MOMENT_BUILDING_TSOD_SILVER_SERENE_GARDEN | 用户生成（Gemini），2026-12-01 验收；下载时文件名「Gemini_Generated_Image_xuoaijxuoaijxuoa.jpg」，原图 JPG 无损转存为 PNG |
 | [誓约石环奇观-旧版树印祭坛.png](<模组/白银帝国/图标源图/誓约石环奇观-旧版树印祭坛.png>) | 誓约石环奇观源图（黑底版）：一圈刻有树叶纹的石柱围成石环，中央树印祭坛，浮空岩石底座铺草地与白花 | 1254×1254 · 2.2 MB | 未使用（石环旧外形） | 用户生成（ChatGPT 图像），2026-11-10 验收；下载时文件名「誓约石环：翡翠树印祭坛.png」 |
 | [外交场景背景.png](<模组/白银帝国/图标源图/外交场景背景.png>) | 外交场景背景源图：精灵圆桌议会大厅，环形圆桌与围坐的座椅，藤蔓石柱，列国旗帜，远处悬空水晶塔 | 1672×941 · 2.4 MB | 白银：LEADER_TSOD_BELSETIA_MORNINGSTAR_DIPLOMACY_BACKGROUND（居中裁成 1920:1010 再放大到 1920×1010） | 用户生成（ChatGPT 图像），2026-11-10 验收；下载时文件名「精灵圆桌议会大厅.png」 |
 | [载入画面背景.png](<模组/白银帝国/图标源图/载入画面背景.png>) | 载入画面背景源图：晨光里的精灵王城，左侧白色王庭宫殿架在连拱高台与长桥上，河流穿过密林，右上空中是浮空要塞，2:1 | 2048×1024 · 2.9 MB | 白银：LEADER_TSOD_BELSETIA_MORNINGSTAR_LOADING_BACKGROUND（载入画面）与 _BACKGROUND（开局设置界面）；工坊封面的背景 | 图像生成（原图元数据带 Google C2PA 标记）；仓库 art/scenes/13_loading_bg_16x9.jpg 缩到 2048 宽后居中裁成 2:1 |

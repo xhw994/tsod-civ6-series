@@ -26,7 +26,7 @@ mods/cult-societies/           设计稿，尚未做 mod
 
 | | Windows 工作机 | Linux 盒子（SSH 别名 `claw`） |
 |---|---|---|
-| 仓库 | `C:\Users\xegna\Documents\Workspace\tsod-civ6-series` | `~/Workspace/tsod-civ6-series` |
+| 仓库 | `$TSOD_WORKSPACE/tsod-civ6-series` | `$TSOD_WORKSPACE/tsod-civ6-series` |
 | 做什么 | Blender、FGX、烘焙、MSBuild、工坊上传 | 脚本、SQL、文本、实机测试。远程测试优先 |
 | 游戏与 SDK | `docs/local-resources.md` | `docs/devbox.md`，环境在 `~/.civ6env` |
 

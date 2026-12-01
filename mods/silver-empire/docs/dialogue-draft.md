@@ -98,4 +98,4 @@
 
 [王庭广搜](research/court-dialogue-breadth.md)另有26人物候选/24场景；[圣殿广搜](research/temple-nature-breadth.md)有40条军制/设施/宗教素材。[地名广搜](research/names-places-breadth.md)保留城市/旗色/民间音乐线索。没有把童谣长段歌词用作游戏对白。
 
-本地原文在 `C:/Users/xegna/Documents/Workspace/Civ6 modding/黎明之剑-素材/小说/`。机器可查的短引与出处为[dialogue-source-check.json](dialogue-source-check.json)，复查命令 `python tools/build_dialogue_document.py`。对白批准/改字时同时更新来源标签和英译，不能让“改写”在后续搬运时变成“逐字原句”。
+本地原文在 `library/小说/`。机器可查的短引与出处为[dialogue-source-check.json](dialogue-source-check.json)，复查命令 `python tools/build_dialogue_document.py`。对白批准/改字时同时更新来源标签和英译，不能让“改写”在后续搬运时变成“逐字原句”。

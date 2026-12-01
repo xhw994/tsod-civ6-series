@@ -11,6 +11,24 @@ import json
 import sys
 from pathlib import Path
 
+
+def _load_paths():
+    import sys
+    from pathlib import Path
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "AGENTS.md").is_file() and (parent / "tools" / "paths.py").is_file():
+            tool = str(parent / "tools")
+            if tool not in sys.path:
+                sys.path.insert(0, tool)
+            import paths
+            return paths
+    raise SystemExit("series repo not found")
+
+
+paths = _load_paths()
+
+
 PROJECT = Path(__file__).resolve().parent.parent
 OUT = PROJECT / 'models/star-temple/game-p9b'
 RENDERS = OUT / 'renders'
@@ -26,7 +44,7 @@ SHOTS = {
 
 def compose():
     from PIL import Image, ImageDraw, ImageFont
-    font = ImageFont.truetype(r'C:\Windows\Fonts\arial.ttf', 22)
+    font = ImageFont.truetype(paths.win_font("arial.ttf"), 22)
     for sheet, shots in SHOTS.items():
         tiles = []
         for clip, time in shots:

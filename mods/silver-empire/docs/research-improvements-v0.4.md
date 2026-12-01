@@ -53,7 +53,7 @@
 
 ## 本机 XML 来源（行号为1-based；安装版本为本机 Civ VI + Gathering Storm）
 
-- 地形本底：`D:\Games\Steam\steamapps\common\Sid Meier's Civilization VI\Base\Assets\Gameplay\Data\Terrains.xml`：55–67（Grass/Plains/Tundra与丘陵食物/生产力）。
+- 地形本底：`$CIV6_GAME_DIR\Base\Assets\Gameplay\Data\Terrains.xml`：55–67（Grass/Plains/Tundra与丘陵食物/生产力）。
 - 森林本底：`...\Base\Assets\Gameplay\Data\Features.xml`：154–160（森林+1P及其他特征基础产出；此处目标仅用森林+1P）。
 - 普通改良基础产出：`...\Base\Assets\Gameplay\Data\Improvements.xml`：308–325（Mine +1P、Quarry +1P、Lumber Mill +1P原版）；352–360（Steel、Apprenticeship、Industrialization、Banking、Rocketry）。`...\Base\Assets\Gameplay\Data\Resources.xml`：389（Stone +1P）、424（Coal +2P）；Coal格可出现在平原/草原丘陵见291–292。
 - GS 改良更新：`...\DLC\Expansion2\Data\Expansion2_Improvements.xml`：271–275（伐木场基础值改为+2P）；278–288（Smart Materials、Cybernetics、Gunpowder、Predictive Systems等）。同文件77–86修正 Lumber Mill 的 Construction 解锁并列明其可造林地条件。

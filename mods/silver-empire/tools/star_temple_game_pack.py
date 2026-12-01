@@ -20,6 +20,24 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
+
+def _load_paths():
+    import sys
+    from pathlib import Path
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "AGENTS.md").is_file() and (parent / "tools" / "paths.py").is_file():
+            tool = str(parent / "tools")
+            if tool not in sys.path:
+                sys.path.insert(0, tool)
+            import paths
+            return paths
+    raise SystemExit("series repo not found")
+
+
+paths = _load_paths()
+
+
 PROJECT = Path(__file__).resolve().parent.parent
 MODELS = PROJECT / 'models/star-temple'
 OUT = MODELS / 'game-p9b'
@@ -30,11 +48,11 @@ TOOL = OUT / 'tool'
 SRC = PROJECT / 'src'
 CNX = MODELS / 'toolchain/civnexus6/bin'
 HOST_FGX = MODELS / 'toolchain/host/host-gdr.fgx'
-ASSETS = Path(r"D:\Games\Steam\steamapps\common\Sid Meier's Civilization VI SDK Assets\Civ6")
+ASSETS = paths.civ6_sdk_assets() / "Civ6"
 BASE = ASSETS / 'pantry'
 EXP = ASSETS / 'DLC/Expansion2/pantry'
-CSC = Path(r'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe')
-COOKER = Path(r"D:\Games\Steam\steamapps\common\Sid Meier's Civilization VI SDK\AssetModTools\Cooker\Civ6AssetCooker_FinalRelease.exe")
+CSC = paths.csc()
+COOKER = paths.civ6_sdk_dir() / "AssetModTools/Cooker/Civ6AssetCooker_FinalRelease.exe"
 
 NAME = 'TSOD_StarTemple'
 CLIP = 'TSOD_StarTemple_Death'

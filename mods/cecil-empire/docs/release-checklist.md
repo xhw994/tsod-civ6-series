@@ -45,7 +45,7 @@ python <civ6-modding 技能目录>/scripts/make/build_mod.py <空目录>/src/TSO
 ## 4. 上传
 
 1. Steam 客户端**切成英文**（上传器不支持非 ASCII）。
-2. 启动 `D:\Games\Steam\steamapps\common\Sid Meier's Civilization VI SDK\ModUploader\Firaxis.SteamWorkshop.exe`。
+2. 启动 `$CIV6_SDK_DIR\ModUploader\Firaxis.SteamWorkshop.exe`。
 3. 列表里选中塞西尔帝国那一项（条目 3251898146）→ `Upload a New Version`，选 `Mods\TSODCecilEmpire\TSODCecilEmpire.modinfo`。
 4. **预览图：这次要选。** 封面在系列标题改版里重做了，选 `src\TSODCecilEmpire.jpg`；不选的话工坊页面还是旧封面。
 5. 更新说明先填一句纯 ASCII：`Version 3. English names follow the official translation. No new game needed.`

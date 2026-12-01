@@ -119,7 +119,7 @@
 
 ## 来源范围
 
-- 原文：六份分卷本地文件，路径为 `C:\Users\xegna\Documents\Workspace\TSODCecilEmpire\refs\1-《黎明之剑》（校对版全本）作者：远瞳.txt` 至卷6对应文件。
+- 原文：六份分卷本地文件，路径为 `$TSOD_WORKSPACE/TSODCecilEmpire\refs\1-《黎明之剑》（校对版全本）作者：远瞳.txt` 至卷6对应文件。
 - 线索：`TSODCecilEmpire/docs/lore-notes.md` 和 `Civ6 modding/黎明之剑-素材/小说/名字.md`；地理与人物身份均回到六卷正文复核。`名字.md`里其他人类城市名仅用于排除误混，不作为白银证据。
 - 本稿仅新增在 `TSODSilverEmpire/docs/research/`，不改 lore-notes、master plan 或其它共用文档。
 

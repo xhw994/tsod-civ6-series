@@ -151,7 +151,7 @@ def preview_stamp(img: Image.Image, directory: Path) -> Path:
                 for n in ('Buddhism', 'Catholicism')]
     width = book.width + 12
     sheet = Image.new('RGBA', (width * len(columns), book.height + 400), (70, 70, 70, 255))
-    font = ImageFont.truetype(r'C:\Windows\Fonts\segoeui.ttf', 18)
+    font = ImageFont.truetype(paths.win_font("segoeui.ttf"), 18)
     for i, (label, mark) in enumerate(columns):
         x = i * width + 6
         sheet.alpha_composite(book, (x, 6))
@@ -170,7 +170,7 @@ def preview_leader(made: dict, directory: Path) -> Path:
     """The three fallback pictures over the diplomacy background, and their faces side by side."""
     background = Image.open(ROOT / 'src' / 'Textures' / (LEADER + '_DIPLOMACY_BACKGROUND.dds')).convert('RGBA')
     sheet = Image.new('RGBA', (825 * 3, 1024 + 400), (40, 44, 50, 255))
-    font = ImageFont.truetype(r'C:\Windows\Fonts\msyh.ttc', 30)
+    font = ImageFont.truetype(paths.win_font("msyh.ttc"), 30)
     labels = {'calm': 'DEFAULT 平静', 'smile': 'HAPPY_IDLE 微笑', 'angry': 'UNHAPPY_IDLE / 宣战 愤怒'}
     for i, mood in enumerate(('calm', 'smile', 'angry')):
         img = made[FALLBACKS[mood]]

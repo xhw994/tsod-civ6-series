@@ -1,7 +1,7 @@
 # 实现依据笔记
 
 按源文件分节，只记代码里看不出来的依据、引擎限制和取舍。规则与数值见 [master-plan.md](master-plan.md)，ID 与状态键见 [ids.md](ids.md)，实机证据见 [test-log.md](test-log.md)。
-官方路径前缀 G＝`D:/Games/Steam/steamapps/common/Sid Meier's Civilization VI/`。
+官方路径前缀 G＝`$CIV6_GAME_DIR/`。
 
 ## Core/TsoDSE_CivTrait.sql
 

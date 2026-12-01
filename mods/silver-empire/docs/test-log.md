@@ -182,7 +182,7 @@
 
 - INV-001（`dispatch/INV-001/receipt.md`） 复核 `main@d82ad94` 与部署的 32 个内容文件逐一匹配。源码为 20 个城名、22 个市民名。v012 整舰、部件和现有源图在位。
 - I0-QA-001（`dispatch/I0-QA-001/receipt.md`） 独立验收代理复核同一候选的 manifest SHA-256，确认三项所需 DLC 目录可读。已有游戏占用桌面，Civ6 未启动。白银选人、新开局、结束回合与 T06 中立地建塔均未测。
-- 五份 10-29 旧日志已保存为预检对照。实际 UI 日志为 `UserInterface.log`，本机日志目录为 `C:/Users/xegna/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Logs/`。桌面空闲后续跑 I0，按同一候选回填新局证据。
+- 五份 10-29 旧日志已保存为预检对照。实际 UI 日志为 `UserInterface.log`，本机日志目录为 `$LOCALAPPDATA/Firaxis Games/Sid Meier's Civilization VI/Logs/`。桌面空闲后续跑 I0，按同一候选回填新局证据。
 
 ## 2026-11-09 第一批功能补全、独立离线验收与部署
 

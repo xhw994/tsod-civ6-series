@@ -1,7 +1,7 @@
 """Oath Ring v03 (誓约石环分部件精装版) — Modular Tripo H3.5 Parts + Concentric Ring Assembly + 11-Banner Colonnade.
 
 Usage (runs all 3 stages cleanly via system Python + Blender 5.3):
-    python -X utf8 C:\\Users\\xegna\\Documents\\Workspace\\TSODSilverEmpire\\tools\\oath_ring_v03_assemble.py
+    python -X utf8 mods/silver-empire/tools/oath_ring_v03_assemble.py
 
 Stages:
   1) calibrate : Extracts 4K PBR maps from all 4 Tripo H3.5 + Retopo GLBs (column, archway, chair, ivy),
@@ -17,7 +17,7 @@ Stages:
                  Asserts all geometric invariants, writes audit.json, saves .blend + LOD0 .glb, and renders
                  the 6 showcase panels + cleaned modular kit strip previews.
   3) board     : Stitches the 6-panel showcase board ->
-                 C:\\Users\\xegna\\.gemini\\antigravity-cli\\brain\\5eb95c7b-2f3e-42fd-93d9-fba8371baf22\\v08_oath_ring_v03_modular_board.jpg
+                 $HOME/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v08_oath_ring_v03_modular_board.jpg
 """
 
 import argparse
@@ -29,14 +29,30 @@ import sys
 from io import BytesIO
 from pathlib import Path
 
+
+def _load_paths():
+    import sys
+    from pathlib import Path
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "AGENTS.md").is_file() and (parent / "tools" / "paths.py").is_file():
+            tool = str(parent / "tools")
+            if tool not in sys.path:
+                sys.path.insert(0, tool)
+            import paths
+            return paths
+    raise SystemExit("series repo not found")
+
+
+paths = _load_paths()
+
+
 ROOT = Path(__file__).resolve().parents[1] / 'models/oath-ring/redesign-v02/modular-v03'
 PARTS_DIR = ROOT / "parts"
 TEX_DIR = ROOT / "textures"
 RENDER_DIR = ROOT / "renders"
-BOARD_PATH = Path(
-    r"C:\Users\xegna\.gemini\antigravity-cli\brain\5eb95c7b-2f3e-42fd-93d9-fba8371baf22\v08_oath_ring_v03_modular_board.jpg"
-)
-BLENDER_EXE = Path(r"D:\Games\Steam\steamapps\common\Blender\blender.exe")
+BOARD_PATH = paths.home() / ".gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v08_oath_ring_v03_modular_board.jpg"
+BLENDER_EXE = paths.blender()
 
 # Canonical Oath Ring v03 concentric architectural dimensions (Civ VI hex apothem cap <= 6.48)
 R_OUTER = 6.25
@@ -1839,7 +1855,7 @@ def stitch_showcase_board():
     audit = json.loads((ROOT / "audit.json").read_text(encoding="utf-8"))
 
     def load_font(sz: int):
-        for fp in (r"C:\Windows\Fonts\msyhbd.ttc", r"C:\Windows\Fonts\msyh.ttc", r"C:\Windows\Fonts\arialbd.ttf"):
+        for fp in (paths.win_font("msyhbd.ttc"), paths.win_font("msyh.ttc"), paths.win_font("arialbd.ttf")):
             if Path(fp).exists():
                 return ImageFont.truetype(fp, sz)
         return ImageFont.load_default()

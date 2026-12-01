@@ -4,8 +4,8 @@
 
 2026-10-28。用户指出v3脸部仍过于精修，本轮使用内置image_gen分两次编辑：先出头肩画法试稿，再把该试稿作为脸部/笔触参考重画全身。两张输出均原样保存，未执行代码改图或替换正式游戏纹理。
 
-- [头肩试稿](portraits/belsetia-anime-oil-v4-face-study.png)：用于观察额头、眼窝、鼻梁和颧骨的厚涂。
-- [v4全身候选](portraits/belsetia-anime-oil-v4.png)：v3提供服装/构图，头肩试稿提供脸部与笔触。
+- [头肩试稿](../../../../../TSODSilverEmpire/art/portraits/belsetia-anime-oil-v4-face-study.png)：用于观察额头、眼窝、鼻梁和颧骨的厚涂。
+- [v4全身候选](../../../../../TSODSilverEmpire/art/portraits/belsetia-anime-oil-v4.png)：v3提供服装/构图，头肩试稿提供脸部与笔触。
 - 原有v2/v3保留；用户尚未选定v4。观察到脸部改为更明显的桃色/冷灰块面，衣料与发束保留方向性笔触。眼瞳色、边缘透明度和实机美术尚未验收。
 
 ## 第一次实际提示词：头肩画法试稿

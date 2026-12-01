@@ -5,10 +5,10 @@
 本轮围绕您的三项明确反馈，由 **3 个零冲突并行 Hydrogen 子代理（`Model: inherit`）** 执行，彻底解决所有细节短板：
 
 1. **贝尔塞提娅女皇 `战争愤怒 v2` 正式落盘与 `claw` 同步（三态立绘全员收官）**：将已验收的 `r8-angry-v2`（`1122×1402` 油画底 + 透明底，非面部差值 `0`、Alpha 差值 `0`）正式部署至本地素材库 `加工图\` 并逐字节 SHA-256 同步至 `claw`。
-2. **群星圣殿 Pass 6（保留 P4 干净去渗染船体 × 重构 P3 棱角分明硬表面矢量喷嘴引擎）**：纠正 P5 过度柔和化的问题——以 **P3 原生网格 + P4 去渗染贴图** 为干净起点，不走柔化糊边、也不走 P4 简陋棱锥，改为按 P3 轮廓与白银帝国战舰设计语言（[star-temple-concept-B-crowned-citadel.png](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/art/star-temple/redesign-v02/star-temple-concept-B-crowned-citadel.png)、[star-temple-engine-v1.png](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/art/star-temple/star-temple-engine-v1.png)）进行**硬表面锐利折面化重构（锐角倒角护甲、8 瓣阶梯式棱角矢量喷嘴叶片、内凹暗钢与细圈青蓝重力核心喷口、严格左右对称与水密闭口）**。
+2. **群星圣殿 Pass 6（保留 P4 干净去渗染船体 × 重构 P3 棱角分明硬表面矢量喷嘴引擎）**：纠正 P5 过度柔和化的问题——以 **P3 原生网格 + P4 去渗染贴图** 为干净起点，不走柔化糊边、也不走 P4 简陋棱锥，改为按 P3 轮廓与白银帝国战舰设计语言（[star-temple-concept-B-crowned-citadel.png](../../../../../TSODSilverEmpire/art/star-temple/redesign-v02/star-temple-concept-B-crowned-citadel.png)、[star-temple-engine-v1.png](../../../../../TSODSilverEmpire/art/star-temple/star-temple-engine-v1.png)）进行**硬表面锐利折面化重构（锐角倒角护甲、8 瓣阶梯式棱角矢量喷嘴叶片、内凹暗钢与细圈青蓝重力核心喷口、严格左右对称与水密闭口）**。
 3. **誓约石环 v03（彻底告别一次性生成脏拓扑 → 4 个独立 Tripo H3.5 精雕母件 + 精确同心圆架构 + 全环 11 格统一布面高清旗帜）**：
    - **完全杜绝“椅子粘柱子、前景椅与柱子平行、拓扑脏乱”**：先拆分为 **4 个干净独立的 Tripo H3.5 精雕母件**（单根高精灵凹槽柱含鎏金尖顶、正门拱门含双灯柱、单张高背石雕椅、古石垂挂常春藤），再在 Blender 中按严格同心圆半径与通道间距精准排布；
-   - **除正门拱门外全部 11 个柱间空位 100% 满挂统一布形高清锦旗**：使用统一水密垂褶布面网格 + 高清自制织纹旗面图集（主弧 5 格为 [洛伦五常.png](file:///C:/Users/xegna/Documents/Workspace/Civ6%20modding/黎明之剑-素材/徽记与地图/洛伦五常.png) 五常旗、两侧 6 格为 [场景-联盟成立-誓约石环.jpg](file:///C:/Users/xegna/Documents/Workspace/Civ6%20modding/黎明之剑-素材/地点与场景/场景-联盟成立-誓约石环.jpg) 原著联盟诸国旗），近景特写零糊、全环形状 100% 统一。
+   - **除正门拱门外全部 11 个柱间空位 100% 满挂统一布形高清锦旗**：使用统一水密垂褶布面网格 + 高清自制织纹旗面图集（主弧 5 格为 [洛伦五常.png](../../../../library/徽记与地图/洛伦五常.png) 五常旗、两侧 6 格为 [场景-联盟成立-誓约石环.jpg](../../../../library/地点与场景/场景-联盟成立-誓约石环.jpg) 原著联盟诸国旗），近景特写零糊、全环形状 100% 统一。
 
 ---
 
@@ -41,8 +41,8 @@ flowchart LR
 ### 组件 1：贝尔塞提娅 `战争愤怒 v2` 正式部署与 `claw` 同步（Subagent 1）
 
 #### [NEW] `Civ6 modding/黎明之剑-素材/模组/白银帝国/加工图/贝尔塞提娅-立绘-愤怒-{油画底,透明底}.png`
-- 源文件：[贝尔塞提娅-立绘-愤怒v2-油画底.png](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/art/portraits/belsetia-final/r8-angry-v2/贝尔塞提娅-立绘-愤怒v2-油画底.png) 与 [贝尔塞提娅-立绘-愤怒v2-透明底.png](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/art/portraits/belsetia-final/r8-angry-v2/贝尔塞提娅-立绘-愤怒v2-透明底.png)（已验证 `1122×1402`、`outside_oil_max_diff == 0`、`alpha_max_diff == 0`）；
-- 按既定 `加工图\` 命名规范写入本地素材库与 `claw`：`/home/xegnal/Workspace/Civ6 modding/黎明之剑-素材/模组/白银帝国/加工图/贝尔塞提娅-立绘-愤怒-{油画底,透明底}.png`（若已有同名旧文件先备份至 `_backup_r8_angry/`），双端 `SHA-256` 逐字节核验一致，绝不碰触 `平静` 与 `微笑`。
+- 源文件：[贝尔塞提娅-立绘-愤怒v2-油画底.png](../../../../../TSODSilverEmpire/art/portraits/belsetia-final/r8-angry-v2/贝尔塞提娅-立绘-愤怒v2-油画底.png) 与 [贝尔塞提娅-立绘-愤怒v2-透明底.png](../../../../../TSODSilverEmpire/art/portraits/belsetia-final/r8-angry-v2/贝尔塞提娅-立绘-愤怒v2-透明底.png)（已验证 `1122×1402`、`outside_oil_max_diff == 0`、`alpha_max_diff == 0`）；
+- 按既定 `加工图\` 命名规范写入本地素材库与 `claw`：`library/模组/白银帝国/加工图/贝尔塞提娅-立绘-愤怒-{油画底,透明底}.png`（若已有同名旧文件先备份至 `_backup_r8_angry/`），双端 `SHA-256` 逐字节核验一致，绝不碰触 `平静` 与 `微笑`。
 
 ---
 
@@ -50,7 +50,7 @@ flowchart LR
 
 #### [NEW] `TSODSilverEmpire/tools/star_temple_retopo10k_clean_p6.py`
 - **干净底板（保留 `p1`–`p5` 原封不动）**：
-  - 网格从 [star-temple-retopo10k-clean-p3.blend](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-clean-p3/star-temple-retopo10k-clean-p3.blend) 起步，直接加载 **P4 已验证的去泥金渗染贴图**（`22,029 px` 泥金渗染已归零，上层甲板 `upper_hull_max_diff == 0.0`）；
+  - 网格从 [star-temple-retopo10k-clean-p3.blend](../../../../../TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-clean-p3/star-temple-retopo10k-clean-p3.blend) 起步，直接加载 **P4 已验证的去泥金渗染贴图**（`22,029 px` 泥金渗染已归零，上层甲板 `upper_hull_max_diff == 0.0`）；
   - 先输出 P3 底视（`-Z` 正交）与侧视尺寸采样，精确量取 P3 龙骨外廓包络、底端高度（`Z_min = 0.0000`）与前后/左右承接脊线位置；
 - **棱角分明硬表面引擎与下腹折面化重构（告别 P5 软化圆边、拒绝 P4 简陋平锥）**：
   1. **下腹整流罩硬折面化（`0.060 <= Z < 0.135`）**：对 P3 脏乱下腹三角面执行**分片平面拟合 + 锐利龙骨脊线拉直 + 严格左右 X 镜像对称**，把杂乱扫描起伏重构为干净利落的战舰折面护甲板（清晰折线分界，无柔化波浪）；
@@ -86,11 +86,11 @@ flowchart LR
 
 #### [NEW] `TSODSilverEmpire/models/oath-ring/redesign-v02/modular-v03/parts/`（4 个独立 Tripo H3.5 精雕母件）
 - 通过 Edge MCP `new_page`（严守标签隔离，绝不碰触个人标签页）：
-  1. 在 Gemini Pro 依次生成 4 张纯白底单物件正面精绘设定图（严格锁死与 [oath-ring-concept-v4.jpg](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/art/oath-ring/redesign-v02/oath-ring-concept-v4.jpg) 一致的暖象牙石/古金/翠绿配色）：`prop_column.jpg`（单柱+鎏金花蕾尖顶）、`prop_archway.jpg`（尖拱正门+双青玉灯柱+三级台阶）、`prop_chair.jpg`（高背浮雕石椅）、`prop_ivy.jpg`（垂挂常春藤丛）；
+  1. 在 Gemini Pro 依次生成 4 张纯白底单物件正面精绘设定图（严格锁死与 [oath-ring-concept-v4.jpg](../../../../../TSODSilverEmpire/art/oath-ring/redesign-v02/oath-ring-concept-v4.jpg) 一致的暖象牙石/古金/翠绿配色）：`prop_column.jpg`（单柱+鎏金花蕾尖顶）、`prop_archway.jpg`（尖拱正门+双青玉灯柱+三级台阶）、`prop_chair.jpg`（高背浮雕石椅）、`prop_ivy.jpg`（垂挂常春藤丛）；
   2. 分别送入 Tripo 3D 走 **`HD Model (H3.5)` → `Retopo`（轻量化目标约 `600–2,800 tris/件`）→ 导出 `GLB (4K, Pack UV=ON)`**，归档至 `modular-v03/parts/`。
 
 #### [NEW] `TSODSilverEmpire/tools/oath_ring_v03_banners.py`（全环 11 面统一高清旗帜纹理生成器）
-- 从 [洛伦五常.png](file:///C:/Users/xegna/Documents/Workspace/Civ6%20modding/黎明之剑-素材/徽记与地图/洛伦五常.png) 高清提取并去文字水印整理 **5 面五常核心旗**（龙炎、提丰、塞西尔居正中对门位、白银帝国、伊奥），并从 [场景-联盟成立-誓约石环.jpg](file:///C:/Users/xegna/Documents/Workspace/Civ6%20modding/黎明之剑-素材/地点与场景/场景-联盟成立-誓约石环.jpg) 忠实绘制 **6 面原著联盟诸国旗**（蓝底金天平、黑底白冠鹰、白底红焰纹、红银格纹狮、淡紫三冠旗、橄榄金双鹰）；
+- 从 [洛伦五常.png](../../../../library/徽记与地图/洛伦五常.png) 高清提取并去文字水印整理 **5 面五常核心旗**（龙炎、提丰、塞西尔居正中对门位、白银帝国、伊奥），并从 [场景-联盟成立-誓约石环.jpg](../../../../library/地点与场景/场景-联盟成立-誓约石环.jpg) 忠实绘制 **6 面原著联盟诸国旗**（蓝底金天平、黑底白冠鹰、白底红焰纹、红银格纹狮、淡紫三冠旗、橄榄金双鹰）；
 - 统一打包为 `2048×2048` 含布纹法线（woven linen bump）与鎏金滚边粗糙度的高清旗帜 PBR 图集，赋予单一统一水密垂褶布形网格（带古金顶杆与统一尖尾下摆），挂满除正门外全部 **11 个柱间空位**。
 
 #### [NEW] `TSODSilverEmpire/tools/oath_ring_v03_assemble.py` & `models/oath-ring/redesign-v02/modular-v03/`
@@ -115,4 +115,4 @@ flowchart LR
 3. **誓约石环 v03 几何与间距门禁**：校验 `modular-v03/audit.json`：椅背最大半径与柱廊内缘最小半径差 `>= 0.35`（程序断言零穿插粘连）、挂旗数 `== 11`（除正门 `-Y` 外 100% 满挂）、`Z_min == 0.0000`、`outer_radius <= 6.48`、`TSOD_OathRingMovie.boundary_edges == 0`、`loose_verts == 0`。
 
 ### 视觉复核与阶段展示（Manual Verification）
-- 协调器用 `read_file` 亲验 `v08_star_temple_p6_keel_board.jpg` 与 `v08_oath_ring_v03_modular_board.jpg`，确认无瑕后更新 [walkthrough.md](file:///C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/walkthrough.md) 交付阶段验收。
+- 协调器用 `read_file` 亲验 `v08_star_temple_p6_keel_board.jpg` 与 `v08_oath_ring_v03_modular_board.jpg`，确认无瑕后更新 [walkthrough.md](walkthrough.md) 交付阶段验收。

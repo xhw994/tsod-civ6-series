@@ -12,7 +12,7 @@
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File install.ps1
     powershell -ExecutionPolicy Bypass -File install.ps1 -Copy
-    powershell -ExecutionPolicy Bypass -File install.ps1 -SkillDir D:\agent\skills
+    powershell -ExecutionPolicy Bypass -File install.ps1 -SkillDir $HOME\agent\skills
     powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall
 #>
 param(

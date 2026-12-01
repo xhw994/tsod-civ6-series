@@ -25,6 +25,24 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 
+def _load_paths():
+    import sys
+    from pathlib import Path
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "AGENTS.md").is_file() and (parent / "tools" / "paths.py").is_file():
+            tool = str(parent / "tools")
+            if tool not in sys.path:
+                sys.path.insert(0, tool)
+            import paths
+            return paths
+    raise SystemExit("series repo not found")
+
+
+paths = _load_paths()
+
+
+
 NAME = 'TSOD_OathRing'
 TILE = NAME + 'Tile'
 COLUMNS = NAME + 'Columns'
@@ -36,7 +54,7 @@ CLASSES = {TILE: 'LandmarkModel', MOVIE: 'WonderMovieModel'}
 SIDE = 2048
 # Any official static landmark with one mesh and one bone; only its file layout is kept.
 HOST = 'Geometries/WON_Stonehenge_StoneS.fgx'
-CSC = Path(r'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe')
+CSC = paths.csc()
 # Fog look shared with the series' other wonder: dark outline, and vanilla's ochre ramp over luminance.
 OUTLINE = (22, 15, 10)
 RAMP_L = [0, 16, 47, 79, 111, 143, 175, 207, 239, 255]

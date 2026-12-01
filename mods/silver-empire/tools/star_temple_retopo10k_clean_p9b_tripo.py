@@ -19,6 +19,24 @@ import sys
 from collections import defaultdict, deque
 from pathlib import Path
 
+
+def _load_paths():
+    import sys
+    from pathlib import Path
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "AGENTS.md").is_file() and (parent / "tools" / "paths.py").is_file():
+            tool = str(parent / "tools")
+            if tool not in sys.path:
+                sys.path.insert(0, tool)
+            import paths
+            return paths
+    raise SystemExit("series repo not found")
+
+
+paths = _load_paths()
+
+
 ROOT = Path(__file__).resolve().parents[1] / 'models/star-temple/redesign-v02'
 P1_TEX_DIR = ROOT / "retopo10k-clean-p1" / "textures"
 P3_BLEND = ROOT / "retopo10k-clean-p3" / "star-temple-retopo10k-clean-p3.blend"
@@ -75,9 +93,9 @@ def compose_comparison_board():
 
     def load_font(size: int, bold: bool = False):
         candidates = (
-            [r"C:\Windows\Fonts\segoeuib.ttf", r"C:\Windows\Fonts\arialbd.ttf"]
+            [paths.win_font("segoeuib.ttf"), paths.win_font("arialbd.ttf")]
             if bold
-            else [r"C:\Windows\Fonts\segoeui.ttf", r"C:\Windows\Fonts\arial.ttf"]
+            else [paths.win_font("segoeui.ttf"), paths.win_font("arial.ttf")]
         )
         for fp in candidates:
             if Path(fp).exists():

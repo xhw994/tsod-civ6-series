@@ -8,12 +8,12 @@
 
 以下行号均为文件的 1-based 行号；“卷”只指这些分割文件的编号。
 
-- [卷 1](<C:/Users/xegna/Documents/Workspace/Civ6 modding/黎明之剑-素材/小说/1-《黎明之剑》（校对版全本）作者：远瞳.txt>)
-- [卷 2](<C:/Users/xegna/Documents/Workspace/Civ6 modding/黎明之剑-素材/小说/2-《黎明之剑》（校对版全本）作者：远瞳.txt>)
-- [卷 3](<C:/Users/xegna/Documents/Workspace/Civ6 modding/黎明之剑-素材/小说/3-《黎明之剑》（校对版全本）作者：远瞳.txt>)
-- [卷 4](<C:/Users/xegna/Documents/Workspace/Civ6 modding/黎明之剑-素材/小说/4-《黎明之剑》（校对版全本）作者：远瞳.txt>)
-- [卷 5](<C:/Users/xegna/Documents/Workspace/Civ6 modding/黎明之剑-素材/小说/5-《黎明之剑》（校对版全本）作者：远瞳.txt>)
-- [卷 6](<C:/Users/xegna/Documents/Workspace/Civ6 modding/黎明之剑-素材/小说/6-《黎明之剑》（校对版全本）作者：远瞳.txt>)
+- [卷 1](../../../library/小说/1-《黎明之剑》（校对版全本）作者：远瞳.txt)
+- [卷 2](../../../library/小说/2-《黎明之剑》（校对版全本）作者：远瞳.txt)
+- [卷 3](../../../library/小说/3-《黎明之剑》（校对版全本）作者：远瞳.txt)
+- [卷 4](../../../library/小说/4-《黎明之剑》（校对版全本）作者：远瞳.txt)
+- [卷 5](../../../library/小说/5-《黎明之剑》（校对版全本）作者：远瞳.txt)
+- [卷 6](../../../library/小说/6-《黎明之剑》（校对版全本）作者：远瞳.txt)
 
 ## 2. 足以支撑玩法的事实
 

@@ -1,7 +1,7 @@
 # 白银帝国（TSODSilverEmpire）Round 4 全套返修验收报告
 
 > [!IMPORTANT]
-> 本轮由两位并行 Hydrogen 子代理联合交付，全部图片嵌入均已使用已验证可显示的 `/C:/...` 绝对路径，且已同步修复历史三份审校报告的图片路径与正式落盘 [edge-browser-automation/SKILL.md](file:///C:/Users/xegna/.agents/skills/edge-browser-automation/SKILL.md)。
+> 本轮由两位并行 Hydrogen 子代理联合交付，全部图片嵌入均已使用已验证可显示的 `/C:/...` 绝对路径，且已同步修复历史三份审校报告的图片路径与正式落盘 [edge-browser-automation/SKILL.md](../../../../../../../.agents/skills/edge-browser-automation/SKILL.md)。
 
 ---
 
@@ -11,13 +11,13 @@
 - **拆件成果**：通过 Tripo **`Segment`** 精准拆出 33 个子部件，并规整焊接为标准 Civ VI 四组语义网格（`Star Temple LOD0`，`26,306 -> 10,184` 焊接顶点，零破洞，已对齐 `star_temple_civ6_export.py` 正向坐标 `Prow = -Y, length = 1.0, Z_min = 0.0`）；
 - **泛白根因修复与香槟金校准**：
   1. 在 Tripo 端以 `Remove Lighting = OFF` + `Pack UV = ON` 重烘 4K 贴图恢复原有光影对比；
-  2. 在本地脚本（[retopo10k_calibrate.py](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k_calibrate.py)）中修复原始法线贴图里 **8.02% 异常切线块** 与 UV 黑缝，并通过 3D-to-UV 精准语义遮罩将大理石金属度压回 `0.03`（粗糙度 `0.59`）、绿植金属度归 `0.00`（粗糙度 `0.82`），彻底消除白瓷反光；同时将侧舷三道弧肋、舰艏护甲、星瞳浑天仪与尾月饰边提纯为 **暖香槟金属光泽**（`Metallic 0.71–0.78`），并为 6 具底部反重力环、侧舷符文带与星核补齐 **冰青自发光（Emission）**。
+  2. 在本地脚本（[retopo10k_calibrate.py](../../../../../TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k_calibrate.py)）中修复原始法线贴图里 **8.02% 异常切线块** 与 UV 黑缝，并通过 3D-to-UV 精准语义遮罩将大理石金属度压回 `0.03`（粗糙度 `0.59`）、绿植金属度归 `0.00`（粗糙度 `0.82`），彻底消除白瓷反光；同时将侧舷三道弧肋、舰艏护甲、星瞳浑天仪与尾月饰边提纯为 **暖香槟金属光泽**（`Metallic 0.71–0.78`），并为 6 具底部反重力环、侧舷符文带与星核补齐 **冰青自发光（Emission）**。
 
-![群星圣殿三方对比：概念原画 vs 旧泛白单网格 vs 新拆件PBR校准终稿](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v03_star_temple_retopo_board.jpg)
+![群星圣殿三方对比：概念原画 vs 旧泛白单网格 vs 新拆件PBR校准终稿](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v03_star_temple_retopo_board.jpg)
 
-![群星圣殿六向细节与四组拆件语义验证](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v03_star_temple_multiview_board.jpg)
+![群星圣殿六向细节与四组拆件语义验证](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v03_star_temple_multiview_board.jpg)
 
-![群星圣殿高清主视图（19,416 tris · 4组语义部件 · 2K PBR）](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v03_star_temple_retopo_hero.png)
+![群星圣殿高清主视图（19,416 tris · 4组语义部件 · 2K PBR）](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v03_star_temple_retopo_hero.png)
 
 | 语义网格 | 材质槽位 | 包含原始 `tripo_part` | 三角面数 | 说明 |
 | :--- | :--- | :--- | ---: | :--- |
@@ -25,7 +25,7 @@
 | `GEO-palace` | `StarTemple_Palace` | `1, 5, 6, 17–22, 25, 30` | **4,731** | 中央主殿、四尖塔、群星之眼浑天仪与双羽翼侧塔天桥 |
 | `GEO-garden` | `StarTemple_Garden` | `2, 3, 10, 31, 32` | **6,011** | 尾部八角玉顶凉亭、静谧花园与甲板绿植（已完全独立拆出） |
 | `GEO-engine` | `StarTemple_Engine` | `4, 11–15, 23–24, 26–29` | **1,675** | 底部 6 具反重力引擎光环及发光内核（可独立绑骨/发光控制） |
-| **合计** | **4 组 2K PBR** | **33 部件全覆盖** | **19,416** | 可编辑工程：[star-temple-retopo10k-final.blend](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-final/star-temple-retopo10k-final.blend) · GLB：[LOD0](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-final/star-temple-retopo10k-final-lod0.glb) |
+| **合计** | **4 组 2K PBR** | **33 部件全覆盖** | **19,416** | 可编辑工程：[star-temple-retopo10k-final.blend](../../../../../TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-final/star-temple-retopo10k-final.blend) · GLB：[LOD0](../../../../../TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-final/star-temple-retopo10k-final-lod0.glb) |
 
 ---
 
@@ -33,27 +33,27 @@
 
 - **复盘与升级**：彻底移除了上轮自我阉割细节的负面词（如禁止珠宝、刺绣与高光）和强拉扁平的低分风格参考，切换至 NovelAI V5 **`High` Effort (28 Steps)** + **`artist:wlop` / `artist:starshadowmagic`（STAR影法师）/ `artist:ruan jia` / 官方 4K 标杆《玛蒂尔达》软参考 (`Strength=0.45`)**，并辅以 Gemini Pro `1792×2400` 同步出图对比（本轮 NovelAI 仅耗 95 Anlas，余额 1,538 Anlas）。
 
-![贝尔塞提娅 R4 高精厚涂 5 版对比板（含玛蒂尔达/赫蒂官方标杆与淘汰旧版 v5）](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v03_belsetia_highdetail_board.jpg)
+![贝尔塞提娅 R4 高精厚涂 5 版对比板（含玛蒂尔达/赫蒂官方标杆与淘汰旧版 v5）](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v03_belsetia_highdetail_board.jpg)
 
 ````carousel
-![V9 · Gemini Pro 高精厚涂完整全身（1792×2400 · 无杖星光 · 全身主推）](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/belsetia_r4_v9_gemini_fullbody.jpg)
+![V9 · Gemini Pro 高精厚涂完整全身（1792×2400 · 无杖星光 · 全身主推）](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/belsetia_r4_v9_gemini_fullbody.jpg)
 <!-- slide -->
-![V10 · Gemini Pro WLOP厚涂 3/4 膝上（1792×2400 · 翡翠权杖 · 外交主推）](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/belsetia_r4_v10_gemini_34.jpg)
+![V10 · Gemini Pro WLOP厚涂 3/4 膝上（1792×2400 · 翡翠权杖 · 外交主推）](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/belsetia_r4_v10_gemini_34.jpg)
 <!-- slide -->
-![V8 · NovelAI V5 × 玛蒂尔达官方光晕风（3/4 帝王立绘 · 圣光珠宝质感）](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/belsetia_r4_v8_starshadow_matilda.png)
+![V8 · NovelAI V5 × 玛蒂尔达官方光晕风（3/4 帝王立绘 · 圣光珠宝质感）](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/belsetia_r4_v8_starshadow_matilda.png)
 <!-- slide -->
-![V7 · NovelAI V5 WLOP×阮佳近景（冠冕与白金瞳精度极佳 · 领袖头像绝配）](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/belsetia_r4_v7_wlop_ruanjia_34.png)
+![V7 · NovelAI V5 WLOP×阮佳近景（冠冕与白金瞳精度极佳 · 领袖头像绝配）](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/belsetia_r4_v7_wlop_ruanjia_34.png)
 <!-- slide -->
-![V6 · NovelAI V5 WLOP×STAR影法师全身（逆光发丝与轻纱刺绣）](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/belsetia_r4_v6_wlop_starshadow.png)
+![V6 · NovelAI V5 WLOP×STAR影法师全身（逆光发丝与轻纱刺绣）](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/belsetia_r4_v6_wlop_starshadow.png)
 ````
 
 | 版本 | 引擎与风格方向 | 构图 / 尺寸 | 特点与选型建议 | 归档源文件 |
 | :--- | :--- | :--- | :--- | :--- |
-| **V9（推荐全身）** | Gemini Pro 高精厚涂 | 完整全身 / `1792×2400` | 高领织锦白裙 + 巴洛克金边深森绿丝绒披风 + 完美十指与纯黑虚空底，最易精抠且贴原著无杖设定 | [belsetia_r4_v9_gemini_fullbody.jpg](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/art/portraits/nai-redesign-r4/belsetia_r4_v9_gemini_fullbody.jpg) |
-| **V10（推荐外交）** | Gemini Pro WLOP 厚涂 | 3/4 膝上 / `1792×2400` | 可见厚涂油画笔触最强，持翡翠星光权杖，斜身帝王气场与《赫蒂》构图最搭 | [belsetia_r4_v10_gemini_34.jpg](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/art/portraits/nai-redesign-r4/belsetia_r4_v10_gemini_34.jpg) |
-| **V8（推荐仙气）** | NovelAI V5 High × 玛蒂尔达风 | 3/4 立绘 / `832×1216` | 精准还原官方《玛蒂尔达》逆光光晕、蕾丝刺绣与宝石星芒，白绿配色零串色 | [belsetia_r4_v8_starshadow_matilda.png](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/art/portraits/nai-redesign-r4/belsetia_r4_v8_starshadow_matilda.png) |
-| **V7（推荐头像）** | NovelAI V5 High · WLOP×阮佳 | 半身近景 / `832×1216` | 五官、白金冠冕与肩饰细节堪称博物馆级，极适合领袖圆像/近景外交裁切 | [belsetia_r4_v7_wlop_ruanjia_34.png](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/art/portraits/nai-redesign-r4/belsetia_r4_v7_wlop_ruanjia_34.png) |
-| **V6** | NovelAI V5 High · WLOP×影法师 | 全身 / `832×1216` | 逆光纱袖与星光微粒华丽，但瞳孔偏浅、露肩略偏晚礼服 | [belsetia_r4_v6_wlop_starshadow.png](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/art/portraits/nai-redesign-r4/belsetia_r4_v6_wlop_starshadow.png) |
+| **V9（推荐全身）** | Gemini Pro 高精厚涂 | 完整全身 / `1792×2400` | 高领织锦白裙 + 巴洛克金边深森绿丝绒披风 + 完美十指与纯黑虚空底，最易精抠且贴原著无杖设定 | [belsetia_r4_v9_gemini_fullbody.jpg](../../../../../TSODSilverEmpire/art/portraits/nai-redesign-r4/belsetia_r4_v9_gemini_fullbody.jpg) |
+| **V10（推荐外交）** | Gemini Pro WLOP 厚涂 | 3/4 膝上 / `1792×2400` | 可见厚涂油画笔触最强，持翡翠星光权杖，斜身帝王气场与《赫蒂》构图最搭 | [belsetia_r4_v10_gemini_34.jpg](../../../../../TSODSilverEmpire/art/portraits/nai-redesign-r4/belsetia_r4_v10_gemini_34.jpg) |
+| **V8（推荐仙气）** | NovelAI V5 High × 玛蒂尔达风 | 3/4 立绘 / `832×1216` | 精准还原官方《玛蒂尔达》逆光光晕、蕾丝刺绣与宝石星芒，白绿配色零串色 | [belsetia_r4_v8_starshadow_matilda.png](../../../../../TSODSilverEmpire/art/portraits/nai-redesign-r4/belsetia_r4_v8_starshadow_matilda.png) |
+| **V7（推荐头像）** | NovelAI V5 High · WLOP×阮佳 | 半身近景 / `832×1216` | 五官、白金冠冕与肩饰细节堪称博物馆级，极适合领袖圆像/近景外交裁切 | [belsetia_r4_v7_wlop_ruanjia_34.png](../../../../../TSODSilverEmpire/art/portraits/nai-redesign-r4/belsetia_r4_v7_wlop_ruanjia_34.png) |
+| **V6** | NovelAI V5 High · WLOP×影法师 | 全身 / `832×1216` | 逆光纱袖与星光微粒华丽，但瞳孔偏浅、露肩略偏晚礼服 | [belsetia_r4_v6_wlop_starshadow.png](../../../../../TSODSilverEmpire/art/portraits/nai-redesign-r4/belsetia_r4_v6_wlop_starshadow.png) |
 
 ---
 
@@ -67,11 +67,11 @@
   1. 在 12 根藤蔓石柱内侧补齐 **12 座朝向圆心的巨石高背雕花议会座椅与弧形石质议事桌**，万国旗帜从椅背正后方的石柱顶端垂直垂落；
   2. **彻底移除中央古树**，改为 **平整抬高的同心大理石仪式圆台 + 嵌于台面中央、倒映晴空的一汪清泉（池底隐约可见下沉的方形符文石）**，全场议会视线通透。
 
-![誓约石环三方对比：旧3D模型 vs 概念v1 vs 原著议会终版v2](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v03_oath_ring_v2_board.jpg)
+![誓约石环三方对比：旧3D模型 vs 概念v1 vs 原著议会终版v2](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v03_oath_ring_v2_board.jpg)
 
-![誓约石环概念图 v2 全尺寸原图](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/oath-ring-concept-v2.jpg)
+![誓约石环概念图 v2 全尺寸原图](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/oath-ring-concept-v2.jpg)
 
-- 原图归档：[oath-ring-concept-v2.jpg](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/art/oath-ring/redesign-v02/oath-ring-concept-v2.jpg)（继续等待您确认后再改动 `oath_ring_model.py`）。
+- 原图归档：[oath-ring-concept-v2.jpg](../../../../../TSODSilverEmpire/art/oath-ring/redesign-v02/oath-ring-concept-v2.jpg)（继续等待您确认后再改动 `oath_ring_model.py`）。
 
 ---
 

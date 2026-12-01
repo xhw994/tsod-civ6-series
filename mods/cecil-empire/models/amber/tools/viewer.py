@@ -24,6 +24,24 @@ import blf
 import bpy
 from mathutils import Euler, Vector
 
+
+def _load_paths():
+    import sys
+    from pathlib import Path
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "AGENTS.md").is_file() and (parent / "tools" / "paths.py").is_file():
+            tool = str(parent / "tools")
+            if tool not in sys.path:
+                sys.path.insert(0, tool)
+            import paths
+            return paths
+    raise SystemExit("series repo not found")
+
+
+paths = _load_paths()
+
+
 TOOLS = Path(__file__).resolve().parent
 AMBER = TOOLS.parent
 REPO = AMBER.parents[1]
@@ -35,7 +53,7 @@ ANIMATIONS = REPO / 'src' / 'Animations'
 ALBEDO = REPO / 'src' / 'Textures' / 'TSOD_CE_Amber_a.dds'
 SAMPLER = AMBER / 'civ6' / '_local' / 'SampleScoutAnimation.exe'
 CIVNEXUS = AMBER / 'civnexus6' / 'bin' / 'Release' / 'CivNexus6.exe'
-BLENDER = r'D:\Games\Steam\steamapps\common\Blender\blender.exe'
+BLENDER = paths.blender()
 PREFIX = 'TSOD_CE_Amber_'
 sys.path.insert(0, str(TOOLS))
 

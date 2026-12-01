@@ -100,7 +100,7 @@ def run():
         '## 6. 美术/音乐词汇池\n',
         '绿底银纹、魔法丝线光尘；白色流线城体、河道、高架桥和悬空王庭；轻合金桥梁；浅蓝/淡白反重力光环、银白覆甲与升降天线；叶枝徽记用于德鲁伊身份；乡野童谣有森林风、孤塔与鸟意象。叶枝徽记不自动等于国徽，童谣不是确证国歌。来源详见广搜报告末节。\n',
         '## 7. 本地原文\n',
-        '卷号映射到 `C:/Users/xegna/Documents/Workspace/Civ6 modding/黎明之剑-素材/小说/1-《黎明之剑》（校对版全本）作者：远瞳.txt` 至6卷对应文件。表内行号为对应文件1-based，不能把跨卷总行号混入。\n']
+        '卷号映射到 `library/小说/1-《黎明之剑》（校对版全本）作者：远瞳.txt` 至6卷对应文件。表内行号为对应文件1-based，不能把跨卷总行号混入。\n']
     (D/'names.md').write_text('\n'.join(text),encoding='utf-8')
     print(f'names.md: {len(pool)} unique default candidates; {len(reserve)} reserve entries')
 

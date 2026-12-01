@@ -45,6 +45,24 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _load_paths():
+    import sys
+    from pathlib import Path
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "AGENTS.md").is_file() and (parent / "tools" / "paths.py").is_file():
+            tool = str(parent / "tools")
+            if tool not in sys.path:
+                sys.path.insert(0, tool)
+            import paths
+            return paths
+    raise SystemExit("series repo not found")
+
+
+paths = _load_paths()
+
+
 ROOT = Path(__file__).resolve().parents[1] / 'models/star-temple/redesign-v02'
 P1_TEX_DIR = ROOT / "retopo10k-clean-p1" / "textures"
 P3_DIR = ROOT / "retopo10k-clean-p3"
@@ -61,9 +79,7 @@ OUT_DIR = ROOT / "retopo10k-clean-p6"
 OUT_TEX_DIR = OUT_DIR / "textures"
 OUT_RENDER_DIR = OUT_DIR / "renders"
 
-BOARD_OUT = Path(
-    r"C:\Users\xegna\.gemini\antigravity-cli\brain\5eb95c7b-2f3e-42fd-93d9-fba8371baf22\v08_star_temple_p6_keel_board.jpg"
-)
+BOARD_OUT = paths.home() / ".gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v08_star_temple_p6_keel_board.jpg"
 
 GROUPS = ["GEO-hull", "GEO-palace", "GEO-garden", "GEO-engine"]
 KEEL_YC = -0.010
@@ -106,9 +122,9 @@ def compose_comparison_board():
 
     def load_font(size: int, bold: bool = False):
         candidates = (
-            [r"C:\Windows\Fonts\segoeuib.ttf", r"C:\Windows\Fonts\arialbd.ttf"]
+            [paths.win_font("segoeuib.ttf"), paths.win_font("arialbd.ttf")]
             if bold
-            else [r"C:\Windows\Fonts\segoeui.ttf", r"C:\Windows\Fonts\arial.ttf"]
+            else [paths.win_font("segoeui.ttf"), paths.win_font("arial.ttf")]
         )
         for fp in candidates:
             if Path(fp).exists():

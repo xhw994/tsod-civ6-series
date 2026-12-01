@@ -27,7 +27,7 @@
 | 模式 | 基础对局先验；秘密结社等做兼容检查 | 不让模式关闭时缺失借用的ModifierType |
 | 存档 | 首版新开局 | 读档必须幂等；不承诺中途加入旧局 |
 | 工程 | 参照提丰的`src/*.civ6proj`＋SQL＋Gameplay/UI＋ArtDef/XLP | 新GUID；仅借结构，不整份复制提丰身份 |
-| 路径 | `C:/Users/xegna/Documents/Workspace/TSODSilverEmpire` | docs位置已获用户确认，本轮沿用 |
+| 路径 | `$TSOD_WORKSPACE/TSODSilverEmpire` | docs位置已获用户确认，本轮沿用 |
 | 语言 | 简中＋英文，英文发布前校订 | 原文名/对白先定中文，英文工程拼写是候选 |
 
 ---
@@ -157,7 +157,7 @@ Texts 按包分为 `TsoDSE_Text_<包名>.sql`。Art.xml 和图集总体登记由
 
 ## 6. 已读源码与证据索引
 
-前缀G=`D:/Games/Steam/steamapps/common/Sid Meier's Civilization VI/`，W=`D:/Games/Steam/steamapps/workshop/content/289070/`。行号供本机复查；路径/实际文件比旧文档描述优先。
+前缀G=`$CIV6_GAME_DIR/`，W=`$CIV6_WORKSHOP_DIR/`。行号供本机复查；路径/实际文件比旧文档描述优先。
 
 | 证据 | 读过的文件/查询 | 支持什么，不能证明什么 |
 |---|---|---|

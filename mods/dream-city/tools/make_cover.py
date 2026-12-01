@@ -22,11 +22,14 @@ skill 的发布清单要求封面至少 512×512；这里出 1024×1024，和塞
 import math
 import os
 import sys
+from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_icon  # noqa: E402  —— 复用同一只蜘蛛，不另画一份
+sys.path[:0] = [str(p / "tools") for p in Path(__file__).resolve().parents if (p / "AGENTS.md").is_file()][:1]
+import paths
 
 SIZE = 1024
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -46,7 +49,7 @@ WEB_MAX_R     = 560
 
 # ---- 顶部小标题 ------------------------------------------------------------
 TOP_TITLE       = "Sword of Dawnbreaker"            # 置空则不画
-TOP_TITLE_FONT  = r"C:\Windows\Fonts\segoeuil.ttf"   # Segoe UI Light
+TOP_TITLE_FONT  = paths.win_font("segoeuil.ttf")   # Segoe UI Light
 TOP_TITLE_SIZE  = 32
 TOP_TITLE_TRACK = 0.50       # em 为单位；PS 字符面板里的字距填 500
 TOP_TITLE_TOP   = 24         # 字形顶端离画布顶端的像素数
@@ -68,8 +71,8 @@ SHADOW_ALPHA = 0.50
 
 TEXT_CN      = "黎明之剑：梦境之城"
 TEXT_EN      = "SoD: Dream City"
-FONT_CN      = r"C:\Windows\Fonts\simkai.ttf"    # 楷体
-FONT_EN      = r"C:\Windows\Fonts\Candara.ttf"
+FONT_CN      = paths.win_font("simkai.ttf")    # 楷体
+FONT_EN      = paths.win_font("Candara.ttf")
 SIZE_CN      = 76
 SIZE_EN      = 68
 BASELINE_CN  = 762      # 两行文字各自的视觉中线

@@ -1,6 +1,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-const dir='C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/inspection/bridge-diagnostics';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const dir = process.env.TSOD_WORKSPACE
+  ? path.join(process.env.TSOD_WORKSPACE, 'TSODSilverEmpire/models/star-temple/inspection/bridge-diagnostics')
+  : path.resolve(here, '../../../../TSODSilverEmpire/models/star-temple/inspection/bridge-diagnostics');
 const urls=JSON.parse(await fs.readFile(path.join(dir,'public-modules.json'),'utf8'));
 let checked=0;
 for(let i=0;i<urls.length;i+=12){

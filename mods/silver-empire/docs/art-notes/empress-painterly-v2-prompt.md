@@ -4,15 +4,15 @@
 
 参考输入顺序：
 
-1. `C:/Users/xegna/Documents/Workspace/Civ6 modding/黎明之剑-素材/人物/玛蒂尔达·奥古斯都.jpg`
-2. `C:/Users/xegna/Documents/Workspace/Civ6 modding/黎明之剑-素材/人物/赫蒂·塞西尔.jpeg`
-3. `C:/Users/xegna/Documents/Workspace/Civ6 modding/黎明之剑-素材/人物/罗塞塔·奥古斯都大帝.jpg`
+1. `library/人物/玛蒂尔达·奥古斯都.jpg`
+2. `library/人物/赫蒂·塞西尔.jpeg`
+3. `library/人物/罗塞塔·奥古斯都大帝.jpg`
 
 三图均为画法/材质参考，未上传用户否决的女皇图作为身份或画风输入。
 
 ## 输出
 
-[belsetia-anime-oil-v2.png](portraits/belsetia-anime-oil-v2.png)，1024×1536，RGBA PNG。采用内置image_gen，已将输出原样复制入项目，保留生成器原文件。Alpha范围0–254；有透明度，不据此宣称已完成游戏用抠图/边缘验收。尚未作为正式领袖纹理使用。
+[belsetia-anime-oil-v2.png](../../../../../TSODSilverEmpire/art/portraits/belsetia-anime-oil-v2.png)，1024×1536，RGBA PNG。采用内置image_gen，已将输出原样复制入项目，保留生成器原文件。Alpha范围0–254；有透明度，不据此宣称已完成游戏用抠图/边缘验收。尚未作为正式领袖纹理使用。
 
 ## 实际生成提示词
 

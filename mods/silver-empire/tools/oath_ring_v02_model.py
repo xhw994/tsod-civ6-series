@@ -10,7 +10,7 @@ Outputs (non-destructive, into target output directory):
   - views/{hero,front,side,top,closeup_banners_seats}.png
 
 Run with Blender 5.3:
-    D:\\Games\\Steam\\steamapps\\common\\Blender\\blender.exe --background --python tools/oath_ring_v02_model.py -- models/oath-ring/redesign-v02
+    $BLENDER --background --python tools/oath_ring_v02_model.py -- models/oath-ring/redesign-v02
 """
 
 import argparse

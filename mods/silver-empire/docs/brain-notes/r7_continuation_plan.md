@@ -43,8 +43,8 @@ flowchart LR
 
 #### [NEW] `TSODSilverEmpire/tools/star_temple_retopo10k_clean_p5.py`
 - **基线来源（保留 `p3/` 与 `p4/` 原封不动）**：
-  - 网格起点直接加载 [star-temple-retopo10k-clean-p3.blend](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-clean-p3/star-temple-retopo10k-clean-p3.blend)（完整找回 P3 底部层次丰富的矢量喷嘴龙骨与全部原生 UV，绝不用简陋棱锥替代）；
-  - 贴图直接继承 P4 已去渗染校准的 2K PBR（[retopo10k-clean-p4/textures/](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-clean-p4/textures/)：`22,029 px` 泥金渗染已归零，同时把 P4 龙骨处法线平压改为轻度保留喷嘴层次的 35% 柔和去噪）；
+  - 网格起点直接加载 [star-temple-retopo10k-clean-p3.blend](../../../../../TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-clean-p3/star-temple-retopo10k-clean-p3.blend)（完整找回 P3 底部层次丰富的矢量喷嘴龙骨与全部原生 UV，绝不用简陋棱锥替代）；
+  - 贴图直接继承 P4 已去渗染校准的 2K PBR（[retopo10k-clean-p4/textures/](../../../../../TSODSilverEmpire/models/star-temple/redesign-v02/retopo10k-clean-p4/textures)：`22,029 px` 泥金渗染已归零，同时把 P4 龙骨处法线平压改为轻度保留喷嘴层次的 35% 柔和去噪）；
 - **仅对 P3 矢量喷嘴与下腹做保形轻修**：
   - 锁定喷嘴阶梯轮廓特征边与 6 具引擎环开口 1-ring 边界，对底部龙骨（`Z < 0.125`）及下腹崎岖三角面做 **轻度保形 Taubin 平滑（`lambda=0.35, mu=-0.36`, 4–6 轮）+ 左右镜像对称平均（`x ↔ -x`）+ `WEIGHTED_NORMAL (keep_sharp=True)`**，消除表面脏拓扑噪点，同时 100% 保留 P3 的实质机械喷嘴轮廓与凹槽质感；
   - 严格断言水密门禁：`boundary_edges_after <= boundary_edges_before`（`GEO-hull <= 575`, `GEO-engine == 0`）、`non_manifold_gt2_after <= before`、`loose_verts == 0`。

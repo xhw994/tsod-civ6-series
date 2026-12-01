@@ -42,7 +42,7 @@
 2. 启动游戏 → 附加内容：列表里能看到「《黎明之剑》提丰帝国文明」，启用。现在依赖里多了埃塞俄比亚包，没装它时这个 mod 会是灰的。
 3. 每测完一轮，退出游戏后跑：
    ```
-   python C:\Users\xegna\.claude\skills\civ6-modding\scripts\log_triage.py --mod TSODTyphonEmpire
+   python vendor/civ6-modding-suite/scripts/check/log_triage.py --mod TSODTyphonEmpire
    ```
    或者直接把日志交给我，我派 `civ6-modding-debugger` 去读。
 

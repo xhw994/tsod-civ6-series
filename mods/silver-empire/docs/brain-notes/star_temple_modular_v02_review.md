@@ -7,7 +7,7 @@
 
 ## 一、三方并排对比（概念原画 vs 旧单次重拓扑 vs 新拆件装配）
 
-![群星圣殿三方并排对比](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v02_board1_comparison.jpg)
+![群星圣殿三方并排对比](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v02_board1_comparison.jpg)
 
 | 对比维度 | 旧方案：单次 Tripo Retopo 10K | 新方案：拆件 `Smart Mesh P2.0` + Blender 装配 |
 | :--- | :--- | :--- |
@@ -21,14 +21,14 @@
 
 ## 二、六向细节与原生拓扑审计
 
-![群星圣殿六向细节与拓扑审计](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v02_board2_multiview.jpg)
+![群星圣殿六向细节与拓扑审计](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/v02_board2_multiview.jpg)
 
 ````carousel
-![高清英雄视角](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/star_temple_v02_hero_match.png)
+![高清英雄视角](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/star_temple_v02_hero_match.png)
 <!-- slide -->
-![甲板与双翼特写](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/star_temple_v02_closeup.png)
+![甲板与双翼特写](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/star_temple_v02_closeup.png)
 <!-- slide -->
-![原生四边面线框拓扑](/C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/star_temple_v02_wireframe.png)
+![原生四边面线框拓扑](../../../../../../../.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/star_temple_v02_wireframe.png)
 ````
 
 ---
@@ -46,10 +46,10 @@
 | **LOD 汇总** | 可编辑工程 + 三档内嵌 GLB | **LOD0 20,997** / LOD1 11,543 / LOD2 5,229 | 4 组完整 2K PBR（已打包） | Tripo 本轮拆件共耗 360 积分（余额 2,540） |
 
 ### 本机产出文件索引
-- 可编辑工程：[star-temple-modular-v02.blend](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/redesign-v02/star-temple-modular-v02.blend)
-- 装配脚本：[star_temple_v02_assemble.py](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/tools/star_temple_v02_assemble.py) · 贴图校准：[calibrate_pbr_textures.py](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/redesign-v02/calibrate_pbr_textures.py)
-- 三档 GLB：[LOD0](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/redesign-v02/star-temple-modular-v02-lod0.glb) · [LOD1](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/redesign-v02/star-temple-modular-v02-lod1.glb) · [LOD2](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/redesign-v02/star-temple-modular-v02-lod2.glb)
-- 审计数据：[assembly-audit.json](file:///C:/Users/xegna/Documents/Workspace/TSODSilverEmpire/models/star-temple/redesign-v02/assembly-audit.json)
+- 可编辑工程：[star-temple-modular-v02.blend](../../../../../TSODSilverEmpire/models/star-temple/redesign-v02/star-temple-modular-v02.blend)
+- 装配脚本：[star_temple_v02_assemble.py](../../tools/star_temple_v02_assemble.py) · 贴图校准：[calibrate_pbr_textures.py](../../../../../TSODSilverEmpire/models/star-temple/redesign-v02/calibrate_pbr_textures.py)
+- 三档 GLB：[LOD0](../../../../../TSODSilverEmpire/models/star-temple/redesign-v02/star-temple-modular-v02-lod0.glb) · [LOD1](../../../../../TSODSilverEmpire/models/star-temple/redesign-v02/star-temple-modular-v02-lod1.glb) · [LOD2](../../../../../TSODSilverEmpire/models/star-temple/redesign-v02/star-temple-modular-v02-lod2.glb)
+- 审计数据：[assembly-audit.json](../../../../../TSODSilverEmpire/models/star-temple/redesign-v02/assembly-audit.json)
 
 ---
 
@@ -59,7 +59,7 @@
    - 若您认可当前装配版（或有局部微调意见，如植栽密度、主殿高度、前桥宽窄等），确认后我即执行：
      - 导出 Civ VI `CN6 / FGX`（保持 `HOVER=165`、`length=420`）并排查/修复 **无爆炸特效的死亡倾斜坠落动画**（排查 GDR 骨骼曲线，不再把整舰死绑在原地不动的 `0 "Root"` 骨骼上）；
      - 基于本模型直接渲染新版的 `群星圣殿单位图标.png`（纯剪影）与 `群星圣殿肖像.png`。
-2. **顺带同步核对 Round 3 待选定项**（详见 [silver_empire_visual_review_r3.md](file:///C:/Users/xegna/.gemini/antigravity-cli/brain/5eb95c7b-2f3e-42fd-93d9-fba8371baf22/silver_empire_visual_review_r3.md)）：
+2. **顺带同步核对 Round 3 待选定项**（详见 [silver_empire_visual_review_r3.md](silver_empire_visual_review_r3.md)）：
    - **贝尔塞提娅肖像**：在 NovelAI `v3 / v4 / v5` 中选定终版（或微调）→ 抠透明底并归档同步；
    - **誓约石环奇观概念图**：确认是否按 `oath-ring-concept-v1.jpg` 升级 `oath_ring_model.py`（同样可用拆件 `Smart Mesh P2.0` 做中央古树与藤蔓）；
    - **历史时刻与载入背景**（`⑯ 群星圣殿`、`⑱ 群星的落幕`、`⑬ 载入背景`）：确认后即可统一归档至 `黎明之剑-素材/模组/白银帝国/` 并 SSH + SHA-256 同步至 `claw`；

@@ -3,6 +3,24 @@ import json,hashlib
 from pathlib import Path
 from datetime import datetime,timezone
 from PIL import Image,ImageOps,ImageDraw,ImageFont
+
+
+def _load_paths():
+    import sys
+    from pathlib import Path
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "AGENTS.md").is_file() and (parent / "tools" / "paths.py").is_file():
+            tool = str(parent / "tools")
+            if tool not in sys.path:
+                sys.path.insert(0, tool)
+            import paths
+            return paths
+    raise SystemExit("series repo not found")
+
+
+paths = _load_paths()
+
 ROOT=Path(__file__).resolve().parents[1];BASE=ROOT/'models/star-temple';COMP=BASE/'components/engine';OUT=COMP/'inspection/v001'
 v=json.loads((OUT/'verification.json').read_text(encoding='utf-8'));assert v['status']=='passed'
 p=json.loads((OUT/'production-report.json').read_text(encoding='utf-8'));m=json.loads((COMP/'manifest.json').read_text(encoding='utf-8-sig'))
@@ -11,7 +29,7 @@ def link(path):return '../'+Path(path).relative_to(ROOT).as_posix()
 
 # A review layout of unchanged render/screenshot evidence; original images remain separate.
 canvas=Image.new('RGB',(1760,860),(42,47,54));draw=ImageDraw.Draw(canvas)
-font_path=r'C:\Windows\Fonts\segoeui.ttf';big=ImageFont.truetype(font_path,34);small=ImageFont.truetype(font_path,22)
+font_path=paths.win_font("segoeui.ttf");big=ImageFont.truetype(font_path,34);small=ImageFont.truetype(font_path,22)
 draw.text((28,18),'F04 engine v001 | 636 tris | 6 shared copies: 3,816 tris',font=big,fill=(237,240,243))
 panels=[(OUT/'part-upper.png',(20,85,800,700),'Final component'),(OUT/'assembly-bottom.png',(840,85,610,700),'Six-instance assembly'),(COMP/'inspection/preflight/studio-pbr-completed.jpg',(1470,85,270,700),'Studio export receipt')]
 for path,(x,y,w,h),label in panels:

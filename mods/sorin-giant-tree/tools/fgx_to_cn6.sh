@@ -27,7 +27,10 @@ done
 
 cd "$reader/bin"
 "$wine" wineboot -i >/dev/null 2>&1 || true
-"$wine" 'C:\windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe' /nologo /platform:x64 /out:fgx_to_cn6.exe \
+# csc.exe as seen inside Wine. WINDIR is the prefix's Windows directory, not a host path.
+csc=$("$wine" cmd.exe /c 'echo|set /p=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe' | tr -d '\r')
+[ -n "$csc" ] || { echo "wine did not resolve csc.exe" >&2; exit 1; }
+"$wine" "$csc" /nologo /platform:x64 /out:fgx_to_cn6.exe \
     /r:Firaxis.Granny.dll /r:Firaxis.Utility.dll /r:Firaxis.IO.dll fgx_to_cn6.cs
 "$wine" fgx_to_cn6.exe "${inputs[@]}"
 for fgx in "$@"; do
