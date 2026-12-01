@@ -16,16 +16,17 @@ Windows 那边的 SSH 别名 `claw` 指的就是这台盒子。盒子的 `~/Work
 |---|---|---|
 | 系列仓库 | `~/Workspace/tsod-civ6-series` | `github.com/xhw994/tsod-civ6-series`，分支 `main` |
 | 套件 | 仓库里的 `vendor/civ6-modding-suite` | submodule。技能链接指这里 |
-| 素材库 | 仓库里的 `library/` | 从 Windows 拷来，图片和小说不进 Git。旧路径 `Civ6 modding/黎明之剑-素材` |
+| 素材库 | 图片和小说在旧目录 `~/Workspace/Civ6 modding/黎明之剑-素材`（11 月 22 日前后的拷贝），仓库里的 `library/` 只有两个索引 | 从 Windows 拷来，不进 Git。`tools/paths.py` 在 `library/` 不全时找到旧目录 |
 | 套件资料源 | `~/Workspace/Civ6 modding/civ6-sources` | 不进 Git |
 | 文字文档 | 随 `git pull` 在 `mods/<name>/docs/` | 已入库 |
-| 工作模型和未跟踪脚本 | 旧目录 `~/Workspace/TSOD*` 里的 `models/`、`art/` | 不进 Git。`models/` 在盒子上只供查阅 |
+| 工作模型和美术母图 | 旧目录 `~/Workspace/TSOD*` 里的 `models/`、`art/` | 不进 Git，盒子上只供查阅。里面的工具脚本和文本记录已在本仓库 |
 | 索林构建中间件、套件资料源 | `TSODSorinGiantTree/.sorin-build`、`Civ6 modding/.kb-src`、`.sf-src` | 不进本仓库 |
 | Windows 的游戏存档 | `~/Workspace/windows-saves`（要用时拷进 `$CIV6_USER_DIR/Saves/`） | 同上 |
 | Windows 的会话记录 | `~/.claude/projects/` | 同上 |
 | Windows 构建好的 mod 包 | `~/Workspace/mods-cooked/<mod>`，已装进游戏的 `Mods/` | 从 Windows 的 `Mods` 目录拷 |
 | 技能链接 | `~/.claude/skills/tsod-civ6-series` → 仓库 `skills/tsod-civ6-series`；`civ6-modding` → `vendor/civ6-modding-suite` | 符号链接，不用复制 |
 | 记忆 | `~/.claude/projects/-home-xegnal-Workspace-Civ6-modding/memory` | 会话从 `~/Workspace/Civ6 modding` 打开时读到。里面的 Windows 路径和操作按本页换算 |
+| 看板 | `gh project item-list 2 --owner xhw994` 和本仓库的 issue | 带 `[Win]` 的是 Windows 的活 |
 
 本仓库是私有的。盒子上拉取和推送要先 `gh auth login`。旧的公开仓库还在，工作区以本仓库为准。
 
@@ -75,18 +76,11 @@ rsync -rc --existing --exclude 'ArtDefs/' --exclude 'Artdefs/' ~/Workspace/tsod-
 
 ## 6. 现在要测的
 
-| mod | 项 |
-|---|---|
-| 白银 | 多人联机和 AI 同步 |
-| 白银 | 群星圣殿被击毁时没有阵亡动作（悬停后直接消失）：回 Windows 改模型，不加特效顶替 |
-| 白银 | 11-30 的 Windows 构建在盒子上回归通过（`docs/test-log.md` 第二十四、二十五轮）。没进包的：女皇三态立绘、誓约石环 v03、载入背景和群星的落幕插图。清单见 `docs/windows-todo.md` |
-| 白银 | 群星圣殿三套终稿候选等用户选；选定前不动模型接入 |
-| 索林巨树 | 后期科技值（电脑）已实测，工坊未上传；施工模型的转换烘焙要在 Windows 做，且地图上施工中显示的是完工树。清单见仓库 `docs/windows-todo.md` |
-| 塞西尔 | 版本 3 只发英文专名（G1–G5、F2 已通过）。琥珀 3D 模型做失败，不进版本 3；分支 `wip/amber` 不并入 `mainline`。盒子上装的塞西尔包带这个模型，不能当上传包 |
+以看板和各 mod 的 `docs/windows-todo.md`、`docs/test-log.md` 为准，这里只记盒子上的限制。
 
-其余 mod 的状态看各自的 `docs/test-log.md`。白银的记录随 `git pull` 带到 Windows（先把那边原有的 `docs/` 改名备份）；其余 mod 盒子上的 `docs/` 回 Windows 前要拷过去。
-
-塞西尔的 Windows 工作区留着与 `wip/amber` 相同的未提交改动：版本 3 的上传包只能从 `mainline` 的干净检出构建。
+- 多人联机和同步测不了：只有一个客户端，Steam 账号与 Windows 相同。
+- 盒子上装的塞西尔包带做失败的琥珀模型，不能当上传包。塞西尔的上传包只能从 `mainline` 内容的干净检出构建。
+- 数值测试用套件 `scripts/check/balance_run.py` 的标准开局：神难度、标准速度、泛大陆，沿海文明用千湖。
 
 ## 7. 只在 Windows 上做的事
 
