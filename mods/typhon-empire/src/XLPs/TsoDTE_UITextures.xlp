@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<AssetObjects..XLP>
+	<m_Version>
+		<major>1</major>
+		<minor>0</minor>
+		<build>0</build>
+		<revision>0</revision>
+	</m_Version>
+	<m_ClassName text="UITexture"/>
+	<m_PackageName text="TsoDTE_UITextures"/>
+	<m_Entries>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_128"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_256"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_32"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_38"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_50"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_80"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_FOW_128"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_FOW_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_FOW_256"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_FOW_32"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_FOW_38"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_FOW_50"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_FOW_80"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_BURNSTONE_WORKS_FOW_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_128"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_200"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_200"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_22"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_256"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_30"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_30"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_32"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_36"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_36"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_44"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_44"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_45"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_45"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_48"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_48"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_50"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_64"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_64"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_80"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TYPHON_EMPIRE_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_MAGE_TOWER_128"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_MAGE_TOWER_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_MAGE_TOWER_22"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_MAGE_TOWER_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_MAGE_TOWER_256"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_MAGE_TOWER_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_MAGE_TOWER_32"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_MAGE_TOWER_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_MAGE_TOWER_38"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_MAGE_TOWER_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_MAGE_TOWER_50"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_MAGE_TOWER_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_MAGE_TOWER_80"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_MAGE_TOWER_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_MAGE_TOWER_FOW_128"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_MAGE_TOWER_FOW_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_MAGE_TOWER_FOW_22"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_MAGE_TOWER_FOW_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_MAGE_TOWER_FOW_256"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_MAGE_TOWER_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_MAGE_TOWER_FOW_32"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_MAGE_TOWER_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_MAGE_TOWER_FOW_38"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_MAGE_TOWER_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_MAGE_TOWER_FOW_50"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_MAGE_TOWER_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_MAGE_TOWER_FOW_80"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_MAGE_TOWER_FOW_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_ROSETTA_AUGUSTUS_256"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_ROSETTA_AUGUSTUS_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_ROSETTA_AUGUSTUS_32"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_ROSETTA_AUGUSTUS_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_ROSETTA_AUGUSTUS_45"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_ROSETTA_AUGUSTUS_45"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_ROSETTA_AUGUSTUS_48"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_ROSETTA_AUGUSTUS_48"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_ROSETTA_AUGUSTUS_50"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_ROSETTA_AUGUSTUS_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_ROSETTA_AUGUSTUS_55"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_ROSETTA_AUGUSTUS_55"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_ROSETTA_AUGUSTUS_64"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_ROSETTA_AUGUSTUS_64"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_ROSETTA_AUGUSTUS_80"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_ROSETTA_AUGUSTUS_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_DESANCTIFICATION_256"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_DESANCTIFICATION_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_DESANCTIFICATION_30"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_DESANCTIFICATION_30"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_DESANCTIFICATION_32"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_DESANCTIFICATION_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_DESANCTIFICATION_38"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_DESANCTIFICATION_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_DESANCTIFICATION_50"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_DESANCTIFICATION_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_DESANCTIFICATION_70"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_DESANCTIFICATION_70"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_DESANCTIFICATION_80"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_DESANCTIFICATION_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_RELIGION_TSOD_WAR_GOD_100"/>
+			<m_ObjectName text="ICON_RELIGION_TSOD_WAR_GOD_100"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_RELIGION_TSOD_WAR_GOD_22"/>
+			<m_ObjectName text="ICON_RELIGION_TSOD_WAR_GOD_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_RELIGION_TSOD_WAR_GOD_270"/>
+			<m_ObjectName text="ICON_RELIGION_TSOD_WAR_GOD_270"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_RELIGION_TSOD_WAR_GOD_50"/>
+			<m_ObjectName text="ICON_RELIGION_TSOD_WAR_GOD_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_BATTLE_MAGE_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_BATTLE_MAGE_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_BATTLE_MAGE_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_BATTLE_MAGE_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_BATTLE_MAGE_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_BATTLE_MAGE_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_BATTLE_MAGE_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_BATTLE_MAGE_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_BATTLE_MAGE_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_BATTLE_MAGE_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_BATTLE_MAGE_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_BATTLE_MAGE_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_BATTLE_MAGE_FOW_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_BATTLE_MAGE_FOW_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_BATTLE_MAGE_FOW_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_BATTLE_MAGE_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_BATTLE_MAGE_FOW_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_BATTLE_MAGE_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_BATTLE_MAGE_FOW_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_BATTLE_MAGE_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_BATTLE_MAGE_FOW_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_BATTLE_MAGE_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_BATTLE_MAGE_FOW_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_BATTLE_MAGE_FOW_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_BATTLE_MAGE_PORTRAIT_200"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_BATTLE_MAGE_PORTRAIT_200"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_BATTLE_MAGE_PORTRAIT_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_BATTLE_MAGE_PORTRAIT_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_BATTLE_MAGE_PORTRAIT_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_BATTLE_MAGE_PORTRAIT_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_BATTLE_MAGE_PORTRAIT_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_BATTLE_MAGE_PORTRAIT_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_BATTLE_MAGE_PORTRAIT_70"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_BATTLE_MAGE_PORTRAIT_70"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_BATTLE_MAGE_PORTRAIT_95"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_BATTLE_MAGE_PORTRAIT_95"/>
+		</Element>
+		<Element>
+			<m_EntryID text="LEADER_TSOD_ROSETTA_AUGUSTUS_BACKGROUND"/>
+			<m_ObjectName text="LEADER_TSOD_ROSETTA_AUGUSTUS_BACKGROUND"/>
+		</Element>
+		<Element>
+			<m_EntryID text="LEADER_TSOD_ROSETTA_AUGUSTUS_DIPLOMACY_BACKGROUND"/>
+			<m_ObjectName text="LEADER_TSOD_ROSETTA_AUGUSTUS_DIPLOMACY_BACKGROUND"/>
+		</Element>
+		<Element>
+			<m_EntryID text="LEADER_TSOD_ROSETTA_AUGUSTUS_LOADING_BACKGROUND"/>
+			<m_ObjectName text="LEADER_TSOD_ROSETTA_AUGUSTUS_LOADING_BACKGROUND"/>
+		</Element>
+		<Element>
+			<m_EntryID text="LEADER_TSOD_ROSETTA_AUGUSTUS_LOADING_FOREGROUND"/>
+			<m_ObjectName text="LEADER_TSOD_ROSETTA_AUGUSTUS_LOADING_FOREGROUND"/>
+		</Element>
+		<Element>
+			<m_EntryID text="LEADER_TSOD_ROSETTA_AUGUSTUS_NEUTRAL"/>
+			<m_ObjectName text="LEADER_TSOD_ROSETTA_AUGUSTUS_NEUTRAL"/>
+		</Element>
+		<Element>
+			<m_EntryID text="MOMENT_BUILDING_TSOD_BURNSTONE_WORKS"/>
+			<m_ObjectName text="MOMENT_BUILDING_TSOD_BURNSTONE_WORKS"/>
+		</Element>
+		<Element>
+			<m_EntryID text="MOMENT_DISTRICT_TSOD_MAGE_TOWER"/>
+			<m_ObjectName text="MOMENT_DISTRICT_TSOD_MAGE_TOWER"/>
+		</Element>
+		<Element>
+			<m_EntryID text="MOMENT_RELIGION_TSOD_WAR_GOD"/>
+			<m_ObjectName text="MOMENT_RELIGION_TSOD_WAR_GOD"/>
+		</Element>
+		<Element>
+			<m_EntryID text="MOMENT_UNIT_TSOD_BATTLE_MAGE"/>
+			<m_ObjectName text="MOMENT_UNIT_TSOD_BATTLE_MAGE"/>
+		</Element>
+	</m_Entries>
+	<m_AllowedPlatforms>
+		<Element>WINDOWS</Element>
+		<Element>MACOS</Element>
+		<Element>IOS</Element>
+		<Element>LINUX</Element>
+		<Element>XBONE</Element>
+		<Element>PS4</Element>
+		<Element>SWITCH</Element>
+		<Element>STADIA</Element>
+	</m_AllowedPlatforms>
+</AssetObjects..XLP>
