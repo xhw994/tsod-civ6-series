@@ -1035,3 +1035,21 @@ Dylan 的决定：静谧花园出现在载入画面与百科的特色列表里�
 - 开局顶栏和丝带的领袖头像是新图。
 - `Database.log`、`Modding.log`、`ArtDef.log` 没有指向白银包的新错误。
 - 没看：圣殿相关全部外观项、单位的战争迷雾图标和肖像弹窗。
+
+## 2026-12-01 Windows 构建：圣殿材质补齐两个槽位、历史时刻 ⑯⑱⑳（提交 `eee3545`，只做离线检查）
+
+圣殿不显示（第二十八轮）的处理：两份材质照官方 `GDR.mtl` 补上 `AO`（全白）和 `TintMask`（全黑），各一张 16×16 贴图，打包脚本同改。网格、动画和其余贴图没动（重新生成的 20 个文件逐字节相同）。
+
+离线比对烘焙产物的贴图组成：
+
+| 包 | `SHARED_DATA` 里的底色贴图 | AO |
+|---|---|---|
+| 上一包（不显示） | `TEXTURE_DiffuseTint_StarTemple_*_BaseColor_null` | 无 |
+| 官方 GDR | `TEXTURE_DiffuseTint_GDR_albedo_GDR_tint` | `TEXTURE_GDR_AO` |
+| 本包 | `TEXTURE_DiffuseTint_StarTemple_*_BaseColor_StarTemple_TintMask` | `TEXTURE_StarTemple_AO` |
+
+网格顶点格式（三套 UV）与 GDR 网格相同。「缺槽位导致没有渲染管线」是按以上比对推断的，实机未验。
+
+历史时刻（源图由用户用 Gemini 生成）：⑯ 群星圣殿（独特单位首次出场，笔触模板 6）、⑱ 群星的落幕（只进 XLP，模板 15）、⑳ 静谧花园（独特建筑首次建成，模板 12，替换原先借的官方插画）。
+
+离线检查：构建部署到本机 Mods，159 个文件；`validate_mod` 0 错误，`restore_cooked --check` 0 项，`loc_audit` 通过，数据库加载测试语句错误 0、新增外键违例 0，Lua 桩 7 个文件 0 失败。包已拷到盒子两处，sha256 一致。

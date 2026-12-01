@@ -20,7 +20,7 @@
 | `StarTemple_Deck` | 16,151 | 25,182 | 甲板、主殿、花园 | `StarTemple_*` |
 | `StarTemple_Keel` | 19,285 | 21,351 | 下船体 | `LowerHull_Tripo_*` |
 
-- 贴图照 GDR 单位材质的规格：BaseColor、Normal、Emissive 是 1024 的 RGBA8，Metalness、Gloss 是 R8，Gloss = 1 - Roughness。发光层只有淡蓝推进环和符文，`Emissive_Minimum_Weight` 取官方 GDR 的 2.0。没有 AO 和文明色遮罩。
+- 贴图照 GDR 单位材质的规格：BaseColor、Normal、Emissive 是 1024 的 RGBA8，Metalness、Gloss 是 R8，Gloss = 1 - Roughness。发光层只有淡蓝推进环和符文，`Emissive_Minimum_Weight` 取官方 GDR 的 2.0。材质槽位和官方 `GDR.mtl` 一一对应：`AO`、`TintMask` 用两张 16×16 平贴图（`StarTemple_AO` 全白、`StarTemple_TintMask` 全黑，舰体不染文明色）。缺这两个槽位的那版在实机不画模型（test-log 第二十八轮），补齐后的实机显示待验。
 - 宿主：Expansion2 的 GDR 骨架 160 根，网格 100% 绑 `GDR_Root`（骨骼 #1）。舰长 420 宿主单位，模型最低点 165（离地高度）。三套 UV 相同，照 GDR 网格。
 
 ## 动画
@@ -96,6 +96,7 @@ python -B -X utf8 "../Civ6 modding/civ6-modding-suite/scripts/make/build_mod.py"
 
 游戏里要看（见 [test-log](test-log.md) 记录结果）：
 
+0. 地图上画出模型，`Renderer.log` 没有 `Unable to locate appropriate Pipeline State Object`。
 1. 外观：贴图、法线光照、发光强度、地面阴影和大小，近景与远景。
 2. 阵亡：真实战斗里击毁圣殿，舰体下坠撞地后消失；对照没有残留悬停。
 3. 待机、移动、转向、远程攻击、近战受击时舰体不晃、不漂出格子，攻击和移动时长与之前一致。
