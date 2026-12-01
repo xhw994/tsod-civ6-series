@@ -35,7 +35,7 @@ import numpy as np
 from mathutils import Euler, Vector
 from mathutils.kdtree import KDTree
 
-ROOT = Path(r"C:\Users\xegna\Documents\Workspace\TSODSilverEmpire\models\star-temple\redesign-v02")
+ROOT = Path(__file__).resolve().parents[1] / 'models/star-temple/redesign-v02'
 BASE_DIR = ROOT / "retopo10k-final"
 BASE_BLEND = BASE_DIR / "star-temple-retopo10k-final.blend"
 BASE_TEX_DIR = BASE_DIR / "textures"

@@ -10,4 +10,9 @@ cooker.log
 
 .claude/
 __pycache__/
-/docs/
+/docs/**/*.sqlite
+/docs/**/*.log
+/docs/**/*.png
+/docs/**/*.dds
+/docs/**/*.blp
+/docs/**/*.jsonl

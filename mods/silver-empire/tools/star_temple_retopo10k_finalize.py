@@ -24,7 +24,7 @@ import bmesh
 import bpy
 from mathutils import Euler, Matrix, Vector
 
-ROOT = Path(r"C:\Users\xegna\Documents\Workspace\TSODSilverEmpire\models\star-temple\redesign-v02")
+ROOT = Path(__file__).resolve().parents[1] / 'models/star-temple/redesign-v02'
 SRC_GLB = ROOT / "star-temple-retopo10k-seg-retex4k-packed.glb"
 FINAL_DIR = ROOT / "retopo10k-final"
 TEX_DIR = FINAL_DIR / "textures"

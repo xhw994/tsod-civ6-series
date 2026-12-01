@@ -12,7 +12,10 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LIBRARY = os.path.join(ROOT, '..', 'Civ6 modding', '黎明之剑-素材', '索林巨树')
+import pathlib, sys
+sys.path[:0] = [str(p / "tools") for p in pathlib.Path(ROOT).resolve().parents if (p / "AGENTS.md").is_file()][:1]
+import paths
+LIBRARY = os.path.join(str(paths.library()), '索林巨树')
 ART = (glob.glob(os.path.join(LIBRARY, '*三维概念图-v1.png')) or [''])[0]
 OUT = os.path.join(ROOT, '.sorin-build', 'cover', 'TSODSorinGiantTree_cover.jpg')
 

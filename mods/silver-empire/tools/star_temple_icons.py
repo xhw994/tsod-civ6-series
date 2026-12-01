@@ -16,9 +16,10 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parent.parent
 OUT = PROJECT / 'models/star-temple/game-p9b'
 ICONS = OUT / 'icons'
-WORKSPACE = PROJECT.parent
-LIBRARY = WORKSPACE / 'Civ6 modding/黎明之剑-素材/模组/白银帝国/图标源图'
-PIPELINE = WORKSPACE / 'Civ6 modding/civ6-modding-suite/scripts/make/art_pipeline.py'
+sys.path[:0] = [str(p / "tools") for p in PROJECT.parents if (p / "AGENTS.md").is_file()][:1]
+import paths
+LIBRARY = paths.library() / '模组' / '白银帝国' / '图标源图'
+PIPELINE = paths.suite() / 'scripts' / 'make' / 'art_pipeline.py'
 ICON = 'ICON_UNIT_TSOD_SILVER_STAR_TEMPLE'
 # source image -> (library name, name the previous picture keeps, art_pipeline kind, icon name)
 SOURCES = {'silhouette.png': ('群星圣殿单位图标.png', '群星圣殿单位图标-旧版浮岛.png', 'unit', ICON),

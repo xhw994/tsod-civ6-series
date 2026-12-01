@@ -15,7 +15,9 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-LIBRARY = Path(os.environ.get('TSOD_LIBRARY') or ROOT.parent / 'Civ6 modding' / '黎明之剑-素材')
+sys.path[:0] = [str(p / "tools") for p in ROOT.parents if (p / "AGENTS.md").is_file()][:1]
+import paths
+LIBRARY = paths.library()
 SILVER = LIBRARY / '模组' / '白银帝国'
 BACKGROUND = SILVER / '图标源图' / '载入画面背景.png'
 RING = SILVER / '加工图' / '誓约石环-v03-封面渲染.png'

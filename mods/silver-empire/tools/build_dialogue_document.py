@@ -5,7 +5,10 @@ from balance_model_v0_3 import table
 
 ROOT=Path(__file__).resolve().parents[1]
 D=ROOT/'docs'
-REF=ROOT.parent/'Civ6 modding'/'黎明之剑-素材'/'小说'
+import sys
+sys.path[:0] = [str(p / "tools") for p in ROOT.parents if (p / "AGENTS.md").is_file()][:1]
+import paths
+REF=paths.library()/'小说'
 
 def run():
     text=(D/'research/court-dialogue-breadth.md').read_text(encoding='utf-8')

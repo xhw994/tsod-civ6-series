@@ -11,8 +11,10 @@ import sys
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# The user's art library in the workspace, outside the repo
-IMG = os.path.join(ROOT, '..', 'Civ6 modding', '黎明之剑-素材')
+import pathlib
+sys.path[:0] = [str(p / "tools") for p in pathlib.Path(ROOT).resolve().parents if (p / "AGENTS.md").is_file()][:1]
+import paths
+IMG = str(paths.library())
 ICON_SRC = os.path.join(IMG, '模组', '提丰帝国', '图标源图')   # generated icon sources (docs/icon-prompts.md)
 TEX_DIR = os.path.join(ROOT, 'src', 'Textures')
 GEN_DIR = os.path.join(ROOT, 'art', 'generated')
@@ -35,7 +37,7 @@ SRC_MATILDA = '人物/玛蒂尔达·奥古斯都.jpg'
 # mean alpha of the 288 official 456 x 332 Moment*.dds; Cecil's three moments use the other three.
 # The 25 templates are local files of the civ6-modding skill (assets/ is not in its git; see its
 # references/local-resources.md).
-MOMENT_TEMPLATES = os.path.join(ROOT, '..', 'Civ6 modding', 'civ6-modding-suite', 'skills', 'civ6-modding',
+MOMENT_TEMPLATES = os.path.join(str(paths.suite()), 'skills', 'civ6-modding',
                                 'assets', 'templates', 'moment')
 MOMENT_SIZE = (456, 332)
 

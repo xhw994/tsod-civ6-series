@@ -1,7 +1,10 @@
 import bpy, os
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-src=root.parent/'Civ6 modding'/'黎明之剑-素材'/'索林巨树'/'索林巨树-50k-2K.glb'
+import sys
+sys.path[:0] = [str(p / "tools") for p in root.parents if (p / "AGENTS.md").is_file()][:1]
+import paths
+src=paths.library()/'索林巨树'/'索林巨树-50k-2K.glb'
 out=root/'SourceArt'
 out.mkdir(exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)

@@ -19,7 +19,7 @@ import sys
 from collections import defaultdict, deque
 from pathlib import Path
 
-ROOT = Path(r"C:\Users\xegna\Documents\Workspace\TSODSilverEmpire\models\star-temple\redesign-v02")
+ROOT = Path(__file__).resolve().parents[1] / 'models/star-temple/redesign-v02'
 P1_TEX_DIR = ROOT / "retopo10k-clean-p1" / "textures"
 P3_BLEND = ROOT / "retopo10k-clean-p3" / "star-temple-retopo10k-clean-p3.blend"
 P4_TEX_DIR = ROOT / "retopo10k-clean-p4" / "textures"

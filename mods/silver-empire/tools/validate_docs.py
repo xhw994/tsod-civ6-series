@@ -38,7 +38,10 @@ def run():
     assert len(n['cities'])==len({r['name'] for r in n['cities']})==51
     assert len({r['proposed_loc'] for r in n['cities']})==51
     assert q['draft_count']==31 and len(q['verified_fragments'])==21
-    ref=ROOT.parent/'Civ6 modding'/'黎明之剑-素材'/'小说'
+    import sys
+    sys.path[:0] = [str(p / "tools") for p in ROOT.parents if (p / "AGENTS.md").is_file()][:1]
+    import paths
+    ref=paths.library()/'小说'
     books={}
     for fragment in q['verified_fragments']:
         volume=fragment['volume']

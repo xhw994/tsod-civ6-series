@@ -1,7 +1,11 @@
 # Build intermediates, experiments and local notes stay out of the repository
 /.sorin-build/
-/docs/*
-!/docs/windows-todo.md
+/docs/**/*.sqlite
+/docs/**/*.log
+/docs/**/*.png
+/docs/**/*.dds
+/docs/**/*.blp
+/docs/**/*.jsonl
 __pycache__/
 *.blend1
 /ArtSource/cooker.log

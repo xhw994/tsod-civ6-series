@@ -6,7 +6,7 @@ from pathlib import Path
 
 import bpy
 
-ROOT = Path(r'C:\Users\xegna\Documents\Workspace\TSODSilverEmpire') / 'models/star-temple'
+ROOT = Path(__file__).resolve().parents[1] / 'models/star-temple'
 OUT = ROOT / 'inspection/acceptance-v013'
 redesign = Path(bpy.data.filepath).stem.endswith('v017')
 if redesign:

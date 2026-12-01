@@ -65,3 +65,13 @@ Mod 名的英文统一写 `[Sword of Dawnbreaker (SoD)] <Name> Civilization`，�
 6. 写进双方 README 的「MOD 兼容性」一节（对方 README 下次发版时补）。
 
 通用写法（ModInUse、criteria 组合、第三方 mod 兼容）在 `civ6-modding/domains/compatibility/index.md`。
+
+## 5. 索林巨树与三大教派（2026-11-30 并入）
+
+| | 索林巨树 | 三大教派 |
+|---|---|---|
+| 目录 | `mods/sorin-giant-tree` | `mods/cult-societies` |
+| 状态 | 已发布奇观。施工模型不改已发布的完工树 | 设计稿 v0.3，未实现 |
+| 形式 | 手写 `.modinfo`。构建用 `build_mod.py --deploy`，否则会选中 `ArtSource/` 里的美术工程 | 只有 `docs/`，还没有 `.modinfo` |
+| Mod GUID | `286fcfa0-3cbe-4b1b-a917-66e252b6e986` | 未建。新建时不要复制上表任何一个 GUID |
+| 联动 | 白银 `TsoDSE_ModSorin` 用这个 GUID | 前缀未定 |

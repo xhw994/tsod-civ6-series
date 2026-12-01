@@ -15,8 +15,10 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
-SUITE = Path(os.environ.get('CIV6_MODDING') or ROOT.parent / 'Civ6 modding' / 'civ6-modding-suite')
-LIBRARY = Path(os.environ.get('TSOD_LIBRARY') or ROOT.parent / 'Civ6 modding' / '黎明之剑-素材')
+sys.path[:0] = [str(p / "tools") for p in ROOT.parents if (p / "AGENTS.md").is_file()][:1]
+import paths
+SUITE = paths.suite()
+LIBRARY = paths.library()
 SILVER = LIBRARY / '模组' / '白银帝国'
 sys.path[:0] = [str(SUITE / 'scripts' / 'make'), str(SUITE / 'scripts' / 'lib')]
 import art_pipeline  # noqa: E402

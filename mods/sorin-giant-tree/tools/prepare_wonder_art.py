@@ -7,7 +7,10 @@ from mathutils import Vector
 
 root = Path(__file__).resolve().parents[1]
 source_art = root / 'SourceArt'
-source = root.parent / 'Civ6 modding' / '黎明之剑-素材' / '索林巨树' / '索林巨树-50k-2K.glb'
+import sys
+sys.path[:0] = [str(p / "tools") for p in root.parents if (p / "AGENTS.md").is_file()][:1]
+import paths
+source = paths.library() / '索林巨树' / '索林巨树-50k-2K.glb'
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(source))

@@ -5,7 +5,12 @@ cooker.log
 /images
 /art/generated/
 .claude/
-/docs/
+/docs/**/*.sqlite
+/docs/**/*.log
+/docs/**/*.png
+/docs/**/*.dds
+/docs/**/*.blp
+/docs/**/*.jsonl
 # Amber model: working files stay on this machine, the build scripts are tracked
 /models/amber/*
 !/models/amber/tools/

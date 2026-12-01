@@ -1,0 +1,20 @@
+import json,hashlib,datetime
+from pathlib import Path
+R=Path(__file__).resolve().parents[1];B=R/'models/star-temple';O=B/'inspection/cleanup-v003'
+v=json.loads((O/'verification.json').read_text());assert v['passed']
+exports=json.loads((O/'exports.json').read_text());now=datetime.datetime.now(datetime.timezone.utc).isoformat()
+for slug,version in [('palace','v005'),('engine','v002')]:
+ p=B/'components'/slug/'manifest.json';d=json.loads(p.read_text(encoding='utf-8-sig'));part=next(x for x in exports['parts'] if x['slug']==slug)
+ d['cleanup_refinement_20261029']={'status':'verified','working':part['working'],'export':part['export'],'assembly':exports['assembly'],'tris':part['audit']['tris'],'original_tris':6130 if slug=='palace' else 636,'credits':0,'verification':str(O/'verification.json'),'notes':'Controlled reduction, UV-preserving local edge rotations, sharp edge normals; palace has nine bounded horizontal patch adjustments.'}
+ d['best_version']=version;d['user_constraints_current']={'browser':'Main Edge via browser DOM, explicitly authorized','desktop_control':False,'blender':'DSH HTTP/MCP','studio_api_billing':False};d['updated_utc']=now
+ p.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding='utf-8')
+specpath=B/'assembly-spec.json';spec=json.loads(specpath.read_text());spec['current_cleanup_assembly']=exports['assembly']
+spec['components']['F05']={'slug':'garden','status':'interface_frozen_pending_candidate','triangles':{'min':1500,'target':2000,'max':2500},'quantity':1,'target_xyz':[.38,.28,.16],'envelope_max_xyz':[.40,.30,.20],'mount_origin_world':[0,.36,.178],'mount_normal_world':[0,0,1],'local_origin':'bottom centre of concealed mounting region','local_axes':{'X':'oval width','Y':'garden depth, docking end toward -Y','Z':'pavilion up'},'source_reference':'art/star-temple/serenity-garden-module-v1.png','basis':['Overall concept places an oval garden behind the palace on the narrow raised end; +Y is selected as the garden end for this assembly, without claiming an absolute bow/heading.','Measured hull +Y deck rays span approximately Z .175 to .203; underside should engage the raised deck, with no detached floating shell.','Palace footprint ends around Y .21; nominal garden front is Y .22; short broad docking projection may occupy this gap.','Reference is perspective; dimensions are reversible normalized design choices, not metres.'],'measurements':str(B/'inspection/cleanup-v003/plane-adjustments.json'),'requires_candidate_checks':['Actual bottom support contact and embedding','Pavilion/vegetation and palace separation','Opaque closed engineered shell, no natural island','No accidental floating fragments']}
+spec['components']['F03']['actual_cleanup_tris']=4388;spec['components']['F04']['actual_cleanup_single_tris']=492;specpath.write_text(json.dumps(spec,ensure_ascii=False,indent=2),encoding='utf-8')
+G=B/'components/garden';G.mkdir(parents=True,exist_ok=True)
+mp=G/'manifest.json'
+if not mp.exists():
+ image=R/'art/star-temple/serenity-garden-module-v1.png'
+ d={'schema_version':1,'component':'F05','slug':'garden','status':'preflight_waiting_image_upload','budget':{'geometry_max':3,'geometry_used':0,'texture_max':2,'texture_used':0,'other_paid_max':2,'other_paid_used':0},'credits':{'spent_verified':0,'balance_initial_observed':2770,'balance_last_observed':2770,'ledger':[]},'input':{'image':str(image),'sha256':hashlib.sha256(image.read_bytes()).hexdigest()},'interface':spec['components']['F05'],'source_hull_sha256':v['hull_source_sha256'],'browser':'Main Edge extension, DOM only','preflight':{'no_existing_garden_assets':True,'cleaned_assembly':exports['assembly'],'cleaned_assembly_verified':True,'studio_model':'P2.0','candidate_count':1,'topology':'Triangle','target_tris':2000,'visible_geometry_cost':100,'image_upload':'Blocked by Edge extension file URL access; user setup requested, not yet submitted.'},'candidates':[],'updated_utc':now}
+ mp.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding='utf-8')
+print(json.dumps({'cleanup_verified':v['passed'],'tris':v['assembly_tris'],'F05':'preflight only, no paid submission'}))

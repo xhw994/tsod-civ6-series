@@ -1,0 +1,3 @@
+[submodule "vendor/civ6-modding-suite"]
+	path = vendor/civ6-modding-suite
+	url = https://github.com/xhw994/civ6-modding-suite.git

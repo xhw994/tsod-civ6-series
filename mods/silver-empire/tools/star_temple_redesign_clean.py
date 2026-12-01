@@ -8,7 +8,7 @@ import bpy
 import bmesh
 from mathutils import Vector
 
-PROJECT = Path(r'C:\Users\xegna\Documents\Workspace\TSODSilverEmpire')
+PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT/'tools'))
 from star_temple_palace_common import audit, bounds, render
 

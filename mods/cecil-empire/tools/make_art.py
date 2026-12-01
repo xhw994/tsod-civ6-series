@@ -50,8 +50,11 @@ import sys
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# The user's art library in the workspace, outside the repo
-IMG = os.path.join(ROOT, '..', 'Civ6 modding', '黎明之剑-素材')
+# Library and suite resolve from the series repo (library/, vendor/) or TSOD_LIBRARY / CIV6_MODDING.
+import pathlib
+sys.path[:0] = [str(p / "tools") for p in pathlib.Path(ROOT).resolve().parents if (p / "AGENTS.md").is_file()][:1]
+import paths
+IMG = str(paths.library())
 MOD = os.path.join('模组', '塞西尔帝国')       # this mod's own work files in the library
 TEX_DIR = os.path.join(ROOT, 'src', 'Textures')
 XLP_DIR = os.path.join(ROOT, 'src', 'XLPs')
@@ -123,7 +126,7 @@ GREATWORK_ART = {
 # 456 x 332 Moment*.dds (11 and 13 closest); each moment gets its own, as the official ones vary.
 # The 25 templates are local files of the civ6-modding skill (assets/ is not in its git; see its
 # references/local-resources.md).
-MOMENT_TEMPLATES = os.path.join(ROOT, '..', 'Civ6 modding', 'civ6-modding-suite', 'skills', 'civ6-modding',
+MOMENT_TEMPLATES = os.path.join(str(paths.suite()), 'skills', 'civ6-modding',
                                 'assets', 'templates', 'moment')
 MOMENTS = {
     # The Gorgon platforms are the smaller siblings of the flying fortress 尘世黎明号 (novel vol. 6):
