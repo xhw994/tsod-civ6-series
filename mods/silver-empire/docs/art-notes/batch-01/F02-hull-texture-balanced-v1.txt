@@ -1,0 +1,11 @@
+Retexture the existing flying fortress hull. Keep the existing mesh and UV layout unchanged. Match the broad regional color placement of the original hull reference, with moderate, controlled surface detail.
+
+TOP DECK: approximately 75 percent ivory-white alloy. Three narrow longitudinal deep forest-green inlay bands separated by broad clean ivory deck panels. Green is an accent, not a solid fill across the entire deck. Preserve the broad transverse ivory divisions.
+
+OUTER RIM: ivory-white armored panels, a few platinum-gray structural ribs, and small restrained green inserts. Keep the main bevels and readable panel boundaries.
+
+UNDERSIDE: cool silver-gray mechanical surfaces, darker gray recesses, ivory structural braces and clearly legible circular mounting areas. Preserve medium-scale mechanical organization without covering it in tiny invented parts.
+
+DETAIL: retain a small number of medium-width panel seams and structural accents. Clear large and medium forms, quiet surfaces between them. Matte-to-satin alloy, restrained contrast and highlights. Do not turn the asset into a featureless flat-color object, and do not create a dense mosaic of tiny panels, cracks, scratches, vents, greebles or repeated high-contrast circles. No dirt or weathering. No baked directional shadows or bright painted highlights.
+
+Keep the hull's original geometry, complete silhouette, mounting features and proportions. Do not add engines, buildings, trees or other objects. This is a controlled material pass, not a redesign.

@@ -1,0 +1,125 @@
+{
+  "date": "2026-10-28",
+  "tool": "built-in image_gen",
+  "approved_character_master": "art/portraits/belsetia-anime-oil-v4.png",
+  "approved_character_scope": "user approved v4; this does not approve newly generated assets",
+  "assets": [
+    {
+      "id": "L02",
+      "path": "art/portraits/belsetia-icon-source-v1.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_requested": true,
+      "input_images": [
+        "art/portraits/belsetia-anime-oil-v4.png",
+        "art/portraits/belsetia-anime-oil-v4-face-study.png"
+      ],
+      "prompt": "art/batch-01/L02-avatar-prompt.txt",
+      "source_generated_file": "C:\\Users\\xegna\\.codex\\generated_images\\01a17b9b-a163-7a51-a807-ebbdb46c5fad\\exec-6cb5162d-a44e-4985-82e8-45b519698224.png",
+      "sha256": "496146040d47aa18fa674d3e6803c216d01f4e6c925e2c5c0b5afd4b1bb6075f",
+      "status": "generated_source_candidate; no game integration"
+    },
+    {
+      "id": "F01",
+      "path": "art/star-temple/star-temple-concept-v1.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "alpha_extrema": null,
+      "transparent_requested": false,
+      "input_images": [],
+      "prompt": "art/batch-01/F01-temple-prompt.txt",
+      "source_generated_file": "C:\\Users\\xegna\\.codex\\generated_images\\01a17b9b-a163-7a51-a807-ebbdb46c5fad\\exec-78f3f2d1-5a8d-4536-b250-4b5562ce01ab.png",
+      "sha256": "61c98a8b6da1ccf9799c2c86b7c3bd1c65a948fee06c5c322b55be98e768da56",
+      "status": "generated_source_candidate; no game integration"
+    },
+    {
+      "id": "F02",
+      "path": "art/star-temple/star-temple-hull-v1.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "alpha_extrema": null,
+      "transparent_requested": false,
+      "input_images": [
+        "art/star-temple/star-temple-concept-v1.png"
+      ],
+      "prompt": "art/batch-01/F02-hull-prompt.txt",
+      "source_generated_file": "C:\\Users\\xegna\\.codex\\generated_images\\01a17b9b-a163-7a51-a807-ebbdb46c5fad\\exec-1a53c5ce-8408-4a45-a516-8dab03f584e9.png",
+      "sha256": "70e8d10c47975629488cc87b31060b9244753c1e94b2c71be81cc763855c6f9b",
+      "status": "generated_source_candidate; no game integration"
+    },
+    {
+      "id": "F03",
+      "path": "art/star-temple/star-temple-palace-v1.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "alpha_extrema": null,
+      "transparent_requested": false,
+      "input_images": [
+        "art/star-temple/star-temple-concept-v1.png"
+      ],
+      "prompt": "art/batch-01/F03-palace-prompt.txt",
+      "source_generated_file": "C:\\Users\\xegna\\.codex\\generated_images\\01a17b9b-a163-7a51-a807-ebbdb46c5fad\\exec-f75101ce-ec22-487a-afc7-54e40458bdee.png",
+      "sha256": "18fe4eda40f781c3aa9301a1957724f5b4367f3e844e2dc0b8679c05f3305db6",
+      "status": "generated_source_candidate; no game integration"
+    },
+    {
+      "id": "F04",
+      "path": "art/star-temple/star-temple-engine-v1.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "alpha_extrema": null,
+      "transparent_requested": false,
+      "input_images": [
+        "art/star-temple/star-temple-concept-v1.png"
+      ],
+      "prompt": "art/batch-01/F04-engine-prompt.txt",
+      "source_generated_file": "C:\\Users\\xegna\\.codex\\generated_images\\01a17b9b-a163-7a51-a807-ebbdb46c5fad\\exec-0f3e7bfb-5240-4c7e-80c9-1b173e8dec47.png",
+      "sha256": "7cda491f7b63e59b2fc8213980c92f0de26ead30236de5f86c0999b3224bfb2e",
+      "status": "generated_source_candidate; no game integration"
+    },
+    {
+      "id": "F05",
+      "path": "art/star-temple/serenity-garden-module-v1.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "alpha_extrema": null,
+      "transparent_requested": false,
+      "input_images": [
+        "art/star-temple/star-temple-concept-v1.png"
+      ],
+      "prompt": "art/batch-01/F05-garden-prompt.txt",
+      "source_generated_file": "C:\\Users\\xegna\\.codex\\generated_images\\01a17b9b-a163-7a51-a807-ebbdb46c5fad\\exec-78a3ed5f-0dd7-44eb-a0c1-eaa4667d0f88.png",
+      "sha256": "bda46085030af5289de10f535fd0f2bd204fe443eec6f089cfafd31df2b5d7ae",
+      "status": "generated_source_candidate; no game integration"
+    }
+  ],
+  "not_done": [
+    "Tripo generation",
+    "Blender modeling",
+    "DDS/XLP conversion",
+    "game integration",
+    "multiview consistency validation"
+  ]
+}
