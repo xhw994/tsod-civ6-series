@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<AssetObjects..XLP>
+	<m_Version>
+		<major>1</major>
+		<minor>0</minor>
+		<build>0</build>
+		<revision>0</revision>
+	</m_Version>
+	<m_ClassName text="UITexture"/>
+	<m_PackageName text="TsoDCE_UITextures"/>
+	<m_Entries>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_MANA_OBELISK_128"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_MANA_OBELISK_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_MANA_OBELISK_256"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_MANA_OBELISK_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_MANA_OBELISK_32"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_MANA_OBELISK_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_MANA_OBELISK_38"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_MANA_OBELISK_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_MANA_OBELISK_50"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_MANA_OBELISK_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_MANA_OBELISK_80"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_MANA_OBELISK_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SCOUT_AMBER_PORTRAIT_200"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SCOUT_AMBER_PORTRAIT_200"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SCOUT_AMBER_PORTRAIT_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SCOUT_AMBER_PORTRAIT_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SCOUT_AMBER_PORTRAIT_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SCOUT_AMBER_PORTRAIT_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SCOUT_AMBER_PORTRAIT_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SCOUT_AMBER_PORTRAIT_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SCOUT_AMBER_PORTRAIT_70"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SCOUT_AMBER_PORTRAIT_70"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SCOUT_AMBER_PORTRAIT_95"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SCOUT_AMBER_PORTRAIT_95"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_128"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_200"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_200"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_22"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_256"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_30"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_30"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_32"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_36"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_36"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_44"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_44"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_45"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_45"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_48"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_48"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_50"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_64"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_64"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_80"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_CECIL_EMPIRE_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SCOUT_AMBER_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SCOUT_AMBER_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SCOUT_AMBER_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SCOUT_AMBER_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SCOUT_AMBER_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SCOUT_AMBER_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SCOUT_AMBER_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SCOUT_AMBER_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SCOUT_AMBER_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SCOUT_AMBER_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SCOUT_AMBER_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SCOUT_AMBER_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_RESOURCE_TSOD_CE_POTION_256"/>
+			<m_ObjectName text="ICON_RESOURCE_TSOD_CE_POTION_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_RESOURCE_TSOD_CE_POTION_32"/>
+			<m_ObjectName text="ICON_RESOURCE_TSOD_CE_POTION_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_RESOURCE_TSOD_CE_POTION_38"/>
+			<m_ObjectName text="ICON_RESOURCE_TSOD_CE_POTION_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_RESOURCE_TSOD_CE_POTION_50"/>
+			<m_ObjectName text="ICON_RESOURCE_TSOD_CE_POTION_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_RESOURCE_TSOD_CE_POTION_64"/>
+			<m_ObjectName text="ICON_RESOURCE_TSOD_CE_POTION_64"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_RESOURCE_TSOD_CE_POTION_FOW_256"/>
+			<m_ObjectName text="ICON_RESOURCE_TSOD_CE_POTION_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_RESOURCE_TSOD_CE_POTION_FOW_32"/>
+			<m_ObjectName text="ICON_RESOURCE_TSOD_CE_POTION_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_RESOURCE_TSOD_CE_POTION_FOW_38"/>
+			<m_ObjectName text="ICON_RESOURCE_TSOD_CE_POTION_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_RESOURCE_TSOD_CE_POTION_FOW_50"/>
+			<m_ObjectName text="ICON_RESOURCE_TSOD_CE_POTION_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_RESOURCE_TSOD_CE_POTION_FOW_64"/>
+			<m_ObjectName text="ICON_RESOURCE_TSOD_CE_POTION_FOW_64"/>
+		</Element>
+		<Element>
+			<m_EntryID text="RESOURCE_TSOD_CE_POTION_22"/>
+			<m_ObjectName text="RESOURCE_TSOD_CE_POTION_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_GORGON_PLATFORM_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_GORGON_PLATFORM_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_GORGON_PLATFORM_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_GORGON_PLATFORM_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_GORGON_PLATFORM_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_GORGON_PLATFORM_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_GORGON_PLATFORM_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_GORGON_PLATFORM_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_GORGON_PLATFORM_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_GORGON_PLATFORM_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_GORGON_PLATFORM_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_GORGON_PLATFORM_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_GORGON_PLATFORM_PORTRAIT_200"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_GORGON_PLATFORM_PORTRAIT_200"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_GORGON_PLATFORM_PORTRAIT_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_GORGON_PLATFORM_PORTRAIT_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_GORGON_PLATFORM_PORTRAIT_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_GORGON_PLATFORM_PORTRAIT_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_GORGON_PLATFORM_PORTRAIT_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_GORGON_PLATFORM_PORTRAIT_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_GORGON_PLATFORM_PORTRAIT_70"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_GORGON_PLATFORM_PORTRAIT_70"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_GORGON_PLATFORM_PORTRAIT_95"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_GORGON_PLATFORM_PORTRAIT_95"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SCOUT_AMBER_FOW_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SCOUT_AMBER_FOW_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SCOUT_AMBER_FOW_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SCOUT_AMBER_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SCOUT_AMBER_FOW_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SCOUT_AMBER_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SCOUT_AMBER_FOW_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SCOUT_AMBER_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SCOUT_AMBER_FOW_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SCOUT_AMBER_FOW_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SCOUT_AMBER_FOW_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SCOUT_AMBER_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_GORGON_PLATFORM_FOW_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_GORGON_PLATFORM_FOW_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_GORGON_PLATFORM_FOW_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_GORGON_PLATFORM_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_GORGON_PLATFORM_FOW_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_GORGON_PLATFORM_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_GORGON_PLATFORM_FOW_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_GORGON_PLATFORM_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_GORGON_PLATFORM_FOW_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_GORGON_PLATFORM_FOW_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_GORGON_PLATFORM_FOW_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_GORGON_PLATFORM_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_MANA_OBELISK_FOW_32"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_MANA_OBELISK_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_MANA_OBELISK_FOW_38"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_MANA_OBELISK_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_MANA_OBELISK_FOW_50"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_MANA_OBELISK_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_MANA_OBELISK_FOW_80"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_MANA_OBELISK_FOW_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_MANA_OBELISK_FOW_128"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_MANA_OBELISK_FOW_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_MANA_OBELISK_FOW_256"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_MANA_OBELISK_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_REBECCA_CECIL_40"/>
+			<m_ObjectName text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_REBECCA_CECIL_40"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_REBECCA_CECIL_160"/>
+			<m_ObjectName text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_REBECCA_CECIL_160"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_REBECCA_CECIL_256"/>
+			<m_ObjectName text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_REBECCA_CECIL_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_HETTIE_CECIL_40"/>
+			<m_ObjectName text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_HETTIE_CECIL_40"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_HETTIE_CECIL_160"/>
+			<m_ObjectName text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_HETTIE_CECIL_160"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_HETTIE_CECIL_256"/>
+			<m_ObjectName text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_HETTIE_CECIL_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_BYRON_KIRK_40"/>
+			<m_ObjectName text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_BYRON_KIRK_40"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_BYRON_KIRK_160"/>
+			<m_ObjectName text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_BYRON_KIRK_160"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_BYRON_KIRK_256"/>
+			<m_ObjectName text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_BYRON_KIRK_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_SIR_PHILIP_40"/>
+			<m_ObjectName text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_SIR_PHILIP_40"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_SIR_PHILIP_160"/>
+			<m_ObjectName text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_SIR_PHILIP_160"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_SIR_PHILIP_256"/>
+			<m_ObjectName text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_SIR_PHILIP_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_PITMAN_LAUREN_40"/>
+			<m_ObjectName text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_PITMAN_LAUREN_40"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_PITMAN_LAUREN_160"/>
+			<m_ObjectName text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_PITMAN_LAUREN_160"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_PITMAN_LAUREN_256"/>
+			<m_ObjectName text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_PITMAN_LAUREN_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_LEITE_AVIKEN_40"/>
+			<m_ObjectName text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_LEITE_AVIKEN_40"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_LEITE_AVIKEN_160"/>
+			<m_ObjectName text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_LEITE_AVIKEN_160"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_LEITE_AVIKEN_256"/>
+			<m_ObjectName text="ICON_GREAT_PERSON_INDIVIDUAL_TSOD_CE_LEITE_AVIKEN_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREATWORK_TSOD_CE_IMMIGRANTS_45"/>
+			<m_ObjectName text="ICON_GREATWORK_TSOD_CE_IMMIGRANTS_45"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREATWORK_TSOD_CE_IMMIGRANTS_64"/>
+			<m_ObjectName text="ICON_GREATWORK_TSOD_CE_IMMIGRANTS_64"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREATWORK_TSOD_CE_IMMIGRANTS_256"/>
+			<m_ObjectName text="ICON_GREATWORK_TSOD_CE_IMMIGRANTS_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREATWORK_TSOD_CE_BEACON_FIRE_45"/>
+			<m_ObjectName text="ICON_GREATWORK_TSOD_CE_BEACON_FIRE_45"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREATWORK_TSOD_CE_BEACON_FIRE_64"/>
+			<m_ObjectName text="ICON_GREATWORK_TSOD_CE_BEACON_FIRE_64"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREATWORK_TSOD_CE_BEACON_FIRE_256"/>
+			<m_ObjectName text="ICON_GREATWORK_TSOD_CE_BEACON_FIRE_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROMOTION_TSOD_CE_SHADOW_REALM_32"/>
+			<m_ObjectName text="ICON_PROMOTION_TSOD_CE_SHADOW_REALM_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROMOTION_TSOD_CE_MASTER_THIEF_32"/>
+			<m_ObjectName text="ICON_PROMOTION_TSOD_CE_MASTER_THIEF_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROMOTION_TSOD_CE_SHADOW_CREATURE_32"/>
+			<m_ObjectName text="ICON_PROMOTION_TSOD_CE_SHADOW_CREATURE_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROMOTION_TSOD_CE_TAVERN_QUEEN_32"/>
+			<m_ObjectName text="ICON_PROMOTION_TSOD_CE_TAVERN_QUEEN_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROMOTION_TSOD_CE_NIGHT_MISTRESS_32"/>
+			<m_ObjectName text="ICON_PROMOTION_TSOD_CE_NIGHT_MISTRESS_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROMOTION_TSOD_CE_SHADOW_AUTHORITY_32"/>
+			<m_ObjectName text="ICON_PROMOTION_TSOD_CE_SHADOW_AUTHORITY_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROMOTION_TSOD_CE_SHADOW_CHOSEN_32"/>
+			<m_ObjectName text="ICON_PROMOTION_TSOD_CE_SHADOW_CHOSEN_32"/>
+		</Element>
+	</m_Entries>
+	<m_AllowedPlatforms>
+		<Element>WINDOWS</Element>
+		<Element>MACOS</Element>
+		<Element>IOS</Element>
+		<Element>LINUX</Element>
+		<Element>XBONE</Element>
+		<Element>PS4</Element>
+		<Element>SWITCH</Element>
+		<Element>STADIA</Element>
+	</m_AllowedPlatforms>
+</AssetObjects..XLP>
+
