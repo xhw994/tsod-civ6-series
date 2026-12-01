@@ -4,7 +4,12 @@
 #        devbox_start.sh <LeaderType>    start a duel-size game as that leader
 . "$HOME/.civ6env"
 export DISPLAY=:0 XAUTHORITY=/run/user/1000/gdm/Xauthority XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
-cd "$HOME/Workspace/Civ6 modding/civ6-modding-suite" || exit 1
+root=$(cd "$(dirname "$0")/.." && pwd)
+if [ -d "$root/vendor/civ6-modding-suite/scripts" ]; then
+    cd "$root/vendor/civ6-modding-suite" || exit 1
+else
+    cd "$HOME/Workspace/Civ6 modding/civ6-modding-suite" || exit 1
+fi
 tuner() { timeout 90 python3 scripts/check/tuner_client.py "$@" 2>&1; }
 running() { ps -eo comm | grep -q CivilizationVI; }
 

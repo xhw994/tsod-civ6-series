@@ -4,7 +4,7 @@
 
 ## 1. 素材库
 
-系列共用的设定图、插画、小说原文和各 mod 的美术工作文件都在素材库 `黎明之剑-素材/`（位置见 `local-resources.md`），目录是它的 `README.md`（人读）与 `catalogue.csv`（机读，每文件一行：`path, folder, depicts, width, height, bytes, origin, used_by, dropped_duplicates, status`）。
+系列共用的设定图、插画、小说原文和各 mod 的美术工作文件都在仓库的 `library/`（原「黎明之剑-素材」，位置见 `local-resources.md`），目录是它的 `README.md`（人读）与 `catalogue.csv`（机读，每文件一行：`path, folder, depicts, width, height, bytes, origin, used_by, dropped_duplicates, status`）。
 
 | 文件夹 | 放什么 |
 |---|---|
@@ -39,7 +39,7 @@
 - 正方形 1:1，至少 1024×1024，PNG；主体居中，四周留白约 6%
 - 背景按每项写的纯色，无渐变、无纹理、无地面阴影；不要文字、水印、签名、边框
 - 光源左上
-- 存放：`黎明之剑-素材/模组/<mod>/图标源图/`，文件名照每项
+- 存放：`library/模组/<mod>/图标源图/`，文件名照每项
 
 ## ① <资产名> → `图标源图/<文件名>.png`
 - 游戏里在哪显示、最小多大（例：单位旗帜 22px）

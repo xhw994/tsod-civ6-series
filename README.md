@@ -1,38 +1,28 @@
 # tsod-civ6-series
 
-《黎明之剑》（Sword of Dawnbreaker）系列《文明6》mod 的技能：系列知识与作者的工作规矩。
-它建立在 `civ6-modding` 技能套件之上，通用的 Civ6 做法都交给套件，这里只放本系列特有的内容。
+《黎明之剑》（Sword of Dawnbreaker）系列的 Civ6 mod、系列文档和系列脚本。通用的 Civ6 做法在 submodule `vendor/civ6-modding-suite`。
 
-## 内容
+默认分支是 `main`。从这里开始改；原来的 `TSOD*` 仓库保留，不再作为工作区。
 
 ```
-skills/tsod-civ6-series/
-├─ SKILL.md                    入口：铁律、路由表、新 mod 开工清单
-├─ references/
-│  ├─ series-map.md            各 mod 的 GUID、前缀、联动
-│  ├─ writing.md               原著考据、效果文本、台词、专名对照、命名
-│  ├─ art.md                   素材库、出图规格、各 mod 的美术工具
-│  ├─ workflow.md              文档套件、分包统筹、提交、实测
-│  ├─ release.md               三份 README、封面、发布清单
-│  ├─ devbox.md                Linux 盒子上的开发和实测环境
-│  └─ local-resources.md       本机路径（换机器只改这一份）
-└─ scripts/
-   ├─ novel_grep.py            查原著并给出处（卷、章、标题、行）
-   └─ term_check.py            跨 mod 检查专名中英写法是否一致
+mods/cecil-empire/          塞西尔帝国
+mods/typhon-empire/         提丰帝国
+mods/dream-city/            梦境之城
+mods/silver-empire/         白银帝国
+mods/sorin-giant-tree/      索林巨树
+mods/cult-societies/        三大教派（设计稿）
+docs/                       系列规范
+tools/                      原著检索、专名检查、盒子脚本
+library/                    素材库，图片和小说不进 Git
+skills/tsod-civ6-series/    技能索引
+vendor/civ6-modding-suite/  套件 submodule
 ```
 
-## 安装
+给代理的说明在 `AGENTS.md`。`CLAUDE.md` 是指向它的符号链接。
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File install.ps1            # 目录联接到 ~/.claude/skills
-powershell -ExecutionPolicy Bypass -File install.ps1 -SkillDir <别的技能目录>
-powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall
+git clone --recurse-submodules https://github.com/xhw994/tsod-civ6-series.git
+powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-`civ6-modding` 套件要装进同一个技能目录（用它自己的 `install.ps1`）。
-
-## 校验
-
-```bash
-PYTHONUTF8=1 python <技能目录>/skill-forge/scripts/validate_skill.py skills/tsod-civ6-series
-```
+素材库要单独放到克隆出来的 `library/`（本机原来的 `Civ6 modding\黎明之剑-素材`）。没有它，`novel_grep.py` 和出图脚本找不到小说和母图。

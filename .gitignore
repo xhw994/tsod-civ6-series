@@ -1,2 +1,8 @@
 __pycache__/
 *.pyc
+
+# Source library (novel, paintings, icon masters). The index files stay tracked
+# so a clone still knows which files are release masters. See docs/release-sources.md.
+/library/*
+!/library/README.md
+!/library/catalogue.csv

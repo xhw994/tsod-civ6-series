@@ -7,10 +7,10 @@ LOC tag、语言代码、控制码、`UpdateText` 这些通用写法在 `civ6-mo
 全文在素材库 `小说/` 的六卷 txt（UTF-8，章节标题是 `第NNNN章 标题`，共 1594 章）。用本技能的脚本查，别整卷读进上下文：
 
 ```bash
-python scripts/novel_grep.py 罗塞塔 --chapters          # 哪些章提到，按章计数
-python scripts/novel_grep.py "冬狼堡" --limit 20        # 命中行 + 前后文，带出处
-python scripts/novel_grep.py "只要你活着" --verify       # 原句逐字核对；找不到返回 1
-python scripts/novel_grep.py --chapter 1024 --lines 60  # 读一章的开头
+python tools/novel_grep.py 罗塞塔 --chapters          # 哪些章提到，按章计数
+python tools/novel_grep.py "冬狼堡" --limit 20        # 命中行 + 前后文，带出处
+python tools/novel_grep.py "只要你活着" --verify       # 原句逐字核对；找不到返回 1
+python tools/novel_grep.py --chapter 1024 --lines 60  # 读一章的开头
 ```
 
 - 出处格式：`卷4，第1028章《默契》，14827行`（脚本直接给出）。master plan 的「原作出处」表至少写到章号；台词、引语再加卷与行。
@@ -40,9 +40,9 @@ python scripts/novel_grep.py --chapter 1024 --lines 60  # 读一章的开头
 - **跨 mod 一致**：同一个人、地、组织在所有系列 mod 里只有一种写法。动笔前、发版前各跑一次：
 
   ```bash
-  python scripts/term_check.py <塞西尔仓库> <提丰仓库> <梦境之城仓库> <白银帝国目录>
-  python scripts/term_check.py <仓库…> --find 高文       # 某个名字在各 mod 里怎么写
-  python scripts/term_check.py <仓库…> --dump            # 新 mod 起 §6 时的底稿
+  python tools/term_check.py <塞西尔仓库> <提丰仓库> <梦境之城仓库> <白银帝国目录>
+  python tools/term_check.py <仓库…> --find 高文       # 某个名字在各 mod 里怎么写
+  python tools/term_check.py <仓库…> --dump            # 新 mod 起 §6 时的底稿
   ```
 
   它读各仓库的 §6 和全部文本 SQL 里的名字类 tag，列出「一个中文名两种英文」「一个英文名两个中文」，并标出处。是不是错由人判断（城名「塞西尔城」与文明名「塞西尔」都译 Cecil 就是待定项）。

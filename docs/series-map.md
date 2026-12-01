@@ -9,7 +9,7 @@
 |---|---|---|---|---|
 | 英文名 | SoD: Cecil Empire | SoD: Typhon Empire | SoD: Dream City | Silver Empire |
 | 状态 | 已发布（工坊 3251898146），版本 2 于 10-28 上传 | 已发布（工坊 3829307748，10-28） | 已发布（工坊 3795364293） | 实现中（工程 2026-11-03 建立，未发布） |
-| 仓库目录 | `TSODCecilEmpire`（分支 `mainline`） | `TSODTyphonEmpire`（`main`） | `TSODDreamCity`（`master`） | `TSODSilverEmpire`（`main`） |
+| 仓库目录 | `mods/cecil-empire` | `mods/typhon-empire` | `mods/dream-city` | `mods/silver-empire` |
 | 工程形式 | ModBuddy `.civ6proj`（`src/`） | ModBuddy `.civ6proj`（`src/`） | 手写 `.modinfo`，直发 | ModBuddy `.civ6proj`（`src/`，由 `tools/gen_civ6proj.py` 生成） |
 | Mod GUID | `4883e185-c2d7-4031-aae3-b67e4e885a24` | `1e55d0b1-f5d9-48d4-a9b4-32e488b7bf21` | `3b138c5a-bb00-42ce-9ae2-2186fbd5595b` | `ee886c1e-b449-4f75-8fd6-c130914b33d6` |
 | ProjectGuid | `5708e05e-1c10-490d-9b60-6fcefaec9649` | `b3d032d7-d210-46cf-b0c7-fee28a046eeb` | — | `a4269b48-43b7-4815-af9e-06d961171d13` |

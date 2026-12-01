@@ -8,20 +8,18 @@
     python novel_grep.py --chapter 1024 --lines 60    # read the opening of a chapter
 
 Citation format: 卷4，第1024章《标题》，14827行 (the form the mods' docs use).
-The library is found from --library, then $TSOD_LIBRARY, then the nearest ancestor folder that has
-a 黎明之剑-素材 child; the novel is its 小说/ folder (six UTF-8 txt volumes).
+The library is found from --library, then $TSOD_LIBRARY, then tools/paths.py
+(repo library/, then a sibling Civ6 modding folder). The novel is its 小说/ folder.
 """
 from __future__ import annotations
 
 import argparse
-import os
 import re
 import sys
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-LIBRARY_NAME = "黎明之剑-素材"
 NOVEL_DIR = "小说"
 VOLUME_FILE = re.compile(r"^(\d+)-.*\.txt$")
 CHAPTER_HEAD = re.compile(r"^\s*第(\d{1,4})章\s*(.*?)\s*$")
@@ -44,15 +42,9 @@ class Line:
 def find_library(explicit: str | None) -> Path:
     if explicit:
         return Path(explicit)
-    env = os.environ.get("TSOD_LIBRARY")
-    if env:
-        return Path(env)
-    # realpath follows the skills-folder junction back to the repo, which sits next to the library.
-    for parent in Path(os.path.realpath(__file__)).parents:
-        candidate = parent / LIBRARY_NAME
-        if candidate.is_dir():
-            return candidate
-    sys.exit(f"novel_grep: no {LIBRARY_NAME} folder found; pass --library or set TSOD_LIBRARY")
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import paths
+    return paths.library()
 
 
 def load_volumes(library: Path) -> list[Line]:

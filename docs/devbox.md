@@ -14,18 +14,20 @@ Windows 那边的 SSH 别名 `claw` 指的就是这台盒子。盒子的 `~/Work
 
 | 内容 | 盒子路径 | 来源 |
 |---|---|---|
-| 五个 mod 仓库 | `~/Workspace/TSOD{Cecil,Typhon,Silver}Empire`、`TSODDreamCity`、`TSODSorinGiantTree` | `github.com/xhw994/<仓库名>` |
-| 通用套件、系列技能 | `~/Workspace/Civ6 modding/civ6-modding-suite`、`tsod-civ6-series` | 同上 |
-| 素材库（含小说原文）、套件资料源 | `~/Workspace/Civ6 modding/黎明之剑-素材`、`civ6-sources` | 从 Windows 直接拷，不进 Git |
-| 各仓库的 `docs/`、`art/`、`models/`、未跟踪的 `tools/` 脚本 | 在各仓库目录下 | 从 Windows 直接拷。`models/` 在盒子上只供查阅 |
-| 索林巨树构建中间件、套件与 skill-forge 的资料源 | `TSODSorinGiantTree/.sorin-build`、`Civ6 modding/.kb-src`、`.sf-src` | 同上 |
+| 系列仓库 | `~/Workspace/tsod-civ6-series` | `github.com/xhw994/tsod-civ6-series`，分支 `main` |
+| 套件 | 仓库里的 `vendor/civ6-modding-suite` | submodule。技能链接指这里 |
+| 素材库 | 仓库里的 `library/` | 从 Windows 拷来，图片和小说不进 Git。旧路径 `Civ6 modding/黎明之剑-素材` |
+| 套件资料源 | `~/Workspace/Civ6 modding/civ6-sources` | 不进 Git |
+| 文字文档 | 随 `git pull` 在 `mods/<name>/docs/` | 已入库 |
+| 工作模型和未跟踪脚本 | 旧目录 `~/Workspace/TSOD*` 里的 `models/`、`art/` | 不进 Git。`models/` 在盒子上只供查阅 |
+| 索林构建中间件、套件资料源 | `TSODSorinGiantTree/.sorin-build`、`Civ6 modding/.kb-src`、`.sf-src` | 不进本仓库 |
 | Windows 的游戏存档 | `~/Workspace/windows-saves`（要用时拷进 `$CIV6_USER_DIR/Saves/`） | 同上 |
 | Windows 的会话记录 | `~/.claude/projects/` | 同上 |
 | Windows 构建好的 mod 包 | `~/Workspace/mods-cooked/<mod>`，已装进游戏的 `Mods/` | 从 Windows 的 `Mods` 目录拷 |
-| 技能链接 | `~/.claude/skills/civ6-modding`、`tsod-civ6-series` | 指向上面两个仓库 |
+| 技能链接 | `~/.claude/skills/tsod-civ6-series` → 仓库 `skills/tsod-civ6-series`；`civ6-modding` → `vendor/civ6-modding-suite` | 符号链接，不用复制 |
 | 记忆 | `~/.claude/projects/-home-xegnal-Workspace-Civ6-modding/memory` | 会话从 `~/Workspace/Civ6 modding` 打开时读到。里面的 Windows 路径和操作按本页换算 |
 
-白银、索林、套件、系列技能是私有仓库；塞西尔、提丰、梦境之城是公开仓库。盒子上拉取和推送私有仓库要先 `gh auth login`。
+本仓库是私有的。盒子上拉取和推送要先 `gh auth login`。旧的公开仓库还在，工作区以本仓库为准。
 
 ## 3. 游戏
 
@@ -37,7 +39,7 @@ Windows 那边的 SSH 别名 `claw` 指的就是这台盒子。盒子的 `~/Work
 
 ## 4. 操作
 
-脚本在本技能的 `scripts/`。图形会话是 `:0`，SSH 里操作窗口要带 `DISPLAY=:0 XAUTHORITY=/run/user/1000/gdm/Xauthority`（`devbox_start.sh` 已设）。
+脚本在仓库的 `tools/`。图形会话是 `:0`，SSH 里操作窗口要带 `DISPLAY=:0 XAUTHORITY=/run/user/1000/gdm/Xauthority`（`devbox_start.sh` 已设）。
 
 | 做什么 | 怎么做 |
 |---|---|
@@ -58,10 +60,10 @@ Windows 那边的 SSH 别名 `claw` 指的就是这台盒子。盒子的 `~/Work
 **只改脚本、SQL、XML、文本**：在盒子上改仓库，关游戏（或回主菜单后读档），把改过的文件盖进游戏里的 mod 目录：
 
 ```bash
-rsync -rc --existing --exclude 'ArtDefs/' --exclude 'Artdefs/' ~/Workspace/TSODSilverEmpire/src/ "$CIV6_USER_DIR/Mods/TSODSilverEmpire/"
+rsync -rc --existing --exclude 'ArtDefs/' --exclude 'Artdefs/' ~/Workspace/tsod-civ6-series/mods/silver-empire/src/ "$CIV6_USER_DIR/Mods/TSODSilverEmpire/"
 ```
 
-`--existing` 只更新包里已有的文件。ArtDef 排除在外，因为包里的是烘焙后的版本。梦境之城和索林巨树没有 `src/`，源目录是仓库根。桩测试用 `luajit tests/<文件>.lua`，在 mod 仓库根运行。
+`--existing` 只更新包里已有的文件。ArtDef 排除在外，因为包里的是烘焙后的版本。梦境之城和索林巨树没有 `src/`，源目录是 `mods/dream-city` 和 `mods/sorin-giant-tree`。桩测试用 `luajit tests/<文件>.lua`，在该 mod 目录运行。
 
 **新增或删除文件、改工程清单、改美术和模型**：在 Windows 上做。Windows 上 `git pull`，用套件的 `build_mod.py` 构建，把新包拷到盒子的 `mods-cooked/` 和游戏 `Mods/`。游戏运行时不改 `Mods/`。
 

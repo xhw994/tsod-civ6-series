@@ -154,15 +154,22 @@ def conflicts(pairs: Sources, key: int) -> list[tuple[str, dict[str, set[str]]]]
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("repos", nargs="+", help="mod repository folders")
+    ap.add_argument("repos", nargs="*", help="mod folders; default is every mods/* in this repo")
     ap.add_argument("--find", help="show pairs whose zh or en contains this text")
     ap.add_argument("--dump", action="store_true", help="print the merged table as Markdown")
     args = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
+    repos = [Path(p) for p in args.repos]
+    if not repos:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import paths
+        repos = paths.mods()
+        if not repos:
+            sys.exit("term_check: no mods/ directory and no folders were given")
     pairs: Sources = defaultdict(set)
-    for repo in map(Path, args.repos):
+    for repo in repos:
         if not repo.is_dir():
             sys.exit(f"term_check: not a folder: {repo}")
         from_ids(repo, repo.name, pairs)
@@ -190,7 +197,7 @@ def main() -> int:
             print(f"- {name}")
             for other, src in sorted(variants.items()):
                 print(f"    {other}    [{', '.join(sorted(src))}]")
-    print(f"{len(pairs)} name pairs from {len(args.repos)} repos; {found} to review")
+    print(f"{len(pairs)} name pairs from {len(repos)} repos; {found} to review")
     return 1 if found else 0
 
 
