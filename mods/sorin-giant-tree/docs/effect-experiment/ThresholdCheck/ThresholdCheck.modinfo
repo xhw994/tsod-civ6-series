@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod id="768c9f52-c5dd-40eb-862d-cf82bb72e81e" version="1">
+ <Properties><Name>Suolin Threshold Check</Name><Description>SQL test only</Description><Authors>Suolin Project</Authors></Properties>
+ <InGameActions><UpdateDatabase id="Base"><Properties><LoadOrder>100</LoadOrder></Properties><File>Suolin.sql</File></UpdateDatabase><UpdateDatabase id="Threshold"><Properties><LoadOrder>101</LoadOrder></Properties><File>Threshold.sql</File></UpdateDatabase></InGameActions>
+ <Files><File>Suolin.sql</File><File>Threshold.sql</File></Files>
+</Mod>
