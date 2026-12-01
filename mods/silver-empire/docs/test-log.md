@@ -938,3 +938,40 @@ Dylan 的决定：静谧花园出现在载入画面与百科的特色列表里�
 - 先祖林地：每局 2 个（各有 1 个未建完），都距市中心 2 格，没有贴城放。
 - 两局都没造出群星圣殿。
 - 连同第 10 项那局，共三局样本，不作平衡结论。
+
+## 2026-11-30 Windows 构建：圣殿 P9B 与阵亡动画、石环 v03、女皇三态立绘（只做离线检查）
+
+提交 `23889de`（`src/`、`tests/` 与 `21ec0c2` 相同）。套件 `0db95a8`。游戏内一项都没看。
+
+### 构建
+
+- 本机游戏未运行，`build_mod.py src/TSODSilverEmpire.civ6proj` 部署到本机 `Mods/`：157 个文件，Windows、macOS 各 7 个 BLP、39 个 `SHARED_DATA` 文件，`.dep` 在，构建输出无错误和警告。
+- `src/cooker.log`（最后一个烘焙任务，圣殿单位包）对官方 GDR 动画记有 `has 4 track groups, but the cooker expects only 1`，`TSOD_StarTemple_Death` 没有这条；烘焙结果为成功。
+- `gen_civ6proj.py` 重新生成的工程与仓库内容一致。
+
+### 离线检查
+
+- `validate_mod` 0 错误、0 提示；`restore_cooked --check` 0 项，`Districts.artdef` 与源逐字节相同，越南保护区链接在。
+- `loc_audit` 通过（中英各 198 个 tag）。
+- 数据库加载测试：`--prefix TSOD --skip TsoDSE_IG_Compat_Cecil` 与 `--prefix TSOD_SILVER --prefix BELSETIA_MORNINGSTAR` 两种口径都是语句错误 0、新增外键违例 0。
+- `modifier_lint` 0 错误（9 条提示）；`lua_lint` 0 错误（28 条提示）。
+- LuaJIT 桩 7 个文件、370 项全过；`validate_docs.py` 通过。
+
+### 进包证据（与 `8656dfa` 的构建对比）
+
+- 圣殿网格：`units/tsod_star_temple.blp` 有 `StarTemple_Deck`（顶点 25,087、索引 48,453）和 `StarTemple_Keel`（20,960、57,855）两条网格记录，合 35,436 面；两份材质含发光贴图。
+- 圣殿数据：`SHARED_DATA` 有 `ANIMATION_TSOD_StarTemple_Death`，`StarTemple_Deck_*`、`StarTemple_Keel_*` 各 6 个贴图文件；没有 `ANIMATION_GDR_Death`。包内任何文件都不出现 `StarTemple_Hull`、`Garden`、`Palace`、`Engine`。
+- 石环：`landmarks/TSOD_OathRingTile.blp` 有两条网格记录（顶点 29,827、索引 52,242 与 55,406、75,048，合 17,414 + 25,016 面）；水池 BLP、图集贴图、战略视图 BLP 都是新的。
+- 立绘：`TsoDSE_LeaderFallbacks.blp` 里平静、微笑、愤怒三张的像素与源 DDS 逐字节一致；`FallbackLeaders.artdef` 有 `DEFAULT`、`HAPPY_IDLE`、`UNHAPPY_IDLE`、`DECLARE_WAR_FROM_HUMAN`、`DECLARE_WAR_FROM_AI`。
+- 载入前景与开局设置立绘 2 张、创立印章 1 张、圣殿单位图标与肖像 18 张、石环图标 6 张、战略视图精灵 4 张：用同一烘焙器单张烘出数据块，31 块都能在包里找到，上一版贴图的数据块都不在。
+- 石环 6 张 `_FOW` 贴图仍在 `TsoDSE_UITextures.blp`，图标登记不引用；迷雾图集读正常图标的 38 号贴图。
+
+### 拷到盒子
+
+- 盒子游戏未运行。拷之前 `~/Workspace/mods-cooked/TSODSilverEmpire/` 与游戏 `Mods/TSODSilverEmpire/` 都与 `8656dfa` 的构建逐个一致。删掉两处后经 SSH 解包本机构建，各 157 个文件，sha256 与本机构建逐个一致。
+
+### 没做
+
+- ⑯、⑱、⑳ 时刻图（Nano Banana 工具连不上）。
+- 工坊横版封面两张未定，方图缺。
+- 领袖头像图标仍裁自上一版立绘。
