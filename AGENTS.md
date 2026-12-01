@@ -52,7 +52,7 @@ python $SUITE/scripts/make/build_mod.py mods/dream-city --deploy
 python $SUITE/scripts/make/build_mod.py mods/sorin-giant-tree --deploy
 ```
 
-梦境之城和索林必须带 `--deploy`。索林目录里另有 `ArtSource/*.civ6proj`，不带 `--deploy` 时 `build_mod.py` 会对它走 MSBuild，而不是按手写 `.modinfo` 直发。
+梦境之城和索林必须带 `--deploy`。索林目录里另有 `ArtSource/*.civ6proj`，不带 `--deploy` 时 `build_mod.py` 会对它走 MSBuild，而不是按手写 `.modinfo` 直发。往游戏目录拷已发布的包时再加 `--files-only`，这样 `docs/`、README 和工具不会进 `Mods/`。
 
 `validate_mod.py` 的参数是含 `.modinfo` 的目录。ModBuddy 三个 mod 的 `.modinfo` 是构建产物，在游戏 `Mods/<工程名>/` 里，不在 `src/`。
 
