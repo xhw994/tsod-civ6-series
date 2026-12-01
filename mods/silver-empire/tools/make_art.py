@@ -1,8 +1,9 @@
 """Leader pictures and the religion founding stamp -> src/Textures (.dds + .tex), from the art library.
 
-python -X utf8 tools/make_art.py [leader] [stamp] [--out DIR] [--preview DIR]      (default: both)
+python -X utf8 tools/make_art.py [leader] [icon] [stamp] [--out DIR] [--preview DIR]      (default: all)
 
 leader  calm: loading foreground, setup portrait, DEFAULT fallback; smile and angry: mood fallbacks
+icon    round leader icon cropped from the head of the calm portrait
 stamp   PM_FoundedReligion_TsoDSE_Amorn from the Amorn symbol, in the official founding-stamp style
 Needs the civ6-modding suite (CIV6_MODDING) for the DDS writer; --preview also reads the SDK pantry for the book.
 """
@@ -44,6 +45,24 @@ STAMP_MAX = (102, 74)
 PAGE_RIGHT, PAGE_DOWN = (0.949, -0.314), (0.598, 0.802)
 INK_QUANTILES = [(0.0, 105), (0.02, 125), (0.10, 143), (0.25, 160), (0.50, 175), (0.75, 186), (0.90, 192), (1.0, 194)]
 STAMP_ON_BOOK = (98, 152)   # HistoricMoments.xml: ReligionIllustration Anchor C,C Offset -47,47 on the 456x332 book
+ICON = 'ICON_' + LEADER
+ICON_SIZES = (256, 80, 64, 55, 50, 48, 45, 32)
+ICON_HEAD = (453, -17, 813, 343)     # square around the face and crown in the calm portrait
+ICON_MARGIN = 12 / 256               # transparent ring round the disc, as on official leader icons
+ICON_BACKING = (24, 20, 24, 255)
+
+
+def icon(out: Path) -> dict:
+    head = Image.open(PORTRAITS['calm']).convert('RGBA').crop(ICON_HEAD)
+    side = 1024
+    disc = Image.new('RGBA', (side, side), ICON_BACKING)
+    disc.alpha_composite(head.resize((side, side), Image.LANCZOS))
+    mask = Image.new('L', (side, side), 0)
+    inset = round(side * ICON_MARGIN)
+    ImageDraw.Draw(mask).ellipse((inset, inset, side - inset - 1, side - inset - 1), fill=255)
+    disc.putalpha(mask)
+    return {f'{ICON}_{size}': art_pipeline.emit(disc.resize((size, size), Image.LANCZOS), f'{ICON}_{size}', out)
+            for size in ICON_SIZES}
 
 
 def leader(out: Path) -> dict:
@@ -171,21 +190,21 @@ def preview_leader(made: dict, directory: Path) -> Path:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument('what', nargs='*', help='leader, stamp (default: both)')
+    ap.add_argument('what', nargs='*', help='leader, icon, stamp (default: all)')
     ap.add_argument('--out', type=Path, default=ROOT / 'src' / 'Textures')
     ap.add_argument('--preview', type=Path)
     a = ap.parse_args()
-    what = a.what or ['leader', 'stamp']
-    if set(what) - {'leader', 'stamp'}:
+    what = a.what or ['leader', 'icon', 'stamp']
+    if set(what) - {'leader', 'icon', 'stamp'}:
         ap.error('unknown part: ' + ' '.join(what))
     a.out.mkdir(parents=True, exist_ok=True)
     if a.preview:
         a.preview.mkdir(parents=True, exist_ok=True)
     for part in what:
-        made = {'leader': leader, 'stamp': stamp}[part](a.out)
+        made = {'leader': leader, 'icon': icon, 'stamp': stamp}[part](a.out)
         for name, img in made.items():
             print(f'{name}: {img.width}x{img.height}')
-        if a.preview:
+        if a.preview and part != 'icon':
             path = preview_stamp(made[STAMP], a.preview) if part == 'stamp' else preview_leader(made, a.preview)
             print('preview:', path)
 

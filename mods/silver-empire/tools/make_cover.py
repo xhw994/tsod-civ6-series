@@ -1,15 +1,16 @@
-"""Landscape Workshop cover: Empress, Sacred Stars Temple and Oath Ring in the series title layout.
+"""Workshop covers: Empress, Sacred Stars Temple and Oath Ring in the series title layout.
 
-python -X utf8 tools/make_cover.py [--layout wide|banner] [--queen calm|smile] [--out FILE]
+python -X utf8 tools/make_cover.py [--layout wide|banner|square] [--queen calm|smile] [--out FILE]
 
 wide   1920x1080, plate at the lower left, small top title above it (default)
 banner 1920x950, black band over the top 130 px for a collection page, no top title
+square 1024x1024 uploader preview: close-up of the Empress, the temple upper right and the ring behind her
 All inputs come from the art library. The temple is the one painted into the loading background; the ring is
 tools/render_cover_ring.py's render of the ring model. Output goes to art/generated/ (not shipped in the mod).
 """
 import argparse
 import math
-import os
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
@@ -31,6 +32,9 @@ LAYOUTS = {
                  ring=(0.42, 0.94), queen=(1.025, 66)),
     'banner': dict(size=(1920, 950), plate=(48, 600, 948, 910), mid=(686, 830), band=130, top_title=False,
                    ring=(0.31, 0.985), queen=(0.74, 6)),
+    # crop_left is a fraction of the spare background width; face_x is the face column on the canvas
+    'square': dict(size=(1024, 1024), plate=(52, 676, 972, 984), mid=(762, 906), band=0, top_title=True,
+                   ring=(0.47, 700), queen=(1.42, 48), crop_left=0.84, face_x=372),
 }
 GOLD = (228, 182, 78)
 TOP_TITLE, TOP_FONT, TOP_SIZE, TOP_TRACK, TOP_Y = 'Sword of Dawnbreaker', r'C:\Windows\Fonts\segoeuil.ttf', 32, 0.50, 24
@@ -114,6 +118,19 @@ def compose(width, height, queen, cfg):
     return art
 
 
+def compose_square(width, height, queen, cfg):
+    bg = Image.open(BACKGROUND).convert('RGB')
+    scale = max(width / bg.width, height / bg.height)
+    bg = bg.resize((round(bg.width * scale), round(bg.height * scale)), Image.LANCZOS)
+    left = round((bg.width - width) * cfg['crop_left'])
+    art = bg.crop((left, 0, left + width, height))
+    art = ImageEnhance.Brightness(art.filter(ImageFilter.GaussianBlur(1.2))).enhance(0.9)
+    ring_width, ring_bottom = cfg['ring']
+    art = place_ring(art, round(width * ring_width), width - 14, ring_bottom)
+    queen_scale, top = cfg['queen']
+    return place_queen(art, queen, queen_scale, cfg['face_x'], top)
+
+
 def plate_mask(size, box, spread=0, offset=(0, 0)):
     m = Image.new('L', size, 0)
     left, top, right, bottom = box
@@ -153,7 +170,8 @@ def main():
     a = ap.parse_args()
     cfg = LAYOUTS[a.layout]
     (width, height), band, box = cfg['size'], cfg['band'], cfg['plate']
-    art = compose(width, height - band, QUEEN[a.queen], cfg)
+    build = compose_square if a.layout == 'square' else compose
+    art = build(width, height - band, QUEEN[a.queen], cfg)
     img = Image.new('RGB', (width, height), (0, 0, 0))
     img.paste(art, (0, band))
     cx = (box[0] + box[2]) // 2
