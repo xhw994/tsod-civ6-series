@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<AssetObjects..ArtDefSet>
+	<m_Version>
+		<major>4</major>
+		<minor>0</minor>
+		<build>490</build>
+		<revision>395</revision>
+	</m_Version>
+	<m_TemplateName text="VFX"/>
+	<m_RootCollections>
+		<Element>
+			<m_CollectionName text="NormalVFX"/>
+			<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
+			<Element>
+				<m_Fields>
+					<m_Values>
+						<Element class="AssetObjects..BLPEntryValue">
+							<m_EntryName text="FX_Atomic_Bomb_Explosion"/>
+							<m_XLPClass text="VFX"/>
+							<m_XLPPath text="VFX.xlp"/>
+							<m_BLPPackage text="VFX"/>
+							<m_LibraryName text="VFX"/>
+							<m_ParamName text="Asset"/>
+						</Element>
+						<Element class="AssetObjects..StringValue">
+							<m_Value text="Explosion_Nuke"/>
+							<m_ParamName text="Audio"/>
+						</Element>
+					</m_Values>
+				</m_Fields>
+				<m_ChildCollections/>
+				<m_Name text="TSOD_SILVER_TEMPLE_CRASH"/>
+				<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
+			</Element>
+		</Element>
+	</m_RootCollections>
+</AssetObjects..ArtDefSet>

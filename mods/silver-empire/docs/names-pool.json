@@ -1,0 +1,413 @@
+{
+  "status": "draft naming pool; no game database changes",
+  "cities": [
+    {
+      "name": "精灵王城",
+      "origin": "精灵王城 / 王城",
+      "kind": "白银首都；城市存在明确、专名未找到",
+      "source": "卷5《第1043章 北和南》646行；《第1174章 “精神分裂”？》7825行；卷6《第1314章 坠落之后》44–45行。",
+      "research_id": 3,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_001"
+    },
+    {
+      "name": "白石城",
+      "origin": "白石城",
+      "kind": "白银本土；高",
+      "source": "卷2《第0306章 通讯与暴露》330行：“来自……白石城”；卷6《第1342章 “保镖”》1483行再次给出家址。",
+      "research_id": 1,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_002"
+    },
+    {
+      "name": "风谷城",
+      "origin": "风谷城",
+      "kind": "主岛城市，地图圆点（Wind-Valley City）",
+      "source": "素材库`徽记与地图/49ffcccf….jpg`白银主岛手绘地图（王城以西）",
+      "research_id": null,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_040"
+    },
+    {
+      "name": "蓝港",
+      "origin": "蓝港",
+      "kind": "主岛北岸港口，地图圆点；航线通往提丰莫比乌斯（Blue Port）",
+      "source": "素材库`徽记与地图/49ffcccf….jpg`白银主岛手绘地图（北岸东段）",
+      "research_id": null,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_041"
+    },
+    {
+      "name": "劳瑞林",
+      "origin": "劳瑞林",
+      "kind": "主岛城市，地图圆点（Laurelin）",
+      "source": "素材库`徽记与地图/49ffcccf….jpg`白银主岛手绘地图（东北）",
+      "research_id": null,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_042"
+    },
+    {
+      "name": "法拉斯",
+      "origin": "法拉斯",
+      "kind": "主岛北岸港口，地图圆点；航线另一端为海崖港（Falas）",
+      "source": "素材库`徽记与地图/49ffcccf….jpg`白银主岛手绘地图（北岸中段）",
+      "research_id": null,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_043"
+    },
+    {
+      "name": "瑟兰杜门",
+      "origin": "瑟兰杜门",
+      "kind": "主岛城市，地图圆点（Thuland Duman）",
+      "source": "素材库`徽记与地图/49ffcccf….jpg`白银主岛手绘地图（北部，近归乡者长桥南端）",
+      "research_id": null,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_044"
+    },
+    {
+      "name": "埃斯提兰德",
+      "origin": "埃斯提兰德",
+      "kind": "主岛城市，地图圆点（Esteland）",
+      "source": "素材库`徽记与地图/49ffcccf….jpg`白银主岛手绘地图（西北）",
+      "research_id": null,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_045"
+    },
+    {
+      "name": "月亮谷",
+      "origin": "月亮谷",
+      "kind": "精灵德鲁伊活动地；归属较可能白银、行政边界未明",
+      "source": "卷1《第0296章 索尔和贝尔娜》14878行；卷2《第0305章 联络》244行。；亦见素材库`徽记与地图/49ffcccf….jpg`白银主岛手绘地图（中部）",
+      "research_id": 11,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_009"
+    },
+    {
+      "name": "黛眉鸟城",
+      "origin": "黛眉鸟城",
+      "kind": "主岛城市，地图标City（Black-Bird City）",
+      "source": "素材库`徽记与地图/49ffcccf….jpg`白银主岛手绘地图（西南）",
+      "research_id": null,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_046"
+    },
+    {
+      "name": "诺多",
+      "origin": "诺多",
+      "kind": "主岛南岸城市，地图圆点（Noido）",
+      "source": "素材库`徽记与地图/49ffcccf….jpg`白银主岛手绘地图（南岸，移民海岸以东）",
+      "research_id": null,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_047"
+    },
+    {
+      "name": "南海城",
+      "origin": "南海城",
+      "kind": "主岛南岸城市，地图圆点（South-Sea City）",
+      "source": "素材库`徽记与地图/49ffcccf….jpg`白银主岛手绘地图（南岸）",
+      "research_id": null,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_048"
+    },
+    {
+      "name": "鲸歌城",
+      "origin": "鲸歌城",
+      "kind": "主岛城市，地图圆点（Whale-Song City）",
+      "source": "素材库`徽记与地图/49ffcccf….jpg`白银主岛手绘地图（东南）",
+      "research_id": null,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_049"
+    },
+    {
+      "name": "白湖",
+      "origin": "白湖",
+      "kind": "主岛湖泊名借用，地图无城市圆点（White Lake）",
+      "source": "素材库`徽记与地图/49ffcccf….jpg`白银主岛手绘地图（南部）",
+      "research_id": null,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_050"
+    },
+    {
+      "name": "海崖港",
+      "origin": "海崖港",
+      "kind": "航线另一端的港口，不在主岛，归属未标（Sea-Cliff Port）",
+      "source": "素材库`徽记与地图/49ffcccf….jpg`白银主岛手绘地图（地图左上角边缘）",
+      "research_id": null,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_051"
+    },
+    {
+      "name": "回流",
+      "origin": "回流街区",
+      "kind": "白银本土城市街区；高",
+      "source": "卷6《第1342章 “保镖”》1483行。",
+      "research_id": 2,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_003"
+    },
+    {
+      "name": "白银森林",
+      "origin": "白银森林",
+      "kind": "白银本土自然区；高",
+      "source": "卷3《第0589章 遥远的通讯》920行；《第0590章 时隔七百年》965行。",
+      "research_id": 5,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_004"
+    },
+    {
+      "name": "先祖林地",
+      "origin": "先祖林地",
+      "kind": "白银核心领地/南部边境林地；高",
+      "source": "卷3《第0590章 时隔七百年》965行；卷5《第1043章 北和南》645行。",
+      "research_id": 6,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_005"
+    },
+    {
+      "name": "归乡者之桥",
+      "origin": "归乡者之桥",
+      "kind": "白银主岛—洛伦大陆通道；高",
+      "source": "卷5《第1174章 “精神分裂”？》7825行。",
+      "research_id": 7,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_006"
+    },
+    {
+      "name": "回流海岸",
+      "origin": "回流海岸",
+      "kind": "白银—周边贸易海岸；中高",
+      "source": "卷5《第1087章 大会当天》3105行。",
+      "research_id": 9,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_007"
+    },
+    {
+      "name": "灰眼海岸",
+      "origin": "灰眼海岸",
+      "kind": "贸易/边界沿海区；中",
+      "source": "卷5《第1087章 大会当天》3105行。",
+      "research_id": 10,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_008"
+    },
+    {
+      "name": "远行者岗哨",
+      "origin": "远行者岗哨",
+      "kind": "境外永久中立据点；高",
+      "source": "卷5《第1035章 邀请》142行。",
+      "research_id": 12,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_010"
+    },
+    {
+      "name": "112号哨站",
+      "origin": "112号据点 / 112号哨站",
+      "kind": "境外白银据点、常驻精灵；高",
+      "source": "卷5《第1043章 北和南》656行；《第1045章 大梦初醒》756行；《第1073章 白银女皇》2316–2321行；卷6《第1342章 “保镖”》1483行。",
+      "research_id": 13,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_011"
+    },
+    {
+      "name": "林海防线",
+      "origin": "林海防线",
+      "kind": "白银—高岭共同防务区；高（非纯白银城）",
+      "source": "卷2《第0537章 精灵们》12800行；卷6《第1317章 林海防线》207行。",
+      "research_id": 14,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_012"
+    },
+    {
+      "name": "一号护林塔",
+      "origin": "林海防线一号护林塔",
+      "kind": "边境共用/白银驻守的塔站；高",
+      "source": "卷2《第0537章 精灵们》12802行。",
+      "research_id": 15,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_013"
+    },
+    {
+      "name": "蓝岩丘陵",
+      "origin": "蓝岩丘陵",
+      "kind": "高岭/白银/提丰交涉的边境争议区；中高",
+      "source": "卷3《第0696章 敌人》8120行；卷5《第1087章 大会当天》3116行；卷6《第1338章 归乡之前》1300行。",
+      "research_id": 16,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_014"
+    },
+    {
+      "name": "晨星",
+      "origin": "贝尔塞提娅·晨星",
+      "kind": "人物姓名借用（贝尔塞提娅·晨星）；姓名成分",
+      "source": "卷3《第0590章 时隔七百年》965行。",
+      "research_id": 36,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_015"
+    },
+    {
+      "name": "金谷",
+      "origin": "瓦伦迪安·金谷",
+      "kind": "人物姓名借用（瓦伦迪安·金谷）；姓名成分",
+      "source": "卷6《第1314章 坠落之后》47行。",
+      "research_id": 38,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_016"
+    },
+    {
+      "name": "霜叶",
+      "origin": "索尼娅·霜叶、索尔德林·霜叶",
+      "kind": "白银母子共用姓名成分；明确",
+      "source": "卷2《第0305章 联络》262行；卷5《第1073章 白银女皇》2327行。",
+      "research_id": 42,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_017"
+    },
+    {
+      "name": "轻风",
+      "origin": "贝尔娜·轻风",
+      "kind": "人物姓名借用（贝尔娜·轻风）；姓名/家族成分",
+      "source": "卷1《第0295章 同胞？》14855行。",
+      "research_id": 47,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_018"
+    },
+    {
+      "name": "白银之星",
+      "origin": "薇兰妮亚·白银之星",
+      "kind": "人物姓名借用（薇兰妮亚·白银之星）；姓名成分",
+      "source": "卷5《第1043章 北和南》650行。",
+      "research_id": 40,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_019"
+    },
+    {
+      "name": "瓦伦迪安",
+      "origin": "瓦伦迪安·金谷",
+      "kind": "白银首辅；明确",
+      "source": "卷6《第1314章 坠落之后》47行。",
+      "research_id": 37,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_020"
+    },
+    {
+      "name": "薇兰妮亚",
+      "origin": "薇兰妮亚·白银之星",
+      "kind": "白银大星术师；明确",
+      "source": "卷5《第1043章 北和南》650行；卷6《第1314章 坠落之后》47行。",
+      "research_id": 39,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_021"
+    },
+    {
+      "name": "索尼娅",
+      "origin": "索尼娅·霜叶",
+      "kind": "白银高阶信使/交流大使；明确",
+      "source": "卷2《第0555章 乱麻》13944行；卷3《第0598章 造访提丰营地》1513行；卷5《第1073章 白银女皇》2327行。",
+      "research_id": 41,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_022"
+    },
+    {
+      "name": "索尔德林",
+      "origin": "索尔德林·霜叶",
+      "kind": "白银高阶游侠；明确",
+      "source": "卷2《第0305章 联络》262行。",
+      "research_id": 43,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_023"
+    },
+    {
+      "name": "贝尔娜",
+      "origin": "贝尔娜·轻风",
+      "kind": "白银精灵、白石城居民；明确",
+      "source": "卷1《第0295章 同胞？》14855行；卷6《第1342章 “保镖”》1483行。",
+      "research_id": 46,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_024"
+    },
+    {
+      "name": "希瓦",
+      "origin": "希瓦·远行者",
+      "kind": "白银女王信使；明确",
+      "source": "卷2《第0553章 特使》13869行。",
+      "research_id": 44,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_025"
+    },
+    {
+      "name": "远行者",
+      "origin": "希瓦·远行者",
+      "kind": "人物姓名借用（希瓦·远行者）；姓名成分",
+      "source": "卷2《第0553章 特使》13869行；卷5《第1035章 邀请》142行。",
+      "research_id": 45,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_026"
+    },
+    {
+      "name": "荆棘之心",
+      "origin": "荆棘之心",
+      "kind": "白银德鲁伊贤者/导师；高",
+      "source": "卷1《第0296章 索尔和贝尔娜》14878行；卷2《第0305章 联络》244行。",
+      "research_id": 48,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_027"
+    },
+    {
+      "name": "伊莲",
+      "origin": "伊莲·凡娜",
+      "kind": "白银女皇高阶侍女；明确",
+      "source": "卷5《第1087章 大会当天》3109行；卷6《第1314章 坠落之后》63行。",
+      "research_id": 49,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_028"
+    },
+    {
+      "name": "凡娜",
+      "origin": "伊莲·凡娜",
+      "kind": "人物姓名借用（伊莲·凡娜）；姓名成分",
+      "source": "卷5《第1087章 大会当天》3109行。",
+      "research_id": 50,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_029"
+    },
+    {
+      "name": "洛玛尔",
+      "origin": "洛玛尔",
+      "kind": "白银游侠将军；明确",
+      "source": "卷2《第0537章 精灵们》12802行；卷6《第1317章 林海防线》202行。",
+      "research_id": 51,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_030"
+    },
+    {
+      "name": "莎娜",
+      "origin": "莎娜",
+      "kind": "白银将军；明确",
+      "source": "卷2《第0568章 见面》14794行。",
+      "research_id": 54,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_031"
+    },
+    {
+      "name": "赛丽亚",
+      "origin": "赛丽亚",
+      "kind": "白银女伯爵；明确提及，细节少",
+      "source": "卷2《第0568章 见面》14794行。",
+      "research_id": 52,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_032"
+    },
+    {
+      "name": "奎尔多安",
+      "origin": "奎尔多安",
+      "kind": "白银伯爵；明确提及，细节少",
+      "source": "卷2《第0568章 见面》14794行。",
+      "research_id": 53,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_033"
+    },
+    {
+      "name": "基多恩",
+      "origin": "基多恩",
+      "kind": "白银贤者；明确提及，细节少",
+      "source": "卷2《第0568章 见面》14794行。",
+      "research_id": 55,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_034"
+    },
+    {
+      "name": "姬莉叶",
+      "origin": "姬莉叶",
+      "kind": "白银信使长；明确",
+      "source": "卷2《第0568章 见面》14794行。",
+      "research_id": 56,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_035"
+    },
+    {
+      "name": "克罗南",
+      "origin": "克罗南卿",
+      "kind": "白银王庭大臣姓名借用；非原著城市",
+      "source": "卷5第1310章《崛起》14938–14950行；见王庭对白报告",
+      "research_id": null,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_036"
+    },
+    {
+      "name": "蕾尔娜",
+      "origin": "蕾尔娜·白霜",
+      "kind": "用户授权借名；原文未确证白银国籍/亚种，不写作当代王庭成员",
+      "source": "卷3《第0714章 贝尔提拉的情报》9293行；《第0715章 忤逆的幽灵》9300–9303行。",
+      "research_id": 60,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_037"
+    },
+    {
+      "name": "菲尔娜",
+      "origin": "菲尔娜·白霜",
+      "kind": "用户授权借名；原文未确证白银国籍/亚种，不写作当代王庭成员",
+      "source": "卷3《第0714章 贝尔提拉的情报》9293行；《第0715章 忤逆的幽灵》9300–9303行。",
+      "research_id": 59,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_038"
+    },
+    {
+      "name": "白霜",
+      "origin": "菲尔娜·白霜",
+      "kind": "用户授权借名；原文未确证白银国籍/亚种，不写作当代王庭成员",
+      "source": "卷3《第0714章 贝尔提拉的情报》9293行；《第0715章 忤逆的幽灵》9300–9303行。",
+      "research_id": 59,
+      "proposed_loc": "LOC_CITY_NAME_TSOD_SILVER_039"
+    }
+  ]
+}

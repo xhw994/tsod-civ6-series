@@ -1,0 +1,360 @@
+{
+  "source": "C:\\Users\\xegna\\AppData\\Local\\Firaxis Games\\Sid Meier's Civilization VI\\Cache\\DebugGameplay.sqlite",
+  "cross_check": "Specified vanilla XML rows inspected 2026-10-26/27; v0.3 adds tundra and Russia/Scripture/Work Ethic sources.",
+  "terrain": [
+    {
+      "TerrainType": "TERRAIN_GRASS",
+      "YieldType": "YIELD_FOOD",
+      "YieldChange": 2
+    },
+    {
+      "TerrainType": "TERRAIN_GRASS_HILLS",
+      "YieldType": "YIELD_FOOD",
+      "YieldChange": 2
+    },
+    {
+      "TerrainType": "TERRAIN_GRASS_HILLS",
+      "YieldType": "YIELD_PRODUCTION",
+      "YieldChange": 1
+    },
+    {
+      "TerrainType": "TERRAIN_TUNDRA",
+      "YieldType": "YIELD_FOOD",
+      "YieldChange": 1
+    },
+    {
+      "TerrainType": "TERRAIN_TUNDRA_HILLS",
+      "YieldType": "YIELD_FOOD",
+      "YieldChange": 1
+    },
+    {
+      "TerrainType": "TERRAIN_TUNDRA_HILLS",
+      "YieldType": "YIELD_PRODUCTION",
+      "YieldChange": 1
+    }
+  ],
+  "forest": [
+    {
+      "FeatureType": "FEATURE_FOREST",
+      "YieldType": "YIELD_PRODUCTION",
+      "YieldChange": 1
+    }
+  ],
+  "preserve": [
+    {
+      "DistrictType": "DISTRICT_PRESERVE",
+      "YieldType": "YIELD_CULTURE",
+      "MaximumValue": 100,
+      "BuildingType": "BUILDING_GROVE",
+      "MinimumValue": 4,
+      "YieldChange": 2,
+      "Description": "LOC_TOOLTIP_APPEAL_BREATHTAKING",
+      "Unimproved": 1
+    },
+    {
+      "DistrictType": "DISTRICT_PRESERVE",
+      "YieldType": "YIELD_FAITH",
+      "MaximumValue": 3,
+      "BuildingType": "BUILDING_GROVE",
+      "MinimumValue": 2,
+      "YieldChange": 1,
+      "Description": "LOC_TOOLTIP_APPEAL_CHARMING",
+      "Unimproved": 1
+    },
+    {
+      "DistrictType": "DISTRICT_PRESERVE",
+      "YieldType": "YIELD_FAITH",
+      "MaximumValue": 100,
+      "BuildingType": "BUILDING_GROVE",
+      "MinimumValue": 4,
+      "YieldChange": 2,
+      "Description": "LOC_TOOLTIP_APPEAL_BREATHTAKING",
+      "Unimproved": 1
+    },
+    {
+      "DistrictType": "DISTRICT_PRESERVE",
+      "YieldType": "YIELD_FOOD",
+      "MaximumValue": 3,
+      "BuildingType": "BUILDING_GROVE",
+      "MinimumValue": 2,
+      "YieldChange": 1,
+      "Description": "LOC_TOOLTIP_APPEAL_CHARMING",
+      "Unimproved": 1
+    },
+    {
+      "DistrictType": "DISTRICT_PRESERVE",
+      "YieldType": "YIELD_FOOD",
+      "MaximumValue": 100,
+      "BuildingType": "BUILDING_GROVE",
+      "MinimumValue": 4,
+      "YieldChange": 2,
+      "Description": "LOC_TOOLTIP_APPEAL_BREATHTAKING",
+      "Unimproved": 1
+    },
+    {
+      "DistrictType": "DISTRICT_PRESERVE",
+      "YieldType": "YIELD_GOLD",
+      "MaximumValue": 3,
+      "BuildingType": "BUILDING_SANCTUARY",
+      "MinimumValue": 2,
+      "YieldChange": 1,
+      "Description": "LOC_TOOLTIP_APPEAL_CHARMING",
+      "Unimproved": 1
+    },
+    {
+      "DistrictType": "DISTRICT_PRESERVE",
+      "YieldType": "YIELD_GOLD",
+      "MaximumValue": 100,
+      "BuildingType": "BUILDING_SANCTUARY",
+      "MinimumValue": 4,
+      "YieldChange": 2,
+      "Description": "LOC_TOOLTIP_APPEAL_BREATHTAKING",
+      "Unimproved": 1
+    },
+    {
+      "DistrictType": "DISTRICT_PRESERVE",
+      "YieldType": "YIELD_PRODUCTION",
+      "MaximumValue": 100,
+      "BuildingType": "BUILDING_SANCTUARY",
+      "MinimumValue": 4,
+      "YieldChange": 2,
+      "Description": "LOC_TOOLTIP_APPEAL_BREATHTAKING",
+      "Unimproved": 1
+    },
+    {
+      "DistrictType": "DISTRICT_PRESERVE",
+      "YieldType": "YIELD_SCIENCE",
+      "MaximumValue": 3,
+      "BuildingType": "BUILDING_SANCTUARY",
+      "MinimumValue": 2,
+      "YieldChange": 1,
+      "Description": "LOC_TOOLTIP_APPEAL_CHARMING",
+      "Unimproved": 1
+    },
+    {
+      "DistrictType": "DISTRICT_PRESERVE",
+      "YieldType": "YIELD_SCIENCE",
+      "MaximumValue": 100,
+      "BuildingType": "BUILDING_SANCTUARY",
+      "MinimumValue": 4,
+      "YieldChange": 2,
+      "Description": "LOC_TOOLTIP_APPEAL_BREATHTAKING",
+      "Unimproved": 1
+    }
+  ],
+  "lumber": [
+    {
+      "ImprovementType": "IMPROVEMENT_LUMBER_MILL",
+      "YieldType": "YIELD_PRODUCTION",
+      "YieldChange": 2
+    }
+  ],
+  "lumber_growth": [
+    {
+      "Id": 5,
+      "ImprovementType": "IMPROVEMENT_LUMBER_MILL",
+      "YieldType": "YIELD_PRODUCTION",
+      "BonusYieldChange": 1,
+      "PrereqTech": "TECH_STEEL",
+      "PrereqCivic": null
+    },
+    {
+      "Id": 227,
+      "ImprovementType": "IMPROVEMENT_LUMBER_MILL",
+      "YieldType": "YIELD_PRODUCTION",
+      "BonusYieldChange": 1,
+      "PrereqTech": "TECH_CYBERNETICS",
+      "PrereqCivic": null
+    }
+  ],
+  "district": [
+    {
+      "DistrictType": "DISTRICT_PRESERVE",
+      "Cost": 54,
+      "RequiresPopulation": 1,
+      "CostProgressionModel": "COST_PROGRESSION_GAME_PROGRESS",
+      "CostProgressionParam1": 1000
+    }
+  ],
+  "buildings": [
+    {
+      "BuildingType": "BUILDING_GROVE",
+      "Cost": 150,
+      "PrereqCivic": "CIVIC_MYSTICISM"
+    },
+    {
+      "BuildingType": "BUILDING_SANCTUARY",
+      "Cost": 440,
+      "PrereqCivic": "CIVIC_CONSERVATION"
+    }
+  ],
+  "techs": [
+    {
+      "id": "TECH_POTTERY",
+      "cost": 25,
+      "era": "ERA_ANCIENT"
+    },
+    {
+      "id": "TECH_ANIMAL_HUSBANDRY",
+      "cost": 25,
+      "era": "ERA_ANCIENT"
+    },
+    {
+      "id": "TECH_MINING",
+      "cost": 25,
+      "era": "ERA_ANCIENT"
+    },
+    {
+      "id": "TECH_SAILING",
+      "cost": 50,
+      "era": "ERA_ANCIENT"
+    },
+    {
+      "id": "TECH_ASTROLOGY",
+      "cost": 50,
+      "era": "ERA_ANCIENT"
+    },
+    {
+      "id": "TECH_IRRIGATION",
+      "cost": 50,
+      "era": "ERA_ANCIENT"
+    },
+    {
+      "id": "TECH_ARCHERY",
+      "cost": 50,
+      "era": "ERA_ANCIENT"
+    },
+    {
+      "id": "TECH_WRITING",
+      "cost": 50,
+      "era": "ERA_ANCIENT"
+    },
+    {
+      "id": "TECH_MASONRY",
+      "cost": 80,
+      "era": "ERA_ANCIENT"
+    },
+    {
+      "id": "TECH_BRONZE_WORKING",
+      "cost": 80,
+      "era": "ERA_ANCIENT"
+    },
+    {
+      "id": "TECH_THE_WHEEL",
+      "cost": 80,
+      "era": "ERA_ANCIENT"
+    },
+    {
+      "id": "TECH_CELESTIAL_NAVIGATION",
+      "cost": 120,
+      "era": "ERA_CLASSICAL"
+    },
+    {
+      "id": "TECH_CURRENCY",
+      "cost": 120,
+      "era": "ERA_CLASSICAL"
+    },
+    {
+      "id": "TECH_HORSEBACK_RIDING",
+      "cost": 120,
+      "era": "ERA_CLASSICAL"
+    },
+    {
+      "id": "TECH_IRON_WORKING",
+      "cost": 120,
+      "era": "ERA_CLASSICAL"
+    },
+    {
+      "id": "TECH_SHIPBUILDING",
+      "cost": 200,
+      "era": "ERA_CLASSICAL"
+    },
+    {
+      "id": "TECH_MATHEMATICS",
+      "cost": 200,
+      "era": "ERA_CLASSICAL"
+    },
+    {
+      "id": "TECH_CONSTRUCTION",
+      "cost": 200,
+      "era": "ERA_CLASSICAL"
+    },
+    {
+      "id": "TECH_ENGINEERING",
+      "cost": 200,
+      "era": "ERA_CLASSICAL"
+    }
+  ],
+  "civics": [
+    {
+      "id": "CIVIC_CODE_OF_LAWS",
+      "cost": 20,
+      "era": "ERA_ANCIENT"
+    },
+    {
+      "id": "CIVIC_CRAFTSMANSHIP",
+      "cost": 40,
+      "era": "ERA_ANCIENT"
+    },
+    {
+      "id": "CIVIC_FOREIGN_TRADE",
+      "cost": 40,
+      "era": "ERA_ANCIENT"
+    },
+    {
+      "id": "CIVIC_MILITARY_TRADITION",
+      "cost": 50,
+      "era": "ERA_ANCIENT"
+    },
+    {
+      "id": "CIVIC_STATE_WORKFORCE",
+      "cost": 70,
+      "era": "ERA_ANCIENT"
+    },
+    {
+      "id": "CIVIC_EARLY_EMPIRE",
+      "cost": 70,
+      "era": "ERA_ANCIENT"
+    },
+    {
+      "id": "CIVIC_MYSTICISM",
+      "cost": 50,
+      "era": "ERA_ANCIENT"
+    },
+    {
+      "id": "CIVIC_GAMES_RECREATION",
+      "cost": 110,
+      "era": "ERA_CLASSICAL"
+    },
+    {
+      "id": "CIVIC_POLITICAL_PHILOSOPHY",
+      "cost": 110,
+      "era": "ERA_CLASSICAL"
+    },
+    {
+      "id": "CIVIC_DRAMA_POETRY",
+      "cost": 110,
+      "era": "ERA_CLASSICAL"
+    },
+    {
+      "id": "CIVIC_MILITARY_TRAINING",
+      "cost": 120,
+      "era": "ERA_CLASSICAL"
+    },
+    {
+      "id": "CIVIC_DEFENSIVE_TACTICS",
+      "cost": 175,
+      "era": "ERA_CLASSICAL"
+    },
+    {
+      "id": "CIVIC_RECORDED_HISTORY",
+      "cost": 175,
+      "era": "ERA_CLASSICAL"
+    },
+    {
+      "id": "CIVIC_THEOLOGY",
+      "cost": 120,
+      "era": "ERA_CLASSICAL"
+    }
+  ]
+}

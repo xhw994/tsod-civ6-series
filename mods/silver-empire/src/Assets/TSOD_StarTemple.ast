@@ -1,0 +1,223 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<AssetObjects..AssetInstance>
+  <m_BehaviorData>
+    <m_behaviorDataSets>
+      <m_animationBindings>
+        <m_Bindings>
+          <Element>
+            <m_SlotName text="BREATHING_A" />
+            <m_AnimationName text="AircraftCarrier_IdleA" />
+          </Element>
+          <Element>
+            <m_SlotName text="BREATHING_COMBAT_A" />
+            <m_AnimationName text="AircraftCarrier_IdleA" />
+          </Element>
+          <Element>
+            <m_SlotName text="ATTACK_A" />
+            <m_AnimationName text="GDR_Attack_Inf" />
+          </Element>
+          <Element>
+            <m_SlotName text="DEATH_1" />
+            <m_AnimationName text="TSOD_StarTemple_Death" />
+          </Element>
+          <Element>
+            <m_SlotName text="DEATH_A" />
+            <m_AnimationName text="TSOD_StarTemple_Death" />
+          </Element>
+          <Element>
+            <m_SlotName text="RUN_COMBAT" />
+            <m_AnimationName text="GDR_Combat_Walk_Forward" />
+          </Element>
+          <Element>
+            <m_SlotName text="RUN_A" />
+            <m_AnimationName text="GDR_Walk_Forward" />
+          </Element>
+          <Element>
+            <m_SlotName text="SPAWN" />
+            <m_AnimationName text="GDR_Idle_1" />
+          </Element>
+          <Element>
+            <m_SlotName text="DEFEND_A" />
+            <m_AnimationName text="GDR_Def_Inf" />
+          </Element>
+          <Element>
+            <m_SlotName text="DODGE_A" />
+            <m_AnimationName text="GDR_Combat_Idle1" />
+          </Element>
+          <Element>
+            <m_SlotName text="FORWARD_A" />
+            <m_AnimationName text="GDR_Walk_Forward" />
+          </Element>
+          <Element>
+            <m_SlotName text="REACT_RANGED_A" />
+            <m_AnimationName text="GDR_Combat_Idle1" />
+          </Element>
+          <Element>
+            <m_SlotName text="REACT_RANGED_B" />
+            <m_AnimationName text="GDR_Combat_Idle1" />
+          </Element>
+          <Element>
+            <m_SlotName text="REACT_RANGED_C" />
+            <m_AnimationName text="GDR_Combat_Idle1" />
+          </Element>
+          <Element>
+            <m_SlotName text="REACT_RANGED_D" />
+            <m_AnimationName text="GDR_Combat_Idle1" />
+          </Element>
+          <Element>
+            <m_SlotName text="REACT_A" />
+            <m_AnimationName text="GDR_Combat_Idle1" />
+          </Element>
+          <Element>
+            <m_SlotName text="TURN_R" />
+            <m_AnimationName text="GDR_Combat_Walk_Turn_Right" />
+          </Element>
+          <Element>
+            <m_SlotName text="TURN_L" />
+            <m_AnimationName text="GDR_Combat_Walk_Turn_Left" />
+          </Element>
+          <Element>
+            <m_SlotName text="RUN_COMBAT_STOP" />
+            <m_AnimationName text="GDR_Combat_Idle1" />
+          </Element>
+          <Element>
+            <m_SlotName text="ATTACK_1" />
+            <m_AnimationName text="GDR_Attack_Vehicle" />
+          </Element>
+          <Element>
+            <m_SlotName text="ATTACK_3" />
+            <m_AnimationName text="GDR_Attack_City_2hands" />
+          </Element>
+          <Element>
+            <m_SlotName text="JUMP_IDLE" />
+            <m_AnimationName text="GDR_Jump_Middle_Loop" />
+          </Element>
+          <Element>
+            <m_SlotName text="JUMP_START" />
+            <m_AnimationName text="GDR_Jump_Start" />
+          </Element>
+          <Element>
+            <m_SlotName text="IDLE_COMBAT_A" />
+            <m_AnimationName text="GDR_Combat_Idle1" />
+          </Element>
+          <Element>
+            <m_SlotName text="IDLE_COMBAT_B" />
+            <m_AnimationName text="GDR_Combat_Idle1" />
+          </Element>
+          <Element>
+            <m_SlotName text="IDLE_COMBAT_C" />
+            <m_AnimationName text="GDR_Combat_Idle1" />
+          </Element>
+          <Element>
+            <m_SlotName text="IDLE_COMBAT_D" />
+            <m_AnimationName text="GDR_Combat_Idle1" />
+          </Element>
+          <Element>
+            <m_SlotName text="IDLE_A" />
+            <m_AnimationName text="GDR_Idle_1" />
+          </Element>
+          <Element>
+            <m_SlotName text="IDLE_B" />
+            <m_AnimationName text="GDR_Idle_2" />
+          </Element>
+          <Element>
+            <m_SlotName text="IDLE_C" />
+            <m_AnimationName text="GDR_Idle_2" />
+          </Element>
+          <Element>
+            <m_SlotName text="IDLE_D" />
+            <m_AnimationName text="GDR_Idle_1" />
+          </Element>
+          <Element>
+            <m_SlotName text="DEFEND_1" />
+            <m_AnimationName text="GDR_Attack_AA" />
+          </Element>
+          <Element>
+            <m_SlotName text="JUMP_STOP" />
+            <m_AnimationName text="GDR_Jump_End" />
+          </Element>
+          <Element>
+            <m_SlotName text="RUN_STOP" />
+            <m_AnimationName text="GDR_Idle_1" />
+          </Element>
+          <Element>
+            <m_SlotName text="DEFEND_3" />
+            <m_AnimationName text="GDR_Attack_Vehicle" />
+          </Element>
+          <Element>
+            <m_SlotName text="DEFEND_2" />
+            <m_AnimationName text="GDR_Attack_Ships" />
+          </Element>
+          <Element>
+            <m_SlotName text="ATTACK_2" />
+            <m_AnimationName text="GDR_Attack_Ships" />
+          </Element>
+        </m_Bindings>
+      </m_animationBindings>
+    </m_behaviorDataSets>
+    <m_behaviorInstances />
+    <m_dsgName text="potential_any_graph_with_jump" />
+    <m_referenceGeometryNames />
+  </m_BehaviorData>
+  <m_GeometrySet>
+    <m_ModelInstances>
+      <Element>
+        <m_Name text="Root" />
+        <m_GeoName text="TSOD_StarTemple" />
+        <m_GroupStates>
+          <Element>
+            <m_Values>
+              <m_Values>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="StarTemple_Deck" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="Material" />
+                </Element>
+              </m_Values>
+            </m_Values>
+            <m_GroupName text="StarTemple_Deck" />
+            <m_MeshName text="StarTemple_Deck" />
+            <m_StateName text="Default" />
+          </Element>
+          <Element>
+            <m_Values>
+              <m_Values>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="StarTemple_Keel" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="Material" />
+                </Element>
+              </m_Values>
+            </m_Values>
+            <m_GroupName text="StarTemple_Keel" />
+            <m_MeshName text="StarTemple_Keel" />
+            <m_StateName text="Default" />
+          </Element>
+        </m_GroupStates>
+      </Element>
+    </m_ModelInstances>
+  </m_GeometrySet>
+  <m_SplineSet>
+    <m_Splines />
+  </m_SplineSet>
+  <m_CookParams>
+    <m_Values />
+  </m_CookParams>
+  <m_Version>
+    <major>4</major>
+    <minor>0</minor>
+    <build>402</build>
+    <revision>765</revision>
+  </m_Version>
+  <m_ParticleEffects />
+  <m_Geometries />
+  <m_Animations />
+  <m_Materials />
+  <m_ClassName text="Unit" />
+  <m_DataFiles />
+  <m_Name text="TSOD_StarTemple" />
+  <m_Description text="" />
+  <m_Tags>
+    <Element text="Unit" />
+  </m_Tags>
+</AssetObjects..AssetInstance>

@@ -1,0 +1,242 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Default" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Default</Configuration>
+    <Name>LOC_TSOD_SILVER_EMPIRE_MOD_TITLE</Name>
+    <Guid>ee886c1e-b449-4f75-8fd6-c130914b33d6</Guid>
+    <ProjectGuid>a4269b48-43b7-4815-af9e-06d961171d13</ProjectGuid>
+    <ModVersion>1</ModVersion>
+    <Teaser>LOC_TSOD_SILVER_EMPIRE_MOD_TEASER</Teaser>
+    <Description>LOC_TSOD_SILVER_EMPIRE_MOD_DESCRIPTION</Description>
+    <AffectsSavedGames>true</AffectsSavedGames>
+    <SupportsSinglePlayer>true</SupportsSinglePlayer>
+    <SupportsMultiplayer>true</SupportsMultiplayer>
+    <SupportsHotSeat>true</SupportsHotSeat>
+    <CompatibleVersions>2.0</CompatibleVersions>
+    <ActionCriteriaData><![CDATA[<ActionCriteria><Criteria id="TsoDSE_Expansion2"><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria><Criteria id="TsoDSE_AmornReligion"><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse><ConfigurationValueMatches><Group>Game</Group><ConfigurationId>TSOD_SILVER_AMORN_RELIGION</ConfigurationId><Value>1</Value></ConfigurationValueMatches></Criteria><Criteria id="TsoDSE_ModCecil"><ModInUse>4883e185-c2d7-4031-aae3-b67e4e885a24</ModInUse><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria><Criteria id="TsoDSE_ModTyphon"><ModInUse>1e55d0b1-f5d9-48d4-a9b4-32e488b7bf21</ModInUse><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria><Criteria id="TsoDSE_ModDreamCity"><ModInUse>3b138c5a-bb00-42ce-9ae2-2186fbd5595b</ModInUse><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria><Criteria id="TsoDSE_ModSorin"><ModInUse>286fcfa0-3cbe-4b1b-a917-66e252b6e986</ModInUse><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria></ActionCriteria>]]></ActionCriteriaData>
+    <InGameActionData><![CDATA[<InGameActions><UpdateDatabase id="TsoDSE_IG_Types" criteria="TsoDSE_Expansion2"><Properties><LoadOrder>16000</LoadOrder></Properties><File>Core/TsoDSE_Civilization.sql</File><File>Core/TsoDSE_Leader.sql</File></UpdateDatabase><UpdateDatabase id="TsoDSE_IG_Core" criteria="TsoDSE_Expansion2"><Properties><LoadOrder>16100</LoadOrder></Properties><File>Core/TsoDSE_Accounting.sql</File><File>Core/TsoDSE_CivTrait.sql</File><File>Core/TsoDSE_District.sql</File><File>Core/TsoDSE_Leader_Pedia.sql</File><File>Core/TsoDSE_OathRing.sql</File><File>Core/TsoDSE_SereneGarden.sql</File><File>Core/TsoDSE_StarTemple.sql</File><File>Core/TsoDSE_Watchtower.sql</File></UpdateDatabase><UpdateDatabase id="TsoDSE_IG_Agenda_AI" criteria="TsoDSE_Expansion2"><Properties><LoadOrder>16110</LoadOrder></Properties><File>Core/TsoDSE_Agenda_AI.sql</File></UpdateDatabase><UpdateDatabase id="TsoDSE_IG_AmornData" criteria="TsoDSE_AmornReligion"><Properties><LoadOrder>16200</LoadOrder></Properties><File>Core/TsoDSE_Religion_Amorn.sql</File></UpdateDatabase><UpdateColors id="TsoDSE_IG_Colors"><Properties><LoadOrder>16000</LoadOrder></Properties><File>Core/TsoDSE_Colors.sql</File></UpdateColors><UpdateColors id="TsoDSE_IG_AmornColors" criteria="TsoDSE_AmornReligion"><Properties><LoadOrder>16200</LoadOrder></Properties><File>Core/TsoDSE_Religion_Amorn_Colors.sql</File></UpdateColors><UpdateText id="TsoDSE_IG_Text"><Properties><LoadOrder>16300</LoadOrder></Properties><File>Texts/TsoDSE_Text_Actions.sql</File><File>Texts/TsoDSE_Text_Agenda.sql</File><File>Texts/TsoDSE_Text_Amorn.sql</File><File>Texts/TsoDSE_Text_CivLeader.sql</File><File>Texts/TsoDSE_Text_CivTrait.sql</File><File>Texts/TsoDSE_Text_Diplomacy.sql</File><File>Texts/TsoDSE_Text_District.sql</File><File>Texts/TsoDSE_Text_OathRing.sql</File><File>Texts/TsoDSE_Text_Pedia.sql</File><File>Texts/TsoDSE_Text_SereneGarden.sql</File><File>Texts/TsoDSE_Text_StarTemple.sql</File><File>Texts/TsoDSE_Text_Watchtower.sql</File></UpdateText><UpdateIcons id="TsoDSE_IG_Icons"><Properties><LoadOrder>16300</LoadOrder></Properties><File>Icons/TsoDSE_Icons_Civilization.sql</File><File>Icons/TsoDSE_Icons_Content.sql</File><File>Icons/TsoDSE_Icons_Notifications.sql</File></UpdateIcons><UpdateIcons id="TsoDSE_IG_AmornIcons" criteria="TsoDSE_AmornReligion"><Properties><LoadOrder>16300</LoadOrder></Properties><File>Icons/TsoDSE_Icons_Amorn.sql</File></UpdateIcons><UpdateArt id="TsoDSE_IG_Art"><Properties><LoadOrder>16300</LoadOrder></Properties><File>(Mod Art Dependency File)</File></UpdateArt><AddGameplayScripts id="TsoDSE_IG_Scripts" criteria="TsoDSE_Expansion2"><Properties><LoadOrder>16400</LoadOrder></Properties><File>Scripts/TsoDSE_Accounting.lua</File><File>Scripts/TsoDSE_Commands.lua</File><File>Scripts/TsoDSE_FeatureKeep.lua</File><File>Scripts/TsoDSE_ForestRegistry.lua</File><File>Scripts/TsoDSE_Heritage.lua</File><File>Scripts/TsoDSE_SereneGarden.lua</File><File>Scripts/TsoDSE_StarTemple.lua</File><File>Scripts/TsoDSE_Watchtower.lua</File></AddGameplayScripts><ImportFiles id="TsoDSE_IG_ImportUI" criteria="TsoDSE_Expansion2"><Properties><LoadOrder>16400</LoadOrder></Properties><File>UI/TsoDSE_Actions.xml</File><File>UI/TsoDSE_Greeting.xml</File><File>UI/TsoDSE_Actions.lua</File><File>UI/TsoDSE_Greeting.lua</File></ImportFiles><AddUserInterfaces id="TsoDSE_IG_UI_Actions" criteria="TsoDSE_Expansion2"><Properties><LoadOrder>16400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDSE_Actions.xml</File></AddUserInterfaces><AddUserInterfaces id="TsoDSE_IG_UI_Greeting" criteria="TsoDSE_Expansion2"><Properties><LoadOrder>16400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDSE_Greeting.xml</File></AddUserInterfaces><UpdateDatabase id="TsoDSE_IG_Compat_Cecil" criteria="TsoDSE_ModCecil"><Properties><LoadOrder>17100</LoadOrder></Properties><File>Compat/TsoDSE_Compat_Cecil.sql</File></UpdateDatabase><UpdateDatabase id="TsoDSE_IG_Compat_Sorin" criteria="TsoDSE_ModSorin"><Properties><LoadOrder>17100</LoadOrder></Properties><File>Compat/TsoDSE_Compat_Sorin.sql</File></UpdateDatabase><UpdateText id="TsoDSE_IG_Text_Compat"><Properties><LoadOrder>17100</LoadOrder></Properties><File>Texts/TsoDSE_Text_Compat.sql</File></UpdateText></InGameActions>]]></InGameActionData>
+    <FrontEndActionData><![CDATA[<FrontEndActions><UpdateDatabase id="TsoDSE_FE_Config"><Properties><LoadOrder>16000</LoadOrder></Properties><File>Core/TsoDSE_Config.sql</File><File>Core/TsoDSE_Config_Amorn.sql</File></UpdateDatabase><UpdateColors id="TsoDSE_FE_Colors"><Properties><LoadOrder>16000</LoadOrder></Properties><File>Core/TsoDSE_Colors.sql</File></UpdateColors><UpdateText id="TsoDSE_FE_Text"><Properties><LoadOrder>16300</LoadOrder></Properties><File>Texts/TsoDSE_Text_Amorn.sql</File><File>Texts/TsoDSE_Text_CivLeader.sql</File><File>Texts/TsoDSE_Text_CivTrait.sql</File><File>Texts/TsoDSE_Text_District.sql</File><File>Texts/TsoDSE_Text_StarTemple.sql</File><File>Texts/TsoDSE_Text_Watchtower.sql</File></UpdateText><UpdateIcons id="TsoDSE_FE_Icons"><Properties><LoadOrder>16300</LoadOrder></Properties><File>Icons/TsoDSE_Icons_Civilization.sql</File><File>Icons/TsoDSE_Icons_Content.sql</File><File>Icons/TsoDSE_Icons_Notifications.sql</File></UpdateIcons><UpdateArt id="TsoDSE_FE_Art"><Properties><LoadOrder>16300</LoadOrder></Properties><File>(Mod Art Dependency File)</File></UpdateArt></FrontEndActions>]]></FrontEndActionData>
+    <LocalizedTextData><![CDATA[<LocalizedText><Text id="LOC_TSOD_SILVER_EMPIRE_MOD_TITLE"><en_US>[Sword of Dawnbreaker] Silver Empire Civilization</en_US><zh_Hans_CN>《黎明之剑》白银帝国文明</zh_Hans_CN></Text><Text id="LOC_TSOD_SILVER_EMPIRE_MOD_TEASER"><en_US>New Civilization and Leader - Silver Empire led by Belsetia Morningstar, from the web novel Sword of Dawnbreaker.</en_US><zh_Hans_CN>新文明和领袖——贝尔塞提娅·晨星领导的白银帝国文明</zh_Hans_CN></Text><Text id="LOC_TSOD_SILVER_EMPIRE_MOD_DESCRIPTION"><en_US>This MOD adds the civilization Silver Empire from the online novel "Sword of Dawnbreaker", led by Empress Belsetia Morningstar.[NEWLINE][NEWLINE]Requires the Gathering Storm ruleset, Rise and Fall, and the Vietnam and Kublai Khan Pack.</en_US><zh_Hans_CN>此模组添加了来自网络小说《黎明之剑》的文明“白银帝国”，领袖为女皇贝尔塞提娅·晨星。[NEWLINE][NEWLINE]需要《风云变幻》规则集、《迭起兴衰》以及《越南与忽必烈包》。</zh_Hans_CN></Text></LocalizedText>]]></LocalizedTextData>
+    <AssemblyName>TSODSilverEmpire</AssemblyName>
+    <RootNamespace>TSODSilverEmpire</RootNamespace>
+    <Authors>Brus Gwyn Fuchkyo</Authors>
+    <AssociationData><![CDATA[<Associations>
+  <Dependency type="Dlc" title="Expansion: Gathering Storm" id="4873eb62-8ccc-4574-b784-dda455e74e68" />
+  <Dependency type="Dlc" title="Expansion: Rise and Fall" id="1B28771A-C749-434B-9053-D1380C553DE9" />
+  <Dependency type="Dlc" title="Vietnam and Kublai Khan Pack" id="A3F42CD4-6C3E-4F5A-BC81-BE29E0C0B87C" />
+</Associations>]]></AssociationData>
+    <SpecialThanks>
+    </SpecialThanks>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Default' ">
+    <OutputPath>.</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Folder Include="ArtDefs\" />
+    <Folder Include="Compat\" />
+    <Folder Include="Core\" />
+    <Folder Include="Icons\" />
+    <Folder Include="Scripts\" />
+    <Folder Include="Texts\" />
+    <Folder Include="UI\" />
+    <Folder Include="XLPs\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Core\TsoDSE_Accounting.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_Agenda_AI.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_CivTrait.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_Civilization.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_Colors.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_Config.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_Config_Amorn.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_District.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_Leader.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_Leader_Pedia.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_OathRing.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_Religion_Amorn.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_Religion_Amorn_Colors.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_SereneGarden.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_StarTemple.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Core\TsoDSE_Watchtower.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Compat\TsoDSE_Compat_Cecil.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Compat\TsoDSE_Compat_Sorin.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Texts\TsoDSE_Text_Actions.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Texts\TsoDSE_Text_Agenda.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Texts\TsoDSE_Text_Amorn.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Texts\TsoDSE_Text_CivLeader.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Texts\TsoDSE_Text_CivTrait.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Texts\TsoDSE_Text_Compat.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Texts\TsoDSE_Text_Diplomacy.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Texts\TsoDSE_Text_District.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Texts\TsoDSE_Text_OathRing.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Texts\TsoDSE_Text_Pedia.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Texts\TsoDSE_Text_SereneGarden.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Texts\TsoDSE_Text_StarTemple.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Texts\TsoDSE_Text_Watchtower.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Icons\TsoDSE_Icons_Amorn.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Icons\TsoDSE_Icons_Civilization.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Icons\TsoDSE_Icons_Content.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Icons\TsoDSE_Icons_Notifications.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Scripts\TsoDSE_Accounting.lua">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Scripts\TsoDSE_Commands.lua">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Scripts\TsoDSE_FeatureKeep.lua">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Scripts\TsoDSE_ForestRegistry.lua">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Scripts\TsoDSE_Heritage.lua">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Scripts\TsoDSE_SereneGarden.lua">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Scripts\TsoDSE_StarTemple.lua">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Scripts\TsoDSE_Watchtower.lua">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="UI\TsoDSE_Actions.lua">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="UI\TsoDSE_Actions.xml">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="UI\TsoDSE_Greeting.lua">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="UI\TsoDSE_Greeting.xml">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ArtDefs\Buildings.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ArtDefs\Districts.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ArtDefs\FallbackLeaders.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ArtDefs\Improvements.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ArtDefs\Overlay.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ArtDefs\StrategicView.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ArtDefs\Units.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ArtDefs\VFX.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ArtDefs\WonderMovie.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TSOD_OathRingMovie.xlp">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TSOD_OathRingStrategic.xlp">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TSOD_OathRingTile.xlp">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TSOD_StarTemple.xlp">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TsoDSE_LeaderFallbacks.xlp">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TsoDSE_UILensAsset.xlp">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TsoDSE_UITextures.xlp">
+      <SubType>Content</SubType>
+    </Content>
+  </ItemGroup>
+  <Import Project="$(MSBuildLocalExtensionPath)Civ6.targets" />
+  <!-- The SDK has no Vietnam pantry and clears its district art references. -->
+  <Target Name="RestoreAncestralGroveArt" AfterTargets="Build"
+          Condition="Exists('$(BuildDir)\TSODSilverEmpire.dep') And Exists('$(BuildDir)\ArtDefs\Districts.artdef')">
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\ArtDefs\Districts.artdef"
+          DestinationFiles="$(BuildDir)\ArtDefs\Districts.artdef" />
+  </Target>
+</Project>
