@@ -1,0 +1,25 @@
+{
+  "bank": "TsoDST_Speech",
+  "ini": "TsoDSTBanks.ini",
+  "title": "Sorin Giant Tree",
+  "seed_prefix": "tsodst_quote_",
+  "platforms": [
+    "Windows",
+    "MacOS"
+  ],
+  "voices": {
+    "English(US)": "en",
+    "Chinese(PRC)": "zh",
+    "Chinese(Taiwan)": "zh"
+  },
+  "events": [
+    {
+      "event": "Play_SORIN_GREAT_TREE_QUOTE",
+      "tag": "lang",
+      "wems": {
+        "en": "../SourceAudio/SORIN_Quote_EN.wav",
+        "zh": "../SourceAudio/SORIN_Quote_ZH.wav"
+      }
+    }
+  ]
+}
