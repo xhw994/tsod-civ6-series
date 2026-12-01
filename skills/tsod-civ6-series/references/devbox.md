@@ -23,7 +23,7 @@ Windows 那边的 SSH 别名 `claw` 指的就是这台盒子。盒子的 `~/Work
 | Windows 的会话记录 | `~/.claude/projects/` | 同上 |
 | Windows 构建好的 mod 包 | `~/Workspace/mods-cooked/<mod>`，已装进游戏的 `Mods/` | 从 Windows 的 `Mods` 目录拷 |
 | 技能链接 | `~/.claude/skills/civ6-modding`、`tsod-civ6-series` | 指向上面两个仓库 |
-| 记忆 | `~/.claude/projects/-home-xegnal-Workspace-Civ6-modding/memory` | 会话从 `~/Workspace/Civ6 modding` 打开时读到。里面的 Windows 路径和操作按本页换算 |
+| 记忆 | `~/.claude/projects/<工作目录编码>/memory` | 会话从 `~/Workspace/Civ6 modding` 打开时读到。目录名由本机路径编码，含用户名，不写进仓库。里面的 Windows 路径和操作按本页换算 |
 
 白银、索林、套件、系列技能是私有仓库；塞西尔、提丰、梦境之城是公开仓库。盒子上拉取和推送私有仓库要先 `gh auth login`。
 
