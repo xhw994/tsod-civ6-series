@@ -12,6 +12,11 @@
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="Normal" />
       </Element>
+      <Element class="AssetObjects..ObjectValue">
+        <m_ObjectName text="StarTemple_AO" />
+        <m_eObjectType>TEXTURE</m_eObjectType>
+        <m_ParamName text="AO" />
+      </Element>
       <Element class="AssetObjects..BoolValue">
         <m_bValue>false</m_bValue>
         <m_ParamName text="Seperate_AO_UV" />
@@ -20,6 +25,11 @@
         <m_ObjectName text="StarTemple_Keel_Metalness" />
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="Metalness" />
+      </Element>
+      <Element class="AssetObjects..ObjectValue">
+        <m_ObjectName text="StarTemple_TintMask" />
+        <m_eObjectType>TEXTURE</m_eObjectType>
+        <m_ParamName text="TintMask" />
       </Element>
       <Element class="AssetObjects..ObjectValue">
         <m_ObjectName text="StarTemple_Keel_Gloss" />

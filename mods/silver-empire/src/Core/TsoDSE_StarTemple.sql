@@ -46,6 +46,10 @@ VALUES
     ('UNIT_TSOD_SILVER_STAR_TEMPLE', 'UNITTYPE_RANGED'),
     ('UNIT_TSOD_SILVER_STAR_TEMPLE', 'UNITTYPE_LAND_COMBAT');
 
+-- Illustration of the first-unique-unit moment.
+INSERT INTO MomentIllustrations (MomentIllustrationType, MomentDataType, GameDataType, Texture)
+VALUES ('MOMENT_ILLUSTRATION_UNIQUE_UNIT', 'MOMENT_DATA_UNIT', 'UNIT_TSOD_SILVER_STAR_TEMPLE', 'MOMENT_UNIT_TSOD_SILVER_STAR_TEMPLE');
+
 -- 3. Tags: the unit class tag keeps the two growth abilities on this unit only, and gives it the Helicopter's two movement abilities.
 -- With 1 movement point the floating temple could not enter woods, rainforest or hills at all; mountains and water stay closed to it.
 INSERT INTO Tags (Tag, Vocabulary)

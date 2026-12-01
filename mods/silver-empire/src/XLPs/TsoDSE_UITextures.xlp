@@ -458,6 +458,18 @@
 			<m_ObjectName text="MOMENT_IMPROVEMENT_TSOD_SILVER_WATCHTOWER"/>
 		</Element>
 		<Element>
+			<m_EntryID text="MOMENT_UNIT_TSOD_SILVER_STAR_TEMPLE"/>
+			<m_ObjectName text="MOMENT_UNIT_TSOD_SILVER_STAR_TEMPLE"/>
+		</Element>
+		<Element>
+			<m_EntryID text="MOMENT_FALL_TSOD_SILVER_STAR_TEMPLE"/>
+			<m_ObjectName text="MOMENT_FALL_TSOD_SILVER_STAR_TEMPLE"/>
+		</Element>
+		<Element>
+			<m_EntryID text="MOMENT_BUILDING_TSOD_SILVER_SERENE_GARDEN"/>
+			<m_ObjectName text="MOMENT_BUILDING_TSOD_SILVER_SERENE_GARDEN"/>
+		</Element>
+		<Element>
 			<m_EntryID text="PM_FoundedReligion_TsoDSE_Amorn"/>
 			<m_ObjectName text="PM_FoundedReligion_TsoDSE_Amorn"/>
 		</Element>

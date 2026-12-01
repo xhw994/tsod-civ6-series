@@ -50,10 +50,10 @@ VALUES
      'LOC_BUILDING_TSOD_SILVER_GARDEN_CARRIER_NAME', NULL,
      1, 'DISTRICT_CITY_CENTER', 0, 0, 1, NULL);
 
--- Placeholder illustration for the unique-building moment (an official picture) until a Silver one is cooked.
+-- Illustration of the unique-building moment.
 INSERT INTO MomentIllustrations (MomentIllustrationType, MomentDataType, GameDataType, Texture)
 VALUES
-    ('MOMENT_ILLUSTRATION_UNIQUE_BUILDING', 'MOMENT_DATA_BUILDING', 'BUILDING_TSOD_SILVER_SERENE_GARDEN', 'Moment_Infrastructure_Georgia.dds');
+    ('MOMENT_ILLUSTRATION_UNIQUE_BUILDING', 'MOMENT_DATA_BUILDING', 'BUILDING_TSOD_SILVER_SERENE_GARDEN', 'MOMENT_BUILDING_TSOD_SILVER_SERENE_GARDEN');
 
 INSERT INTO CivilopediaPageExcludes (SectionId, PageId)
 VALUES

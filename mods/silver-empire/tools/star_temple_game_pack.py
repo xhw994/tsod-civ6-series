@@ -46,6 +46,10 @@ SIZE = 1024
 CHANNELS = {'BaseColor': ('GDR_albedo', 'BaseColor'), 'Normal': ('GDR_Normal', 'Normal'),
             'Metalness': ('GDR_metalness', 'Metallic'), 'Gloss': ('GDR_gloss', 'Roughness'),
             'Emissive': ('GDR_emissive', 'Emission')}
+# slot -> (SDK .tex template, grey value): flat maps that keep the material's slot set equal to the GDR's.
+# Pitfall: with these two removed the cooked unit draws nothing ("Unable to locate appropriate Pipeline State Object").
+FLAT = {'AO': ('GDR_AO', 255), 'TintMask': ('GDR_tint', 0)}
+FLAT_SIZE = 16
 OLD_PARTS = ('StarTemple_Hull', 'StarTemple_Garden', 'StarTemple_Palace', 'StarTemple_Engine')
 
 
@@ -293,15 +297,26 @@ def set_text(element, path, value):
 def write_dds(image, target):
     # Uncompressed RGBA or single-channel DDS with a full mip chain, the layout of the GDR SDK textures.
     rgba = image.mode == 'RGBA'
-    mips = SIZE.bit_length()
+    side = image.width
+    mips = side.bit_length()
     pixel_format = (32, 65, 0, 32, 255, 65280, 16711680, 4278190080) if rgba else (32, 64, 0, 8, 255, 0, 0, 0)
-    fields = (124, 135175, SIZE, SIZE, 0, 1, mips, *([0] * 11), *pixel_format, 4198408, 0, 0, 0, 0)
+    fields = (124, 135175, side, side, 0, 1, mips, *([0] * 11), *pixel_format, 4198408, 0, 0, 0, 0)
     with target.open('wb') as handle:
         handle.write(b'DDS ' + struct.pack('<31I', *fields))
         for level in range(mips):
-            size = SIZE >> level
+            size = side >> level
             handle.write((image if not level else image.resize((size, size), Image.Resampling.BOX)).tobytes())
-    assert target.stat().st_size == 128 + (4 if rgba else 1) * sum((SIZE >> i) ** 2 for i in range(mips))
+    assert target.stat().st_size == 128 + (4 if rgba else 1) * sum((side >> i) ** 2 for i in range(mips))
+
+
+def write_tex(name, template, size):
+    texture = read_xml(BASE / f'Textures/{template}.tex')
+    for key, value in {'m_Width': size, 'm_Height': size, 'm_NumMipMaps': size.bit_length()}.items():
+        texture.find(key).text = str(value)
+    set_text(texture, 'm_Name', name)
+    set_text(texture, 'm_SourceFilePath', '')
+    set_text(texture, 'm_DataFiles/Element/m_RelativePath', f'{name}.dds')
+    write_xml(texture, f'Textures/{name}.tex')
 
 
 def write_textures(summary):
@@ -320,14 +335,13 @@ def write_textures(summary):
             if image.mode == 'RGB':
                 image = image.convert('RGBA')
             write_dds(image, PANTRY / 'Textures' / f'{name}.dds')
-            texture = read_xml(BASE / f'Textures/{template}.tex')
-            for key, value in {'m_Width': SIZE, 'm_Height': SIZE, 'm_NumMipMaps': SIZE.bit_length()}.items():
-                texture.find(key).text = str(value)
-            set_text(texture, 'm_Name', name)
-            set_text(texture, 'm_SourceFilePath', '')
-            set_text(texture, 'm_DataFiles/Element/m_RelativePath', f'{name}.dds')
-            write_xml(texture, f'Textures/{name}.tex')
+            write_tex(name, template, SIZE)
             done[name] = list(image.size)
+    for slot, (template, value) in FLAT.items():
+        name = f'StarTemple_{slot}'
+        write_dds(Image.new('L', (FLAT_SIZE, FLAT_SIZE), value), PANTRY / 'Textures' / f'{name}.dds')
+        write_tex(name, template, FLAT_SIZE)
+        done[name] = [FLAT_SIZE, FLAT_SIZE]
     return done
 
 
@@ -336,14 +350,11 @@ def write_materials(summary):
         name = row['material']
         material = read_xml(BASE / 'Materials/GDR.mtl')
         set_text(material, 'm_Name', name)
-        values = material.find('m_CookParams/m_Values')
-        for param in list(values):
+        for param in material.find('m_CookParams/m_Values'):
             slot = param.find('m_ParamName').get('text')
             if param.find('m_eObjectType') is not None:
-                if slot in CHANNELS:
-                    set_text(param, 'm_ObjectName', f'{name}_{slot}')
-                else:
-                    values.remove(param)  # no AO or civilization tint mask
+                assert slot in CHANNELS or slot in FLAT, slot
+                set_text(param, 'm_ObjectName', f'{name}_{slot}' if slot in CHANNELS else f'StarTemple_{slot}')
             elif slot == 'Emissive_Minimum_Weight':
                 param.find('m_fValue').text = f'{EMISSIVE_WEIGHT:.6f}'
         write_xml(material, f'Materials/{name}.mtl')
