@@ -1142,3 +1142,15 @@ Dylan 的决定：静谧花园出现在载入画面与百科的特色列表里�
 离线检查：构建部署到本机 Mods，159 个文件；`validate_mod` 0 错误，`restore_cooked --check` 0 项，`loc_audit` 通过。
 
 没看：游戏里的样子。要看开局设置界面的立绘、载入画面、选文明列表与顶栏和外交界面的小头像、外交立绘三种表情，以及石环图标在生产列表、百科、奇观完工弹窗里的描边。
+
+## 2026-12-02 Windows 构建：载入画面旁白（提交 `87cfa2e`，只做离线检查）
+
+看板 #32，用户定中英两版。
+
+- 原版怎么放：`LoadScreen.lua` 在载入内容就绪时设三个开关（`Leader_Screen_Civilization`、`Civilization`、`Era_DawnOfMan`）再播 `Play_DawnOfMan_Speech`。解析 `Speech_Localized.bnk`：这个事件是一个顺序容器，先按 `Era_DawnOfMan` 播时代那句，再按 `Leader_Screen_Civilization` 播文明那段。文明开关有 69 个值，是文明名去掉 `CIVILIZATION_` 的哈希（如 `EGYPT`），个别是领袖专用（如 `Greece_Gorgo`），没有自定义文明的值，模组也改不了原版库里的这个容器。所以白银原来只会播时代那句，接着没声。
+- 做法：`LoadingInfo.PlayDawnOfManAudio` 设 0，关掉原版旁白；新增 InGame 界面 `UI/TsoDSE_DawnSpeech`，本地玩家是贝尔塞提娅时，加载时播 `Play_TSOD_SILVER_DAWN_SPEECH`，`LoadScreenClose`（点“开始游戏”）时播 `Stop_TSOD_SILVER_DAWN_SPEECH`。官方的暂停面板、`WorldInput` 等 InGame 界面也注册了 `LoadScreenClose`，说明 InGame 界面在载入画面关闭前就已加载。
+- 语音库：套件 `quote_bank.py`（这次加了可选的停止事件，停止动作照原版 `Stop_Speech_DawnOfMan`，250 毫秒淡出；不带停止事件时生成结果与原来逐字节相同，用索林的库核对过），配置 `tools/dawn_speech_bank.json`。库 455 字节，按语言流式：English(US) 放英文，Chinese(PRC)、Chinese(Taiwan) 放中文，其余语言没有文件、不出声（与索林相同）。`UpdateAudio` 只列 Windows 的 ini，MacOS 带同样一份。
+- 配音：ElevenLabs Eleven v4，稳定度 85、相似度 75，无语速标签。英文 Darren - Clean, Natural and Engaging，34.7 秒；中文 Haoran - Deep, Calm and Steady，31.8 秒（念的是 `LOC_LOADING_INFO_LEADER_TSOD_BELSETIA_MORNINGSTAR` 的中英文本）。每种各生成两条，用的是第一条；另一条在 ElevenLabs 历史里。只调增益：英文 -12.0 dB 到 -30.4 LUFS（峰值 0.23），中文 -13.6 dB 到 -32.2 LUFS（峰值 0.18），与原版旁白一致。母带在 `SourceAudio/`。
+- 离线检查：构建部署到本机 Mods，171 个文件（多出 10 个音频文件、2 个界面文件）；`.modinfo` 里 `UpdateAudio` 只列 `Platforms/Windows/Audio/TsoDSEBanks.ini`；`validate_mod` 0 错误，`restore_cooked --check` 0 项。
+
+没测：游戏里有没有声音、何时开始、点“开始游戏”时会不会停、音量是否与原版相近。`Lua.log` 里会有 `TsoDSE_DawnSpeech: narration started`，应出现在 `LoadScreen.lua` 打印的 `OnLoadGameViewStateDone` 附近、进入游戏之前；音频本身没有日志，要人听。
