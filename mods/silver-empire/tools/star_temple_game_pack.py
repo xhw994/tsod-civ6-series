@@ -64,8 +64,8 @@ SIZE = 1024
 CHANNELS = {'BaseColor': ('GDR_albedo', 'BaseColor'), 'Normal': ('GDR_Normal', 'Normal'),
             'Metalness': ('GDR_metalness', 'Metallic'), 'Gloss': ('GDR_gloss', 'Roughness'),
             'Emissive': ('GDR_emissive', 'Emission')}
-# slot -> (SDK .tex template, grey value): flat maps that keep the material's slot set equal to the GDR's.
-# Pitfall: with these two removed the cooked unit draws nothing ("Unable to locate appropriate Pipeline State Object").
+# slot -> (SDK .tex template, grey value): flat maps that keep the material's slot set equal to the GDR's,
+# so material and rigid vertex layout (see build_fgx) are the pair the official GDR mesh head_back draws with.
 FLAT = {'AO': ('GDR_AO', 255), 'TintMask': ('GDR_tint', 0)}
 FLAT_SIZE = 16
 OLD_PARTS = ('StarTemple_Hull', 'StarTemple_Garden', 'StarTemple_Palace', 'StarTemple_Engine')
@@ -101,12 +101,18 @@ def read_cn6(path):
 
 
 def build_fgx(exe):
-    """CivNexus6 writes the CN6 meshes into a copy of the host FGX, then exports it again for the check."""
+    """CivNexus6 writes the CN6 meshes into a copy of the host FGX; the Granny helper makes them rigid on BONE
+    in the vertex layout of the GDR's rigid mesh head_back; CivNexus6 exports the result again for the check.
+
+    Pitfall: the game only has render pipelines for the layouts official units ship. The GDR body layout
+    (bone weights plus three UV sets) on a one-bone mesh has none: the unit drew nothing or a flat purple
+    fallback, Renderer.log "Unable to locate appropriate Pipeline State Object".
+    """
     fgx = COOK / f'{NAME}.fgx'
     source = COOK / 'star-temple-p9b.cn6'
     shutil.copy2(HOST_FGX, fgx)
     log = run(CNX / 'CivNexus6.exe', 'overwrite', fgx, source)
-    log += '\n' + run(exe, 'uv', HOST_FGX, fgx)
+    log += '\n' + run(exe, 'rigid', HOST_FGX, fgx, BONE)
     probe = COOK / 'fgx-readback.fgx'
     shutil.copy2(fgx, probe)
     log += '\n' + run(CNX / 'CivNexus6.exe', 'export', probe)
@@ -122,7 +128,7 @@ def verify_fgx(fgx, source):
     bone_index = next(int(b.split()[0]) for b in dst_bones if b.split()[1] == f'"{BONE}"')
     assert list(src) == list(dst), (list(src), list(dst))
     fields = {'position': (0, 3, 1e-4), 'normal': (3, 6, 3e-3), 'tangent': (6, 9, 3e-3),
-              'binormal': (9, 12, 3e-3), 'uv1': (12, 14, 1e-3), 'uv2': (14, 16, 1e-3), 'uv3': (16, 18, 1e-3)}
+              'binormal': (9, 12, 3e-3), 'uv1': (12, 14, 1e-3)}
     report = {}
     for name, a in src.items():
         b = dst[name]
@@ -140,8 +146,9 @@ def verify_fgx(fgx, source):
                     worst[key] = max(worst[key], max(abs(v[i] - w[i]) for i in range(lo, hi)))
         for key, (_, _, limit) in fields.items():
             assert worst[key] <= limit, (name, key, worst[key])
+        # A rigid mesh reads back as every slot on its bone, the full weight in the first.
         for w in b['vertices']:
-            assert w[18:26] == [bone_index, 0, 0, 0, 0, 0, 0, 0] and w[26:34] == [255, 0, 0, 0, 0, 0, 0, 0], (name, w[18:34])
+            assert w[18:26] == [bone_index] * 8 and w[26:34] == [255, 0, 0, 0, 0, 0, 0, 0], (name, w[18:34])
         assert groups == {0}, (name, groups)
         report[name] = {'triangles': len(b['triangles']), 'vertices': len(b['vertices']), 'material_group': 0,
                         'max_corner_error': {k: round(v, 8) for k, v in worst.items()}}
@@ -149,7 +156,7 @@ def verify_fgx(fgx, source):
     expected = json.loads((COOK / 'cn6-source.json').read_text(encoding='utf-8'))['levels'][0]['triangles']
     assert total == expected, (total, expected)
     result = {'fgx_sha256': hashlib.sha256(fgx.read_bytes()).hexdigest(), 'host_skeleton_identical': True,
-              'bones': len(dst_bones), 'binding': f'{BONE} (#{bone_index}), weight 255 on every vertex',
+              'bones': len(dst_bones), 'binding': f'rigid on {BONE} (#{bone_index}), head_back vertex layout',
               'triangles': total, 'meshes': report}
     (COOK / 'fgx-verification.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
     return dst, result

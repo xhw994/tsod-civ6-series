@@ -1,5 +1,5 @@
 // Granny helper for the Star Temple. Built by star_temple_game_pack.py against the CivNexus6 DLLs.
-//   uv     <host.fgx> <mesh.fgx>                       give mesh.fgx the host vertex layout with UV2 = UV3 = UV1
+//   rigid  <host.fgx> <mesh.fgx> <bone>                make mesh.fgx rigid on <bone> in the layout of the host's head_back
 //   death  <GDR_Death.fgx> <keys.txt> <out.fgx>        replace the GDR_Root curves with the keys (t px py pz qx qy qz qw)
 //   sample <skeleton.fgx> <out.json> <bone> <step> <clip.fgx>...   bone skin matrices (inverse bind * world) over time
 using System;
@@ -52,38 +52,97 @@ unsafe class StarTempleGranny
         *(IntPtr*)(slot + 8) = (IntPtr)data;
     }
 
-    // CivNexus6 writes UV1 only; the GDR vertex layout carries three float3 channels.
     // granny_mesh is {name*, vertex data*, ...}; granny_vertex_data is
     // {type*, i32 count, u8* vertices, i32 nameCount, char** names, ...}, packed to 4 bytes.
-    static void CopyUv(string hostPath, string target)
+    static byte* VertexData(IGrannyMesh mesh)
+    {
+        var data = *(byte**)(Field(mesh, "m_pkMesh") + 8);
+        if (*(int*)(data + 8) != mesh.VertexCount) throw new InvalidDataException("vertex data layout");
+        return data;
+    }
+
+    // Member name -> (byte offset, byte size) of a granny_data_type_definition array, 64-bit and packed to 4:
+    // {i32 type, char* name, type* reference, i32 arrayWidth, i32 extra[3], u64 ignored}.
+    // Member types used here: 10 Real32, 12 UInt8, 14 NormalUInt8.
+    static Dictionary<string, int[]> Members(byte* type, out int stride)
+    {
+        var members = new Dictionary<string, int[]>();
+        stride = 0;
+        for (var e = type; *(int*)e != 0; e += 44)
+        {
+            int kind = *(int*)e, width = Math.Max(1, *(int*)(e + 20));
+            int unit = kind == 10 ? 4 : kind == 12 || kind == 14 ? 1 : 0;
+            if (unit == 0) throw new InvalidDataException("vertex member type " + kind);
+            members[Marshal.PtrToStringAnsi(*(IntPtr*)(e + 4))] = new[] { stride, unit * width };
+            stride += unit * width;
+        }
+        return members;
+    }
+
+    // The game only has render pipelines for the vertex layouts that official units ship. The temple is one
+    // rigid body on one bone, so it takes the layout of the GDR's rigid mesh head_back (position, normal,
+    // tangent, binormal, UV1; no bone weights, one bone binding), which the official GDR material draws.
+    // A mesh without bone weights follows its first bone binding, so the binding to GDR_Root carries the
+    // animation as the full weight on it did.
+    // Pitfall: the GDR body layout (weights plus three UV sets) on a one-bone mesh has no pipeline and the
+    // unit draws nothing or a flat fallback ("Unable to locate appropriate Pipeline State Object").
+    // granny_mesh: bone binding count at byte 48, after name, vertex data, morph targets, topology, materials.
+    static void Rigid(string hostPath, string target, string bone)
     {
         var host = Load(Path.GetFullPath(hostPath));
-        var like = host.Meshes.Single(m => m.Name == "GDR_body");
-        var likeData = *(byte**)(Field(like, "m_pkMesh") + 8);
+        var likeData = VertexData(host.Meshes.Single(m => m.Name == "head_back"));
+        int after;
+        var layout = Members(*(byte**)likeData, out after);
         var file = Load(Path.GetFullPath(target));
+        var copies = new List<byte[]>();
         foreach (var mesh in file.Meshes)
         {
-            var data = *(byte**)(Field(mesh, "m_pkMesh") + 8);
+            if (mesh.BoneBindings[0] != bone) throw new InvalidDataException(mesh.Name + " is not bound to " + bone + " first");
+            var data = VertexData(mesh);
+            int before;
+            var source = Members(*(byte**)data, out before);
             int count = *(int*)(data + 8);
-            if (count != mesh.VertexCount) throw new InvalidDataException("vertex data layout");
-            // position 12, weights 8, indices 8, normal 12, tangent 12, binormal 12, uv 12
-            const int Before = 76, After = 100, Uv = 64;
             var old = *(byte**)(data + 12);
-            var next = (byte*)Marshal.AllocHGlobal(count * After);
+            int weights = source["BoneWeights"][0], indices = source["BoneIndices"][0], slots = source["BoneWeights"][1];
+            // Slot 0 carries the full weight on binding 0; the empty slots may point anywhere.
             for (int v = 0; v < count; v++)
+                for (int s = 0; s < slots; s++)
+                    if (old[v * before + weights + s] != (s == 0 ? 255 : 0) || s == 0 && old[v * before + indices] != 0)
+                        throw new InvalidDataException(mesh.Name + " vertex " + v + " is not fully on binding 0");
+            *(int*)(Field(mesh, "m_pkMesh") + 48) = 1;
+            var next = (byte*)Marshal.AllocHGlobal(count * after);
+            foreach (var member in layout)
             {
-                byte* from = old + v * Before, to = next + v * After;
-                Buffer.MemoryCopy(from, to, Before, Before);
-                Buffer.MemoryCopy(from + Uv, to + Before, 12, 12);
-                Buffer.MemoryCopy(from + Uv, to + Before + 12, 12, 12);
+                int[] from;
+                if (!source.TryGetValue(member.Key, out from) || from[1] != member.Value[1])
+                    throw new InvalidDataException(mesh.Name + " has no " + member.Key + " of the host size");
+                for (int v = 0; v < count; v++)
+                    Buffer.MemoryCopy(old + v * before + from[0], next + v * after + member.Value[0], member.Value[1], member.Value[1]);
             }
+            var copy = new byte[count * after];
+            Marshal.Copy((IntPtr)next, copy, 0, copy.Length);
+            copies.Add(copy);
             *(IntPtr*)data = *(IntPtr*)likeData;
             *(byte**)(data + 12) = next;
             *(int*)(data + 20) = *(int*)(likeData + 20);
             *(IntPtr*)(data + 24) = *(IntPtr*)(likeData + 24);
         }
         if (!file.Save()) throw new IOException("Granny save failed");
-        Console.WriteLine("UV channels copied on {0} meshes", file.Meshes.Count);
+        // Read the saved file back: same layout as head_back, same bytes as written.
+        var saved = Load(Path.GetFullPath(target));
+        for (int m = 0; m < saved.Meshes.Count; m++)
+        {
+            var data = VertexData(saved.Meshes[m]);
+            int stride;
+            var members = Members(*(byte**)data, out stride);
+            if (stride != after || !members.Keys.SequenceEqual(layout.Keys)) throw new InvalidDataException("saved layout");
+            if (saved.Meshes[m].BoneBindings.Count != 1 || saved.Meshes[m].BoneBindings[0] != bone) throw new InvalidDataException("saved binding");
+            var bytes = new byte[copies[m].Length];
+            Marshal.Copy((IntPtr)(*(byte**)(data + 12)), bytes, 0, bytes.Length);
+            if (!bytes.SequenceEqual(copies[m])) throw new InvalidDataException("saved vertices differ");
+            Console.WriteLine("{0}: {1} vertices, stride {2} [{3}], bound to {4}", saved.Meshes[m].Name,
+                              saved.Meshes[m].VertexCount, stride, string.Join(" ", members.Keys), saved.Meshes[m].BoneBindings[0]);
+        }
     }
 
     // A unit clip should carry only the track group of its model. Arrays are {i32 count, item**}:
@@ -163,7 +222,7 @@ unsafe class StarTempleGranny
         System.Threading.Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
         Context.Add(new GrannyContext());
         Context.Add(new Firaxis.IO.VirtualSpace());
-        if (args.Length == 3 && args[0] == "uv") CopyUv(args[1], args[2]);
+        if (args.Length == 4 && args[0] == "rigid") Rigid(args[1], args[2], args[3]);
         else if (args.Length == 4 && args[0] == "death") Death(args[1], args[2], args[3]);
         else if (args.Length >= 6 && args[0] == "sample")
             Sample(args[1], args[2], args[3], float.Parse(args[4], CultureInfo.InvariantCulture), args.Skip(5).ToArray());
