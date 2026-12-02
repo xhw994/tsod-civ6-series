@@ -2,7 +2,7 @@
 
 python -X utf8 tools/make_art.py [leader] [icon] [stamp] [--out DIR] [--preview DIR]      (default: all)
 
-leader  calm: loading foreground, setup portrait, DEFAULT fallback; smile and angry: mood fallbacks
+leader  calm: loading foreground and DEFAULT fallback, setup portrait; smile and angry: mood fallbacks
 icon    round leader icon cropped from the head of the calm portrait
 stamp   PM_FoundedReligion_TsoDSE_Amorn from the Amorn symbol, in the official founding-stamp style
 Needs the civ6-modding suite (CIV6_MODDING) for the DDS writer; --preview also reads the SDK pantry for the book.
@@ -28,8 +28,13 @@ import civ6_paths  # noqa: E402
 LEADER = 'LEADER_TSOD_BELSETIA_MORNINGSTAR'
 PORTRAITS = {mood: SILVER / '加工图' / f'贝尔塞提娅-立绘-{cn}-透明底.png'
              for mood, cn in (('calm', '平静'), ('smile', '微笑'), ('angry', '愤怒'))}
-SETUP_SIZE, SETUP_CENTERING = (712, 1024), (0.56, 0.0)      # loading screen and setup screen, calm only
-FALLBACK_SIZE, FALLBACK_CENTERING = (825, 1024), (0.5, 0.0)  # full width, crown kept at the top edge
+# Setup screen, calm only. AdvancedSetup.xml fills the 328x670 LeaderPlacard with this texture (UniformToFill, then
+# SetTextureOffsetVal(30,10)), which shows its x 75-576: the torso, at x 700 on the portrait canvas, goes to the
+# middle of that span. The hair on the left leaves the picture; the empty strip on the right is never shown.
+SETUP_SIZE, SETUP_TORSO = (712, 1024), (700, 325)
+# Loading foreground and diplomacy fallbacks: the full width, crown kept at the top edge. LoadScreen.xml puts the
+# foreground's left edge under the text banner, so the extra width shows only the figure's hair and robe.
+FALLBACK_SIZE, FALLBACK_CENTERING = (825, 1024), (0.5, 0.0)
 FALLBACKS = {'calm': 'FALLBACK_NEUTRAL_' + LEADER,           # DEFAULT
              'smile': 'FALLBACK_HAPPY_' + LEADER,            # HAPPY_IDLE
              'angry': 'FALLBACK_ANGRY_' + LEADER}            # UNHAPPY_IDLE, DECLARE_WAR_FROM_*
@@ -47,7 +52,7 @@ INK_QUANTILES = [(0.0, 105), (0.02, 125), (0.10, 143), (0.25, 160), (0.50, 175),
 STAMP_ON_BOOK = (98, 152)   # HistoricMoments.xml: ReligionIllustration Anchor C,C Offset -47,47 on the 456x332 book
 ICON = 'ICON_' + LEADER
 ICON_SIZES = (256, 80, 64, 55, 50, 48, 45, 32)
-ICON_HEAD = (453, -17, 813, 343)     # square around the face and crown in the calm portrait
+ICON_HEAD = (475, -17, 835, 343)     # square round the crown, centred on the eyes and the bridge of the nose (x 655)
 ICON_MARGIN = 12 / 256               # transparent ring round the disc, as on official leader icons
 ICON_BACKING = (24, 20, 24, 255)
 
@@ -68,13 +73,17 @@ def icon(out: Path) -> dict:
 def leader(out: Path) -> dict:
     made = {}
     calm = Image.open(PORTRAITS['calm']).convert('RGBA')
-    setup = ImageOps.fit(calm, SETUP_SIZE, Image.LANCZOS, centering=SETUP_CENTERING)
-    for name in (LEADER + '_LOADING_FOREGROUND', LEADER + '_NEUTRAL'):
-        made[name] = art_pipeline.emit(setup, name, out)
+    scale = SETUP_SIZE[1] / calm.height
+    setup = Image.new('RGBA', SETUP_SIZE)
+    setup.paste(calm.resize((round(calm.width * scale), SETUP_SIZE[1]), Image.LANCZOS),
+                (round(SETUP_TORSO[1] - SETUP_TORSO[0] * scale), 0))
+    made[LEADER + '_NEUTRAL'] = art_pipeline.emit(setup, LEADER + '_NEUTRAL', out)
     for mood, name in FALLBACKS.items():
         img = Image.open(PORTRAITS[mood]).convert('RGBA')
         img = ImageOps.fit(img, FALLBACK_SIZE, Image.LANCZOS, centering=FALLBACK_CENTERING)
         made[name] = art_pipeline.emit(img, name, out, fallback=True)
+        if mood == 'calm':
+            made[LEADER + '_LOADING_FOREGROUND'] = art_pipeline.emit(img, LEADER + '_LOADING_FOREGROUND', out)
     return made
 
 

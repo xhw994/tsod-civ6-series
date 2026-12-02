@@ -2,7 +2,7 @@
 
 只剩可选的 ⑲。每项只要 1 张图；抠图、缩放到全部尺寸、FOW、DDS 与登记都由工程这边的 agent 做。原作者许可本系列使用 AI 生成的美术，所以缺的图都照这里生成。
 
-已经收到、不用再出的：见下面的「已收到」表。女皇立绘三态（平静、微笑、愤怒，各有透明底与油画底）在 `黎明之剑-素材/模组/白银帝国/加工图/`；领袖头像图标裁自上一版立绘（`加工图/_backup_r0_20261129/`），耳坠、冠饰、项链与现在的立绘不同。
+已经收到、不用再出的：见下面的「已收到」表。女皇立绘三态（平静、微笑、愤怒，各有原图、透明底与油画底）在 `黎明之剑-素材/模组/白银帝国/加工图/`；领袖头像图标从平静透明底裁出。
 
 ## 总表（还要出的）
 
@@ -69,7 +69,7 @@
 ## 工程这边拿到图后做的事
 
 1. **历史时刻**：`art_pipeline.py texture <源图> <贴图名> --moment --mask <笔触模板>.psd` 转成 456×332 官方速写样式，进 `TsoDSE_UITextures.xlp`，数据行写 `MomentIllustrations`。已用模板：⑮ 11、⑯ 6、⑰ 13、⑱ 15、⑳ 12；模板在 Civ6 modding 工作区的 `civ6-sources/backup/phase1-20261029-2040/assets/templates/moment/`。
-2. **立绘与印章**：`python -X utf8 tools/make_art.py [leader] [stamp] [--preview 目录]`。立绘从三张透明底母图裁成 825×1024 备用立绘（`FallbackLeaders.artdef`），平静版另裁 712×1024 的载入与开局设置立绘；印章照官方样式沿书页斜放、单一墨色、最大不透明度 194。⑲ 出了图就在这里加一项。
+2. **立绘与印章**：先 `python -X utf8 tools/portrait_recut.py [--preview 目录]` 从平静原图抠出三张透明底（微笑、愤怒换上各自的脸部），再 `python -X utf8 tools/make_art.py [leader] [icon] [stamp] [--preview 目录]`。立绘从三张透明底裁成 825×1024 备用立绘（`FallbackLeaders.artdef`），平静版同尺寸再出一张载入画面前景，另排 712×1024 的开局设置立绘（人物左移，躯干落在设置界面露出的那一段中间）；印章照官方样式沿书页斜放、单一墨色、最大不透明度 194。⑲ 出了图就在这里加一项。
 3. **工坊封面**：`python -X utf8 tools/make_cover.py [--layout wide|banner]`；石环渲染由 `tools/render_cover_ring.py` 出。
 4. **⑪ 的其它派生件**：宗教地图 3D 透镜与 2D 战略视图符号（要 ArtDef 与烘焙，见 [windows-todo.md](windows-todo.md)）。
 5. **登记与构建**：图集登记进 `IconTextureAtlases` / `IconDefinitions`；构建后在 test-log 记一轮，请用户进游戏看。

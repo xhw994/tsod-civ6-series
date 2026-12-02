@@ -27,7 +27,7 @@
 2. [Buildings.artdef](../src/ArtDefs/Buildings.artdef) 指向 [StrategicView.artdef](../src/ArtDefs/StrategicView.artdef) 的施工、完工、掠夺条目。[TSOD_OathRingStrategic.xlp](../src/XLPs/TSOD_OathRingStrategic.xlp) 有完工和施工的可见、已探索四张精灵，掠夺条目复用完工精灵。精灵由模型渲染经 `strategic_texture` 加深色描边，迷雾版用官方赭色阶。
 3. [TSODSilverEmpire.Art.xml](../src/TSODSilverEmpire.Art.xml) 登记三套封包。官方构建生成 `.dep` 和 `.modinfo`，由现有 `UpdateArt` 加载。
 
-图标 `ICON_BUILDING_TSOD_SILVER_OATH_RING` 是模型渲染（32、38、50、80、128、256）。登记在 `TsoDSE_Icons_Content.sql`：迷雾图集只有 38 号，读正常图标的 38 号文件。`src/Textures` 的 6 张 `_FOW` 贴图和 `TsoDSE_UITextures.xlp` 里对应的条目没有图标引用。图标源图在素材库 `模组/白银帝国/图标源图/誓约石环奇观.png`。
+图标 `ICON_BUILDING_TSOD_SILVER_OATH_RING` 是模型渲染（32、38、50、80、128、256），照官方奇观图标加深色描边：缩放后再描，256 号约 3 像素，小尺寸不细于 1 像素。登记在 `TsoDSE_Icons_Content.sql`：迷雾图集只有 38 号，读正常图标的 38 号文件。`src/Textures` 的 6 张 `_FOW` 贴图和 `TsoDSE_UITextures.xlp` 里对应的条目没有图标引用。图标源图在素材库 `模组/白银帝国/图标源图/誓约石环奇观.png`。
 
 ## 复现入口
 
@@ -40,7 +40,7 @@
 | 3 | `blender -b <blend> --python tools/oath_ring_model.py -- export <work>` | 反向副本、分网格、缩放、三个 FBX、逐角数据 |
 | 4 | `blender -b --factory-startup --python tools/oath_ring_model.py -- render <work> <blend>` | 对比图、预览、战略视图与图标底图；省掉 `<blend>` 就不画对比 |
 | 5 | `python tools/oath_ring_civ6.py <work> --pantry <SDK Assets 的 Civ6/pantry> --importer <AssetEditor/FbxImporter_Release.dll> --nexus <带命令行的 CivNexus6 目录>` | FGX、`.geo`、`.ast` 状态、贴图、精灵写入 `src/` |
-| 6 | `python tools/oath_ring_icons.py <work> --suite <civ6-modding-suite> --source <素材库源图路径>` | 图标；源图已存在时先改名备份 |
+| 6 | `python tools/oath_ring_icons.py --render <work>/views/icon.png` | 用新渲染写素材库源图并出图标（源图已存在时先改名备份）；只重出图标时省掉 `--render` |
 
 本机的 CivNexus6 在 `models/star-temple/toolchain/civnexus6/bin`。构建检查用套件 `scripts/make/build_mod.py <工程> --to <隔离目录>`，再跑 `validate_mod.py` 和 `restore_cooked.py <src/ArtDefs> <输出包> --check`。
 
