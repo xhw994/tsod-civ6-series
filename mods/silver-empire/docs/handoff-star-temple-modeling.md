@@ -20,8 +20,9 @@
 | `StarTemple_Deck` | 16,151 | 25,182 | 甲板、主殿、花园 | `StarTemple_*` |
 | `StarTemple_Keel` | 19,285 | 21,351 | 下船体 | `LowerHull_Tripo_*` |
 
-- 贴图照 GDR 单位材质的规格：BaseColor、Normal、Emissive 是 1024 的 RGBA8，Metalness、Gloss 是 R8，Gloss = 1 - Roughness。发光层只有淡蓝推进环和符文，`Emissive_Minimum_Weight` 取官方 GDR 的 2.0。材质槽位和官方 `GDR.mtl` 一一对应：`AO`、`TintMask` 用两张 16×16 平贴图（`StarTemple_AO` 全白、`StarTemple_TintMask` 全黑，舰体不染文明色）。缺这两个槽位的那版在实机不画模型（test-log 第二十八轮），补齐后的实机显示待验。
-- 宿主：Expansion2 的 GDR 骨架 160 根，网格 100% 绑 `GDR_Root`（骨骼 #1）。舰长 420 宿主单位，模型最低点 165（离地高度）。三套 UV 相同，照 GDR 网格。
+- 贴图照 GDR 单位材质的规格：BaseColor、Normal、Emissive 是 1024 的 RGBA8，Metalness、Gloss 是 R8，Gloss = 1 - Roughness。发光层只有淡蓝推进环和符文，`Emissive_Minimum_Weight` 取官方 GDR 的 2.0。材质槽位、顺序和各贴图像素格式与官方 `GDR.mtl` 一一对应：`AO`、`TintMask` 用两张 16×16 平贴图（`StarTemple_AO` 全白、`StarTemple_TintMask` 全黑，舰体不染文明色）。
+- 宿主：Expansion2 的 GDR 骨架 160 根。两份网格都是刚体，只绑 `GDR_Root`（骨骼 #1），顶点格式照 GDR 的刚体网格 `head_back`：位置、法线、切线、副法线、一套 UV，没有骨骼权重。官方 GDR 材质配这个格式有现成的渲染管线。舰长 420 宿主单位，模型最低点 165（离地高度）。
+- 坑：网格只绑一根骨骼却带 GDR 身体的格式（骨骼权重加三套 UV）时，游戏找不到渲染管线，`Renderer.log` 写 `Unable to locate appropriate Pipeline State Object`，模型不画或画成一团淡紫色剪影（test-log 第二十八、二十九轮）。刚体格式由 `tools/star_temple_granny.cs` 的 `rigid` 命令转换，打包脚本自动调用。
 
 ## 动画
 
