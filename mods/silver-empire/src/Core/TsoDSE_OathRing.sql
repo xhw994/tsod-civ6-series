@@ -78,3 +78,46 @@ VALUES
     ('TSOD_SILVER_OATH_RING_DIPLOVP', 'Amount', '2'),
     ('TSOD_SILVER_OATH_RING_DIPLOVP', 'Tooltip', 'LOC_DVP_TOOLTIP_OTHER_SOURCES'),
     ('TSOD_SILVER_OATH_RING_ALLIANCE_POINTS', 'Amount', '1');
+
+-- 5. +6 opinion of the owner from every leader. Same shape as STANDARD_DIPLOMATIC_DELEGATION: a simple diplomacy
+-- modifier on TRAIT_LEADER_MAJOR_CIV, which every major leader holds through LEADER_DEFAULT; the subject set picks
+-- the other player who has the wonder (REQUIREMENT_PLAYER_HAS_BUILDING, as PLAYER_HAS_GOV_BUILDING_TALL).
+INSERT INTO
+    Requirements (RequirementId, RequirementType)
+VALUES
+    ('REQ_TSOD_SILVER_PLAYER_HAS_OATH_RING', 'REQUIREMENT_PLAYER_HAS_BUILDING');
+
+INSERT INTO
+    RequirementArguments (RequirementId, Name, Value)
+VALUES
+    ('REQ_TSOD_SILVER_PLAYER_HAS_OATH_RING', 'BuildingType', 'BUILDING_TSOD_SILVER_OATH_RING');
+
+INSERT INTO
+    RequirementSets (RequirementSetId, RequirementSetType)
+VALUES
+    ('REQSET_TSOD_SILVER_PLAYER_HAS_OATH_RING', 'REQUIREMENTSET_TEST_ALL');
+
+INSERT INTO
+    RequirementSetRequirements (RequirementSetId, RequirementId)
+VALUES
+    ('REQSET_TSOD_SILVER_PLAYER_HAS_OATH_RING', 'REQ_TSOD_SILVER_PLAYER_HAS_OATH_RING');
+
+INSERT INTO
+    Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
+VALUES
+    (
+        'TSOD_SILVER_OATH_RING_OPINION',
+        'MODIFIER_PLAYER_DIPLOMACY_SIMPLE_MODIFIER',
+        'REQSET_TSOD_SILVER_PLAYER_HAS_OATH_RING'
+    );
+
+INSERT INTO
+    ModifierArguments (ModifierId, Name, Value)
+VALUES
+    ('TSOD_SILVER_OATH_RING_OPINION', 'InitialValue', '6'),
+    ('TSOD_SILVER_OATH_RING_OPINION', 'SimpleModifierDescription', 'LOC_DIPLO_MODIFIER_TSOD_SILVER_OATH_RING');
+
+INSERT INTO
+    TraitModifiers (TraitType, ModifierId)
+VALUES
+    ('TRAIT_LEADER_MAJOR_CIV', 'TSOD_SILVER_OATH_RING_OPINION');
