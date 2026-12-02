@@ -182,4 +182,5 @@ Gameplay脚本之间只经`ExposedMembers`取对方模块，调用时才取，�
 | `tools/portrait_recut.py` | 女皇三张透明底立绘 → 素材库 `加工图/`（被替换的先移进 `_backup_<日期>/`）；`--preview` 出新旧对照 | 素材库的平静原图、粗抠遮罩、微笑与愤怒脸部 |
 | `tools/make_art.py` | 领袖立绘五张贴图、领袖头像、创立印章 → `src/Textures/`；`--preview` 出对照图 | 素材库的三张透明底立绘与 `自然之神信仰标志.png`；套件 `art_pipeline.py`（`CIV6_MODDING`、`TSOD_LIBRARY` 可改位置） |
 | `tools/make_cover.py` | 工坊横版封面 → `art/generated/TSODSilverEmpire_cover_{wide,banner}.jpg` | 素材库的载入背景、平静与微笑立绘、石环渲染 |
+| 套件 `scripts/make/quote_bank.py --spec tools/dawn_speech_bank.json --out src`，再跑 `tools/gen_civ6proj.py` | 载入旁白语音库 → `src/Platforms/{Windows,MacOS}/Audio/`：`TsoDSE_Speech.bnk`（事件 `Play_TSOD_SILVER_DAWN_SPEECH`、`Stop_TSOD_SILVER_DAWN_SPEECH`）、`TsoDSEBanks.ini`、English(US) 与两种中文文件夹的 wem；由 `UI/TsoDSE_DawnSpeech.lua` 播放 | `SourceAudio/SILVER_Dawn_{EN,ZH}.wav`：ElevenLabs Eleven v4，英文 Darren、中文 Haoran，稳定度 85、相似度 75，只调增益到原版旁白响度（英文 -30.4、中文 -32.2 LUFS） |
 | `tools/render_cover_ring.py` | 石环透明底渲染（Blender 脚本，不保存 .blend） | `models/oath-ring/redesign-v02/modular-v03/oath-ring-v03-final.blend` |

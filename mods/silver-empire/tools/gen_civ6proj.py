@@ -10,6 +10,7 @@ Registration is by convention, so adding a source file never needs a hand edit:
   Icons/*           UpdateIcons; Amorn data, colors and icons share the in-game option criterion
   Scripts/*.lua     AddGameplayScripts
   UI/*.xml          AddUserInterfaces (InGame); UI/UnitPanel_TsoDSE.lua -> ReplaceUIScript
+  Platforms/*/Audio content (tools/dawn_speech_bank.json makes it); UpdateAudio lists only the Windows ini
 Run after adding or removing a file:  python tools/gen_civ6proj.py [--check]
 """
 import re
@@ -45,6 +46,10 @@ def files(sub, *exts):
     if not d.is_dir():
         return []
     return sorted(f"{sub}/{f.name}" for f in d.iterdir() if f.is_file() and f.suffix.lower() in exts)
+
+
+def audio_files():
+    return sorted(p.relative_to(SRC).as_posix() for p in (SRC / "Platforms").glob("*/Audio/**/*") if p.is_file())
 
 
 def stem(path):
@@ -103,6 +108,8 @@ def build_actions():
         action("UpdateArt", f"{P}_IG_Art", 16300, art),
         action("AddGameplayScripts", f"{P}_IG_Scripts", 16400, scripts, XP2),
         action("ImportFiles", f"{P}_IG_ImportUI", 16400, ui_import, XP2),
+        action("UpdateAudio", f"{P}_IG_Audio", 16400,
+               [f for f in audio_files() if f.startswith("Platforms/Windows/Audio/") and f.endswith(".ini")]),
     ]
     for x in ui_xml:
         ig.append(action("AddUserInterfaces", f"{P}_IG_UI_{stem(x).removeprefix(P + '_')}", 16400, [x], XP2,
@@ -147,7 +154,7 @@ def content_files():
     for sub, exts in (("Core", (".sql",)), ("Compat", (".sql", ".lua")), ("Texts", (".sql",)), ("Icons", (".xml", ".sql")),
                       ("Scripts", (".lua",)), ("UI", (".xml", ".lua")), ("ArtDefs", (".artdef",)), ("XLPs", (".xlp",))):
         out += [f.replace("/", "\\") for f in files(sub, *exts)]
-    return out
+    return out + [f.replace("/", "\\") for f in audio_files()]
 
 
 MOD_TEXT = (
@@ -226,7 +233,7 @@ def main():
         same = out.exists() and out.read_text(encoding="utf-8") == text
         print("up to date" if same else "OUT OF DATE")
         sys.exit(0 if same else 1)
-    out.write_text(text, encoding="utf-8")
+    out.write_text(text, encoding="utf-8", newline="\n")
     print(f"wrote {out.relative_to(ROOT)} ({len(content_files())} content files)")
 
 

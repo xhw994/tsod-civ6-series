@@ -34,12 +34,15 @@ INSERT INTO LeaderTraits (LeaderType, TraitType)
 VALUES
     ('LEADER_TSOD_BELSETIA_MORNINGSTAR', 'TRAIT_LEADER_TSOD_BELSETIA_MORNINGSTAR');
 
--- 5. Loading screen: texture names only, no LeaderText (the UI skips a null LeaderText)
-INSERT INTO LoadingInfo (LeaderType, ForegroundImage, BackgroundImage)
+-- 5. Loading screen: texture names only, no LeaderText (the UI skips a null LeaderText).
+-- PlayDawnOfManAudio 0: the shared Play_DawnOfMan_Speech picks its civilization line by a switch that has no value for
+-- a mod civilization, so it would play only the era line. UI/TsoDSE_DawnSpeech.lua plays Belsetia's own narration.
+INSERT INTO LoadingInfo (LeaderType, ForegroundImage, BackgroundImage, PlayDawnOfManAudio)
 VALUES
     ('LEADER_TSOD_BELSETIA_MORNINGSTAR',
      'LEADER_TSOD_BELSETIA_MORNINGSTAR_LOADING_FOREGROUND',
-     'LEADER_TSOD_BELSETIA_MORNINGSTAR_LOADING_BACKGROUND');
+     'LEADER_TSOD_BELSETIA_MORNINGSTAR_LOADING_BACKGROUND',
+     0);
 
 -- 6. Diplomacy screen background
 INSERT INTO DiplomacyInfo (Type, BackgroundImage)

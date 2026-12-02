@@ -1,0 +1,26 @@
+{
+  "bank": "TsoDSE_Speech",
+  "ini": "TsoDSEBanks.ini",
+  "title": "Silver Empire",
+  "seed_prefix": "tsodse_dawn_",
+  "platforms": [
+    "Windows",
+    "MacOS"
+  ],
+  "voices": {
+    "English(US)": "en",
+    "Chinese(PRC)": "zh",
+    "Chinese(Taiwan)": "zh"
+  },
+  "events": [
+    {
+      "event": "Play_TSOD_SILVER_DAWN_SPEECH",
+      "stop": "Stop_TSOD_SILVER_DAWN_SPEECH",
+      "tag": "dawn",
+      "wems": {
+        "en": "../SourceAudio/SILVER_Dawn_EN.wav",
+        "zh": "../SourceAudio/SILVER_Dawn_ZH.wav"
+      }
+    }
+  ]
+}
