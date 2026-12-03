@@ -407,10 +407,10 @@ local function TestDeaths()
     check(State(w, 0) == 'TERMINATED', 'combat death (receipt, then removal) terminates')
     check(w.players[0]:GetProperty('TSOD_SILVER_TEMPLE_END_REASON') == 2, 'reason code DEATH is saved')
     check(Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5') == 0, 'the faith carrier goes with the temple')
-    check(Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 1 and #w.players[0].attached == 1, 'the garden project is opened by both routes')
+    check(Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 2, 'the garden wonder is opened in every city')
     check(w.exposed.TsoDSE_StarTemple.IsAliveTemple(0, u.id) == false, 'no longer alive')
     TurnStart(w, 0); TurnStart(w, 0)
-    check(Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 1 and #w.players[0].attached == 1, 'repeated turns keep one RIGHT carrier and attach once per session')
+    check(Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 2, 'repeated turns keep one record per city')
 
     -- removal first, receipt after
     local w2 = NewWorld(); LandTemple(w2)
@@ -425,7 +425,7 @@ local function TestDeaths()
     RemoveTemple(w3, 0)
     TurnStart(w3, 0); TurnStart(w3, 0)
     check(State(w3, 0) == 'ALIVE' and w3.players[0]:GetProperty('TSOD_SILVER_TEMPLE_UNIT_ID') == nil, 'disbanding does not terminate')
-    check(Count(w3, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 0 and #w3.players[0].attached == 0, 'disbanding opens no garden project')
+    check(Count(w3, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 0, 'disbanding opens no garden wonder')
     check(Count(w3, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5') == 0, 'disbanding drops the faith carrier')
     CompleteRefit(w3, 0, 1)
     check(Temples(w3, 0) == 0, 'no second temple after a disband')
@@ -443,7 +443,7 @@ local function TestDeaths()
         end
         RemoveTemple(wc, 0)
         check(State(wc, 0) == 'TERMINATED' and wc.players[0]:GetProperty('TSOD_SILVER_TEMPLE_END_REASON') == 2, 'the temple as ' .. side .. ' in a combat and then removed is a battle death')
-        check(Count(wc, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 1, 'the battle death opens the garden project (' .. side .. ')')
+        check(Count(wc, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 2, 'the battle death opens the garden wonder (' .. side .. ')')
     end
 
     -- the combat happened during the enemy turn, the removal is found at the owner's next turn start
@@ -506,7 +506,7 @@ local function TestCrash()
     w.Events.UnitRemovedFromMap.Call(0, u.id)
     check(ok == true and State(w, 0) == 'TERMINATED', 'the crash call terminates')
     check(w.players[0]:GetProperty('TSOD_SILVER_TEMPLE_END_REASON') == 1, 'reason code CRASH is saved')
-    check(Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5') == 0 and Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 1, 'carriers follow at once, no turn needed')
+    check(Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5') == 0 and Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 2, 'carriers follow at once, no turn needed')
     local notes = #w.notes
     check(w.exposed.TsoDSE_StarTemple.OnTempleTerminated(0, 'CRASH') == false and #w.notes == notes, 'a second crash call does nothing')
     check(w.notes[#w.notes].message == 'LOC_TSOD_SILVER_TEMPLE_CRASHED_MESSAGE', 'the crash notification is the garden-open line')
@@ -522,111 +522,68 @@ local function TestCrash()
     check(State(w2, 0) == 'TERMINATED', 'the GameEvents fallback ends the temple too')
 end
 
+-- The wonder is built by the player; the script only opens it (a record in every city) and settles the temple state once it stands.
+local function BuildWonder(w, cityID)
+    local c = w.players[0]:GetCities():FindID(cityID)
+    c.buildings[BuildingIndex(w, 'BUILDING_TSOD_SILVER_SERENE_GARDEN')] = true
+    w.Events.WonderCompleted.Call(c.x, c.y, BuildingIndex(w, 'BUILDING_TSOD_SILVER_SERENE_GARDEN'), 0, cityID, 100, 0)
+    return c
+end
+
 local function TestGarden()
     local w = NewWorld(); LandTemple(w)
     local g = w.exposed.TsoDSE_SereneGarden
-    CompleteGarden(w, 0, 2)
-    check(not g.IsClaimed(0) and Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY') == 0, 'a garden completion before the temple ended gives nothing')
-    local u = TheTemple(w, 0)
-    w.Events.UnitKilledInCombat.Call(0, u.id, 1, 55)
-    RemoveTemple(w, 0)
-    check(State(w, 0) == 'TERMINATED' and Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 1, 'terminated: the RIGHT carrier is there')
-    -- two cities finish in the same turn
-    local notes = #w.notes
-    CompleteGarden(w, 0, 2, true)
-    check(not g.IsClaimed(0), 'a cancelled completion does not claim')
-    CompleteGarden(w, 0, 2)
-    CompleteGarden(w, 0, 1)
-    check(g.IsClaimed(0) and g.GetClaimCityID(0) == 2, 'the first city holds the claim')
-    check(State(w, 0) == 'GARDEN_SETTLED', 'state moves to GARDEN_SETTLED')
-    check(Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY') == 1 and Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 0, 'LEGACY replaces RIGHT')
-    check(w.players[0]:GetCities():FindID(2).buildings[BuildingIndex(w, 'BUILDING_TSOD_SILVER_SERENE_GARDEN')] == true and Count(w, 0, 'BUILDING_TSOD_SILVER_SERENE_GARDEN') == 1, 'one display building, in the claiming city')
-    check(#w.notes == notes + 1 and w.notes[#w.notes].message == 'LOC_TSOD_SILVER_GARDEN_SETTLED_MESSAGE', 'one settled notification')
-    TurnStart(w, 0); TurnStart(w, 0)
-    check(Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY') == 1 and Count(w, 0, 'BUILDING_TSOD_SILVER_SERENE_GARDEN') == 1, 'turns change nothing')
-    check(w.exposed.TsoDSE_StarTemple.OnTempleTerminated(0, 'CRASH') == false, 'a settled garden cannot be reopened')
-
-    -- the receiving city is captured: the engine removes the unique building, the script puts it back for the new owner
-    do
-        local wc = NewWorld(w)
-        local iDisplay = BuildingIndex(wc, 'BUILDING_TSOD_SILVER_SERENE_GARDEN')
-        local city = wc.players[0]:GetCities():FindID(2)
-        for i, c in ipairs(wc.players[0].cities) do if c == city then table.remove(wc.players[0].cities, i); break end end
-        city.buildings[iDisplay] = nil
-        city.owner = 1; city.id = 77
-        table.insert(wc.players[1].cities, city)
-        wc.Events.CityTransfered.Call(1, 77)
-        check(city.buildings[iDisplay] == true, 'a captured garden city keeps its display building')
-        TurnStart(wc, 1); TurnStart(wc, 0)
-        check(Count(wc, 1, 'BUILDING_TSOD_SILVER_SERENE_GARDEN') == 1 and Count(wc, 0, 'BUILDING_TSOD_SILVER_SERENE_GARDEN') == 0, 'one display building, with the new owner')
-        check(Count(wc, 1, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY') == 0, 'the new owner gets no garden bonus')
-        for i, c in ipairs(wc.players[1].cities) do if c == city then table.remove(wc.players[1].cities, i); break end end
-        city.buildings[iDisplay] = nil
-        table.insert(wc.players[0].cities, city); city.owner = 0; city.id = 2
-        city.buildings[iDisplay] = true
-    end
-
-    -- the receiving city is gone: the legacy stays, nothing is rebuilt elsewhere
-    local lost = w.players[0]:GetCities():FindID(2)
-    for i, c in ipairs(w.players[0].cities) do if c == lost then table.remove(w.players[0].cities, i); break end end
-    w.players[0].capital = w.players[0].cities[1]
-    -- the carrier sat in the capital (city 1), which is still ours
-    TurnStart(w, 0)
-    check(g.IsClaimed(0) and State(w, 0) == 'GARDEN_SETTLED' and Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY') == 1, 'losing the display city keeps the national bonus')
-    check(Count(w, 0, 'BUILDING_TSOD_SILVER_SERENE_GARDEN') == 0, 'a lost display building is not replaced')
-    -- the carrier's city is lost too: it is rebuilt in the remaining city
-    local cap = w.players[0].capital
-    local extra = NewCity(w, 0, 9, 7, 7)
-    table.insert(w.players[0].cities, extra)
-    for i, c in ipairs(w.players[0].cities) do if c == cap then table.remove(w.players[0].cities, i); break end end
-    w.players[0].capital = extra
-    TurnStart(w, 0)
-    check(Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY') == 1 and extra.buildings[BuildingIndex(w, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY')], 'losing the carrier city moves the carrier to a city we hold')
-end
-
-local function TestGardenGuards()
-    -- an unclaimed Silver player that captured a city holding the carriers loses them
-    local w = NewWorld()
-    local c = w.players[2].cities[1]
-    c.buildings[BuildingIndex(w, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY')] = true
-    c.buildings[BuildingIndex(w, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT')] = true
-    TurnStart(w, 2)
-    check(Count(w, 2, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY') == 0 and Count(w, 2, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 0, 'carriers that came with a captured city are removed from an unclaimed player')
-    -- a claim interrupted before the display building is made is finished after a load
+    BuildWonder(w, 2)
+    check(State(w, 0) == 'ALIVE' and Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 0, 'a garden built while the temple lives (not possible in play) settles nothing')
     local w2 = NewWorld(); LandTemple(w2)
-    w2.Events.UnitKilledInCombat.Call(0, TheTemple(w2, 0).id, 1, 55)
+    g = w2.exposed.TsoDSE_SereneGarden
+    local u = TheTemple(w2, 0)
+    check(Count(w2, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 0, 'no record while the temple lives')
+    w2.Events.UnitKilledInCombat.Call(0, u.id, 1, 55)
     RemoveTemple(w2, 0)
-    w2.players[0]:SetProperty('TSOD_SILVER_GARDEN_CLAIMED', 1)
-    w2.players[0]:SetProperty('TSOD_SILVER_GARDEN_CITY_ID', 2)
-    w2 = NewWorld(w2)
-    TurnStart(w2, 0)
-    check(Count(w2, 0, 'BUILDING_TSOD_SILVER_SERENE_GARDEN') == 1 and Count(w2, 0, 'BUILDING_TSOD_SILVER_GARDEN_LEGACY') == 1, 'a claim cut off after the lock is completed after a load')
-    -- the property fallback: StarTemple not reachable
-    local w3 = NewWorld(); LandTemple(w3)
-    w3.Events.UnitKilledInCombat.Call(0, TheTemple(w3, 0).id, 1, 55)
-    RemoveTemple(w3, 0)
-    w3.exposed.TsoDSE_StarTemple = nil
-    CompleteGarden(w3, 0, 1)
-    check(w3.exposed.TsoDSE_SereneGarden.IsClaimed(0) and w3.players[0]:GetProperty('TSOD_SILVER_TEMPLE_STATE') == 4, 'without ExposedMembers the GameEvents fallback still settles the state')
+    check(State(w2, 0) == 'TERMINATED' and Count(w2, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 2, 'terminated: every city holds the record that opens the wonder')
+    -- a city founded later gets it too
+    local extra = NewCity(w2, 0, 9, 7, 7); table.insert(w2.players[0].cities, extra)
+    w2.Events.CityAddedToMap.Call(0, 9)
+    check(Count(w2, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 3, 'a new city gets the record at once')
+    local notes = #w2.notes
+    BuildWonder(w2, 2)
+    check(g.IsClaimed(0) and State(w2, 0) == 'GARDEN_SETTLED', 'the wonder stands: the state moves to GARDEN_SETTLED')
+    check(Count(w2, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 0, 'the records go when the wonder stands, so no second one can be started')
+    check(#w2.notes == notes + 1 and w2.notes[#w2.notes].message == 'LOC_TSOD_SILVER_GARDEN_SETTLED_MESSAGE', 'one settled notification')
+    TurnStart(w2, 0); TurnStart(w2, 0)
+    check(State(w2, 0) == 'GARDEN_SETTLED' and Count(w2, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 0, 'turns change nothing')
+    check(w2.exposed.TsoDSE_StarTemple.OnTempleTerminated(0, 'CRASH') == false, 'a settled garden cannot be reopened')
+    -- a load keeps the state
+    local w3 = NewWorld(w2)
+    TurnStart(w3, 0)
+    check(State(w3, 0) == 'GARDEN_SETTLED' and Count(w3, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 0, 'a load keeps the settled state and adds no record')
+    -- a wonder that exists when the turn starts (event missed) still settles
+    local w4 = NewWorld(); LandTemple(w4)
+    local u4 = TheTemple(w4, 0)
+    w4.Events.UnitKilledInCombat.Call(0, u4.id, 1, 55); RemoveTemple(w4, 0)
+    w4.players[0]:GetCities():FindID(1).buildings[BuildingIndex(w4, 'BUILDING_TSOD_SILVER_SERENE_GARDEN')] = true
+    TurnStart(w4, 0)
+    check(State(w4, 0) == 'GARDEN_SETTLED', 'a wonder found at the turn start settles the state')
+    -- another civilization's wonder event is ignored
+    local w5 = NewWorld(); LandTemple(w5)
+    local u5 = TheTemple(w5, 0); w5.Events.UnitKilledInCombat.Call(0, u5.id, 1, 55); RemoveTemple(w5, 0)
+    w5.Events.WonderCompleted.Call(9, 2, BuildingIndex(w5, 'BUILDING_TSOD_SILVER_SERENE_GARDEN'), 1, 7, 100, 0)
+    check(State(w5, 0) == 'TERMINATED', 'a wonder event of another player changes nothing')
 end
 
--- A captured city keeps its buildings; the carriers' bonuses follow the owner, so a civ that is not Silver must lose them.
+-- A captured city keeps its buildings; the record's effect follows the owner, so a civilization that is not Silver must lose it.
 local function TestCapturedByForeigner()
-    local names = { 'BUILDING_TSOD_SILVER_GARDEN_LEGACY', 'BUILDING_TSOD_SILVER_GARDEN_RIGHT', 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5' }
-    local function Give(w)
-        for _, n in ipairs(names) do w.players[1].cities[1].buildings[BuildingIndex(w, n)] = true end
-    end
-    local function Held(w) return Count(w, 1, names[1]) + Count(w, 1, names[2]) + Count(w, 1, names[3]) end
-    local w = NewWorld()
-    Give(w)
-    w.Events.CityTransfered.Call(1, 7)
-    check(Held(w) == 0, 'a captured city loses the Silver carriers as soon as it changes hands')
-    Give(w)
+    local w = NewWorld(); LandTemple(w)
+    local u = TheTemple(w, 0); w.Events.UnitKilledInCombat.Call(0, u.id, 1, 55); RemoveTemple(w, 0)
+    local city = w.players[0]:GetCities():FindID(2)
+    table.remove(w.players[0].cities, 2); city.owner = 1
+    table.insert(w.players[1].cities, city)
+    w.Events.CityTransfered.Call(1, 2)
+    check(Count(w, 1, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 0, 'a captured city loses the Silver record as soon as it changes hands')
+    city.buildings[BuildingIndex(w, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT')] = true
     TurnStart(w, 1)
-    check(Held(w) == 0, 'a foreign owner that already holds carriers loses them at its turn start')
-    local w2 = NewWorld(); LandTemple(w2)
-    w2.Events.CityTransfered.Call(0, 1)
-    check(Count(w2, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5') == 1, 'a Silver city keeps its carrier')
+    check(Count(w, 1, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 0, 'a foreign owner that already holds the record loses it at its turn start')
 end
 
 local function TestLoad()
@@ -710,7 +667,6 @@ TestLandingOrder()
 TestDeaths()
 TestCrash()
 TestGarden()
-TestGardenGuards()
 TestCapturedByForeigner()
 TestLoad()
 

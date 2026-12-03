@@ -14,9 +14,9 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('en_US',      'LOC_TRAIT_LEADER_TSOD_BELSETIA_MORNINGSTAR_NAME', 'Sacred Alliance'),
 
     ('zh_Hans_CN', 'LOC_TRAIT_LEADER_TSOD_BELSETIA_MORNINGSTAR_DESCRIPTION',
-     '每个已宣布友谊的主要文明 +1 [ICON_Favor] 每回合外交支持。如果是盟友则额外 +2 [ICON_Favor] 每回合外交支持。[NEWLINE]完好的境外监视塔若与其他仍存活的主要文明的领土相邻，每个被观察的文明+1 [ICON_Favor] 外交支持/回合，同一文明只计一次。'),
+     '每个已宣布友谊的主要文明 +1 [ICON_Favor] 每回合外交支持。如果是盟友则额外 +2 [ICON_Favor] 每回合外交支持。[NEWLINE]完好的境外监视塔若与其他仍存活的主要文明的领土相邻，每个被观察的文明+1 [ICON_Favor] 外交支持/回合，同一文明只计一次。研究“外交部门”市政后，每个被观察的文明再为白银提供+1外交能见度；研究“保护地球”市政后，每个被观察的文明再使白银的全部 [ICON_Tourism] 旅游业绩+8%。[NEWLINE]不能发动偷袭战争、正式战争、领土扩张战争、殖民战争、联合战争和第三方宣战；保护战争、解放战争、收复战争和报复战争，以及被宣战、盟友防御和紧急事件中的战争不受限制。每参与一场这样的战争，获得+1外交胜利点。'),
     ('en_US',      'LOC_TRAIT_LEADER_TSOD_BELSETIA_MORNINGSTAR_DESCRIPTION',
-     '+1 [ICON_Favor] Diplomatic Favor per turn for each major civilization with which you have declared friendship. +2 [ICON_Favor] more for each ally.[NEWLINE]An intact Watchtower outside own borders that is adjacent to the territory of another living major civilization gives +1 [ICON_Favor] Favor per turn for each civilization observed, counted once per civilization.'),
+     '+1 [ICON_Favor] Diplomatic Favor per turn for each major civilization with which you have declared friendship. +2 [ICON_Favor] more for each ally.[NEWLINE]An intact Watchtower outside own borders that is adjacent to the territory of another living major civilization gives +1 [ICON_Favor] Favor per turn for each civilization observed, counted once per civilization. After Diplomatic Service, each observed civilization also gives +1 diplomatic visibility; after Conservation, each also raises all of your [ICON_Tourism] Tourism by 8%.[NEWLINE]Cannot declare Surprise, Formal, Territorial, Colonial, Joint or Third-Party wars; Protectorate, Liberation, Reconquest and Retribution wars, and wars declared on you, fought for an ally or brought by an emergency, are not limited. Each such war gives +1 Diplomatic Victory Point.'),
 
     -- Holy Site adjacency line ({1_num} is filled in by the game)
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_HOLY_SITE_FOREST_FAITH', '每个相邻的树林单元格提供+{1_num} [ICON_Faith] 信仰值。'),

@@ -1,4 +1,4 @@
--- WP5 ledger (Gameplay): keeps the Silver totals (Grove tourism, tower culture/tourism, Sacred Covenant support) in binary plot properties, synced to the target state each pass.
+-- WP5 ledger (Gameplay): keeps the Silver totals (Grove tourism, tower tourism percent, Sacred Covenant support) in binary plot properties, synced to the target state each pass.
 -- The record of what is applied is this log; players see only the resulting yields.
 -- Inputs: TsoDSE_ForestRegistry.Scan, PlayerDiplomacy friendship/alliance, and ExposedMembers.TsoDSE_Watchtower.GetTowers (WP4).
 
@@ -7,10 +7,10 @@ local TRAIT_LEADER = 'TRAIT_LEADER_TSOD_BELSETIA_MORNINGSTAR'
 local PROP = 'TSOD_SILVER_LEDGER_'
 
 -- Bits per family; a value above 2^bits - 1 is clamped and logged.
-local FAMILY_BITS = { GROVE = 10, TOWER = 8, FAVOR = 7 }
+local FAMILY_BITS = { GROVE = 10, TOWER = 4, FAVOR = 7 }   -- TOWER holds B, the civilizations observed (8% global tourism each after Protect the Earth)
 local GROVE_PLOT = PROP .. 'GROVE_PLOT'   -- on the city: plot index holding its Grove bits
 local MARKS = PROP .. 'MARKS'             -- on the player: indexes of every plot holding bits, because a plot keeps them after its city is razed or taken
-local TOWER_UNIT = 6              -- culture and tourism per intact tower once Conservation is known
+local TOWER_PERCENT = 8           -- global tourism percent per observed civilization once Conservation is known
 
 -- 'CARRIER' feeds the support through the FAVOR bits (per-turn income); 'BALANCE' pays it with ChangeFavor once per turn. Exactly one is active.
 local FAVOR_ROUTE = 'CARRIER'
@@ -22,6 +22,7 @@ local tDirty = {}                 -- [playerID] = true
 local bAnyDirty = false
 local bBusy = false
 local fTowerProvider = nil        -- optional override of the tower list source
+local tLastBreakdown = {}          -- [playerID] = breakdown of the last pass
 local tOverrides = {}             -- [cityID] = { [family] = value }, test hook only (P0 carrier switching); empty in normal play
 
 local function Log(sText)
@@ -188,6 +189,7 @@ local function TowerInputs(iPlayer)
     local tTowers = TowerList(iPlayer)
     local tObserved = {}
     local iObserved = 0
+    local tObservedList = {}
     for _, tTower in ipairs(tTowers) do
         local pPlot = Map.GetPlotByIndex(tTower.plotIndex)
         if pPlot ~= nil then
@@ -197,11 +199,13 @@ local function TowerInputs(iPlayer)
                 if iOwner >= 0 and not tObserved[iOwner] and MajorOther(iPlayer, iOwner) then
                     tObserved[iOwner] = true
                     iObserved = iObserved + 1
+                    table.insert(tObservedList, iOwner)
                 end
             end
         end
     end
-    return #tTowers, iObserved
+    table.sort(tObservedList)
+    return #tTowers, iObserved, tObservedList
 end
 
 local function HasConservation(pPlayer)
@@ -273,11 +277,11 @@ end
 local function ReconcilePlayer(iPlayer, bPayBalance)
     local pPlayer = Players[iPlayer]
     local iFriends, iAllies = 0, 0
-    local iTowers, iObserved = TowerInputs(iPlayer)
+    local iTowers, iObserved, tObservedList = TowerInputs(iPlayer)
     if IsSilverLeader(iPlayer) then
         iFriends, iAllies = DiplomacyInputs(iPlayer)
     else
-        iObserved = 0
+        iObserved, tObservedList = 0, {}
     end
     local bConservation = HasConservation(pPlayer)
     local tRegistry = ExposedMembers.TsoDSE_ForestRegistry and ExposedMembers.TsoDSE_ForestRegistry.Scan(iPlayer) or { byCity = {}, total = 0 }
@@ -285,10 +289,10 @@ local function ReconcilePlayer(iPlayer, bPayBalance)
     local tBreakdown = {
         friends = iFriends, allies = iAllies, observed = iObserved,
         favor = iFriends + 2 * iAllies + iObserved,
-        towers = iTowers, towerYield = bConservation and iTowers * TOWER_UNIT or 0,
+        towers = iTowers, towerYield = bConservation and iObserved * TOWER_PERCENT or 0, observedList = tObservedList,
         groveSum = tRegistry.total, groveTourism = tRegistry.total * (ExposedMembers.TsoDSE_ForestRegistry.TOURISM_PER_PLOT or 4),
     }
-    local iTowerBits = bConservation and iTowers or 0
+    local iTowerBits = bConservation and iObserved or 0
     local iFavorBits = FAVOR_ROUTE == 'CARRIER' and tBreakdown.favor or 0
 
     local pCapital = pPlayer:GetCities():GetCapitalCity()
@@ -313,13 +317,14 @@ local function ReconcilePlayer(iPlayer, bPayBalance)
     end
     UpdateMarks(pPlayer, tUsed)
     SetPlayerProps(pPlayer, tBreakdown)
+    tLastBreakdown[iPlayer] = tBreakdown
     if FAVOR_ROUTE == 'BALANCE' and bPayBalance then
         PayFavorBalance(pPlayer, tBreakdown.favor)
     end
     if iChanges > 0 then
         Log('player ' .. iPlayer .. ' grove sum ' .. tBreakdown.groveSum .. ', towers ' .. iTowers .. ', support F ' .. iFriends
             .. ' A ' .. iAllies .. ' B ' .. iObserved .. ' = ' .. tBreakdown.favor .. ', grove tourism ' .. tBreakdown.groveTourism
-            .. ', tower culture and tourism ' .. tBreakdown.towerYield .. ', ' .. iChanges .. ' carrier changes')
+            .. ', tower tourism percent ' .. tBreakdown.towerYield .. ', ' .. iChanges .. ' carrier changes')
     end
     return tBreakdown
 end
@@ -443,7 +448,17 @@ end
 
 -- Immediate pass for one player; returns the breakdown table (nil for a player without the ledger).
 function Accounting.Refresh(iPlayer)
-    return Reconcile(iPlayer, false)
+    local tBreakdown = Reconcile(iPlayer, false)
+    if tBreakdown ~= nil then
+        tLastBreakdown[iPlayer] = tBreakdown
+    end
+    return tBreakdown
+end
+
+-- The civilizations watched by intact towers at the last pass (sorted ids), for the Covenant module.
+function Accounting.GetObserved(iPlayer)
+    local tBreakdown = tLastBreakdown[iPlayer]
+    return tBreakdown ~= nil and tBreakdown.observedList or {}
 end
 
 -- Ask for a pass at the next safe point (call this when the tower registry changes).

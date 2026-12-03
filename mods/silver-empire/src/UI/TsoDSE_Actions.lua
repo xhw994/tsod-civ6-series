@@ -5,7 +5,7 @@ include("PopupDialog")
 local TRAIT_CIV = "TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE"
 local TEMPLE_UNIT = "UNIT_TSOD_SILVER_STAR_TEMPLE"
 local TOWER_IMPROVEMENT = "IMPROVEMENT_TSOD_SILVER_WATCHTOWER"
-local RECON_CLASS = "PROMOTION_CLASS_RECON"
+local RANGER_UNIT = "UNIT_TSOD_SILVER_RANGER"   -- the only unit that builds Watchtowers
 local EVENT_BUILD = "TSOD_SILVER_BUILD_WATCHTOWER"
 local EVENT_CRASH = "TSOD_SILVER_CRASH_TEMPLE"
 local KEY_CHARGES = "TSOD_SILVER_TOWER_CHARGES"
@@ -371,10 +371,9 @@ local function CollectData()
     if tTower ~= nil then
         m_TowerIndex = tTower.Index
     end
-    for tRow in GameInfo.Units() do
-        if tRow.PromotionClass == RECON_CLASS and tRow.Domain == "DOMAIN_LAND" then
-            m_ReconTypes[tRow.Index] = true
-        end
+    local tRanger = GameInfo.Units[RANGER_UNIT]
+    if tRanger ~= nil then
+        m_ReconTypes[tRanger.Index] = true
     end
     for tRow in GameInfo.Improvement_ValidTerrains() do
         if tRow.ImprovementType == TOWER_IMPROVEMENT and GameInfo.Terrains[tRow.TerrainType] ~= nil then

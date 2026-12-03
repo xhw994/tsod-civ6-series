@@ -2,6 +2,10 @@
 -- The refusal keys are shared by the Gameplay report and the disabled tooltip (LOC_TSOD_SILVER_TOWER_FAIL_<KEY>).
 
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_JUSTWAR_MESSAGE', '白银参与了一场正义战争，获得1点外交胜利点。'),
+    ('en_US',      'LOC_TSOD_SILVER_JUSTWAR_MESSAGE', 'Silver has joined a just war and gains 1 Diplomatic Victory Point.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_JUSTWAR_SUMMARY', '正义战争'),
+    ('en_US',      'LOC_TSOD_SILVER_JUSTWAR_SUMMARY', 'Just war'),
     ('zh_Hans_CN', 'LOC_WMD_TSOD_SILVER_STAR_FALL_NAME', '群星的落幕'),
     ('en_US',      'LOC_WMD_TSOD_SILVER_STAR_FALL_NAME', 'Twilight of the Stars'),
     -- Build Watchtower
@@ -16,8 +20,8 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_NOT_SILVER', 'Only the Silver Empire can build Watchtowers.'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_NO_UNIT', '找不到这个单位。'),
     ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_NO_UNIT', 'The unit cannot be found.'),
-    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_NOT_RECON', '只有侦察系单位可以建造监视塔。'),
-    ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_NOT_RECON', 'Only Recon-class units can build Watchtowers.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_NOT_RECON', '只有林海游侠可以建造监视塔。'),
+    ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_NOT_RECON', 'Only Forest Rangers can build Watchtowers.'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_NO_CHARGES', '这个单位已经没有建造机会。'),
     ('en_US',      'LOC_TSOD_SILVER_TOWER_FAIL_NO_CHARGES', 'This unit has no builds left.'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_FAIL_NO_MOVES', '行动力不足。'),

@@ -6,6 +6,6 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('en_US',      'LOC_IMPROVEMENT_TSOD_SILVER_WATCHTOWER_NAME', 'Watchtower'),
 
     ('zh_Hans_CN', 'LOC_IMPROVEMENT_TSOD_SILVER_WATCHTOWER_DESCRIPTION',
-     '白银帝国特色改良。由白银的侦察系单位在本国领土之外建造，每个单位一次，升级后保留剩余次数。不可工作。[NEWLINE]白银单位驻守时视野+2，并能看穿树林和雨林；无单位驻守时仍持续提供视野。研究“保护地球”市政后，每座完好的监视塔为建造者提供+6 [ICON_Culture] 文化值和+6 [ICON_Tourism] 旅游业绩。'),
+     '白银帝国特色改良。由林海游侠在本国领土之外建造，每名游侠一座。不可工作。[NEWLINE]白银单位驻守时视野+2，并能看穿树林和雨林；无单位驻守时仍持续提供视野。每个与之相邻领土的主要文明按“神圣盟约”计为被观察，同一文明只计一次。'),
     ('en_US',      'LOC_IMPROVEMENT_TSOD_SILVER_WATCHTOWER_DESCRIPTION',
-     'Unique Silver Empire improvement. Built by a Silver Recon-class unit outside own borders, once per unit; the remaining build is kept when the unit upgrades. Cannot be worked.[NEWLINE]A Silver unit stationed on it gets +2 Sight and sees through Woods and Rainforest; the tower keeps providing vision while empty. After researching Conservation, each intact Watchtower gives its builder +6 [ICON_Culture] Culture and +6 [ICON_Tourism] Tourism.');
+     'Unique Silver Empire improvement. Built by a Forest Ranger outside own borders, one per Ranger. Cannot be worked.[NEWLINE]A Silver unit stationed on it gets +2 Sight and sees through Woods and Rainforest; the tower keeps providing vision while empty. Each major civilization whose territory is adjacent counts as observed for the Sacred Alliance, once per civilization.');

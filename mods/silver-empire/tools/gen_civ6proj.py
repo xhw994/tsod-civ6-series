@@ -31,7 +31,7 @@ COMPAT = {  # filename suffix -> (criteria id, GUID of the other series mod)
     "Sorin": ("ModSorin", "286fcfa0-3cbe-4b1b-a917-66e252b6e986"),  # Sorin Giant Tree wonder
 }
 TYPES_SHELL = ("Civilization", "Leader")  # Core files at 16000; everything else in Core at 16100
-FE_TEXTS = ("CivLeader", "CivTrait", "LeaderTrait", "District", "Watchtower", "StarTemple", "Amorn")
+FE_TEXTS = ("CivLeader", "CivTrait", "LeaderTrait", "District", "Ranger", "Watchtower", "StarTemple", "Amorn")
 DEPENDENCIES = [
     ("Expansion: Gathering Storm", "4873eb62-8ccc-4574-b784-dda455e74e68"),
     ("Expansion: Rise and Fall", "1B28771A-C749-434B-9053-D1380C553DE9"),

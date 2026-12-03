@@ -460,14 +460,14 @@ local function TestLedgerTowers()
     for dir = 0, 5 do local n = Map.GetAdjacentPlot(9, 8, dir); t1[#t1 + 1] = n and (n.x .. ',' .. n.y) end
     local count = W.silver:GetProperty('TSOD_SILVER_LEDGER_TOWER_COUNT')
     check(count == 2, 'two intact own towers (' .. tostring(count) .. ')')
-    check(W.silver:GetProperty('TSOD_SILVER_LEDGER_TOWER_YIELD') == 12, 'tower culture/tourism 6 each after Conservation')
-    check(Bits(cap, 'TOWER') == 2, 'tower count carried on the capital')
+    check(W.silver:GetProperty('TSOD_SILVER_LEDGER_TOWER_YIELD') == 16, 'tower tourism is 8% per observed civilization after Conservation')
+    check(Bits(cap, 'TOWER') == 2, 'the number of observed civilizations is carried on the capital')
     local B = W.silver:GetProperty('TSOD_SILVER_LEDGER_FAVOR_B')
     check(B == 2, 'B = civilizations touched, counted once each (' .. tostring(B) .. ')')
     -- before Conservation: no culture/tourism, but the observation support stays
     W.silver.civics[GameInfo.Civics['CIVIC_CONSERVATION'].Index] = nil
     A.Refresh(0)
-    check(Bits(cap, 'TOWER') == 0 and W.silver:GetProperty('TSOD_SILVER_LEDGER_FAVOR_B') == 2, 'tower yield waits for Conservation, support does not')
+    check(Bits(cap, 'TOWER') == 0 and W.silver:GetProperty('TSOD_SILVER_LEDGER_FAVOR_B') == 2, 'tower tourism waits for Conservation, support does not')
     -- a tower registry that fails is logged and treated as empty
     A.SetTowerProvider(function() error('registry broken') end)
     A.Refresh(0)

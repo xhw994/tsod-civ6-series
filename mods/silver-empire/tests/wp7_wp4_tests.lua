@@ -20,7 +20,7 @@ local function MakeInfoTable(rows, key)
 end
 
 local UNITS = {
-    { UnitType = 'UNIT_SCOUT',  PromotionClass = 'PROMOTION_CLASS_RECON', Domain = 'DOMAIN_LAND', FormationClass = 'FORMATION_CLASS_LAND_COMBAT', Combat = 10, RangedCombat = 0, Bombard = 0 },
+    { UnitType = 'UNIT_TSOD_SILVER_RANGER',  PromotionClass = 'PROMOTION_CLASS_TSOD_SILVER_RANGER', Domain = 'DOMAIN_LAND', FormationClass = 'FORMATION_CLASS_LAND_COMBAT', Combat = 10, RangedCombat = 0, Bombard = 0 },
     { UnitType = 'UNIT_SKIRMISHER', PromotionClass = 'PROMOTION_CLASS_RECON', Domain = 'DOMAIN_LAND', FormationClass = 'FORMATION_CLASS_LAND_COMBAT', Combat = 25, RangedCombat = 30, Bombard = 0 },
     { UnitType = 'UNIT_RANGER', PromotionClass = 'PROMOTION_CLASS_RECON', Domain = 'DOMAIN_LAND', FormationClass = 'FORMATION_CLASS_LAND_COMBAT', Combat = 45, RangedCombat = 60, Bombard = 0 },
     { UnitType = 'UNIT_WARRIOR', PromotionClass = 'PROMOTION_CLASS_MELEE', Domain = 'DOMAIN_LAND', FormationClass = 'FORMATION_CLASS_LAND_COMBAT', Combat = 20, RangedCombat = 0, Bombard = 0 },
@@ -36,7 +36,7 @@ local UNITS = {
 local function BuildGameInfo()
     return {
         Units = MakeInfoTable(UNITS, 'UnitType'),
-        UnitUpgrades = MakeInfoTable({ { Unit = 'UNIT_SCOUT', UpgradeUnit = 'UNIT_SKIRMISHER' }, { Unit = 'UNIT_SKIRMISHER', UpgradeUnit = 'UNIT_RANGER' } }),
+        UnitUpgrades = MakeInfoTable({ { Unit = 'UNIT_TSOD_SILVER_RANGER', UpgradeUnit = 'UNIT_SKIRMISHER' }, { Unit = 'UNIT_SKIRMISHER', UpgradeUnit = 'UNIT_RANGER' } }),
         Improvements = MakeInfoTable({ { ImprovementType = 'IMPROVEMENT_FARM' }, { ImprovementType = 'IMPROVEMENT_TSOD_SILVER_WATCHTOWER' } }, 'ImprovementType'),
         CivilizationTraits = MakeInfoTable({ { CivilizationType = 'CIVILIZATION_TSOD_SILVER_EMPIRE', TraitType = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE' } }),
         GameSpeeds = MakeInfoTable({ { GameSpeedType = 'GAMESPEED_MARATHON', CostMultiplier = 300 }, { GameSpeedType = 'GAMESPEED_STANDARD', CostMultiplier = 100 },
@@ -236,7 +236,7 @@ local function CountVision(id)
     return n, plots
 end
 local function Scout(silver, x, y)
-    local u = NewUnit(silver, 'UNIT_SCOUT', x, y)
+    local u = NewUnit(silver, 'UNIT_TSOD_SILVER_RANGER', x, y)
     Fire('E:UnitAddedToMap', silver.id, u.id)
     return u
 end
@@ -253,61 +253,21 @@ end
 local function TestCharges()
     local silver, other = SilverWorld()
     local s = Scout(silver, 3, 3)
-    check(s:GetProperty('TSOD_SILVER_TOWER_CHARGES') == 1, 'a new Silver Scout carries one charge')
+    check(s:GetProperty('TSOD_SILVER_TOWER_CHARGES') == 1, 'a new Forest Ranger carries one charge')
     local w = NewUnit(silver, 'UNIT_WARRIOR', 4, 4)
     Fire('E:UnitAddedToMap', silver.id, w.id)
     check(w:GetProperty('TSOD_SILVER_TOWER_CHARGES') == nil, 'a Warrior gets no charge')
-    local o = NewUnit(other, 'UNIT_SCOUT', 5, 5)
+    local o = NewUnit(other, 'UNIT_TSOD_SILVER_RANGER', 5, 5)
     Fire('E:UnitAddedToMap', other.id, o.id)
-    check(o:GetProperty('TSOD_SILVER_TOWER_CHARGES') == nil, 'another civilization\'s Scout gets no charge')
+    check(o:GetProperty('TSOD_SILVER_TOWER_CHARGES') == nil, 'another civilization\'s Ranger gets no charge')
     -- a repeated add event (load) keeps the spent state
     s:SetProperty('TSOD_SILVER_TOWER_CHARGES', 0)
     Fire('E:UnitAddedToMap', silver.id, s.id)
     check(s:GetProperty('TSOD_SILVER_TOWER_CHARGES') == 0, 'the add event on load does not refill a spent Scout')
-    -- upgrade in place: id and property stay
-    s.type = GameInfo.Units['UNIT_SKIRMISHER'].Index
-    Fire('E:UnitUpgraded', silver.id, s.id, s.type)
-    check(s:GetProperty('TSOD_SILVER_TOWER_CHARGES') == 0, 'upgrade keeps the spent charge')
-    -- upgrade that replaces the unit with a new id in the same turn and place
-    local old = Scout(silver, 6, 6)
-    old:SetProperty('TSOD_SILVER_TOWER_CHARGES', 0)
-    Fire('E:UnitUpgraded', silver.id, old.id, 1)
-    Fire('E:UnitRemovedFromMap', silver.id, old.id)
-    for i, v in ipairs(silver.units) do if v == old then table.remove(silver.units, i) break end end
-    local new = NewUnit(silver, 'UNIT_SKIRMISHER', 6, 6)
-    Fire('E:UnitAddedToMap', silver.id, new.id)
-    check(new:GetProperty('TSOD_SILVER_TOWER_CHARGES') == 0, 'a replacing upgrade carries the spent charge over')
-    -- the same after the unit walked away from where it was first seen (the removal comes before the new unit is added)
-    local walker = Scout(silver, 2, 2)
-    walker:SetProperty('TSOD_SILVER_TOWER_CHARGES', 0)
-    walker.x, walker.y = 2, 4
-    Fire('E:UnitMoveComplete', silver.id, walker.id, 2, 4)
-    Fire('E:UnitRemovedFromMap', silver.id, walker.id)
-    for i, v in ipairs(silver.units) do if v == walker then table.remove(silver.units, i) break end end
-    local walked = NewUnit(silver, 'UNIT_SKIRMISHER', 2, 4)
-    Fire('E:UnitAddedToMap', silver.id, walked.id)
-    check(walked:GetProperty('TSOD_SILVER_TOWER_CHARGES') == 0, 'a replacing upgrade after a move carries the spent charge over')
-    -- a move with no move event is picked up at the turn start
-    local quiet = Scout(silver, 4, 2)
-    quiet:SetProperty('TSOD_SILVER_TOWER_CHARGES', 0)
-    quiet.x, quiet.y = 4, 4
-    Fire('G:PlayerTurnStarted', silver.id)
-    Fire('E:UnitRemovedFromMap', silver.id, quiet.id)
-    for i, v in ipairs(silver.units) do if v == quiet then table.remove(silver.units, i) break end end
-    local rested = NewUnit(silver, 'UNIT_SKIRMISHER', 4, 4)
-    Fire('E:UnitAddedToMap', silver.id, rested.id)
-    check(rested:GetProperty('TSOD_SILVER_TOWER_CHARGES') == 0, 'a replacing upgrade after a turn-start refresh carries the spent charge over')
-    -- an unrelated new Scout on another tile is fresh
+    -- another new Ranger on another tile carries its own charge
+    -- (no upgrade line: the Ranger keeps its own unit and its charge for life)
     local fresh = Scout(silver, 9, 9)
-    check(fresh:GetProperty('TSOD_SILVER_TOWER_CHARGES') == 1, 'an unrelated Scout is fresh')
-    -- a new recon unit on the same tile that is not an upgrade of the removed one is fresh
-    local old2 = Scout(silver, 7, 7)
-    old2:SetProperty('TSOD_SILVER_TOWER_CHARGES', 0)
-    Fire('E:UnitRemovedFromMap', silver.id, old2.id)
-    for i, v in ipairs(silver.units) do if v == old2 then table.remove(silver.units, i) break end end
-    local trained = NewUnit(silver, 'UNIT_SCOUT', 7, 7)
-    Fire('E:UnitAddedToMap', silver.id, trained.id)
-    check(trained:GetProperty('TSOD_SILVER_TOWER_CHARGES') == 1, 'a freshly trained Scout is not an upgrade')
+    check(fresh:GetProperty('TSOD_SILVER_TOWER_CHARGES') == 1, 'another new Ranger carries its own charge')
 end
 
 local function TestBuildLegality()
@@ -397,7 +357,7 @@ local function TestBuildLegality()
     W.needsTeam = false
 
     -- not a Silver player / not a recon unit
-    local o = NewUnit(other, 'UNIT_SCOUT', 10, 10)
+    local o = NewUnit(other, 'UNIT_TSOD_SILVER_RANGER', 10, 10)
     Fire('E:UnitAddedToMap', other.id, o.id)
     ok, why = ExposedMembers.TsoDSE_Watchtower.TryBuild(1, o.id, nil)
     check(ok == false and why == 'NOT_SILVER', 'another civilization cannot build')

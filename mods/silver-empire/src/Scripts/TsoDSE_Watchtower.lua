@@ -1,9 +1,9 @@
--- WP4 Watchtower (Gameplay): private Scout charges, build rules, tower registry and empty-tower vision.
+-- WP4 Watchtower (Gameplay): the Forest Ranger's build charge, build rules, tower registry and empty-tower vision.
 -- TsoDSE_Commands calls Watchtower.TryBuild; TsoDSE_Accounting reads Watchtower.GetTowers.
 
 local IMPROVEMENT = 'IMPROVEMENT_TSOD_SILVER_WATCHTOWER'
 local TRAIT_CIV = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE'
-local RECON_CLASS = 'PROMOTION_CLASS_RECON'
+local RANGER_UNIT = 'UNIT_TSOD_SILVER_RANGER'   -- the only unit that builds towers; one charge each, no upgrade line to track
 
 -- Saved state: charges on the unit, registry on the founder (count + one numeric entry per tower), origin on the plot.
 local KEY_CHARGES = 'TSOD_SILVER_TOWER_CHARGES'
@@ -37,10 +37,7 @@ local FAIL_TEXT = {
 local Watchtower = {}
 local tSilverCivs = {}
 local tReconTypes = {}            -- [unit type index] = true
-local tUpgradeReach = {}          -- [unit type name][unit type name] = true, upgrades of any depth
 local iTowerIndex = -1
-local tChargeCache = {}           -- [player][unit] = { charges, plot, type }; not saved
-local tRecentRemoved = {}         -- [player] = list of { turn, type, plot, charges }; not saved
 local tVisionApplied = {}         -- [plot index] = founder whose references this session holds
 local tVisionAppliedTurn = {}     -- [plot index] = turn the references were added
 local tVisionChecked = {}         -- [plot index] = true once the references were seen to work
@@ -88,7 +85,7 @@ end
 
 -- ---------------------------------------------------------------- charges
 
--- A Silver Scout line unit that has never been seen carries the full private allowance.
+-- A Ranger that has never been seen carries the full allowance.
 function Watchtower.GetCharges(pUnit)
     local iCharges = pUnit:GetProperty(KEY_CHARGES)
     if iCharges == nil then
@@ -97,143 +94,15 @@ function Watchtower.GetCharges(pUnit)
     return iCharges
 end
 
-local function CacheUnit(iPlayer, pUnit, iCharges)
-    local pPlot = PlotOf(pUnit)
-    tChargeCache[iPlayer] = tChargeCache[iPlayer] or {}
-    tChargeCache[iPlayer][pUnit:GetID()] = {
-        charges = iCharges,
-        plot = pPlot ~= nil and pPlot:GetIndex() or nil,
-        type = pUnit:GetType(),
-    }
-end
-
-local function BuildUpgradeReach()
-    local tDirect = {}
-    for tRow in GameInfo.UnitUpgrades() do
-        tDirect[tRow.Unit] = tDirect[tRow.Unit] or {}
-        table.insert(tDirect[tRow.Unit], tRow.UpgradeUnit)
-    end
-    for sFrom in pairs(tDirect) do
-        local tReach = {}
-        local tQueue = { sFrom }
-        local iGuard = 0
-        while #tQueue > 0 and iGuard < 64 do
-            iGuard = iGuard + 1
-            local sNext = table.remove(tQueue)
-            for _, sTo in ipairs(tDirect[sNext] or {}) do
-                if not tReach[sTo] then
-                    tReach[sTo] = true
-                    table.insert(tQueue, sTo)
-                end
-            end
-        end
-        tUpgradeReach[sFrom] = tReach
-    end
-end
-
-local function UpgradesTo(iOldType, iNewType)
-    local tOld, tNew = GameInfo.Units[iOldType], GameInfo.Units[iNewType]
-    if tOld == nil or tNew == nil then
-        return false
-    end
-    local tReach = tUpgradeReach[tOld.UnitType]
-    return tReach ~= nil and tReach[tNew.UnitType] == true
-end
-
--- If the engine replaces a unit when it upgrades, the new unit takes the allowance of the removed one from the same turn.
-local function TakeRemovedCharges(iPlayer, pUnit)
-    local tList = tRecentRemoved[iPlayer]
-    if tList == nil then
-        return nil
-    end
-    local iTurn = Game.GetCurrentGameTurn()
-    local pPlot = PlotOf(pUnit)
-    local iPlot = pPlot ~= nil and pPlot:GetIndex() or nil
-    for i = #tList, 1, -1 do
-        local tEntry = tList[i]
-        if tEntry.turn ~= iTurn then
-            table.remove(tList, i)
-        elseif UpgradesTo(tEntry.type, pUnit:GetType()) and (tEntry.plot == nil or tEntry.plot == iPlot) then
-            table.remove(tList, i)
-            return tEntry.charges
-        end
-    end
-    return nil
-end
-
+-- A new Ranger carries its one build charge from the moment it appears.
 local function OnUnitAdded(iPlayer, iUnit)
     if not IsSilverPlayer(iPlayer) then
         return
     end
     local pUnit = FindUnit(iPlayer, iUnit)
-    if not IsRecon(pUnit) then
-        return
+    if IsRecon(pUnit) and pUnit:GetProperty(KEY_CHARGES) == nil then
+        pUnit:SetProperty(KEY_CHARGES, INITIAL_CHARGES)
     end
-    local iCharges = pUnit:GetProperty(KEY_CHARGES)
-    if iCharges == nil then
-        iCharges = TakeRemovedCharges(iPlayer, pUnit) or INITIAL_CHARGES
-        pUnit:SetProperty(KEY_CHARGES, iCharges)
-    end
-    CacheUnit(iPlayer, pUnit, iCharges)
-end
-
--- The cached plot follows the unit: an upgrade removes the old unit before the new one appears, and the two are matched by plot.
--- At removal time the unit already reads as off the map, so the position has to be kept while it is still on it.
-local function RefreshCachedPlot(iPlayer, iUnit)
-    local tUnits = tChargeCache[iPlayer]
-    local tEntry = tUnits ~= nil and tUnits[iUnit] or nil
-    if tEntry == nil then
-        return
-    end
-    local pUnit = FindUnit(iPlayer, iUnit)
-    local pPlot = pUnit ~= nil and PlotOf(pUnit) or nil
-    if pPlot ~= nil then
-        tEntry.plot = pPlot:GetIndex()
-    end
-end
-
--- Turn-start pass: every recon unit is cached where it stands, also after a load or a move no event reported.
-local function CacheReconUnits(iPlayer)
-    local pPlayer = Players[iPlayer]
-    local pUnits = pPlayer ~= nil and pPlayer:GetUnits() or nil
-    if pUnits == nil then
-        return
-    end
-    for _, pUnit in pUnits:Members() do
-        if IsRecon(pUnit) then
-            CacheUnit(iPlayer, pUnit, Watchtower.GetCharges(pUnit))
-        end
-    end
-end
-
-local function OnUnitRemoved(iPlayer, iUnit)
-    local tUnits = tChargeCache[iPlayer]
-    local tEntry = tUnits ~= nil and tUnits[iUnit] or nil
-    if tEntry == nil then
-        return
-    end
-    tUnits[iUnit] = nil
-    local pUnit = FindUnit(iPlayer, iUnit)
-    local iCharges = pUnit ~= nil and pUnit:GetProperty(KEY_CHARGES) or tEntry.charges
-    tRecentRemoved[iPlayer] = tRecentRemoved[iPlayer] or {}
-    table.insert(tRecentRemoved[iPlayer], { turn = Game.GetCurrentGameTurn(), type = tEntry.type, plot = tEntry.plot, charges = iCharges })
-end
-
--- The expected case is that the unit keeps its id and its properties through an upgrade; this logs and repairs the case where they are gone.
-local function OnUnitUpgraded(iPlayer, iUnit, eUpgradeType)
-    local tUnits = tChargeCache[iPlayer]
-    local tEntry = tUnits ~= nil and tUnits[iUnit] or nil
-    local pUnit = FindUnit(iPlayer, iUnit)
-    if tEntry == nil or pUnit == nil then
-        return
-    end
-    if pUnit:GetProperty(KEY_CHARGES) == nil then
-        pUnit:SetProperty(KEY_CHARGES, tEntry.charges)
-        Log('upgrade dropped the charges of unit ' .. iUnit .. ', restored ' .. tEntry.charges)
-    else
-        tEntry.charges = pUnit:GetProperty(KEY_CHARGES)
-    end
-    tEntry.type = pUnit:GetType()
 end
 
 -- ---------------------------------------------------------------- registry
@@ -521,7 +390,7 @@ local function EngineAllows(iPlayer, pPlot)
     return false
 end
 
--- Returns nil when the scout may build on its plot, otherwise the reason key.
+-- Returns nil when the Ranger may build on its plot, otherwise the reason key.
 local function CheckPlot(iPlayer, pPlot)
     if pPlot:IsCity() or pPlot:GetDistrictType() >= 0 then
         return 'BLOCKED'
@@ -620,7 +489,6 @@ function Watchtower.TryBuild(iPlayer, iUnit, tParams)
 
     local iLeft = Watchtower.GetCharges(pUnit) - 1
     pUnit:SetProperty(KEY_CHARGES, iLeft)
-    CacheUnit(iPlayer, pUnit, iLeft)
     UnitManager.FinishMoves(pUnit)
 
     SyncVision(iPlotIndex)
@@ -630,7 +498,7 @@ function Watchtower.TryBuild(iPlayer, iUnit, tParams)
     return true
 end
 
--- Computer-controlled Silver scouts build on the plot they already stand on, only where the tower would watch a foreign major.
+-- Computer-controlled Silver Rangers build on the plot they already stand on, only where the tower would watch a foreign major.
 local function WatchesForeignMajor(iPlayer, pPlot)
     for iDir = 0, 5 do
         local pAdjacent = Map.GetAdjacentPlot(pPlot:GetX(), pPlot:GetY(), iDir)
@@ -670,7 +538,6 @@ local function OnPlayerTurn(iPlayer)
     if not IsSilverPlayer(iPlayer) then
         return
     end
-    CacheReconUnits(iPlayer)
     Watchtower.Refresh(iPlayer)
     Watchtower.AutoBuild(iPlayer)
 end
@@ -690,18 +557,14 @@ local function Initialize()
         return
     end
     iTowerIndex = tImprovement.Index
-    for tRow in GameInfo.Units() do
-        if tRow.PromotionClass == RECON_CLASS and tRow.Domain == 'DOMAIN_LAND' then
-            tReconTypes[tRow.Index] = true
-        end
+    local tRanger = GameInfo.Units[RANGER_UNIT]
+    if tRanger ~= nil then
+        tReconTypes[tRanger.Index] = true
+    else
+        Log(RANGER_UNIT .. ' is not in the database; nothing can build towers')
     end
-    BuildUpgradeReach()
 
     Subscribe('UnitAddedToMap', function() Events.UnitAddedToMap.Add(OnUnitAdded) end)
-    Subscribe('UnitRemovedFromMap', function() Events.UnitRemovedFromMap.Add(OnUnitRemoved) end)
-    Subscribe('UnitUpgraded', function() Events.UnitUpgraded.Add(OnUnitUpgraded) end)
-    Subscribe('UnitMoveComplete', function() Events.UnitMoveComplete.Add(RefreshCachedPlot) end)
-    Subscribe('UnitTeleported', function() Events.UnitTeleported.Add(RefreshCachedPlot) end)
     Subscribe('ImprovementChanged', function() Events.ImprovementChanged.Add(OnImprovementChanged) end)
     Subscribe('ImprovementRemovedFromMap', function() Events.ImprovementRemovedFromMap.Add(OnImprovementRemoved) end)
     Subscribe('PlayerDefeat', function() Events.PlayerDefeat.Add(OnPlayerDefeat) end)

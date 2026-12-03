@@ -70,7 +70,7 @@ local function Setup(opts)
     GameInfo = {
         CivilizationTraits = MakeInfoTable({ { CivilizationType = 'CIVILIZATION_TSOD_SILVER_EMPIRE', TraitType = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE' } }),
         Units = MakeInfoTable({
-            { UnitType = 'UNIT_SCOUT', PromotionClass = 'PROMOTION_CLASS_RECON', Domain = 'DOMAIN_LAND' },
+            { UnitType = 'UNIT_TSOD_SILVER_RANGER', PromotionClass = 'PROMOTION_CLASS_TSOD_SILVER_RANGER', Domain = 'DOMAIN_LAND' },
             { UnitType = 'UNIT_WARRIOR', PromotionClass = 'PROMOTION_CLASS_MELEE', Domain = 'DOMAIN_LAND' },
             { UnitType = 'UNIT_TSOD_SILVER_STAR_TEMPLE', Domain = 'DOMAIN_LAND' },
         }, 'UnitType'),
@@ -166,7 +166,7 @@ local function TestScout()
     check(Controls.BuildTowerButton.parent == W.stack and Controls.CrashButton.parent == W.stack, 'both buttons move into the unit panel row')
     check(Controls.BuildTowerIcon.icon == 'ICON_IMPROVEMENT_FORT' and Controls.CrashIcon.icon == 'ICON_UNITOPERATION_WMD_STRIKE', 'an official icon stands in until the art exists')
 
-    local s = NewUnit(0, 'UNIT_SCOUT', 5, 5)
+    local s = NewUnit(0, 'UNIT_TSOD_SILVER_RANGER', 5, 5)
     Select(s)
     check(Controls.BuildTowerButton.hidden == false and Controls.BuildTowerButton.disabled == false and Controls.CrashButton.hidden == true, 'a fresh Silver Scout on neutral land can build')
     check(string.find(Controls.BuildTowerButton.tip, 'BUTTON_DESCRIPTION', 1, true) ~= nil and string.find(Controls.BuildTowerButton.tip, 'BUTTON_DESCRIPTION(', 1, true) == nil, 'the tooltip shows the description without a builds-left number')
@@ -219,7 +219,7 @@ local function TestScout()
     s.props['TSOD_SILVER_TOWER_CHARGES'] = 1
     Select(s)
     check(Controls.BuildTowerButton.hidden == false, 'a Scout with a charge shows it again')
-    Select(NewUnit(1, 'UNIT_SCOUT', 6, 6))
+    Select(NewUnit(1, 'UNIT_TSOD_SILVER_RANGER', 6, 6))
     check(Controls.BuildTowerButton.hidden == true, 'a unit of another player shows no button')
     Select(NewUnit(0, 'UNIT_WARRIOR', 7, 7))
     check(Controls.BuildTowerButton.hidden == true and Controls.CrashButton.hidden == true, 'a Warrior shows neither button')
@@ -254,7 +254,7 @@ local function TestNoUnitPanel()
     Setup({ withStack = false })
     LoadScript()
     check(Controls.BuildTowerButton.parent == nil, 'without the unit panel row the buttons stay in the fallback stack')
-    Select(NewUnit(0, 'UNIT_SCOUT', 5, 5))
+    Select(NewUnit(0, 'UNIT_TSOD_SILVER_RANGER', 5, 5))
     check(Controls.BuildTowerButton.hidden == false, 'and still work there')
 end
 

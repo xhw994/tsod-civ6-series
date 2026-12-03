@@ -1,27 +1,15 @@
--- WP8 Serene Garden (Gameplay): the one-time claim of the garden project, its display building, and the carriers that open the project and hold the national Grove bonus.
+-- WP8 Serene Garden (Gameplay, v2.0): opens the garden wonder in every Silver city after the temple has ended, and settles the temple state once the wonder stands.
 -- The temple state lives in TsoDSE_StarTemple; this module only reads it and moves it from TERMINATED to GARDEN_SETTLED.
 
 local TRAIT_CIV = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE'
-local PROJECT_TYPE = 'PROJECT_TSOD_SILVER_SETTLE_GARDEN'
-local DISPLAY_TYPE = 'BUILDING_TSOD_SILVER_SERENE_GARDEN'
+local WONDER_TYPE = 'BUILDING_TSOD_SILVER_SERENE_GARDEN'
 local RIGHT_TYPE = 'BUILDING_TSOD_SILVER_GARDEN_RIGHT'
-local LEGACY_TYPE = 'BUILDING_TSOD_SILVER_GARDEN_LEGACY'
-local ATTACHED_MODIFIER = 'TSOD_SILVER_GARDEN_PROJECT_ALLOW_ATTACHED'
 local EVENT_SETTLED = 'TSOD_SILVER_GARDEN_SETTLED'          -- fallback hook handled by TsoDSE_StarTemple
-
-local KEY_CLAIMED = 'TSOD_SILVER_GARDEN_CLAIMED'
-local KEY_CITY = 'TSOD_SILVER_GARDEN_CITY_ID'
-local KEY_X = 'TSOD_SILVER_GARDEN_X'         -- the garden's city by plot: a captured city gets a new ID
-local KEY_Y = 'TSOD_SILVER_GARDEN_Y'
 local NOTIFY_SLOT = 'USER_DEFINED_7'
-
--- Second unlock route beside the RIGHT carrier; set false to test the carrier route alone. Both are closed by the project's one-per-player limit once it is done.
-local ATTACH_UNLOCK = true
 
 local Garden = {}
 local tSilverCivs = {}
-local tAttached = {}            -- [playerID] = true, this session only: a load may drop attached modifiers, so each session attaches once
-local iProject, iDisplay, iRight, iLegacy = -1, -1, -1, -1
+local iWonder, iRight = -1, -1
 local hNotify = nil
 
 local function Log(sText)
@@ -52,37 +40,30 @@ local function TempleState(iPlayer)
     return pPlayer ~= nil and STATE_NAMES[pPlayer:GetProperty('TSOD_SILVER_TEMPLE_STATE') or 0] or nil
 end
 
-local function CapitalOrFirstCity(iPlayer)
-    local pCities = Players[iPlayer]:GetCities()
-    local pCapital = pCities:GetCapitalCity()
-    if pCapital ~= nil then
-        return pCapital
+-- True when any city of the player holds the finished wonder.
+local function WonderStands(iPlayer)
+    if iWonder < 0 then
+        return false
     end
-    for _, pCity in pCities:Members() do
-        return pCity
-    end
-    return nil
-end
-
--- Keeps exactly one copy of a carrier building in the player's cities when wanted, none when not.
-local function EnsureCarrier(iPlayer, iIndex, bWant)
-    if iIndex < 0 then
-        return
-    end
-    local iHave = 0
     for _, pCity in Players[iPlayer]:GetCities():Members() do
-        if pCity:GetBuildings():HasBuilding(iIndex) then
-            iHave = iHave + 1
-            if (not bWant) or iHave > 1 then
-                pCity:GetBuildings():RemoveBuilding(iIndex)
-                iHave = iHave - 1
-            end
+        if pCity:GetBuildings():HasBuilding(iWonder) then
+            return true
         end
     end
-    if bWant and iHave == 0 then
-        local pCity = CapitalOrFirstCity(iPlayer)
-        if pCity ~= nil then
-            pCity:GetBuildQueue():CreateBuilding(iIndex)
+    return false
+end
+
+-- The record in every city when wanted, none when not: it is the wonder's only prerequisite, so the wonder can be built in any Silver city while it is there.
+local function EnsureRecords(iPlayer, bWant)
+    if iRight < 0 then
+        return
+    end
+    for _, pCity in Players[iPlayer]:GetCities():Members() do
+        local bHas = pCity:GetBuildings():HasBuilding(iRight)
+        if bWant and not bHas then
+            pCity:GetBuildQueue():CreateBuilding(iRight)
+        elseif (not bWant) and bHas then
+            pCity:GetBuildings():RemoveBuilding(iRight)
         end
     end
 end
@@ -100,76 +81,6 @@ local function Notify(iPlayer, iX, iY)
     end
 end
 
-local function CityAt(iX, iY)
-    for _, pPlayer in ipairs(PlayerManager.GetAlive()) do
-        for _, pCity in pPlayer:GetCities():Members() do
-            if pCity:GetX() == iX and pCity:GetY() == iY then
-                return pCity
-            end
-        end
-    end
-    return nil
-end
-
--- The display building moves with its city to a new owner. It carries the civilization trait, so the engine removes it on capture; it is put back on the same plot.
-local function RestoreDisplays()
-    if iDisplay < 0 then
-        return
-    end
-    for iPlayer = 0, 62 do
-        local pPlayer = Players[iPlayer]
-        if pPlayer ~= nil and IsSilver(iPlayer) and pPlayer:GetProperty(KEY_CLAIMED) ~= nil then
-            local iX, iY = pPlayer:GetProperty(KEY_X), pPlayer:GetProperty(KEY_Y)
-            local pCity = iX ~= nil and iY ~= nil and CityAt(iX, iY) or nil
-            if pCity ~= nil and not pCity:GetBuildings():HasBuilding(iDisplay) then
-                pCity:GetBuildQueue():CreateBuilding(iDisplay)
-                Log('garden display restored at ' .. iX .. ',' .. iY .. ' for player ' .. pCity:GetOwner())
-            end
-        end
-    end
-end
-
-local function DisplayExistsAnywhere(iPlayer)
-    for _, pCity in Players[iPlayer]:GetCities():Members() do
-        if pCity:GetBuildings():HasBuilding(iDisplay) then
-            return true
-        end
-    end
-    return false
-end
-
--- The saved claim decides everything: RIGHT while open and unclaimed, LEGACY once claimed, the display building in the claiming city.
-function Garden.Sync(iPlayer)
-    local pPlayer = Players[iPlayer]
-    if pPlayer == nil or not IsSilver(iPlayer) then
-        return
-    end
-    local bClaimed = pPlayer:GetProperty(KEY_CLAIMED) ~= nil
-    local bOpen = (not bClaimed) and TempleState(iPlayer) == 'TERMINATED'
-    EnsureCarrier(iPlayer, iRight, bOpen)
-    EnsureCarrier(iPlayer, iLegacy, bClaimed)
-    if bOpen and ATTACH_UNLOCK and not tAttached[iPlayer] then
-        local bOk, sErr = pcall(function() pPlayer:AttachModifierByID(ATTACHED_MODIFIER) end)
-        if bOk then
-            tAttached[iPlayer] = true
-        else
-            Log('AttachModifierByID failed: ' .. tostring(sErr))
-        end
-    end
-    if bClaimed and iDisplay >= 0 then
-        -- A claim interrupted before the building was made is finished here; a lost city is not replaced.
-        local iCity = pPlayer:GetProperty(KEY_CITY)
-        local pCity = iCity ~= nil and pPlayer:GetCities():FindID(iCity) or nil
-        if pCity ~= nil and pPlayer:GetProperty(KEY_X) == nil then
-            pPlayer:SetProperty(KEY_X, pCity:GetX())
-            pPlayer:SetProperty(KEY_Y, pCity:GetY())
-        end
-        if pCity ~= nil and not pCity:GetBuildings():HasBuilding(iDisplay) and not DisplayExistsAnywhere(iPlayer) then
-            pCity:GetBuildQueue():CreateBuilding(iDisplay)
-        end
-    end
-end
-
 local function SettleTemple(iPlayer)
     local tTemple = TempleModule()
     if tTemple ~= nil and tTemple.MarkGardenSettled ~= nil then
@@ -182,40 +93,36 @@ local function SettleTemple(iPlayer)
     pcall(function() GameEvents[EVENT_SETTLED].Call(iPlayer) end)
 end
 
--- Parameters: playerID, cityID, projectIndex, buildingIndex, x, y, cancelled. The claim is saved before anything is granted, so a second city finishing the same turn gets nothing.
-local function OnProjectCompleted(iPlayer, iCity, iProjectIndex, iBuilding, iX, iY, bCancelled)
-    if iProjectIndex ~= iProject then
-        return
-    end
-    if bCancelled then
-        Log('garden completion event with bCancelled=true ignored')
-        return
-    end
+-- The whole state is read from the temple state and the map: records while the temple has ended and the wonder is not there yet; once it stands,
+-- the temple state moves to GARDEN_SETTLED and the records go. Safe to repeat after a load.
+function Garden.Sync(iPlayer)
     local pPlayer = Players[iPlayer]
     if pPlayer == nil or not IsSilver(iPlayer) then
         return
     end
-    if pPlayer:GetProperty(KEY_CLAIMED) ~= nil then
-        Log('player ' .. iPlayer .. ' completed the garden again in city ' .. tostring(iCity) .. ', no second reward')
-        return
+    local sState = TempleState(iPlayer)
+    local bStands = WonderStands(iPlayer)
+    if bStands and sState == 'TERMINATED' then
+        SettleTemple(iPlayer)
+        sState = TempleState(iPlayer)
     end
-    if TempleState(iPlayer) ~= 'TERMINATED' then
-        Log('player ' .. iPlayer .. ' completed the garden while the temple state is ' .. tostring(TempleState(iPlayer)) .. ', ignored')
-        return
-    end
-    pPlayer:SetProperty(KEY_CLAIMED, 1)
-    pPlayer:SetProperty(KEY_CITY, iCity)
-    SettleTemple(iPlayer)
-    Garden.Sync(iPlayer)
-    Notify(iPlayer, iX, iY)
-    Log('player ' .. iPlayer .. ' settled the garden in city ' .. tostring(iCity))
+    EnsureRecords(iPlayer, sState == 'TERMINATED' and not bStands)
 end
 
--- A captured city keeps its buildings and a carrier's bonus follows the city's owner, so a civilization that is not Silver gives both carriers up.
+-- Events.WonderCompleted(x, y, buildingIndex, playerIndex, cityID, percent, pillaged): the wonder is on the map, the garden is settled.
+local function OnWonderCompleted(iX, iY, iBuilding, iPlayer)
+    if iBuilding ~= iWonder or iPlayer == nil or not IsSilver(iPlayer) then
+        return
+    end
+    Garden.Sync(iPlayer)
+    Notify(iPlayer, iX, iY)
+    Log('player ' .. iPlayer .. ' built the garden at (' .. tostring(iX) .. ',' .. tostring(iY) .. ')')
+end
+
+-- A captured city keeps its buildings and a record's effect follows the city's owner, so a civilization that is not Silver gives the record up.
 local function StripForeign(iPlayer)
     if Players[iPlayer] ~= nil and not IsSilver(iPlayer) then
-        EnsureCarrier(iPlayer, iRight, false)
-        EnsureCarrier(iPlayer, iLegacy, false)
+        EnsureRecords(iPlayer, false)
     end
 end
 
@@ -225,22 +132,20 @@ local function OnPlayerTurn(iPlayer)
     else
         StripForeign(iPlayer)
     end
-    RestoreDisplays()
 end
 
 local function OnCityTransfered()
     for _, pPlayer in ipairs(PlayerManager.GetAlive()) do
-        StripForeign(pPlayer:GetID())
+        if IsSilver(pPlayer:GetID()) then
+            Garden.Sync(pPlayer:GetID())
+        else
+            StripForeign(pPlayer:GetID())
+        end
     end
-    RestoreDisplays()
 end
 
 function Garden.IsClaimed(iPlayer)
-    return Players[iPlayer] ~= nil and Players[iPlayer]:GetProperty(KEY_CLAIMED) ~= nil
-end
-
-function Garden.GetClaimCityID(iPlayer)
-    return Players[iPlayer] ~= nil and Players[iPlayer]:GetProperty(KEY_CITY) or nil
+    return Players[iPlayer] ~= nil and WonderStands(iPlayer)
 end
 
 local function Subscribe(sName, fnAdd)
@@ -260,23 +165,22 @@ local function Initialize()
         local tRow = tInfo ~= nil and tInfo[sType] or nil
         return tRow ~= nil and tRow.Index or -1
     end
-    iProject = IndexOf(GameInfo.Projects, PROJECT_TYPE)
-    iDisplay = IndexOf(GameInfo.Buildings, DISPLAY_TYPE)
+    iWonder = IndexOf(GameInfo.Buildings, WONDER_TYPE)
     iRight = IndexOf(GameInfo.Buildings, RIGHT_TYPE)
-    iLegacy = IndexOf(GameInfo.Buildings, LEGACY_TYPE)
-    if iProject < 0 then
-        Log('project row missing, module disabled')
+    if iWonder < 0 then
+        Log('wonder row missing, module disabled')
         return
     end
     if NotificationTypes ~= nil then
         hNotify = NotificationTypes[NOTIFY_SLOT]
     end
 
-    Subscribe('CityProjectCompleted', function() Events.CityProjectCompleted.Add(OnProjectCompleted) end)
+    Subscribe('WonderCompleted', function() Events.WonderCompleted.Add(OnWonderCompleted) end)
     Subscribe('PlayerTurnStarted', function() GameEvents.PlayerTurnStarted.Add(OnPlayerTurn) end)
     -- Second entry point after a load; Sync is safe to repeat.
     Subscribe('PlayerTurnActivated', function() Events.PlayerTurnActivated.Add(OnPlayerTurn) end)
     Subscribe('CityTransfered', function() Events.CityTransfered.Add(OnCityTransfered) end)
+    Subscribe('CityAddedToMap', function() Events.CityAddedToMap.Add(function(iPlayer) if iPlayer ~= nil and IsSilver(iPlayer) then Garden.Sync(iPlayer) end end) end)
 
     ExposedMembers = ExposedMembers or {}
     ExposedMembers.TsoDSE_SereneGarden = Garden
