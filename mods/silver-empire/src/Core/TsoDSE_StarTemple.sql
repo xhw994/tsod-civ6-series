@@ -1,4 +1,4 @@
--- WP6 Star Temple: the unit, its two growth steps, the Refit project that grants it once, and the 15% faith carrier. Rules are in Scripts/TsoDSE_StarTemple.lua.
+-- WP6 Star Temple: the unit, its two growth steps, the Refit project that grants it once, and the 5/10/15% faith carriers. Rules are in Scripts/TsoDSE_StarTemple.lua.
 -- Needs TsoDSE_Civilization.sql (civ trait, civilization row) and TsoDSE_District.sql (Ancestral Grove district) loaded first.
 
 -- 1. Types
@@ -10,7 +10,10 @@ VALUES
     ('ABILITY_TSOD_SILVER_TEMPLE_ADV_BALLISTICS',         'KIND_ABILITY'),
     ('PROJECT_TSOD_SILVER_REFIT_TEMPLE',                  'KIND_PROJECT'),
     ('MODIFIER_PLAYER_ALLOW_PROJECT_TSOD_SILVER_TEMPLE',  'KIND_MODIFIER'),
-    ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE',                 'KIND_BUILDING');
+    ('WMD_TSOD_SILVER_STAR_FALL',                         'KIND_WMD'),
+    ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5',               'KIND_BUILDING'),
+    ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_10',              'KIND_BUILDING'),
+    ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_15',              'KIND_BUILDING');
 
 -- 2. Unit trait, then the unit. CanTrain=0 and no PurchaseYield: the only way in is the Refit project, which Lua turns into one unit.
 INSERT INTO Traits (TraitType, Name, Description)
@@ -26,14 +29,14 @@ VALUES
 -- Plain ranged attack (not bombard): melee 50 is the Combat column, ranged 60 is RangedCombat. Cost/PrereqTech are inert with CanTrain=0.
 INSERT INTO Units
     (UnitType, Name, Description, TraitType, Cost, Maintenance, BaseMoves, BaseSightRange, ZoneOfControl,
-     Domain, Combat, RangedCombat, Range, FormationClass, PromotionClass, AdvisorType, CanTrain, MustPurchase)
+     Domain, Combat, RangedCombat, Range, FormationClass, PromotionClass, AdvisorType, CanTrain, MustPurchase, WMDCapable)
 VALUES
     ('UNIT_TSOD_SILVER_STAR_TEMPLE',
      'LOC_UNIT_TSOD_SILVER_STAR_TEMPLE_NAME',
      'LOC_UNIT_TSOD_SILVER_STAR_TEMPLE_DESCRIPTION',
      'TRAIT_CIVILIZATION_UNIT_TSOD_SILVER_STAR_TEMPLE',
      500, 6, 1, 3, 0,
-     'DOMAIN_LAND', 50, 60, 2, 'FORMATION_CLASS_LAND_COMBAT', 'PROMOTION_CLASS_RANGED', 'ADVISOR_CONQUEST', 0, 0);
+     'DOMAIN_LAND', 50, 60, 2, 'FORMATION_CLASS_LAND_COMBAT', 'PROMOTION_CLASS_RANGED', 'ADVISOR_CONQUEST', 0, 0, 1);
 
 -- One giant platform must not join a corps or army (the Giant Death Robot has the same row).
 INSERT INTO Units_XP2 (UnitType, CanFormMilitaryFormation)
@@ -182,40 +185,46 @@ INSERT INTO TraitModifiers (TraitType, ModifierId)
 VALUES
     ('TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE', 'TSOD_SILVER_REFIT_TEMPLE_ALLOW');
 
--- 6. Faith +15% while the temple lives, in cities with a finished Ancestral Grove: an internal building Lua keeps in step with the unit (one at most, in any city of the owner).
+-- 6. Faith +5% / +10% / +15% while the temple lives (repair stage 1 / 2 / 3), in cities with a finished Ancestral Grove: one internal building per stage,
+-- of which Lua keeps exactly the current one in the owner's capital (none when the temple is gone).
 INSERT INTO Buildings (BuildingType, Name, Cost, PrereqDistrict, InternalOnly)
 VALUES
-    ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE', 'LOC_BUILDING_TSOD_SILVER_TEMPLE_ALIVE_NAME', 1, 'DISTRICT_CITY_CENTER', 1);
+    ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5',  'LOC_BUILDING_TSOD_SILVER_TEMPLE_ALIVE_NAME', 1, 'DISTRICT_CITY_CENTER', 1),
+    ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_10', 'LOC_BUILDING_TSOD_SILVER_TEMPLE_ALIVE_NAME', 1, 'DISTRICT_CITY_CENTER', 1),
+    ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_15', 'LOC_BUILDING_TSOD_SILVER_TEMPLE_ALIVE_NAME', 1, 'DISTRICT_CITY_CENTER', 1);
 
 INSERT INTO CivilopediaPageExcludes (SectionId, PageId)
 VALUES
-    ('BUILDINGS', 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE');
-
-INSERT INTO Requirements (RequirementId, RequirementType)
-VALUES
-    ('REQ_TSOD_SILVER_CITY_HAS_GROVE', 'REQUIREMENT_CITY_HAS_DISTRICT');
-
-INSERT INTO RequirementArguments (RequirementId, Name, Value)
-VALUES
-    ('REQ_TSOD_SILVER_CITY_HAS_GROVE', 'DistrictType', 'DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE');
-
-INSERT INTO RequirementSets (RequirementSetId, RequirementSetType)
-VALUES
-    ('REQSET_TSOD_SILVER_CITY_HAS_GROVE', 'REQUIREMENTSET_TEST_ALL');
-
-INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId)
-VALUES
-    ('REQSET_TSOD_SILVER_CITY_HAS_GROVE', 'REQ_TSOD_SILVER_CITY_HAS_GROVE');
+    ('BUILDINGS', 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5'),
+    ('BUILDINGS', 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_10'),
+    ('BUILDINGS', 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_15');
 
 INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
 VALUES
-    ('TSOD_SILVER_TEMPLE_FAITH', 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER', 'REQSET_TSOD_SILVER_CITY_HAS_GROVE');
+    ('TSOD_SILVER_TEMPLE_FAITH_5',  'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER', 'REQSET_TSOD_SILVER_CITY_HAS_GROVE'),
+    ('TSOD_SILVER_TEMPLE_FAITH_10', 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER', 'REQSET_TSOD_SILVER_CITY_HAS_GROVE'),
+    ('TSOD_SILVER_TEMPLE_FAITH_15', 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER', 'REQSET_TSOD_SILVER_CITY_HAS_GROVE');
 
 INSERT INTO ModifierArguments (ModifierId, Name, Value)
 VALUES
-    ('TSOD_SILVER_TEMPLE_FAITH', 'YieldType', 'YIELD_FAITH'),
-    ('TSOD_SILVER_TEMPLE_FAITH', 'Amount',    '15');
+    ('TSOD_SILVER_TEMPLE_FAITH_5',  'YieldType', 'YIELD_FAITH'),
+    ('TSOD_SILVER_TEMPLE_FAITH_5',  'Amount',    '5'),
+    ('TSOD_SILVER_TEMPLE_FAITH_10', 'YieldType', 'YIELD_FAITH'),
+    ('TSOD_SILVER_TEMPLE_FAITH_10', 'Amount',    '10'),
+    ('TSOD_SILVER_TEMPLE_FAITH_15', 'YieldType', 'YIELD_FAITH'),
+    ('TSOD_SILVER_TEMPLE_FAITH_15', 'Amount',    '15');
 
 INSERT INTO BuildingModifiers (BuildingType, ModifierId)
 VALUES
-    ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE', 'TSOD_SILVER_TEMPLE_FAITH');
+    ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5',  'TSOD_SILVER_TEMPLE_FAITH_5'),
+    ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_10', 'TSOD_SILVER_TEMPLE_FAITH_10'),
+    ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_15', 'TSOD_SILVER_TEMPLE_FAITH_15');
+
+-- 7. The crash weapon (Twilight of the Stars): a one-tile special WMD with no fallout. Weapon stock is 0 except during a crash:
+-- Lua adds one weapon when the crash starts and removes it afterwards (Scripts/TsoDSE_Commands.lua). Values copy Typhon's Annihilation Scar
+-- (WMD_TSOD_ANNIHILATION_SCAR) except that it also hits improvements, routes and population, and ICBMStrikeRange 1 lets the temple strike its own tile.
+INSERT INTO WMDs
+    (WeaponType, Name, BlastRadius, FalloutDuration, AffectPopulation, AffectImprovements, AffectBuildings,
+     AffectUnits, AffectResources, AffectRoutes, ICBMStrikeRange, Maintenance)
+VALUES
+    ('WMD_TSOD_SILVER_STAR_FALL', 'LOC_WMD_TSOD_SILVER_STAR_FALL_NAME', 1, 0, 1, 1, 1, 1, 0, 1, 1, 0);

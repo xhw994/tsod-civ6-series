@@ -109,7 +109,7 @@ local function Setup(opts)
     }
     Units = { GetUnitsInPlotLayerID = function(x, y) return W.units[x .. ',' .. y] or {} end }
     PlayersVisibility = { [0] = { IsUnitVisible = function(_, u) return u.visible ~= false end } }
-    Players = { [0] = { GetDiplomacy = function()
+    Players = { [0] = { GetUnits = function() return { FindID = function(_, id) for _, list in pairs(W.units) do for _, u in ipairs(list) do if u.id == id then return u end end end end } end, GetDiplomacy = function()
         return {
             IsAtWarWith = function(_, o) return W.diplo.war[o] == true end,
             HasAllied = function(_, o) return W.diplo.ally[o] == true end,
@@ -132,6 +132,8 @@ end
 
 local function NewUnit(owner, typeName, x, y)
     local u = { owner = owner, type = GameInfo.Units[typeName].Index, x = x, y = y, props = {}, moves = 2, visible = true }
+    W.nextId = (W.nextId or 0) + 1; u.id = W.nextId
+    function u:GetID() return self.id end
     function u:GetOwner() return self.owner end
     function u:GetType() return self.type end
     function u:GetX() return self.x end

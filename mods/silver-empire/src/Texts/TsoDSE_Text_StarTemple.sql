@@ -6,9 +6,9 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('en_US',      'LOC_UNIT_TSOD_SILVER_STAR_TEMPLE_NAME', 'Sacred Stars Temple'),
 
     ('zh_Hans_CN', 'LOC_UNIT_TSOD_SILVER_STAR_TEMPLE_DESCRIPTION',
-     '白银帝国特色战斗单位。研究“机械”后，可通过国家项目“改造深层动力舱”取得，每个白银玩家整局一次。[NEWLINE]存续期间，拥有已完工先祖林地的城市 [ICON_Faith] 信仰+15%。圣殿主动坠毁或阵亡后，解锁项目“安置静谧花园”。'),
+     '白银帝国特色战斗单位。研究“机械”后，可通过国家项目“改造深层动力舱”取得，每个白银玩家整局一次。[NEWLINE]存续期间，拥有已完工先祖林地的城市 [ICON_Faith] 信仰+5%，研究“弹道学”后+10%，研究“高级弹道学”后+15%；并且每隔20（弹道学后15，高级弹道学后10）回合（标准速度，其他速度按比例）随机获得一项尚未触发的科技尤里卡。圣殿主动坠毁或阵亡后，解锁奇观“静谧花园”。'),
     ('en_US',      'LOC_UNIT_TSOD_SILVER_STAR_TEMPLE_DESCRIPTION',
-     'Unique Silver Empire combat unit. After researching Machinery, it can be obtained once per Silver player through the national project Retrofit Deep Power Chamber.[NEWLINE]While it exists, cities with a finished Ancestral Forest get +15% [ICON_Faith] Faith. After the Temple is crashed or killed in battle, the project Settle the Tranquil Garden is unlocked.'),
+     'Unique Silver Empire combat unit. After researching Machinery, it can be obtained once per Silver player through the national project Retrofit Deep Power Chamber.[NEWLINE]While it exists, cities with a finished Ancestral Forest get +5% [ICON_Faith] Faith, +10% after Ballistics and +15% after Advanced Ballistics. Every 20 turns (15 after Ballistics, 10 after Advanced Ballistics; standard speed, scaled by game speed) it also grants a random technology eureka not yet triggered. After the Temple is crashed or killed in battle, the wonder Tranquil Garden is unlocked.'),
 
     -- Growth steps: Ballistics 70/85, Advanced Ballistics 100/90 (melee/ranged). The preview line is shown in the ranged combat preview only.
     ('zh_Hans_CN', 'LOC_ABILITY_TSOD_SILVER_TEMPLE_BALLISTICS_NAME', '第一次修复'),
@@ -36,6 +36,10 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
      'Repairs the declining Sacred Stars Temple with new technology and grants the Sacred Stars Temple on completion. If no tile around the city is free, the Temple waits and lands on a later turn.'),
 
     -- Names of the internal carrier (never shown in the city list)
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TEMPLE_EUREKA_MESSAGE', '群星圣殿破译了一份古代档案，获得了一项科技尤里卡。'),
+    ('en_US',      'LOC_TSOD_SILVER_TEMPLE_EUREKA_MESSAGE', 'The Sacred Stars Temple deciphered an ancient archive and triggered a technology eureka.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_TEMPLE_EUREKA_SUMMARY', '圣殿的尤里卡'),
+    ('en_US',      'LOC_TSOD_SILVER_TEMPLE_EUREKA_SUMMARY', 'Temple eureka'),
     ('zh_Hans_CN', 'LOC_BUILDING_TSOD_SILVER_TEMPLE_ALIVE_NAME', '群星圣殿存续'),
     ('en_US',      'LOC_BUILDING_TSOD_SILVER_TEMPLE_ALIVE_NAME', 'Sacred Stars Temple Active'),
 

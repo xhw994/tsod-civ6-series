@@ -32,7 +32,7 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..ArtDefReferenceValue">
-										<m_ElementName text="DISTRICT_PRESERVE" />
+										<m_ElementName text="DISTRICT_HOLY_SITE" />
 										<m_RootCollectionName text="Districts" />
 										<m_ArtDefPath text="Landmarks.artdef" />
 										<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -42,7 +42,7 @@
 								</m_Values>
 							</m_Fields>
 							<m_ChildCollections />
-							<m_Name text="KublaiKhan_Vietnam_Districts_Landmark" />
+							<m_Name text="Silver_Grove_Districts_Landmark" />
 							<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
 						</Element>
 					</Element>
@@ -53,7 +53,7 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..ArtDefReferenceValue">
-										<m_ElementName text="Preserve" />
+										<m_ElementName text="HolySite" />
 										<m_RootCollectionName text="Districts" />
 										<m_ArtDefPath text="StrategicView.artdef" />
 										<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -71,14 +71,14 @@
 								</m_Values>
 							</m_Fields>
 							<m_ChildCollections />
-							<m_Name text="KublaiKhan_Vietnam_Districts_StrategicView" />
+							<m_Name text="Silver_Grove_Districts_StrategicView" />
 							<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
 						</Element>
 						<Element>
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..ArtDefReferenceValue">
-										<m_ElementName text="Preserve_Pillaged" />
+										<m_ElementName text="HolySite_Pillaged" />
 										<m_RootCollectionName text="Districts" />
 										<m_ArtDefPath text="StrategicView.artdef" />
 										<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -96,14 +96,14 @@
 								</m_Values>
 							</m_Fields>
 							<m_ChildCollections />
-							<m_Name text="KublaiKhan_Vietnam_Districts_StrategicView001" />
+							<m_Name text="Silver_Grove_Districts_StrategicView001" />
 							<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
 						</Element>
 						<Element>
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..ArtDefReferenceValue">
-										<m_ElementName text="Preserve_UnderConstruction" />
+										<m_ElementName text="HolySite_UnderConstruction" />
 										<m_RootCollectionName text="Districts" />
 										<m_ArtDefPath text="StrategicView.artdef" />
 										<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -121,7 +121,7 @@
 								</m_Values>
 							</m_Fields>
 							<m_ChildCollections />
-							<m_Name text="KublaiKhan_Vietnam_Districts_StrategicView002" />
+							<m_Name text="Silver_Grove_Districts_StrategicView002" />
 							<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
 						</Element>
 					</Element>

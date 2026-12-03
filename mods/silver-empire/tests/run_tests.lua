@@ -299,21 +299,22 @@ local function TestRegistry()
     local c1 = NewCity(p, 10, 2, 2); local c2 = NewCity(p, 11, 6, 2)
     local g1 = NewGrove(p, c1, 4, 4); local g2 = NewGrove(p, c2, 6, 4)
     -- plots around g1 (4,4): row even -> neighbors (5,4)(4,3)(3,3)(3,4)(3,5)(4,5)
-    local function put(x, y, feat, appeal, owner, imp)
-        local pl = Map.GetPlot(x, y); pl.feature = feat; pl.appeal = appeal; pl.owner = owner == nil and 0 or owner; pl.improvement = imp or -1
+    local function put(x, y, feat, owner, imp)
+        local pl = Map.GetPlot(x, y); pl.feature = feat; pl.appeal = 0; pl.owner = owner == nil and 0 or owner; pl.improvement = imp or -1
     end
-    put(5, 4, FOREST, 4)           -- adjacent to g1 only? (5,4) is also adjacent to g2 (6,4): shared -> lowest plot index grove (g1: index 52 vs g2: 54)
-    put(4, 3, JUNGLE, 6)           -- g1
-    put(3, 3, FOREST, -3)          -- negative appeal counts as 0
-    put(3, 4, FOREST, 5, 0, 1)     -- improved: no
-    put(3, 5, FOREST, 5, 1)        -- foreign owner: no
-    put(4, 5, FOREST, 2)           -- g1
+    put(5, 4, FOREST)           -- adjacent to g1 and g2 (6,4): counts for both
+    put(4, 3, JUNGLE)           -- g1
+    put(3, 3, FOREST)           -- g1; appeal plays no part
+    put(3, 4, FOREST, 0, 1)     -- improved woods count too
+    put(3, 5, FOREST, 1)        -- foreign owner: no
+    put(4, 5, FOREST)           -- g1
     local res = R.Scan(0)
     check(#res.groves == 2, 'two completed groves found')
     check(res.groves[1].plotIndex < res.groves[2].plotIndex, 'groves sorted by plot index')
-    check(res.byCity[10].sum == 4 + 6 + 0 + 2, 'grove 1 sum counts shared plot once: ' .. tostring(res.byCity[10].sum))
-    check(res.byCity[11].sum == 0, 'grove 2 gets nothing for the shared plot')
-    check(res.total == 12, 'total sum 12')
+    check(res.byCity[10].sum == 5, 'grove 1 counts its five own woods and rainforest tiles: ' .. tostring(res.byCity[10].sum))
+    check(res.byCity[11].sum == 1, 'grove 2 counts the shared plot as well (stacking): ' .. tostring(res.byCity[11].sum))
+    check(res.total == 6, 'total is the sum over groves, the shared plot twice')
+    check(R.TOURISM_PER_PLOT == 4, 'four tourism per plot')
     -- conservation gate
     p.civics[GameInfo.Civics['CIVIC_CONSERVATION'].Index] = nil
     check(R.Scan(0).total == 0, 'no tourism before Conservation')
@@ -322,12 +323,12 @@ local function TestRegistry()
     g1.complete = false
     local r2 = R.Scan(0)
     check(#r2.groves == 1 and r2.byCity[10] == nil, 'unfinished grove is not registered')
-    check(r2.byCity[11].sum == 2 * 0 + 4, 'the shared plot moves to the remaining grove: ' .. tostring(r2.byCity[11].sum))
+    check(r2.byCity[11].sum == 1, 'the remaining grove keeps its own count: ' .. tostring(r2.byCity[11].sum))
     g1.complete = true; g1.pillaged = true
     check(#R.Scan(0).groves == 1, 'pillaged grove is skipped')
     -- marsh is not a forest
-    g1.pillaged = false; put(4, 3, 2, 9)
-    check(R.Scan(0).byCity[10].sum == 4 + 0 + 2, 'marsh does not count')
+    g1.pillaged = false; put(4, 3, 2)
+    check(R.Scan(0).byCity[10].sum == 4, 'marsh does not count')
     -- a district that keeps the woods on its tile does not stop it from counting
     local before = R.Scan(0).byCity[10].sum
     Map.GetPlot(4, 5).district = 3
@@ -347,13 +348,11 @@ local function SilverWithGrove()
     return cap, city, g
 end
 
-local function SetAppeals(sumAppeal, plots)
-    -- gives the grove at (6,6) neighbours (7,6)(6,5)(5,5)(5,6)(5,7)(6,7) with the wanted appeal total, all unimproved woods owned by Silver
+local function SetPlots(n)
+    -- gives the grove at (6,6) n of its neighbours (7,6)(6,5)(5,5)(5,6)(5,7)(6,7) as woods owned by Silver, the rest empty
     local cells = { {7,6},{6,5},{5,5},{5,6},{5,7},{6,7} }
-    local rest = sumAppeal
     for i, c in ipairs(cells) do
-        local pl = Map.GetPlot(c[1], c[2]); pl.owner = 0; pl.feature = FOREST; pl.improvement = -1
-        local v = math.min(rest, 300); pl.appeal = v; rest = rest - v
+        local pl = Map.GetPlot(c[1], c[2]); pl.owner = 0; pl.improvement = -1; pl.feature = i <= n and FOREST or -1
     end
 end
 
@@ -361,12 +360,13 @@ local function TestLedgerBits()
     SetupWorld(); local cap, city = SilverWithGrove()
     LoadScript('TsoDSE_Accounting.lua')
     local A = ExposedMembers.TsoDSE_Accounting
-    -- the sequence of P0 #1: 2 -> 3 -> 0 -> 72 on the same city
-    for _, v in ipairs({ 2, 3, 0, 72 }) do
-        SetAppeals(v)
+    -- the value is the number of woods tiles around the grove (the tourism is 4 times it)
+    for _, v in ipairs({ 2, 3, 0, 6 }) do
+        SetPlots(v)
         A.Refresh(0)
         check(Bits(city, 'GROVE') == v, 'grove bits hold ' .. v .. ' (got ' .. tostring(Bits(city, 'GROVE')) .. ')')
         check(city:GetProperty('TSOD_SILVER_LEDGER_GROVE') == v, 'city property mirrors ' .. v)
+        check(W.silver:GetProperty('TSOD_SILVER_LEDGER_GROVE_TOTAL') == 4 * v, 'tourism total is 4 per tile')
     end
     check(Bits(cap, 'GROVE') == 0, 'city without a grove holds nothing')
     -- test hook: pin the value, the sequence of the in-game prototype
@@ -375,42 +375,40 @@ local function TestLedgerBits()
         check(Bits(city, 'GROVE') == v, 'override pins the bits to ' .. v)
     end
     ExposedMembers.TsoDSE_Accounting.DebugOverride(0, 11, 'GROVE', nil)
-    SetAppeals(72); A.Refresh(0)
-    check(Bits(city, 'GROVE') == 72, 'releasing the override returns to the computed value')
+    SetPlots(6); A.Refresh(0)
+    check(Bits(city, 'GROVE') == 6, 'releasing the override returns to the computed value')
     -- idempotent: a second pass changes nothing
     local before = W.created + W.removed
     A.Refresh(0)
     check(W.created + W.removed == before, 'second pass creates and removes nothing')
-    -- 72 -> 3: only the differing bits move (72 = 64 + 8; 3 = 2 + 1)
-    SetAppeals(3); local c0, r0 = W.created, W.removed
+    -- 6 -> 1: only the differing bits move (6 = 4 + 2; 1 = 1)
+    SetPlots(1); local c0, r0 = W.created, W.removed
     A.Refresh(0)
-    check(W.created - c0 == 2 and W.removed - r0 == 2, 'bit diff 72->3 is 2 created, 2 removed')
+    check(W.created - c0 == 1 and W.removed - r0 == 2, 'bit diff 6->1 is 1 created, 2 removed')
     -- reload: engine keeps plot properties, script state is lost; the same pass must not add anything
     local keep = city.built
     W.handlers = {}; LoadScript('TsoDSE_Accounting.lua')
     local b2 = W.created + W.removed
     ExposedMembers.TsoDSE_Accounting.Refresh(0)
-    check(W.created + W.removed == b2 and Bits(city, 'GROVE') == 3, 'reload keeps the bits, no duplicate grants')
+    check(W.created + W.removed == b2 and Bits(city, 'GROVE') == 1, 'reload keeps the bits, no duplicate grants')
     -- overflow is clamped
-    SetAppeals(1200)
-    ExposedMembers.TsoDSE_Accounting.Refresh(0)
+    ExposedMembers.TsoDSE_Accounting.DebugOverride(0, 11, 'GROVE', 1200)
     check(Bits(city, 'GROVE') == 1023, 'values above 1023 are clamped to 1023')
-    check(W.silver:GetProperty('TSOD_SILVER_LEDGER_GROVE_TOTAL') == 3 * 1200, 'player total keeps the true amount')
 end
 
 local function TestLedgerConservationAndGroveLoss()
     SetupWorld(); local cap, city, g = SilverWithGrove()
     LoadScript('TsoDSE_Accounting.lua')
     local A = ExposedMembers.TsoDSE_Accounting
-    SetAppeals(20)
-    A.Refresh(0); check(Bits(city, 'GROVE') == 20, 'bits set with Conservation')
+    SetPlots(5)
+    A.Refresh(0); check(Bits(city, 'GROVE') == 5, 'bits set with Conservation')
     W.silver.civics[GameInfo.Civics['CIVIC_CONSERVATION'].Index] = nil
     A.Refresh(0); check(Bits(city, 'GROVE') == 0, 'carrier removed when the condition is not met')
     W.silver.civics[GameInfo.Civics['CIVIC_CONSERVATION'].Index] = true
     g.pillaged = true
     A.Refresh(0); check(Bits(city, 'GROVE') == 0, 'pillaged grove holds no tourism')
     g.pillaged = false
-    A.Refresh(0); check(Bits(city, 'GROVE') == 20, 'repaired grove gets its amount back (target state, not an accumulation)')
+    A.Refresh(0); check(Bits(city, 'GROVE') == 5, 'repaired grove gets its amount back (target state, not an accumulation)')
 end
 
 local function TestLedgerFavor()
@@ -485,8 +483,8 @@ local function TestLedgerCapture()
     SetupWorld(); local cap, city = SilverWithGrove()
     LoadScript('TsoDSE_Accounting.lua')
     local A = ExposedMembers.TsoDSE_Accounting
-    SetAppeals(9); A.Refresh(0)
-    check(Bits(city, 'GROVE') == 9, 'setup: grove bits present')
+    SetPlots(5); A.Refresh(0)
+    check(Bits(city, 'GROVE') == 5, 'setup: grove bits present')
     -- Rome captures the city: the city object changes owner, the carriers are still on it
     table.remove(W.silver.cities, 2); table.insert(W.other1.cities, city)
     Fire('CityTransfered', 1, 11)
@@ -514,7 +512,7 @@ end
 local function TestDirtyFlush()
     SetupWorld(); local cap, city = SilverWithGrove()
     LoadScript('TsoDSE_Accounting.lua')
-    SetAppeals(5)
+    SetPlots(5)
     Fire('FeatureAddedToMap')
     check(Bits(city, 'GROVE') == 0, 'map events only mark, nothing is rebuilt yet')
     Fire('GameCoreEventPublishComplete')

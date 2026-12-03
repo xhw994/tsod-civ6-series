@@ -10,12 +10,12 @@ VALUES
     (
         'zh_Hans_CN',
         'LOC_BUILDING_TSOD_SILVER_OATH_RING_DESCRIPTION',
-        '建成后+2外交胜利点数。所有盟友的同盟点数每回合额外增加0.25点。所有领袖对拥有者的外交态度+6。[NEWLINE][NEWLINE]必须建造在平坦、无地貌的陆地单元格上。'
+        '建成后+2外交胜利点数，并+1外交政策槽位。所有盟友的同盟点数每回合额外增加0.25点。所有领袖对拥有者的外交态度+6。[NEWLINE][NEWLINE]必须建造在平坦、无地貌的陆地单元格上。'
     ),
     (
         'en_US',
         'LOC_BUILDING_TSOD_SILVER_OATH_RING_DESCRIPTION',
-        '+2 Diplomatic Victory Points when built. Alliance Points with all allies increase by an additional 0.25 per turn. Every leader''s opinion of its owner is +6.[NEWLINE][NEWLINE]Must be built on flat land with no features.'
+        '+2 Diplomatic Victory Points when built, and +1 diplomatic policy slot. Alliance Points with all allies increase by an additional 0.25 per turn. Every leader''s opinion of its owner is +6.[NEWLINE][NEWLINE]Must be built on flat land with no features.'
     ),
     ('zh_Hans_CN', 'LOC_DIPLO_MODIFIER_TSOD_SILVER_OATH_RING', '他们拥有誓约石环'),
     ('en_US', 'LOC_DIPLO_MODIFIER_TSOD_SILVER_OATH_RING', 'They hold the Oath Stone Circle'),

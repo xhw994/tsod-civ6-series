@@ -1,4 +1,5 @@
 -- WP7 Commands (Gameplay): runs the Silver unit commands that the UI sends with EXECUTE_SCRIPT, owns the crash transaction and the Elder War Cry.
+-- The human crash is a one-tile WMD strike (Commands.Arm, then Commands.OnStrikeDone); the AI crash and the fallback remove the units by script (Commands.Crash).
 -- The tower is built by TsoDSE_Watchtower; the temple state goes through ExposedMembers.TsoDSE_StarTemple (WP6).
 
 local TRAIT_CIV = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE'
@@ -16,6 +17,8 @@ local KEY_UNTIL = 'TSOD_SILVER_WARCRY_UNTIL'
 local KEY_TEMPLE_STATE = 'TSOD_SILVER_TEMPLE_STATE'
 local KEY_TEMPLE_UNIT = 'TSOD_SILVER_TEMPLE_UNIT_ID'
 local TEMPLE_ALIVE = 2
+local WEAPON_TYPE = 'WMD_TSOD_SILVER_STAR_FALL'
+local KEY_ARMED = 'TSOD_SILVER_FALL_ARMED'   -- on the temple: turn in which its crash strike was armed
 
 local CRASH_RANGE = 1
 local WARCRY_TURNS = 10           -- at standard speed
@@ -26,6 +29,7 @@ local Commands = {}
 local tSilverCivs = {}
 local tMilitaryTypes = {}         -- [unit type index] = true
 local iTempleType = -1
+local iWeapon = -1
 local hNotify = nil
 
 local function Log(sText)
@@ -201,9 +205,8 @@ local function TempleIsAlive(iPlayer, iUnit)
     return not (bOk and bAlive == false)
 end
 
--- Rules are re-read here; nothing the UI sent is trusted except which unit asked.
--- Order: lock, collect, remove everyone else, remove the temple, tell the temple module, start the War Cry.
-function Commands.Crash(iPlayer, iUnit)
+-- Rules are re-read here; nothing the UI sent is trusted except which unit asked. Returns the temple and the player, or false and a reason.
+local function ValidateCrash(iPlayer, iUnit)
     local pPlayer = Players[iPlayer]
     if pPlayer == nil or not IsSilverPlayer(iPlayer) then
         return false, 'NOT_SILVER'
@@ -218,15 +221,65 @@ function Commands.Crash(iPlayer, iUnit)
     if not TempleIsAlive(iPlayer, iUnit) then
         return false, 'NOT_ALIVE'
     end
+    return pTemple, pPlayer
+end
 
+local function SetStock(pPlayer, iWanted)
+    if iWeapon < 0 then
+        return false
+    end
+    local pWMDs = pPlayer:GetWMDs()
+    local iHave = pWMDs:GetWeaponCount(iWeapon)
+    if iHave ~= iWanted then
+        pWMDs:ChangeWeaponCount(iWeapon, iWanted - iHave)
+    end
+    return true
+end
+
+-- Last steps of every crash: the temple goes, the temple module and the War Cry are told, the crash effect is queued for the UI.
+local function CompleteCrash(iPlayer, iUnit, iX, iY, sHow)
+    local pPlayer = Players[iPlayer]
+    local pLast = FindUnit(iPlayer, iUnit)
+    if pLast ~= nil then
+        pcall(function() UnitManager.Kill(pLast) end)
+    end
+    pLast = FindUnit(iPlayer, iUnit)
+    if pLast ~= nil then
+        pLast:SetProperty(KEY_LOCK, nil)
+        pLast:SetProperty(KEY_ARMED, nil)
+        pPlayer:SetProperty(KEY_TXN, nil)
+        pPlayer:SetProperty(KEY_TXN_TURN, nil)
+        SetStock(pPlayer, 0)
+        Log('the temple could not be removed, crash abandoned')
+        return false, 'KILL_FAILED'
+    end
+    SetStock(pPlayer, 0)
+    if ExposedMembers ~= nil then
+        ExposedMembers.TsoDSE_CrashArmedAt = nil
+    end
+    -- The blast effect is played by the UI contexts (Actions.lua) when this counter moves.
+    ExposedMembers = ExposedMembers or {}
+    local tOld = ExposedMembers.TsoDSE_CrashFx
+    ExposedMembers.TsoDSE_CrashFx = { x = iX, y = iY, seq = (tOld ~= nil and tOld.seq or 0) + 1 }
+    NotifyTempleTerminated(iPlayer)
+    StartWarcry(iPlayer, iX, iY)
+    Log('player ' .. iPlayer .. ' crashed the temple at (' .. iX .. ',' .. iY .. ') ' .. sHow)
+    return true
+end
+
+-- Script crash (AI, or the fallback when the weapon is not in the database): every unit in range is removed by script.
+-- Order: lock, collect, remove everyone else, then CompleteCrash.
+function Commands.Crash(iPlayer, iUnit)
+    local pTemple, pPlayer = ValidateCrash(iPlayer, iUnit)
+    if not pTemple then
+        return false, pPlayer
+    end
     pPlayer:SetProperty(KEY_TXN, iUnit)
     pPlayer:SetProperty(KEY_TXN_TURN, Game.GetCurrentGameTurn())
     pTemple:SetProperty(KEY_LOCK, 1)
     local iX, iY = pTemple:GetX(), pTemple:GetY()
-    local tVictims = CollectVictims(iX, iY, iPlayer, iUnit)
-
     local iRemoved = 0
-    for _, tVictim in ipairs(tVictims) do
+    for _, tVictim in ipairs(CollectVictims(iX, iY, iPlayer, iUnit)) do
         local pVictim = FindUnit(tVictim.owner, tVictim.id)
         if pVictim ~= nil then
             local bOk, sErr = pcall(function() UnitManager.Kill(pVictim) end)
@@ -237,28 +290,68 @@ function Commands.Crash(iPlayer, iUnit)
             end
         end
     end
+    return CompleteCrash(iPlayer, iUnit, iX, iY, 'by script, removed ' .. iRemoved .. ' other units')
+end
 
-    local pLast = FindUnit(iPlayer, iUnit)
-    if pLast ~= nil then
-        pcall(function() UnitManager.Kill(pLast) end)
+-- Human crash, step 1: lock the temple and put one weapon in stock; the UI then orders the strike on the temple's own tile.
+function Commands.Arm(iPlayer, iUnit)
+    local pTemple, pPlayer = ValidateCrash(iPlayer, iUnit)
+    if not pTemple then
+        return false, pPlayer
     end
-    pLast = FindUnit(iPlayer, iUnit)
-    if pLast ~= nil then
-        pLast:SetProperty(KEY_LOCK, nil)
+    if iWeapon < 0 or not SetStock(pPlayer, 1) then
+        return false, 'NO_WEAPON'
+    end
+    pPlayer:SetProperty(KEY_TXN, iUnit)
+    pPlayer:SetProperty(KEY_TXN_TURN, Game.GetCurrentGameTurn())
+    pTemple:SetProperty(KEY_LOCK, 1)
+    pTemple:SetProperty(KEY_ARMED, Game.GetCurrentGameTurn())
+    -- The blast may delete the temple together with its other properties; the tile is kept for the completion step (this session only: a reload disarms).
+    ExposedMembers = ExposedMembers or {}
+    ExposedMembers.TsoDSE_CrashArmedAt = { player = iPlayer, unit = iUnit, x = pTemple:GetX(), y = pTemple:GetY() }
+    Log('player ' .. iPlayer .. ' armed the crash strike of unit ' .. iUnit)
+    return true
+end
+
+-- Human crash, step 2: the engine has fired the weapon (it blasts the tile, units and buildings included); finish the temple.
+function Commands.OnStrikeDone(iPlayer, iUnit)
+    local pPlayer = Players[iPlayer]
+    local pTemple = pPlayer ~= nil and FindUnit(iPlayer, iUnit) or nil
+    local iX, iY
+    if pTemple ~= nil then
+        if pTemple:GetProperty(KEY_ARMED) == nil then
+            return false
+        end
+        iX, iY = pTemple:GetX(), pTemple:GetY()
+    else
+        local tFx = ExposedMembers ~= nil and ExposedMembers.TsoDSE_CrashArmedAt or nil
+        if pPlayer == nil or pPlayer:GetProperty(KEY_TXN) ~= iUnit or tFx == nil or tFx.player ~= iPlayer or tFx.unit ~= iUnit then
+            return false
+        end
+        iX, iY = tFx.x, tFx.y
+    end
+    return CompleteCrash(iPlayer, iUnit, iX, iY, 'by the weapon')
+end
+
+-- An armed strike that never happened (refused, cancelled, a reload in between) is undone at the owner's next turn start.
+local function DisarmStale(iPlayer, pPlayer)
+    local iTemple = pPlayer:GetProperty(KEY_TEMPLE_UNIT)
+    local pTemple = iTemple ~= nil and FindUnit(iPlayer, iTemple) or nil
+    if pTemple ~= nil and pTemple:GetProperty(KEY_ARMED) ~= nil and pTemple:GetProperty(KEY_ARMED) < Game.GetCurrentGameTurn() then
+        pTemple:SetProperty(KEY_ARMED, nil)
+        pTemple:SetProperty(KEY_LOCK, nil)
         pPlayer:SetProperty(KEY_TXN, nil)
         pPlayer:SetProperty(KEY_TXN_TURN, nil)
-        Log('the temple could not be removed, crash abandoned after removing ' .. iRemoved .. ' units')
-        return false, 'KILL_FAILED'
+        SetStock(pPlayer, 0)
+        Log('player ' .. iPlayer .. ' crash strike was not fired, disarmed')
     end
+end
 
-    -- The blast effect is played by the UI contexts (Actions.lua) when this counter moves.
-    ExposedMembers = ExposedMembers or {}
-    local tOld = ExposedMembers.TsoDSE_CrashFx
-    ExposedMembers.TsoDSE_CrashFx = { x = iX, y = iY, seq = (tOld ~= nil and tOld.seq or 0) + 1 }
-    NotifyTempleTerminated(iPlayer)
-    StartWarcry(iPlayer, iX, iY)
-    Log('player ' .. iPlayer .. ' crashed the temple at (' .. iX .. ',' .. iY .. '), removed ' .. iRemoved .. ' other units')
-    return true
+local function OnUnitOperationDeactivated(iOwner, iUnit, hOperation)
+    if UnitOperationTypes == nil or hOperation ~= UnitOperationTypes.WMD_STRIKE or not IsSilverPlayer(iOwner) then
+        return
+    end
+    Commands.OnStrikeDone(iOwner, iUnit)
 end
 
 -- True from the start of a crash until the player's next turn; the temple module must not treat a removal in this window as an ordinary death.
@@ -363,6 +456,7 @@ local function OnPlayerTurn(iPlayer)
             ApplyWarcry(iPlayer)
         end
     end
+    DisarmStale(iPlayer, pPlayer)
     TryAutoCrash(iPlayer, pPlayer)
 end
 
@@ -383,7 +477,12 @@ local function OnBuildWatchtower(iPlayer, iUnit, tParams)
 end
 
 local function OnCrashTemple(iPlayer, iUnit, tParams)
-    local bOk, sReason = Commands.Crash(iPlayer, iUnit)
+    local bOk, sReason
+    if iWeapon >= 0 and Players[iPlayer] ~= nil and Players[iPlayer]:IsHuman() then
+        bOk, sReason = Commands.Arm(iPlayer, iUnit)
+    else
+        bOk, sReason = Commands.Crash(iPlayer, iUnit)
+    end
     if not bOk then
         Log('crash refused for player ' .. tostring(iPlayer) .. ' unit ' .. tostring(iUnit) .. ': ' .. tostring(sReason))
     end
@@ -405,6 +504,12 @@ local function Initialize()
     else
         Log(TEMPLE_UNIT .. ' is not in the database; the crash command stays refused')
     end
+    local tWeapon = GameInfo.WMDs ~= nil and GameInfo.WMDs[WEAPON_TYPE] or nil
+    if tWeapon ~= nil then
+        iWeapon = tWeapon.Index
+    else
+        Log(WEAPON_TYPE .. ' is not in the database; the crash falls back to removing units by script')
+    end
     for tRow in GameInfo.Units() do
         local bStrength = (tRow.Combat or 0) > 0 or (tRow.RangedCombat or 0) > 0 or (tRow.Bombard or 0) > 0
         if MILITARY_FORMATIONS[tRow.FormationClass] and bStrength then
@@ -418,6 +523,7 @@ local function Initialize()
     Subscribe(EVENT_BUILD, function() GameEvents[EVENT_BUILD].Add(OnBuildWatchtower) end)
     Subscribe(EVENT_CRASH, function() GameEvents[EVENT_CRASH].Add(OnCrashTemple) end)
     Subscribe('UnitAddedToMap', function() Events.UnitAddedToMap.Add(OnUnitAdded) end)
+    Subscribe('UnitOperationDeactivated', function() Events.UnitOperationDeactivated.Add(OnUnitOperationDeactivated) end)
     Subscribe('PlayerTurnStarted', function() GameEvents.PlayerTurnStarted.Add(OnPlayerTurn) end)
     -- Second entry point after a load; the handler is safe to repeat.
     Subscribe('PlayerTurnActivated', function() Events.PlayerTurnActivated.Add(OnPlayerTurn) end)

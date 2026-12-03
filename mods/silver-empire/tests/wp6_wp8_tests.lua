@@ -23,8 +23,10 @@ local function BuildGameInfo()
     return {
         Units = MakeInfoTable({ { UnitType = 'UNIT_WARRIOR' }, { UnitType = 'UNIT_TSOD_SILVER_STAR_TEMPLE' } }, 'UnitType'),
         Projects = MakeInfoTable({ { ProjectType = 'PROJECT_OTHER' }, { ProjectType = 'PROJECT_TSOD_SILVER_REFIT_TEMPLE' }, { ProjectType = 'PROJECT_TSOD_SILVER_SETTLE_GARDEN' } }, 'ProjectType'),
-        Technologies = MakeInfoTable({ { TechnologyType = 'TECH_POTTERY' }, { TechnologyType = 'TECH_MACHINERY' } }, 'TechnologyType'),
-        Buildings = MakeInfoTable({ { BuildingType = 'BUILDING_PALACE' }, { BuildingType = 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE' },
+        Technologies = MakeInfoTable({ { TechnologyType = 'TECH_POTTERY' }, { TechnologyType = 'TECH_MACHINERY' }, { TechnologyType = 'TECH_BALLISTICS' }, { TechnologyType = 'TECH_ADVANCED_BALLISTICS' },
+            { TechnologyType = 'TECH_MINING' }, { TechnologyType = 'TECH_WRITING' }, { TechnologyType = 'TECH_ASTROLOGY' } }, 'TechnologyType'),
+        GameSpeeds = MakeInfoTable({ { GameSpeedType = 'GAMESPEED_STANDARD', CostMultiplier = 100 }, { GameSpeedType = 'GAMESPEED_ONLINE', CostMultiplier = 50 } }, 'GameSpeedType'),
+        Buildings = MakeInfoTable({ { BuildingType = 'BUILDING_PALACE' }, { BuildingType = 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5' }, { BuildingType = 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_10' }, { BuildingType = 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_15' },
             { BuildingType = 'BUILDING_TSOD_SILVER_SERENE_GARDEN' }, { BuildingType = 'BUILDING_TSOD_SILVER_GARDEN_RIGHT' },
             { BuildingType = 'BUILDING_TSOD_SILVER_GARDEN_LEGACY' } }, 'BuildingType'),
         CivilizationTraits = MakeInfoTable({ { CivilizationType = 'CIVILIZATION_TSOD_SILVER_EMPIRE', TraitType = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE' } }),
@@ -84,7 +86,12 @@ local function NewPlayer(world, id, civ, human)
     function p:AttachModifierByID(m) table.insert(self.attached, m) end
     function p:GetTechs()
         local me = self
-        return { HasTech = function(_, i) return me.techs[i] == true end }
+        me.boosted = me.boosted or {}
+        return {
+            HasTech = function(_, i) return me.techs[i] == true end,
+            HasBoostBeenTriggered = function(_, i) return me.boosted[i] == true end,
+            TriggerBoost = function(_, i) me.boosted[i] = true; me.boostLog = me.boostLog or {}; table.insert(me.boostLog, i) end,
+        }
     end
     function p:GetCities()
         local me = self
@@ -173,6 +180,7 @@ local function MakeEnv(world)
     env.UnitManager = world.UnitManager
     env.Map = world.Map
     env.Game = world.Game
+    env.GameConfiguration = world.GameConfiguration
     env.Locale = { Lookup = function(k) return k end }
     env.NotificationTypes = { USER_DEFINED_6 = 6, USER_DEFINED_7 = 7 }
     env.NotificationManager = { SendNotification = function(p, t, m, s, x, y) table.insert(world.notes, { player = p, slot = t, message = m }) end }
@@ -208,7 +216,8 @@ local function NewWorld(prev, opts)
         local c4 = NewCity(world, 1, 7, 1, 8)
         world.players[1].cities = { c4 }; world.players[1].capital = c4
     end
-    world.Game = { GetCurrentGameTurn = function() return world.turn end }
+    world.Game = { GetCurrentGameTurn = function() return world.turn end, GetRandNum = function(n) world.rand = ((world.rand or 0) + 1) % n; return world.rand end }
+    world.GameConfiguration = { GetGameSpeedType = function() return world.speed or 0 end }
     world.Events, world.eventHandlers = NewEventTable()
     world.GameEvents = NewEventTable()
     world.exposed = {}
@@ -306,14 +315,14 @@ local function TestUnlockAndLanding()
     check(w.players[0]:GetProperty('TSOD_SILVER_TEMPLE_UNIT_ID') == u.id and w.players[0]:GetProperty('TSOD_SILVER_TEMPLE_GENERATION') == 1, 'unit id and generation are saved')
     check(w.players[0]:GetProperty('TSOD_SILVER_TEMPLE_PENDING') == nil, 'the pending right is spent')
     check(w.exposed.TsoDSE_StarTemple.IsAliveTemple(0, u.id) == true, 'IsAliveTemple is true for the unit')
-    check(Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE') == 1 and w.players[0].capital.buildings[BuildingIndex(w, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE')], 'the faith carrier is created once, in the capital')
+    check(Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5') == 1 and w.players[0].capital.buildings[BuildingIndex(w, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5')], 'the faith carrier is created once, in the capital')
     check(#w.notes == 1 and w.notes[1].message == 'LOC_TSOD_SILVER_TEMPLE_READY_MESSAGE' and w.notes[1].slot == 7, 'one ready notification on slot 7 for the human')
     -- repeats
     CompleteRefit(w, 0, 1)
     CompleteRefit(w, 0, 2, true)
     TurnStart(w, 0); TurnStart(w, 0); w.Events.PlayerTurnActivated.Call(0, false)
     check(Temples(w, 0) == 1 and w.players[0]:GetProperty('TSOD_SILVER_TEMPLE_GENERATION') == 1, 'a second completion, a cancelled one and repeated turn events add no temple')
-    check(Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE') == 1, 'repeated sync keeps one carrier')
+    check(Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5') == 1, 'repeated sync keeps one carrier')
     -- another civ and a Silver AI
     w.Events.CityProjectCompleted.Call(1, 7, ProjectIndex(w, 'PROJECT_TSOD_SILVER_REFIT_TEMPLE'), -1, 1, 8, false)
     check(Temples(w, 1) == 0 and State(w, 1) == 'LOCKED', 'a non-Silver player gets nothing')
@@ -397,7 +406,7 @@ local function TestDeaths()
     RemoveTemple(w, 0)
     check(State(w, 0) == 'TERMINATED', 'combat death (receipt, then removal) terminates')
     check(w.players[0]:GetProperty('TSOD_SILVER_TEMPLE_END_REASON') == 2, 'reason code DEATH is saved')
-    check(Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE') == 0, 'the faith carrier goes with the temple')
+    check(Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5') == 0, 'the faith carrier goes with the temple')
     check(Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 1 and #w.players[0].attached == 1, 'the garden project is opened by both routes')
     check(w.exposed.TsoDSE_StarTemple.IsAliveTemple(0, u.id) == false, 'no longer alive')
     TurnStart(w, 0); TurnStart(w, 0)
@@ -417,7 +426,7 @@ local function TestDeaths()
     TurnStart(w3, 0); TurnStart(w3, 0)
     check(State(w3, 0) == 'ALIVE' and w3.players[0]:GetProperty('TSOD_SILVER_TEMPLE_UNIT_ID') == nil, 'disbanding does not terminate')
     check(Count(w3, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 0 and #w3.players[0].attached == 0, 'disbanding opens no garden project')
-    check(Count(w3, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE') == 0, 'disbanding drops the faith carrier')
+    check(Count(w3, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5') == 0, 'disbanding drops the faith carrier')
     CompleteRefit(w3, 0, 1)
     check(Temples(w3, 0) == 0, 'no second temple after a disband')
 
@@ -497,7 +506,7 @@ local function TestCrash()
     w.Events.UnitRemovedFromMap.Call(0, u.id)
     check(ok == true and State(w, 0) == 'TERMINATED', 'the crash call terminates')
     check(w.players[0]:GetProperty('TSOD_SILVER_TEMPLE_END_REASON') == 1, 'reason code CRASH is saved')
-    check(Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE') == 0 and Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 1, 'carriers follow at once, no turn needed')
+    check(Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5') == 0 and Count(w, 0, 'BUILDING_TSOD_SILVER_GARDEN_RIGHT') == 1, 'carriers follow at once, no turn needed')
     local notes = #w.notes
     check(w.exposed.TsoDSE_StarTemple.OnTempleTerminated(0, 'CRASH') == false and #w.notes == notes, 'a second crash call does nothing')
     check(w.notes[#w.notes].message == 'LOC_TSOD_SILVER_TEMPLE_CRASHED_MESSAGE', 'the crash notification is the garden-open line')
@@ -603,7 +612,7 @@ end
 
 -- A captured city keeps its buildings; the carriers' bonuses follow the owner, so a civ that is not Silver must lose them.
 local function TestCapturedByForeigner()
-    local names = { 'BUILDING_TSOD_SILVER_GARDEN_LEGACY', 'BUILDING_TSOD_SILVER_GARDEN_RIGHT', 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE' }
+    local names = { 'BUILDING_TSOD_SILVER_GARDEN_LEGACY', 'BUILDING_TSOD_SILVER_GARDEN_RIGHT', 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5' }
     local function Give(w)
         for _, n in ipairs(names) do w.players[1].cities[1].buildings[BuildingIndex(w, n)] = true end
     end
@@ -617,7 +626,7 @@ local function TestCapturedByForeigner()
     check(Held(w) == 0, 'a foreign owner that already holds carriers loses them at its turn start')
     local w2 = NewWorld(); LandTemple(w2)
     w2.Events.CityTransfered.Call(0, 1)
-    check(Count(w2, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE') == 1, 'a Silver city keeps its carrier')
+    check(Count(w2, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5') == 1, 'a Silver city keeps its carrier')
 end
 
 local function TestLoad()
@@ -626,17 +635,75 @@ local function TestLoad()
     w = NewWorld(w)
     check(State(w, 0) == 'ALIVE' and w.exposed.TsoDSE_StarTemple.IsAliveTemple(0, id), 'a load keeps the state and the unit')
     TurnStart(w, 0)
-    check(Temples(w, 0) == 1 and Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE') == 1, 'a load does not rebuild the temple or duplicate the carrier')
+    check(Temples(w, 0) == 1 and Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5') == 1, 'a load does not rebuild the temple or duplicate the carrier')
     -- a lost carrier is rebuilt, a surplus one removed
-    w.players[0].capital.buildings[BuildingIndex(w, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE')] = nil
+    w.players[0].capital.buildings[BuildingIndex(w, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5')] = nil
     TurnStart(w, 0)
-    check(Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE') == 1, 'a lost carrier is rebuilt at the turn start')
-    w.players[0].cities[2].buildings[BuildingIndex(w, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE')] = true
+    check(Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5') == 1, 'a lost carrier is rebuilt at the turn start')
+    w.players[0].cities[2].buildings[BuildingIndex(w, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5')] = true
     TurnStart(w, 0)
-    check(Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE') == 1, 'a surplus carrier is removed')
+    check(Count(w, 0, 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5') == 1, 'a surplus carrier is removed')
+end
+
+-- Repair stages and the eureka clock: faith carrier 5/10/15%, a random eureka every 20/15/10 turns (scaled by game speed), none after the temple ends, none twice in a turn.
+local function TestStagesAndEureka()
+    local w = NewWorld(); LandTemple(w)
+    local T = w.exposed.TsoDSE_StarTemple
+    local P = w.players[0]
+    local function Tech(name) return w.GameInfo.Technologies[name].Index end
+    local function Carrier(name) return Count(w, 0, name) end
+    local stage, interval = T.GetStage(0)
+    check(stage == 1 and interval == 20, 'stage 1 and 20 turns after the Refit: ' .. tostring(stage) .. '/' .. tostring(interval))
+    check(Carrier('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5') == 1 and Carrier('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_10') == 0, 'stage 1 holds the 5% carrier')
+    -- the landing counts as the first grant: nothing before 20 turns
+    for i = 1, 19 do w.turn = w.turn + 1; TurnStart(w, 0) end
+    check(P.boostLog == nil, 'no eureka before 20 turns')
+    w.turn = w.turn + 1; TurnStart(w, 0)
+    check(P.boostLog ~= nil and #P.boostLog == 1, 'one eureka on turn 20')
+    TurnStart(w, 0); w.Events.PlayerTurnActivated.Call(0, false)
+    check(#P.boostLog == 1, 'a second activation in the same turn grants nothing')
+    check(w.notes[#w.notes].message == 'LOC_TSOD_SILVER_TEMPLE_EUREKA_MESSAGE', 'the grant is announced')
+    -- Ballistics: 10% and every 15 turns
+    P.techs[Tech('TECH_BALLISTICS')] = true
+    w.turn = w.turn + 1; TurnStart(w, 0)
+    stage, interval = T.GetStage(0)
+    check(stage == 2 and interval == 15, 'stage 2 with Ballistics')
+    check(Carrier('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_10') == 1 and Carrier('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5') == 0, 'the carrier changes to 10%, one carrier only')
+    local n = #P.boostLog
+    for i = 1, 13 do w.turn = w.turn + 1; TurnStart(w, 0) end
+    check(#P.boostLog == n, 'no eureka before 15 turns at stage 2')
+    w.turn = w.turn + 1; TurnStart(w, 0)
+    check(#P.boostLog == n + 1, 'eureka after 15 turns at stage 2')
+    -- Advanced Ballistics: 15% and every 10 turns
+    P.techs[Tech('TECH_ADVANCED_BALLISTICS')] = true
+    w.turn = w.turn + 1; TurnStart(w, 0)
+    stage, interval = T.GetStage(0)
+    check(stage == 3 and interval == 10, 'stage 3 with Advanced Ballistics')
+    check(Carrier('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_15') == 1 and Carrier('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_10') == 0, 'the carrier changes to 15%')
+    -- a technology already researched or already boosted is never picked
+    local before = {}
+    for k in pairs(P.boosted) do before[k] = true end
+    P.techs[Tech('TECH_MINING')] = true; P.boosted[Tech('TECH_MINING')] = nil
+    for i = 1, 40 do w.turn = w.turn + 1; TurnStart(w, 0) end
+    check(P.boosted[Tech('TECH_MINING')] == nil, 'a researched technology gets no eureka')
+    local dup = false
+    for _, i in ipairs(P.boostLog) do local c = 0 for _, j in ipairs(P.boostLog) do if i == j then c = c + 1 end end if c > 1 then dup = true end end
+    check(not dup, 'no technology is boosted twice')
+    -- the temple dies: carrier and clock stop
+    RemoveTemple(w, 0)
+    w.Events.UnitKilledInCombat.Call(0, TheTemple(w, 0) and TheTemple(w, 0).id or 0)
+    local m = #P.boostLog
+    for i = 1, 30 do w.turn = w.turn + 1; TurnStart(w, 0) end
+    check(#P.boostLog == m, 'no eureka without the temple')
+    check(Carrier('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_15') == 0, 'no carrier without the temple')
+    -- game speed scaling: online speed halves the interval
+    local w2 = NewWorld(); w2.speed = 1; LandTemple(w2)
+    local _, i2 = w2.exposed.TsoDSE_StarTemple.GetStage(0)
+    check(i2 == 10, 'online speed: 20 turns become 10 (' .. tostring(i2) .. ')')
 end
 
 TestInitAndContract()
+TestStagesAndEureka()
 TestUnlockAndLanding()
 TestNoRoomAndInterrupted()
 TestLandingOrder()

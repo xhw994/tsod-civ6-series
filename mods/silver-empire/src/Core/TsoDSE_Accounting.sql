@@ -1,5 +1,5 @@
 -- WP5 ledger: binary plot properties instead of buildings, so nothing shows in any building list. Lua keeps the sum of the bits equal to the amount owed now.
--- Property TSOD_SILVER_LEDGER_<FAMILY>_<BIT> = 2^BIT units: GROVE 3 tourism (on the Grove's plot), TOWER 6 culture + 6 tourism and FAVOR 1 support (on the capital's City Center plot).
+-- Property TSOD_SILVER_LEDGER_<FAMILY>_<BIT> = 2^BIT units: GROVE 4 tourism (on the Grove's plot), TOWER 6 culture + 6 tourism and FAVOR 1 support (on the capital's City Center plot).
 
 -- 1. Private modifier types over every district or city; the property requirement picks the marked plot
 INSERT INTO Types (Type, Kind) VALUES
@@ -205,16 +205,16 @@ INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
     ('TSOD_SILVER_LEDGER_FAVOR_6_SUPPORT', 'MODIFIER_TSOD_SILVER_ALL_CITIES_FAVOR', 'REQSET_TSOD_SILVER_LEDGER_FAVOR_6');
 
 INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
-    ('TSOD_SILVER_LEDGER_GROVE_0_TOURISM', 'Amount', '3'),
-    ('TSOD_SILVER_LEDGER_GROVE_1_TOURISM', 'Amount', '6'),
-    ('TSOD_SILVER_LEDGER_GROVE_2_TOURISM', 'Amount', '12'),
-    ('TSOD_SILVER_LEDGER_GROVE_3_TOURISM', 'Amount', '24'),
-    ('TSOD_SILVER_LEDGER_GROVE_4_TOURISM', 'Amount', '48'),
-    ('TSOD_SILVER_LEDGER_GROVE_5_TOURISM', 'Amount', '96'),
-    ('TSOD_SILVER_LEDGER_GROVE_6_TOURISM', 'Amount', '192'),
-    ('TSOD_SILVER_LEDGER_GROVE_7_TOURISM', 'Amount', '384'),
-    ('TSOD_SILVER_LEDGER_GROVE_8_TOURISM', 'Amount', '768'),
-    ('TSOD_SILVER_LEDGER_GROVE_9_TOURISM', 'Amount', '1536'),
+    ('TSOD_SILVER_LEDGER_GROVE_0_TOURISM', 'Amount', '4'),
+    ('TSOD_SILVER_LEDGER_GROVE_1_TOURISM', 'Amount', '8'),
+    ('TSOD_SILVER_LEDGER_GROVE_2_TOURISM', 'Amount', '16'),
+    ('TSOD_SILVER_LEDGER_GROVE_3_TOURISM', 'Amount', '32'),
+    ('TSOD_SILVER_LEDGER_GROVE_4_TOURISM', 'Amount', '64'),
+    ('TSOD_SILVER_LEDGER_GROVE_5_TOURISM', 'Amount', '128'),
+    ('TSOD_SILVER_LEDGER_GROVE_6_TOURISM', 'Amount', '256'),
+    ('TSOD_SILVER_LEDGER_GROVE_7_TOURISM', 'Amount', '512'),
+    ('TSOD_SILVER_LEDGER_GROVE_8_TOURISM', 'Amount', '1024'),
+    ('TSOD_SILVER_LEDGER_GROVE_9_TOURISM', 'Amount', '2048'),
     ('TSOD_SILVER_LEDGER_TOWER_0_TOURISM', 'Amount', '6'),
     ('TSOD_SILVER_LEDGER_TOWER_0_CULTURE', 'YieldType', 'YIELD_CULTURE'),
     ('TSOD_SILVER_LEDGER_TOWER_0_CULTURE', 'Amount', '6'),

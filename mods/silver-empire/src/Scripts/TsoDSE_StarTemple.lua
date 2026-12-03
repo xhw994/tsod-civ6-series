@@ -5,7 +5,11 @@ local TRAIT_CIV = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE'
 local UNIT_TYPE = 'UNIT_TSOD_SILVER_STAR_TEMPLE'
 local PROJECT_TYPE = 'PROJECT_TSOD_SILVER_REFIT_TEMPLE'
 local TECH_TYPE = 'TECH_MACHINERY'
-local CARRIER_TYPE = 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE'
+local CARRIER_TYPES = { 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5', 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_10', 'BUILDING_TSOD_SILVER_TEMPLE_ALIVE_15' }   -- faith +5/10/15% by repair stage
+local TECH_BALLISTICS, TECH_ADV_BALLISTICS = 'TECH_BALLISTICS', 'TECH_ADVANCED_BALLISTICS'
+local EUREKA_TURNS = { 20, 15, 10 }                         -- standard speed, by repair stage; scaled by the game speed cost multiplier
+local KEY_EUREKA_LAST = 'TSOD_SILVER_TEMPLE_EUREKA_LAST'    -- turn of the last grant, or of the landing
+local KEY_EUREKA_TURN = 'TSOD_SILVER_TEMPLE_EUREKA_DONE'    -- last turn this player's check ran, so a reload in the same turn cannot grant twice
 local EVENT_TERMINATED = 'TSOD_SILVER_TEMPLE_TERMINATED'    -- also raised by TsoDSE_Commands when this module is not reachable
 local EVENT_GARDEN = 'TSOD_SILVER_GARDEN_SETTLED'           -- fallback for TsoDSE_SereneGarden
 
@@ -36,7 +40,8 @@ local Temple = {}
 local tSilverCivs = {}
 local tCombatReceipts = {}      -- ["player:unit"] = true, this session only
 local bCombatEventSeen, bKilledEventSeen = false, false
-local iUnitType, iProject, iTech, iCarrier = -1, -1, -1, -1
+local iUnitType, iProject, iTech = -1, -1, -1
+local tCarriers, iBallistics, iAdvBallistics = {}, -1, -1
 local hNotify = nil
 
 local function Log(sText)
@@ -120,29 +125,95 @@ local function CapitalOrFirstCity(iPlayer)
     return nil
 end
 
--- ---------------------------------------------------------------- carrier (faith +15% while the temple lives)
+-- ---------------------------------------------------------------- carrier (faith +5/10/15% while the temple lives)
 
+-- Repair stage 1 from the Refit, 2 with Ballistics, 3 with Advanced Ballistics.
+local function RepairStage(iPlayer)
+    local pTechs = Players[iPlayer]:GetTechs()
+    if iAdvBallistics >= 0 and pTechs:HasTech(iAdvBallistics) then
+        return 3
+    elseif iBallistics >= 0 and pTechs:HasTech(iBallistics) then
+        return 2
+    end
+    return 1
+end
+
+-- Exactly one carrier, the one of the current stage, in the owner's capital while the temple lives; none otherwise.
 local function SyncCarrier(iPlayer)
-    if iCarrier < 0 then
+    if #tCarriers == 0 then
         return
     end
-    local bWant = ReadState(iPlayer) == S.ALIVE and StoredTemple(iPlayer) ~= nil
-    local iHave = 0
+    local bAlive = ReadState(iPlayer) == S.ALIVE and StoredTemple(iPlayer) ~= nil
+    local iWant = bAlive and tCarriers[RepairStage(iPlayer)] or -1
+    local bHaveWanted = false
     for _, pCity in Players[iPlayer]:GetCities():Members() do
-        if pCity:GetBuildings():HasBuilding(iCarrier) then
-            iHave = iHave + 1
-            if (not bWant) or iHave > 1 then
-                pCity:GetBuildings():RemoveBuilding(iCarrier)
-                iHave = iHave - 1
+        for _, iCarrier in ipairs(tCarriers) do
+            if pCity:GetBuildings():HasBuilding(iCarrier) then
+                if iCarrier == iWant and not bHaveWanted then
+                    bHaveWanted = true
+                else
+                    pCity:GetBuildings():RemoveBuilding(iCarrier)
+                end
             end
         end
     end
-    if bWant and iHave == 0 then
+    if iWant >= 0 and not bHaveWanted then
         local pCity = CapitalOrFirstCity(iPlayer)
         if pCity ~= nil then
-            pCity:GetBuildQueue():CreateBuilding(iCarrier)
+            pCity:GetBuildQueue():CreateBuilding(iWant)
         end
     end
+end
+
+-- ---------------------------------------------------------------- eureka (one random technology eureka every 20/15/10 turns while the temple lives)
+
+local function EurekaInterval(iPlayer)
+    local iMultiplier = 100
+    local bOk, tSpeed = pcall(function() return GameInfo.GameSpeeds[GameConfiguration.GetGameSpeedType()] end)
+    if bOk and tSpeed ~= nil and tSpeed.CostMultiplier ~= nil then
+        iMultiplier = tSpeed.CostMultiplier
+    end
+    return math.max(1, math.floor(EUREKA_TURNS[RepairStage(iPlayer)] * iMultiplier / 100 + 0.5))
+end
+
+-- Unresearched technologies whose eureka is not triggered yet.
+local function EurekaCandidates(pPlayer)
+    local pTechs = pPlayer:GetTechs()
+    local tList = {}
+    for tRow in GameInfo.Technologies() do
+        if not pTechs:HasTech(tRow.Index) and not pTechs:HasBoostBeenTriggered(tRow.Index) then
+            table.insert(tList, tRow.Index)
+        end
+    end
+    return tList
+end
+
+local function GrantEureka(iPlayer)
+    local pPlayer = Players[iPlayer]
+    local iTurn = Game.GetCurrentGameTurn()
+    if ReadState(iPlayer) ~= S.ALIVE or StoredTemple(iPlayer) == nil or pPlayer:GetProperty(KEY_EUREKA_TURN) == iTurn then
+        return false
+    end
+    pPlayer:SetProperty(KEY_EUREKA_TURN, iTurn)
+    local iLast = pPlayer:GetProperty(KEY_EUREKA_LAST)
+    if iLast == nil then
+        pPlayer:SetProperty(KEY_EUREKA_LAST, iTurn)
+        return false
+    end
+    if iTurn - iLast < EurekaInterval(iPlayer) then
+        return false
+    end
+    local tList = EurekaCandidates(pPlayer)
+    if #tList == 0 then
+        return false
+    end
+    local iTech = tList[Game.GetRandNum(#tList, 'TsoDSE temple eureka') + 1]
+    pPlayer:GetTechs():TriggerBoost(iTech, 0)
+    pPlayer:SetProperty(KEY_EUREKA_LAST, iTurn)
+    local tTech = GameInfo.Technologies[iTech]
+    Log('player ' .. iPlayer .. ' temple eureka for ' .. tTech.TechnologyType .. ' (stage ' .. RepairStage(iPlayer) .. ')')
+    Notify(iPlayer, 'LOC_TSOD_SILVER_TEMPLE_EUREKA_MESSAGE', 'LOC_TSOD_SILVER_TEMPLE_EUREKA_SUMMARY')
+    return true
 end
 
 local function SyncGarden(iPlayer)
@@ -187,6 +258,7 @@ local function FinishLanding(iPlayer, pUnit)
     pPlayer:SetProperty(KEY_GENERATION, (pPlayer:GetProperty(KEY_GENERATION) or 0) + 1)
     Advance(iPlayer, S.ALIVE)
     pPlayer:SetProperty(KEY_PENDING, nil)
+    pPlayer:SetProperty(KEY_EUREKA_LAST, Game.GetCurrentGameTurn())
     SyncCarrier(iPlayer)
     Notify(iPlayer, 'LOC_TSOD_SILVER_TEMPLE_READY_MESSAGE', 'LOC_TSOD_SILVER_TEMPLE_READY_SUMMARY', pUnit:GetX(), pUnit:GetY())
 end
@@ -229,7 +301,7 @@ end
 
 -- ---------------------------------------------------------------- ending
 
--- ALIVE -> TERMINATED, once. The garden project opens only through this path.
+-- ALIVE -> TERMINATED, once (the eureka clock stops with it). The garden project opens only through this path.
 local function Terminate(iPlayer, sReason)
     local pPlayer = Players[iPlayer]
     if pPlayer == nil or ReadState(iPlayer) ~= S.ALIVE then
@@ -395,6 +467,7 @@ local function OnPlayerTurn(iPlayer)
     end
     TryLand(iPlayer, false)
     SyncCarrier(iPlayer)
+    GrantEureka(iPlayer)
     SyncGarden(iPlayer)
 end
 
@@ -407,6 +480,16 @@ local function OnCityTransfered()
 end
 
 -- ---------------------------------------------------------------- exposed contract
+
+-- Stage 1..3 and the interval in turns, for tests and the console.
+function Temple.GetStage(iPlayer)
+    return RepairStage(iPlayer), EurekaInterval(iPlayer)
+end
+
+-- Test hook: grants the due eureka now when the interval has passed (same rules as the turn start).
+function Temple.GrantEureka(iPlayer)
+    return GrantEureka(iPlayer)
+end
 
 function Temple.GetState(iPlayer)
     return STATE_NAMES[ReadState(iPlayer)]
@@ -449,7 +532,11 @@ local function Initialize()
     iUnitType = IndexOf(GameInfo.Units, UNIT_TYPE)
     iProject = IndexOf(GameInfo.Projects, PROJECT_TYPE)
     iTech = IndexOf(GameInfo.Technologies, TECH_TYPE)
-    iCarrier = IndexOf(GameInfo.Buildings, CARRIER_TYPE)
+    for _, sCarrier in ipairs(CARRIER_TYPES) do
+        table.insert(tCarriers, IndexOf(GameInfo.Buildings, sCarrier))
+    end
+    iBallistics = IndexOf(GameInfo.Technologies, TECH_BALLISTICS)
+    iAdvBallistics = IndexOf(GameInfo.Technologies, TECH_ADV_BALLISTICS)
     if iUnitType < 0 or iProject < 0 then
         Log('unit or project row missing, module disabled')
         return

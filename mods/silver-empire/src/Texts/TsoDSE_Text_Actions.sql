@@ -2,6 +2,8 @@
 -- The refusal keys are shared by the Gameplay report and the disabled tooltip (LOC_TSOD_SILVER_TOWER_FAIL_<KEY>).
 
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
+    ('zh_Hans_CN', 'LOC_WMD_TSOD_SILVER_STAR_FALL_NAME', '群星的落幕'),
+    ('en_US',      'LOC_WMD_TSOD_SILVER_STAR_FALL_NAME', 'Twilight of the Stars'),
     -- Build Watchtower
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_TOWER_BUTTON_NAME', '建造监视塔'),
     ('en_US',      'LOC_TSOD_SILVER_TOWER_BUTTON_NAME', 'Build Watchtower'),
@@ -41,11 +43,11 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_CRASH_BUTTON_NAME', '群星的落幕'),
     ('en_US',      'LOC_TSOD_SILVER_CRASH_BUTTON_NAME', 'Twilight of the Stars'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_CRASH_BUTTON_DESCRIPTION',
-     '坠毁群星圣殿，清除所在单元格及相邻一圈单元格内的所有单位，包括己方、盟友、中立和敌方单位。不破坏城市、区域和改良设施。坠毁后，白银的所有陆、海、空军事单位获得古精灵战吼。'),
+     '坠毁群星圣殿，引爆一枚范围1格的特殊核弹级武器：所在单元格及相邻一圈单元格内的所有单位（包括己方、盟友、中立和敌方）被清除，建筑、区域、改良设施、道路和人口受损，但不留下核辐射。坠毁后，圣殿消失，白银的所有陆、海、空军事单位获得古精灵战吼。'),
     ('en_US',      'LOC_TSOD_SILVER_CRASH_BUTTON_DESCRIPTION',
-     'Crashes the Sacred Stars Temple and removes every unit on its tile and the ring of tiles around it, whether own, allied, neutral or enemy. Cities, districts and improvements are not harmed. Afterwards all Silver land, sea and air military units gain the Ancient Elven War Cry.'),
-    ('zh_Hans_CN', 'LOC_TSOD_SILVER_CRASH_CONFIRM', '圣殿将坠毁，并清除当前格及相邻一格内的所有单位，包括己方、盟友与中立单位。此操作无法撤销。'),
-    ('en_US',      'LOC_TSOD_SILVER_CRASH_CONFIRM', 'The Temple will crash and remove every unit on this tile and the tiles next to it, including own, allied and neutral units. This cannot be undone.'),
+     'Crashes the Sacred Stars Temple as a special weapon of mass destruction with a one-tile blast: every unit on its tile and the ring around it (own, allied, neutral and enemy) is removed, and buildings, districts, improvements, routes and population there are damaged, with no fallout. The Temple is lost, and every Silver land, sea and air military unit gains the Ancient Elven War Cry.'),
+    ('zh_Hans_CN', 'LOC_TSOD_SILVER_CRASH_CONFIRM', '圣殿将坠毁，引爆范围1格的特殊核弹级武器：清除当前格及相邻一格内的所有单位，包括己方、盟友与中立单位，并损毁其中的建筑、改良设施和人口，不留核辐射。此操作无法撤销。'),
+    ('en_US',      'LOC_TSOD_SILVER_CRASH_CONFIRM', 'The Temple will crash as a one-tile weapon of mass destruction: every unit on this tile and the tiles next to it, including own, allied and neutral units, is removed, and buildings, improvements and population there are damaged. There is no fallout. This cannot be undone.'),
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_CRASH_COUNTS', '视野内将被清除的单位：己方{1_Num}个，盟友{2_Num}个，其他{3_Num}个；视野外的单位同样会被清除。[NEWLINE][NEWLINE]是否继续？'),
     ('en_US',      'LOC_TSOD_SILVER_CRASH_COUNTS', 'Visible units to be removed: own {1_Num}, allied {2_Num}, other {3_Num}. Units out of sight are removed as well.[NEWLINE][NEWLINE]Continue?'),
 

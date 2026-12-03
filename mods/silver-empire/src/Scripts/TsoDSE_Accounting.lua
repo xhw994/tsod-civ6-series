@@ -286,7 +286,7 @@ local function ReconcilePlayer(iPlayer, bPayBalance)
         friends = iFriends, allies = iAllies, observed = iObserved,
         favor = iFriends + 2 * iAllies + iObserved,
         towers = iTowers, towerYield = bConservation and iTowers * TOWER_UNIT or 0,
-        groveSum = tRegistry.total, groveTourism = tRegistry.total * 3,
+        groveSum = tRegistry.total, groveTourism = tRegistry.total * (ExposedMembers.TsoDSE_ForestRegistry.TOURISM_PER_PLOT or 4),
     }
     local iTowerBits = bConservation and iTowers or 0
     local iFavorBits = FAVOR_ROUTE == 'CARRIER' and tBreakdown.favor or 0
@@ -423,7 +423,6 @@ local function Initialize()
     Register('events', 'ImprovementAddedToMap', MarkAll)
     Register('events', 'ImprovementRemovedFromMap', MarkAll)
     Register('events', 'ImprovementChanged', MarkAll)
-    Register('events', 'PlotAppealChanged', MarkAll)
     Register('events', 'CivicCompleted', MarkOwner)
     Register('events', 'DiplomacyRelationshipChanged', MarkAll)
     Register('events', 'DiplomacyDeclareWar', MarkAll)
