@@ -1,6 +1,20 @@
 # 白银帝国：待办清单
 
-对应代码提交 `87cfa2e`。第一部分要在 Windows 做（出图、发布）；第二部分是盒子上还能测或做的。
+对应代码提交 `5968de6`（v2.0 重构，看板 #38–#44）。第一部分要在 Windows 做（出图、发布）；第二部分是盒子上还能测或做的。
+
+## 〇、v2.0 重构留给 Windows 的事（盒子不做美术，也不重新生成包）
+
+先拉主分支，再 `python tools/gen_civ6proj.py` 重新生成工程（新增文件已按约定登记：`Core/TsoDSE_Ranger.sql`、`Texts/TsoDSE_Text_Ranger.sql`、`Scripts/TsoDSE_Ranger.lua`、`Scripts/TsoDSE_Covenant.lua`），构建后拷到盒子 `mods-cooked` 和游戏 `Mods`。盒子上的试验包是 12-02 的 45920ee 包加本轮源码文件拼出来的，没有 Windows 构建验证过。
+
+| 项 | 要做什么 | 卡片 |
+|---|---|---|
+| 工程与依赖 | 重新生成工程；`Districts.artdef` 里先祖林地的宿主已从保护区（越南包）改到圣地（`DISTRICT_HOLY_SITE`、`HolySite`、`HolySite_Pillaged`、`HolySite_UnderConstruction`）：构建后看地标、战略视图是否正常；确认文明能力里 `MODIFIER_PLAYER_ADJUST_FEATURE_UNLOCK`（神秘主义提前植树）是否还要求越南与忽必烈包，不要就去掉这条依赖 | #39 |
+| 林海游侠单位图标、肖像 | 现在借官方弓箭手图标（`ICON_UNIT_TSOD_SILVER_RANGER` 别名到 `ICON_UNIT_ARCHER`）。要出 22/32/38/50/80/256 图标和肖像、`_FOW`；出图规格写进 `icon-prompts.md`；原著称呼“高阶游侠” | #40 |
+| 林海游侠地图模型 | 现在没有专属模型（`Units.artdef` 没有登记）。可以先用官方弓箭手或游侠的构件登记 `UnitArtDef`，再按需做专属模型；游侠是弓箭手加侦察兵的混合体，银发在受伤时的外观可以后做 | #40 |
+| 林海游侠首次出场历史时刻图 | 没有登记 `MomentIllustrations`，用默认页；要图的话补 `MOMENT_UNIT_TSOD_SILVER_RANGER` | #40 |
+| 静谧花园奇观模型与弹窗 | 现在是真奇观（`BUILDING_TSOD_SILVER_SERENE_GARDEN`）但没有地图模型和完工影片：`Landmarks.artdef` 和 `WonderMovie.artdef` 要登记；原型可复用官方园林或奇观构件，再按需做专属模型。奇观语录 `LOC_BUILDING_TSOD_SILVER_SERENE_GARDEN_QUOTE` 是原创句子，要不要换成原著原句由 Dylan 定 | #43 |
+| 静谧花园图标 | 沿用 `ICON_BUILDING_TSOD_SILVER_SERENE_GARDEN`；原有项目图标 `ICON_PROJECT_TSOD_SILVER_SETTLE_GARDEN` 不再有引用，可以保留在包里，也可以删 | #43 |
+| 群星圣殿坠毁特效 | 脚本里仍然用 `TSOD_SILVER_TEMPLE_CRASH` 特效；确认爆炸范围 1 格的视觉和新的“掠夺改良、道路、区域”一致 | #42 |
 
 ## 一、Windows 上要做的（按顺序）
 

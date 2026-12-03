@@ -89,10 +89,10 @@ local function SyncOverload(pUnit)
     local iHave = pAbility:GetAbilityCount(ABILITY_BONUS)
     if bWant and iHave < 1 then
         pAbility:ChangeAbilityCount(ABILITY_BONUS, 1)
-        Log('unit ' .. pUnit:GetID() .. ' of player ' .. pUnit:GetOwner() .. ' is below 40% health: +5 strength')
+        Log('unit ' .. pUnit:GetID() .. ' of player ' .. pUnit:GetOwner() .. ' is below 40 percent health: +5 strength')
     elseif (not bWant) and iHave > 0 then
         pAbility:ChangeAbilityCount(ABILITY_BONUS, -iHave)
-        Log('unit ' .. pUnit:GetID() .. ' of player ' .. pUnit:GetOwner() .. ' is above 40% health again')
+        Log('unit ' .. pUnit:GetID() .. ' of player ' .. pUnit:GetOwner() .. ' is above 40 percent health again')
     end
 end
 
