@@ -9,6 +9,7 @@ INSERT INTO Types (Type, Kind) VALUES
     ('PROMOTION_CLASS_TSOD_SILVER_RANGER',            'KIND_PROMOTION_CLASS'),
     ('RESOURCE_TSOD_SILVER_RANGER_SLOT',              'KIND_RESOURCE'),
     ('ABILITY_TSOD_SILVER_SILVER_HAIR',               'KIND_ABILITY'),
+    ('ABILITY_TSOD_SILVER_SILVER_HAIR_BONUS',         'KIND_ABILITY'),
     ('ABILITY_TSOD_SILVER_RANGER_FOREST',             'KIND_ABILITY'),
     ('ABILITY_TSOD_SILVER_RANGER_MACHINERY',          'KIND_ABILITY'),
     ('ABILITY_TSOD_SILVER_RANGER_RIFLING',            'KIND_ABILITY'),
@@ -63,6 +64,7 @@ INSERT INTO TypeTags (Type, Tag) VALUES
     ('UNIT_TSOD_SILVER_RANGER', 'CLASS_RECON'),
     ('UNIT_TSOD_SILVER_RANGER', 'CLASS_TSOD_SILVER_RANGER'),
     ('ABILITY_TSOD_SILVER_SILVER_HAIR',       'CLASS_TSOD_SILVER_RANGER'),
+    ('ABILITY_TSOD_SILVER_SILVER_HAIR_BONUS', 'CLASS_TSOD_SILVER_RANGER'),
     ('ABILITY_TSOD_SILVER_RANGER_FOREST',     'CLASS_TSOD_SILVER_RANGER'),
     ('ABILITY_TSOD_SILVER_RANGER_MACHINERY',  'CLASS_TSOD_SILVER_RANGER'),
     ('ABILITY_TSOD_SILVER_RANGER_RIFLING',    'CLASS_TSOD_SILVER_RANGER'),
@@ -76,32 +78,23 @@ INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
 INSERT INTO TraitModifiers (TraitType, ModifierId) VALUES
     ('TRAIT_CIVILIZATION_UNIT_TSOD_SILVER_RANGER', 'TSOD_SILVER_RANGER_FAITH_PURCHASE');
 
-INSERT INTO MomentIllustrations (MomentIllustrationType, MomentDataType, GameDataType, Texture)
-VALUES ('MOMENT_ILLUSTRATION_UNIQUE_UNIT', 'MOMENT_DATA_UNIT', 'UNIT_TSOD_SILVER_RANGER', 'MOMENT_UNIT_TSOD_SILVER_RANGER');
-
--- 5. Silver Hair Overload (innate ability): wounds do not lower its strength, and below 40% health (60 damage or more) it gains +5 strength.
--- The no-reduction modifier is the official Samurai one; the +5 uses the damage requirement of the official Vulture set, here on the unit itself.
+-- No first-unit moment illustration yet (Windows list): the default moment page is used.
+-- 5. Silver Hair Overload: wounds do not lower its strength (the official Samurai modifier, an innate ability), and below 40% health (60 damage or more)
+-- it gains +5 strength. The +5 is an Inactive ability that Scripts/TsoDSE_Ranger.lua grants and takes back with the unit's damage:
+-- the damage requirement REQUIREMENT_UNIT_DAMAGE_MINIMUM asks about the opponent in a combat modifier (official Vulture), as three variants showed in the game test.
 INSERT INTO UnitAbilities (UnitAbilityType, Name, Description, Inactive, ShowFloatTextWhenEarned, Permanent) VALUES
-    ('ABILITY_TSOD_SILVER_SILVER_HAIR', 'LOC_ABILITY_TSOD_SILVER_SILVER_HAIR_NAME', 'LOC_ABILITY_TSOD_SILVER_SILVER_HAIR_DESCRIPTION', 0, 0, 1);
+    ('ABILITY_TSOD_SILVER_SILVER_HAIR', 'LOC_ABILITY_TSOD_SILVER_SILVER_HAIR_NAME', 'LOC_ABILITY_TSOD_SILVER_SILVER_HAIR_DESCRIPTION', 0, 0, 1),
+    ('ABILITY_TSOD_SILVER_SILVER_HAIR_BONUS', 'LOC_ABILITY_TSOD_SILVER_SILVER_HAIR_BONUS_NAME', 'LOC_ABILITY_TSOD_SILVER_SILVER_HAIR_BONUS_DESCRIPTION', 1, 0, 0);
 
-INSERT INTO Requirements (RequirementId, RequirementType) VALUES
-    ('REQ_TSOD_SILVER_UNIT_BELOW_40_HEALTH', 'REQUIREMENT_UNIT_DAMAGE_MINIMUM');
-INSERT INTO RequirementArguments (RequirementId, Name, Value) VALUES
-    ('REQ_TSOD_SILVER_UNIT_BELOW_40_HEALTH', 'MinimumAmount', '60');
-INSERT INTO RequirementSets (RequirementSetId, RequirementSetType) VALUES
-    ('REQSET_TSOD_SILVER_UNIT_BELOW_40_HEALTH', 'REQUIREMENTSET_TEST_ALL');
-INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
-    ('REQSET_TSOD_SILVER_UNIT_BELOW_40_HEALTH', 'REQ_TSOD_SILVER_UNIT_BELOW_40_HEALTH');
-
-INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
-    ('TSOD_SILVER_SILVER_HAIR_STRENGTH', 'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH', 'REQSET_TSOD_SILVER_UNIT_BELOW_40_HEALTH');
+INSERT INTO Modifiers (ModifierId, ModifierType) VALUES
+    ('TSOD_SILVER_SILVER_HAIR_STRENGTH', 'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH');
 INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('TSOD_SILVER_SILVER_HAIR_STRENGTH', 'Amount', '5');
 INSERT INTO ModifierStrings (ModifierId, Context, Text) VALUES
     ('TSOD_SILVER_SILVER_HAIR_STRENGTH', 'Preview', 'LOC_ABILITY_TSOD_SILVER_SILVER_HAIR_PREVIEW');
 INSERT INTO UnitAbilityModifiers (UnitAbilityType, ModifierId) VALUES
     ('ABILITY_TSOD_SILVER_SILVER_HAIR', 'SAMURAI_NO_REDUCTION_DAMAGE'),
-    ('ABILITY_TSOD_SILVER_SILVER_HAIR', 'TSOD_SILVER_SILVER_HAIR_STRENGTH');
+    ('ABILITY_TSOD_SILVER_SILVER_HAIR_BONUS', 'TSOD_SILVER_SILVER_HAIR_STRENGTH');
 
 -- 6. Woods and rainforest cost it nothing to enter (the official Ranger promotion's own modifier, once for each feature),
 -- and ranged strength by technology: 25 -> 40 (Machinery) -> 60 (Rifling) -> 75 (Ballistics). Base-strength modifiers move the melee number only,

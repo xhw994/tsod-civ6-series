@@ -10,7 +10,6 @@ VALUES
     ('ABILITY_TSOD_SILVER_TEMPLE_ADV_BALLISTICS',         'KIND_ABILITY'),
     ('PROJECT_TSOD_SILVER_REFIT_TEMPLE',                  'KIND_PROJECT'),
     ('MODIFIER_PLAYER_ALLOW_PROJECT_TSOD_SILVER_TEMPLE',  'KIND_MODIFIER'),
-    ('WMD_TSOD_SILVER_STAR_FALL',                         'KIND_WMD'),
     ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5',               'KIND_BUILDING'),
     ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_10',              'KIND_BUILDING'),
     ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_15',              'KIND_BUILDING');
@@ -29,14 +28,14 @@ VALUES
 -- Plain ranged attack (not bombard): melee 50 is the Combat column, ranged 60 is RangedCombat. Cost/PrereqTech are inert with CanTrain=0.
 INSERT INTO Units
     (UnitType, Name, Description, TraitType, Cost, Maintenance, BaseMoves, BaseSightRange, ZoneOfControl,
-     Domain, Combat, RangedCombat, Range, FormationClass, PromotionClass, AdvisorType, CanTrain, MustPurchase, WMDCapable)
+     Domain, Combat, RangedCombat, Range, FormationClass, PromotionClass, AdvisorType, CanTrain, MustPurchase)
 VALUES
     ('UNIT_TSOD_SILVER_STAR_TEMPLE',
      'LOC_UNIT_TSOD_SILVER_STAR_TEMPLE_NAME',
      'LOC_UNIT_TSOD_SILVER_STAR_TEMPLE_DESCRIPTION',
      'TRAIT_CIVILIZATION_UNIT_TSOD_SILVER_STAR_TEMPLE',
      500, 6, 1, 3, 0,
-     'DOMAIN_LAND', 50, 60, 2, 'FORMATION_CLASS_LAND_COMBAT', 'PROMOTION_CLASS_RANGED', 'ADVISOR_CONQUEST', 0, 0, 1);
+     'DOMAIN_LAND', 50, 60, 2, 'FORMATION_CLASS_LAND_COMBAT', 'PROMOTION_CLASS_RANGED', 'ADVISOR_CONQUEST', 0, 0);
 
 -- One giant platform must not join a corps or army (the Giant Death Robot has the same row).
 INSERT INTO Units_XP2 (UnitType, CanFormMilitaryFormation)
@@ -219,12 +218,3 @@ VALUES
     ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_5',  'TSOD_SILVER_TEMPLE_FAITH_5'),
     ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_10', 'TSOD_SILVER_TEMPLE_FAITH_10'),
     ('BUILDING_TSOD_SILVER_TEMPLE_ALIVE_15', 'TSOD_SILVER_TEMPLE_FAITH_15');
-
--- 7. The crash weapon (Twilight of the Stars): a one-tile special WMD with no fallout. Weapon stock is 0 except during a crash:
--- Lua adds one weapon when the crash starts and removes it afterwards (Scripts/TsoDSE_Commands.lua). Values copy Typhon's Annihilation Scar
--- (WMD_TSOD_ANNIHILATION_SCAR) except that it also hits improvements, routes and population, and ICBMStrikeRange 1 lets the temple strike its own tile.
-INSERT INTO WMDs
-    (WeaponType, Name, BlastRadius, FalloutDuration, AffectPopulation, AffectImprovements, AffectBuildings,
-     AffectUnits, AffectResources, AffectRoutes, ICBMStrikeRange, Maintenance)
-VALUES
-    ('WMD_TSOD_SILVER_STAR_FALL', 'LOC_WMD_TSOD_SILVER_STAR_FALL_NAME', 1, 0, 1, 1, 1, 1, 0, 1, 1, 0);

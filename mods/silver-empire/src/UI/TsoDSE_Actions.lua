@@ -184,35 +184,10 @@ local function CountVisibleVictims(pUnit)
     return iOwn, iAllied, iOther
 end
 
--- The crash is a WMD strike on the temple's own tile: the script command arms one weapon, the strike is ordered once the engine reports it usable.
-local m_StrikeTries = 0
-local m_StrikeUnit = nil
-
-local function TryStrike()
-    local pUnit = m_StrikeUnit ~= nil and Players[Game.GetLocalPlayer()]:GetUnits():FindID(m_StrikeUnit) or nil
-    local tWeapon = GameInfo.WMDs ~= nil and GameInfo.WMDs["WMD_TSOD_SILVER_STAR_FALL"] or nil
-    if pUnit == nil or tWeapon == nil or m_StrikeTries <= 0 then
-        m_StrikeUnit = nil
-        return
-    end
-    m_StrikeTries = m_StrikeTries - 1
-    local tParams = {}
-    tParams[UnitOperationTypes.PARAM_X] = pUnit:GetX()
-    tParams[UnitOperationTypes.PARAM_Y] = pUnit:GetY()
-    tParams[UnitOperationTypes.PARAM_WMD_TYPE] = tWeapon.Index
-    if UnitManager.CanStartOperation(pUnit, UnitOperationTypes.WMD_STRIKE, nil, tParams) then
-        UnitManager.RequestOperation(pUnit, UnitOperationTypes.WMD_STRIKE, tParams)
-        Log("crash strike requested at (" .. pUnit:GetX() .. "," .. pUnit:GetY() .. ")")
-        m_StrikeUnit = nil
-    end
-end
-
 local function OnCrashConfirmed()
     local pUnit = SelectedLocalUnit()
     if pUnit ~= nil and pUnit:GetType() == m_TempleType then
         SendCommand(pUnit, EVENT_CRASH, false)
-        m_StrikeUnit = pUnit:GetID()
-        m_StrikeTries = 180
     end
 end
 
@@ -326,9 +301,6 @@ local function PlayCrashEffect()
 end
 
 local function OnUpdate()
-    if m_StrikeUnit ~= nil then
-        TryStrike()
-    end
     PlayCrashEffect()
     if m_bDirty then
         Refresh()

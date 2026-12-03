@@ -76,6 +76,8 @@ local function BuildMap()
             function p:GetDistrictType() return self.district end
             function p:GetImprovementType() return self.improvement end
             function p:IsImprovementPillaged() return self.pillaged end
+            function p:GetRouteType() return self.route or -1 end
+            function p:IsRoutePillaged() return self.routePillaged == true end
             function p:GetProperty(k) local v = self.props[k]; if v == nil then return end; return v end
             function p:SetProperty(k, v) self.props[k] = v end
             plots[p.index] = p
@@ -181,6 +183,19 @@ local function SetupWorld()
             table.insert(W.queue, { 'E:ImprovementChanged', plot.x, plot.y, idx, owner, -1, plot.pillaged, false })
         end,
     }
+    DefenseTypes = { DISTRICT_GARRISON = 1, DISTRICT_OUTER = 2 }
+    ImprovementBuilder.SetImprovementPillaged = function(plot, b) plot.pillaged = b; W.blast = W.blast or {}; table.insert(W.blast, 'improvement ' .. plot.x .. ',' .. plot.y) end
+    RouteBuilder = { SetRoutePillaged = function(plot, b) plot.routePillaged = b; W.blast = W.blast or {}; table.insert(W.blast, 'route ' .. plot.x .. ',' .. plot.y) end }
+    CityManager = { GetDistrictAt = function(x, y)
+        local d = W.districts and W.districts[x .. ',' .. y]
+        if d == nil then return nil end
+        function d:GetCity() return self.city end
+        function d:GetMaxDamage(t) return t == 1 and 200 or 100 end
+        function d:SetDamage(t, v) self.damage[t] = v end
+        function d:IsPillaged() return self.pillaged end
+        function d:SetPillaged(b) self.pillaged = b end
+        return d
+    end }
     UnitManager = {
         Kill = function(u)
             if W.killFails[u.id] then return end
@@ -530,8 +545,24 @@ local function TestCrash()
         table.insert(log, { p, reason, goneAlready = silver:GetUnits():FindID(temple.id) == nil, killedBefore = #W.kills })
     end
     local alive = {}
+    -- terrain around the temple: an improvement, a route, a city centre, a plain district, and the same one tile too far
+    local tx, ty = temple:GetX(), temple:GetY()
+    local function Ring(dir) local nx, ny = Neighbor(tx, ty, dir); return Map.GetPlot(nx, ny) end
+    local pImp, pRoute, pCity, pDist = Ring(0), Ring(1), Ring(2), Ring(3)
+    pImp.improvement = 4; pRoute.route = 0
+    pCity.city = true; pCity.district = 0
+    pDist.district = 5
+    local city = { pop = 8, GetPopulation = function(self) return self.pop end, ChangePopulation = function(self, n) self.pop = self.pop + n end }
+    W.districts = {}
+    W.districts[pCity.x .. ',' .. pCity.y] = { city = city, damage = {} }
+    W.districts[pDist.x .. ',' .. pDist.y] = { city = city, damage = {} }
+    local far = Map.GetPlot(tx + 3, ty); far.improvement = 4
     local ok = ExposedMembers.TsoDSE_Commands.Crash(0, temple.id)
     check(ok == true, 'the crash runs')
+    check(pImp.pillaged == true and pRoute.routePillaged == true and far.pillaged == false, 'improvements and routes within one tile are pillaged, those further out are not')
+    local dc, dd = W.districts[pCity.x .. ',' .. pCity.y], W.districts[pDist.x .. ',' .. pDist.y]
+    check(dc.damage[1] == 200 and dc.damage[2] == 100 and city.pop == 4, 'a city centre in range loses its defences and half its population')
+    check(dd.pillaged == true and dd.damage[1] == nil, 'a plain district is pillaged')
     check(ExposedMembers.TsoDSE_CrashFx ~= nil and ExposedMembers.TsoDSE_CrashFx.seq == 1 and ExposedMembers.TsoDSE_CrashFx.x == temple:GetX() and ExposedMembers.TsoDSE_CrashFx.y == temple:GetY(), 'the blast effect counter and tile are set for the UI')
     for name, u in pairs(c) do alive[name] = u.owner:GetUnits():FindID(u.id) ~= nil end
     check(not alive.centerOwn and not alive.centerEnemy and not alive.ringBuilder and not alive.ringMinor and not alive.ringSea and not alive.ringAir,

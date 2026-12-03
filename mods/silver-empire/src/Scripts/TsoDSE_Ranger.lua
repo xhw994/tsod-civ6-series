@@ -1,3 +1,4 @@
+-- WP16 Forest Ranger (Gameplay): the cap below, and the Silver Hair Overload bonus.
 -- WP16 Forest Ranger cap (Gameplay): the Silver player may hold no more Forest Rangers than it has finished Ancestral Forests.
 -- The unit costs one hidden strategic resource; this script keeps that stockpile equal to (finished Groves - living Rangers), so the engine refuses
 -- production and purchase beyond the cap and a Ranger lost in battle frees its place again. Stateless: every pass is computed from the map and the unit list.
@@ -6,6 +7,8 @@ local TRAIT_CIV = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE'
 local UNIT_TYPE = 'UNIT_TSOD_SILVER_RANGER'
 local DISTRICT_TYPE = 'DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE'
 local RESOURCE_TYPE = 'RESOURCE_TSOD_SILVER_RANGER_SLOT'
+local ABILITY_BONUS = 'ABILITY_TSOD_SILVER_SILVER_HAIR_BONUS'   -- +5 strength, granted while the unit has 60 damage or more
+local OVERLOAD_DAMAGE = 60
 
 local Ranger = {}
 local tSilverCivs = {}
@@ -23,6 +26,9 @@ local function IsSilver(iPlayer)
 end
 
 -- Finished, unpillaged Ancestral Forests of the player.
+-- Test and console hook.
+function Ranger.SyncOverload(pUnit) SyncOverload(pUnit) end
+
 function Ranger.CountGroves(iPlayer)
     local iCount = 0
     for _, pDistrict in Players[iPlayer]:GetDistricts():Members() do
@@ -71,8 +77,43 @@ function Ranger.Reconcile(iPlayer)
     return nil
 end
 
+-- ---------------------------------------------------------------- Silver Hair Overload
+
+-- The ability count is set to 1 or 0 from the damage, so repeating a call or loading a game changes nothing.
+local function SyncOverload(pUnit)
+    if pUnit == nil or pUnit:GetType() ~= iUnit then
+        return
+    end
+    local pAbility = pUnit:GetAbility()
+    local bWant = pUnit:GetDamage() >= OVERLOAD_DAMAGE
+    local iHave = pAbility:GetAbilityCount(ABILITY_BONUS)
+    if bWant and iHave < 1 then
+        pAbility:ChangeAbilityCount(ABILITY_BONUS, 1)
+        Log('unit ' .. pUnit:GetID() .. ' of player ' .. pUnit:GetOwner() .. ' is below 40% health: +5 strength')
+    elseif (not bWant) and iHave > 0 then
+        pAbility:ChangeAbilityCount(ABILITY_BONUS, -iHave)
+        Log('unit ' .. pUnit:GetID() .. ' of player ' .. pUnit:GetOwner() .. ' is above 40% health again')
+    end
+end
+
+local function OnUnitDamageChanged(iPlayer, iUnitID)
+    local pPlayer = Players[iPlayer]
+    if pPlayer ~= nil and IsSilver(iPlayer) then
+        SyncOverload(pPlayer:GetUnits():FindID(iUnitID))
+    end
+end
+
+local function SyncAllOverload(iPlayer)
+    for _, pUnit in Players[iPlayer]:GetUnits():Members() do
+        SyncOverload(pUnit)
+    end
+end
+
 local function OnPlayerTurn(iPlayer)
     Ranger.Reconcile(iPlayer)
+    if IsSilver(iPlayer) and iUnit >= 0 then
+        SyncAllOverload(iPlayer)
+    end
 end
 
 -- Unit and district events carry the owner first.
@@ -111,6 +152,7 @@ local function Initialize()
     Subscribe('PlayerTurnStarted', function() GameEvents.PlayerTurnStarted.Add(OnPlayerTurn) end)
     Subscribe('PlayerTurnActivated', function() Events.PlayerTurnActivated.Add(OnPlayerTurn) end)
     Subscribe('UnitAddedToMap', function() Events.UnitAddedToMap.Add(OnOwnerEvent) end)
+    Subscribe('UnitDamageChanged', function() Events.UnitDamageChanged.Add(OnUnitDamageChanged) end)
     Subscribe('UnitRemovedFromMap', function() Events.UnitRemovedFromMap.Add(OnOwnerEvent) end)
     Subscribe('DistrictAddedToMap', function() Events.DistrictAddedToMap.Add(OnOwnerEvent) end)
     Subscribe('DistrictRemovedFromMap', function() Events.DistrictRemovedFromMap.Add(OnOwnerEvent) end)

@@ -30,7 +30,8 @@ local function NewWorld()
         function p:GetProperty(k) return self.props[k] end
         function p:SetProperty(k, v) self.props[k] = v end
         function p:AttachModifierByID(m) table.insert(self.attached, m) end
-        function p:GetUnits() local me = self; return { Members = function() return ipairs(me.units) end } end
+        function p:GetUnits() local me = self; return { Members = function() return ipairs(me.units) end,
+            FindID = function(_, id) for _, u in ipairs(me.units) do if u.id == id then return u end end end } end
         function p:GetDistricts() local me = self; return { Members = function() return ipairs(me.districts) end } end
         function p:GetResources() local me = self; return {
             GetResourceAmount = function(_, i) return me.res[i] or 0 end,
@@ -82,7 +83,14 @@ local function Grove(p, complete, pillaged)
     table.insert(p.districts, d); return d
 end
 local function Ranger(p)
-    local u = { type = 1 }; function u:GetType() return self.type end
+    local u = { type = 1, damage = 0, abilities = {}, id = #p.units + 1, owner = p.id }
+    function u:GetType() return self.type end
+    function u:GetID() return self.id end
+    function u:GetOwner() return self.owner end
+    function u:GetDamage() return self.damage end
+    function u:GetAbility() local me = self; return {
+        GetAbilityCount = function(_, n) return me.abilities[n] or 0 end,
+        ChangeAbilityCount = function(_, n, d) me.abilities[n] = (me.abilities[n] or 0) + d end } end
     table.insert(p.units, u); return u
 end
 local function Slots(w) return w.players[0].res[1] or 0 end
@@ -120,6 +128,34 @@ local function TestRanger()
     w2.GameEvents.PlayerTurnStarted.Call(0)
     check(Slots(w2) == 1, 'the turn start rewrites a stale stockpile')
     check(w2.exposed.TsoDSE_Ranger.Reconcile(1) == nil and (w2.players[1].res[1] or 0) == 0, 'another civilization is never touched')
+end
+
+local function TestOverload()
+    local w = NewWorld(); Load(w, 'src/Scripts/TsoDSE_Ranger.lua')
+    local p = w.players[0]
+    local u = Ranger(p)
+    local B = 'ABILITY_TSOD_SILVER_SILVER_HAIR_BONUS'
+    u.damage = 59; w.Events.UnitDamageChanged.Call(0, u.id, 59, 0)
+    check((u.abilities[B] or 0) == 0, 'no bonus at 59 damage')
+    u.damage = 60; w.Events.UnitDamageChanged.Call(0, u.id, 60, 59)
+    check(u.abilities[B] == 1, 'the bonus comes at 60 damage')
+    u.damage = 90; w.Events.UnitDamageChanged.Call(0, u.id, 90, 60); w.Events.UnitDamageChanged.Call(0, u.id, 90, 90)
+    check(u.abilities[B] == 1, 'a repeated event does not stack it')
+    u.damage = 30; w.Events.UnitDamageChanged.Call(0, u.id, 30, 90)
+    check(u.abilities[B] == 0, 'healing above 40% takes it back')
+    u.damage = 70; w.GameEvents.PlayerTurnStarted.Call(0)
+    check(u.abilities[B] == 1, 'the turn start finds a unit that crossed the line without an event')
+    local o = Ranger(w.players[1]); o.damage = 80; w.Events.UnitDamageChanged.Call(1, o.id, 80, 0)
+    check((o.abilities[B] or 0) == 0, 'another civilization\'s unit never gets it')
+    local warrior = { type = 0, damage = 80, id = 99, owner = 0 }
+    function warrior:GetType() return self.type end
+    function warrior:GetID() return self.id end
+    function warrior:GetOwner() return self.owner end
+    function warrior:GetDamage() return self.damage end
+    function warrior:GetAbility() return { GetAbilityCount = function() return 0 end, ChangeAbilityCount = function() error('must not be called') end } end
+    table.insert(p.units, warrior)
+    w.Events.UnitDamageChanged.Call(0, 99, 80, 0)
+    check(true, 'a non-Ranger of Silver is left alone')
 end
 
 -- ------------------------------------------------------------------ Covenant
@@ -169,6 +205,7 @@ local function TestVisibility()
 end
 
 TestRanger()
+TestOverload()
 TestCovenant()
 TestVisibility()
 io.write(string.format('v2: %d passed, %d failed\n', passes, failures))

@@ -20,6 +20,10 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('en_US',      'LOC_ABILITY_TSOD_SILVER_SILVER_HAIR_NAME', 'Silver Hair Overload'),
     ('zh_Hans_CN', 'LOC_ABILITY_TSOD_SILVER_SILVER_HAIR_DESCRIPTION', '受伤不降低战斗力；生命值低于40%时，战斗力+5。'),
     ('en_US',      'LOC_ABILITY_TSOD_SILVER_SILVER_HAIR_DESCRIPTION', 'Wounds do not lower Combat Strength. Below 40% health, +5 Combat Strength.'),
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_SILVER_SILVER_HAIR_BONUS_NAME', '银发超载'),
+    ('en_US',      'LOC_ABILITY_TSOD_SILVER_SILVER_HAIR_BONUS_NAME', 'Silver Hair Overload'),
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_SILVER_SILVER_HAIR_BONUS_DESCRIPTION', '生命值低于40%，战斗力+5。'),
+    ('en_US',      'LOC_ABILITY_TSOD_SILVER_SILVER_HAIR_BONUS_DESCRIPTION', 'Below 40% health: +5 Combat Strength.'),
     ('zh_Hans_CN', 'LOC_ABILITY_TSOD_SILVER_SILVER_HAIR_PREVIEW', '+{1_Amount} 银发超载'),
     ('en_US',      'LOC_ABILITY_TSOD_SILVER_SILVER_HAIR_PREVIEW', '+{1_Amount} Silver Hair Overload'),
 

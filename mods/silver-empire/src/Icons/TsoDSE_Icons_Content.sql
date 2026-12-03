@@ -119,3 +119,7 @@ INSERT INTO IconTextureAtlases (Name, IconSize, IconsPerRow, IconsPerColumn, Fil
     ('ICON_ATLAS_UNITOPERATION_TSOD_SILVER_CRASH', 256, 1, 1, 'ICON_UNITOPERATION_TSOD_SILVER_CRASH_256');
 INSERT INTO IconDefinitions (Name, Atlas, "Index") VALUES ('ICON_UNITOPERATION_TSOD_SILVER_CRASH', 'ICON_ATLAS_UNITOPERATION_TSOD_SILVER_CRASH', 0);
 
+-- Forest Ranger: the official Archer icons stand in until the Ranger art exists (Windows list).
+INSERT INTO IconAliases (Name, OtherName) VALUES
+    ('ICON_UNIT_TSOD_SILVER_RANGER', 'ICON_UNIT_ARCHER'),
+    ('ICON_UNIT_TSOD_SILVER_RANGER_PORTRAIT', 'ICON_UNIT_ARCHER_PORTRAIT');
