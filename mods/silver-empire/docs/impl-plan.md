@@ -100,8 +100,8 @@ TSODSilverEmpire/
 |---|---|---|---|
 | WP0 工程与统筹 | — | civ6proj、Art.xml、docs/ids、测试框架登记 | 全部结构 |
 | WP1 文明与领袖 | WP0 | Core/TsoDSE_Civilization.sql、Leader.sql、Colors.sql、Config.sql | §0/1/11 |
-| WP2 文明能力 | WP1 | Core/TsoDSE_CivTrait.sql、Scripts/TsoDSE_Heritage.lua | §4 |
-| WP3 先祖林地 | WP1 | Core/TsoDSE_District.sql、Scripts/TsoDSE_ForestRegistry.lua | §6.2 |
+| WP2 文明能力 | WP1 | Core/TsoDSE_CivTrait.sql（林格地块与区域格产出、林上宜居、增长）、Scripts/TsoDSE_Heritage.lua | §4 |
+| WP3 先祖林地 | WP1 | Core/TsoDSE_District.sql（含 Compat_Sorin 共用的城市区域产出类型）、Scripts/TsoDSE_ForestRegistry.lua | §6.2 |
 | 保留地貌 | WP1 | Scripts/TsoDSE_FeatureKeep.lua | 文明能力：区域、奇观、新城不移除森林/雨林 |
 | WP4 监视塔 | WP1＋WP7命令契约 | Core/TsoDSE_Watchtower.sql、Scripts/TsoDSE_Watchtower.lua | §6.3 |
 | WP5 旅游/外交账本 | WP2/3/4 | Core/TsoDSE_Accounting.sql、Scripts/TsoDSE_Accounting.lua | §5/6.2/6.3 |
@@ -135,8 +135,8 @@ Texts 按包分为 `TsoDSE_Text_<包名>.sql`。Art.xml 和图集总体登记由
 |---|---|---|
 | T01 | 重载、连续回合、镜像白银 | 遗产每玩家一次，不重抽，不补前置 |
 | T02 | 无林/奇数林圣地＋经典/职业道德 | 每林总计1且政策/生产正确，无1.5误叠 |
-| T03 | 0/1/2先祖林地共享林格 | 白银额外奖励不重复，跨城/外国来源正确 |
-| T04 | 行会/保护地球/避难所先后次序 | 4→6→13核心锤及晚期文信正确，既有/新造建筑都响应 |
+| T03 | 先祖林地相邻0–6个迷人格；建古树林前后；与别城林地共用相邻格 | 信仰＝2N，古树林后生产＝2N；格子魅力变化即时更新；别城林地旁的本城地块按已知局限计入 |
+| T04 | 古树林、避难所先后次序；既有与新建城市 | 古树林后才有生产；避难所后林地每回合+4大音乐家点数、避难所有3个音乐巨作槽位；建筑先后与新城都响应 |
 | T05 | 种树/砍树/修路/改良/掠夺 | 自然产出、魅力和额外旅游及时更新，未工作林地仍有旅游 |
 | T06 | 塔本国/中立/开放边界/交战地 | 合法性在扣次数之前判定，失败无损 |
 | T07 | 升级/读档/塔换主/同格重建 | 次数不补、原建造者不串、旧代次收益清零 |
@@ -150,6 +150,7 @@ Texts 按包分为 `TsoDSE_Text_<包名>.sql`。Art.xml 和图集总体登记由
 | T15 | AI与多人 | AI能取得/使用核心内容，规则同步、无本地随机差异 |
 | T16 | 主动坠毁后古精灵战吼；期间造新单位、读档、到期；战死/解散对照 | 陆海空军事单位+5，新单位补挂，读档不重挂，到期全部撤掉；战死与解散不触发 |
 | T17 | 誓约石环：白银建/AI建/被占领 | 建造者外交胜利点+2、同盟点数增速可见；被占领随城市转移 |
+| T18 | 林格产出、雨林魅力、林上宜居与增长 | 树林/雨林+1食物，迷人再+1文化、惊艳再+3信仰，伐木场格照拿，区域格与市中心不重复；雨林旁格子魅力不降；林上市中心、区域、奇观各+1宜居，雨林上不给；市中心不在林上的城市增长−30%，林上城不扣 |
 
 没有实机日志就标“未测”，不得把数学脚本通过当作T01–T15通过。
 
@@ -164,7 +165,7 @@ Texts 按包分为 `TsoDSE_Text_<包名>.sql`。Art.xml 和图集总体登记由
 | E01 A | G/Base/Assets/Gameplay/Data/Buildings.xml:509–510,892–894 | 空中花园城市增长15；负数须白银实测 |
 | E02 A | G/DLC/KublaiKhan_Vietnam/Data/KublaiKhan_Vietnam_Civilizations.xml:184及其Modifiers | 早植树解锁效果，不等于免费建造者 |
 | E03 A | G/DLC/VikingsScenario/Scripts/VikingScenario.lua:38–57 | 完整SetTech/SetCivic；普通局副奖励仍需测 |
-| E04 A | G/DLC/KublaiKhan_Vietnam/Data/KublaiKhan_Vietnam_Districts.xml:25,33–62,84–107 | 保护区成本、人口、魅力产出/住房与文化炸弹，必须完整继承 |
+| E04 A | G/DLC/KublaiKhan_Vietnam/Data/KublaiKhan_Vietnam_Districts.xml:25,33–62,84–107 | 保护区成本、人口、魅力产出与文化炸弹照搬；魅力住房白银另定（master §6.2） |
 | E05 A | skill查询EFFECT_FEATURE_ADJACENCY、两种PLOT_ADJACENT_*TYPE_MATCHES、schema Adjacent_AppealYieldChanges | 确认参数/列，没有FeatureType列或OnlyOutside列 |
 | E06 A | G/Base/Assets/Gameplay/Data/Civics.xml的CONSERVATION_*_WALL_TOURISM；G/DLC/Expansion1/Data/Expansion1_Buildings.xml:329–330,651–653 | 固定区域旅游正面例子，不是百分比 |
 | E07 B | W/3822125087/Core.lua:82–101，Gameplay.sql内部建筑 | CityBits用创建/删除载体；是代码证据，非本mod动态旅游已测 |
@@ -187,6 +188,7 @@ Texts 按包分为 `TsoDSE_Text_<包名>.sql`。Art.xml 和图集总体登记由
 | E24 A | G/Base/Assets/Gameplay/Data/Agendas.xml:8,204,325,372–373,451,456；DiplomaticActions.xml:297；G/DLC/Expansion2/Data/Expansion2_AI.xml:377 | “恩奇都之友”议程的全部数据，照抄结构即可 |
 | E25 A | G/DLC/Expansion2/Data/Expansion2_Buildings.xml:521,568–569（MAHABODHI_DIPLOVP，ModifierType行）；G/DLC/Expansion1/Data/Expansion1_Policies.xml:114（ARSENALOFDEMOCRACY_ALLIANCEPOINTS）；Expansion2_GlobalParameters.xml:72（外交胜利需20点） | 奇观给外交胜利点、同盟点数加速的官方先例；后者原挂政策，挂奇观时作用对象需测 |
 | E26 B | 素材库`徽记与地图/49ffcccf….jpg`白银主岛手绘地图 | 城市名来源；圆点城市与湖名、航线端点已分别标注 |
+| E27 A/B | G/DLC/TeddyRoosevelt/Data/TeddyRoosevelt_Leaders.xml的`REQUIREMENTS_PLOT_ADJACENT_FORESTS_OR_WONDERS_BREATHTAKING`；G/Base/Assets/Gameplay/Data/Civilizations.xml的`TRAIT_DOUBLE_ARCHAEOLOGY_SLOTS`；G/DLC/GreatNegotiators/Data/GreatNegotiators_Modifiers.xml的`MODIFIER_PLAYER_DISTRICTS_ADJUST_DISTRICT_AMENITY`；套件案例 housing-count-threshold | 嵌套任一条件、额外巨作槽位、玩家区域宜居、城市地块计数的写法；没有槽位的避难所能否加槽、计数放在所有者条件上是否生效需实测 |
 
 单位/改良原版数值的逐项来源见 [强化改良研究](research-improvements-v0.4.md) 与 `balance-baseline.json`。
 

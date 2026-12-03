@@ -5,8 +5,9 @@
 
 ## Core/TsoDSE_CivTrait.sql
 
-- 树林、雨林地块产出照毛利的树林修正（`MODIFIER_PLAYER_ADJUST_PLOT_YIELD`，市政条件与地块条件放在同一个主体条件集里）。每格 +1 食物 +1 文化；“历史记录”后未改良的再 +3 文化 +2 信仰。
-- 人口增长 −20：`MODIFIER_PLAYER_CITIES_ADJUST_CITY_GROWTH`，空中花园用同一类型给 +15。
+- 树林、雨林地块产出照毛利的树林修正（`MODIFIER_PLAYER_ADJUST_PLOT_YIELD`）。每格 +1 食物；魅力 ≥2 再 +1 文化，≥4 再 +3 信仰（`REQUIREMENT_PLOT_IS_APPEAL_BETWEEN` 的 `MinimumAppeal`）。“树林或雨林”是一个 TEST_ANY 集，用 `REQUIREMENT_REQUIREMENTSET_IS_MET` 嵌进各 TEST_ALL 集（罗斯福 `REQUIREMENTS_PLOT_ADJACENT_FORESTS_OR_WONDERS_BREATHTAKING` 的写法），一条修正同时管两种地貌。
+- 林上区域 +1 宜居：私有类型 `COLLECTION_PLAYER_DISTRICTS` ＋ `EFFECT_ADJUST_DISTRICT_AMENITY`（官方同效果的 `MODIFIER_PLAYER_DISTRICT_ADJUST_DISTRICT_AMENITY` 只管拥有者本身），区域主体上直接判地块地貌。市中心和奇观也是区域，一并算。
+- 增长 −30：城市主体上判地块地貌没有官方先例，所以走城市挂载（`MODIFIER_PLAYER_CITIES_ATTACH_MODIFIER` → `MODIFIER_SINGLE_CITY_ADJUST_CITY_GROWTH`），条件是对 `COLLECTION_CITY_PLOT_YIELDS` 计数、取反：内层 `REQUIREMENT_PLOT_ADJACENT_TO_OWNER` 距离 0（拥有者城市的本格）且是树林或雨林（套件案例 housing-count-threshold）。空中花园用同一效果给 +15。
 - 提前植树：`MODIFIER_PLAYER_ADJUST_FEATURE_UNLOCK`（越南同类型），市政是 `CIVIC_MYSTICISM`。种树按钮由引擎判定，解锁效果的参数必须是玩家拥有的市政，去掉参数就没有按钮。用户否决隐藏市政和多余的市政树节点，所以不做“开局即可植树”。
 - 做不通的路：市政以自身为前置（点节点或 `GetCivicPath` 时游戏卡死）；把专用市政只发给白银（别人能研究）；用改良设施代替树林（砍掉有生产力，可刷）；自定义按钮（脚本扣不了劳动力）。
 - AI 种树：`AiFavoredItems`、行为树、`Homeland` / `Tactics` 里没有指向种树操作的写法，按决定不写 Lua。
@@ -14,8 +15,9 @@
 
 ## Core/TsoDSE_District.sql
 
-- 区域行照官方保护区（G/DLC/KublaiKhan_Vietnam/Data/KublaiKhan_Vietnam_Districts.xml），成本 27，`NoAdjacentCity=0`；`District_RequiredFeatures` 限定树林 / 雨林并保留地貌（刚果姆班扎的写法）。
-- 生产力奖励挂区域特质，每项只定义一份，多个林地覆盖同一格不叠加。相邻判定（`REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES` 与 `..._BUILDING_TYPE_MATCHES`）不区分归属：本国林地与别国古树林同时相邻时会多算。
+- 区域行照官方保护区（G/DLC/KublaiKhan_Vietnam/Data/KublaiKhan_Vietnam_Districts.xml），成本 27，`NoAdjacentCity=0`；`District_RequiredFeatures` 只留树林并保留地貌（刚果姆班扎的写法）。
+- 相邻迷人格的信仰与生产：相邻加成表没有魅力条件，做不成引擎的相邻加成，改成区域产出。每座城挂 6 档（`MODIFIER_PLAYER_CITIES_ATTACH_MODIFIER`），第 k 档的拥有者条件是本城地块里“魅力 ≥2 且与先祖林地相邻”的格子至少 k 个（`REQUIREMENT_COLLECTION_COUNT_ATLEAST` 套地块条件集），主体是本城的先祖林地，每档 +2。生产那 6 档的主体条件再加城市有古树林（区域主体上判城市建筑，官方保护地球城墙旅游的写法）。只数本城拥有的地块；`REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES` 不区分归属，别城的林地也相邻同一格时会算进来。政策卡的相邻加成翻倍不作用于这份产出。
+- 避难所：大音乐家点数用 `MODIFIER_PLAYER_DISTRICTS_ADJUST_GREAT_PERSON_POINTS` 发到林地；3 个音乐槽用英国 `TRAIT_DOUBLE_ARCHAEOLOGY_SLOTS` 的类型加在避难所上，避难所本身没有槽位。
 - 区域格、奇观格没有地块产出（`Plot:GetYield` 是专家产出），固有产出是 `District:GetYield`，所以树林加成用 `MODIFIER_PLAYER_DISTRICTS_ADJUST_YIELD_CHANGE` 发到区域上（原版先例：姆班扎的 +2 食物 +4 金币）。市中心走地块修正，排除在外。
 - 奇观格的地块提示框跳过 `InternalOnly` 区域，看不到这份加成；城市产出明细里有。脚本改地貌或划地后地块产出不立即重算。
 
