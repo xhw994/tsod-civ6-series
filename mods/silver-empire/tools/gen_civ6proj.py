@@ -29,7 +29,9 @@ COMPAT = {  # filename suffix -> (criteria id, GUID of the other series mod)
     "Typhon": ("ModTyphon", "1e55d0b1-f5d9-48d4-a9b4-32e488b7bf21"),
     "DreamCity": ("ModDreamCity", "3b138c5a-bb00-42ce-9ae2-2186fbd5595b"),
     "Sorin": ("ModSorin", "286fcfa0-3cbe-4b1b-a917-66e252b6e986"),  # Sorin Giant Tree wonder
+    "Heroes": ("HeroesMode", "8424840C-92EF-4426-A9B4-B4E0CB818049"),  # Babylon pack; also needs GAMEMODE_HEROES = 1 (see build_actions)
 }
+HEROES_FILES = (f"{P}_Icons_Heroes", f"{P}_Text_Heroes")  # Icons/ and Texts/ files that load only with the Heroes criteria
 TYPES_SHELL = ("Civilization", "Leader")  # Core files at 16000; everything else in Core at 16100
 FE_TEXTS = ("CivLeader", "CivTrait", "LeaderTrait", "District", "Ranger", "Watchtower", "StarTemple", "Amorn")
 DEPENDENCIES = [
@@ -56,7 +58,7 @@ def stem(path):
 
 
 def compat_of(path):
-    m = re.search(r"_(Cecil|Typhon|DreamCity|Sorin)$", stem(path))
+    m = re.search(r"_(Cecil|Typhon|DreamCity|Sorin|Heroes)$", stem(path))
     return m.group(1) if m else None
 
 
@@ -81,11 +83,13 @@ def build_actions():
     rest = [f for f in plain if f not in shell and f not in agenda and f not in religion and f not in amorn_data]
     texts = files("Texts", ".sql")
     texts_compat = [f for f in texts if stem(f) == f"{P}_Text_Compat"]
-    texts_main = [f for f in texts if f not in texts_compat]
+    texts_heroes = [f for f in texts if stem(f) in HEROES_FILES]
+    texts_main = [f for f in texts if f not in texts_compat and f not in texts_heroes]
     fe_texts = [f for f in texts_main if stem(f).removeprefix(f"{P}_Text_") in FE_TEXTS]
     icon_files = files("Icons", ".xml", ".sql")
     amorn_icons = [f for f in icon_files if stem(f) == f"{P}_Icons_Amorn"]
-    icons = [f for f in icon_files if f not in amorn_icons]
+    heroes_icons = [f for f in icon_files if stem(f) in HEROES_FILES]
+    icons = [f for f in icon_files if f not in amorn_icons and f not in heroes_icons]
     scripts = files("Scripts", ".lua")
     ui_xml = files("UI", ".xml")
     ui_lua = files("UI", ".lua")
@@ -126,6 +130,8 @@ def build_actions():
         ig.append(action("AddGameplayScripts", f"{P}_IG_CompatScripts_{key}", 17100, lua, f"{P}_{cid}"))
         used |= set(grp)
     ig.append(action("UpdateText", f"{P}_IG_Text_Compat", 17100, texts_compat))
+    ig.append(action("UpdateText", f"{P}_IG_Text_Heroes", 17100, texts_heroes, f"{P}_HeroesMode"))
+    ig.append(action("UpdateIcons", f"{P}_IG_Icons_Heroes", 17100, heroes_icons, f"{P}_HeroesMode"))
 
     fe = [
         action("UpdateDatabase", f"{P}_FE_Config", 16000, config),
@@ -139,12 +145,16 @@ def build_actions():
         crit.append(f'<Criteria id="{AMORN}"><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse>'
                     '<ConfigurationValueMatches><Group>Game</Group><ConfigurationId>TSOD_SILVER_AMORN_RELIGION</ConfigurationId>'
                     '<Value>1</Value></ConfigurationValueMatches></Criteria>')
-    for _, (cid, guid) in COMPAT.items():
+    for key, (cid, guid) in COMPAT.items():
+        extra = ""
+        if key == "Heroes":  # Heroes & Legends game mode switched on in the game setup
+            extra = ('<ConfigurationValueMatches><Group>Game</Group><ConfigurationId>GAMEMODE_HEROES</ConfigurationId>'
+                     '<Value>1</Value></ConfigurationValueMatches>')
         crit.append(f'<Criteria id="{P}_{cid}"><ModInUse>{guid}</ModInUse>'
-                    f'<RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria>')
+                    f'<RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse>{extra}</Criteria>')
     stray = [f for f in files("Compat", ".sql", ".lua") if f not in used]
     if stray:
-        sys.exit(f"Compat files without a _Cecil/_Typhon/_DreamCity/_Sorin suffix: {stray}")
+        sys.exit(f"Compat files without a _Cecil/_Typhon/_DreamCity/_Sorin/_Heroes suffix: {stray}")
     return "<ActionCriteria>" + "".join(crit) + "</ActionCriteria>", "".join(ig), "".join(fe)
 
 

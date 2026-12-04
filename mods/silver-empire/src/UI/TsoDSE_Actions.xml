@@ -8,6 +8,13 @@
     <Button ID="CrashButton" Anchor="L,T" Size="44,53" Texture="UnitPanel_ActionButton" Hidden="1">
       <Image ID="CrashIcon" Anchor="C,C" Offset="0,-2" Size="38,38" Texture="UnitActions"/>
     </Button>
+    <!-- Soldrin Frostleaf (Heroes & Legends crossover): change disguise and the form's skill. Shown only for that unit, which exists only with the Heroes mode. -->
+    <Button ID="SoldrinSwitchButton" Anchor="L,T" Size="44,53" Texture="UnitPanel_ActionButton" Hidden="1">
+      <Image ID="SoldrinSwitchIcon" Anchor="C,C" Offset="0,-2" Size="38,38" Texture="UnitActions"/>
+    </Button>
+    <Button ID="SoldrinSkillButton" Anchor="L,T" Size="44,53" Texture="UnitPanel_ActionButton" Hidden="1">
+      <Image ID="SoldrinSkillIcon" Anchor="C,C" Offset="0,-2" Size="38,38" Texture="UnitActions"/>
+    </Button>
   </Stack>
 
   <Include File="PopupDialog" />

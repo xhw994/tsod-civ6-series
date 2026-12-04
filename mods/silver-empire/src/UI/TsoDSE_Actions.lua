@@ -8,6 +8,11 @@ local TOWER_IMPROVEMENT = "IMPROVEMENT_TSOD_SILVER_WATCHTOWER"
 local RANGER_UNIT = "UNIT_TSOD_SILVER_RANGER"   -- the only unit that builds Watchtowers
 local EVENT_BUILD = "TSOD_SILVER_BUILD_WATCHTOWER"
 local EVENT_CRASH = "TSOD_SILVER_CRASH_TEMPLE"
+local HERO_UNIT = "UNIT_TSOD_SILVER_HERO_SOLDRIN"   -- exists only with the Heroes & Legends mode
+local EVENT_SWITCH = "TSOD_SILVER_SOLDRIN_SWITCH_FORM"
+local EVENT_CAST = "TSOD_SILVER_SOLDRIN_CAST_SKILL"
+local KEY_HERO_FORM = "TSOD_SOLDRIN_FORM"
+local KEY_HERO_SWITCH_TURN = "TSOD_SOLDRIN_SWITCH_TURN"
 local KEY_CHARGES = "TSOD_SILVER_TOWER_CHARGES"
 local INITIAL_CHARGES = 1
 local CRASH_RANGE = 1
@@ -42,6 +47,7 @@ local m_ReconTypes = {}
 local m_ValidTerrain = {}
 local m_ValidFeature = {}
 local m_TempleType = -1
+local m_HeroType = -1
 local m_TowerIndex = -1
 local m_bDirty = true
 local m_bMoved = false
@@ -184,6 +190,58 @@ local function CountVisibleVictims(pUnit)
     return iOwn, iAllied, iOther
 end
 
+-- ---------------------------------------------------------------- Soldrin buttons
+
+local SKILL_NAME = { "LOC_TSOD_SOLDRIN_SKILL_1_NAME", "LOC_TSOD_SOLDRIN_SKILL_2_NAME", "LOC_TSOD_SOLDRIN_SKILL_3_NAME" }
+local SKILL_DESCRIPTION = { "LOC_TSOD_SOLDRIN_SKILL_1_DESCRIPTION", "LOC_TSOD_SOLDRIN_SKILL_2_DESCRIPTION", "LOC_TSOD_SOLDRIN_SKILL_3_DESCRIPTION" }
+
+local function HeroForm(pUnit)
+    local iForm = pUnit:GetProperty(KEY_HERO_FORM)
+    if iForm == nil or iForm < 1 or iForm > 3 then
+        return 1
+    end
+    return iForm
+end
+
+local function ShowHeroButtons(pUnit)
+    local iForm = HeroForm(pUnit)
+    local bSwitched = pUnit:GetProperty(KEY_HERO_SWITCH_TURN) == Game.GetCurrentGameTurn()
+    local sSwitchTip = Locale.Lookup("LOC_TSOD_SOLDRIN_SWITCH_NAME") .. "[NEWLINE][NEWLINE]" .. Locale.Lookup("LOC_TSOD_SOLDRIN_SWITCH_DESCRIPTION")
+    if bSwitched then
+        sSwitchTip = sSwitchTip .. "[NEWLINE][NEWLINE][COLOR:Red]" .. Locale.Lookup("LOC_TSOD_SOLDRIN_FAIL_COOLDOWN") .. "[ENDCOLOR]"
+    end
+    Controls.SoldrinSwitchButton:SetToolTipString(sSwitchTip)
+    Controls.SoldrinSwitchButton:SetDisabled(bSwitched)
+    Controls.SoldrinSwitchButton:SetAlpha(bSwitched and 0.7 or 1)
+    local bNoCharges = false
+    local bOk, iCharges = pcall(function() return pUnit:GetActionCharges() end)
+    if bOk and iCharges ~= nil and iCharges < 1 then
+        bNoCharges = true
+    end
+    local sSkillTip = Locale.Lookup(SKILL_NAME[iForm]) .. "[NEWLINE][NEWLINE]" .. Locale.Lookup(SKILL_DESCRIPTION[iForm])
+    if bNoCharges then
+        sSkillTip = sSkillTip .. "[NEWLINE][NEWLINE][COLOR:Red]" .. Locale.Lookup("LOC_TSOD_SOLDRIN_FAIL_NO_CHARGES") .. "[ENDCOLOR]"
+    end
+    Controls.SoldrinSkillButton:SetToolTipString(sSkillTip)
+    Controls.SoldrinSkillButton:SetDisabled(bNoCharges)
+    Controls.SoldrinSkillButton:SetAlpha(bNoCharges and 0.7 or 1)
+    return true
+end
+
+local function OnHeroSwitch()
+    local pUnit = SelectedLocalUnit()
+    if pUnit ~= nil and pUnit:GetType() == m_HeroType then
+        SendCommand(pUnit, EVENT_SWITCH, false)
+    end
+end
+
+local function OnHeroSkill()
+    local pUnit = SelectedLocalUnit()
+    if pUnit ~= nil and pUnit:GetType() == m_HeroType then
+        SendCommand(pUnit, EVENT_CAST, false)
+    end
+end
+
 local function OnCrashConfirmed()
     local pUnit = SelectedLocalUnit()
     if pUnit ~= nil and pUnit:GetType() == m_TempleType then
@@ -251,11 +309,13 @@ end
 
 local function Refresh()
     m_bDirty = false
-    local bTower, bCrash = false, false
+    local bTower, bCrash, bHero = false, false, false
     local pUnit = SelectedLocalUnit()
     if pUnit ~= nil then
         local eType = pUnit:GetType()
-        if eType == m_TempleType and IsSilver(pUnit:GetOwner()) then
+        if m_HeroType >= 0 and eType == m_HeroType then
+            bHero = ShowHeroButtons(pUnit)
+        elseif eType == m_TempleType and IsSilver(pUnit:GetOwner()) then
             bCrash = ShowCrashButton()
         elseif m_ReconTypes[eType] and IsSilver(pUnit:GetOwner()) then
             bTower = ShowTowerButton(pUnit)
@@ -263,6 +323,8 @@ local function Refresh()
     end
     Controls.BuildTowerButton:SetHide(not bTower)
     Controls.CrashButton:SetHide(not bCrash)
+    Controls.SoldrinSwitchButton:SetHide(not bHero)
+    Controls.SoldrinSkillButton:SetHide(not bHero)
     RelayoutUnitPanel()
     TraceRefresh(pUnit, bTower, bCrash)
 end
@@ -323,6 +385,8 @@ local function MoveIntoUnitPanel()
     end
     Controls.BuildTowerButton:ChangeParent(pStack)
     Controls.CrashButton:ChangeParent(pStack)
+    Controls.SoldrinSwitchButton:ChangeParent(pStack)
+    Controls.SoldrinSkillButton:ChangeParent(pStack)
     m_bMoved = true
     MarkDirty()
 end
@@ -338,6 +402,10 @@ local function CollectData()
     local tTemple = GameInfo.Units[TEMPLE_UNIT]
     if tTemple ~= nil then
         m_TempleType = tTemple.Index
+    end
+    local tHero = GameInfo.Units[HERO_UNIT]
+    if tHero ~= nil then
+        m_HeroType = tHero.Index
     end
     local tTower = GameInfo.Improvements[TOWER_IMPROVEMENT]
     if tTower ~= nil then
@@ -374,6 +442,12 @@ local function OnInit()
     Controls.CrashIcon:SetIcon(PickIcon(CRASH_ICONS))
     Controls.BuildTowerButton:RegisterCallback(Mouse.eLClick, OnBuildTower)
     Controls.CrashButton:RegisterCallback(Mouse.eLClick, OnCrashClicked)
+    if m_HeroType >= 0 then
+        Controls.SoldrinSwitchIcon:SetIcon(PickIcon({ "ICON_UNITCOMMAND_FORM_CORPS", "ICON_UNITOPERATION_REST_REPAIR" }))
+        Controls.SoldrinSkillIcon:SetIcon(PickIcon({ "ICON_UNITOPERATION_RESOURCE_INSPIRE", "ICON_UNITOPERATION_WMD_STRIKE" }))
+        Controls.SoldrinSwitchButton:RegisterCallback(Mouse.eLClick, OnHeroSwitch)
+        Controls.SoldrinSkillButton:RegisterCallback(Mouse.eLClick, OnHeroSkill)
+    end
     m_iLastCrashFx = CrashFxCounter()
     ContextPtr:SetUpdate(OnUpdate)
 
