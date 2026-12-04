@@ -10,6 +10,7 @@
 | [test-log.md](test-log.md) | 检查与实机记录、用户决定 |
 | [master-plan.md](master-plan.md) | 设计：原作、能力、特色内容、美术、命名、决定 |
 | [impl-plan.md](impl-plan.md) | 目标环境、工程结构、工作包与文件归属、验收矩阵 T01–T17、证据索引 |
+| [impl-plan-soldrin-hero.md](impl-plan-soldrin-hero.md) | 英雄模式内置联动实现计划：三形态切换英雄「索尔德林·霜叶」 |
 | [notes.md](notes.md) | 按源文件分节的实现依据与引擎限制 |
 | [ids.md](ids.md) | ID、状态键、文件命名、专名中英对照 |
 | [icon-prompts.md](icon-prompts.md) | 还要出的图、已收到的源图、提示词与规格 |
