@@ -8,11 +8,14 @@ local TOWER_IMPROVEMENT = "IMPROVEMENT_TSOD_SILVER_WATCHTOWER"
 local RANGER_UNIT = "UNIT_TSOD_SILVER_RANGER"   -- the only unit that builds Watchtowers
 local EVENT_BUILD = "TSOD_SILVER_BUILD_WATCHTOWER"
 local EVENT_CRASH = "TSOD_SILVER_CRASH_TEMPLE"
-local HERO_UNIT = "UNIT_TSOD_SILVER_HERO_SOLDRIN"   -- exists only with the Heroes & Legends mode
+local HERO_UNITS = { "UNIT_TSOD_SILVER_HERO_SOLDRIN", "UNIT_TSOD_SILVER_SOLDRINA", "UNIT_TSOD_SILVER_DELIN" }   -- exist only with the Heroes & Legends mode; the form is the index
 local EVENT_SWITCH = "TSOD_SILVER_SOLDRIN_SWITCH_FORM"
 local EVENT_CAST = "TSOD_SILVER_SOLDRIN_CAST_SKILL"
-local KEY_HERO_FORM = "TSOD_SOLDRIN_FORM"
+local KEY_HERO_FORM = "TSOD_SOLDRIN_FORM"             -- Player properties: the hero record kept by Compat/TsoDSE_Compat_Heroes.lua
 local KEY_HERO_SWITCH_TURN = "TSOD_SOLDRIN_SWITCH_TURN"
+local KEY_HERO_CHARGES = "TSOD_SOLDRIN_CHARGES"
+local KEY_HERO_BODY = "TSOD_SOLDRIN_BODY"
+local KEY_HERO_SELECT = "TSOD_SOLDRIN_SELECT"
 local KEY_CHARGES = "TSOD_SILVER_TOWER_CHARGES"
 local INITIAL_CHARGES = 1
 local CRASH_RANGE = 1
@@ -47,7 +50,8 @@ local m_ReconTypes = {}
 local m_ValidTerrain = {}
 local m_ValidFeature = {}
 local m_TempleType = -1
-local m_HeroType = -1
+local m_HeroTypes = {}   -- unit type index -> true, for the three bodies
+local m_iSelectedFx = 0
 local m_TowerIndex = -1
 local m_bDirty = true
 local m_bMoved = false
@@ -196,7 +200,7 @@ local SKILL_NAME = { "LOC_TSOD_SOLDRIN_SKILL_1_NAME", "LOC_TSOD_SOLDRIN_SKILL_2_
 local SKILL_DESCRIPTION = { "LOC_TSOD_SOLDRIN_SKILL_1_DESCRIPTION", "LOC_TSOD_SOLDRIN_SKILL_2_DESCRIPTION", "LOC_TSOD_SOLDRIN_SKILL_3_DESCRIPTION" }
 
 local function HeroForm(pUnit)
-    local iForm = pUnit:GetProperty(KEY_HERO_FORM)
+    local iForm = Players[pUnit:GetOwner()]:GetProperty(KEY_HERO_FORM)
     if iForm == nil or iForm < 1 or iForm > 3 then
         return 1
     end
@@ -205,7 +209,7 @@ end
 
 local function ShowHeroButtons(pUnit)
     local iForm = HeroForm(pUnit)
-    local bSwitched = pUnit:GetProperty(KEY_HERO_SWITCH_TURN) == Game.GetCurrentGameTurn()
+    local bSwitched = Players[pUnit:GetOwner()]:GetProperty(KEY_HERO_SWITCH_TURN) == Game.GetCurrentGameTurn()
     local sSwitchTip = Locale.Lookup("LOC_TSOD_SOLDRIN_SWITCH_NAME") .. "[NEWLINE][NEWLINE]" .. Locale.Lookup("LOC_TSOD_SOLDRIN_SWITCH_DESCRIPTION")
     if bSwitched then
         sSwitchTip = sSwitchTip .. "[NEWLINE][NEWLINE][COLOR:Red]" .. Locale.Lookup("LOC_TSOD_SOLDRIN_FAIL_COOLDOWN") .. "[ENDCOLOR]"
@@ -213,11 +217,8 @@ local function ShowHeroButtons(pUnit)
     Controls.SoldrinSwitchButton:SetToolTipString(sSwitchTip)
     Controls.SoldrinSwitchButton:SetDisabled(bSwitched)
     Controls.SoldrinSwitchButton:SetAlpha(bSwitched and 0.7 or 1)
-    local bNoCharges = false
-    local bOk, iCharges = pcall(function() return pUnit:GetActionCharges() end)
-    if bOk and iCharges ~= nil and iCharges < 1 then
-        bNoCharges = true
-    end
+    local iCharges = Players[pUnit:GetOwner()]:GetProperty(KEY_HERO_CHARGES)
+    local bNoCharges = iCharges ~= nil and iCharges < 1
     local sSkillTip = Locale.Lookup(SKILL_NAME[iForm]) .. "[NEWLINE][NEWLINE]" .. Locale.Lookup(SKILL_DESCRIPTION[iForm])
     if bNoCharges then
         sSkillTip = sSkillTip .. "[NEWLINE][NEWLINE][COLOR:Red]" .. Locale.Lookup("LOC_TSOD_SOLDRIN_FAIL_NO_CHARGES") .. "[ENDCOLOR]"
@@ -228,16 +229,36 @@ local function ShowHeroButtons(pUnit)
     return true
 end
 
+-- After a form switch the new body is selected for the player: the script writes the new body's id to the record, and this runs every frame
+-- until the UI knows that unit (it can lag a moment behind the Gameplay side), then selects it once.
+local function SelectNewHeroBody()
+    local iLocal = Game.GetLocalPlayer()
+    if iLocal == nil or iLocal < 0 then
+        return
+    end
+    local iWanted = Players[iLocal]:GetProperty(KEY_HERO_SELECT)
+    if iWanted == nil or iWanted == m_iSelectedFx then
+        return
+    end
+    local pUnit = Players[iLocal]:GetUnits():FindID(iWanted)
+    if pUnit ~= nil then
+        m_iSelectedFx = iWanted
+        UI.SelectUnit(pUnit)
+        UI.LookAtPlot(pUnit:GetX(), pUnit:GetY())
+        m_bDirty = true
+    end
+end
+
 local function OnHeroSwitch()
     local pUnit = SelectedLocalUnit()
-    if pUnit ~= nil and pUnit:GetType() == m_HeroType then
+    if pUnit ~= nil and m_HeroTypes[pUnit:GetType()] == true then
         SendCommand(pUnit, EVENT_SWITCH, false)
     end
 end
 
 local function OnHeroSkill()
     local pUnit = SelectedLocalUnit()
-    if pUnit ~= nil and pUnit:GetType() == m_HeroType then
+    if pUnit ~= nil and m_HeroTypes[pUnit:GetType()] == true then
         SendCommand(pUnit, EVENT_CAST, false)
     end
 end
@@ -313,7 +334,7 @@ local function Refresh()
     local pUnit = SelectedLocalUnit()
     if pUnit ~= nil then
         local eType = pUnit:GetType()
-        if m_HeroType >= 0 and eType == m_HeroType then
+        if m_HeroTypes[eType] == true and Players[pUnit:GetOwner()]:GetProperty(KEY_HERO_BODY) == pUnit:GetID() then
             bHero = ShowHeroButtons(pUnit)
         elseif eType == m_TempleType and IsSilver(pUnit:GetOwner()) then
             bCrash = ShowCrashButton()
@@ -364,6 +385,7 @@ end
 
 local function OnUpdate()
     PlayCrashEffect()
+    SelectNewHeroBody()
     if m_bDirty then
         Refresh()
     end
@@ -403,9 +425,11 @@ local function CollectData()
     if tTemple ~= nil then
         m_TempleType = tTemple.Index
     end
-    local tHero = GameInfo.Units[HERO_UNIT]
-    if tHero ~= nil then
-        m_HeroType = tHero.Index
+    for _, sType in ipairs(HERO_UNITS) do
+        local tHero = GameInfo.Units[sType]
+        if tHero ~= nil then
+            m_HeroTypes[tHero.Index] = true
+        end
     end
     local tTower = GameInfo.Improvements[TOWER_IMPROVEMENT]
     if tTower ~= nil then
@@ -442,7 +466,8 @@ local function OnInit()
     Controls.CrashIcon:SetIcon(PickIcon(CRASH_ICONS))
     Controls.BuildTowerButton:RegisterCallback(Mouse.eLClick, OnBuildTower)
     Controls.CrashButton:RegisterCallback(Mouse.eLClick, OnCrashClicked)
-    if m_HeroType >= 0 then
+    if next(m_HeroTypes) ~= nil then
+        m_iSelectedFx = Players[Game.GetLocalPlayer()] ~= nil and Players[Game.GetLocalPlayer()]:GetProperty(KEY_HERO_SELECT) or 0
         Controls.SoldrinSwitchIcon:SetIcon(PickIcon({ "ICON_UNITCOMMAND_FORM_CORPS", "ICON_UNITOPERATION_REST_REPAIR" }))
         Controls.SoldrinSkillIcon:SetIcon(PickIcon({ "ICON_UNITOPERATION_RESOURCE_INSPIRE", "ICON_UNITOPERATION_WMD_STRIKE" }))
         Controls.SoldrinSwitchButton:RegisterCallback(Mouse.eLClick, OnHeroSwitch)
