@@ -26,6 +26,7 @@
   - `src/Compat/TsoDSE_Compat_Heroes.lua` → `AddGameplayScripts`（criteria: `TsoDSE_HeroesMode`）
   - `src/Icons/TsoDSE_Icons_Heroes.sql` → `UpdateIcons`（criteria: `TsoDSE_HeroesMode`；初版先用 `IconAliases` 借用 `ICON_UNIT_TSOD_SILVER_RANGER` / 官方图标占位，Windows 出图后换真图集）
   - `src/Texts/TsoDSE_Text_Heroes.sql` → `UpdateText`（无 criteria 或挂 `TsoDSE_HeroesMode`，双语 `zh_Hans_CN` + `en_US`）
+  - `src/UI/HeroesPopup_TsoDSE.lua` → `ReplaceUIScript`（LuaContext `HeroesPopup`，criteria `TsoDSE_HeroesMode`）：官方英雄弹窗脚本的拷贝，仅多一行 `m_kHeroPortraits["HEROCLASS_TSOD_SILVER_SOLDRIN"]`（官方肖像表是局部表，缺行时创建/消逝/阵亡弹窗会报错）；占位肖像用官方 Anansi 的，真图属 #46。
   - `src/UI/TsoDSE_Actions.lua` → 复用现有 `ChangeParent` 挂载架构，当选中单位为 `UNIT_TSOD_SILVER_HERO_SOLDRIN` 时显示「切换伪装」与「形态特技」两枚按钮（未开英雄模式时 `GameInfo.Units['UNIT_TSOD_SILVER_HERO_SOLDRIN']` 为 `nil`，自动静默跳过）。
 
 > **盒子先测说明**：由于本项新增了 4 个文件，盒子在 Windows 尚未重跑 `gen_civ6proj.py` + `build_mod.py` 前，可在盒子本地 `$CIV6_USER_DIR/Mods/TSODSilverEmpire/TSODSilverEmpire.modinfo` 手动临时登记上述 action 与文件做实机原型验收；功能测通后由 Windows 统一跑 `gen_civ6proj.py` + `build_mod.py` 打包。
@@ -66,7 +67,7 @@
 ### 形态 1：「金发的索尔德林」（默认出生形态，戴假发的高阶游侠）
 - **被动（`ABILITY_TSOD_SOLDRIN_FORM_SOLDRIN`）**：
   - 忽略树林与雨林移动消耗（复用官方 `ABILITY_HERO_IGNORE_FOREST_TERRAIN_COST` 同类修正）；
-  - **「风之祝福」光环**：周围 2 格内己方远程与攻城单位战斗力 `+5`（`COLLECTION_PLAYER_UNITS` + 距离 ≤2 + `CLASS_RANGED` / `CLASS_SIEGE`，或由 Lua 在回合/移动时同步附着光环能力）；
+  - **「风之祝福」光环**：相邻（1 格）己方远程与攻城单位战斗力 `+5`。借官方 Himiko 的邻接需求集 `AOE_ANY_REQUIREMENTS`，由形态 1 能力 `ABILITY_TSOD_SOLDRIN_WIND_AURA` 把 `ABILITY_TSOD_SOLDRIN_WIND_BOON`（挂 `CLASS_RANGED` / `CLASS_SIEGE`）授予相邻单位；官方没有半径 2 的现成需求集；
   - 因戴假发压制在 70% 出力以下，**不享有受伤不减力与残血爆发**。
 - **主动特技：「风之祝福」（消耗 1 英雄充能）**：
   - 对周围 1 格内所有己方远程与攻城单位恢复全部剩余移动力（`RestoreMovement` / `ChangeMovesRemaining`）并回复 `20` 点生命值；若 1 格内无符合条件的己方单位则按钮置灰提示、不扣充能。

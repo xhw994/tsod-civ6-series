@@ -63,6 +63,13 @@
 |---|---|
 | 订阅版验收 | 第一部分第 2 步 |
 
+### 英雄模式联动（#45 盒子已实现，#46 美术归 Windows）
+
+- 重跑 `tools/gen_civ6proj.py` 并构建：新增 `Compat/TsoDSE_Compat_Heroes.{sql,lua}`、`Icons/TsoDSE_Icons_Heroes.sql`、`Texts/TsoDSE_Text_Heroes.sql`、`UI/HeroesPopup_TsoDSE.lua`，都只在巴比伦包 + 英雄模式下加载（criteria `TsoDSE_HeroesMode`）。盒子上已用临时 modinfo 实测通过。
+- 单位 `UNIT_TSOD_SILVER_HERO_SOLDRIN` 还没有 Units.artdef 登记和模型；图标借游侠的三套图集，肖像借官方 Anansi（`HeroesPopup_TsoDSE.lua` 里的 `m_kHeroPortraits` 行：`Heroes_Anansi` / `Heroes_Anansi_Expired`，出图后改成自己的纹理名）。
+- 三形态没有换模型的办法（Gameplay 没有 `Unit:SetName`，换模型要 ArtDef 条件），目前只靠能力名、面板数值和世界浮字区分形态；要不要做三套外观由 Dylan 定。
+- 两件遗物《精制金发假发》《高文·塞西尔绝笔》没有专属图标，现用官方英雄遗物默认图。
+
 ### 盒子做不了
 
 - 多人联机和同步：要两台机器、两个 Steam 账号（盒子和 Windows 现在是同一账号，不能同时开）。

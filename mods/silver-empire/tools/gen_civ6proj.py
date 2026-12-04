@@ -94,8 +94,9 @@ def build_actions():
     ui_xml = files("UI", ".xml")
     ui_lua = files("UI", ".lua")
     panel = [f for f in ui_lua if stem(f) == "UnitPanel_TsoDSE"]
+    heroes_popup = [f for f in ui_lua if stem(f) == "HeroesPopup_TsoDSE"]  # Heroes mode only: official popup script plus our portrait row
     art = ["(Mod Art Dependency File)"] if files("ArtDefs", ".artdef") or files("XLPs", ".xlp") else []
-    ui_import = ui_xml + [f for f in ui_lua if f not in panel]
+    ui_import = ui_xml + [f for f in ui_lua if f not in panel and f not in heroes_popup]
 
     ig = [
         action("UpdateDatabase", f"{P}_IG_Types", 16000, shell, XP2),
@@ -121,6 +122,10 @@ def build_actions():
         ig.append(f'<ReplaceUIScript id="{P}_IG_ReplaceUnitPanel" criteria="{XP2}"><Properties><LoadOrder>210000</LoadOrder>'
                   f'<LuaContext>UnitPanel</LuaContext><LuaReplace>{panel[0]}</LuaReplace></Properties></ReplaceUIScript>')
         ig.append(action("ImportFiles", f"{P}_IG_ImportUnitPanel", 210000, panel, XP2))
+    if heroes_popup:
+        ig.append(f'<ReplaceUIScript id="{P}_IG_ReplaceHeroesPopup" criteria="{P}_HeroesMode"><Properties><LoadOrder>210000</LoadOrder>'
+                  f'<LuaContext>HeroesPopup</LuaContext><LuaReplace>{heroes_popup[0]}</LuaReplace></Properties></ReplaceUIScript>')
+        ig.append(action("ImportFiles", f"{P}_IG_ImportHeroesPopup", 210000, heroes_popup, f"{P}_HeroesMode"))
     used = set()
     for key, (cid, _) in COMPAT.items():
         grp = [f for f in files("Compat", ".sql", ".lua") if compat_of(f) == key]
