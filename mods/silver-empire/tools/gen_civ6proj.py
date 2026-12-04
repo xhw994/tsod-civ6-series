@@ -35,7 +35,6 @@ FE_TEXTS = ("CivLeader", "CivTrait", "LeaderTrait", "District", "Ranger", "Watch
 DEPENDENCIES = [
     ("Expansion: Gathering Storm", "4873eb62-8ccc-4574-b784-dda455e74e68"),
     ("Expansion: Rise and Fall", "1B28771A-C749-434B-9053-D1380C553DE9"),
-    ("Vietnam and Kublai Khan Pack", "A3F42CD4-6C3E-4F5A-BC81-BE29E0C0B87C"),
 ]
 XP2 = f"{P}_Expansion2"
 AMORN = f"{P}_AmornReligion"
@@ -165,10 +164,10 @@ MOD_TEXT = (
     'Belsetia Morningstar, from the web novel Sword of Dawnbreaker.</en_US>'
     '<zh_Hans_CN>新文明和领袖——贝尔塞提娅·晨星领导的白银帝国文明</zh_Hans_CN></Text>'
     '<Text id="LOC_TSOD_SILVER_EMPIRE_MOD_DESCRIPTION"><en_US>This MOD adds the civilization Silver Empire from the online '
-    'novel "Sword of Dawnbreaker", led by Empress Belsetia Morningstar.[NEWLINE][NEWLINE]Requires the Gathering Storm ruleset, '
-    'Rise and Fall, and the Vietnam and Kublai Khan Pack.</en_US>'
+    'novel "Sword of Dawnbreaker", led by Empress Belsetia Morningstar.[NEWLINE][NEWLINE]Requires the Gathering Storm ruleset '
+    'and Rise and Fall.</en_US>'
     '<zh_Hans_CN>此模组添加了来自网络小说《黎明之剑》的文明“白银帝国”，领袖为女皇贝尔塞提娅·晨星。[NEWLINE][NEWLINE]'
-    '需要《风云变幻》规则集、《迭起兴衰》以及《越南与忽必烈包》。</zh_Hans_CN></Text>'
+    '需要《风云变幻》规则集与《迭起兴衰》。</zh_Hans_CN></Text>'
     '</LocalizedText>'
 )
 
@@ -216,12 +215,6 @@ def proj():
   <ItemGroup>
 {items}  </ItemGroup>
   <Import Project="$(MSBuildLocalExtensionPath)Civ6.targets" />
-  <!-- The SDK has no Vietnam pantry and clears its district art references. -->
-  <Target Name="RestoreAncestralGroveArt" AfterTargets="Build"
-          Condition="Exists('$(BuildDir)\\{NAME}.dep') And Exists('$(BuildDir)\\ArtDefs\\Districts.artdef')">
-    <Copy SourceFiles="$(MSBuildProjectDirectory)\\ArtDefs\\Districts.artdef"
-          DestinationFiles="$(BuildDir)\\ArtDefs\\Districts.artdef" />
-  </Target>
 </Project>
 '''
 

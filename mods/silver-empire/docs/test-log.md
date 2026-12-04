@@ -1315,3 +1315,17 @@ Dylan 的决定：#42 圣殿坠毁定为方案 A（脚本爆炸，中心在圣�
 3. **静谧花园是还没测到的隐患。** 它给每座先祖林地 +2 文化 +2 信仰（5 座就是 +10 文化），加建筑 +4。AI 局 100 回合内没人建成。如果后续对局里 AI 能在 150 回合前建成，才需要看它。
 4. **压的优先顺序**（如果以后需要）：先看静谧花园的 +2 文化（改成 +1，约 −5 文化）；再看林地之外的来源（需要拆分 76 点“其他”）；最后才是树林雨林 +1。每次动 10% 以内。
 5. **下一步取数建议：** 再取白银多局的来源拆分（每局第 60、100 回合各一次），并用 `AutoplayManager` 跑到 200 回合看花园建成后的曲线，再决定。
+
+## 2026-12-03 v2.0 Windows 美术补全、依赖精简与离线构建验收（未进游戏）
+
+- 工程与依赖：重跑 `tools/gen_civ6proj.py` 并通过 `--check`（79 个内容文件，含 `Core/TsoDSE_Ranger.sql`、`Texts/TsoDSE_Text_Ranger.sql`、`Scripts/TsoDSE_Ranger.lua`、`Scripts/TsoDSE_Covenant.lua` 与 19 项游侠新贴图）。`TsoDSE_CivTrait.sql` 改用私有 `MODIFIER_TSOD_SILVER_PLAYER_ADJUST_FEATURE_UNLOCK`（`EFFECT_ADJUST_FEATURE_PREREQ`），`gen_civ6proj.py` 与构建出的 `.modinfo` 已移除越南与忽必烈包依赖（`A3F42CD4-6C3E-4F5A-BC81-BE29E0C0B87C`）。
+- 美术与 ArtDef：补齐林海游侠单位图标（6 尺寸 + `_FOW`）、肖像（6 尺寸）和历史时刻插图 `MOMENT_UNIT_TSOD_SILVER_RANGER`（进 `TsoDSE_Icons_Content.sql`、`TsoDSE_UITextures.xlp` 与 `MomentIllustrations`）；`Units.artdef` 登记 `UNIT_TSOD_SILVER_RANGER`（官方弓箭手占位）；`Buildings.artdef` 与 `WonderMovie.artdef` 登记 `BUILDING_TSOD_SILVER_SERENE_GARDEN`（官方空中花园占位）；静谧花园语录换为原著第 1310 章逐字原句。
+- MSBuild / AssetCooker 构建：`build_mod.py` 退出码 0，产出至 Windows `Mods\TSODSilverEmpire`；烘焙后 `ArtDefs/*.artdef` 含 0 处 `TB_ERROR` / `ERROR`，`restore_cooked.py --check` 返回 0 项待处理；`TsoDSE_UITextures.blp` 刷新为 32,287,744 B；已洁净同步至 Linux 盒子 `~/Workspace/mods-cooked/TSODSilverEmpire/` 与游戏 `Mods/TSODSilverEmpire/`（同步前确认 `CivilizationVI` 未运行）。
+- 离线校验（均针对 Windows 构建产物）：
+  - `validate_mod.py`：0 错误、0 提示。
+  - `loc_audit.py`：通过（定义 220 个 tag，中英各 220，14 个文本 SQL）。
+  - `modifier_lint.py`：0 错误、10 条已知提示、1 条 `INSERT…SELECT`（`TsoDSE_Ranger.sql / UnitPromotionModifiers`）未静检，共 616 行修正表数据。
+  - `lua_lint.py`：0 错误、36 条单机可忽略联机提示（`ExposedMembers` / `Local` 事件）。
+  - `db_load_test.py`（阿莫恩宗教开/关各一次）：均通过，语句错误 0、新增外键违例 0。
+  - LuaJIT 桩测试：`tests/run_tests.lua` 95 通过 0 失败；`tests/v2_tests.lua` 34 通过 0 失败（另 `featurekeep_tests` 11/11、`greeting_tests` 14/14、`wp6_wp8_tests` 96/96、`wp7_wp4_tests` 104/104 通过）。
+- 待盒子进游戏复验：无越南包依赖下的先祖林地地标/战略视图与提前植树、游侠新图标/肖像/历史时刻/地图模型、静谧花园地图模型/战略视图/完工影片与原著语录、以及圣殿 1 格坠毁特效。

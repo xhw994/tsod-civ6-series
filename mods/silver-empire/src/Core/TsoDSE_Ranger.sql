@@ -78,7 +78,10 @@ INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
 INSERT INTO TraitModifiers (TraitType, ModifierId) VALUES
     ('TRAIT_CIVILIZATION_UNIT_TSOD_SILVER_RANGER', 'TSOD_SILVER_RANGER_FAITH_PURCHASE');
 
--- No first-unit moment illustration yet (Windows list): the default moment page is used.
+-- Illustration of the first-unique-unit moment.
+INSERT INTO MomentIllustrations (MomentIllustrationType, MomentDataType, GameDataType, Texture)
+VALUES ('MOMENT_ILLUSTRATION_UNIQUE_UNIT', 'MOMENT_DATA_UNIT', 'UNIT_TSOD_SILVER_RANGER', 'MOMENT_UNIT_TSOD_SILVER_RANGER');
+
 -- 5. Silver Hair Overload: wounds do not lower its strength (the official Samurai modifier, an innate ability), and below 40% health (60 damage or more)
 -- it gains +5 strength. The +5 is an Inactive ability that Scripts/TsoDSE_Ranger.lua grants and takes back with the unit's damage:
 -- the damage requirement REQUIREMENT_UNIT_DAMAGE_MINIMUM asks about the opponent in a combat modifier (official Vulture), as three variants showed in the game test.

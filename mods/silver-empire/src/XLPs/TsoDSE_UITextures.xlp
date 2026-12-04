@@ -318,6 +318,78 @@
 			<m_ObjectName text="ICON_PROJECT_TSOD_SILVER_SETTLE_GARDEN_80"/>
 		</Element>
 		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_RANGER_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_RANGER_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_RANGER_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_RANGER_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_RANGER_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_RANGER_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_RANGER_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_RANGER_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_RANGER_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_RANGER_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_RANGER_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_RANGER_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_RANGER_FOW_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_RANGER_FOW_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_RANGER_FOW_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_RANGER_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_RANGER_FOW_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_RANGER_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_RANGER_FOW_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_RANGER_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_RANGER_FOW_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_RANGER_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_RANGER_FOW_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_RANGER_FOW_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_RANGER_PORTRAIT_200"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_RANGER_PORTRAIT_200"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_RANGER_PORTRAIT_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_RANGER_PORTRAIT_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_RANGER_PORTRAIT_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_RANGER_PORTRAIT_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_RANGER_PORTRAIT_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_RANGER_PORTRAIT_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_RANGER_PORTRAIT_70"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_RANGER_PORTRAIT_70"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_RANGER_PORTRAIT_95"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_RANGER_PORTRAIT_95"/>
+		</Element>
+		<Element>
 			<m_EntryID text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_22"/>
 			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_22"/>
 		</Element>
@@ -456,6 +528,10 @@
 		<Element>
 			<m_EntryID text="MOMENT_IMPROVEMENT_TSOD_SILVER_WATCHTOWER"/>
 			<m_ObjectName text="MOMENT_IMPROVEMENT_TSOD_SILVER_WATCHTOWER"/>
+		</Element>
+		<Element>
+			<m_EntryID text="MOMENT_UNIT_TSOD_SILVER_RANGER"/>
+			<m_ObjectName text="MOMENT_UNIT_TSOD_SILVER_RANGER"/>
 		</Element>
 		<Element>
 			<m_EntryID text="MOMENT_UNIT_TSOD_SILVER_STAR_TEMPLE"/>

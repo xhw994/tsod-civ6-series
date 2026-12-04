@@ -81,9 +81,16 @@ INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('TSOD_SILVER_CITY_GROWTH',        'Amount',     '-30'),
     ('TSOD_SILVER_CITY_GROWTH_ATTACH', 'ModifierId', 'TSOD_SILVER_CITY_GROWTH');
 
--- 5. Early planting (Vietnam type: Mysticism instead of Conservation).
+-- 5. Early planting (Mysticism instead of Conservation).
+-- Private type: MODIFIER_PLAYER_ADJUST_FEATURE_UNLOCK ships only with Vietnam DLC, while EFFECT_ADJUST_FEATURE_PREREQ is in the XP2 DLL.
+INSERT INTO Types (Type, Kind) VALUES
+    ('MODIFIER_TSOD_SILVER_PLAYER_ADJUST_FEATURE_UNLOCK', 'KIND_MODIFIER');
+
+INSERT INTO DynamicModifiers (ModifierType, CollectionType, EffectType) VALUES
+    ('MODIFIER_TSOD_SILVER_PLAYER_ADJUST_FEATURE_UNLOCK', 'COLLECTION_OWNER', 'EFFECT_ADJUST_FEATURE_PREREQ');
+
 INSERT INTO Modifiers (ModifierId, ModifierType) VALUES
-    ('TSOD_SILVER_PLANT_FOREST_EARLY', 'MODIFIER_PLAYER_ADJUST_FEATURE_UNLOCK');
+    ('TSOD_SILVER_PLANT_FOREST_EARLY', 'MODIFIER_TSOD_SILVER_PLAYER_ADJUST_FEATURE_UNLOCK');
 
 INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('TSOD_SILVER_PLANT_FOREST_EARLY', 'FeatureType', 'FEATURE_FOREST'),
