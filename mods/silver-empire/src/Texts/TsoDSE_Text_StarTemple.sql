@@ -6,9 +6,9 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('en_US',      'LOC_UNIT_TSOD_SILVER_STAR_TEMPLE_NAME', 'Sacred Stars Temple'),
 
     ('zh_Hans_CN', 'LOC_UNIT_TSOD_SILVER_STAR_TEMPLE_DESCRIPTION',
-     '白银帝国特色战斗单位。研究“机械”后，可通过国家项目“改造深层动力舱”取得，每个白银玩家整局一次。[NEWLINE]存续期间，拥有已完工先祖林地的城市 [ICON_Faith] 信仰+5%，研究“弹道学”后+10%，研究“高级弹道学”后+15%；并且每隔20（弹道学后15，高级弹道学后10）回合（标准速度，其他速度按比例）随机获得一项尚未触发的科技尤里卡。圣殿主动坠毁或阵亡后，解锁奇观“静谧花园”。'),
+     '白银唯一战斗单位，“机械”后由国家项目“改造深层动力舱”取得。存续时先祖林地城市 [ICON_Faith] 信仰+5%/10%/15%，且标准速度每20/15/10回合（弹道学/高级弹道学提升）赠1项随机尤里卡；主动坠毁或阵亡后解锁“静谧花园”。'),
     ('en_US',      'LOC_UNIT_TSOD_SILVER_STAR_TEMPLE_DESCRIPTION',
-     'Unique Silver Empire combat unit. After researching Machinery, it can be obtained once per Silver player through the national project Retrofit Deep Power Chamber.[NEWLINE]While it exists, cities with a finished Ancestral Forest get +5% [ICON_Faith] Faith, +10% after Ballistics and +15% after Advanced Ballistics. Every 20 turns (15 after Ballistics, 10 after Advanced Ballistics; standard speed, scaled by game speed) it also grants a random technology eureka not yet triggered. After the Temple is crashed or killed in battle, the wonder Tranquil Garden is unlocked.'),
+     'Unique Silver combat unit obtained once via Retrofit Deep Power Chamber after Machinery. While active, Ancestral Forest cities gain +5%/10%/15% [ICON_Faith] Faith and grant a random Eureka every 20/15/10 turns at Standard speed (improved at Ballistics / Advanced Ballistics); crashing or falling unlocks Tranquil Garden.'),
 
     -- Growth steps: Ballistics 70/85, Advanced Ballistics 100/90 (melee/ranged). The preview line is shown in the ranged combat preview only.
     ('zh_Hans_CN', 'LOC_ABILITY_TSOD_SILVER_TEMPLE_BALLISTICS_NAME', '第一次修复'),

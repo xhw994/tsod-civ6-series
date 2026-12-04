@@ -5,9 +5,9 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('zh_Hans_CN', 'LOC_BUILDING_TSOD_SILVER_SERENE_GARDEN_NAME', '静谧花园'),
     ('en_US',      'LOC_BUILDING_TSOD_SILVER_SERENE_GARDEN_NAME', 'Tranquil Garden'),
     ('zh_Hans_CN', 'LOC_BUILDING_TSOD_SILVER_SERENE_GARDEN_DESCRIPTION',
-     '白银帝国专属奇观。群星圣殿主动坠毁或阵亡后开放，白银的任一城市都可以在城市范围内选择一块平地或丘陵建造，树林和雨林上也可以，每个玩家只能建成一座。[NEWLINE]所有先祖林地永久+2 [ICON_Culture] 文化值和+2 [ICON_Faith] 信仰值，包括以后建成的先祖林地。'),
+     '白银专属奇观（每人限1座），群星圣殿终结后开放，可建于平地、丘陵及林地。所有先祖林地（含后续建成）永久+2 [ICON_Culture] 文化值、+2 [ICON_Faith] 信仰值。'),
     ('en_US',      'LOC_BUILDING_TSOD_SILVER_SERENE_GARDEN_DESCRIPTION',
-     'A wonder unique to the Silver Empire. Opens after the Sacred Stars Temple has been crashed or killed in battle. Any Silver city can build it on a flat or hill tile within its borders, Woods and Rainforest included; each player can complete only one.[NEWLINE]Every Ancestral Forest gets +2 [ICON_Culture] Culture and +2 [ICON_Faith] Faith permanently, including Ancestral Forests built later.'),
+     'Silver-exclusive wonder (1 per player) unlocked after the Sacred Stars Temple ends; buildable on flat, hill, or forested land. All Ancestral Forests (including future ones) permanently gain +2 [ICON_Culture] Culture and +2 [ICON_Faith] Faith.'),
     ('zh_Hans_CN', 'LOC_BUILDING_TSOD_SILVER_SERENE_GARDEN_QUOTE', '“森林从来不会朽败，森林只会在一次次焚烧与雷击之后再次崛起，更新迭代。”[NEWLINE]——贝尔塞提娅·晨星'),
     ('en_US',      'LOC_BUILDING_TSOD_SILVER_SERENE_GARDEN_QUOTE', '"The forest never really decays, it only rises again, renewed after each burning and lightning strike."[NEWLINE]- Belsetia Morningstar'),
 

@@ -6,9 +6,9 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('en_US',      'LOC_UNIT_TSOD_SILVER_RANGER_NAME', 'Forest Ranger'),
 
     ('zh_Hans_CN', 'LOC_UNIT_TSOD_SILVER_RANGER_DESCRIPTION',
-     '白银帝国特色单位，白银的弓箭手与斥候。研究“箭术”后解锁，可生产，也可用 [ICON_Faith] 信仰值购买。同时存在的林海游侠不能多于已完工的先祖林地数量。[NEWLINE]近战战斗力偏低，远程战斗力随科技增长；在树林和雨林中移动不消耗额外移动力。[NEWLINE]可在境外建造一座监视塔。受伤不降低战斗力，生命值低于40%时战斗力+5。'),
+     '白银特色远程侦察单位，“箭术”解锁，可用 [ICON_Faith] 信仰购买，上限等于已完工先祖林地数。低近战、远程随科技成长；无视林地移动消耗；可在境外建1座监视塔；受伤不减力，血量低于40%时+5战斗力。'),
     ('en_US',      'LOC_UNIT_TSOD_SILVER_RANGER_DESCRIPTION',
-     'Unique Silver Empire archer and scout. Unlocked by Archery; it can be produced or bought with [ICON_Faith] Faith. No more Forest Rangers can exist at once than the empire has finished Ancestral Forests.[NEWLINE]Low melee strength, ranged strength that grows with technology, and no extra movement cost in Woods and Rainforest.[NEWLINE]Can build one Watchtower outside the empire''s borders. Wounds do not lower its strength, and below 40% health it gains +5 Combat Strength.'),
+     'Unique Silver ranged recon unit unlocked at Archery; [ICON_Faith] Faith-purchasable, capped by finished Ancestral Forests. Low melee, tech-scaling ranged strength; ignores Woods/Rainforest movement cost; builds 1 Watchtower abroad; no combat penalty when wounded, +5 Combat Strength below 40% health.'),
 
     ('zh_Hans_CN', 'LOC_PROMOTION_CLASS_TSOD_SILVER_RANGER_NAME', '林海游侠'),
     ('en_US',      'LOC_PROMOTION_CLASS_TSOD_SILVER_RANGER_NAME', 'Forest Ranger'),
