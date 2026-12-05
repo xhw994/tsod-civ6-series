@@ -1,6 +1,6 @@
 -- Heroes & Legends crossover (#45): the three-form hero "Soldrin Frostleaf". Loaded only with the Babylon pack and GAMEMODE_HEROES = 1
 -- (criteria TsoDSE_HeroesMode, LoadOrder 17100, after Babylon_Heroes_MODE.xml). Laid out like the official Anansi rows.
--- One unit, three forms: the form abilities are Inactive and Scripts/TsoDSE_Compat_Heroes.lua keeps exactly one of them on.
+-- Three unit types, one per form; the form abilities are Inactive and Compat/TsoDSE_Compat_Heroes.lua keeps the matching one on.
 
 -- 1. Types
 INSERT INTO Types (Type, Kind) VALUES
