@@ -1452,3 +1452,15 @@ Dylan 的决定：#42 圣殿坠毁定为方案 A（脚本爆炸，中心在圣�
 - 静态：`validate_mod` 0 错 0 提示；`loc_audit` 通过（en/zh 各 267）；`modifier_lint`、`lua_lint` 0 错。桩测试 `soldrin_hero_tests.lua` 65/65、`run_tests` 95/95、`v2_tests` 34/34、`wp7_ui_tests` 33/33（补了桩里玩家的 `GetProperty`，从 `30a09d0` 起就挂着）；`wp9_ai_tests` 的 `GetRouteType` 桩缺失是圣殿坠毁旧问题，与本轮无关。
 - 运行时错误：三局里只有官方 `MinimapPanel.lua` 的 `pTable_Count` 和 `HistoricMoments.lua:215`；本 mod 0 条。
 - 盒子操作：外交初见对话在挂机时点不动，要真鼠标点选项；自然奇观弹窗的 X 在 1694,143，顾问「确定」在 880,288。
+
+## 2026-12-05 第三十九轮：#46 索尔德林三形态美术/模型/弹窗烘焙与 Windows 完整重建（离线验收，待盒子实机视觉复验）
+
+- **工程与资产构建**：重跑 `tools/gen_civ6proj.py`（85 个内容文件，`--check` 为 `up to date`），完整 MSBuild + AssetCooker 构建至本机 `Mods\TSODSilverEmpire` 退出码 0。`ArtDefs/*.artdef` 中 `TB_ERROR`/`BLP_ERROR`/`ASSET_ERROR` 为 0；`restore_cooked.py --check` 报 0 项待处理。Built `.modinfo` 已包含 `UI/UnitFlagManager_TsoDSE.lua`、`UI/HeroesPopup_TsoDSE.lua`、`Compat/TsoDSE_Compat_Heroes.{sql,lua}`、`Icons/TsoDSE_Icons_Heroes.sql`、`Texts/TsoDSE_Text_Heroes.sql` 及新烘焙的 `TsoDSE_UITextures.blp`（35,019,264 B，含全部 65 张索尔德林/遗物/弹窗新贴图）。`ArtDefs/Units.artdef` 已含三形态条目（`UNIT_TSOD_SILVER_HERO_SOLDRIN`→`TSOD_Hero_Soldrin`、`UNIT_TSOD_SILVER_SOLDRINA`→`Spy_Medieval_Female`、`UNIT_TSOD_SILVER_DELIN`→`WarriorMonk`）。
+- **离线校验（基于构建产物）**：
+  - `validate_mod`：0 错误，0 提示。
+  - `loc_audit`：通过（267 tag，en_US×267 / zh_Hans_CN×267，15 个文本 SQL）。
+  - `modifier_lint`：0 错误（16 提示，1 条动态 `INSERT…SELECT` 未检查）。
+  - `lua_lint`：0 错误（38 条联机相关提示）。
+  - `db_load_test`（含/不含阿莫恩，跳过未启用外部/英雄模式 criteria）：均 0 语句错误、0 新增外键违例；单测 `Compat/TsoDSE_Compat_Heroes.sql`（35 语句）、`Icons/TsoDSE_Icons_Heroes.sql`（63 atlas / 15 def / 0 alias）与 `Texts/TsoDSE_Text_Heroes.sql`（94 行）均 0 SQL 语法错误（英雄模式专有行 5 条外键引用随 `GAMEMODE_HEROES=1` 底座加载）。
+  - LuaJIT 桩测试：`soldrin_hero_tests.lua` 65/65、`run_tests.lua` 95/95、`v2_tests.lua` 34/34、`wp7_ui_tests.lua` 33/33。
+- **尚未验证**：本轮为 Windows 离线构建与校验，新贴图/弹窗横幅/双遗物图标与三形态地图模型需同步至 `claw` 后进游戏实机目测确认。

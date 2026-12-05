@@ -549,6 +549,266 @@
 			<m_EntryID text="PM_FoundedReligion_TsoDSE_Amorn"/>
 			<m_ObjectName text="PM_FoundedReligion_TsoDSE_Amorn"/>
 		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_FOW_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_FOW_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_FOW_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_FOW_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_FOW_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_FOW_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_FOW_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_FOW_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_SOLDRINA_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_SOLDRINA_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_SOLDRINA_FOW_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_SOLDRINA_FOW_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_SOLDRINA_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_SOLDRINA_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_SOLDRINA_FOW_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_SOLDRINA_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_SOLDRINA_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_SOLDRINA_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_SOLDRINA_FOW_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_SOLDRINA_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_SOLDRINA_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_SOLDRINA_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_SOLDRINA_FOW_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_SOLDRINA_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_SOLDRINA_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_SOLDRINA_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_SOLDRINA_FOW_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_SOLDRINA_FOW_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_SOLDRINA_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_SOLDRINA_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_SOLDRINA_FOW_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_SOLDRINA_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_DELIN_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_DELIN_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_DELIN_FOW_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_DELIN_FOW_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_DELIN_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_DELIN_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_DELIN_FOW_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_DELIN_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_DELIN_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_DELIN_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_DELIN_FOW_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_DELIN_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_DELIN_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_DELIN_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_DELIN_FOW_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_DELIN_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_DELIN_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_DELIN_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_DELIN_FOW_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_DELIN_FOW_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_DELIN_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_DELIN_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_DELIN_FOW_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_DELIN_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_PORTRAIT_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_PORTRAIT_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_PORTRAIT_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_PORTRAIT_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_PORTRAIT_70"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_PORTRAIT_70"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_PORTRAIT_95"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_PORTRAIT_95"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_PORTRAIT_200"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_PORTRAIT_200"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_PORTRAIT_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_PORTRAIT_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_SOLDRINA_PORTRAIT_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_SOLDRINA_PORTRAIT_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_SOLDRINA_PORTRAIT_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_SOLDRINA_PORTRAIT_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_SOLDRINA_PORTRAIT_70"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_SOLDRINA_PORTRAIT_70"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_SOLDRINA_PORTRAIT_95"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_SOLDRINA_PORTRAIT_95"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_SOLDRINA_PORTRAIT_200"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_SOLDRINA_PORTRAIT_200"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_SOLDRINA_PORTRAIT_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_SOLDRINA_PORTRAIT_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_DELIN_PORTRAIT_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_DELIN_PORTRAIT_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_DELIN_PORTRAIT_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_DELIN_PORTRAIT_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_DELIN_PORTRAIT_70"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_DELIN_PORTRAIT_70"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_DELIN_PORTRAIT_95"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_DELIN_PORTRAIT_95"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_DELIN_PORTRAIT_200"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_DELIN_PORTRAIT_200"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_SILVER_DELIN_PORTRAIT_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_SILVER_DELIN_PORTRAIT_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN_45"/>
+			<m_ObjectName text="ICON_GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN_45"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN_64"/>
+			<m_ObjectName text="ICON_GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN_64"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN_256"/>
+			<m_ObjectName text="ICON_GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN_FOW_256"/>
+			<m_ObjectName text="ICON_GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREATWORK_HERO_EPIC_TSOD_SILVER_SOLDRIN_45"/>
+			<m_ObjectName text="ICON_GREATWORK_HERO_EPIC_TSOD_SILVER_SOLDRIN_45"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREATWORK_HERO_EPIC_TSOD_SILVER_SOLDRIN_64"/>
+			<m_ObjectName text="ICON_GREATWORK_HERO_EPIC_TSOD_SILVER_SOLDRIN_64"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREATWORK_HERO_EPIC_TSOD_SILVER_SOLDRIN_256"/>
+			<m_ObjectName text="ICON_GREATWORK_HERO_EPIC_TSOD_SILVER_SOLDRIN_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_GREATWORK_HERO_EPIC_TSOD_SILVER_SOLDRIN_FOW_256"/>
+			<m_ObjectName text="ICON_GREATWORK_HERO_EPIC_TSOD_SILVER_SOLDRIN_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="Heroes105_Soldrin"/>
+			<m_ObjectName text="Heroes105_Soldrin"/>
+		</Element>
+		<Element>
+			<m_EntryID text="Heroes_Soldrin"/>
+			<m_ObjectName text="Heroes_Soldrin"/>
+		</Element>
+		<Element>
+			<m_EntryID text="Heroes_Soldrin_Expired"/>
+			<m_ObjectName text="Heroes_Soldrin_Expired"/>
+		</Element>
 	</m_Entries>
 	<m_AllowedPlatforms>
 		<Element>WINDOWS</Element>

@@ -21,9 +21,8 @@ m_kHeroPortraits["HEROCLASS_MAUI"]		= {Normal = "Heroes_Maui", Expired = "Heroes
 m_kHeroPortraits["HEROCLASS_MULAN"]		= {Normal = "Heroes_Mulan", Expired = "Heroes_Mulan_Expired"};
 m_kHeroPortraits["HEROCLASS_SINBAD"]	= {Normal = "Heroes_Sinbad", Expired = "Heroes_Sinbad_Expired"};
 m_kHeroPortraits["HEROCLASS_WUKONG"]	= {Normal = "Heroes_SunWukong", Expired = "Heroes_SunWukong_Expired"};
--- Silver Empire (#45): the official portrait table is closed, so the Soldrin Frostleaf class needs its own row or the created, expired and killed popups fail.
--- Placeholder portraits (the official Anansi ones) until the real art (#46) lands.
-m_kHeroPortraits["HEROCLASS_TSOD_SILVER_SOLDRIN"]	= {Normal = "Heroes_Anansi", Expired = "Heroes_Anansi_Expired"};
+-- Silver Empire (#45/#46): the official portrait table is closed, so the Soldrin Frostleaf class needs its own row or the created, expired and killed popups fail.
+m_kHeroPortraits["HEROCLASS_TSOD_SILVER_SOLDRIN"]	= {Normal = "Heroes_Soldrin", Expired = "Heroes_Soldrin_Expired"};
 
 -- ===========================================================================
 --	MEMBERS

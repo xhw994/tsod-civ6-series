@@ -63,12 +63,12 @@
 |---|---|
 | 订阅版验收 | 第一部分第 2 步 |
 
-### 英雄模式联动（#45 盒子已实现，#46 美术归 Windows）
+### 英雄模式联动（#45 盒子已实现，#46 美术与重建已完成并同步到盒子，待盒子进游戏视觉复验）
 
-- 重跑 `tools/gen_civ6proj.py` 并构建。英雄模式文件都只在巴比伦包 + 英雄模式下加载（criteria `TsoDSE_HeroesMode`）：`Compat/TsoDSE_Compat_Heroes.{sql,lua}`、`Icons/TsoDSE_Icons_Heroes.sql`、`Texts/TsoDSE_Text_Heroes.sql`、`UI/HeroesPopup_TsoDSE.lua`（`ReplaceUIScript` HeroesPopup），以及路线 X 新增的 `UI/UnitFlagManager_TsoDSE.lua`（`ReplaceUIScript` UnitFlagManager，LoadOrder 210000，蛮族部落模式开着时会先 include 官方蛮族版）。`UI/TsoDSE_Actions.{lua,xml}` 多了一个按钮。盒子上已用临时 modinfo 实测（test-log 第三十八轮）。
-- **三形态模型**：三个单位类型（`UNIT_TSOD_SILVER_HERO_SOLDRIN`、`UNIT_TSOD_SILVER_SOLDRINA`、`UNIT_TSOD_SILVER_DELIN`）各配一个模型。ArtDef 条目放进单独的 ArtDef 文件 + 只在 `TsoDSE_HeroesMode` 下加载的 `UpdateArt`（单位类型只在英雄模式存在；官方 `XP3_Hero_*` 成员随巴比伦包加载）。候选见 impl-plan 6.4；形态 3「武僧德林大师」可直接用基础版 `UNIT_WARRIOR_MONK` 的光头武僧。需要在游戏里看实物后定。
-- **三套肖像**：现在三个形态都借官方 Anansi（`HeroesPopup_TsoDSE.lua` 里 `m_kHeroPortraits` 的 `Heroes_Anansi` / `Heroes_Anansi_Expired`，以及单位图标借游侠的三套图集）。要三套各自的单位图标/肖像，英雄弹窗用形态 1 的。
-- **双遗物图标**：《精制金发假发》（象征物，应在英雄阵亡后出现的考古遗址里，还没挖开确认）和《高文·塞西尔绝笔》（Epic，进纪念碑）还用官方英雄遗物默认图。
+- **工程重建与同步（已完成）**：已重跑 `tools/gen_civ6proj.py`（85 个内容文件，含 `Compat/TsoDSE_Compat_Heroes.{sql,lua}`、`Icons/TsoDSE_Icons_Heroes.sql`、`Texts/TsoDSE_Text_Heroes.sql`、`UI/HeroesPopup_TsoDSE.lua` 与路线 X 的 `UI/UnitFlagManager_TsoDSE.lua`，全部挂 `criteria="TsoDSE_HeroesMode"`），完整 MSBuild + AssetCooker 构建通过（`ArtDefs` 0 项 `TB_ERROR`/`BLP_ERROR`/`ASSET_ERROR`，`restore_cooked --check` 0 项待处理），并同步至 `claw` 供最终实机视觉验收。
+- **三形态模型（已完成，待实机复验）**：已在 `ArtDefs/Units.artdef` 登记三形态单位模型并烘焙：形态 1 `UNIT_TSOD_SILVER_HERO_SOLDRIN` 使用自定义成员 `TSOD_Hero_Soldrin`（金发假发弓手），形态 2 `UNIT_TSOD_SILVER_SOLDRINA` 复用 `Spy_Medieval_Female`，形态 3 `UNIT_TSOD_SILVER_DELIN` 复用基础版 `WarriorMonk`（光头武僧）。**待盒子实机看**三形态地图模型与切换/战斗动画表现。
+- **三套单位图标/肖像与英雄弹窗（已完成，待实机复验）**：三形态各自的单位图标（22/32/38/50/80/256 及 `_FOW`）与肖像（38/50/70/95/200/256）、伟人/英雄列表图标 `Heroes105_Soldrin` 及英雄发现/退场弹窗横幅 `Heroes_Soldrin` / `Heroes_Soldrin_Expired`（共 65 张新贴图）均已登记进 `Icons/TsoDSE_Icons_Heroes.sql`、`UI/HeroesPopup_TsoDSE.lua` 与 `XLPs/TsoDSE_UITextures.xlp`，并烘焙入 `TsoDSE_UITextures.blp`（移除全部占位别名）。**待盒子实机看**三形态单位面板/旗帜/肖像、伟人英雄列表与发现/退场弹窗显示。
+- **双遗物图标（已完成，待实机复验）**：《精制金发假发》（`ICON_GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN`）与《高文·塞西尔绝笔》（`ICON_GREATWORK_HERO_EPIC_TSOD_SILVER_SOLDRIN`）的 45/64/256 及 `_FOW_256` 图标已制作并登记进 `TsoDSE_Icons_Heroes.sql` 与 `TsoDSE_UITextures.xlp`。**待盒子实机看**纪念碑巨作槽位、产生巨作弹窗及考古遗址挖出后的遗物图标。
 
 ### 盒子做不了
 
