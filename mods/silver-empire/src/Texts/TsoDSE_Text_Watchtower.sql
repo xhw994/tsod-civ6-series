@@ -6,6 +6,6 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('en_US',      'LOC_IMPROVEMENT_TSOD_SILVER_WATCHTOWER_NAME', 'Watchtower'),
 
     ('zh_Hans_CN', 'LOC_IMPROVEMENT_TSOD_SILVER_WATCHTOWER_DESCRIPTION',
-     '白银特色境外改良，由林海游侠建造（每名1座），不可工作。空塔持续提供视野，白银单位驻守视野+2并穿透林地；相邻外国领土即计为“神圣盟约”观察对象。'),
+     '白银帝国特色改良。可由林海游侠在本国领土之外建造，提供视野。不可工作。[NEWLINE]白银单位驻守时+2视野，并能看穿树林和雨林。外国领土如果相邻监视塔即视为“神圣盟约”观察对象。'),
     ('en_US',      'LOC_IMPROVEMENT_TSOD_SILVER_WATCHTOWER_DESCRIPTION',
-     'Unique foreign improvement built by Forest Rangers (1 each); unworkable. Grants persistent vision while empty and +2 Sight through Woods/Rainforest when garrisoned; marks adjacent foreign civilizations as observed for Sacred Alliance.');
+     'Unique improvement of the Silver Empire. Built by Forest Rangers outside Silver territory, and provides vision. Cannot be worked.[NEWLINE]A Silver unit stationed on it gets +2 Sight and can see through Woods and Rainforest. A foreign civilization whose territory is next to the Watchtower counts as observed for Sacred Alliance.');

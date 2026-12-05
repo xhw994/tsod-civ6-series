@@ -1,5 +1,5 @@
 -- WP3 Ancestral Grove (v2.0): replaces the Holy Site (DistrictReplaces) at half cost, with the Holy Site's own rows copied over.
--- Faith comes from 1 per adjacent Woods or Rainforest tile; the Grove city may buy Builders, Settlers and Traders with faith at normal price.
+-- Faith comes from 1 per adjacent Woods or Rainforest tile; the Grove city may buy civilian units with faith at normal price.
 -- Tourism from the Grove's neighbouring woods (Protect the Earth) is kept by the ledger: Scripts/TsoDSE_ForestRegistry.lua and TsoDSE_Accounting.lua.
 
 -- 1. Types, district row, replacement, civ trait
@@ -56,8 +56,9 @@ INSERT INTO District_Adjacencies (DistrictType, YieldChangeId) VALUES
 
 -- The official Holy Site and Lavra woods rule (1 faith per 2) never reaches the Grove: the replacement takes the Holy Site's adjacency rows above without it.
 
--- 4. Builders, Settlers and Traders can be bought with faith in every city that has an Ancestral Grove, at the normal faith price (no discount).
--- Player-cities collection with the subject set "city has the Grove", as the official faith-purchase grants (Tag = unit class).
+-- 4. Civilian units can be bought with faith in every city that has an Ancestral Grove, at the normal faith price (no discount).
+-- One grant on the land-civilian class, as the official Monumentality golden-age grant (COMMEMORATION_INFRASTRUCTURE_GA_PURCHASE_CIVILIAN):
+-- Builders, Settlers, Traders and Archaeologists join the units already bought with faith; Great People and Spies are outside the class.
 -- REQSET_TSOD_SILVER_CITY_HAS_GROVE: the city has an Ancestral Grove; TsoDSE_StarTemple.sql (loads later) uses it too.
 INSERT INTO Requirements (RequirementId, RequirementType) VALUES
     ('REQ_TSOD_SILVER_CITY_HAS_GROVE', 'REQUIREMENT_CITY_HAS_DISTRICT');
@@ -72,19 +73,13 @@ INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
     ('REQSET_TSOD_SILVER_CITY_HAS_GROVE', 'REQ_TSOD_SILVER_CITY_HAS_GROVE');
 
 INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
-    ('TSOD_SILVER_GROVE_FAITH_BUILDER', 'MODIFIER_PLAYER_CITIES_ENABLE_UNIT_FAITH_PURCHASE', 'REQSET_TSOD_SILVER_CITY_HAS_GROVE'),
-    ('TSOD_SILVER_GROVE_FAITH_SETTLER', 'MODIFIER_PLAYER_CITIES_ENABLE_UNIT_FAITH_PURCHASE', 'REQSET_TSOD_SILVER_CITY_HAS_GROVE'),
-    ('TSOD_SILVER_GROVE_FAITH_TRADER',  'MODIFIER_PLAYER_CITIES_ENABLE_UNIT_FAITH_PURCHASE', 'REQSET_TSOD_SILVER_CITY_HAS_GROVE');
+    ('TSOD_SILVER_GROVE_FAITH_CIVILIAN', 'MODIFIER_PLAYER_CITIES_ENABLE_UNIT_FAITH_PURCHASE', 'REQSET_TSOD_SILVER_CITY_HAS_GROVE');
 
 INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
-    ('TSOD_SILVER_GROVE_FAITH_BUILDER', 'Tag', 'CLASS_BUILDER'),
-    ('TSOD_SILVER_GROVE_FAITH_SETTLER', 'Tag', 'CLASS_SETTLER'),
-    ('TSOD_SILVER_GROVE_FAITH_TRADER',  'Tag', 'CLASS_TRADER');
+    ('TSOD_SILVER_GROVE_FAITH_CIVILIAN', 'Tag', 'CLASS_LANDCIVILIAN');
 
 INSERT INTO TraitModifiers (TraitType, ModifierId) VALUES
-    ('TRAIT_CIVILIZATION_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE', 'TSOD_SILVER_GROVE_FAITH_BUILDER'),
-    ('TRAIT_CIVILIZATION_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE', 'TSOD_SILVER_GROVE_FAITH_SETTLER'),
-    ('TRAIT_CIVILIZATION_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE', 'TSOD_SILVER_GROVE_FAITH_TRADER');
+    ('TRAIT_CIVILIZATION_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE', 'TSOD_SILVER_GROVE_FAITH_CIVILIAN');
 
 -- 5. Private type: the yields of one city's districts (official city-districts collection + official district-yield effect).
 -- Owned by a city through an attached modifier; Compat/TsoDSE_Compat_Sorin.sql uses it too.

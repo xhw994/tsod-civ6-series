@@ -57,7 +57,7 @@ def run():
             books[volume]=next(ref.glob(f'{volume}-*.txt')).read_text(encoding='utf-8-sig').splitlines()
         assert fragment in books[volume][line-1],(volume,line,fragment)
     master=(D/'master-plan.md').read_text(encoding='utf-8')
-    assert '领袖配音与单位语音不做' in master
+    assert '载入画面中英 AI 旁白' in master
     assert '唤醒群星圣殿' not in master  # replaced by the refit project on 2026-10-28
     out=dict(status='passed',scope='documentation/arithmetic/quote-source only; no game test',
              documents=len(files),local_links=links,unique_city_candidates=51,
