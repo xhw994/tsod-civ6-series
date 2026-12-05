@@ -1,6 +1,6 @@
 # 复盘：索尔德林·霜叶三形态英雄（#45 #46）
 
-截至 2026-12-05。2.1–2.6 的行号对应 `30a09d0`，2.8 的行号对应路线 X 收口的提交（见 2.8）。实测记录见 `test-log.md` 第三十五至三十八轮，设计见 `impl-plan-soldrin-hero.md` §4、§6。证据都在盒子 `~/Workspace/acceptance-1203-silver-v2/` 下（下文简写为 `acc/`）。
+截至 2026-12-05。2.1–2.6 的行号对应 `30a09d0`，2.8 的行号对应 `c1f0962`。实测记录见 `test-log.md` 第三十五至三十八轮，设计见 `impl-plan-soldrin-hero.md` §4、§6。证据都在盒子 `~/Workspace/acceptance-1203-silver-v2/` 下（下文简写为 `acc/`）。
 
 ## 1. 目标
 
@@ -61,7 +61,7 @@
 - 结果：引擎允许（15 金），升级后新单位 `IsHero=false`、无寿命、充能 0、自定义 Property 丢失；**升级当下纪念碑就掉 Epic 遗物**。**确定不可用**，路线中止。
 - 证据：`acc/routeX/phase1/`（`up1.png`、`lua-upgrade.log`）。
 
-### 2.8 路线 X：收口停放方案（第三十八轮阶段二）
+### 2.8 路线 X：收口停放方案（`c1f0962`，第三十八轮阶段二）
 在 2.6 上改了五处（`src/Compat/TsoDSE_Compat_Heroes.lua`，行号见下）：
 - **战场退场**：记录加 `BX`/`BY`（身体最后所在格，`:118` `RememberBodyTile`，`:641` `OnUnitMoved`、回合开始、建身体时更新）。身体阵亡时 `:540` `HeroFallsWithBody` 先把英雄 `PlaceUnit` 到该格（被占就相邻格，`:180` `PlaceNear`）再杀。寿命剩 1 时 `:555` `ReturnForLastTurn` 在回合开始（`:571`）和回合结束（`:614`，`Events.PlayerTurnDeactivated`）自动换回形态 1。
 - **停放隐形化**：`:169` `Park` 只停城（`:146` `CityTile` 优先 3 格内无敌军的城，敌军逼近时回合开始换城）。SQL `ABILITY_TSOD_SOLDRIN_PARKED`（移动 -10、视野 -10、隐身、不施加控制区），`:88` `Sync` 给停放英雄挂上并撤掉形态能力和光环。界面 `src/UI/UnitFlagManager_TsoDSE.lua` 包住 `ShouldHideFlag` 和 `UnitFlag.UpdateVisibility` 隐藏它的旗帜。
