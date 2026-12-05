@@ -164,4 +164,4 @@
 
 ### 6.4 可选模型（官方 Babylon 内置，尚未在游戏里逐个看过外观）
 - 英雄模型：`XP3_Hero_Hunahpu`、`XP3_Hero_Anansi`、`XP3_Hero_Arthur`、`XP3_Hero_Beowulf`、`XP3_Hero_Hercules`、`XP3_Hero_Himiko`、`XP3_Hero_Hippolyta`、`XP3_Hero_Maui`、`XP3_Hero_Mulan`、`XP3_Hero_SunWukong`、`XP3_Hero_Sinbad`、`XP3_Hero_Oya`。按定位初选：形态 1 → Hunahpu 或 Anansi；形态 2 → Mulan 或 Himiko；形态 3 → SunWukong 或 Maui。备选：官方弓箭手、斥候、武僧。
-- 三个单位的 ArtDef 条目必须放进**单独的 ArtDef 文件和只在 `TsoDSE_HeroesMode` 下加载的 `UpdateArt`**（官方英雄成员只在英雄模式的巴比伦 artdef 里存在）。
+- 三个单位的 ArtDef 条目必须放进**单独的 ArtDef 文件和只在 `TsoDSE_HeroesMode` 下加载的 `UpdateArt`**（`XP3_Hero_*` 成员在巴比伦包的 `Units.artdef` 里，由 `BabylonArt` 在条件 `Babylon` 下加载，即只要有巴比伦包、任何规则集都在；但这三个单位类型只在英雄模式存在，条目跟着它们走）。
