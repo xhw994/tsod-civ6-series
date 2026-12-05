@@ -4,6 +4,8 @@
 -- The state lives in Player properties, so it survives saves. The hero dies only on the battlefield: when a plain body dies the hero is moved to that tile
 -- and killed there, and on its last turn of lifespan it takes form 1 on the body's tile, so the Epic relic and the hero's antiquity site come from where it fell.
 -- The UI sends TSOD_SILVER_SOLDRIN_SWITCH_TO_<form> and TSOD_SILVER_SOLDRIN_CAST_SKILL with EXECUTE_SCRIPT.
+-- Only Silver and Cecil may summon him (#47): they discover him at once and hold one hidden patron resource, the summon project's prerequisite,
+-- until anyone claims him. The civilization is compared by name, so the Cecil mod is never a dependency.
 
 local FORM_TYPE = { 'UNIT_TSOD_SILVER_HERO_SOLDRIN', 'UNIT_TSOD_SILVER_SOLDRINA', 'UNIT_TSOD_SILVER_DELIN' }
 local EVENT_SWITCH_TO = 'TSOD_SILVER_SOLDRIN_SWITCH_TO_'     -- .. target form
@@ -22,11 +24,15 @@ local LAST_LIFESPAN = 1         -- on this lifespan the hero returns to form 1 f
 local THREAT_RANGE = 3          -- an enemy this close to the parking city moves the hero elsewhere
 local WIND_HEAL, DAZE_DAMAGE, GOSSIP_RANGE, GOSSIP_FAVOR, GOSSIP_GOLD = 20, 30, 2, 15, 80
 local DEFAULT_SLOTS = 64
+local PATRON_CIVS = { CIVILIZATION_TSOD_SILVER_EMPIRE = true, CIVILIZATION_TSOD_CECIL_EMPIRE = true }
+local PATRON_RESOURCE, HERO_CLASS = 'RESOURCE_TSOD_SILVER_SOLDRIN_PATRON', 'HEROCLASS_TSOD_SILVER_SOLDRIN'
+local KEY_CLAIMED = 'TSOD_SOLDRIN_CLAIMED'           -- Game property: the player who claimed the hero
 
 local Soldrin = {}
 local tTypeIndex = {}     -- form -> unit type index
 local tFormOfType = {}    -- unit type index -> form
 local bBusy = false       -- true while the script itself kills or places the hero's units
+local iPatron, iHeroClass = -1, -1
 
 local function Log(sText)
     print('[TsoDSE] Soldrin: ' .. sText)
@@ -524,6 +530,57 @@ local function RunAI(iPlayer, pUnit)
     end
 end
 
+-- ---------------------------------------------------------------- who may summon him (#47)
+
+function Soldrin.IsPatronCiv(iPlayer)
+    local pConfig = PlayerConfigurations ~= nil and PlayerConfigurations[iPlayer] or nil
+    return pConfig ~= nil and PATRON_CIVS[pConfig:GetCivilizationTypeName()] == true
+end
+
+local function SetPatron(pPlayer, iWant)
+    if iPatron < 0 then
+        return
+    end
+    local pResources = pPlayer:GetResources()
+    local iHave = pResources:GetResourceAmount(iPatron)
+    if iHave ~= iWant then
+        pResources:ChangeResourceAmount(iPatron, iWant - iHave)
+    end
+end
+
+-- Before the claim a Silver or Cecil player has the hero discovered and one patron resource; nobody else ever has either from this mod.
+function Soldrin.GrantPatron(iPlayer)
+    local pPlayer = Players[iPlayer]
+    if pPlayer == nil or Game:GetProperty(KEY_CLAIMED) ~= nil or not Soldrin.IsPatronCiv(iPlayer) then
+        return false
+    end
+    SetPatron(pPlayer, 1)
+    local pHeroes = Game.GetHeroesManager ~= nil and Game.GetHeroesManager() or nil
+    if pHeroes ~= nil and iHeroClass >= 0 then
+        pcall(function() pHeroes:SetHeroDiscovered(iPlayer, iHeroClass, true) end)
+    end
+    return true
+end
+
+-- The first turn starts before this script loads, so the game start and every new city grant too.
+local function GrantAll()
+    for iPlayer = 0, PlayerSlots() - 1 do
+        Soldrin.GrantPatron(iPlayer)
+    end
+end
+
+-- The hero is claimed: every patron resource goes, so the project closes for the other civilization and the top bar loses the icon.
+function Soldrin.RevokePatrons(iClaimer)
+    Game:SetProperty(KEY_CLAIMED, iClaimer)
+    for iPlayer = 0, PlayerSlots() - 1 do
+        local pPlayer = Players[iPlayer]
+        if pPlayer ~= nil and Soldrin.IsPatronCiv(iPlayer) then
+            SetPatron(pPlayer, 0)
+        end
+    end
+    Log('player ' .. tostring(iClaimer) .. ' claimed the hero, patron resources revoked')
+end
+
 -- The hero is gone (lifespan end or killed) while a plain body is in play: the body goes with it, and the record is cleared.
 local function EndHero(pPlayer, sWhy)
     local pBody = Soldrin.GetBody(pPlayer)
@@ -570,6 +627,7 @@ end
 
 local function OnPlayerTurnStarted(iPlayer)
     ClearDazes()
+    Soldrin.GrantPatron(iPlayer)
     local pPlayer = Players[iPlayer]
     if pPlayer == nil or Get(pPlayer, 'HERO') == nil then
         return
@@ -634,6 +692,9 @@ local function OnUnitAdded(iPlayer, iUnit)
         Set(pPlayer, 'LIFESPAN', pUnit:GetProperty('LIFESPAN'))
         RememberBodyTile(pPlayer, pUnit)
         Log('player ' .. iPlayer .. ' has a new hero ' .. iUnit)
+        if Game:GetProperty(KEY_CLAIMED) == nil then
+            Soldrin.RevokePatrons(iPlayer)
+        end
     end
     Soldrin.Sync(pUnit)
 end
@@ -706,12 +767,17 @@ local function Initialize()
         tTypeIndex[iForm] = tUnit.Index
         tFormOfType[tUnit.Index] = iForm
     end
+    local tResource, tClass = GameInfo.Resources[PATRON_RESOURCE], GameInfo.HeroClasses ~= nil and GameInfo.HeroClasses[HERO_CLASS] or nil
+    iPatron = tResource ~= nil and tResource.Index or -1
+    iHeroClass = tClass ~= nil and tClass.Index or -1
     for iForm = 1, 3 do
         Subscribe(EVENT_SWITCH_TO .. iForm, function()
             GameEvents[EVENT_SWITCH_TO .. iForm].Add(function(iPlayer, iUnit) return OnSwitchCommand(iPlayer, iUnit, iForm) end)
         end)
     end
     Subscribe(EVENT_CAST, function() GameEvents[EVENT_CAST].Add(OnCastCommand) end)
+    Subscribe('LoadScreenClose', function() Events.LoadScreenClose.Add(GrantAll) end)
+    Subscribe('CityAddedToMap', function() Events.CityAddedToMap.Add(function(iPlayer) Soldrin.GrantPatron(iPlayer) end) end)
     Subscribe('PlayerTurnStarted', function() GameEvents.PlayerTurnStarted.Add(OnPlayerTurnStarted) end)
     Subscribe('PlayerTurnDeactivated', function() Events.PlayerTurnDeactivated.Add(OnPlayerTurnEnded) end)
     Subscribe('UnitAddedToMap', function() Events.UnitAddedToMap.Add(OnUnitAdded) end)

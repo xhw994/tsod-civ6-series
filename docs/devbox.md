@@ -53,10 +53,12 @@ Windows 那边的 SSH 别名 `claw` 指的就是这台盒子。盒子的 `~/Work
 | 看动作 | `ffmpeg -f x11grab -framerate 15 -video_size 1440x900 -i :0+273,120 -t 10 out.mp4` 录游戏窗口，再抽帧拼图；逐张 `scrot` 抓不到动作 |
 | 弹窗 | 开局前把 `UserOptions.txt` 的 `TutorialLevel` 设成 -1 可关掉顾问（测完改回 1）；全图揭示会连出顾问和历史时刻弹窗，只给需要的格子加视野 |
 | 点击和按键 | `xdotool mousemove <x> <y> click 1`、`xdotool key Escape` |
-| 重建测试分组 | 关游戏后 `python3 devbox_modgroup.py "<上面的 AppData 目录>/Mods.sqlite"` |
+| 重建测试分组 | 关游戏后 `python3 devbox_modgroup.py "<上面的 AppData 目录>/Mods.sqlite"`。开局后某个系列领袖的 `PlayerConfigurations[i]` 为空，就是分组里少了那个 mod，重建一次 |
+| 用 Lua 开局时定难度 | 单人局以游戏设置为准：`GameConfiguration.SetValue("GAME_HANDICAP", DB.MakeHash("DIFFICULTY_DEITY"))`；只设 `PlayerConfigurations[0]:SetHandicapTypeID` 会被盖回王子 |
+| 清空 Lua.log | 只在游戏关着时删。游戏运行中删掉的话，进程继续写已删除的文件：`ls -l /proc/*/fd` 找指向 `Lua.log (deleted)` 的句柄，`cat` 它读出来 |
 | 判断游戏在不在跑 | `ps -eo comm \| grep CivilizationVI`（`pgrep -f` 会匹配到自己的命令行） |
 | 挂机被弹窗卡住 | 顾问「确定」880,288；自然奇观、历史时刻的 X 在 1694,143 / 1694,203；外交初见对话只认真鼠标点选项（`xdotool mousemove … mousedown 1 … mouseup 1`）。`Esc` 会打开游戏菜单 |
-| 要到下一个时代 | 脚本推不动世界时代；开局设 `GAMESPEED_ONLINE` 再挂机，时代更短 |
+| 要到下一个时代 | 脚本推不动世界时代，只能挂机：小地图联机速度约第 32 回合、标准速度约第 50 回合进古典 |
 | 游戏卡死、调试端口 4318 连不上 | 进程名是 `CivilizationVI_`，`pkill -x CivilizationVI` 杀不到；用 `ps -eo pid,comm` 找 pid 再 `kill`。端口同时只接受一个客户端，先停掉还挂着的 `tuner_client.py`、后台过回合脚本，别用 `pkill -f` 杀自己的 shell |
 
 ## 5. 日常流程

@@ -40,15 +40,16 @@
 ### 2.1 ID 契约
 | 类别 | ID | 备注 |
 |---|---|---|
-| 英雄单位 | `UNIT_TSOD_SILVER_HERO_SOLDRIN` | 单单位实体，三形态通过 `Inactive=1` 能力切换，不换单位、不丢寿命 |
-| 英雄类别 | `HEROCLASS_TSOD_SILVER_SOLDRIN` | 进英雄模式公共英雄池，完整接入官方发现/召唤/召回/遗物界面 |
-| 召唤项目 | `PROJECT_CREATE_HERO_TSOD_SILVER_SOLDRIN` | `RequiredBuilding='BUILDING_MONUMENT'`, `Cost=20`, `COST_PROGRESSION_PREVIOUS_GROUP_COPIES=120`, `UnlocksFromEffect=1`, `MaxPlayerInstances=1` |
+| 英雄单位 | `UNIT_TSOD_SILVER_HERO_SOLDRIN` | 形态 1，唯一真英雄（认领、寿命、遗物）；形态 2/3 是普通单位类型 `UNIT_TSOD_SILVER_SOLDRINA` / `UNIT_TSOD_SILVER_DELIN`（§6） |
+| 英雄类别 | `HEROCLASS_TSOD_SILVER_SOLDRIN` | 接入官方发现/召唤/召回/遗物界面；只有白银帝国与塞西尔帝国能召唤（§7） |
+| 召唤项目 | `PROJECT_CREATE_HERO_TSOD_SILVER_SOLDRIN` | `RequiredBuilding='BUILDING_MONUMENT'`（塞西尔的魔能方尖碑替代纪念碑，同样算）, `PrereqResource='RESOURCE_TSOD_SILVER_SOLDRIN_PATRON'`, `Cost=20`, `COST_PROGRESSION_PREVIOUS_GROUP_COPIES=120`, `UnlocksFromEffect=1`, `MaxPlayerInstances=1` |
 | 英雄象征物 | `GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN` | 《精制金发假发》/ Fine Golden Wig（`GREATWORKOBJECT_HERO`, `Tourism=6`, `+2` 文化 `+2` 信仰） |
 | 英雄史诗 | `GREATWORK_HERO_EPIC_TSOD_SILVER_SOLDRIN` | 《高文·塞西尔绝笔》/ Gawain Cecil's Final Note（`GREATWORKOBJECT_HERO`, `Tourism=6`, `+2` 文化 `+2` 信仰） |
 | 单位标签 | `CLASS_HERO_TSOD_SILVER_SOLDRIN` | 挂在 `UNIT_TSOD_SILVER_HERO_SOLDRIN` |
 | 形态能力（互斥） | `ABILITY_TSOD_SOLDRIN_FORM_SOLDRIN` / `_SOLDRINA` / `_DELIN` | `Inactive=1`，由 Lua `ChangeAbilityCount` 保证三者任意时刻恰好 1 个生效 |
 | 辅助能力 | `ABILITY_TSOD_SOLDRIN_WIND_AURA` / `ABILITY_TSOD_SOLDRIN_DELIN_OVERLOAD` / `ABILITY_TSOD_SOLDRIN_DAZED` | 光环、秃头 <40% 血爆发、受震慑敌军 1 回合减力 |
-| 同步命令名 | `TSOD_SILVER_SOLDRIN_SWITCH_FORM` / `TSOD_SILVER_SOLDRIN_CAST_SKILL` | 走 `UnitCommandTypes.EXECUTE_SCRIPT` |
+| 召唤资格资源 | `RESOURCE_TSOD_SILVER_SOLDRIN_PATRON`「霜叶之契」/ Frostleaf Pact | 隐藏战略资源，地图不刷；脚本发给白银、塞西尔，认领后全部收回（§7） |
+| 同步命令名 | `TSOD_SILVER_SOLDRIN_SWITCH_TO_1..3` / `TSOD_SILVER_SOLDRIN_CAST_SKILL` | 走 `UnitCommandTypes.EXECUTE_SCRIPT` |
 
 ### 2.2 单位基础面板与时代成长
 - **`Units`**：`Cost=200`, `Combat=20`, `RangedCombat=32`, `Range=2`, `BaseMoves=3`, `BaseSightRange=3`, `ZoneOfControl=1`, `Domain='DOMAIN_LAND'`, `CanEarnExperience=0`, `FormationClass='FORMATION_CLASS_LAND_COMBAT'`, `PromotionClass='PROMOTION_CLASS_RANGED'`, `MustPurchase=1`, `PurchaseYield='YIELD_FAITH'`, `CostProgressionModel='COST_PROGRESSION_PREVIOUS_COPIES'`, `CostProgressionParam1=300`。
@@ -173,3 +174,12 @@
 ### 6.4 可选模型（官方 Babylon 内置，尚未在游戏里逐个看过外观）
 - 英雄模型：`XP3_Hero_Hunahpu`、`XP3_Hero_Anansi`、`XP3_Hero_Arthur`、`XP3_Hero_Beowulf`、`XP3_Hero_Hercules`、`XP3_Hero_Himiko`、`XP3_Hero_Hippolyta`、`XP3_Hero_Maui`、`XP3_Hero_Mulan`、`XP3_Hero_SunWukong`、`XP3_Hero_Sinbad`、`XP3_Hero_Oya`。按定位初选：形态 1 → Hunahpu 或 Anansi；形态 2 → Mulan 或 Himiko；形态 3 → SunWukong 或 Maui。备选：官方弓箭手、斥候、武僧。
 - 三个单位的 ArtDef 条目必须放进**单独的 ArtDef 文件和只在 `TsoDSE_HeroesMode` 下加载的 `UpdateArt`**（`XP3_Hero_*` 成员在巴比伦包的 `Units.artdef` 里，由 `BabylonArt` 在条件 `Babylon` 下加载，即只要有巴比伦包、任何规则集都在；但这三个单位类型只在英雄模式存在，条目跟着它们走）。
+
+## 7. 召唤资格：白银帝国与塞西尔帝国专属（#47，已实现并实测）
+
+- **判定**：`Soldrin.IsPatronCiv` 比对 `PlayerConfigurations[i]:GetCivilizationTypeName()` 是否为 `CIVILIZATION_TSOD_SILVER_EMPIRE` 或 `CIVILIZATION_TSOD_CECIL_EMPIRE`。只比字符串，不建跨 mod 外键，不依赖塞西尔 mod。
+- **门禁**：召唤项目 `PrereqResource='RESOURCE_TSOD_SILVER_SOLDRIN_PATRON'`。资源是 `RESOURCECLASS_STRATEGIC`、`Frequency=0` 的隐藏资源，库存大于 0 才能开工（第四十一轮实测：两家对调库存，能否开工跟着对调）。资源没有 `Resource_Consumption` 行，库存上限为 0，顶栏不显示它。
+- **发放**（`Soldrin.GrantPatron`，幂等补到 1，并 `SetHeroDiscovered(iPlayer, iClass, true)`）：`Events.LoadScreenClose`（新局第一回合在脚本加载前就开始了）、`Events.CityAddedToMap`、每个 `GameEvents.PlayerTurnStarted`。任何玩家认领后 Game 属性 `TSOD_SOLDRIN_CLAIMED` 记下认领者，不再发放。
+- **收回**（`Soldrin.RevokePatrons`）：第一次登记到新英雄（召唤完成）时，所有白银、塞西尔玩家的库存清零，另一家的项目随之关闭。下时代的信仰召回只在原召唤城可买，由官方规则锁定。
+- **备选（未启用）**：若 `PrereqResource` 拦不住，改用只发给白银、塞西尔纪念碑城的内部建筑作 `RequiredBuilding`。实测主路线可用，备选没做。
+

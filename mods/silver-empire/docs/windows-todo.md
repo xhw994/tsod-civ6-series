@@ -63,12 +63,13 @@
 |---|---|
 | 订阅版验收 | 第一部分第 2 步 |
 
-### 英雄模式联动（#45 盒子已实现，#46 美术与重建已完成并同步到盒子，待盒子进游戏视觉复验）
+### 英雄模式联动（#45 #46 #47，盒子第四十一轮已目测美术；剩下的见下）
 
 - **工程重建与同步（已完成）**：已重跑 `tools/gen_civ6proj.py`（85 个内容文件，含 `Compat/TsoDSE_Compat_Heroes.{sql,lua}`、`Icons/TsoDSE_Icons_Heroes.sql`、`Texts/TsoDSE_Text_Heroes.sql`、`UI/HeroesPopup_TsoDSE.lua` 与路线 X 的 `UI/UnitFlagManager_TsoDSE.lua`，全部挂 `criteria="TsoDSE_HeroesMode"`），完整 MSBuild + AssetCooker 构建通过（`ArtDefs` 0 项 `TB_ERROR`/`BLP_ERROR`/`ASSET_ERROR`，`restore_cooked --check` 0 项待处理），并同步至 `claw` 供最终实机视觉验收。
-- **三形态模型（已完成，待实机复验）**：已在 `ArtDefs/Units.artdef` 登记三形态单位模型并烘焙：形态 1 `UNIT_TSOD_SILVER_HERO_SOLDRIN` 使用自定义成员 `TSOD_Hero_Soldrin`（金发假发弓手），形态 2 `UNIT_TSOD_SILVER_SOLDRINA` 复用 `Spy_Medieval_Female`，形态 3 `UNIT_TSOD_SILVER_DELIN` 复用基础版 `WarriorMonk`（光头武僧）。**待盒子实机看**三形态地图模型与切换/战斗动画表现。
-- **三套单位图标/肖像与英雄弹窗（已完成，待实机复验）**：三形态各自的单位图标（22/32/38/50/80/256 及 `_FOW`）与肖像（38/50/70/95/200/256）、伟人/英雄列表图标 `Heroes105_Soldrin` 及英雄发现/退场弹窗横幅 `Heroes_Soldrin` / `Heroes_Soldrin_Expired`（共 65 张新贴图）均已登记进 `Icons/TsoDSE_Icons_Heroes.sql`、`UI/HeroesPopup_TsoDSE.lua` 与 `XLPs/TsoDSE_UITextures.xlp`，并烘焙入 `TsoDSE_UITextures.blp`（移除全部占位别名）。**待盒子实机看**三形态单位面板/旗帜/肖像、伟人英雄列表与发现/退场弹窗显示。
-- **双遗物图标（已完成，待实机复验）**：《精制金发假发》（`ICON_GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN`）与《高文·塞西尔绝笔》（`ICON_GREATWORK_HERO_EPIC_TSOD_SILVER_SOLDRIN`）的 45/64/256 及 `_FOW_256` 图标已制作并登记进 `TsoDSE_Icons_Heroes.sql` 与 `TsoDSE_UITextures.xlp`。**待盒子实机看**纪念碑巨作槽位、产生巨作弹窗及考古遗址挖出后的遗物图标。
+- **#47 召唤资格（要重新构建）**：只改了已有文件（`Compat/TsoDSE_Compat_Heroes.{sql,lua}`、`Icons/TsoDSE_Icons_Heroes.sql`、`Texts/TsoDSE_Text_Heroes.sql`），不用重跑 `gen_civ6proj`，构建一次把新脚本和数据打进包即可。发包前在 Windows 上开一局白银 + 塞西尔，确认双方开局就有「已发现英雄」。
+- **三形态模型（盒子已目测）**：已在 `ArtDefs/Units.artdef` 登记三形态单位模型并烘焙：形态 1 `UNIT_TSOD_SILVER_HERO_SOLDRIN` 使用自定义成员 `TSOD_Hero_Soldrin`（金发假发弓手），形态 2 `UNIT_TSOD_SILVER_SOLDRINA` 复用 `Spy_Medieval_Female`，形态 3 `UNIT_TSOD_SILVER_DELIN` 复用基础版 `WarriorMonk`（光头武僧）。第四十一轮目测：三个模型都加载，形态 2 是兜帽女间谍、形态 3 是拄杖武僧（颜色随文明）。战斗动画没看。
+- **三套单位图标/肖像与英雄弹窗（盒子已目测）**：三形态各自的单位图标（22/32/38/50/80/256 及 `_FOW`）与肖像（38/50/70/95/200/256）、伟人/英雄列表图标 `Heroes105_Soldrin` 及英雄发现/退场弹窗横幅 `Heroes_Soldrin` / `Heroes_Soldrin_Expired`（共 65 张新贴图）均已登记进 `Icons/TsoDSE_Icons_Heroes.sql`、`UI/HeroesPopup_TsoDSE.lua` 与 `XLPs/TsoDSE_UITextures.xlp`，并烘焙入 `TsoDSE_UITextures.blp`（移除全部占位别名）。第四十一轮目测：单位面板三套肖像、旗帜图标、「已发现英雄」弹窗横幅都对；退场弹窗横幅和英雄列表图标没看到。
+- **双遗物图标（《绝笔》已目测）**：《精制金发假发》（`ICON_GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN`）与《高文·塞西尔绝笔》（`ICON_GREATWORK_HERO_EPIC_TSOD_SILVER_SOLDRIN`）的 45/64/256 及 `_FOW_256` 图标已制作并登记进 `TsoDSE_Icons_Heroes.sql` 与 `TsoDSE_UITextures.xlp`。第四十一轮：《高文·塞西尔绝笔》在巨作界面显示正常；《精制金发假发》要挖遗址才出现，还没看到。
 
 ### 盒子做不了
 

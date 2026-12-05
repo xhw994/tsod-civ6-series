@@ -1,5 +1,5 @@
 -- Stub tests for the Heroes & Legends crossover (#45, Compat/TsoDSE_Compat_Heroes.lua). Run from the mod root: luajit tests/soldrin_hero_tests.lua
--- They prove the directed form switch and its rules, parking, the battlefield death and last-turn return, the three skills with their charge cost and guards, the daze expiry and the AI step.
+-- They prove who may summon him (#47), the directed form switch and its rules, parking, the battlefield death and last-turn return, the three skills with their charge cost and guards, the daze expiry and the AI step.
 -- That the engine honours the ability modifiers is checked in game (test-log).
 
 local failures, passes = 0, 0
@@ -14,7 +14,8 @@ local function MakeInfoTable(rows, key)
 end
 
 local function NewWorld()
-    local w = { handlers = {}, turn = 10, boosts = {}, tokens = {}, floats = {}, killed = {}, war = {}, nextId = 1, era = 0 }
+    local w = { discovered = {}, gameProps = {}, civ = { [0] = 'CIVILIZATION_TSOD_SILVER_EMPIRE', [1] = 'CIVILIZATION_ROME', [2] = 'CIVILIZATION_ROME' },
+        handlers = {}, turn = 10, boosts = {}, tokens = {}, floats = {}, killed = {}, war = {}, nextId = 1, era = 0 }
     w.GameInfo = {
         Units = MakeInfoTable({ { UnitType = 'UNIT_TSOD_SILVER_HERO_SOLDRIN', Combat = 20, RangedCombat = 32, BaseMoves = 3 },
                                 { UnitType = 'UNIT_TSOD_SILVER_SOLDRINA', Combat = 20, RangedCombat = 32, BaseMoves = 3 },
@@ -24,6 +25,8 @@ local function NewWorld()
                                 { UnitType = 'UNIT_BUILDER', BaseMoves = 2 } }, 'UnitType'),
         Technologies = MakeInfoTable({ { TechnologyType = 'TECH_MINING' }, { TechnologyType = 'TECH_POTTERY' } }, 'TechnologyType'),
         Civics = MakeInfoTable({ { CivicType = 'CIVIC_CODE_OF_LAWS' } }, 'CivicType'),
+        Resources = MakeInfoTable({ { ResourceType = 'RESOURCE_IRON' }, { ResourceType = 'RESOURCE_TSOD_SILVER_SOLDRIN_PATRON' } }, 'ResourceType'),
+        HeroClasses = MakeInfoTable({ { HeroClassType = 'HEROCLASS_ANANSI' }, { HeroClassType = 'HEROCLASS_TSOD_SILVER_SOLDRIN' } }, 'HeroClassType'),
     }
     local function NewUnit(owner, typeName, x, y)
         local u = { id = w.nextId, owner = owner, x = x, y = y, props = {}, abil = {}, damage = 0, moves = 0, charges = 6, attacks = 1, typeName = typeName }
@@ -52,7 +55,9 @@ local function NewWorld()
     end
     w.NewUnit = NewUnit
     local function NewPlayer(id, major, human)
-        local p = { id = id, units = {}, cities = {}, gold = 0, favor = 0, props = {} }
+        local p = { id = id, units = {}, cities = {}, gold = 0, favor = 0, props = {}, res = {} }
+        function p:GetResources() local me = self; return { GetResourceAmount = function(_, r) return me.res[r] or 0 end,
+            ChangeResourceAmount = function(_, r, d) me.res[r] = (me.res[r] or 0) + d end } end
         function p:GetProperty(k) return self.props[k] end
         function p:SetProperty(k, v) self.props[k] = v end
         function p:GetID() return self.id end
@@ -97,6 +102,11 @@ local function NewWorld()
     env.GameDefines = { MAX_PLAYERS = 3 }
     env.Game = { GetCurrentGameTurn = function() return w.turn end, GetRandNum = function(n) return 0 end,
                  AddWorldViewText = function(_, text) table.insert(w.floats, text) end, GetEras = function() return { GetCurrentEra = function() return w.era end } end }
+    env.Game.GetProperty = function(_, k) return w.gameProps[k] end
+    env.Game.SetProperty = function(_, k, v) w.gameProps[k] = v end
+    env.Game.GetHeroesManager = function() return { SetHeroDiscovered = function(_, iPlayer, iClass, bOn) if bOn then w.discovered[iPlayer] = iClass end end } end
+    env.PlayerConfigurations = setmetatable({}, { __index = function(_, i) if w.civ[i] == nil then return nil end
+        return { GetCivilizationTypeName = function() return w.civ[i] end } end })
     env.Locale = { Lookup = function(k) return k end }
     env.Map = { GetPlot = function(x, y) return { x = x, y = y } end,
                 GetAdjacentPlot = function(x, y, d) local dx = { 1, 1, 0, -1, -1, 0 }; local dy = { 0, 1, 1, 0, -1, -1 }
@@ -382,6 +392,42 @@ do
     w2.addCity(1, 5, 6)
     w2.GameEvents.PlayerTurnStarted.Call(0)
     check(rec(w2, 'FORM') == 2 and ch(w2) == 5, 'AI in peace takes form 2 and gossips')
+end
+
+-- 9. Who may summon him (#47): Silver and Cecil discover him and hold one patron resource until anyone claims him
+do
+    local w = NewWorld()
+    Load(w, 'src/Compat/TsoDSE_Compat_Heroes.lua')
+    local S = w.exposed.TsoDSE_Soldrin
+    local function pact(i) return w.players[i].res[1] or 0 end
+    w.Events.LoadScreenClose.Call()
+    check(pact(0) == 1 and w.discovered[0] == 1, 'Silver: discovered and one patron resource at the game start')
+    w.players[0].res[1] = 0
+    w.Events.CityAddedToMap.Call(0, 1, 5, 5)
+    check(pact(0) == 1, 'a new city tops the patron resource up')
+    w.GameEvents.PlayerTurnStarted.Call(0)
+    check(pact(0) == 1, 'and so does a turn start')
+    w.GameEvents.PlayerTurnStarted.Call(1)
+    check(pact(1) == 0 and w.discovered[1] == nil and not S.IsPatronCiv(1), 'Rome: no patron resource, not discovered by the mod')
+    w.civ[1] = 'CIVILIZATION_TSOD_CECIL_EMPIRE'
+    w.GameEvents.PlayerTurnStarted.Call(1)
+    check(pact(1) == 1 and w.discovered[1] == 1, 'Cecil: discovered and one patron resource')
+    w.GameEvents.PlayerTurnStarted.Call(0); w.GameEvents.PlayerTurnStarted.Call(0)
+    check(pact(0) == 1, 'repeated turns (and a reload) keep exactly one')
+    w.players[0].res[1] = 0
+    w.GameEvents.PlayerTurnStarted.Call(0)
+    check(pact(0) == 1, 'a lost resource is topped up to one')
+    w.civ[2] = nil
+    check(not S.IsPatronCiv(2) and S.GrantPatron(2) == false, 'a slot with no configuration is not eligible')
+    local hero = w.addUnit(1, 'UNIT_TSOD_SILVER_HERO_SOLDRIN', 5, 5)
+    w.Events.UnitAddedToMap.Call(1, hero.id)
+    check(pact(0) == 0 and pact(1) == 0 and w.gameProps.TSOD_SOLDRIN_CLAIMED == 1, 'Cecil claims: both patron resources gone')
+    w.GameEvents.PlayerTurnStarted.Call(0)
+    check(pact(0) == 0, 'after the claim Silver gets none back')
+    local again = w.addUnit(1, 'UNIT_TSOD_SILVER_HERO_SOLDRIN', 6, 6)
+    w.players[1].props.TSOD_SOLDRIN_HERO = nil
+    w.Events.UnitAddedToMap.Call(1, again.id)
+    check(w.gameProps.TSOD_SOLDRIN_CLAIMED == 1 and pact(0) == 0, 'a faith recall keeps the claim and grants nothing')
 end
 
 io.write(string.format('soldrin hero tests: %d passed, %d failed\n', passes, failures))

@@ -9,6 +9,7 @@ INSERT INTO Types (Type, Kind) VALUES
     ('UNIT_TSOD_SILVER_DELIN',                       'KIND_UNIT'),
     ('HEROCLASS_TSOD_SILVER_SOLDRIN',                'KIND_HEROCLASS'),
     ('PROJECT_CREATE_HERO_TSOD_SILVER_SOLDRIN',      'KIND_PROJECT'),
+    ('RESOURCE_TSOD_SILVER_SOLDRIN_PATRON',          'KIND_RESOURCE'),
     ('GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN',    'KIND_GREATWORK'),
     ('GREATWORK_HERO_EPIC_TSOD_SILVER_SOLDRIN',      'KIND_GREATWORK'),
     ('ABILITY_TSOD_SOLDRIN_FORM_SOLDRIN',            'KIND_ABILITY'),
@@ -119,12 +120,17 @@ INSERT INTO TypeProperties (Type, Name, Value) VALUES
     ('HEROCLASS_TSOD_SILVER_SOLDRIN', 'HERO_LOYALTY_CHANGE_RANGE', '2'),
     ('HEROCLASS_TSOD_SILVER_SOLDRIN', 'HERO_LOYALTY_CHANGE_PER_TURN', '1');
 
--- 3. Summon project (a Monument city), the grant modifier, relics
+-- 3. Summon project (a Monument city, Cecil's Mana Obelisk counts as one), the grant modifier, relics.
+-- Only Silver and Cecil hold the patron resource, a hidden strategic resource on no map; the script gives it and takes it back at the claim (#47).
+INSERT INTO Resources (ResourceType, Name, ResourceClassType, Happiness, Frequency, Clumped)
+VALUES ('RESOURCE_TSOD_SILVER_SOLDRIN_PATRON', 'LOC_RESOURCE_TSOD_SILVER_SOLDRIN_PATRON_NAME', 'RESOURCECLASS_STRATEGIC', 0, 0, 0);
+
 INSERT INTO Projects
-    (ProjectType, Cost, CostProgressionModel, CostProgressionParam1, RequiredBuilding, UnlocksFromEffect, MaxPlayerInstances,
+    (ProjectType, Cost, CostProgressionModel, CostProgressionParam1, RequiredBuilding, PrereqResource, UnlocksFromEffect, MaxPlayerInstances,
      Name, ShortName, Description, AdvisorType)
 VALUES
-    ('PROJECT_CREATE_HERO_TSOD_SILVER_SOLDRIN', 20, 'COST_PROGRESSION_PREVIOUS_GROUP_COPIES', 120, 'BUILDING_MONUMENT', 1, 1,
+    ('PROJECT_CREATE_HERO_TSOD_SILVER_SOLDRIN', 20, 'COST_PROGRESSION_PREVIOUS_GROUP_COPIES', 120, 'BUILDING_MONUMENT',
+     'RESOURCE_TSOD_SILVER_SOLDRIN_PATRON', 1, 1,
      'LOC_PROJECT_CREATE_HERO_TSOD_SILVER_SOLDRIN_NAME', 'LOC_PROJECT_CREATE_HERO_TSOD_SILVER_SOLDRIN_SHORT_NAME',
      'LOC_PROJECT_CREATE_HERO_TSOD_SILVER_SOLDRIN_DESCRIPTION', 'ADVISOR_GENERIC');
 

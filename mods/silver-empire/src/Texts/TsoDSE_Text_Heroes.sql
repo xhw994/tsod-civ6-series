@@ -5,16 +5,19 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('zh_Hans_CN', 'LOC_UNIT_TSOD_SILVER_HERO_SOLDRIN_NAME', '索尔德林·霜叶'),
     ('en_US',      'LOC_UNIT_TSOD_SILVER_HERO_SOLDRIN_NAME', 'Soldrin Frostleaf'),
     ('zh_Hans_CN', 'LOC_UNIT_TSOD_SILVER_HERO_SOLDRIN_DESCRIPTION',
-     '三形态英雄远程单位。金发的索尔德林、索尔德琳女士、武僧德林大师三种形态在本回合未攻击、未施放特技时可直接切换，不丢失寿命与充能；每种形态各有一项消耗 1 次充能的特技。'),
+     '三形态英雄远程单位。金发的索尔德林、索尔德琳女士、武僧德林大师三种形态在本回合未攻击、未施放特技时可直接切换，不丢失寿命与充能；每种形态各有一项消耗 1 次充能的特技。仅白银帝国与塞西尔帝国可召唤。'),
     ('en_US',      'LOC_UNIT_TSOD_SILVER_HERO_SOLDRIN_DESCRIPTION',
-     'Three-form ranged hero. Switches between Golden-Haired Soldrin, Lady Soldrina and Master Delin before attacking or using a skill that turn, without losing lifespan or charges; each form has one skill that costs 1 charge.'),
+     'Three-form ranged hero. Switches between Golden-Haired Soldrin, Lady Soldrina and Master Delin before attacking or using a skill that turn, without losing lifespan or charges; each form has one skill that costs 1 charge. Only the Silver Empire and the Cecil Empire can summon him.'),
+
+    ('zh_Hans_CN', 'LOC_RESOURCE_TSOD_SILVER_SOLDRIN_PATRON_NAME', '霜叶之契'),
+    ('en_US',      'LOC_RESOURCE_TSOD_SILVER_SOLDRIN_PATRON_NAME', 'Frostleaf Pact'),
 
     ('zh_Hans_CN', 'LOC_PROJECT_CREATE_HERO_TSOD_SILVER_SOLDRIN_NAME', '召唤索尔德林·霜叶'),
     ('en_US',      'LOC_PROJECT_CREATE_HERO_TSOD_SILVER_SOLDRIN_NAME', 'Summon Soldrin Frostleaf'),
     ('zh_Hans_CN', 'LOC_PROJECT_CREATE_HERO_TSOD_SILVER_SOLDRIN_SHORT_NAME', '索尔德林·霜叶'),
     ('en_US',      'LOC_PROJECT_CREATE_HERO_TSOD_SILVER_SOLDRIN_SHORT_NAME', 'Soldrin Frostleaf'),
-    ('zh_Hans_CN', 'LOC_PROJECT_CREATE_HERO_TSOD_SILVER_SOLDRIN_DESCRIPTION', '在拥有纪念碑的城市召唤英雄索尔德林·霜叶。'),
-    ('en_US',      'LOC_PROJECT_CREATE_HERO_TSOD_SILVER_SOLDRIN_DESCRIPTION', 'Summon the hero Soldrin Frostleaf in a city with a Monument.'),
+    ('zh_Hans_CN', 'LOC_PROJECT_CREATE_HERO_TSOD_SILVER_SOLDRIN_DESCRIPTION', '在拥有纪念碑的城市召唤英雄索尔德林·霜叶。仅白银帝国与塞西尔帝国可召唤。'),
+    ('en_US',      'LOC_PROJECT_CREATE_HERO_TSOD_SILVER_SOLDRIN_DESCRIPTION', 'Summon the hero Soldrin Frostleaf in a city with a Monument. Only the Silver Empire and the Cecil Empire can summon him.'),
 
     ('zh_Hans_CN', 'LOC_GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN_NAME', '《精制金发假发》'),
     ('en_US',      'LOC_GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN_NAME', 'Fine Golden Wig'),

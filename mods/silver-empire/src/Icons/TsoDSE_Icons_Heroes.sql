@@ -113,3 +113,6 @@ INSERT INTO IconDefinitions (Name, Atlas, "Index") VALUES ('ICON_GREATWORK_HERO_
 -- ICON_PROJECT_CREATE_HERO_TSOD_SILVER_SOLDRIN (reuses official Heroes & Legends devotion project icon)
 INSERT INTO IconDefinitions (Name, Atlas, "Index") VALUES
     ('ICON_PROJECT_CREATE_HERO_TSOD_SILVER_SOLDRIN', 'ICON_ATLAS_BABYLON_PROJECTS', 0);
+
+-- The patron resource (#47) borrows Form 1's icon.
+INSERT INTO IconAliases (Name, OtherName) VALUES ('ICON_RESOURCE_TSOD_SILVER_SOLDRIN_PATRON', 'ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN');
