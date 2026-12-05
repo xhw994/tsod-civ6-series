@@ -55,6 +55,7 @@ Windows 那边的 SSH 别名 `claw` 指的就是这台盒子。盒子的 `~/Work
 | 点击和按键 | `xdotool mousemove <x> <y> click 1`、`xdotool key Escape` |
 | 重建测试分组 | 关游戏后 `python3 devbox_modgroup.py "<上面的 AppData 目录>/Mods.sqlite"` |
 | 判断游戏在不在跑 | `ps -eo comm \| grep CivilizationVI`（`pgrep -f` 会匹配到自己的命令行） |
+| 游戏卡死、调试端口 4318 连不上 | 进程名是 `CivilizationVI_`，`pkill -x CivilizationVI` 杀不到；用 `ps -eo pid,comm` 找 pid 再 `kill`。端口同时只接受一个客户端，先停掉还挂着的 `tuner_client.py`、后台过回合脚本，别用 `pkill -f` 杀自己的 shell |
 
 ## 5. 日常流程
 
