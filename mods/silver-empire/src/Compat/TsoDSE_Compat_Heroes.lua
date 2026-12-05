@@ -1,22 +1,25 @@
 -- Heroes & Legends crossover (#45), Gameplay: the three forms and three skills of the hero Soldrin Frostleaf. Loaded only with the Heroes criteria.
 -- One real hero (the claimed hero unit, with its lifespan and relics) and two plain unit types for forms 2 and 3. Switching form kills the old body by script,
--- puts a new body of the target type on the same tile and carries the numbers over; the hero is parked in a city while a plain body is in play.
--- The state lives in Player properties, so it survives saves. Relics drop only when the hero itself dies: lifespan end, a kill in combat, or the death of the plain body
--- (the script then kills the hero, which drops them). A switch never kills the hero.
--- The UI sends TSOD_SILVER_SOLDRIN_SWITCH_FORM and TSOD_SILVER_SOLDRIN_CAST_SKILL with EXECUTE_SCRIPT.
+-- puts a new body of the target type on the same tile and carries the numbers over; the hero rests hidden in a safe city while a plain body is in play.
+-- The state lives in Player properties, so it survives saves. The hero dies only on the battlefield: when a plain body dies the hero is moved to that tile
+-- and killed there, and on its last turn of lifespan it takes form 1 on the body's tile, so the Epic relic and the hero's antiquity site come from where it fell.
+-- The UI sends TSOD_SILVER_SOLDRIN_SWITCH_TO_<form> and TSOD_SILVER_SOLDRIN_CAST_SKILL with EXECUTE_SCRIPT.
 
-local HERO_TYPE = 'UNIT_TSOD_SILVER_HERO_SOLDRIN'
 local FORM_TYPE = { 'UNIT_TSOD_SILVER_HERO_SOLDRIN', 'UNIT_TSOD_SILVER_SOLDRINA', 'UNIT_TSOD_SILVER_DELIN' }
-local EVENT_SWITCH = 'TSOD_SILVER_SOLDRIN_SWITCH_FORM'
+local EVENT_SWITCH_TO = 'TSOD_SILVER_SOLDRIN_SWITCH_TO_'     -- .. target form
 local EVENT_CAST = 'TSOD_SILVER_SOLDRIN_CAST_SKILL'
 local FORM_ABILITY = { 'ABILITY_TSOD_SOLDRIN_FORM_SOLDRIN', 'ABILITY_TSOD_SOLDRIN_FORM_SOLDRINA', 'ABILITY_TSOD_SOLDRIN_FORM_DELIN' }
 local ABILITY_AURA = 'ABILITY_TSOD_SOLDRIN_WIND_AURA'
 local ABILITY_OVERLOAD = 'ABILITY_TSOD_SOLDRIN_DELIN_OVERLOAD'
 local ABILITY_DAZED = 'ABILITY_TSOD_SOLDRIN_DAZED'
+local ABILITY_PARKED = 'ABILITY_TSOD_SOLDRIN_PARKED'
 local ERA_ABILITY = 'ABILITY_TSOD_SOLDRIN_ERA_'      -- 1..8, Classical to Future
 local PK = 'TSOD_SOLDRIN_'                           -- Player property prefix of the hero record
+local RECORD_KEYS = { 'HERO', 'BODY', 'FORM', 'CHARGES', 'DAMAGE', 'MOVES', 'LIFESPAN', 'SELECT', 'BX', 'BY', 'CAST_TURN' }
 local KEY_DAZED_UNTIL, KEY_GOSSIP = 'TSOD_SOLDRIN_DAZED_UNTIL', 'TSOD_SOLDRINA_GOSSIP_'
 local OVERLOAD_DAMAGE = 60      -- below 40% health, as the Forest Ranger's Silver Hair Overload
+local LAST_LIFESPAN = 1         -- on this lifespan the hero returns to form 1 for its last turn
+local THREAT_RANGE = 3          -- an enemy this close to the parking city moves the hero elsewhere
 local WIND_HEAL, DAZE_DAMAGE, GOSSIP_RANGE, GOSSIP_FAVOR, GOSSIP_GOLD = 20, 30, 2, 15, 80
 local DEFAULT_SLOTS = 64
 
@@ -65,9 +68,13 @@ function Soldrin.Charges(pPlayer)
 end
 
 local function ClearRecord(pPlayer)
-    for _, sKey in ipairs({ 'HERO', 'BODY', 'FORM', 'CHARGES', 'DAMAGE', 'MOVES', 'SWITCH_TURN', 'LIFESPAN', 'SELECT' }) do
+    for _, sKey in ipairs(RECORD_KEYS) do
         Set(pPlayer, sKey, nil)
     end
+end
+
+local function IsParked(pPlayer, pUnit)
+    return pUnit:GetID() == Get(pPlayer, 'HERO') and Get(pPlayer, 'BODY') ~= Get(pPlayer, 'HERO')
 end
 
 local function SetAbility(pUnit, sAbility, iWant)
@@ -78,18 +85,21 @@ local function SetAbility(pUnit, sAbility, iWant)
     end
 end
 
--- Exactly one form ability on, the aura with form 1, Bald Overload with form 3 below 40% health; the plain bodies also get their era steps.
 function Soldrin.Sync(pUnit)
     if pUnit == nil or tFormOfType[pUnit:GetType()] == nil then
         return
     end
     local iForm = Soldrin.GetForm(pUnit)
+    local pPlayer = Players[pUnit:GetOwner()]
+    local bParked = pUnit:GetType() == tTypeIndex[1] and pPlayer ~= nil and IsParked(pPlayer, pUnit)
     for iIndex, sAbility in ipairs(FORM_ABILITY) do
-        SetAbility(pUnit, sAbility, iIndex == iForm and 1 or 0)
+        SetAbility(pUnit, sAbility, (iIndex == iForm and not bParked) and 1 or 0)
     end
-    SetAbility(pUnit, ABILITY_AURA, iForm == 1 and 1 or 0)
+    SetAbility(pUnit, ABILITY_AURA, (iForm == 1 and not bParked) and 1 or 0)
     SetAbility(pUnit, ABILITY_OVERLOAD, (iForm == 3 and pUnit:GetDamage() >= OVERLOAD_DAMAGE) and 1 or 0)
-    if pUnit:GetType() ~= tTypeIndex[1] then
+    if pUnit:GetType() == tTypeIndex[1] then
+        SetAbility(pUnit, ABILITY_PARKED, bParked and 1 or 0)
+    else
         local bOk, iEra = pcall(function() return Game.GetEras():GetCurrentEra() end)   -- the game era, like the hero's own progression
         iEra = bOk and iEra or 0
         for iStep = 1, 8 do
@@ -105,17 +115,43 @@ local function FloatText(pUnit, sTag)
     end
 end
 
--- ---------------------------------------------------------------- form switch
+local function RememberBodyTile(pPlayer, pBody)
+    Set(pPlayer, 'BX', pBody:GetX())
+    Set(pPlayer, 'BY', pBody:GetY())
+end
 
-local FORM_FLOAT = { 'LOC_TSOD_SOLDRIN_FLOAT_1', 'LOC_TSOD_SOLDRIN_FLOAT_2', 'LOC_TSOD_SOLDRIN_FLOAT_3' }
+-- ---------------------------------------------------------------- parking the hero
 
--- The own city nearest to the tile, where the hero rests while a plain body is in play (the script may stack units there).
-local function ParkingTile(pPlayer, iX, iY)
+local function IsEnemyMilitary(iPlayer, iOwner, pOther)
+    local tInfo = GameInfo.Units[pOther:GetType()]
+    local bMilitary = tInfo ~= nil and ((tInfo.Combat or 0) > 0 or (tInfo.RangedCombat or 0) > 0 or (tInfo.Bombard or 0) > 0)
+    return bMilitary and iOwner ~= iPlayer and Players[iPlayer]:GetDiplomacy():IsAtWarWith(iOwner)
+end
+
+local function EnemyNear(iPlayer, iX, iY, iRange)
+    for iOwner = 0, PlayerSlots() - 1 do
+        local pOwner = Players[iOwner]
+        if iOwner ~= iPlayer and pOwner ~= nil and pOwner:IsAlive() then
+            for _, pOther in pOwner:GetUnits():Members() do
+                if Map.GetPlotDistance(iX, iY, pOther:GetX(), pOther:GetY()) <= iRange and IsEnemyMilitary(iPlayer, iOwner, pOther) then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
+-- Own cities without an enemy near come first, then the nearest to the tile.
+local function CityTile(pPlayer, iX, iY)
     local pBest, iBest
     for _, pCity in pPlayer:GetCities():Members() do
-        local iDistance = Map.GetPlotDistance(iX, iY, pCity:GetX(), pCity:GetY())
-        if pBest == nil or iDistance < iBest then
-            pBest, iBest = pCity, iDistance
+        local iScore = Map.GetPlotDistance(iX, iY, pCity:GetX(), pCity:GetY())
+        if EnemyNear(pPlayer:GetID(), pCity:GetX(), pCity:GetY(), THREAT_RANGE) then
+            iScore = iScore + 10000
+        end
+        if pBest == nil or iScore < iBest then
+            pBest, iBest = pCity, iScore
         end
     end
     if pBest == nil then
@@ -123,6 +159,47 @@ local function ParkingTile(pPlayer, iX, iY)
     end
     return pBest:GetX(), pBest:GetY()
 end
+
+-- The resting hero gets no movement now; the parked ability keeps it at none, hidden and blind on later turns.
+local function MakeInert(pHero)
+    pcall(function() pHero:ChangeMovesRemaining(-pHero:GetMovesRemaining()) end)
+end
+
+-- The engine does not take a land unit onto ice or a mountain (tested), so the hero rests in a city. Returns false when none took it.
+local function Park(pPlayer, pHero, iX, iY)
+    local iParkX, iParkY = CityTile(pPlayer, iX, iY)
+    if iParkX == nil then
+        return false
+    end
+    UnitManager.PlaceUnit(pHero, iParkX, iParkY)
+    MakeInert(pHero)
+    return pHero:GetX() == iParkX and pHero:GetY() == iParkY
+end
+
+-- Puts a unit on the tile, or on a land neighbour when the tile does not take it (an enemy stands there).
+local function PlaceNear(pUnit, iX, iY)
+    if iX == nil then
+        return false
+    end
+    UnitManager.PlaceUnit(pUnit, iX, iY)
+    if pUnit:GetX() == iX and pUnit:GetY() == iY then
+        return true
+    end
+    for iDir = 0, 5 do
+        local pPlot = Map.GetAdjacentPlot(iX, iY, iDir)
+        if pPlot ~= nil and not pPlot:IsWater() and not pPlot:IsMountain() then
+            UnitManager.PlaceUnit(pUnit, pPlot:GetX(), pPlot:GetY())
+            if pUnit:GetX() == pPlot:GetX() and pUnit:GetY() == pPlot:GetY() then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+-- ---------------------------------------------------------------- form switch
+
+local FORM_FLOAT = { 'LOC_TSOD_SOLDRIN_FLOAT_1', 'LOC_TSOD_SOLDRIN_FLOAT_2', 'LOC_TSOD_SOLDRIN_FLOAT_3' }
 
 -- A new body on the tile if it takes one, else on the nearest free land tile around.
 local function CreateBody(iPlayer, sType, iX, iY)
@@ -148,11 +225,6 @@ local function CreateBody(iPlayer, sType, iX, iY)
     return nil
 end
 
--- The resting hero gets no movement, so it cannot be used as a second unit while a plain body is in play.
-local function MakeInert(pHero)
-    pcall(function() pHero:ChangeMovesRemaining(-pHero:GetMovesRemaining()) end)
-end
-
 local function ApplyRecord(pPlayer, pUnit)
     local iDamage = Get(pPlayer, 'DAMAGE') or 0
     pUnit:SetDamage(iDamage)
@@ -160,26 +232,51 @@ local function ApplyRecord(pPlayer, pUnit)
     if iMoves ~= nil then
         pUnit:ChangeMovesRemaining(iMoves - pUnit:GetMovesRemaining())
     end
-    if pUnit:GetType() == tTypeIndex[1] then
-        pcall(function() pUnit:SetActionCharges(Soldrin.Charges(pPlayer)) end)
-    end
+    pcall(function() pUnit:SetActionCharges(Soldrin.Charges(pPlayer)) end)
 end
 
-function Soldrin.Switch(iPlayer, iUnit)
+local function AttacksLeft(pUnit)
+    local bOk, iLeft = pcall(function() return pUnit:GetAttacksRemaining() end)
+    return bOk and iLeft or 1
+end
+
+-- Why a switch to iTarget is refused now, or nil. The last turn of lifespan allows only form 1.
+function Soldrin.SwitchBlock(pPlayer, pBody, iTarget)
+    if iTarget == (Get(pPlayer, 'FORM') or 1) then
+        return 'SAME_FORM'
+    end
+    if AttacksLeft(pBody) <= 0 then
+        return 'ATTACKED'
+    end
+    if Get(pPlayer, 'CAST_TURN') == Game.GetCurrentGameTurn() then
+        return 'CAST'
+    end
+    local iLife = Get(pPlayer, 'LIFESPAN')
+    if iTarget ~= 1 and iLife ~= nil and iLife <= LAST_LIFESPAN then
+        return 'LAST_TURN'
+    end
+    return nil
+end
+
+-- iTarget nil cycles 1 -> 2 -> 3 -> 1. bForce skips the attack, skill and last-turn rules (the script's own return to form 1).
+function Soldrin.Switch(iPlayer, iUnit, iTarget, bForce, sFloat)
     local pPlayer = Players[iPlayer]
     local pBody = pPlayer ~= nil and Soldrin.GetBody(pPlayer) or nil
     if pBody == nil or pBody:GetID() ~= iUnit then
         return false, 'NO_UNIT'
     end
-    local iTurn = Game.GetCurrentGameTurn()
-    if Get(pPlayer, 'SWITCH_TURN') == iTurn then
-        return false, 'COOLDOWN'
-    end
     local pHero = Soldrin.GetHero(pPlayer)
     if pHero == nil then
         return false, 'NO_HERO'
     end
-    local iForm = (Get(pPlayer, 'FORM') or 1) % 3 + 1
+    local iForm = iTarget or ((Get(pPlayer, 'FORM') or 1) % 3 + 1)
+    if iForm < 1 or iForm > 3 then
+        return false, 'NO_FORM'
+    end
+    local sBlock = Soldrin.SwitchBlock(pPlayer, pBody, iForm)
+    if sBlock ~= nil and (sBlock == 'SAME_FORM' or not bForce) then
+        return false, sBlock
+    end
     local iX, iY = pBody:GetX(), pBody:GetY()
     Set(pPlayer, 'DAMAGE', pBody:GetDamage())
     Set(pPlayer, 'MOVES', pBody:GetMovesRemaining())
@@ -194,12 +291,9 @@ function Soldrin.Switch(iPlayer, iUnit)
             pNewBody = pHero
         else
             if pBody:GetID() == pHero:GetID() then
-                local iParkX, iParkY = ParkingTile(pPlayer, iX, iY)
-                if iParkX == nil then
-                    error('no city to park the hero in')
+                if not Park(pPlayer, pHero, iX, iY) then
+                    error('no place to park the hero')
                 end
-                UnitManager.PlaceUnit(pHero, iParkX, iParkY)
-                MakeInert(pHero)
             else
                 UnitManager.Kill(pBody)
             end
@@ -210,13 +304,13 @@ function Soldrin.Switch(iPlayer, iUnit)
         end
         Set(pPlayer, 'FORM', iForm)
         Set(pPlayer, 'BODY', pNewBody:GetID())
-        Set(pPlayer, 'SWITCH_TURN', iTurn)
         Set(pPlayer, 'SELECT', pNewBody:GetID())
+        RememberBodyTile(pPlayer, pNewBody)
         ApplyRecord(pPlayer, pNewBody)
         Soldrin.Sync(pNewBody)
         Soldrin.Sync(pHero)
-        FloatText(pNewBody, FORM_FLOAT[iForm])
-        Log('player ' .. iPlayer .. ' is in form ' .. iForm .. ' (body ' .. pNewBody:GetID() .. ', hero ' .. pHero:GetID() .. ')')
+        FloatText(pNewBody, sFloat or FORM_FLOAT[iForm])
+        Log('player ' .. iPlayer .. ' is in form ' .. iForm .. ' (body ' .. pNewBody:GetID() .. ', hero ' .. pHero:GetID() .. ' at ' .. pHero:GetX() .. ',' .. pHero:GetY() .. ')')
     end)
     bBusy = false
     if not bOk then
@@ -228,7 +322,7 @@ end
 
 -- ---------------------------------------------------------------- skills
 
--- Charges are counted in the Player record; the hero unit's own counter (shown in its panel) is kept equal while it is the body.
+-- Charges are counted in the Player record; the body's own counter (the badge on its flag and panel) is kept equal.
 local function SpendCharge(pUnit)
     local pPlayer = Players[pUnit:GetOwner()]
     local iLeft = Soldrin.Charges(pPlayer)
@@ -236,9 +330,8 @@ local function SpendCharge(pUnit)
         return false
     end
     Set(pPlayer, 'CHARGES', iLeft - 1)
-    if pUnit:GetType() == tTypeIndex[1] then
-        pcall(function() pUnit:SetActionCharges(iLeft - 1) end)
-    end
+    Set(pPlayer, 'CAST_TURN', Game.GetCurrentGameTurn())
+    pcall(function() pUnit:SetActionCharges(iLeft - 1) end)
     return true
 end
 
@@ -262,12 +355,6 @@ end
 local function IsRangedOrSiege(pOther)
     local tInfo = GameInfo.Units[pOther:GetType()]
     return tInfo ~= nil and ((tInfo.RangedCombat or 0) > 0 or (tInfo.Bombard or 0) > 0)
-end
-
-local function IsEnemyMilitary(iPlayer, iOwner, pOther)
-    local tInfo = GameInfo.Units[pOther:GetType()]
-    local bMilitary = tInfo ~= nil and ((tInfo.Combat or 0) > 0 or (tInfo.RangedCombat or 0) > 0 or (tInfo.Bombard or 0) > 0)
-    return bMilitary and iOwner ~= iPlayer and Players[iPlayer]:GetDiplomacy():IsAtWarWith(iOwner)
 end
 
 -- Form 1: allied ranged and siege units next to the hero regain their movement and 20 health.
@@ -387,6 +474,7 @@ local function CastDaze(iPlayer, pUnit)
     return true, #tTargets
 end
 
+
 local CASTS = { CastWind, CastGossip, CastDaze }
 
 function Soldrin.Cast(iPlayer, iUnit)
@@ -422,19 +510,12 @@ end
 
 -- AI player: close in as the monk with enemies near, dazing when two stand next to it; support as Soldrin; gossip in peace.
 local function RunAI(iPlayer, pUnit)
-    local pDiplomacy = Players[iPlayer]:GetDiplomacy()
     local tNear = UnitsWithin(pUnit, 2, function(iOwner, pOther) return IsEnemyMilitary(iPlayer, iOwner, pOther) end)
     local iForm = Soldrin.GetForm(pUnit)
     local iWant = #tNear > 0 and ((pUnit:GetDamage() < OVERLOAD_DAMAGE and 3) or 1) or 2
     local pPlayer = Players[iPlayer]
-    if iWant ~= iForm and Get(pPlayer, 'SWITCH_TURN') ~= Game.GetCurrentGameTurn() then
-        while (Get(pPlayer, 'FORM') or 1) ~= iWant do
-            Set(pPlayer, 'SWITCH_TURN', nil)
-            local pBody = Soldrin.GetBody(pPlayer)
-            if pBody == nil or not Soldrin.Switch(iPlayer, pBody:GetID()) then
-                break
-            end
-        end
+    if iWant ~= iForm then
+        Soldrin.Switch(iPlayer, pUnit:GetID(), iWant)
         pUnit = Soldrin.GetBody(pPlayer) or pUnit
     end
     local iNow = Soldrin.GetForm(pUnit)
@@ -443,7 +524,7 @@ local function RunAI(iPlayer, pUnit)
     end
 end
 
--- The hero is gone (lifespan end or killed) while a plain body is in play: the body goes with it, and the record is cleared. The body's removal is handled the other way round below.
+-- The hero is gone (lifespan end or killed) while a plain body is in play: the body goes with it, and the record is cleared.
 local function EndHero(pPlayer, sWhy)
     local pBody = Soldrin.GetBody(pPlayer)
     bBusy = true
@@ -451,8 +532,40 @@ local function EndHero(pPlayer, sWhy)
         pcall(function() UnitManager.Kill(pBody) end)
     end
     bBusy = false
+    Log('player ' .. pPlayer:GetID() .. ' lost the hero: ' .. sWhy .. ' (body last at ' .. tostring(Get(pPlayer, 'BX')) .. ',' .. tostring(Get(pPlayer, 'BY')) .. ')')
     ClearRecord(pPlayer)
-    Log('player ' .. pPlayer:GetID() .. ' lost the hero: ' .. sWhy)
+end
+
+-- The plain body fell: the hero falls on the same tile, so its relic and antiquity site come from the battlefield.
+local function HeroFallsWithBody(pPlayer, sWhy)
+    local pHero = Soldrin.GetHero(pPlayer)
+    local iX, iY = Get(pPlayer, 'BX'), Get(pPlayer, 'BY')
+    bBusy = true
+    if pHero ~= nil then
+        local bPlaced = PlaceNear(pHero, iX, iY)
+        Log('player ' .. pPlayer:GetID() .. ': ' .. sWhy .. ', the hero falls at ' .. pHero:GetX() .. ',' .. pHero:GetY()
+            .. (bPlaced and '' or ' (body tile ' .. tostring(iX) .. ',' .. tostring(iY) .. ' refused)'))
+        pcall(function() UnitManager.Kill(pHero) end)
+    end
+    bBusy = false
+    ClearRecord(pPlayer)
+end
+
+-- On its last turn of lifespan the hero takes form 1 on the body's tile, to end there.
+local function ReturnForLastTurn(iPlayer)
+    local pPlayer = Players[iPlayer]
+    local pHero = Soldrin.GetHero(pPlayer)
+    local pBody = Soldrin.GetBody(pPlayer)
+    if pHero == nil or pBody == nil or pBody:GetID() == pHero:GetID() then
+        return
+    end
+    local iLife = pHero:GetProperty('LIFESPAN')
+    if iLife ~= nil then
+        Set(pPlayer, 'LIFESPAN', iLife)
+    end
+    if iLife ~= nil and iLife <= LAST_LIFESPAN then
+        Soldrin.Switch(iPlayer, pBody:GetID(), 1, true, 'LOC_TSOD_SOLDRIN_FLOAT_LAST')
+    end
 end
 
 local function OnPlayerTurnStarted(iPlayer)
@@ -468,11 +581,7 @@ local function OnPlayerTurnStarted(iPlayer)
     end
     local pBody = Soldrin.GetBody(pPlayer)
     if pBody == nil then
-        -- The body was lost without an event we saw: the hero goes too (dropping the relics), as when a body dies in combat.
-        bBusy = true
-        pcall(function() UnitManager.Kill(pHero) end)
-        bBusy = false
-        ClearRecord(pPlayer)
+        HeroFallsWithBody(pPlayer, 'the body was lost')
         return
     end
     local iLife = pHero:GetProperty('LIFESPAN')
@@ -480,20 +589,36 @@ local function OnPlayerTurnStarted(iPlayer)
         Set(pPlayer, 'LIFESPAN', iLife)
     end
     Set(pPlayer, 'DAMAGE', pBody:GetDamage())
+    RememberBodyTile(pPlayer, pBody)
     if pBody:GetID() ~= pHero:GetID() then
+        if EnemyNear(iPlayer, pHero:GetX(), pHero:GetY(), THREAT_RANGE) then
+            bBusy = true
+            Park(pPlayer, pHero, pBody:GetX(), pBody:GetY())
+            bBusy = false
+            Log('player ' .. iPlayer .. ': enemies near the parking city, the hero moved to ' .. pHero:GetX() .. ',' .. pHero:GetY())
+        end
         MakeInert(pHero)
     end
     Soldrin.Sync(pBody)
     Soldrin.Sync(pHero)
+    ReturnForLastTurn(iPlayer)
     if not pPlayer:IsHuman() then
-        local bOk, sErr = pcall(RunAI, iPlayer, pBody)
+        local pNow = Soldrin.GetBody(pPlayer)
+        local bOk, sErr = pcall(RunAI, iPlayer, pNow or pBody)
         if not bOk then
             Log('AI step failed: ' .. tostring(sErr))
         end
     end
 end
 
--- A new hero unit (the project's, or any of the three bodies) is registered or synced.
+local function OnPlayerTurnEnded(iPlayer)
+    local pPlayer = Players[iPlayer]
+    if pPlayer ~= nil and Get(pPlayer, 'HERO') ~= nil then
+        ReturnForLastTurn(iPlayer)
+    end
+end
+
+-- A new hero unit from the summon project is registered; any of the three bodies is synced.
 local function OnUnitAdded(iPlayer, iUnit)
     local pPlayer = Players[iPlayer]
     local pUnit = pPlayer ~= nil and UnitOf(pPlayer, iUnit) or nil
@@ -506,9 +631,19 @@ local function OnUnitAdded(iPlayer, iUnit)
         Set(pPlayer, 'FORM', 1)
         local bOk, iCharges = pcall(function() return pUnit:GetActionCharges() end)
         Set(pPlayer, 'CHARGES', bOk and iCharges or 6)
+        Set(pPlayer, 'LIFESPAN', pUnit:GetProperty('LIFESPAN'))
+        RememberBodyTile(pPlayer, pUnit)
         Log('player ' .. iPlayer .. ' has a new hero ' .. iUnit)
     end
     Soldrin.Sync(pUnit)
+end
+
+local function OnUnitMoved(iPlayer, iUnit, iX, iY)
+    local pPlayer = Players[iPlayer]
+    if pPlayer ~= nil and not bBusy and iUnit == Get(pPlayer, 'BODY') and iX ~= nil and iX >= 0 then
+        Set(pPlayer, 'BX', iX)
+        Set(pPlayer, 'BY', iY)
+    end
 end
 
 local function OnUnitDamageChanged(iPlayer, iUnit)
@@ -519,7 +654,7 @@ local function OnUnitDamageChanged(iPlayer, iUnit)
     end
 end
 
--- Any unit leaving the map: the plain body dying (combat, disbanding) takes the hero with it, which drops the relics; the hero leaving
+-- Any unit leaving the map: the plain body dying (combat, disbanding) takes the hero with it on that tile; the hero leaving
 -- (lifespan, killed) takes the plain body with it. Script kills during a switch are ignored.
 local function OnUnitRemoved(iPlayer, iUnit)
     if bBusy then
@@ -532,21 +667,14 @@ local function OnUnitRemoved(iPlayer, iUnit)
     if iUnit == Get(pPlayer, 'HERO') then
         EndHero(pPlayer, 'the hero died or its lifespan ended')
     elseif iUnit == Get(pPlayer, 'BODY') then
-        local pHero = Soldrin.GetHero(pPlayer)
-        bBusy = true
-        if pHero ~= nil then
-            pcall(function() UnitManager.Kill(pHero) end)
-        end
-        bBusy = false
-        ClearRecord(pPlayer)
-        Log('player ' .. iPlayer .. ': the body died, the hero follows')
+        HeroFallsWithBody(pPlayer, 'the body died')
     end
 end
 
 -- ---------------------------------------------------------------- command entry points
 
-local function OnSwitchCommand(iPlayer, iUnit)
-    local bOk, sWhy = Soldrin.Switch(iPlayer, iUnit)
+local function OnSwitchCommand(iPlayer, iUnit, iTarget)
+    local bOk, sWhy = Soldrin.Switch(iPlayer, iUnit, iTarget)
     if not bOk then
         Log('switch refused for player ' .. tostring(iPlayer) .. ' unit ' .. tostring(iUnit) .. ': ' .. tostring(sWhy))
     end
@@ -578,10 +706,16 @@ local function Initialize()
         tTypeIndex[iForm] = tUnit.Index
         tFormOfType[tUnit.Index] = iForm
     end
-    Subscribe(EVENT_SWITCH, function() GameEvents[EVENT_SWITCH].Add(OnSwitchCommand) end)
+    for iForm = 1, 3 do
+        Subscribe(EVENT_SWITCH_TO .. iForm, function()
+            GameEvents[EVENT_SWITCH_TO .. iForm].Add(function(iPlayer, iUnit) return OnSwitchCommand(iPlayer, iUnit, iForm) end)
+        end)
+    end
     Subscribe(EVENT_CAST, function() GameEvents[EVENT_CAST].Add(OnCastCommand) end)
     Subscribe('PlayerTurnStarted', function() GameEvents.PlayerTurnStarted.Add(OnPlayerTurnStarted) end)
+    Subscribe('PlayerTurnDeactivated', function() Events.PlayerTurnDeactivated.Add(OnPlayerTurnEnded) end)
     Subscribe('UnitAddedToMap', function() Events.UnitAddedToMap.Add(OnUnitAdded) end)
+    Subscribe('UnitMoved', function() Events.UnitMoved.Add(OnUnitMoved) end)
     Subscribe('UnitDamageChanged', function() Events.UnitDamageChanged.Add(OnUnitDamageChanged) end)
     Subscribe('UnitRemovedFromMap', function() Events.UnitRemovedFromMap.Add(OnUnitRemoved) end)
     ExposedMembers = ExposedMembers or {}

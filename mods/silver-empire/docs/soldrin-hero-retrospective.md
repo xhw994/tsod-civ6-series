@@ -1,6 +1,6 @@
 # 复盘：索尔德林·霜叶三形态英雄（#45 #46）
 
-截至 2026-12-04，main `30a09d0`。行号对应该提交。实测记录见 `test-log.md` 第三十五至三十七轮，设计见 `impl-plan-soldrin-hero.md` §6。证据都在盒子 `~/Workspace/acceptance-1203-silver-v2/` 下（下文简写为 `acc/`）。
+截至 2026-12-05。2.1–2.6 的行号对应 `30a09d0`，2.8 的行号对应路线 X 收口的提交（见 2.8）。实测记录见 `test-log.md` 第三十五至三十八轮，设计见 `impl-plan-soldrin-hero.md` §4、§6。证据都在盒子 `~/Workspace/acceptance-1203-silver-v2/` 下（下文简写为 `acc/`）。
 
 ## 1. 目标
 
@@ -45,7 +45,7 @@
   - 回到形态 1：英雄传回身体所在格，普通身体被杀；
   - 切换期间 `bBusy` 屏蔽移除事件（`:26`）。
 - **记录**：存在 Player Property，前缀 `TSOD_SOLDRIN_`（`:41-42`），键为 `HERO`/`BODY`/`FORM`/`CHARGES`/`DAMAGE`/`MOVES`/`SWITCH_TURN`/`LIFESPAN`/`SELECT`。`:156` `ApplyRecord` 把伤害、移动力、充能写给新身体。
-- **遗物**：
+- **遗物**（这一版英雄死在停放城里，见 2.8 的修正）：
   - 身体移出地图 → 脚本杀英雄，遗物掉落（`:524` `OnUnitRemoved`）；
   - 英雄移出地图 → 移除身体（`:447` `EndHero`）；
   - 回合开始时发现身体丢失，同样杀英雄（`:458`）。
@@ -55,6 +55,20 @@
   - 英雄弹窗肖像用 `src/UI/HeroesPopup_TsoDSE.lua:26`（官方脚本拷贝 + 一行，`ReplaceUIScript`）；
   - 加载条件在 `tools/gen_civ6proj.py:32,126,155`。
 - 桩测试：`tests/soldrin_hero_tests.lua` 53/53。
+
+### 2.7 `UnitUpgrades` 升级换形态（只在测试副本，第三十八轮阶段一）
+- 做法：测试副本的 SQL 加一行 `UnitUpgrades`（英雄类型 → `UNIT_TSOD_SILVER_SOLDRINA`），对已认领英雄发 `UnitCommandTypes.UPGRADE`。
+- 结果：引擎允许（15 金），升级后新单位 `IsHero=false`、无寿命、充能 0、自定义 Property 丢失；**升级当下纪念碑就掉 Epic 遗物**。**确定不可用**，路线中止。
+- 证据：`acc/routeX/phase1/`（`up1.png`、`lua-upgrade.log`）。
+
+### 2.8 路线 X：收口停放方案（第三十八轮阶段二）
+在 2.6 上改了五处（`src/Compat/TsoDSE_Compat_Heroes.lua`，行号见下）：
+- **战场退场**：记录加 `BX`/`BY`（身体最后所在格，`:118` `RememberBodyTile`，`:641` `OnUnitMoved`、回合开始、建身体时更新）。身体阵亡时 `:540` `HeroFallsWithBody` 先把英雄 `PlaceUnit` 到该格（被占就相邻格，`:180` `PlaceNear`）再杀。寿命剩 1 时 `:555` `ReturnForLastTurn` 在回合开始（`:571`）和回合结束（`:614`，`Events.PlayerTurnDeactivated`）自动换回形态 1。
+- **停放隐形化**：`:169` `Park` 只停城（`:146` `CityTile` 优先 3 格内无敌军的城，敌军逼近时回合开始换城）。SQL `ABILITY_TSOD_SOLDRIN_PARKED`（移动 -10、视野 -10、隐身、不施加控制区），`:88` `Sync` 给停放英雄挂上并撤掉形态能力和光环。界面 `src/UI/UnitFlagManager_TsoDSE.lua` 包住 `ShouldHideFlag` 和 `UnitFlag.UpdateVisibility` 隐藏它的旗帜。
+- **切换规则**：`:244` `Soldrin.SwitchBlock` / `:262` `Soldrin.Switch(iPlayer, iUnit, iTarget, bForce, sFloat)`：攻击过（`GetAttacksRemaining() <= 0`）、施放过特技（`CAST_TURN`，`:326` `SpendCharge` 记）、寿命最后一回合（只许形态 1）时拒绝；不再限每回合一次。命令改为 `TSOD_SILVER_SOLDRIN_SWITCH_TO_1/2/3`。
+- **充能角标与寿命提示**：SQL `Units_MODE` 给两个普通类型 6 次充能，`:228` `ApplyRecord` 对所有身体 `SetActionCharges`。界面 `src/UI/TsoDSE_Actions.lua:215` `SwitchTargets`、`:220` `SwitchBlockText`、`:236` `LifespanLine`、`:244` `ShowSwitchButton`：两枚定向按钮，提示带「剩余寿命：X 回合」。
+- **试过不行的**：`PlaceUnit` 不接受无主冰原和山脉格（陆军单位原地不动），远方停放的代码已删。
+- 桩测试 `tests/soldrin_hero_tests.lua` 65/65。证据：`acc/routeX/`（`gameA/`、`gameB/`、`gameC/`、`lua-game*.log`）。
 
 ## 3. 踩过的坑
 
@@ -67,8 +81,13 @@
 | 自动回合里停放的英雄乱走 | 停放时和每回合开头都清零移动力 |
 | 官方 `HeroesPopup.lua:287` 报错 | 肖像表是局部表，自建英雄类别不在里面；用 `ReplaceUIScript` 换成拷贝并补一行 |
 | loc_audit 报拼接出来的 LOC tag | 改为显式 tag 表（`FORM_FLOAT`、`SKILL_NAME`） |
-| 敌方近战攻击用 `RequestOperation` 下令不执行 | 远程攻击可以执行；近战没找到办法 |
-| 调试端口 4318 连不上 | 游戏卡死时进程名是 `CivilizationVI_`，`pkill -x CivilizationVI` 杀不掉，要按 pid 杀；同时只能有一个客户端连接 |
+| 敌方近战攻击用 `RequestOperation` 下令不执行 | 远程攻击可以执行：`PlayerManager.SetLocalPlayerAndObserver(敌方)` 后在 `InGame` 发 `RANGE_ATTACK`；相隔 2 格时 `CanStartOperation` 曾为 false，贴身就行 |
+| 「升级可以换形态」 | **被推翻**：升级就是英雄死亡，当场掉遗物（2.7） |
+| 「假发遗址刷在阵亡格」（Windows 读 DLL 的推断） | 实测遗址确实随英雄死亡出现，但两次分别离阵亡处 2 格、6 格，不一定在阵亡格 |
+| 停放英雄仍给周围远程单位风之祝福 +5 | 停放时撤掉形态能力和光环（第三十八轮战斗预览发现） |
+| 脚本 `PlaceUnit` 后身体坐标没更新 | `PlaceUnit` 不触发 `Events.UnitMoved`；只有正常移动会，测试要用 `MOVE_TO` |
+| 挂机被外交初见对话卡住 | 那个对话框只认真鼠标点选项；顾问「确定」在 880,288，自然奇观 X 在 1694,143 |
+| 调试端口 4318 连不上 | 游戏卡死时进程名是 `CivilizationVI_`，`pkill -x CivilizationVI` 杀不掉，要按 pid 杀；同时只能有一个客户端连接，被杀掉的脚本可能留下还连着的 `tuner_client.py`；`pkill -f` 会杀到自己的 shell |
 
 ## 4. 汇总
 
@@ -80,7 +99,11 @@
 - 换单位后继承伤害、剩余移动力、充能（记录里）、寿命（英雄停放）、Property；存读档不丢。
 - `PlaceUnit` 能把单位传到有效格，伤害和 Property 不变；脚本可以把单位叠放在同一格。
 - 切换不掉遗物。英雄寿命到期时移除普通身体，掉 Epic 遗物（`final/u8.png`）。
-- 身体被移除时杀英雄、掉遗物（`final/kill6.png`，用 `Kill` 模拟身体死亡）。
+- 敌方单位真实击杀普通身体 → 英雄移到该格阵亡 → 纪念碑 Epic 遗物（`routeX/gameA/a_kill1.png`）。
+- 寿命最后一回合自动换回形态 1 回到身体格，到期在战场结束、掉 Epic 遗物；英雄死后出现一处考古遗址（不一定在阵亡格）。
+- 停放英雄挂 `PARKED` 能力、旗帜隐藏；两枚定向切换按钮；攻击过、施放过、最后一回合不能切；形态 2/3 显示充能；提示带剩余寿命。
+- 酒馆套话给城邦 +1 使者；形态 3 战斗预览显示 +7 超载；`HeroesPopup` 实际弹出无报错。
+- 下个时代在原纪念碑城用信仰召回，新英雄自动登记，三形态切换、充能、伤害、寿命、停放、古典时代数值全部正常。
 - 战斗中阵亡会同时触发 `Events.UnitRemovedFromMap` 和 `Events.UnitKilledInCombat`。
 - 切换后界面自动选中新身体（`final/ui-selects-new-body.png`）。
 - 风之祝福、酒馆套话（不含城邦使者）、冬日冷风；超载能力随伤害翻转。
@@ -89,7 +112,6 @@
 - 原格不接受新身体时换相邻格。
 - 非古典时代的普通身体数值。
 - AI 选形态、自动放技能。
-- 酒馆套话给城邦 +1 使者。
 
 **确定做不到**
 - 同一个单位换模型：artdef 没有按 Property 或能力的条件，也没有换类型的接口。
@@ -97,21 +119,24 @@
 - 用 `CreateHero` 建出已认领的英雄。
 - 让 `InitUnit` 出来的英雄单位被认领：它到期不掉遗物。
 - 有多个英雄类别时只显示 1 条：类别一旦被发现就会进列表。
+- 用 `UnitUpgrades` 升级换形态而不结束英雄。
+- 把英雄停到无主冰原或山脉格。
+- 用脚本推进世界时代（`Game.GetEras()` 只有 `GetCurrentEra`、`ChangePlayerEraScore`）。
 
 ## 5. 仍未验证
 
-- 敌方真实击杀普通身体的整条链路：只分段验证过。
-- 《精制金发假发》象征物从没掉过。在哪种死亡方式下掉，未知。
-- 下个时代用信仰召回。
-- 酒馆套话的城邦使者。
-- 战斗预览里的超载数字。
-- 弹窗修复后，没有亲眼看到弹窗弹出来。
+- 考古遗址里是不是《精制金发假发》（要考古学家挖开）；遗址位置的规则。
+- 隐身、视野 -10、不施加控制区对其他玩家的实际效果（只确认能力挂上）。
+- 寿命最后一回合的退场飘字（只有日志）。
+- 停放城被攻陷时的结果。
+- 非古典时代的普通身体数值、AI 选形态（只有桩测试）。
 
 ## 6. 已知限制
 
-- 停放的英雄仍是城里一个可见、可被攻击的单位。城被攻陷时应按英雄被击杀处理：掉遗物，身体随之被移除。这一条是推断，没有实测。
-- 自动回合时 AI 会把停放的英雄走开；手动游戏每回合开头移动力清零，不受影响。
-- 经验恒为 0；攻击次数不随切换保留。
+- 停放的英雄仍是城里一个单位（隐身、无旗帜、无移动力）。城被攻陷时大概率随城被消灭，遗物出在城里；这一条是推断，没测。
+- 自动回合时 AI 仍可能动停放的英雄（移动 -10 后应该动不了，没专门测）。
+- 经验恒为 0；攻击次数不随切换保留（攻击过就不能切，所以不会白赚一次攻击）。
 - 每次切换单位 ID 都会变；凡是按单位 ID 记的数据都要走 Player 记录。
+- 另一个替换 `UnitFlagManager` 的 mod 会和 `UnitFlagManager_TsoDSE.lua` 冲突（只能加载一个）。
 - 三个类型的模型、图标、肖像、遗物图标都是占位（#46，Windows）。
-- 两局测试日志里有官方 `MinimapPanel.lua:578` 的 1540 条错误，与本 mod 无关。
+- 测试日志里官方 `MinimapPanel.lua` 的 `pTable_Count` 和 `HistoricMoments.lua:215` 错误与本 mod 无关。

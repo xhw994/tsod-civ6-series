@@ -9,10 +9,12 @@ local RANGER_UNIT = "UNIT_TSOD_SILVER_RANGER"   -- the only unit that builds Wat
 local EVENT_BUILD = "TSOD_SILVER_BUILD_WATCHTOWER"
 local EVENT_CRASH = "TSOD_SILVER_CRASH_TEMPLE"
 local HERO_UNITS = { "UNIT_TSOD_SILVER_HERO_SOLDRIN", "UNIT_TSOD_SILVER_SOLDRINA", "UNIT_TSOD_SILVER_DELIN" }   -- exist only with the Heroes & Legends mode; the form is the index
-local EVENT_SWITCH = "TSOD_SILVER_SOLDRIN_SWITCH_FORM"
+local EVENT_SWITCH_TO = { "TSOD_SILVER_SOLDRIN_SWITCH_TO_1", "TSOD_SILVER_SOLDRIN_SWITCH_TO_2", "TSOD_SILVER_SOLDRIN_SWITCH_TO_3" }
 local EVENT_CAST = "TSOD_SILVER_SOLDRIN_CAST_SKILL"
 local KEY_HERO_FORM = "TSOD_SOLDRIN_FORM"             -- Player properties: the hero record kept by Compat/TsoDSE_Compat_Heroes.lua
-local KEY_HERO_SWITCH_TURN = "TSOD_SOLDRIN_SWITCH_TURN"
+local KEY_HERO_CAST_TURN = "TSOD_SOLDRIN_CAST_TURN"
+local KEY_HERO_LIFESPAN = "TSOD_SOLDRIN_LIFESPAN"
+local LAST_LIFESPAN = 1   -- as in Compat/TsoDSE_Compat_Heroes.lua: the last turn allows only form 1
 local KEY_HERO_CHARGES = "TSOD_SOLDRIN_CHARGES"
 local KEY_HERO_BODY = "TSOD_SOLDRIN_BODY"
 local KEY_HERO_SELECT = "TSOD_SOLDRIN_SELECT"
@@ -207,19 +209,58 @@ local function HeroForm(pUnit)
     return iForm
 end
 
+local FORM_NAME = { "LOC_ABILITY_TSOD_SOLDRIN_FORM_SOLDRIN_NAME", "LOC_ABILITY_TSOD_SOLDRIN_FORM_SOLDRINA_NAME", "LOC_ABILITY_TSOD_SOLDRIN_FORM_DELIN_NAME" }
+
+-- The two switch buttons lead to the next form and the one after it.
+local function SwitchTargets(iForm)
+    return iForm % 3 + 1, (iForm + 1) % 3 + 1
+end
+
+-- The reason text key when a switch to iTarget is refused now, or nil; the Gameplay side checks the same rules.
+local function SwitchBlockText(pUnit, iTarget)
+    local pPlayer = Players[pUnit:GetOwner()]
+    local bOk, iAttacks = pcall(function() return pUnit:GetAttacksRemaining() end)
+    if bOk and iAttacks ~= nil and iAttacks <= 0 then
+        return "LOC_TSOD_SOLDRIN_FAIL_ATTACKED"
+    end
+    if pPlayer:GetProperty(KEY_HERO_CAST_TURN) == Game.GetCurrentGameTurn() then
+        return "LOC_TSOD_SOLDRIN_FAIL_CAST"
+    end
+    local iLife = pPlayer:GetProperty(KEY_HERO_LIFESPAN)
+    if iTarget ~= 1 and iLife ~= nil and iLife <= LAST_LIFESPAN then
+        return "LOC_TSOD_SOLDRIN_FAIL_LAST_TURN"
+    end
+    return nil
+end
+
+local function LifespanLine(pUnit)
+    local iLife = Players[pUnit:GetOwner()]:GetProperty(KEY_HERO_LIFESPAN)
+    if iLife == nil then
+        return ""
+    end
+    return "[NEWLINE][NEWLINE]" .. Locale.Lookup("LOC_TSOD_SOLDRIN_LIFESPAN_LEFT", iLife)
+end
+
+local function ShowSwitchButton(pButton, pUnit, iTarget)
+    local sBlock = SwitchBlockText(pUnit, iTarget)
+    local sTip = Locale.Lookup("LOC_TSOD_SOLDRIN_SWITCH_TO", Locale.Lookup(FORM_NAME[iTarget])) .. "[NEWLINE][NEWLINE]"
+        .. Locale.Lookup("LOC_TSOD_SOLDRIN_SWITCH_DESCRIPTION") .. LifespanLine(pUnit)
+    if sBlock ~= nil then
+        sTip = sTip .. "[NEWLINE][NEWLINE][COLOR:Red]" .. Locale.Lookup(sBlock) .. "[ENDCOLOR]"
+    end
+    pButton:SetToolTipString(sTip)
+    pButton:SetDisabled(sBlock ~= nil)
+    pButton:SetAlpha(sBlock ~= nil and 0.7 or 1)
+end
+
 local function ShowHeroButtons(pUnit)
     local iForm = HeroForm(pUnit)
-    local bSwitched = Players[pUnit:GetOwner()]:GetProperty(KEY_HERO_SWITCH_TURN) == Game.GetCurrentGameTurn()
-    local sSwitchTip = Locale.Lookup("LOC_TSOD_SOLDRIN_SWITCH_NAME") .. "[NEWLINE][NEWLINE]" .. Locale.Lookup("LOC_TSOD_SOLDRIN_SWITCH_DESCRIPTION")
-    if bSwitched then
-        sSwitchTip = sSwitchTip .. "[NEWLINE][NEWLINE][COLOR:Red]" .. Locale.Lookup("LOC_TSOD_SOLDRIN_FAIL_COOLDOWN") .. "[ENDCOLOR]"
-    end
-    Controls.SoldrinSwitchButton:SetToolTipString(sSwitchTip)
-    Controls.SoldrinSwitchButton:SetDisabled(bSwitched)
-    Controls.SoldrinSwitchButton:SetAlpha(bSwitched and 0.7 or 1)
+    local iNext, iOther = SwitchTargets(iForm)
+    ShowSwitchButton(Controls.SoldrinSwitchButton, pUnit, iNext)
+    ShowSwitchButton(Controls.SoldrinSwitchAltButton, pUnit, iOther)
     local iCharges = Players[pUnit:GetOwner()]:GetProperty(KEY_HERO_CHARGES)
     local bNoCharges = iCharges ~= nil and iCharges < 1
-    local sSkillTip = Locale.Lookup(SKILL_NAME[iForm]) .. "[NEWLINE][NEWLINE]" .. Locale.Lookup(SKILL_DESCRIPTION[iForm])
+    local sSkillTip = Locale.Lookup(SKILL_NAME[iForm]) .. "[NEWLINE][NEWLINE]" .. Locale.Lookup(SKILL_DESCRIPTION[iForm]) .. LifespanLine(pUnit)
     if bNoCharges then
         sSkillTip = sSkillTip .. "[NEWLINE][NEWLINE][COLOR:Red]" .. Locale.Lookup("LOC_TSOD_SOLDRIN_FAIL_NO_CHARGES") .. "[ENDCOLOR]"
     end
@@ -249,10 +290,11 @@ local function SelectNewHeroBody()
     end
 end
 
-local function OnHeroSwitch()
+local function OnHeroSwitch(iSlot)
     local pUnit = SelectedLocalUnit()
     if pUnit ~= nil and m_HeroTypes[pUnit:GetType()] == true then
-        SendCommand(pUnit, EVENT_SWITCH, false)
+        local iNext, iOther = SwitchTargets(HeroForm(pUnit))
+        SendCommand(pUnit, EVENT_SWITCH_TO[iSlot == 1 and iNext or iOther], false)
     end
 end
 
@@ -345,6 +387,7 @@ local function Refresh()
     Controls.BuildTowerButton:SetHide(not bTower)
     Controls.CrashButton:SetHide(not bCrash)
     Controls.SoldrinSwitchButton:SetHide(not bHero)
+    Controls.SoldrinSwitchAltButton:SetHide(not bHero)
     Controls.SoldrinSkillButton:SetHide(not bHero)
     RelayoutUnitPanel()
     TraceRefresh(pUnit, bTower, bCrash)
@@ -408,6 +451,7 @@ local function MoveIntoUnitPanel()
     Controls.BuildTowerButton:ChangeParent(pStack)
     Controls.CrashButton:ChangeParent(pStack)
     Controls.SoldrinSwitchButton:ChangeParent(pStack)
+    Controls.SoldrinSwitchAltButton:ChangeParent(pStack)
     Controls.SoldrinSkillButton:ChangeParent(pStack)
     m_bMoved = true
     MarkDirty()
@@ -470,7 +514,9 @@ local function OnInit()
         m_iSelectedFx = Players[Game.GetLocalPlayer()] ~= nil and Players[Game.GetLocalPlayer()]:GetProperty(KEY_HERO_SELECT) or 0
         Controls.SoldrinSwitchIcon:SetIcon(PickIcon({ "ICON_UNITCOMMAND_FORM_CORPS", "ICON_UNITOPERATION_REST_REPAIR" }))
         Controls.SoldrinSkillIcon:SetIcon(PickIcon({ "ICON_UNITOPERATION_RESOURCE_INSPIRE", "ICON_UNITOPERATION_WMD_STRIKE" }))
-        Controls.SoldrinSwitchButton:RegisterCallback(Mouse.eLClick, OnHeroSwitch)
+        Controls.SoldrinSwitchAltIcon:SetIcon(PickIcon({ "ICON_UNITCOMMAND_FORM_ARMY", "ICON_UNITCOMMAND_FORM_CORPS" }))
+        Controls.SoldrinSwitchButton:RegisterCallback(Mouse.eLClick, function() OnHeroSwitch(1) end)
+        Controls.SoldrinSwitchAltButton:RegisterCallback(Mouse.eLClick, function() OnHeroSwitch(2) end)
         Controls.SoldrinSkillButton:RegisterCallback(Mouse.eLClick, OnHeroSkill)
     end
     m_iLastCrashFx = CrashFxCounter()

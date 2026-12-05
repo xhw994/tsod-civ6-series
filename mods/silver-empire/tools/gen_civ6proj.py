@@ -95,8 +95,9 @@ def build_actions():
     ui_lua = files("UI", ".lua")
     panel = [f for f in ui_lua if stem(f) == "UnitPanel_TsoDSE"]
     heroes_popup = [f for f in ui_lua if stem(f) == "HeroesPopup_TsoDSE"]  # Heroes mode only: official popup script plus our portrait row
+    heroes_flags = [f for f in ui_lua if stem(f) == "UnitFlagManager_TsoDSE"]  # Heroes mode only: no flag on the parked hero
     art = ["(Mod Art Dependency File)"] if files("ArtDefs", ".artdef") or files("XLPs", ".xlp") else []
-    ui_import = ui_xml + [f for f in ui_lua if f not in panel and f not in heroes_popup]
+    ui_import = ui_xml + [f for f in ui_lua if f not in panel and f not in heroes_popup and f not in heroes_flags]
 
     ig = [
         action("UpdateDatabase", f"{P}_IG_Types", 16000, shell, XP2),
@@ -126,6 +127,10 @@ def build_actions():
         ig.append(f'<ReplaceUIScript id="{P}_IG_ReplaceHeroesPopup" criteria="{P}_HeroesMode"><Properties><LoadOrder>210000</LoadOrder>'
                   f'<LuaContext>HeroesPopup</LuaContext><LuaReplace>{heroes_popup[0]}</LuaReplace></Properties></ReplaceUIScript>')
         ig.append(action("ImportFiles", f"{P}_IG_ImportHeroesPopup", 210000, heroes_popup, f"{P}_HeroesMode"))
+    if heroes_flags:  # loads after the Barbarian Clans replacement of the same context and includes it when that mode is on
+        ig.append(f'<ReplaceUIScript id="{P}_IG_ReplaceUnitFlags_Heroes" criteria="{P}_HeroesMode"><Properties><LoadOrder>210000</LoadOrder>'
+                  f'<LuaContext>UnitFlagManager</LuaContext><LuaReplace>{heroes_flags[0]}</LuaReplace></Properties></ReplaceUIScript>')
+        ig.append(action("ImportFiles", f"{P}_IG_ImportUnitFlags_Heroes", 210000, heroes_flags, f"{P}_HeroesMode"))
     used = set()
     for key, (cid, _) in COMPAT.items():
         grp = [f for f in files("Compat", ".sql", ".lua") if compat_of(f) == key]

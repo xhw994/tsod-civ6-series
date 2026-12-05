@@ -65,10 +65,10 @@
 
 ### 英雄模式联动（#45 盒子已实现，#46 美术归 Windows）
 
-- 重跑 `tools/gen_civ6proj.py` 并构建（#45 又改过 `Compat/TsoDSE_Compat_Heroes.{sql,lua}`、`Icons/TsoDSE_Icons_Heroes.sql`、`UI/TsoDSE_Actions.lua`）：新增 `Compat/TsoDSE_Compat_Heroes.{sql,lua}`、`Icons/TsoDSE_Icons_Heroes.sql`、`Texts/TsoDSE_Text_Heroes.sql`、`UI/HeroesPopup_TsoDSE.lua`，都只在巴比伦包 + 英雄模式下加载（criteria `TsoDSE_HeroesMode`）。盒子上已用临时 modinfo 实测通过。
-- 单位 `UNIT_TSOD_SILVER_HERO_SOLDRIN` 还没有 Units.artdef 登记和模型；图标借游侠的三套图集，肖像借官方 Anansi（`HeroesPopup_TsoDSE.lua` 里的 `m_kHeroPortraits` 行：`Heroes_Anansi` / `Heroes_Anansi_Expired`，出图后改成自己的纹理名）。
-- 三形态是三个单位类型（`UNIT_TSOD_SILVER_HERO_SOLDRIN`、`UNIT_TSOD_SILVER_SOLDRINA`、`UNIT_TSOD_SILVER_DELIN`），脚本换单位，所以每个类型可以各有一个模型。要做：三个单位的 ArtDef 条目放进单独的 ArtDef 文件 + 只在 `TsoDSE_HeroesMode` 下加载的 `UpdateArt`（单位类型只在英雄模式存在；官方 `XP3_Hero_*` 成员随巴比伦包加载）；模型候选见 impl-plan 第 6.4 节，需要在游戏里看实物后定。
-- 两件遗物《精制金发假发》《高文·塞西尔绝笔》没有专属图标，现用官方英雄遗物默认图。
+- 重跑 `tools/gen_civ6proj.py` 并构建。英雄模式文件都只在巴比伦包 + 英雄模式下加载（criteria `TsoDSE_HeroesMode`）：`Compat/TsoDSE_Compat_Heroes.{sql,lua}`、`Icons/TsoDSE_Icons_Heroes.sql`、`Texts/TsoDSE_Text_Heroes.sql`、`UI/HeroesPopup_TsoDSE.lua`（`ReplaceUIScript` HeroesPopup），以及路线 X 新增的 `UI/UnitFlagManager_TsoDSE.lua`（`ReplaceUIScript` UnitFlagManager，LoadOrder 210000，蛮族部落模式开着时会先 include 官方蛮族版）。`UI/TsoDSE_Actions.{lua,xml}` 多了一个按钮。盒子上已用临时 modinfo 实测（test-log 第三十八轮）。
+- **三形态模型**：三个单位类型（`UNIT_TSOD_SILVER_HERO_SOLDRIN`、`UNIT_TSOD_SILVER_SOLDRINA`、`UNIT_TSOD_SILVER_DELIN`）各配一个模型。ArtDef 条目放进单独的 ArtDef 文件 + 只在 `TsoDSE_HeroesMode` 下加载的 `UpdateArt`（单位类型只在英雄模式存在；官方 `XP3_Hero_*` 成员随巴比伦包加载）。候选见 impl-plan 6.4；形态 3「武僧德林大师」可直接用基础版 `UNIT_WARRIOR_MONK` 的光头武僧。需要在游戏里看实物后定。
+- **三套肖像**：现在三个形态都借官方 Anansi（`HeroesPopup_TsoDSE.lua` 里 `m_kHeroPortraits` 的 `Heroes_Anansi` / `Heroes_Anansi_Expired`，以及单位图标借游侠的三套图集）。要三套各自的单位图标/肖像，英雄弹窗用形态 1 的。
+- **双遗物图标**：《精制金发假发》（象征物，应在英雄阵亡后出现的考古遗址里，还没挖开确认）和《高文·塞西尔绝笔》（Epic，进纪念碑）还用官方英雄遗物默认图。
 
 ### 盒子做不了
 
