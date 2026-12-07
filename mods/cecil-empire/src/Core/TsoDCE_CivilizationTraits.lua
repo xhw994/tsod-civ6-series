@@ -496,6 +496,32 @@ function OnDiplomaticQuarterConstructed(playerId, districtTypeId, _, _)
     end
 end
 
+-- Secret Societies: a project cannot create the Magic Obelisk for a Voidsinger (the engine hands over an Old God
+-- Obelisk instead), a script can. Both conversion projects have no CreateBuilding in this mode.
+local function OnObeliskProjectCompleted(playerId, cityId, projectId, _, _, _, isCancelled)
+    local tProject = GameInfo.Projects[projectId]
+    if not GameInfo.Buildings['BUILDING_OLD_GOD_OBELISK'] or isCancelled or not tProject then
+        return
+    end
+    local sProject = tProject.ProjectType
+    if sProject ~= 'PROJECT_TSOD_CE_CONVERT_OBELISK' and sProject ~= 'PROJECT_TSOD_CE_CONVERT_MONUMENT' then
+        return
+    end
+    local pCity = CityManager.GetCity(playerId, cityId)
+    local iNew = GameInfo.Buildings['BUILDING_TSOD_MANA_OBELISK'].Index
+    if pCity and not pCity:GetBuildings():HasBuilding(iNew) then
+        pCity:GetBuildQueue():CreateBuilding(iNew)
+        print('Magic Obelisk rebuilt in city ' .. pCity:GetID() .. ' by ' .. sProject)
+    end
+end
+
+local function OnObeliskNoSlotRequest(playerId, tParameters)
+    local pCity = CityManager.GetCity(playerId, tParameters.CityID)
+    if pCity then
+        Game.AddWorldViewText(playerId, Locale.Lookup('LOC_TSOD_CE_OBELISK_NO_SLOT'), pCity:GetX(), pCity:GetY(), 0)
+    end
+end
+
 function InitTsoDCecilEmpireTraits()
     print('Initializing TSOD Cecil Empire civilization traits...')
     local tGreatPeopleAvailability = {}
@@ -551,6 +577,8 @@ function InitTsoDCecilEmpireTraits()
     Events.GoodyHutReward.Add(OnGoodyHutRewardByAmber)
     Events.UnitMoveComplete.Add(OnUnitMoveCompleteRevealNaturalWonder)
     Events.TurnBegin.Add(OnTurnBegin)
+    Events.CityProjectCompleted.Add(OnObeliskProjectCompleted)
+    GameEvents.TsoDCE_ObeliskNoSlot.Add(OnObeliskNoSlotRequest)
     print('Successfully initialized TSOD Cecil Empire civilization traits')
 end
 

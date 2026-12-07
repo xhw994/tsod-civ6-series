@@ -23,5 +23,6 @@
     </IconDefinitions>
     <IconAliases>
         <Row Name="ICON_PROJECT_TSOD_CE_CONVERT_MONUMENT" OtherName="ICON_BUILDING_TSOD_MANA_OBELISK"/>
+        <Row Name="ICON_PROJECT_TSOD_CE_CONVERT_OBELISK" OtherName="ICON_BUILDING_TSOD_MANA_OBELISK"/>
     </IconAliases>
 </GameData>

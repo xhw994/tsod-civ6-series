@@ -108,6 +108,8 @@ Requires the Gathering Storm ruleset, Rise and Fall, the Vietnam and Kublai Khan
 
 ## Compatibility
 
+**Secret Societies mode:** joining the Voidsingers turns Magic Obelisks into Old God Obelisks. The city project **Convert the Old God Obelisk** brings the Magic Obelisk back, at the same cost as the Monument conversion; a great work inside moves to another empty slot first, and with no empty slot the project is taken off the queue.
+
 Tested against approximately **150 community mods** with no major conflicts detected. Mods that significantly alter:
 
 - Monument yields or replacement buildings

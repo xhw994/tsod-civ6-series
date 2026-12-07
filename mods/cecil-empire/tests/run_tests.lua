@@ -447,6 +447,48 @@ end)
 Fire('Events.TurnBegin')
 check(#Players[0].modifiers == 1 and Players[0].units[9] == nil, 'retire: an AI save with a Diplomatic Quarter retires her at turn start')
 
+-- Secret Societies: the conversion projects create the Magic Obelisk by script ------
+local created
+local function ConvertSetup(bMode)
+    return function()
+        local aRows = { { BuildingType = 'BUILDING_TSOD_MANA_OBELISK' }, { BuildingType = 'BUILDING_MONUMENT' } }
+        if bMode then table.insert(aRows, { BuildingType = 'BUILDING_OLD_GOD_OBELISK' }) end
+        GameInfo.Buildings = InfoTable(aRows, 'BuildingType')
+        GameInfo.Projects = InfoTable({ { ProjectType = 'PROJECT_TSOD_CE_CONVERT_OBELISK' },
+            { ProjectType = 'PROJECT_TSOD_CE_CONVERT_MONUMENT' }, { ProjectType = 'PROJECT_OTHER' } }, 'ProjectType')
+        local tHas = {}
+        created = 0
+        CityManager = { GetCity = function(_, iCity)
+            if iCity ~= 5 then return nil end
+            return {
+                GetID = function() return 5 end,
+                GetBuildings = function() return { HasBuilding = function(_, i) return tHas[i] == true end } end,
+                GetBuildQueue = function() return { CreateBuilding = function(_, i) tHas[i] = true; created = created + 1 end } end,
+            }
+        end }
+    end
+end
+local function Complete(sProject, bCancelled)
+    Fire('Events.CityProjectCompleted', 0, 5, GameInfo.Projects[sProject].Index, 0, 0, 0, bCancelled or false)
+end
+
+Load(ConvertSetup(true))
+Complete('PROJECT_OTHER')
+Complete('PROJECT_TSOD_CE_CONVERT_OBELISK', true)
+check(created == 0, 'convert: other and cancelled projects build nothing')
+Complete('PROJECT_TSOD_CE_CONVERT_OBELISK')
+check(created == 1, 'convert: the Old God Obelisk project builds the Magic Obelisk')
+Complete('PROJECT_TSOD_CE_CONVERT_MONUMENT')
+check(created == 1, 'convert: a city that has the Magic Obelisk gets no second one')
+
+Load(ConvertSetup(true))
+Complete('PROJECT_TSOD_CE_CONVERT_MONUMENT')
+check(created == 1, 'convert: in Secret Societies the Monument project builds it by script too')
+
+Load(ConvertSetup(false))
+Complete('PROJECT_TSOD_CE_CONVERT_MONUMENT')
+check(created == 0, "convert: without the mode the project's CreateBuilding does the work")
+
 -- No Cecil player in the game ------------------------------------------------------
 Load(function()
     Players[0].leader, Players[0].civ = 'LEADER_GANDHI', 'CIVILIZATION_INDIA'
