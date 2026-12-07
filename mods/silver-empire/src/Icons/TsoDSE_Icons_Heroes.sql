@@ -116,3 +116,7 @@ INSERT INTO IconDefinitions (Name, Atlas, "Index") VALUES
 
 -- The patron resource (#47) borrows Form 1's icon.
 INSERT INTO IconAliases (Name, OtherName) VALUES ('ICON_RESOURCE_TSOD_SILVER_SOLDRIN_PATRON', 'ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN');
+-- Its text icon (#56), should any tooltip write [ICON_<ResourceType>] for it.
+INSERT INTO IconTextureAtlases (Name, Baseline, IconSize, IconsPerRow, IconsPerColumn, Filename) VALUES
+    ('ICON_ATLAS_TSOD_SILVER_FONT_SOLDRIN_PATRON', 6, 22, 1, 1, 'ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_22');
+INSERT INTO IconDefinitions (Name, Atlas, "Index") VALUES ('RESOURCE_TSOD_SILVER_SOLDRIN_PATRON', 'ICON_ATLAS_TSOD_SILVER_FONT_SOLDRIN_PATRON', 0);

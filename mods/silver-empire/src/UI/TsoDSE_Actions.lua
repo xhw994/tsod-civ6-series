@@ -18,6 +18,9 @@ local LAST_LIFESPAN = 1   -- as in Compat/TsoDSE_Compat_Heroes.lua: the last tur
 local KEY_HERO_CHARGES = "TSOD_SOLDRIN_CHARGES"
 local KEY_HERO_BODY = "TSOD_SOLDRIN_BODY"
 local KEY_HERO_SELECT = "TSOD_SOLDRIN_SELECT"
+local KEY_HERO_UNIT = "TSOD_SOLDRIN_HERO"
+local KEY_HERO_SPOT_X, KEY_HERO_SPOT_Y = "TSOD_SOLDRIN_SPOT_X", "TSOD_SOLDRIN_SPOT_Y"
+local SPOT_LINES = { "LOC_TSOD_SOLDRIN_SPOT_1", "LOC_TSOD_SOLDRIN_SPOT_2", "LOC_TSOD_SOLDRIN_SPOT_3" }
 local KEY_CHARGES = "TSOD_SILVER_TOWER_CHARGES"
 local INITIAL_CHARGES = 1
 local CRASH_RANGE = 1
@@ -219,6 +222,9 @@ end
 -- The reason text key when a switch to iTarget is refused now, or nil; the Gameplay side checks the same rules.
 local function SwitchBlockText(pUnit, iTarget)
     local pPlayer = Players[pUnit:GetOwner()]
+    if pUnit:GetMovesRemaining() <= 0 then
+        return "LOC_TSOD_SOLDRIN_FAIL_NO_MOVES"
+    end
     local bOk, iAttacks = pcall(function() return pUnit:GetAttacksRemaining() end)
     if bOk and iAttacks ~= nil and iAttacks <= 0 then
         return "LOC_TSOD_SOLDRIN_FAIL_ATTACKED"
@@ -259,14 +265,19 @@ local function ShowHeroButtons(pUnit)
     ShowSwitchButton(Controls.SoldrinSwitchButton, pUnit, iNext)
     ShowSwitchButton(Controls.SoldrinSwitchAltButton, pUnit, iOther)
     local iCharges = Players[pUnit:GetOwner()]:GetProperty(KEY_HERO_CHARGES)
-    local bNoCharges = iCharges ~= nil and iCharges < 1
+    local sBlock = nil
+    if iCharges ~= nil and iCharges < 1 then
+        sBlock = "LOC_TSOD_SOLDRIN_FAIL_NO_CHARGES"
+    elseif pUnit:GetMovesRemaining() <= 0 then
+        sBlock = "LOC_TSOD_SOLDRIN_FAIL_NO_MOVES"
+    end
     local sSkillTip = Locale.Lookup(SKILL_NAME[iForm]) .. "[NEWLINE][NEWLINE]" .. Locale.Lookup(SKILL_DESCRIPTION[iForm]) .. LifespanLine(pUnit)
-    if bNoCharges then
-        sSkillTip = sSkillTip .. "[NEWLINE][NEWLINE][COLOR:Red]" .. Locale.Lookup("LOC_TSOD_SOLDRIN_FAIL_NO_CHARGES") .. "[ENDCOLOR]"
+    if sBlock ~= nil then
+        sSkillTip = sSkillTip .. "[NEWLINE][NEWLINE][COLOR:Red]" .. Locale.Lookup(sBlock) .. "[ENDCOLOR]"
     end
     Controls.SoldrinSkillButton:SetToolTipString(sSkillTip)
-    Controls.SoldrinSkillButton:SetDisabled(bNoCharges)
-    Controls.SoldrinSkillButton:SetAlpha(bNoCharges and 0.7 or 1)
+    Controls.SoldrinSkillButton:SetDisabled(sBlock ~= nil)
+    Controls.SoldrinSkillButton:SetAlpha(sBlock ~= nil and 0.7 or 1)
     return true
 end
 
@@ -303,6 +314,88 @@ local function OnHeroSkill()
     if pUnit ~= nil and m_HeroTypes[pUnit:GetType()] == true then
         SendCommand(pUnit, EVENT_CAST, false)
     end
+end
+
+-- ---------------------------------------------------------------- the resting hero (#53) and the last changing spot
+
+local m_iSpotLine = 0
+local m_iDownX, m_iDownY = nil, nil
+
+-- The local player's hero unit while another unit is its body, and that body.
+local function RestingHero()
+    local iLocal = Game.GetLocalPlayer()
+    local pPlayer = iLocal ~= nil and iLocal >= 0 and Players[iLocal] or nil
+    if pPlayer == nil then
+        return nil
+    end
+    local iHero, iBody = pPlayer:GetProperty(KEY_HERO_UNIT), pPlayer:GetProperty(KEY_HERO_BODY)
+    local pHero = iHero ~= nil and pPlayer:GetUnits():FindID(iHero) or nil
+    if pHero == nil then
+        return nil
+    end
+    return pHero, iBody ~= iHero, iBody ~= nil and pPlayer:GetUnits():FindID(iBody) or nil
+end
+
+-- The model is tipped over into the ground and tipped back when the hero plays again. A damage kill would hide it too, but
+-- nothing brings a one-member unit back; a move resets the tilt, so this runs every frame.
+local function HideRestingHero()
+    local pHero, bResting = RestingHero()
+    if pHero == nil or SimUnitSystem == nil then
+        return
+    end
+    local tState = SimUnitSystem.GetVisMemberState(pHero, 0)
+    if tState == nil or tState.Pitch == nil then
+        return
+    end
+    local bTipped = math.abs(tState.Pitch) > 1
+    if bResting ~= bTipped then
+        SimUnitSystem.SetVisMemberPitchRoll(pHero, 0, bResting and math.pi or 0, 0)
+    end
+end
+
+-- A click that lands on the resting hero passes to its body.
+local function RedirectFromRestingHero()
+    local pSelected = SelectedLocalUnit()
+    local pHero, bResting, pBody = RestingHero()
+    if pSelected ~= nil and bResting and pBody ~= nil and pSelected:GetID() == pHero:GetID() then
+        UI.DeselectAllUnits()
+        UI.SelectUnit(pBody)
+        return true
+    end
+    return false
+end
+
+local function ShowSpotJoke(iPlot)
+    local iLocal = Game.GetLocalPlayer()
+    local pPlayer = iLocal ~= nil and iLocal >= 0 and Players[iLocal] or nil
+    local iX = pPlayer ~= nil and pPlayer:GetProperty(KEY_HERO_SPOT_X) or nil
+    local iY = pPlayer ~= nil and pPlayer:GetProperty(KEY_HERO_SPOT_Y) or nil
+    local pPlot = iX ~= nil and Map.GetPlot(iX, iY) or nil
+    if pPlot == nil or pPlot:GetIndex() ~= iPlot then
+        return false
+    end
+    local _, _, pBody = RestingHero()
+    if pBody ~= nil and pBody:GetX() == iX and pBody:GetY() == iY then
+        return false      -- still standing on it: the click is for the unit
+    end
+    m_iSpotLine = m_iSpotLine % #SPOT_LINES + 1
+    UI.AddWorldViewText(EventSubTypes.PLOT, Locale.Lookup(SPOT_LINES[m_iSpotLine]), iX, iY, 0)
+    Log("changing spot clicked at " .. iX .. "," .. iY)
+    return true
+end
+
+-- Watches left clicks on the map without taking them: a press and release in place on the spot tells the joke.
+local function OnInput(pInput)
+    local iMessage = pInput:GetMessageType()
+    if iMessage == MouseEvents.LButtonDown then
+        m_iDownX, m_iDownY = pInput:GetX(), pInput:GetY()
+    elseif iMessage == MouseEvents.LButtonUp and m_iDownX ~= nil then
+        if math.abs(pInput:GetX() - m_iDownX) + math.abs(pInput:GetY() - m_iDownY) < 8 then
+            ShowSpotJoke(UI.GetCursorPlotID())
+        end
+        m_iDownX = nil
+    end
+    return false
 end
 
 local function OnCrashConfirmed()
@@ -428,7 +521,10 @@ end
 
 local function OnUpdate()
     PlayCrashEffect()
-    SelectNewHeroBody()
+    if next(m_HeroTypes) ~= nil then
+        SelectNewHeroBody()
+        HideRestingHero()
+    end
     if m_bDirty then
         Refresh()
     end
@@ -498,7 +594,9 @@ end
 -- The per-frame update may not run for a context nobody shows, so a selection change also refreshes at once.
 local function OnSelectionChanged()
     Log("selection changed")
-    Refresh()
+    if not RedirectFromRestingHero() then
+        Refresh()
+    end
 end
 
 local function OnInit()
@@ -518,6 +616,7 @@ local function OnInit()
         Controls.SoldrinSwitchButton:RegisterCallback(Mouse.eLClick, function() OnHeroSwitch(1) end)
         Controls.SoldrinSwitchAltButton:RegisterCallback(Mouse.eLClick, function() OnHeroSwitch(2) end)
         Controls.SoldrinSkillButton:RegisterCallback(Mouse.eLClick, OnHeroSkill)
+        ContextPtr:SetInputHandler(OnInput, true)
     end
     m_iLastCrashFx = CrashFxCounter()
     ContextPtr:SetUpdate(OnUpdate)

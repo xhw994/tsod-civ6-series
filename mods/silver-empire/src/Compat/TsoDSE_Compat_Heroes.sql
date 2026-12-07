@@ -59,7 +59,7 @@ INSERT INTO Units_XP2 (UnitType, CanFormMilitaryFormation) VALUES
 
 -- Forms 2 and 3 are plain units, not heroes: no hero class, no summon project, no relics, no entry in the hero list, and they cannot be trained or bought.
 -- The hero unit above is the one real hero (claimed, lifespan, relics); the script swaps the body between the three unit types
--- and parks the hero in a city while a plain body is in play (see Compat/TsoDSE_Compat_Heroes.lua). Their era strength comes from the ERA abilities below.
+-- and the hero rests under the plain body while it is in play (see Compat/TsoDSE_Compat_Heroes.lua). Their era strength comes from the ERA abilities below.
 INSERT INTO Units
     (UnitType, Cost, Combat, RangedCombat, Range, BaseMoves, BaseSightRange, ZoneOfControl, Domain, CanEarnExperience, FormationClass,
      PromotionClass, Name, Description, CanTrain, MustPurchase)

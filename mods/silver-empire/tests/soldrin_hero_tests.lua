@@ -1,5 +1,5 @@
 -- Stub tests for the Heroes & Legends crossover (#45, Compat/TsoDSE_Compat_Heroes.lua). Run from the mod root: luajit tests/soldrin_hero_tests.lua
--- They prove who may summon him (#47), the directed form switch and its rules, parking, the battlefield death and last-turn return, the three skills with their charge cost and guards, the daze expiry and the AI step.
+-- They prove who may summon him (#47), the directed form switch and its rules (movement #52), the resting hero travelling under the body (#53), the battlefield death and last-turn return, the three skills with their charge cost and guards, the daze expiry and the AI step.
 -- That the engine honours the ability modifiers is checked in game (test-log).
 
 local failures, passes = 0, 0
@@ -15,7 +15,7 @@ end
 
 local function NewWorld()
     local w = { discovered = {}, gameProps = {}, civ = { [0] = 'CIVILIZATION_TSOD_SILVER_EMPIRE', [1] = 'CIVILIZATION_ROME', [2] = 'CIVILIZATION_ROME' },
-        handlers = {}, turn = 10, boosts = {}, tokens = {}, floats = {}, killed = {}, war = {}, nextId = 1, era = 0 }
+        handlers = {}, turn = 10, boosts = {}, tokens = {}, floats = {}, killed = {}, places = {}, war = {}, nextId = 1, era = 0 }
     w.GameInfo = {
         Units = MakeInfoTable({ { UnitType = 'UNIT_TSOD_SILVER_HERO_SOLDRIN', Combat = 20, RangedCombat = 32, BaseMoves = 3 },
                                 { UnitType = 'UNIT_TSOD_SILVER_SOLDRINA', Combat = 20, RangedCombat = 32, BaseMoves = 3 },
@@ -29,7 +29,7 @@ local function NewWorld()
         HeroClasses = MakeInfoTable({ { HeroClassType = 'HEROCLASS_ANANSI' }, { HeroClassType = 'HEROCLASS_TSOD_SILVER_SOLDRIN' } }, 'HeroClassType'),
     }
     local function NewUnit(owner, typeName, x, y)
-        local u = { id = w.nextId, owner = owner, x = x, y = y, props = {}, abil = {}, damage = 0, moves = 0, charges = 6, attacks = 1, typeName = typeName }
+        local u = { id = w.nextId, owner = owner, x = x, y = y, props = {}, abil = {}, damage = 0, moves = 2, charges = 6, attacks = 1, typeName = typeName }
         w.nextId = w.nextId + 1
         function u:GetID() return self.id end
         function u:GetOwner() return self.owner end
@@ -120,7 +120,7 @@ local function NewWorld()
     end
     w.Remove = Remove
     env.UnitManager = { Kill = function(u) table.insert(w.killed, u.id); u.dead = true; Remove(u) end,
-        PlaceUnit = function(u, x, y) if w.refuse and w.refuse[x .. ',' .. y] then return end u.x, u.y = x, y end,
+        PlaceUnit = function(u, x, y) if w.refuse and w.refuse[x .. ',' .. y] then return end u.x, u.y = x, y; table.insert(w.places, u.id .. '@' .. x .. ',' .. y) end,
         InitUnit = function(owner, typeName, x, y)
             if w.blocked and w.blocked[x .. ',' .. y] then local u = w.NewUnit(owner, typeName, -9999, -9999); table.insert(w.players[owner].units, u); return u end
             local u = w.NewUnit(owner, typeName, x, y); table.insert(w.players[owner].units, u); w.Events.UnitAddedToMap.Call(owner, u.id); return u end, RestoreMovementToFormation = function(u) u.moves = 2 end }
@@ -149,6 +149,7 @@ local function rec(w, k) return w.players[0].props['TSOD_SOLDRIN_' .. k] end
 local function ch(w) return rec(w, 'CHARGES') end
 local function body(w) return w.players[0]:GetUnits():FindID(rec(w, 'BODY')) end
 local function typeOf(w, u) return w.GameInfo.Units[u:GetType()].UnitType end
+local function rest(w) body(w).moves = 2 end      -- a new turn's movement
 
 -- 1. Wiring and registration of a new hero in the Player record
 do
@@ -163,27 +164,35 @@ do
     check(hero.abil['ABILITY_TSOD_SOLDRIN_ERA_1'] == nil and (hero.abil['ABILITY_TSOD_SOLDRIN_PARKED'] or 0) == 0, 'the hero unit gets no era abilities and is not parked')
 end
 
--- 2. Directed switches: body swap, hero parked, numbers and charges carried over, no kill of the hero, several switches a turn
+-- 2. Directed switches: body swap, hero under the body, numbers and charges carried over, no kill of the hero, movement used up
 do
     local w, S, hero = Fresh()
-    hero.damage = 30; hero.moves = 2; hero.x, hero.y = 5, 5; hero.props.LIFESPAN = 17
+    hero.damage = 30; hero.x, hero.y = 5, 5; hero.props.LIFESPAN = 17
     w.players[0].props.TSOD_SOLDRIN_CHARGES = 4
     w.era = 3
     check(w.GameEvents.TSOD_SILVER_SOLDRIN_SWITCH_TO_3.Call(0, hero.id) == true, 'switch 1 -> 3 directly')
     local c = body(w)
     check(c ~= nil and typeOf(w, c) == 'UNIT_TSOD_SILVER_DELIN' and c.id ~= hero.id, 'the body is now a Master Delin unit')
-    check(c.x == 5 and c.y == 5 and c.damage == 30 and c.moves == 2 and c.charges == 4, 'same tile; damage, moves and charges carried over')
-    check(hero.x == 1 and hero.y == 1 and not hero.dead and #w.killed == 0, 'the hero rests in the city and is not killed')
-    check(hero.moves == 0 and hero.abil['ABILITY_TSOD_SOLDRIN_PARKED'] == 1, 'the parked hero has no movement and the parked ability')
-    check(hero.abil['ABILITY_TSOD_SOLDRIN_WIND_AURA'] == 0 and formsOn(hero) == '000', 'the parked hero has no aura and no form ability')
+    check(c.x == 5 and c.y == 5 and c.damage == 30 and c.charges == 4, 'same tile; damage and charges carried over')
+    check(c.moves == 0, 'the new body has no movement left')
+    check(hero.x == 5 and hero.y == 5 and not hero.dead and #w.killed == 0, 'the hero rests under the body and is not killed')
+    check(w.places[#w.places] == hero.id .. '@5,5' and w.places[#w.places - 1] ~= hero.id .. '@5,5', 'the hero stepped aside and came back after the body')
+    check(hero.moves == 0 and hero.abil['ABILITY_TSOD_SOLDRIN_PARKED'] == 1, 'the resting hero has no movement and the parked ability')
+    check(hero.abil['ABILITY_TSOD_SOLDRIN_WIND_AURA'] == 0 and formsOn(hero) == '000', 'the resting hero has no aura and no form ability')
     check(formsOn(c) == '001' and c.abil['ABILITY_TSOD_SOLDRIN_ERA_3'] == 1 and (c.abil['ABILITY_TSOD_SOLDRIN_ERA_4'] or 0) == 0, 'form 3 ability and era steps up to era 3')
     check(rec(w, 'FORM') == 3 and rec(w, 'BODY') == c.id and rec(w, 'SELECT') == c.id, 'the record names the new body and asks the UI to select it')
+    check(rec(w, 'SPOT_X') == 5 and rec(w, 'SPOT_Y') == 5, 'the changing spot is recorded')
+    rest(w)
     check(w.GameEvents.TSOD_SILVER_SOLDRIN_SWITCH_TO_3.Call(0, c.id) == false, 'switching to the current form is refused')
+    c.moves = 0
+    local ok, why = S.Switch(0, c.id, 2)
+    check(ok == false and why == 'NO_MOVES' and body(w) == c, 'no movement left: refused')
     c.damage = 45; c.moves = 1
-    check(w.GameEvents.TSOD_SILVER_SOLDRIN_SWITCH_TO_2.Call(0, c.id) == true, 'a second switch the same turn (3 -> 2) is allowed')
+    check(w.GameEvents.TSOD_SILVER_SOLDRIN_SWITCH_TO_2.Call(0, c.id) == true, 'with movement left (3 -> 2) it is allowed')
     local b = body(w)
-    check(typeOf(w, b) == 'UNIT_TSOD_SILVER_SOLDRINA' and b.damage == 45 and b.moves == 1 and c.dead == true and not hero.dead, 'form 2 body: numbers carried, old plain body killed')
-    check(S.Switch(0, b.id, 1) == true and body(w) == hero and hero.x == 5 and hero.damage == 45 and hero.moves == 1 and b.dead == true, 'back to form 1 on the tile with the numbers')
+    check(typeOf(w, b) == 'UNIT_TSOD_SILVER_SOLDRINA' and b.damage == 45 and b.moves == 0 and c.dead == true and not hero.dead, 'form 2 body: numbers carried, old plain body killed')
+    rest(w)
+    check(S.Switch(0, b.id, 1) == true and body(w) == hero and hero.x == 5 and hero.damage == 45 and hero.moves == 0 and b.dead == true, 'back to form 1 on the tile, no movement')
     check(hero.props.LIFESPAN == 17 and #w.killed == 2 and hero.charges == 4 and (hero.abil['ABILITY_TSOD_SOLDRIN_PARKED'] or 0) == 0, 'lifespan untouched, only plain bodies killed, charges shown, parked ability off')
 end
 
@@ -204,7 +213,12 @@ do
     local w2, S2, h2 = Fresh()
     w2.addCity(1, 5, 6)
     S2.Switch(0, h2.id, 2)
-    check(S2.Cast(0, body(w2).id) == true and rec(w2, 'CAST_TURN') == w2.turn and body(w2).charges == 5, 'a skill records the turn and the body shows the charge spent')
+    local b = body(w2)
+    local ok2, why2 = S2.Cast(0, b.id)
+    check(ok2 == false and why2 == 'NO_MOVES' and ch(w2) == 6, 'right after a switch there is no movement for a skill')
+    rest(w2)
+    check(S2.Cast(0, b.id) == true and rec(w2, 'CAST_TURN') == w2.turn and b.charges == 5, 'a skill records the turn and the body shows the charge spent')
+    check(b.moves == 0, 'the skill uses all movement')
 end
 
 -- 3. Carried values: charges spent in form 2 show on the hero in form 1; a blocked tile moves the body to a neighbour
@@ -212,6 +226,7 @@ do
     local w, S, hero = Fresh()
     S.Switch(0, hero.id, 2)
     w.players[0].props.TSOD_SOLDRIN_CHARGES = 3
+    rest(w)
     S.Switch(0, body(w).id, 1)
     check(ch(w) == 3 and hero.charges == 3, 'charges from the record are written back to the hero')
     local w2, S2, h2 = Fresh()
@@ -219,20 +234,42 @@ do
     local ok = S2.Switch(0, h2.id, 2)
     local b = body(w2)
     check(ok == true and b ~= nil and (b.x ~= 5 or b.y ~= 5) and b.x ~= -9999, 'a tile that refuses the body: it appears on a neighbouring tile')
+    check(h2.x == b.x and h2.y == b.y, 'and the hero rests under it there')
 end
 
--- 3b. Parking: a city without an enemy near first; an enemy closing in moves the hero
+-- 3b. The resting hero travels with the body (#53): it holds no city and no tile of its own
 do
+    local w, S, hero = Fresh()
+    hero.x, hero.y = 1, 1                       -- switching inside the city
+    S.Switch(0, hero.id, 2)
+    local b = body(w)
+    check(hero.x == 1 and hero.y == 1, 'under the body in the city')
+    b.x, b.y = 2, 3
+    w.Events.UnitMoved.Call(0, b.id, 2, 3)
+    check(hero.x == 2 and hero.y == 3, 'the body leaves the city and the hero leaves with it')
+    check(rec(w, 'SPOT_X') == 1 and rec(w, 'SPOT_Y') == 1, 'the changing spot stays where the switch was')
+    b.x, b.y = 4, 4                             -- moved without an event
+    w.GameEvents.PlayerTurnStarted.Call(0)
+    check(hero.x == 4 and hero.y == 4, 'the turn start brings it back under the body')
+    hero.x, hero.y = 4, 5                       -- pushed off the stack by the engine
+    w.Events.UnitMoved.Call(0, hero.id, 4, 5)
+    check(hero.x == 4 and hero.y == 4, 'pushed to a neighbour: it comes straight back')
+    hero.x, hero.y = 4, 5
+    w.Events.PlayerTurnDeactivated.Call(0)
+    check(hero.x == 4 and hero.y == 4, 'and the turn end puts it back too')
+    hero.x, hero.y = 1, 1                       -- a save from before #53: parked in a city
+    w.Events.LoadScreenClose.Call()
+    check(hero.x == 4 and hero.y == 4 and hero.moves == 0, 'a loaded game brings it under the body')
     local w2, S2, h2 = Fresh()
-    w2.addCity(0, 20, 20)
     w2.war['0-1'] = true
-    w2.addUnit(1, 'UNIT_WARRIOR', 2, 2)
-    S2.Switch(0, h2.id, 2)
-    check(h2.x == 20 and h2.y == 20, 'a city with an enemy near is passed over')
-    w2.addUnit(1, 'UNIT_WARRIOR', 20, 21)
-    w2.players[0].cities[1].x = 30
-    w2.GameEvents.PlayerTurnStarted.Call(0)
-    check(h2.x == 30, 'an enemy closing on the parking city moves the hero at the turn start')
+    S2.Switch(0, h2.id, 3)
+    rest(w2)
+    local foe = w2.addUnit(1, 'UNIT_WARRIOR', 20, 20)
+    local list = w2.players[1].props
+    list.TSOD_SOLDRIN_HERO, list.TSOD_SOLDRIN_BODY = foe.id, -1     -- an enemy's resting hero next to the monk
+    foe.x, foe.y = 5, 6
+    local ok, why = S2.Cast(0, body(w2).id)
+    check(ok == false and why == 'NO_TARGET', 'a resting hero is never a skill target')
 end
 
 -- 4. Relics: only the hero dying drops them, on the battlefield (the stub counts kills of the hero unit)
@@ -247,11 +284,15 @@ do
     check(rec(w, 'HERO') == nil and rec(w, 'BODY') == nil, 'the record is cleared')
     local w5, S5, h5 = Fresh()
     S5.Switch(0, h5.id, 3)
-    w5.refuse = { ['5,5'] = true }
-    w5.Remove(body(w5))
-    check(h5.dead == true and (h5.x ~= 5 or h5.y ~= 5) and h5.x ~= 1, 'an enemy on the tile: the hero dies on a neighbouring tile')
+    local b5 = body(w5)
+    b5.x, b5.y = 9, 9
+    w5.Events.UnitMoved.Call(0, b5.id, 9, 9)
+    h5.x, h5.y = 3, 3
+    w5.refuse = { ['9,9'] = true }
+    w5.Remove(b5)
+    check(h5.dead == true and (h5.x ~= 3 or h5.y ~= 3) and (h5.x ~= 9 or h5.y ~= 9), 'a tile that refuses the hero: it dies on a neighbouring tile')
     local w2, S2, h2 = Fresh()
-    S2.Switch(0, h2.id, 2); S2.Switch(0, body(w2).id, 3)
+    S2.Switch(0, h2.id, 2); rest(w2); S2.Switch(0, body(w2).id, 3)
     check(not h2.dead, 'switching alone never kills the hero')
     w2.Remove(h2)  -- the parked hero is killed
     check(body(w2) == nil and rec(w2, 'HERO') == nil, 'the hero ending takes the plain body with it')
@@ -272,17 +313,20 @@ do
     local w, S, hero = Fresh()
     S.Switch(0, hero.id, 3)
     body(w).x, body(w).y = 6, 7
+    rest(w)
     hero.props.LIFESPAN = 1
     w.turn = 11
     w.GameEvents.PlayerTurnStarted.Call(0)
     check(body(w) == hero and hero.x == 6 and hero.y == 7 and rec(w, 'FORM') == 1, 'lifespan 1 at the turn start: the hero is back on the body tile in form 1')
+    check(hero.moves == 2, 'the forced return keeps the movement')
     check(w.floats[#w.floats] == 'LOC_TSOD_SOLDRIN_FLOAT_LAST', 'with the farewell line')
     local w2, S2, h2 = Fresh()
     S2.Switch(0, h2.id, 2)
     body(w2).attacks = 0
+    body(w2).moves = 0
     h2.props.LIFESPAN = 1
     w2.Events.PlayerTurnDeactivated.Call(0)
-    check(body(w2) == h2 and rec(w2, 'FORM') == 1, 'lifespan 1 at the turn end: back to form 1 even after an attack')
+    check(body(w2) == h2 and rec(w2, 'FORM') == 1, 'lifespan 1 at the turn end: back to form 1 even after an attack and with no movement')
 end
 
 -- 4b. Lifespan and damage mirrored in the record at the turn start
@@ -326,12 +370,14 @@ do
     local archer = w.addUnit(0, 'UNIT_ARCHER', 5, 6); archer.damage = 40
     local warrior = w.addUnit(0, 'UNIT_WARRIOR', 6, 5); warrior.damage = 40
     local far = w.addUnit(0, 'UNIT_ARCHER', 9, 9); far.damage = 40
+    archer.moves = 0
     local ok = w.GameEvents.TSOD_SILVER_SOLDRIN_CAST_SKILL.Call(0, hero.id)
     check(ok == true and ch(w) == 5, 'wind costs one charge')
     check(archer.damage == 20 and archer.moves >= 2, 'the adjacent archer is healed and refreshed')
     check(warrior.damage == 40 and far.damage == 40, 'melee and distant units are left alone')
+    check(hero.moves == 0, 'wind uses all movement')
     local lone = w.addUnit(0, 'UNIT_WARRIOR', 20, 20); lone.damage = 10
-    hero.x, hero.y = 20, 21; archer.x = 0
+    hero.x, hero.y = 20, 21; archer.x = 0; hero.moves = 2
     local bOk, sWhy = S.Cast(0, hero.id)
     check(bOk == false and sWhy == 'NO_TARGET' and ch(w) == 5, 'no ranged unit next to it: refused and no charge')
     w.players[0].props.TSOD_SOLDRIN_CHARGES = 0
@@ -349,10 +395,11 @@ do
     check(S.Cast(0, hero.id) == true and ch(w) == 5, 'gossip in a major civilization city')
     check(w.players[0].gold == 80 * (w.era + 1) and w.players[0].favor == 15, 'gold by era and 15 favor')
     check(w.boosts.t0 == true, 'one boost triggered')
+    hero.moves = 2
     local b2, s2 = S.Cast(0, hero.id)
     check(b2 == false and s2 == 'GOSSIPED' and ch(w) == 5, 'the same city cannot be gossiped twice')
     local cs = w.addCity(2, 3, 5)
-    hero.x, hero.y = 3, 4; city.x = 50
+    hero.x, hero.y = 3, 4; city.x = 50; hero.moves = 2
     check(S.Cast(0, hero.id) == true and w.tokens[1] ~= nil and w.tokens[1][2] == 2 and ch(w) == 4, 'a city-state city gives +1 envoy')
     check(cs.props.TSOD_SOLDRINA_GOSSIP_0 == 1, 'the city-state city is marked')
 end
@@ -375,6 +422,7 @@ do
     w.turn = 12; w.GameEvents.PlayerTurnStarted.Call(1)
     check(foe.abil['ABILITY_TSOD_SOLDRIN_DAZED'] == 0 and foe.props.TSOD_SOLDRIN_DAZED_UNTIL == nil, 'the daze is cleared after that')
     foe.x, foe.y = 30, 30
+    hero.moves = 2
     local b2, s2 = S.Cast(0, hero.id)
     check(b2 == false and s2 == 'NO_TARGET' and ch(w) == 5, 'no enemy adjacent: refused and no charge')
 end
@@ -386,12 +434,15 @@ do
     w.war['0-1'] = true
     w.addUnit(1, 'UNIT_WARRIOR', 5, 7)
     w.GameEvents.PlayerTurnStarted.Call(0)
-    check(rec(w, 'FORM') == 3 and not hero.dead, 'AI near an enemy takes form 3 (the hero is parked, not killed)')
+    check(rec(w, 'FORM') == 3 and not hero.dead, 'AI near an enemy takes form 3 (the hero rests, not killed)')
     local w2, S2, hero2 = Fresh()
     w2.players[0].IsHuman = function() return false end
     w2.addCity(1, 5, 6)
     w2.GameEvents.PlayerTurnStarted.Call(0)
-    check(rec(w2, 'FORM') == 2 and ch(w2) == 5, 'AI in peace takes form 2 and gossips')
+    check(rec(w2, 'FORM') == 2 and ch(w2) == 6, 'AI in peace takes form 2; the switch uses its movement')
+    rest(w2)
+    w2.GameEvents.PlayerTurnStarted.Call(0)
+    check(ch(w2) == 5, 'and gossips on a turn with movement')
 end
 
 -- 9. Who may summon him (#47): Silver and Cecil discover him and hold one patron resource until anyone claims him
