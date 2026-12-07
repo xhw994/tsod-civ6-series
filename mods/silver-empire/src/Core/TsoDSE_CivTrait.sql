@@ -104,3 +104,39 @@ INSERT INTO TraitModifiers (TraitType, ModifierId) VALUES
     ('TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE', 'TSOD_SILVER_FOREST_DISTRICT_AMENITY'),
     ('TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE', 'TSOD_SILVER_CITY_GROWTH_ATTACH'),
     ('TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE', 'TSOD_SILVER_PLANT_FOREST_EARLY');
+
+-- 6. Silver Lumber Mill (#50): the official Lumber Mill as a Silver improvement at Mysticism, on Woods and Rainforest alike.
+-- The official one needs Construction (and Mercantilism for Rainforest); neither the player's nor the city's allow-improvement effect lifts that (tested).
+INSERT INTO Types (Type, Kind) VALUES
+    ('IMPROVEMENT_TSOD_SILVER_LUMBER_MILL',              'KIND_IMPROVEMENT'),
+    ('TRAIT_CIVILIZATION_IMPROVEMENT_TSOD_SILVER_LUMBER', 'KIND_TRAIT');
+
+INSERT INTO Traits (TraitType, Name, Description) VALUES
+    ('TRAIT_CIVILIZATION_IMPROVEMENT_TSOD_SILVER_LUMBER', 'LOC_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_NAME', 'LOC_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_DESCRIPTION');
+INSERT INTO CivilizationTraits (CivilizationType, TraitType) VALUES
+    ('CIVILIZATION_TSOD_SILVER_EMPIRE', 'TRAIT_CIVILIZATION_IMPROVEMENT_TSOD_SILVER_LUMBER');
+
+INSERT INTO Improvements
+    (ImprovementType, Name, Description, Icon, TraitType, PrereqCivic, Buildable, PlunderType, PlunderAmount, SameAdjacentValid, Domain)
+VALUES
+    ('IMPROVEMENT_TSOD_SILVER_LUMBER_MILL', 'LOC_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_NAME', 'LOC_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_DESCRIPTION',
+     'ICON_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL', 'TRAIT_CIVILIZATION_IMPROVEMENT_TSOD_SILVER_LUMBER', 'CIVIC_MYSTICISM',
+     1, 'PLUNDER_GOLD', 50, 1, 'DOMAIN_LAND');
+
+INSERT INTO Improvement_ValidBuildUnits (ImprovementType, UnitType) VALUES
+    ('IMPROVEMENT_TSOD_SILVER_LUMBER_MILL', 'UNIT_BUILDER');
+INSERT INTO Improvement_ValidFeatures (ImprovementType, FeatureType) VALUES
+    ('IMPROVEMENT_TSOD_SILVER_LUMBER_MILL', 'FEATURE_FOREST'),
+    ('IMPROVEMENT_TSOD_SILVER_LUMBER_MILL', 'FEATURE_JUNGLE');
+-- Yields, the late boosts and the Industrial Zone adjacency are the official Lumber Mill's rows under the new type.
+INSERT INTO Improvement_YieldChanges (ImprovementType, YieldType, YieldChange)
+    SELECT 'IMPROVEMENT_TSOD_SILVER_LUMBER_MILL', YieldType, YieldChange FROM Improvement_YieldChanges WHERE ImprovementType = 'IMPROVEMENT_LUMBER_MILL';
+INSERT INTO Improvement_BonusYieldChanges (Id, ImprovementType, YieldType, BonusYieldChange, PrereqTech, PrereqCivic)
+    SELECT 17050 + (SELECT COUNT(*) FROM Improvement_BonusYieldChanges b WHERE b.ImprovementType = 'IMPROVEMENT_LUMBER_MILL' AND b.Id < o.Id),
+           'IMPROVEMENT_TSOD_SILVER_LUMBER_MILL', o.YieldType, o.BonusYieldChange, o.PrereqTech, o.PrereqCivic
+    FROM Improvement_BonusYieldChanges o WHERE o.ImprovementType = 'IMPROVEMENT_LUMBER_MILL';
+
+INSERT INTO Adjacency_YieldChanges (ID, Description, YieldType, YieldChange, TilesRequired, AdjacentImprovement) VALUES
+    ('TsoDSE_SilverLumberMill_HalfProduction', 'LOC_DISTRICT_LUMBER_MILL_PRODUCTION', 'YIELD_PRODUCTION', 1, 2, 'IMPROVEMENT_TSOD_SILVER_LUMBER_MILL');
+INSERT INTO District_Adjacencies (DistrictType, YieldChangeId) VALUES
+    ('DISTRICT_INDUSTRIAL_ZONE', 'TsoDSE_SilverLumberMill_HalfProduction');

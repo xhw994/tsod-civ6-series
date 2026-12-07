@@ -71,6 +71,15 @@
 - **三套单位图标/肖像与英雄弹窗（盒子已目测）**：三形态各自的单位图标（22/32/38/50/80/256 及 `_FOW`）与肖像（38/50/70/95/200/256）、伟人/英雄列表图标 `Heroes105_Soldrin` 及英雄发现/退场弹窗横幅 `Heroes_Soldrin` / `Heroes_Soldrin_Expired`（共 65 张新贴图）均已登记进 `Icons/TsoDSE_Icons_Heroes.sql`、`UI/HeroesPopup_TsoDSE.lua` 与 `XLPs/TsoDSE_UITextures.xlp`，并烘焙入 `TsoDSE_UITextures.blp`（移除全部占位别名）。第四十一轮目测：单位面板三套肖像、旗帜图标、「已发现英雄」弹窗横幅都对；退场弹窗横幅和英雄列表图标没看到。
 - **双遗物图标（《绝笔》已目测）**：《精制金发假发》（`ICON_GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN`）与《高文·塞西尔绝笔》（`ICON_GREATWORK_HERO_EPIC_TSOD_SILVER_SOLDRIN`）的 45/64/256 及 `_FOW_256` 图标已制作并登记进 `TsoDSE_Icons_Heroes.sql` 与 `TsoDSE_UITextures.xlp`。第四十一轮：《高文·塞西尔绝笔》在巨作界面显示正常；《精制金发假发》要挖遗址才出现，还没看到。
 
+### 第四十二轮（#50 #52 #53 #56）之后 Windows 要做
+
+| 项 | 内容 |
+|---|---|
+| 重新构建 | 只改了已有文件，不用重跑 `gen_civ6proj`；构建一次把脚本、SQL、文本打进包 |
+| 银林伐木场地图模型（#50） | `IMPROVEMENT_TSOD_SILVER_LUMBER_MILL` 现在地图上不画任何东西。在 `src/ArtDefs/Improvements.artdef`（和需要的话 `StrategicView.artdef`）照官方 `IMPROVEMENT_LUMBER_MILL` 的条目登记同名条目，复用官方资产；进游戏看树林和雨林上的模型 |
+| 银林伐木场图标（#50，可选） | 现在用 `IconAliases` 借官方伐木场图标；要专属图标再出图 |
+| 索尔德林按钮图标（#54） | 切换与特技按钮仍借用官方动作图标 |
+
 ### 盒子做不了
 
 - 多人联机和同步：要两台机器、两个 Steam 账号（盒子和 Windows 现在是同一账号，不能同时开）。

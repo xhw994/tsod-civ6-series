@@ -13,8 +13,8 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('zh_Hans_CN', 'LOC_PROMOTION_CLASS_TSOD_SILVER_RANGER_NAME', '林海游侠'),
     ('en_US',      'LOC_PROMOTION_CLASS_TSOD_SILVER_RANGER_NAME', 'Forest Ranger'),
 
-    ('zh_Hans_CN', 'LOC_RESOURCE_TSOD_SILVER_RANGER_SLOT_NAME', '林海游侠编制'),
-    ('en_US',      'LOC_RESOURCE_TSOD_SILVER_RANGER_SLOT_NAME', 'Forest Ranger Places'),
+    ('zh_Hans_CN', 'LOC_RESOURCE_TSOD_SILVER_RANGER_SLOT_NAME', '先祖林地数量'),
+    ('en_US',      'LOC_RESOURCE_TSOD_SILVER_RANGER_SLOT_NAME', 'Ancestral Forest Count'),
 
     ('zh_Hans_CN', 'LOC_ABILITY_TSOD_SILVER_SILVER_HAIR_NAME', '银发超载'),
     ('en_US',      'LOC_ABILITY_TSOD_SILVER_SILVER_HAIR_NAME', 'Silver Hair Overload'),
