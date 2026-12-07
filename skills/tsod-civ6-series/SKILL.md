@@ -19,7 +19,7 @@ allowed-tools:
   - Glob
   - Bash
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   language: zh-Hans
 ---
 
@@ -45,6 +45,7 @@ metadata:
 12. **发布文案照塞西尔的三份 README 版式。**
 13. **新 mod 建在本仓库 `mods/<kebab-name>/`，不另开仓库。** 仓库根 `.gitattributes` 是 `* -text`。入库的是发布文件和能重建它们的源。素材库 `library/` 被故意忽略，脚本通过 `tools/paths.py` 读它，不把图片拷进 mod 仓库。
 14. **实机验证过的结论要有知识卡。** 在游戏里实测确认、但还没有对应知识卡的结论，当轮就新建一张：通用的引擎、数据、界面结论进 `civ6-modding` 套件对应域（`status: verified-ingame`，证据写日期和日志原文，记账本行，跑 `lint_notes`，在子模块提交推送后再提交本仓库的子模块指针）；只对本系列或本机成立的进本仓库 `docs/`（如盒子操作进 `docs/devbox.md`）。被推翻的结论改卡，不另开一张。做法见 `../../docs/workflow.md` §4。
+15. **issue 和看板由我们推进，不用问。** 看板是 <https://github.com/users/xhw994/projects/2/views/1>。完成定义全部满足且实机验证过的 issue，留言写结果和证据后关掉，看板状态同步挪；只剩 Windows 美术的，留言写清楚要做什么并移交，不关。被后续反馈接替的旧卡，留言指向新卡后以「not planned」关掉。盒子上改看板需要 `gh` 令牌带 `project` 权限（`gh auth refresh -s project`）。
 
 ## 路由
 
