@@ -4,6 +4,7 @@
 -- Plots whose feature changes during the turn (a Builder chops or plants, a wildfire burns) are corrected in the snapshot by the feature events, so the snapshot never lags behind the map.
 
 local TRAIT_CIV = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE'
+local IMP_LUMBER_MILL = 'IMPROVEMENT_LUMBER_MILL'
 local IMP_FABRICATOR = 'IMPROVEMENT_TSOD_SILVER_LUMBER_MILL'
 local TECH_MASS_PRODUCTION = 'TECH_MASS_PRODUCTION'
 local WONDER_SORIN = 'BUILDING_SORIN_GREAT_TREE'
@@ -12,7 +13,7 @@ local SETTLER_RANGE = 4           -- a settler moves, then founds the city on th
 local tSilverCivs = {}            -- [CivilizationType] = true
 local tSnapshot = {}              -- [playerID][plotIndex] = featureType (woods or rainforest only), rebuilt at each of that player's turn starts
 local iForest, iJungle = -1, -1
-local iFabricator, iMassProd, iSorin = -1, -1, -1
+local iLumberMill, iFabricator, iMassProd, iSorin = -1, -1, -1, -1
 
 local function Log(sText)
     print('[TsoDSE] FeatureKeep: ' .. sText)
@@ -129,8 +130,17 @@ local function OnFeatureChanged(iX, iY)
     end
 end
 
--- Building an Ancient Fabricator also triggers the Mass Production eureka (official boost only checks IMPROVEMENT_LUMBER_MILL).
+-- Ancient Fabricator replaces the Lumber Mill for Silver Empire: convert any vanilla Lumber Mill built by Silver
+-- (e.g. AI Builders) into an Ancient Fabricator, and also trigger the Mass Production eureka.
 local function OnImprovementAdded(iX, iY, iImprovementType, iPlayer)
+    if iLumberMill >= 0 and iFabricator >= 0 and iImprovementType == iLumberMill and IsSilver(iPlayer) then
+        local pPlot = Map.GetPlot(iX, iY)
+        if pPlot ~= nil and ImprovementBuilder ~= nil and ImprovementBuilder.SetImprovementType ~= nil then
+            ImprovementBuilder.SetImprovementType(pPlot, iFabricator, iPlayer)
+            Log('converted Silver Lumber Mill to Ancient Fabricator at ' .. iX .. ',' .. iY)
+            iImprovementType = iFabricator
+        end
+    end
     if iFabricator < 0 or iMassProd < 0 or iImprovementType ~= iFabricator then
         return
     end
@@ -193,6 +203,7 @@ local function Initialize()
     end
     iForest = GameInfo.Features['FEATURE_FOREST'] and GameInfo.Features['FEATURE_FOREST'].Index or -1
     iJungle = GameInfo.Features['FEATURE_JUNGLE'] and GameInfo.Features['FEATURE_JUNGLE'].Index or -1
+    iLumberMill = GameInfo.Improvements ~= nil and GameInfo.Improvements[IMP_LUMBER_MILL] and GameInfo.Improvements[IMP_LUMBER_MILL].Index or -1
     iFabricator = GameInfo.Improvements ~= nil and GameInfo.Improvements[IMP_FABRICATOR] and GameInfo.Improvements[IMP_FABRICATOR].Index or -1
     iMassProd = GameInfo.Technologies ~= nil and GameInfo.Technologies[TECH_MASS_PRODUCTION] and GameInfo.Technologies[TECH_MASS_PRODUCTION].Index or -1
     iSorin = GameInfo.Buildings ~= nil and GameInfo.Buildings[WONDER_SORIN] and GameInfo.Buildings[WONDER_SORIN].Index or -1

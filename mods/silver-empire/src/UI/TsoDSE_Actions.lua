@@ -5,6 +5,9 @@ include("PopupDialog")
 local TRAIT_CIV = "TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE"
 local TEMPLE_UNIT = "UNIT_TSOD_SILVER_STAR_TEMPLE"
 local TOWER_IMPROVEMENT = "IMPROVEMENT_TSOD_SILVER_WATCHTOWER"
+local LUMBER_MILL_IMPROVEMENT = "IMPROVEMENT_LUMBER_MILL"
+local FABRICATOR_IMPROVEMENT = "IMPROVEMENT_TSOD_SILVER_LUMBER_MILL"
+local BUILDER_UNIT = "UNIT_BUILDER"
 local RANGER_UNIT = "UNIT_TSOD_SILVER_RANGER"   -- the only unit that builds Watchtowers
 local EVENT_BUILD = "TSOD_SILVER_BUILD_WATCHTOWER"
 local EVENT_CRASH = "TSOD_SILVER_CRASH_TEMPLE"
@@ -65,6 +68,9 @@ local m_ReconTypes = {}
 local m_ValidTerrain = {}
 local m_ValidFeature = {}
 local m_TempleType = -1
+local m_BuilderType = -1
+local m_LumberMillHash = nil
+local m_FabricatorHash = nil
 local m_HeroTypes = {}   -- unit type index -> true, for the three bodies
 local m_iSelectedFx = 0
 local m_TowerIndex = -1
@@ -607,6 +613,88 @@ local function PlayCrashEffect()
     end
 end
 
+-- Ancient Fabricator replaces the vanilla Lumber Mill for Silver Empire in the Builder panel without overwriting UnitPanel.lua.
+-- Copies the Fabricator action onto Lumber Mill's slot, hides the duplicate button, and redirects the Recommended button if needed.
+local function ReplaceBuilderLumberMill()
+    if m_LumberMillHash == nil or m_FabricatorHash == nil or m_BuilderType < 0 then
+        return
+    end
+    local pUnit = SelectedLocalUnit()
+    if pUnit == nil or pUnit:GetType() ~= m_BuilderType or not IsSilver(pUnit:GetOwner()) then
+        return
+    end
+    local pPanel = ContextPtr:LookUpControl("/InGame/UnitPanel/BuildActionsPanel")
+    local pStack = ContextPtr:LookUpControl("/InGame/UnitPanel/BuildActionsStack")
+    if pPanel == nil or pStack == nil or (pPanel.IsHidden ~= nil and pPanel:IsHidden()) or pStack.GetChildren == nil then
+        return
+    end
+    local pLumberBtn, pLumberIcon = nil, nil
+    local pFabBtn = nil
+    for _, pCol in ipairs(pStack:GetChildren() or {}) do
+        if pCol.GetChildren ~= nil then
+            for _, pRow in ipairs(pCol:GetChildren() or {}) do
+                if pRow.GetChildren ~= nil then
+                    for _, pBtn in ipairs(pRow:GetChildren() or {}) do
+                        if pBtn.GetVoid1 ~= nil and (pBtn.IsHidden == nil or not pBtn:IsHidden()) then
+                            local iVoid = pBtn:GetVoid1()
+                            if iVoid == m_LumberMillHash then
+                                pLumberBtn = pBtn
+                                if pBtn.GetChildren ~= nil then
+                                    for _, pChild in ipairs(pBtn:GetChildren() or {}) do
+                                        if pChild.GetID ~= nil and pChild:GetID() == "UnitActionIcon" then
+                                            pLumberIcon = pChild
+                                            break
+                                        end
+                                    end
+                                end
+                            elseif iVoid == m_FabricatorHash then
+                                pFabBtn = pBtn
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    if pLumberBtn ~= nil then
+        if pFabBtn ~= nil then
+            pLumberBtn:SetVoid1(m_FabricatorHash)
+            pLumberBtn:SetDisabled(pFabBtn:IsDisabled())
+            pLumberBtn:SetAlpha(pFabBtn:GetAlpha())
+            pLumberBtn:SetToolTipString(pFabBtn:GetToolTipString())
+            if pLumberIcon ~= nil and IconManager ~= nil then
+                local iX, iY, sSheet = IconManager:FindIconAtlas("ICON_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL", 38)
+                if sSheet ~= nil then
+                    pLumberIcon:SetTexture(iX, iY, sSheet)
+                end
+            end
+            pFabBtn:SetHide(true)
+        else
+            pLumberBtn:SetHide(true)
+        end
+    end
+    local pRecBtn = ContextPtr:LookUpControl("/InGame/UnitPanel/RecommendedActionButton")
+    local pRecIcon = ContextPtr:LookUpControl("/InGame/UnitPanel/RecommendedActionIcon")
+    if pRecBtn ~= nil and pRecBtn.GetVoid1 ~= nil and (pRecBtn.IsHidden == nil or not pRecBtn:IsHidden())
+        and pRecBtn:GetVoid1() == m_LumberMillHash then
+        pRecBtn:SetVoid1(m_FabricatorHash)
+        if pFabBtn ~= nil then
+            local bDis = pFabBtn:IsDisabled()
+            pRecBtn:SetDisabled(bDis)
+            if pRecIcon ~= nil then
+                pRecIcon:SetAlpha(bDis and 0.4 or 1)
+            end
+            pRecBtn:SetToolTipString(Locale.Lookup("LOC_HUD_UNIT_PANEL_RECOMMENDED") .. ":[NEWLINE]" .. pFabBtn:GetToolTipString())
+        end
+        if pRecIcon ~= nil and IconManager ~= nil then
+            local iX, iY, sSheet = IconManager:FindIconAtlas("ICON_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL", 38)
+            if sSheet ~= nil then
+                pRecIcon:SetTexture(iX, iY, sSheet)
+            end
+        end
+    end
+end
+
 local function OnUpdate()
     PlayCrashEffect()
     if next(m_HeroTypes) ~= nil then
@@ -616,6 +704,7 @@ local function OnUpdate()
     if m_bDirty then
         Refresh()
     end
+    ReplaceBuilderLumberMill()
 end
 
 local function MarkDirty()
@@ -652,6 +741,18 @@ local function CollectData()
     local tTemple = GameInfo.Units[TEMPLE_UNIT]
     if tTemple ~= nil then
         m_TempleType = tTemple.Index
+    end
+    local tBuilder = GameInfo.Units[BUILDER_UNIT]
+    if tBuilder ~= nil then
+        m_BuilderType = tBuilder.Index
+    end
+    local tLumber = GameInfo.Improvements[LUMBER_MILL_IMPROVEMENT]
+    if tLumber ~= nil then
+        m_LumberMillHash = tLumber.Hash
+    end
+    local tFab = GameInfo.Improvements[FABRICATOR_IMPROVEMENT]
+    if tFab ~= nil then
+        m_FabricatorHash = tFab.Hash
     end
     for _, sType in ipairs(HERO_UNITS) do
         local tHero = GameInfo.Units[sType]
