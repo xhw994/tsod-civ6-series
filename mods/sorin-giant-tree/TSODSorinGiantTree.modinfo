@@ -91,9 +91,16 @@
    </Properties>
    <File>Platforms/Windows/Audio/TsoDSTBanks.ini</File>
   </UpdateAudio>
+  <AddGameplayScripts id="SorinForestScript">
+   <Properties>
+    <LoadOrder>100</LoadOrder>
+   </Properties>
+   <File>Scripts/TsoDST_SorinForest.lua</File>
+  </AddGameplayScripts>
  </InGameActions>
  <Files>
   <File>Core/TsoDST_Buildings.sql</File>
+  <File>Scripts/TsoDST_SorinForest.lua</File>
   <File>Icons/TsoDST_BuildingIcons.sql</File>
   <File>Texts/en_US/TsoDST_BuildingTexts.sql</File>
   <File>Texts/zh_Hans_CN/TsoDST_BuildingTexts.sql</File>

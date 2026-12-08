@@ -6,12 +6,13 @@
 local TRAIT_CIV = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE'
 local IMP_FABRICATOR = 'IMPROVEMENT_TSOD_SILVER_LUMBER_MILL'
 local TECH_MASS_PRODUCTION = 'TECH_MASS_PRODUCTION'
+local WONDER_SORIN = 'BUILDING_SORIN_GREAT_TREE'
 local SETTLER_RANGE = 4           -- a settler moves, then founds the city on the same turn
 
 local tSilverCivs = {}            -- [CivilizationType] = true
 local tSnapshot = {}              -- [playerID][plotIndex] = featureType (woods or rainforest only), rebuilt at each of that player's turn starts
 local iForest, iJungle = -1, -1
-local iFabricator, iMassProd = -1, -1
+local iFabricator, iMassProd, iSorin = -1, -1, -1
 
 local function Log(sText)
     print('[TsoDSE] FeatureKeep: ' .. sText)
@@ -144,6 +145,36 @@ local function OnImprovementAdded(iX, iY, iImprovementType, iPlayer)
     end
 end
 
+-- Sorin Giant Tree wonder: the wonder's own plot becomes Woods so forest bonuses, amenities, and Ancestral Forest adjacency apply to it.
+local function EnsureSorinPlotForest(iX, iY)
+    if iSorin < 0 or iForest < 0 then
+        return
+    end
+    local pPlot = Map.GetPlot(iX, iY)
+    if pPlot ~= nil and pPlot:GetFeatureType() ~= iForest then
+        TerrainBuilder.SetFeatureType(pPlot, iForest)
+        Log('set Sorin Giant Tree plot to Woods at ' .. iX .. ',' .. iY)
+    end
+end
+
+local function OnWonderCompleted(iX, iY, iBuildingIndex)
+    if iSorin >= 0 and iBuildingIndex == iSorin then
+        EnsureSorinPlotForest(iX, iY)
+    end
+end
+
+local function EnsureExistingSorinPlots()
+    if iSorin < 0 or iForest < 0 or Map.GetPlotCount == nil or Map.GetPlotByIndex == nil then
+        return
+    end
+    for i = 0, Map.GetPlotCount() - 1 do
+        local pPlot = Map.GetPlotByIndex(i)
+        if pPlot ~= nil and pPlot.GetWonderType ~= nil and pPlot:GetWonderType() == iSorin then
+            EnsureSorinPlotForest(pPlot:GetX(), pPlot:GetY())
+        end
+    end
+end
+
 local function Register(sKind, sName, fCallback)
     local bOk, sErr = pcall(function()
         local tOwner = sKind == 'game' and GameEvents or Events
@@ -164,11 +195,14 @@ local function Initialize()
     iJungle = GameInfo.Features['FEATURE_JUNGLE'] and GameInfo.Features['FEATURE_JUNGLE'].Index or -1
     iFabricator = GameInfo.Improvements ~= nil and GameInfo.Improvements[IMP_FABRICATOR] and GameInfo.Improvements[IMP_FABRICATOR].Index or -1
     iMassProd = GameInfo.Technologies ~= nil and GameInfo.Technologies[TECH_MASS_PRODUCTION] and GameInfo.Technologies[TECH_MASS_PRODUCTION].Index or -1
+    iSorin = GameInfo.Buildings ~= nil and GameInfo.Buildings[WONDER_SORIN] and GameInfo.Buildings[WONDER_SORIN].Index or -1
     Register('game', 'PlayerTurnStarted', OnTurnStarted)
     Register('events', 'PlayerTurnActivated', OnTurnStarted)
     Register('game', 'CityBuilt', OnCityBuilt)
     Register('events', 'DistrictAddedToMap', OnDistrictAdded)
     Register('events', 'ImprovementAddedToMap', OnImprovementAdded)
+    Register('events', 'WonderCompleted', OnWonderCompleted)
+    Register('events', 'LoadScreenClose', EnsureExistingSorinPlots)
     Register('events', 'FeatureRemovedFromMap', OnFeatureChanged)
     Register('events', 'FeatureAddedToMap', OnFeatureChanged)
     Register('events', 'FeatureChanged', OnFeatureChanged)
@@ -176,6 +210,7 @@ local function Initialize()
     for _, iPlayer in ipairs(PlayerManager.GetAliveMajorIDs()) do
         OnTurnStarted(iPlayer)
     end
+    EnsureExistingSorinPlots()
 end
 
 Initialize()

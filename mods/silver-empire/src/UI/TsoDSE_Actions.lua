@@ -269,6 +269,87 @@ local function ShowSwitchButton(pButton, pUnit, iTarget)
     pButton:SetAlpha(sBlock ~= nil and 0.7 or 1)
 end
 
+local function SkillBlockText(pUnit, iForm)
+    local iOwner = pUnit:GetOwner()
+    local pPlayer = Players[iOwner]
+    local iCharges = pPlayer ~= nil and pPlayer:GetProperty(KEY_HERO_CHARGES) or nil
+    if iCharges ~= nil and iCharges < 1 then
+        return "LOC_TSOD_SOLDRIN_FAIL_NO_CHARGES"
+    end
+    if pUnit:GetMovesRemaining() <= 0 then
+        return "LOC_TSOD_SOLDRIN_FAIL_NO_MOVES"
+    end
+    local iX, iY = pUnit:GetX(), pUnit:GetY()
+    if iForm == 1 then
+        -- Wind's Blessing: requires at least one adjacent friendly ranged or siege unit (excluding self).
+        if Units ~= nil and Map ~= nil and Map.GetPlotXYWithRangeCheck ~= nil then
+            for dx = -1, 1 do
+                for dy = -1, 1 do
+                    local pPlot = Map.GetPlotXYWithRangeCheck(iX, iY, dx, dy, 1)
+                    if pPlot ~= nil then
+                        for _, pOther in ipairs(Units.GetUnitsInPlotLayerID(pPlot:GetX(), pPlot:GetY(), MapLayers.ANY) or {}) do
+                            if pOther ~= pUnit and pOther:GetID() ~= pUnit:GetID() and pOther:GetOwner() == iOwner then
+                                local tInfo = GameInfo.Units[pOther:GetType()]
+                                if tInfo ~= nil and ((tInfo.RangedCombat or 0) > 0 or (tInfo.Bombard or 0) > 0) then
+                                    return nil
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+            return "LOC_TSOD_SOLDRIN_FAIL_NO_TARGET"
+        end
+    elseif iForm == 2 then
+        -- Tavern Gossip: requires an unvisited foreign city within 2 tiles.
+        if Map ~= nil and Map.GetPlotDistance ~= nil and Players ~= nil then
+            local bOnlyGossiped = false
+            local iSlots = PlayerManager ~= nil and PlayerManager.GetWasEverAliveCount ~= nil and 64 or 64
+            for iOther = 0, iSlots - 1 do
+                local pOther = Players[iOther]
+                if iOther ~= iOwner and pOther ~= nil and (pOther.IsAlive == nil or pOther:IsAlive()) and pOther.GetCities ~= nil then
+                    local bValidCiv = (pOther.IsMajor ~= nil and pOther:IsMajor()) or (pOther.GetInfluence ~= nil and pOther:GetInfluence() ~= nil)
+                    if bValidCiv then
+                        for _, pCity in pOther:GetCities():Members() do
+                            if Map.GetPlotDistance(iX, iY, pCity:GetX(), pCity:GetY()) <= 2 then
+                                if pCity:GetProperty("TSOD_SOLDRIN_GOSSIP_" .. iOwner) == 1 then
+                                    bOnlyGossiped = true
+                                else
+                                    return nil
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+            return bOnlyGossiped and "LOC_TSOD_SOLDRIN_FAIL_GOSSIPED" or "LOC_TSOD_SOLDRIN_FAIL_NO_CITY"
+        end
+    elseif iForm == 3 then
+        -- Winter Wind: requires an adjacent enemy military unit.
+        if Units ~= nil and Map ~= nil and Map.GetPlotXYWithRangeCheck ~= nil and pPlayer ~= nil and pPlayer.GetDiplomacy ~= nil then
+            local pDiplo = pPlayer:GetDiplomacy()
+            for dx = -1, 1 do
+                for dy = -1, 1 do
+                    local pPlot = Map.GetPlotXYWithRangeCheck(iX, iY, dx, dy, 1)
+                    if pPlot ~= nil then
+                        for _, pOther in ipairs(Units.GetUnitsInPlotLayerID(pPlot:GetX(), pPlot:GetY(), MapLayers.ANY) or {}) do
+                            local iOther = pOther:GetOwner()
+                            if iOther ~= iOwner and pDiplo:IsAtWarWith(iOther) then
+                                local tInfo = GameInfo.Units[pOther:GetType()]
+                                if tInfo ~= nil and ((tInfo.Combat or 0) > 0 or (tInfo.RangedCombat or 0) > 0 or (tInfo.Bombard or 0) > 0) then
+                                    return nil
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+            return "LOC_TSOD_SOLDRIN_FAIL_NO_TARGET"
+        end
+    end
+    return nil
+end
+
 local function ShowHeroButtons(pUnit)
     local iForm = HeroForm(pUnit)
     local iNext, iOther = SwitchTargets(iForm)
@@ -277,13 +358,7 @@ local function ShowHeroButtons(pUnit)
     Controls.SoldrinSkillIcon:SetIcon(PickIcon(HERO_SKILL_ICONS[iForm]))
     ShowSwitchButton(Controls.SoldrinSwitchButton, pUnit, iNext)
     ShowSwitchButton(Controls.SoldrinSwitchAltButton, pUnit, iOther)
-    local iCharges = Players[pUnit:GetOwner()]:GetProperty(KEY_HERO_CHARGES)
-    local sBlock = nil
-    if iCharges ~= nil and iCharges < 1 then
-        sBlock = "LOC_TSOD_SOLDRIN_FAIL_NO_CHARGES"
-    elseif pUnit:GetMovesRemaining() <= 0 then
-        sBlock = "LOC_TSOD_SOLDRIN_FAIL_NO_MOVES"
-    end
+    local sBlock = SkillBlockText(pUnit, iForm)
     local sSkillTip = Locale.Lookup(SKILL_NAME[iForm]) .. "[NEWLINE][NEWLINE]" .. Locale.Lookup(SKILL_DESCRIPTION[iForm]) .. LifespanLine(pUnit)
     if sBlock ~= nil then
         sSkillTip = sSkillTip .. "[NEWLINE][NEWLINE][COLOR:Red]" .. Locale.Lookup(sBlock) .. "[ENDCOLOR]"

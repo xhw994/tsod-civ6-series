@@ -138,3 +138,6 @@ INSERT INTO Adjacency_YieldChanges (ID, Description, YieldType, YieldChange, Til
     ('TsoDSE_SilverLumberMill_HalfProduction', 'LOC_DISTRICT_LUMBER_MILL_PRODUCTION', 'YIELD_PRODUCTION', 1, 2, 'IMPROVEMENT_TSOD_SILVER_LUMBER_MILL');
 INSERT INTO District_Adjacencies (DistrictType, YieldChangeId) VALUES
     ('DISTRICT_INDUSTRIAL_ZONE', 'TsoDSE_SilverLumberMill_HalfProduction');
+
+INSERT INTO MomentIllustrations (MomentIllustrationType, MomentDataType, GameDataType, Texture) VALUES
+    ('MOMENT_ILLUSTRATION_UNIQUE_IMPROVEMENT', 'MOMENT_DATA_IMPROVEMENT', 'IMPROVEMENT_TSOD_SILVER_LUMBER_MILL', 'MOMENT_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL');

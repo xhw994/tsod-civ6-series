@@ -22,9 +22,9 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('zh_Hans_CN', 'LOC_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_NAME', '古代制造站'),
     ('en_US',      'LOC_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_NAME', 'Ancient Fabricator'),
     ('zh_Hans_CN', 'LOC_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_DESCRIPTION',
-     '白银特色改良设施，研究“砌砖”后解锁，建在树林或雨林上，地貌保留。+2 [ICON_Production] 生产力，研究钢铁和控制论后各再+1。每2座相邻的古代制造站为工业区域+1 [ICON_Production] 生产力。'),
+     '解锁建造者建造白银帝国特色改良设施古代制造站的能力。[NEWLINE][NEWLINE]+2 [ICON_Production] 生产力。只能建在树林或雨林上。每2座相邻的古代制造站为工业区+1 [ICON_Production] 生产力。'),
     ('en_US',      'LOC_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_DESCRIPTION',
-     'Silver unique improvement, unlocked by Masonry, built on Woods or Rainforest and keeping the feature. +2 [ICON_Production] Production, +1 more with Steel and again with Cybernetics. Every 2 adjacent Ancient Fabricators give an Industrial Zone +1 [ICON_Production] Production.'),
+     'Unlocks the Builder ability to construct an Ancient Fabricator, unique to the Silver Empire.[NEWLINE][NEWLINE]+2 [ICON_Production] Production. Can only be built on Woods or Rainforest. +1 [ICON_Production] Production to Industrial Zones for every 2 adjacent Ancient Fabricators.'),
 
     -- Holy Site adjacency line ({1_num} is filled in by the game)
     ('zh_Hans_CN', 'LOC_TSOD_SILVER_HOLY_SITE_FOREST_FAITH', '每个相邻的树林单元格提供+{1_num} [ICON_Faith] 信仰值。'),

@@ -784,10 +784,26 @@ local function OnSwitchCommand(iPlayer, iUnit, iTarget)
     return bOk
 end
 
+local CAST_REFUSAL_LOC = {
+    NO_MOVES   = 'LOC_TSOD_SOLDRIN_FAIL_NO_MOVES',
+    NO_CHARGES = 'LOC_TSOD_SOLDRIN_FAIL_NO_CHARGES',
+    NO_TARGET  = 'LOC_TSOD_SOLDRIN_FAIL_NO_TARGET',
+    NO_CITY    = 'LOC_TSOD_SOLDRIN_FAIL_NO_CITY',
+    GOSSIPED   = 'LOC_TSOD_SOLDRIN_FAIL_GOSSIPED',
+}
+
 local function OnCastCommand(iPlayer, iUnit)
     local bOk, sWhy = Soldrin.Cast(iPlayer, iUnit)
     if not bOk then
         Log('skill refused for player ' .. tostring(iPlayer) .. ' unit ' .. tostring(iUnit) .. ': ' .. tostring(sWhy))
+        local sLoc = CAST_REFUSAL_LOC[sWhy]
+        if sLoc ~= nil then
+            local pPlayer = Players[iPlayer]
+            local pUnit = pPlayer ~= nil and Soldrin.GetBody(pPlayer) or nil
+            if pUnit ~= nil then
+                FloatText(pUnit, sLoc)
+            end
+        end
     end
     return bOk
 end

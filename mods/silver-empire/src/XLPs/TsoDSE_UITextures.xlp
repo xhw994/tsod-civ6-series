@@ -921,6 +921,10 @@
 			<m_EntryID text="ICON_UNITOPERATION_TSOD_SOLDRIN_SKILL_3_256" />
 			<m_ObjectName text="ICON_UNITOPERATION_TSOD_SOLDRIN_SKILL_3_256" />
 		</Element>
+		<Element>
+			<m_EntryID text="MOMENT_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL" />
+			<m_ObjectName text="MOMENT_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL" />
+		</Element>
 	</m_Entries>
 	<m_AllowedPlatforms>
 		<Element>WINDOWS</Element>

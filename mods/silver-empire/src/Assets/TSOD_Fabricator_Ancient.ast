@@ -1,15 +1,15 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version='1.0' encoding='utf-8'?>
 <AssetObjects..AssetInstance>
 	<m_BehaviorData>
 		<m_behaviorDataSets>
 			<m_animationBindings>
-				<m_Bindings/>
+				<m_Bindings />
 			</m_animationBindings>
 			<m_timelineBindings>
-				<m_Bindings/>
+				<m_Bindings />
 			</m_timelineBindings>
 			<m_timelines>
-				<m_Timelines/>
+				<m_Timelines />
 			</m_timelines>
 			<m_attachmentPoints>
 				<m_Points>
@@ -17,50 +17,50 @@
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="DIS_Ancient_Stone_Patch"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="tilebases.xlp"/>
-									<m_BLPPackage text="landmarks/tilebases"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
+									<m_EntryName text="DIS_CMP_Greenhouse" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT"/>
-									<m_ParamName text="Cull Mode"/>
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="TerrainTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="TerrainType" />
 								</Element>
 								<Element class="AssetObjects..BoolValue">
 									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
+									<m_ParamName text="RandomizeAnims" />
 								</Element>
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>0.000000</x>
-							<y>5.000000</y>
+							<x>-1.800000</x>
+							<y>1.200000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -68,239 +68,59 @@
 							<y>0.000000</y>
 							<z>0.000000</z>
 						</m_orientation>
-						<m_Name text="Fab_Anc_StonePatch_Center"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_scale>1.650000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="DIS_Ancient_Stone_Patch"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="tilebases.xlp"/>
-									<m_BLPPackage text="landmarks/tilebases"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT"/>
-									<m_ParamName text="Cull Mode"/>
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
-								</Element>
-								<Element class="AssetObjects..BoolValue">
-									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>-38.000000</x>
-							<y>-42.000000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>0.523599</z>
-						</m_orientation>
-						<m_Name text="Fab_Anc_StonePatch_SW"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_scale>1.150000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="DIS_Ancient_Stone_Patch"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="tilebases.xlp"/>
-									<m_BLPPackage text="landmarks/tilebases"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT"/>
-									<m_ParamName text="Cull Mode"/>
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
-								</Element>
-								<Element class="AssetObjects..BoolValue">
-									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>45.000000</x>
-							<y>32.000000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>-0.785398</z>
-						</m_orientation>
-						<m_Name text="Fab_Anc_StonePatch_NE"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_scale>1.100000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="DIS_CMP_Greenhouse"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="tilebases.xlp"/>
-									<m_BLPPackage text="landmarks/tilebases"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT"/>
-									<m_ParamName text="Cull Mode"/>
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
-								</Element>
-								<Element class="AssetObjects..BoolValue">
-									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>-18.000000</x>
-							<y>12.000000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>0.000000</z>
-						</m_orientation>
-						<m_Name text="Fab_Anc_Greenhouse"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
+						<m_Name text="Fab_Anc_Greenhouse" />
+						<m_BoneName text="IMP_Lumbermill_Medieval_Base" />
+						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base" />
 						<m_scale>1.350000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="DIS_SPACE_Sphere"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="tilebases.xlp"/>
-									<m_BLPPackage text="landmarks/tilebases"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
+									<m_EntryName text="DIS_SPACE_Sphere" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT"/>
-									<m_ParamName text="Cull Mode"/>
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="TerrainTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="TerrainType" />
 								</Element>
 								<Element class="AssetObjects..BoolValue">
 									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
+									<m_ParamName text="RandomizeAnims" />
 								</Element>
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>56.000000</x>
-							<y>24.000000</y>
+							<x>5.600000</x>
+							<y>2.400000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -308,59 +128,59 @@
 							<y>0.000000</y>
 							<z>0.000000</z>
 						</m_orientation>
-						<m_Name text="Fab_Anc_Sphere"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
+						<m_Name text="Fab_Anc_Sphere" />
+						<m_BoneName text="IMP_Lumbermill_Medieval_Base" />
+						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base" />
 						<m_scale>1.500000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="IMP_City_Park_Gazebo"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="IMP_City_Park.xlp"/>
-									<m_BLPPackage text="IMP_City_Park"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
+									<m_EntryName text="IMP_City_Park_Gazebo" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="IMP_City_Park.xlp" />
+									<m_BLPPackage text="IMP_City_Park" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT"/>
-									<m_ParamName text="Cull Mode"/>
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="TerrainTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="TerrainType" />
 								</Element>
 								<Element class="AssetObjects..BoolValue">
 									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
+									<m_ParamName text="RandomizeAnims" />
 								</Element>
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>-70.000000</x>
-							<y>-34.000000</y>
+							<x>-7.000000</x>
+							<y>-3.400000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -368,59 +188,59 @@
 							<y>0.000000</y>
 							<z>0.000000</z>
 						</m_orientation>
-						<m_Name text="Fab_Anc_Gazebo"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
+						<m_Name text="Fab_Anc_Gazebo" />
+						<m_BoneName text="IMP_Lumbermill_Medieval_Base" />
+						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base" />
 						<m_scale>1.150000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="IMP_City_Park_Arch"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="IMP_City_Park.xlp"/>
-									<m_BLPPackage text="IMP_City_Park"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
+									<m_EntryName text="IMP_City_Park_Arch" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="IMP_City_Park.xlp" />
+									<m_BLPPackage text="IMP_City_Park" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT"/>
-									<m_ParamName text="Cull Mode"/>
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="TerrainTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="TerrainType" />
 								</Element>
 								<Element class="AssetObjects..BoolValue">
 									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
+									<m_ParamName text="RandomizeAnims" />
 								</Element>
 							</m_Values>
 						</m_CookParams>
 						<m_position>
 							<x>0.000000</x>
-							<y>-95.000000</y>
+							<y>-9.500000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -428,59 +248,59 @@
 							<y>0.000000</y>
 							<z>0.000000</z>
 						</m_orientation>
-						<m_Name text="Fab_Anc_Arch"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
+						<m_Name text="Fab_Anc_Arch" />
+						<m_BoneName text="IMP_Lumbermill_Medieval_Base" />
+						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base" />
 						<m_scale>1.000000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="IMP_City_Park_Pillar"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="IMP_City_Park.xlp"/>
-									<m_BLPPackage text="IMP_City_Park"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
+									<m_EntryName text="IMP_City_Park_Pillar" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="IMP_City_Park.xlp" />
+									<m_BLPPackage text="IMP_City_Park" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT"/>
-									<m_ParamName text="Cull Mode"/>
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="TerrainTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="TerrainType" />
 								</Element>
 								<Element class="AssetObjects..BoolValue">
 									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
+									<m_ParamName text="RandomizeAnims" />
 								</Element>
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>-95.000000</x>
-							<y>-74.000000</y>
+							<x>-9.500000</x>
+							<y>-7.400000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -488,59 +308,59 @@
 							<y>0.000000</y>
 							<z>0.000000</z>
 						</m_orientation>
-						<m_Name text="Fab_Anc_Pillar_SW"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
+						<m_Name text="Fab_Anc_Pillar_SW" />
+						<m_BoneName text="IMP_Lumbermill_Medieval_Base" />
+						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base" />
 						<m_scale>1.000000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="IMP_City_Park_Pillar"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="IMP_City_Park.xlp"/>
-									<m_BLPPackage text="IMP_City_Park"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
+									<m_EntryName text="IMP_City_Park_Pillar" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="IMP_City_Park.xlp" />
+									<m_BLPPackage text="IMP_City_Park" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT"/>
-									<m_ParamName text="Cull Mode"/>
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="TerrainTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="TerrainType" />
 								</Element>
 								<Element class="AssetObjects..BoolValue">
 									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
+									<m_ParamName text="RandomizeAnims" />
 								</Element>
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>95.000000</x>
-							<y>-74.000000</y>
+							<x>9.500000</x>
+							<y>-7.400000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -548,59 +368,59 @@
 							<y>0.000000</y>
 							<z>0.000000</z>
 						</m_orientation>
-						<m_Name text="Fab_Anc_Pillar_SE"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
+						<m_Name text="Fab_Anc_Pillar_SE" />
+						<m_BoneName text="IMP_Lumbermill_Medieval_Base" />
+						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base" />
 						<m_scale>1.000000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="IMP_City_Park_Pillar"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="IMP_City_Park.xlp"/>
-									<m_BLPPackage text="IMP_City_Park"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
+									<m_EntryName text="IMP_City_Park_Pillar" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="IMP_City_Park.xlp" />
+									<m_BLPPackage text="IMP_City_Park" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT"/>
-									<m_ParamName text="Cull Mode"/>
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="TerrainTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="TerrainType" />
 								</Element>
 								<Element class="AssetObjects..BoolValue">
 									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
+									<m_ParamName text="RandomizeAnims" />
 								</Element>
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>-95.000000</x>
-							<y>104.000000</y>
+							<x>-9.500000</x>
+							<y>10.400000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -608,59 +428,59 @@
 							<y>0.000000</y>
 							<z>0.000000</z>
 						</m_orientation>
-						<m_Name text="Fab_Anc_Pillar_NW"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
+						<m_Name text="Fab_Anc_Pillar_NW" />
+						<m_BoneName text="IMP_Lumbermill_Medieval_Base" />
+						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base" />
 						<m_scale>1.000000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="IMP_City_Park_Pillar"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="IMP_City_Park.xlp"/>
-									<m_BLPPackage text="IMP_City_Park"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
+									<m_EntryName text="IMP_City_Park_Pillar" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="IMP_City_Park.xlp" />
+									<m_BLPPackage text="IMP_City_Park" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT"/>
-									<m_ParamName text="Cull Mode"/>
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="TerrainTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="TerrainType" />
 								</Element>
 								<Element class="AssetObjects..BoolValue">
 									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
+									<m_ParamName text="RandomizeAnims" />
 								</Element>
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>95.000000</x>
-							<y>104.000000</y>
+							<x>9.500000</x>
+							<y>10.400000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -668,59 +488,59 @@
 							<y>0.000000</y>
 							<z>0.000000</z>
 						</m_orientation>
-						<m_Name text="Fab_Anc_Pillar_NE"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
+						<m_Name text="Fab_Anc_Pillar_NE" />
+						<m_BoneName text="IMP_Lumbermill_Medieval_Base" />
+						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base" />
 						<m_scale>1.000000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="IMP_City_Park_Lamp"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="IMP_City_Park.xlp"/>
-									<m_BLPPackage text="IMP_City_Park"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
+									<m_EntryName text="IMP_City_Park_Lamp" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="IMP_City_Park.xlp" />
+									<m_BLPPackage text="IMP_City_Park" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="IMPORTANT"/>
-									<m_ParamName text="Cull Mode"/>
+									<m_Value text="IMPORTANT" />
+									<m_ParamName text="Cull Mode" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="TerrainTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="TerrainType" />
 								</Element>
 								<Element class="AssetObjects..BoolValue">
 									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
+									<m_ParamName text="RandomizeAnims" />
 								</Element>
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>-48.000000</x>
-							<y>-96.000000</y>
+							<x>-4.800000</x>
+							<y>-9.600000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -728,59 +548,59 @@
 							<y>0.000000</y>
 							<z>0.000000</z>
 						</m_orientation>
-						<m_Name text="Fab_Anc_Lamp_L"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
+						<m_Name text="Fab_Anc_Lamp_L" />
+						<m_BoneName text="IMP_Lumbermill_Medieval_Base" />
+						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base" />
 						<m_scale>1.050000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="IMP_City_Park_Lamp"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="IMP_City_Park.xlp"/>
-									<m_BLPPackage text="IMP_City_Park"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
+									<m_EntryName text="IMP_City_Park_Lamp" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="IMP_City_Park.xlp" />
+									<m_BLPPackage text="IMP_City_Park" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="IMPORTANT"/>
-									<m_ParamName text="Cull Mode"/>
+									<m_Value text="IMPORTANT" />
+									<m_ParamName text="Cull Mode" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="TerrainTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="TerrainType" />
 								</Element>
 								<Element class="AssetObjects..BoolValue">
 									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
+									<m_ParamName text="RandomizeAnims" />
 								</Element>
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>48.000000</x>
-							<y>-96.000000</y>
+							<x>4.800000</x>
+							<y>-9.600000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -788,59 +608,59 @@
 							<y>0.000000</y>
 							<z>0.000000</z>
 						</m_orientation>
-						<m_Name text="Fab_Anc_Lamp_R"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
+						<m_Name text="Fab_Anc_Lamp_R" />
+						<m_BoneName text="IMP_Lumbermill_Medieval_Base" />
+						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base" />
 						<m_scale>1.050000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Shrub_Round_Single_Flowered_White"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="tilebases.xlp"/>
-									<m_BLPPackage text="landmarks/tilebases"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
+									<m_EntryName text="Shrub_Round_Single_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="IMPORTANT"/>
-									<m_ParamName text="Cull Mode"/>
+									<m_Value text="IMPORTANT" />
+									<m_ParamName text="Cull Mode" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="TerrainTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="TerrainType" />
 								</Element>
 								<Element class="AssetObjects..BoolValue">
 									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
+									<m_ParamName text="RandomizeAnims" />
 								</Element>
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>-72.000000</x>
-							<y>-96.000000</y>
+							<x>-7.200000</x>
+							<y>-9.600000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -848,59 +668,59 @@
 							<y>0.000000</y>
 							<z>0.300000</z>
 						</m_orientation>
-						<m_Name text="Fab_Anc_Shrub_01"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
+						<m_Name text="Fab_Anc_Shrub_01" />
+						<m_BoneName text="IMP_Lumbermill_Medieval_Base" />
+						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base" />
 						<m_scale>1.100000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Shrub_Round_Single_Flowered_White"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="tilebases.xlp"/>
-									<m_BLPPackage text="landmarks/tilebases"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
+									<m_EntryName text="Shrub_Round_Single_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="IMPORTANT"/>
-									<m_ParamName text="Cull Mode"/>
+									<m_Value text="IMPORTANT" />
+									<m_ParamName text="Cull Mode" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="TerrainTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="TerrainType" />
 								</Element>
 								<Element class="AssetObjects..BoolValue">
 									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
+									<m_ParamName text="RandomizeAnims" />
 								</Element>
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>72.000000</x>
-							<y>-96.000000</y>
+							<x>7.200000</x>
+							<y>-9.600000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -908,59 +728,59 @@
 							<y>0.000000</y>
 							<z>1.400000</z>
 						</m_orientation>
-						<m_Name text="Fab_Anc_Shrub_02"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
+						<m_Name text="Fab_Anc_Shrub_02" />
+						<m_BoneName text="IMP_Lumbermill_Medieval_Base" />
+						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base" />
 						<m_scale>1.100000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Shrub_Round_Single_Flowered_White"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="tilebases.xlp"/>
-									<m_BLPPackage text="landmarks/tilebases"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
+									<m_EntryName text="Shrub_Round_Single_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="IMPORTANT"/>
-									<m_ParamName text="Cull Mode"/>
+									<m_Value text="IMPORTANT" />
+									<m_ParamName text="Cull Mode" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="TerrainTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="TerrainType" />
 								</Element>
 								<Element class="AssetObjects..BoolValue">
 									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
+									<m_ParamName text="RandomizeAnims" />
 								</Element>
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>-108.000000</x>
-							<y>-12.000000</y>
+							<x>-10.800000</x>
+							<y>-1.200000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -968,59 +788,59 @@
 							<y>0.000000</y>
 							<z>2.100000</z>
 						</m_orientation>
-						<m_Name text="Fab_Anc_Shrub_03"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
+						<m_Name text="Fab_Anc_Shrub_03" />
+						<m_BoneName text="IMP_Lumbermill_Medieval_Base" />
+						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base" />
 						<m_scale>1.200000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Shrub_Round_Single_Flowered_White"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="tilebases.xlp"/>
-									<m_BLPPackage text="landmarks/tilebases"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
+									<m_EntryName text="Shrub_Round_Single_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="IMPORTANT"/>
-									<m_ParamName text="Cull Mode"/>
+									<m_Value text="IMPORTANT" />
+									<m_ParamName text="Cull Mode" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="TerrainTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="TerrainType" />
 								</Element>
 								<Element class="AssetObjects..BoolValue">
 									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
+									<m_ParamName text="RandomizeAnims" />
 								</Element>
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>108.000000</x>
-							<y>-10.000000</y>
+							<x>10.800000</x>
+							<y>-1.000000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -1028,59 +848,59 @@
 							<y>0.000000</y>
 							<z>0.900000</z>
 						</m_orientation>
-						<m_Name text="Fab_Anc_Shrub_04"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
+						<m_Name text="Fab_Anc_Shrub_04" />
+						<m_BoneName text="IMP_Lumbermill_Medieval_Base" />
+						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base" />
 						<m_scale>1.200000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Shrub_Round_Single_Flowered_White"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="tilebases.xlp"/>
-									<m_BLPPackage text="landmarks/tilebases"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
+									<m_EntryName text="Shrub_Round_Single_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="IMPORTANT"/>
-									<m_ParamName text="Cull Mode"/>
+									<m_Value text="IMPORTANT" />
+									<m_ParamName text="Cull Mode" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="TerrainTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="TerrainType" />
 								</Element>
 								<Element class="AssetObjects..BoolValue">
 									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
+									<m_ParamName text="RandomizeAnims" />
 								</Element>
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>-52.000000</x>
-							<y>92.000000</y>
+							<x>-5.200000</x>
+							<y>9.200000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -1088,59 +908,59 @@
 							<y>0.000000</y>
 							<z>1.800000</z>
 						</m_orientation>
-						<m_Name text="Fab_Anc_Shrub_05"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
+						<m_Name text="Fab_Anc_Shrub_05" />
+						<m_BoneName text="IMP_Lumbermill_Medieval_Base" />
+						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base" />
 						<m_scale>1.150000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Shrub_Round_Single_Flowered_White"/>
-									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="tilebases.xlp"/>
-									<m_BLPPackage text="landmarks/tilebases"/>
-									<m_LibraryName text="TileBase"/>
-									<m_ParamName text="Asset"/>
+									<m_EntryName text="Shrub_Round_Single_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE"/>
-									<m_ParamName text="ConnectionType"/>
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="ResourceTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="ResourceType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height"/>
-									<m_ParamName text="TerrainFollowMode"/>
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
 								</Element>
 								<Element class="AssetObjects..StringValue">
-									<m_Value text="IMPORTANT"/>
-									<m_ParamName text="Cull Mode"/>
+									<m_Value text="IMPORTANT" />
+									<m_ParamName text="Cull Mode" />
 								</Element>
 								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE"/>
-									<m_RootCollectionName text="TerrainTags"/>
-									<m_ArtDefPath text=""/>
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="TerrainTags" />
+									<m_ArtDefPath text="" />
 									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text=""/>
-									<m_ParamName text="TerrainType"/>
+									<m_TemplateName text="" />
+									<m_ParamName text="TerrainType" />
 								</Element>
 								<Element class="AssetObjects..BoolValue">
 									<m_bValue>true</m_bValue>
-									<m_ParamName text="RandomizeAnims"/>
+									<m_ParamName text="RandomizeAnims" />
 								</Element>
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>52.000000</x>
-							<y>92.000000</y>
+							<x>5.200000</x>
+							<y>9.200000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -1148,94 +968,94 @@
 							<y>0.000000</y>
 							<z>2.700000</z>
 						</m_orientation>
-						<m_Name text="Fab_Anc_Shrub_06"/>
-						<m_BoneName text="IMP_Lumbermill_Medieval_Base"/>
-						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base"/>
+						<m_Name text="Fab_Anc_Shrub_06" />
+						<m_BoneName text="IMP_Lumbermill_Medieval_Base" />
+						<m_ModelInstanceName text="IMP_Lumbermill_Medieval_Base" />
 						<m_scale>1.150000</m_scale>
 					</Element>
 				</m_Points>
 			</m_attachmentPoints>
-			<m_stateSet/>
+			<m_stateSet />
 		</m_behaviorDataSets>
-		<m_behaviorInstances/>
-		<m_dsgName text=""/>
-		<m_referenceGeometryNames/>
+		<m_behaviorInstances />
+		<m_dsgName text="" />
+		<m_referenceGeometryNames />
 	</m_BehaviorData>
 	<m_GeometrySet>
 		<m_ModelInstances>
 			<Element>
-				<m_Name text="IMP_Lumbermill_Medieval_Base"/>
-				<m_GeoName text="IMP_Lumbermill_Medieval_Base"/>
-				<m_GroupStates/>
+				<m_Name text="IMP_Lumbermill_Medieval_Base" />
+				<m_GeoName text="IMP_Lumbermill_Medieval_Base" />
+				<m_GroupStates />
 			</Element>
 		</m_ModelInstances>
 	</m_GeometrySet>
 	<m_CookParams>
 		<m_Values>
 			<Element class="AssetObjects..ObjectValue">
-				<m_ObjectName text="IMP_Lumbermill_Medieval_Base_OB"/>
+				<m_ObjectName text="IMP_Lumbermill_Medieval_Base_OB" />
 				<m_eObjectType>GEOMETRY</m_eObjectType>
-				<m_ParamName text="Obstruction Profile"/>
+				<m_ParamName text="Obstruction Profile" />
 			</Element>
 			<Element class="AssetObjects..ObjectValue">
-				<m_ObjectName text=""/>
+				<m_ObjectName text="" />
 				<m_eObjectType>TEXTURE</m_eObjectType>
-				<m_ParamName text="AO"/>
+				<m_ParamName text="AO" />
 			</Element>
 			<Element class="AssetObjects..FloatValue">
 				<m_fValue>0.300000</m_fValue>
-				<m_ParamName text="BurnHeight"/>
+				<m_ParamName text="BurnHeight" />
 			</Element>
 			<Element class="AssetObjects..FloatValue">
 				<m_fValue>1.200000</m_fValue>
-				<m_ParamName text="GradientScale"/>
+				<m_ParamName text="GradientScale" />
 			</Element>
 			<Element class="AssetObjects..FloatValue">
 				<m_fValue>0.200000</m_fValue>
-				<m_ParamName text="BurnEdgeBlend"/>
+				<m_ParamName text="BurnEdgeBlend" />
 			</Element>
 			<Element class="AssetObjects..BoolValue">
 				<m_bValue>false</m_bValue>
-				<m_ParamName text="Obstruction Profile AutoGenerate"/>
+				<m_ParamName text="Obstruction Profile AutoGenerate" />
 			</Element>
 			<Element class="AssetObjects..BoolValue">
 				<m_bValue>true</m_bValue>
-				<m_ParamName text="CastShadows"/>
+				<m_ParamName text="CastShadows" />
 			</Element>
 			<Element class="AssetObjects..BoolValue">
 				<m_bValue>true</m_bValue>
-				<m_ParamName text="CastAO"/>
+				<m_ParamName text="CastAO" />
 			</Element>
 			<Element class="AssetObjects..RGBValue">
 				<m_r>255.000000</m_r>
 				<m_g>255.000000</m_g>
 				<m_b>255.000000</m_b>
-				<m_ParamName text="SnowColor"/>
+				<m_ParamName text="SnowColor" />
 			</Element>
 			<Element class="AssetObjects..Coord2DValue">
 				<m_x>0.200000</m_x>
 				<m_y>0.800000</m_y>
-				<m_ParamName text="SnowNoiseThreshold"/>
+				<m_ParamName text="SnowNoiseThreshold" />
 			</Element>
 			<Element class="AssetObjects..FloatValue">
 				<m_fValue>0.050000</m_fValue>
-				<m_ParamName text="SnowUVScale"/>
+				<m_ParamName text="SnowUVScale" />
 			</Element>
 			<Element class="AssetObjects..FloatValue">
 				<m_fValue>0.000000</m_fValue>
-				<m_ParamName text="SnowMetalness"/>
+				<m_ParamName text="SnowMetalness" />
 			</Element>
 			<Element class="AssetObjects..BoolValue">
 				<m_bValue>true</m_bValue>
-				<m_ParamName text="SnowOn"/>
+				<m_ParamName text="SnowOn" />
 			</Element>
 			<Element class="AssetObjects..FloatValue">
 				<m_fValue>1.000000</m_fValue>
-				<m_ParamName text="SnowGloss"/>
+				<m_ParamName text="SnowGloss" />
 			</Element>
 			<Element class="AssetObjects..StringValue">
-				<m_Value text="PIVOT"/>
-				<m_ParamName text="CullingMode"/>
+				<m_Value text="PIVOT" />
+				<m_ParamName text="CullingMode" />
 			</Element>
 		</m_Values>
 	</m_CookParams>
@@ -1245,16 +1065,16 @@
 		<build>243</build>
 		<revision>870</revision>
 	</m_Version>
-	<m_ParticleEffects/>
-	<m_Geometries/>
-	<m_Animations/>
-	<m_Materials/>
-	<m_ClassName text="TileBase"/>
-	<m_DataFiles/>
-	<m_Name text="TSOD_Fabricator_Ancient"/>
-	<m_Description text=""/>
+	<m_ParticleEffects />
+	<m_Geometries />
+	<m_Animations />
+	<m_Materials />
+	<m_ClassName text="TileBase" />
+	<m_DataFiles />
+	<m_Name text="TSOD_Fabricator_Ancient" />
+	<m_Description text="" />
 	<m_Tags>
-		<Element text="TileBase"/>
+		<Element text="TileBase" />
 	</m_Tags>
-	<m_Groups/>
+	<m_Groups />
 </AssetObjects..AssetInstance>
