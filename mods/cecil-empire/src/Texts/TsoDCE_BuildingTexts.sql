@@ -18,7 +18,7 @@ VALUES
     (
         'LOC_PROJECT_TSOD_CE_CONVERT_OBELISK_DESCRIPTION',
         'zh_Hans_CN',
-        '将城市中的{LOC_BUILDING_OLD_GOD_OBELISK_NAME}更换为{LOC_BUILDING_TSOD_MANA_OBELISK_NAME}。其中的巨作会在开工时移到其他空的巨作槽；没有空槽时项目撤下。[NEWLINE][NEWLINE]{LOC_BUILDING_TSOD_MANA_OBELISK_NAME}：[NEWLINE]{LOC_BUILDING_TSOD_MANA_OBELISK_DESCRIPTION}'
+        '将城市中的{LOC_BUILDING_OLD_GOD_OBELISK_NAME}更换为{LOC_BUILDING_TSOD_MANA_OBELISK_NAME}。其中的巨作会在开工时移到其他空的巨作槽；没有空槽时项目撤下。'
     ),
     ('LOC_TSOD_CE_OBELISK_NO_SLOT', 'zh_Hans_CN', '没有空的巨作槽，改建已撤下'),
     ('LOC_DISTRICT_DISTRICT_1_FOOD', 'zh_Hans_CN', '+{1_num} [ICON_Food] 食物来自相邻{1_Num : plural 1?区域; other?区域;}。'),
@@ -51,7 +51,7 @@ VALUES
     ('LOC_PROJECT_TSOD_CE_CONVERT_OBELISK_NAME', 'Convert the Old God Obelisk'),
     (
         'LOC_PROJECT_TSOD_CE_CONVERT_OBELISK_DESCRIPTION',
-        'Replaces the {LOC_BUILDING_OLD_GOD_OBELISK_NAME} in this city with the {LOC_BUILDING_TSOD_MANA_OBELISK_NAME}. A great work inside moves to another empty slot when the project starts; with no empty slot, the project is taken off the queue.[NEWLINE][NEWLINE]{LOC_BUILDING_TSOD_MANA_OBELISK_NAME}:[NEWLINE]{LOC_BUILDING_TSOD_MANA_OBELISK_DESCRIPTION}'
+        'Replaces the {LOC_BUILDING_OLD_GOD_OBELISK_NAME} in this city with the {LOC_BUILDING_TSOD_MANA_OBELISK_NAME}. A great work inside moves to another empty slot when the project starts; with no empty slot, the project is taken off the queue.'
     ),
     ('LOC_TSOD_CE_OBELISK_NO_SLOT', 'No empty great work slot: rebuilding cancelled'),
     ('LOC_DISTRICT_DISTRICT_1_FOOD', '+{1_num} [ICON_Food] Food from the adjacent {1_Num : plural 1?district; other?districts;}.'),
