@@ -16,7 +16,7 @@
 
 - **魔能方尖碑补上纪念碑的产出**：+1 文化、每回合 +1 忠诚度、忠诚度满时再 +1 文化（`b4f6bf0`）。
 - **城市项目「改建魔能方尖碑」**：把城里的纪念碑换成方尖碑，40 生产力，需要数学（`b4f6bf0`）。
-- **修正电力翻倍**：研究电力后方尖碑的文化值不再多算 1（`3e9f8cd`）。
+- **电力翻倍按方尖碑自己的基础产出算**（`3e9f8cd`）：版本 3 研究电力后方尖碑有 1 文化（来自纪念碑那条翻倍），版本 4 是 2。对玩家来说没有变少，改动说明里不单列。
 - **秘密结社**：新项目「改建旧神方尖碑」，虚空吟唱者能换回魔能方尖碑；该模式下纪念碑改建项目也能得到魔能方尖碑（`00f411c`，issue #57）。
 - **不带琥珀 3D 模型**（在 `wip/amber`）。更新说明里不提模型。
 
@@ -58,20 +58,18 @@ python <civ6-modding 技能目录>/scripts/make/build_mod.py <空目录>/src/TSO
 
    ```
    Version 4
-   - Magic Obelisk now also gives what the Monument gives: +1 Culture, +1 Loyalty per turn, and +1 more Culture at maximum Loyalty.
-   - New city project "Convert to Magic Obelisk" replaces a Monument (needs Mathematics).
-   - Secret Societies: new city project "Convert the Old God Obelisk" lets Voidsingers get the Magic Obelisk back. A great work inside moves to another empty slot first.
-   - Fixed: the Obelisk gave 1 extra Culture after Electricity.
-   - Old saves still load; the conversion projects and the full-Loyalty Culture need a new game.
+   - The Magic Obelisk now also gives what the Monument gives: +1 Culture, +1 Loyalty per turn, and +1 more Culture at maximum Loyalty.
+   - New city project "Convert to Magic Obelisk": replaces a Monument with a Magic Obelisk (requires Mathematics).
+   - Secret Societies mode: after joining the Voidsingers, the new city project "Convert the Old God Obelisk" brings the Magic Obelisk back. A Great Work inside moves to another empty slot first; with no empty slot, the project is taken off the queue. The city gives up the Old God Obelisk's Faith, Great Work slot and Dark Summoning.
+   - Old saves still load, but a new game is needed to get everything in this update.
    ```
 
    ```
    版本 4
-   - 魔能方尖碑补上纪念碑的产出：+1文化值、每回合+1忠诚度，忠诚度已满时再+1文化值。
-   - 新增城市项目“改建魔能方尖碑”，把纪念碑换成方尖碑（需要数学）。
-   - 秘密结社模式：新增城市项目“改建旧神方尖碑”，虚空吟唱者可以换回魔能方尖碑；碑里的巨作会先移到其他空槽。
-   - 修正：研究电力后方尖碑多给1点文化值。
-   - 旧存档能读；改建项目和忠诚度满时的文化值要开新档。
+   - 魔能方尖碑补上纪念碑的产出：+1文化值、每回合+1忠诚度，忠诚度已满时额外+1文化值。
+   - 新增城市项目“改建魔能方尖碑”：把纪念碑换成魔能方尖碑（需要数学）。
+   - 秘密结社模式：加入虚空吟唱者后，可以用新的城市项目“改建旧神方尖碑”换回魔能方尖碑。碑里的巨作会先移到其他空槽，没有空槽时项目撤下。改建后该城失去旧神方尖碑的信仰值、巨作槽和“黑暗召唤”。
+   - 旧存档能读，但要开新档才能用到本次全部改动。
    ```
 
 2. **简介**：英文粘 `README_EN.md`，切到简体中文粘 `README_CN.md`（BBCode，各 8000 字以内）。两份都加了方尖碑和秘密结社的说明。
