@@ -1,6 +1,6 @@
 # 发布清单：塞西尔帝国 版本 4
 
-> **状态：未构建、未上传。** 内容和说明文字已备好。Windows 的 `Mods\TSODCecilEmpire` 装的是 12-07 从 `7ae2766` 构建的测试版：文件内容与现在的 `src/` 相同，但清单里是 `version="3"`，不能当版本 4 上传。
+> **状态：未构建、未上传。** 说明文字已备好；“一城一碑”的脚本还没进游戏测过，测过再发。Windows 的 `Mods\TSODCecilEmpire` 装的是 12-07 从 `7ae2766` 构建的测试版：文件内容与现在的 `src/` 相同，但清单里是 `version="3"`，不能当版本 4 上传。
 > 条目：<https://steamcommunity.com/sharedfiles/filedetails/?id=3251898146>，这次是「上传新版本」。上一次上传：版本 3，2026-11-30（提交 `f026fe3`）。
 
 ## 0. 身份（永远不改）
@@ -18,6 +18,7 @@
 - **城市项目「改建魔能方尖碑」**：把城里的纪念碑换成方尖碑，40 生产力，需要数学（`b4f6bf0`）。
 - **电力翻倍按方尖碑自己的基础产出算**（`3e9f8cd`）：版本 3 研究电力后方尖碑有 1 文化（来自纪念碑那条翻倍），版本 4 是 2。对玩家来说没有变少，改动说明里不单列。
 - **秘密结社**：新项目「改建旧神方尖碑」，虚空吟唱者能换回魔能方尖碑；该模式下纪念碑改建项目也能得到魔能方尖碑（`00f411c`，issue #57）。
+- **一城一碑**：有魔能方尖碑的城不能再造旧神方尖碑（排队的撤下，金币买下的拆掉并退钱）；造出魔能方尖碑时拆掉纪念碑。
 - **不带琥珀 3D 模型**（在 `wip/amber`）。更新说明里不提模型。
 
 旧存档：能读，+1 基础文化立即生效；忠诚度满时的 +1 文化和改建项目要开新档。
@@ -27,9 +28,10 @@
 | 项 | 状态 |
 |---|---|
 | 构建 | 待做（见第 3 节），清单里要是 `version="4"` |
-| `validate_mod`、`loc_audit`、`modifier_lint`、`lua_lint`、桩测试、数据库加载测试 | 12-07 在 `00f411c` 上全部 0 错（盒子，见 `test-log.md`）；对构建出的包要再跑一遍 |
+| `validate_mod`、`loc_audit`、`modifier_lint`、`lua_lint`、桩测试、数据库加载测试 | 12-07 在 `00f411c` 上全部 0 错（盒子）；12-08 加“一城一碑”后重跑 `loc_audit`、`lua_lint`、桩测试（65/65）0 错；对构建出的包要全部再跑一遍 |
 | 实机：文化值、纪念碑改建、电力翻倍 | 11-30 通过（盒子） |
 | 实机：旧神方尖碑改建、不开秘密结社 | 12-07 通过（盒子，简中） |
+| 实机：一城一碑 | **未测**，要看的项目见 `test-log.md` 12-08 |
 | 没测 | Windows 构建出的包没进游戏开过；改建项目的英文界面；联机；AI 塞西尔做旧神方尖碑改建（AI 没有界面脚本，碑里的巨作会丢）；被掠夺的旧神方尖碑 |
 
 ## 3. 构建（要上传的包）
@@ -59,16 +61,16 @@ python <civ6-modding 技能目录>/scripts/make/build_mod.py <空目录>/src/TSO
    ```
    Version 4
    - The Magic Obelisk now also gives what the Monument gives: +1 Culture, +1 Loyalty per turn, and +1 more Culture at maximum Loyalty.
-   - New city project "Convert to Magic Obelisk": replaces a Monument with a Magic Obelisk (requires Mathematics).
-   - Secret Societies mode: after joining the Voidsingers, the new city project "Convert the Old God Obelisk" brings the Magic Obelisk back. A Great Work inside moves to another empty slot first; with no empty slot, the project is taken off the queue. The city gives up the Old God Obelisk's Faith, Great Work slot and Dark Summoning.
+   - New city project "Convert to Magic Obelisk": replaces a Monument with a Magic Obelisk (requires Mathematics). A city no longer keeps both.
+   - Secret Societies mode: after joining the Voidsingers, the new city project "Convert the Old God Obelisk" brings the Magic Obelisk back. A Great Work inside moves to another empty slot first; with no empty slot, the project is taken off the queue. The conversion is one-way: the city gives up the Old God Obelisk's Faith, Great Work slot and Dark Summoning, and cannot build it again.
    - Old saves still load, but a new game is needed to get everything in this update.
    ```
 
    ```
    版本 4
    - 魔能方尖碑补上纪念碑的产出：+1文化值、每回合+1忠诚度，忠诚度已满时额外+1文化值。
-   - 新增城市项目“改建魔能方尖碑”：把纪念碑换成魔能方尖碑（需要数学）。
-   - 秘密结社模式：加入虚空吟唱者后，可以用新的城市项目“改建旧神方尖碑”换回魔能方尖碑。碑里的巨作会先移到其他空槽，没有空槽时项目撤下。改建后该城失去旧神方尖碑的信仰值、巨作槽和“黑暗召唤”。
+   - 新增城市项目“改建魔能方尖碑”：把纪念碑换成魔能方尖碑（需要数学）。一座城不再同时拥有两者。
+   - 秘密结社模式：加入虚空吟唱者后，可以用新的城市项目“改建旧神方尖碑”换回魔能方尖碑。碑里的巨作会先移到其他空槽，没有空槽时项目撤下。改建是单向的：该城失去旧神方尖碑的信仰值、巨作槽和“黑暗召唤”，也不能再造旧神方尖碑。
    - 旧存档能读，但要开新档才能用到本次全部改动。
    ```
 

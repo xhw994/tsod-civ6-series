@@ -21,6 +21,7 @@ VALUES
         '将城市中的{LOC_BUILDING_OLD_GOD_OBELISK_NAME}更换为{LOC_BUILDING_TSOD_MANA_OBELISK_NAME}。其中的巨作会在开工时移到其他空的巨作槽；没有空槽时项目撤下。'
     ),
     ('LOC_TSOD_CE_OBELISK_NO_SLOT', 'zh_Hans_CN', '没有空的巨作槽，改建已撤下'),
+    ('LOC_TSOD_CE_OBELISK_BLOCKED', 'zh_Hans_CN', '此城已有魔能方尖碑'),
     ('LOC_DISTRICT_DISTRICT_1_FOOD', 'zh_Hans_CN', '+{1_num} [ICON_Food] 食物来自相邻{1_Num : plural 1?区域; other?区域;}。'),
     (
         'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_TSOD_MANA_OBELISK_CHAPTER_HISTORY_PARA_1',
@@ -54,6 +55,7 @@ VALUES
         'Replaces the {LOC_BUILDING_OLD_GOD_OBELISK_NAME} in this city with the {LOC_BUILDING_TSOD_MANA_OBELISK_NAME}. A great work inside moves to another empty slot when the project starts; with no empty slot, the project is taken off the queue.'
     ),
     ('LOC_TSOD_CE_OBELISK_NO_SLOT', 'No empty great work slot: rebuilding cancelled'),
+    ('LOC_TSOD_CE_OBELISK_BLOCKED', 'This city already has a Magic Obelisk'),
     ('LOC_DISTRICT_DISTRICT_1_FOOD', '+{1_num} [ICON_Food] Food from the adjacent {1_Num : plural 1?district; other?districts;}.'),
     (
         'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_TSOD_MANA_OBELISK_CHAPTER_HISTORY_PARA_1',

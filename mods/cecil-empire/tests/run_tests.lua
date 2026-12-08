@@ -489,6 +489,51 @@ Load(ConvertSetup(false))
 Complete('PROJECT_TSOD_CE_CONVERT_MONUMENT')
 check(created == 0, "convert: without the mode the project's CreateBuilding does the work")
 
+-- One obelisk per city ------------------------------------------------------------
+local tSlot, iGold, tTexts
+local function SlotSetup(aBuildings)
+    return function()
+        GameInfo.Buildings = InfoTable({ { BuildingType = 'BUILDING_TSOD_MANA_OBELISK' },
+            { BuildingType = 'BUILDING_MONUMENT' }, { BuildingType = 'BUILDING_OLD_GOD_OBELISK' } }, 'BuildingType')
+        tSlot, iGold, tTexts = {}, 0, {}
+        for _, s in ipairs(aBuildings) do tSlot[s] = true end
+        local pCity = {
+            GetID = function() return 5 end, GetX = function() return 1 end, GetY = function() return 1 end,
+            GetBuildings = function() return {
+                HasBuilding = function(_, i) return tSlot[GameInfo.Buildings[i].BuildingType] == true end,
+                RemoveBuilding = function(_, i) tSlot[GameInfo.Buildings[i].BuildingType] = nil end,
+            } end,
+        }
+        Players[0].cities = { pCity }
+        Players[0].GetCities = function() return { Members = function() return ipairs({ pCity }) end } end
+        Players[0].GetTreasury = function() return { ChangeGoldBalance = function(_, n) iGold = iGold + n end } end
+        CityManager = { GetCity = function() return pCity end }
+        Locale = { Lookup = function(s) return s end }
+        Game.AddWorldViewText = function(_, s) table.insert(tTexts, s) end
+    end
+end
+
+Load(SlotSetup({ 'BUILDING_TSOD_MANA_OBELISK', 'BUILDING_MONUMENT' }))
+Fire('GameEvents.BuildingConstructed', 0, 5, GameInfo.Buildings.BUILDING_TSOD_MANA_OBELISK.Index, 0, true)
+check(not tSlot.BUILDING_MONUMENT and tSlot.BUILDING_TSOD_MANA_OBELISK, 'one obelisk: building the Magic Obelisk removes the Monument')
+
+Load(SlotSetup({ 'BUILDING_TSOD_MANA_OBELISK', 'BUILDING_OLD_GOD_OBELISK' }))
+Fire('GameEvents.BuildingConstructed', 0, 5, GameInfo.Buildings.BUILDING_OLD_GOD_OBELISK.Index, 0, true)
+check(tSlot.BUILDING_OLD_GOD_OBELISK, 'one obelisk: a construction event leaves the Old God Obelisk to the other paths')
+Fire('Events.TurnBegin')
+check(not tSlot.BUILDING_OLD_GOD_OBELISK and tSlot.BUILDING_TSOD_MANA_OBELISK, 'one obelisk: turn start removes the Old God Obelisk')
+
+Load(SlotSetup({ 'BUILDING_OLD_GOD_OBELISK' }))
+Fire('Events.TurnBegin')
+check(tSlot.BUILDING_OLD_GOD_OBELISK, 'one obelisk: a Voidsinger city without the Magic Obelisk keeps its own')
+
+Load(SlotSetup({ 'BUILDING_TSOD_MANA_OBELISK', 'BUILDING_OLD_GOD_OBELISK' }))
+Fire('GameEvents.TsoDCE_ObeliskBlocked', 0, { CityID = 5, Gold = 240 })
+check(not tSlot.BUILDING_OLD_GOD_OBELISK and iGold == 240 and tTexts[1] == 'LOC_TSOD_CE_OBELISK_BLOCKED',
+    'one obelisk: a bought Old God Obelisk is removed and refunded')
+Fire('GameEvents.TsoDCE_ObeliskBlocked', 0, { CityID = 5, Gold = 240 })
+check(iGold == 240, 'one obelisk: no refund without a building to remove')
+
 -- No Cecil player in the game ------------------------------------------------------
 Load(function()
     Players[0].leader, Players[0].civ = 'LEADER_GANDHI', 'CIVILIZATION_INDIA'

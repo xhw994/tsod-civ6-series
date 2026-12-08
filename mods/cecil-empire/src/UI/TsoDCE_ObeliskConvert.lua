@@ -64,6 +64,49 @@ local function ProtectWork(pCity)
     UI.RequestPlayerOperation(iPlayer, PlayerOperations.EXECUTE_SCRIPT, { OnStart = 'TsoDCE_ObeliskNoSlot', CityID = pCity:GetID() })
 end
 
+-- A city holds one obelisk. The engine still offers the Old God Obelisk beside the Magic Obelisk, so take it
+-- off the queue; a bought one is removed and refunded by the gameplay script.
+local function HasMagicObelisk(pCity)
+    return pCity:GetBuildings():HasBuilding(GameInfo.Buildings['BUILDING_TSOD_MANA_OBELISK'].Index)
+end
+
+local function ReportBlocked(pCity, iGold)
+    UI.RequestPlayerOperation(Game.GetLocalPlayer(), PlayerOperations.EXECUTE_SCRIPT,
+        { OnStart = 'TsoDCE_ObeliskBlocked', CityID = pCity:GetID(), Gold = iGold })
+end
+
+-- One entry per pass: the removal raises CityProductionQueueChanged, which runs this again.
+local function BlockQueuedOldGod(pCity)
+    if not HasMagicObelisk(pCity) then
+        return
+    end
+    local iOld = GameInfo.Buildings['BUILDING_OLD_GOD_OBELISK'].Index
+    local pQueue = pCity:GetBuildQueue()
+    for i = pQueue:GetSize() - 1, 0, -1 do
+        local tEntry = pQueue:GetAt(i)
+        if tEntry and tEntry.Directive == CityProductionDirectives.CONSTRUCT
+            and GameInfo.Buildings[tEntry.BuildingType].Index == iOld then
+            CityManager.RequestOperation(pCity, CityOperationTypes.BUILD, {
+                [CityOperationTypes.PARAM_INSERT_MODE] = CityOperationTypes.VALUE_REMOVE_AT,
+                [CityOperationTypes.PARAM_QUEUE_LOCATION] = i,
+            })
+            ReportBlocked(pCity)
+            return
+        end
+    end
+end
+
+local function OnCityMadePurchase(iPlayer, iCity, _, _, _, iObject)
+    local tOld = GameInfo.Buildings['BUILDING_OLD_GOD_OBELISK']
+    if iPlayer ~= Game.GetLocalPlayer() or tOld == nil or (iObject ~= tOld.Index and iObject ~= tOld.Hash) then
+        return
+    end
+    local pCity = CityManager.GetCity(iPlayer, iCity)
+    if pCity and HasMagicObelisk(pCity) then
+        ReportBlocked(pCity, pCity:GetGold():GetPurchaseCost(GameInfo.Yields['YIELD_GOLD'].Index, tOld.Hash))
+    end
+end
+
 local function ProtectAll()
     local pPlayer = Players[Game.GetLocalPlayer()]
     if pPlayer == nil or GameInfo.Buildings['BUILDING_OLD_GOD_OBELISK'] == nil then
@@ -71,9 +114,11 @@ local function ProtectAll()
     end
     for _, pCity in pPlayer:GetCities():Members() do
         ProtectWork(pCity)
+        BlockQueuedOldGod(pCity)
     end
 end
 
+Events.CityMadePurchase.Add(OnCityMadePurchase)
 Events.CityProductionChanged.Add(ProtectAll)
 Events.CityProductionQueueChanged.Add(ProtectAll)
 Events.GreatWorkMoved.Add(ProtectAll)

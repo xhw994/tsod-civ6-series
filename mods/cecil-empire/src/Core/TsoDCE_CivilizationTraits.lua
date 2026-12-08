@@ -522,6 +522,52 @@ local function OnObeliskNoSlotRequest(playerId, tParameters)
     end
 end
 
+-- One obelisk per city: removes sBuilding where the Magic Obelisk stands. Returns true if it removed one.
+local function RemoveBesideMagicObelisk(pCity, sBuilding)
+    local tOther = GameInfo.Buildings[sBuilding]
+    local pBuildings = pCity:GetBuildings()
+    if tOther and pBuildings:HasBuilding(GameInfo.Buildings['BUILDING_TSOD_MANA_OBELISK'].Index)
+        and pBuildings:HasBuilding(tOther.Index) then
+        pBuildings:RemoveBuilding(tOther.Index)
+        print('Removed ' .. sBuilding .. ' beside the Magic Obelisk in city ' .. pCity:GetID())
+        return true
+    end
+    return false
+end
+
+local function OnMagicObeliskConstructed(playerId, cityId, buildingId, _, _)
+    if not CecilPlayersMap[playerId] or GameInfo.Buildings[buildingId].BuildingType ~= 'BUILDING_TSOD_MANA_OBELISK' then
+        return
+    end
+    local pCity = CityManager.GetCity(playerId, cityId)
+    if pCity then
+        RemoveBesideMagicObelisk(pCity, 'BUILDING_MONUMENT')
+    end
+end
+
+-- Catches what the UI script cannot, such as the AI. Not on construction events: the engine's own swap to the
+-- Old God Obelisk may raise one while the Magic Obelisk is still there.
+local function OnObeliskTurnBegin()
+    for _, pPlayer in pairs(CecilPlayersMap) do
+        for _, pCity in pPlayer:GetCities():Members() do
+            RemoveBesideMagicObelisk(pCity, 'BUILDING_OLD_GOD_OBELISK')
+            RemoveBesideMagicObelisk(pCity, 'BUILDING_MONUMENT')
+        end
+    end
+end
+
+-- The UI script took the Old God Obelisk off the queue, or saw it bought: undo the purchase and refund it.
+local function OnObeliskBlockedRequest(playerId, tParameters)
+    local pCity = CityManager.GetCity(playerId, tParameters.CityID)
+    if not pCity then
+        return
+    end
+    if tParameters.Gold and RemoveBesideMagicObelisk(pCity, 'BUILDING_OLD_GOD_OBELISK') then
+        Players[playerId]:GetTreasury():ChangeGoldBalance(tParameters.Gold)
+    end
+    Game.AddWorldViewText(playerId, Locale.Lookup('LOC_TSOD_CE_OBELISK_BLOCKED'), pCity:GetX(), pCity:GetY(), 0)
+end
+
 function InitTsoDCecilEmpireTraits()
     print('Initializing TSOD Cecil Empire civilization traits...')
     local tGreatPeopleAvailability = {}
@@ -579,6 +625,9 @@ function InitTsoDCecilEmpireTraits()
     Events.TurnBegin.Add(OnTurnBegin)
     Events.CityProjectCompleted.Add(OnObeliskProjectCompleted)
     GameEvents.TsoDCE_ObeliskNoSlot.Add(OnObeliskNoSlotRequest)
+    GameEvents.BuildingConstructed.Add(OnMagicObeliskConstructed)
+    Events.TurnBegin.Add(OnObeliskTurnBegin)
+    GameEvents.TsoDCE_ObeliskBlocked.Add(OnObeliskBlockedRequest)
     print('Successfully initialized TSOD Cecil Empire civilization traits')
 end
 

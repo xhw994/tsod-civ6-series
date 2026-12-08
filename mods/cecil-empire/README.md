@@ -108,7 +108,7 @@ Requires the Gathering Storm ruleset, Rise and Fall, the Vietnam and Kublai Khan
 
 ## Compatibility
 
-**Secret Societies mode:** joining the Voidsingers turns Magic Obelisks into Old God Obelisks. The city project **Convert the Old God Obelisk** brings the Magic Obelisk back, at the same cost as the Monument conversion; a great work inside moves to another empty slot first, and with no empty slot the project is taken off the queue. The player has to ALWAYS build the Old God Obelisk first then upgrade to allow both obelisk types. However, it is not recommended to join Voidsingers due to immersion incompatibilities.
+**Secret Societies mode:** joining the Voidsingers turns Magic Obelisks into Old God Obelisks. The city project **Convert the Old God Obelisk** brings the Magic Obelisk back, at the same cost as the Monument conversion; a great work inside moves to another empty slot first, and with no empty slot the project is taken off the queue. The player has to ALWAYS build the Old God Obelisk first then upgrade; a city with the Magic Obelisk cannot build the Old God Obelisk again. However, it is not recommended to join Voidsingers due to immersion incompatibilities.
 
 Tested against approximately **150 community mods** with no major conflicts detected. Mods that significantly alter:
 
