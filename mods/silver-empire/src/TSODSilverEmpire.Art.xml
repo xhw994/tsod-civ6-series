@@ -20,6 +20,7 @@
 				<Element text="Improvements.artdef"/>
 				<Element text="Districts.artdef"/>
 				<Element text="Buildings.artdef"/>
+				<Element text="Landmarks.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 			</libraryDependencies>
@@ -155,6 +156,7 @@
 				<Element text="Improvements.artdef"/>
 				<Element text="Districts.artdef"/>
 				<Element text="Buildings.artdef"/>
+				<Element text="Landmarks.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 				<Element text="CityBuildings"/>
@@ -318,6 +320,7 @@
 				<Element text="Improvements.artdef"/>
 				<Element text="Districts.artdef"/>
 				<Element text="Buildings.artdef"/>
+				<Element text="Landmarks.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 			</libraryDependencies>
@@ -451,6 +454,7 @@
 				<Element text="Improvements.artdef"/>
 				<Element text="Districts.artdef"/>
 				<Element text="Buildings.artdef"/>
+				<Element text="Landmarks.artdef"/>
 			</relativeArtDefPaths>
 			<libraryDependencies>
 			</libraryDependencies>
@@ -589,6 +593,7 @@
 			<libraryName text="TileBase"/>
 			<relativePackagePaths>
 				<Element text="landmarks/TSOD_OathRingTile"/>
+				<Element text="landmarks/TSOD_Fabricator"/>
 			</relativePackagePaths>
 		</Element>
 		<Element>

@@ -1,18 +1,22 @@
-"""Leader pictures and the religion founding stamp -> src/Textures (.dds + .tex), from the art library.
+"""Leader pictures, religion stamp/icons, and Ancestral Grove district icon -> src/Textures (.dds + .tex).
 
-python -X utf8 tools/make_art.py [leader] [icon] [stamp] [--out DIR] [--preview DIR]      (default: all)
+python -X utf8 tools/make_art.py [leader] [icon] [stamp] [district] [religion] [--out DIR] [--preview DIR]
 
-leader  calm: loading foreground and DEFAULT fallback, setup portrait; smile and angry: mood fallbacks
-icon    round leader icon cropped from the head of the calm portrait
-stamp   PM_FoundedReligion_TsoDSE_Amorn from the Amorn symbol, in the official founding-stamp style
+leader    calm: loading foreground and DEFAULT fallback, setup portrait; smile and angry: mood fallbacks
+icon      round leader icon cropped from the head of the calm portrait
+stamp     PM_FoundedReligion_TsoDSE_Amorn from the Amorn symbol, in the official founding-stamp style
+district  ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE (+ _FOW) in the official Civ6 Holy Site cool-white palette
+religion  ICON_ATLAS_TSOD_SILVER_RELIGION (22/50 solid white, 100/270 constellation line-art scaled clear of title)
 Needs the civ6-modding suite (CIV6_MODDING) for the DDS writer; --preview also reads the SDK pantry for the book.
 """
 import argparse
+import math
 import os
 import random
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,6 +44,10 @@ FALLBACKS = {'calm': 'FALLBACK_NEUTRAL_' + LEADER,           # DEFAULT
              'angry': 'FALLBACK_ANGRY_' + LEADER}            # UNHAPPY_IDLE, DECLARE_WAR_FROM_*
 
 SYMBOL = SILVER / '图标源图' / '自然之神信仰标志.png'
+GROVE_SRC = SILVER / '图标源图' / '先祖林地区域图案-v3.png'
+GROVE_ICON = 'ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE'
+GROVE_SIZES = (22, 32, 38, 50, 80, 128, 256)
+RELIGION_ATLAS = 'ICON_ATLAS_TSOD_SILVER_RELIGION'
 STAMP = 'PM_FoundedReligion_TsoDSE_Amorn'
 STAMP_SIZE = (166, 122)
 # Measured on the official 166x122 stamps: one ink colour, alpha capped at 194, symbols about 74 px tall around
@@ -52,7 +60,7 @@ INK_QUANTILES = [(0.0, 105), (0.02, 125), (0.10, 143), (0.25, 160), (0.50, 175),
 STAMP_ON_BOOK = (98, 152)   # HistoricMoments.xml: ReligionIllustration Anchor C,C Offset -47,47 on the 456x332 book
 ICON = 'ICON_' + LEADER
 ICON_SIZES = (256, 80, 64, 55, 50, 48, 45, 32)
-ICON_HEAD = (475, -17, 835, 343)     # square round the crown, centred on the eyes and the bridge of the nose (x 655)
+ICON_HEAD = (412, -19, 760, 329)     # square round crown + ear + flowing hair so the head centres cleanly (face ~70% across)
 ICON_MARGIN = 12 / 256               # transparent ring round the disc, as on official leader icons
 ICON_BACKING = (24, 20, 24, 255)
 
@@ -151,6 +159,227 @@ def stamp(out: Path) -> dict:
     return {STAMP: art_pipeline.emit(stamp_image(), STAMP, out)}
 
 
+def _hex_points(cx: float, cy: float, r: float):
+    return [(cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a)))
+            for a in range(-90, 270, 60)]
+
+
+def _aa_hex_mask(size: int, r: float, ss: int = 4) -> Image.Image:
+    big = Image.new('L', (size * ss, size * ss), 0)
+    c = (size * ss) / 2.0
+    ImageDraw.Draw(big).polygon(_hex_points(c, c, r * ss), fill=255)
+    return big.resize((size, size), Image.LANCZOS)
+
+
+def _piecewise_vgrad(size: int, stops: list) -> Image.Image:
+    ys = np.linspace(0.0, 1.0, size, dtype=np.float32)
+    arr = np.zeros((size, size, 4), dtype=np.uint8)
+    arr[:, :, 3] = 255
+    pos = [s[0] for s in stops]
+    for ch in range(3):
+        vals = [s[1][ch] for s in stops]
+        arr[:, :, ch] = np.clip(np.round(np.interp(ys, pos, vals)), 0, 255).astype(np.uint8)[:, None]
+    return Image.fromarray(arr, 'RGBA')
+
+
+def district(out: Path) -> dict:
+    """Ancestral Grove district badge (+ _FOW) matching the official Civ6 Holy Site cool-white/slate palette."""
+    src = np.asarray(Image.open(GROVE_SRC).convert('RGB'), dtype=np.float32)
+    lum = 0.299 * src[:, :, 0] + 0.587 * src[:, :, 1] + 0.114 * src[:, :, 2]
+    alpha = np.clip((src.max(axis=2) - 8.0) / 36.0, 0.0, 1.0)
+    h, w = lum.shape
+    y_norm = np.linspace(0.0, 1.0, h, dtype=np.float32)[:, None]
+    lum_lifted = np.clip(lum + 10.0 * (y_norm - 0.35) * (lum > 55), 0.0, 245.0)
+    stops_x = np.array([0.0, 35.0, 50.0, 95.0, 145.0, 195.0, 228.0, 245.0], dtype=np.float32)
+    stops_r = np.array([38,  48,   66,   118,  160,   212,   244,   254], dtype=np.float32)
+    stops_g = np.array([49,  61,   82,   138,  181,   231,   250,   255], dtype=np.float32)
+    stops_b = np.array([70,  84,   110,  168,  212,   248,   255,   255], dtype=np.float32)
+    emb = np.zeros((h, w, 4), dtype=np.uint8)
+    emb[:, :, 0] = np.clip(np.round(np.interp(lum_lifted, stops_x, stops_r)), 0, 255).astype(np.uint8)
+    emb[:, :, 1] = np.clip(np.round(np.interp(lum_lifted, stops_x, stops_g)), 0, 255).astype(np.uint8)
+    emb[:, :, 2] = np.clip(np.round(np.interp(lum_lifted, stops_x, stops_b)), 0, 255).astype(np.uint8)
+    emb[:, :, 3] = np.clip(np.round(alpha * 255.0), 0, 255).astype(np.uint8)
+    emblem = Image.fromarray(emb, 'RGBA')
+
+    M = 1024
+    master = Image.new('RGBA', (M, M), (0, 0, 0, 0))
+    for r, stops in (
+        (M * 0.488, [(0.0, (74, 89, 117)), (1.0, (82, 98, 126))]),
+        (M * 0.478, [(0.02, (169, 192, 226)), (0.25, (186, 209, 234)), (0.50, (198, 221, 238)),
+                     (0.78, (224, 237, 248)), (0.96, (244, 248, 253))]),
+        (M * 0.448, [(0.05, (47, 59, 80)), (0.50, (55, 69, 93)), (0.95, (105, 122, 150))]),
+    ):
+        layer = _piecewise_vgrad(M, stops)
+        layer.putalpha(_aa_hex_mask(M, r))
+        master.alpha_composite(layer)
+
+    m_face = _aa_hex_mask(M, M * 0.439)
+    face = _piecewise_vgrad(M, [
+        (0.06, (38, 50, 70)), (0.24, (40, 52, 73)), (0.45, (47, 60, 83)),
+        (0.62, (64, 80, 108)), (0.78, (95, 112, 142)), (0.90, (124, 145, 180)), (0.96, (141, 164, 200)),
+    ])
+    inv_face = ImageOps.invert(m_face).filter(ImageFilter.GaussianBlur(22))
+    sh_alpha = np.asarray(inv_face, dtype=np.float32) * np.linspace(0.55, 0.12, M, dtype=np.float32)[:, None]
+    sh = Image.new('RGBA', (M, M), (22, 31, 46, 255))
+    sh.putalpha(Image.fromarray(np.clip(sh_alpha, 0, 255).astype(np.uint8), 'L'))
+    face = Image.alpha_composite(face, sh)
+    face.putalpha(m_face)
+    master.alpha_composite(face)
+
+    g = art_pipeline.fit(emblem, 0.62, M)
+    drop = Image.new('RGBA', (M, M), (16, 24, 38, 255))
+    drop.putalpha(g.getchannel('A').filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * 0.62)))
+    master.alpha_composite(drop, (0, 2))
+    master.alpha_composite(g, (0, -8))
+    fow_master = art_pipeline.sepia(master, tone=(222, 196, 140), contrast=0.78, brightness=1.06)
+
+    def scale_tile(img: Image.Image, s: int) -> Image.Image:
+        im = img.resize((s, s), Image.LANCZOS)
+        if s <= 32:
+            rgb = im.convert('RGB').filter(ImageFilter.UnsharpMask(radius=0.8, percent=55, threshold=3)).convert('RGBA')
+            rgb.putalpha(im.getchannel('A'))
+            return rgb
+        return im
+
+    made = {}
+    for s in GROVE_SIZES:
+        made[f'{GROVE_ICON}_{s}'] = art_pipeline.emit(scale_tile(master, s), f'{GROVE_ICON}_{s}', out)
+        made[f'{GROVE_ICON}_FOW_{s}'] = art_pipeline.emit(scale_tile(fow_master, s), f'{GROVE_ICON}_FOW_{s}', out)
+    return made
+
+
+def _fft_disk_conv(mask: np.ndarray, radius: float) -> np.ndarray:
+    h, w = mask.shape
+    r = int(math.ceil(radius))
+    yy, xx = np.ogrid[-r:r + 1, -r:r + 1]
+    disk = ((xx * xx + yy * yy) <= radius * radius).astype(np.float32)
+    disk /= disk.sum()
+    kh, kw = disk.shape
+    fh = 1 << (h + kh - 1).bit_length()
+    fw = 1 << (w + kw - 1).bit_length()
+    kpad = np.zeros((fh, fw), dtype=np.float32)
+    kpad[:kh, :kw] = disk
+    kpad = np.roll(np.roll(kpad, -r, axis=0), -r, axis=1)
+    mpad = np.zeros((fh, fw), dtype=np.float32)
+    mpad[:h, :w] = mask
+    return np.fft.irfft2(np.fft.rfft2(mpad) * np.fft.rfft2(kpad), s=(fh, fw))[:h, :w]
+
+
+def _disk_erode(mask: np.ndarray, radius: float) -> np.ndarray:
+    return np.clip((_fft_disk_conv(mask, radius) - 0.96) / 0.04, 0.0, 1.0)
+
+
+def _disk_dilate(mask: np.ndarray, radius: float) -> np.ndarray:
+    return np.clip(_fft_disk_conv(mask, radius) / 0.04, 0.0, 1.0)
+
+
+def _amorn_constellation(out_size: int, target_w: int, cy_frac: float,
+                         stroke_px: float, dot_r: float, sparkle_len: float) -> Image.Image:
+    ss = 4
+    S = out_size * ss
+    inv = ImageOps.invert(Image.open(SYMBOL).convert('L')).point(
+        lambda v: 0 if v < 25 else (255 if v > 230 else int((v - 25) * 255 / 205)))
+    crop = inv.crop(inv.point(lambda v: 255 if v > 16 else 0).getbbox())
+    tw = target_w * ss
+    th = round(crop.height * (tw / crop.width))
+    pad = Image.new('L', (S, S), 0)
+    px0, py0 = (S - tw) // 2, round(S * cy_frac - th / 2.0)
+    pad.paste(crop.resize((tw, th), Image.LANCZOS), (px0, py0))
+    raw = np.asarray(pad, dtype=np.float32) / 255.0
+
+    # Close only the narrow central vein of the oak leaf before tracing outer contour, then restore vein as a single line.
+    close_r = max(2.0, tw * 0.015)
+    closed = _disk_erode(_disk_dilate(raw, close_r), close_r)
+    vein_zone = np.zeros_like(raw)
+    vein_zone[int(py0 + th * 0.30):int(py0 + th * 0.72), int(px0 + tw * 0.43):int(px0 + tw * 0.57)] = 1.0
+    solid_leaf = np.where(vein_zone > 0.5, np.maximum(raw, closed), raw)
+
+    stroke_r = stroke_px * ss
+    outer_line = np.clip(solid_leaf - _disk_erode(solid_leaf, stroke_r), 0.0, 1.0)
+    vein_core = np.clip((solid_leaf - raw) * vein_zone * 1.4, 0.0, 1.0)
+    vein_line = _disk_dilate(vein_core, stroke_r * 0.25) if stroke_r * 0.35 > 1.2 else vein_core
+    line_mask = np.clip(np.maximum(outer_line, vein_line * 0.90), 0.0, 1.0)
+
+    line_a = Image.fromarray(np.clip(np.round(line_mask * 225.0), 0, 255).astype(np.uint8), 'L')
+    line_a = line_a.filter(ImageFilter.GaussianBlur(0.6))
+    canvas = Image.new('RGBA', (S, S), (255, 255, 255, 0))
+    base = Image.new('RGBA', (S, S), (170, 179, 188, 255))
+    base.putalpha(line_a)
+    canvas.alpha_composite(base)
+
+    ys, xs = np.where(outer_line > 0.45)
+    pts = np.stack([xs, ys], axis=1)
+    bw, bh = xs.max() - xs.min(), ys.max() - ys.min()
+
+    def pick(x_lo, x_hi, y_lo, y_hi, fn):
+        m = ((pts[:, 0] >= xs.min() + x_lo * bw) & (pts[:, 0] <= xs.min() + x_hi * bw) &
+             (pts[:, 1] >= ys.min() + y_lo * bh) & (pts[:, 1] <= ys.min() + y_hi * bh))
+        sub = pts[m]
+        if len(sub) == 0:
+            return None
+        best = sub[np.argmax(fn(sub[:, 0], sub[:, 1]))]
+        return (float(best[0]), float(best[1]))
+
+    sparkle = pick(0.76, 1.00, 0.06, 0.30, lambda x, y: x * 0.9 - y * 1.1)
+    nodes = [p for p in (
+        pick(0.15, 0.36, 0.00, 0.15, lambda x, y: -y * 1.5 + x * 0.3),
+        pick(0.00, 0.22, 0.06, 0.30, lambda x, y: -x * 0.9 - y * 1.1),
+        pick(0.00, 0.18, 0.30, 0.58, lambda x, y: -x * 1.3 - y * 0.4),
+        pick(0.82, 1.00, 0.30, 0.58, lambda x, y: x * 1.3 - y * 0.4),
+        pick(0.42, 0.58, 0.88, 1.00, lambda x, y: y),
+        pick(0.42, 0.58, 0.20, 0.36, lambda x, y: -y),
+    ) if p is not None]
+
+    lights = Image.new('L', (S, S), 0)
+    draw = ImageDraw.Draw(lights)
+    dr = dot_r * ss
+    for nx, ny in nodes:
+        draw.ellipse((nx - dr, ny - dr, nx + dr, ny + dr), fill=255)
+
+    sp = Image.new('L', (S, S), 0)
+    if sparkle is not None:
+        sx, sy = sparkle
+        sl, sw = sparkle_len * ss, sparkle_len * ss * 0.095
+        sd = ImageDraw.Draw(sp)
+        sd.polygon([(sx, sy - sl), (sx + sw, sy - sw), (sx + sl, sy), (sx + sw, sy + sw),
+                    (sx, sy + sl), (sx - sw, sy + sw), (sx - sl, sy), (sx - sw, sy - sw)], fill=255)
+        cr = dr * 1.25
+        sd.ellipse((sx - cr, sy - cr, sx + cr, sy + cr), fill=255)
+
+    dot_glow = lights.filter(ImageFilter.GaussianBlur(0.65 * ss)).point(lambda v: min(255, int(v * 0.9)))
+    sp_glow = sp.filter(ImageFilter.GaussianBlur(0.85 * ss)).point(lambda v: min(255, int(v * 1.15)))
+    star_layer = Image.new('RGBA', (S, S), (255, 255, 255, 255))
+    star_layer.putalpha(ImageChops.lighter(ImageChops.lighter(lights, dot_glow), ImageChops.lighter(sp, sp_glow)))
+    canvas.alpha_composite(star_layer)
+    return canvas.convert('RGBa').resize((out_size, out_size), Image.LANCZOS).convert('RGBA')
+
+
+def _amorn_solid(size: int, fill: float) -> Image.Image:
+    inv = ImageOps.invert(Image.open(SYMBOL).convert('L')).point(
+        lambda v: 0 if v < 25 else (255 if v > 230 else int((v - 25) * 255 / 205)))
+    crop = inv.crop(inv.point(lambda v: 255 if v > 16 else 0).getbbox())
+    scale = round(size * fill) / max(crop.size)
+    nw, nh = max(1, round(crop.width * scale)), max(1, round(crop.height * scale))
+    layer = Image.new('RGBA', (nw, nh), (255, 255, 255, 255))
+    layer.putalpha(crop.resize((nw, nh), Image.LANCZOS))
+    out = Image.new('RGBA', (size, size), (255, 255, 255, 0))
+    out.alpha_composite(layer, ((size - nw) // 2, (size - nh) // 2))
+    return out
+
+
+def religion(out: Path) -> dict:
+    """Amorn religion icons: 22/50 solid white; 100/270 thin constellation line-art scaled clear of title text."""
+    # In ReligionScreen.xml, PendingReligionImage (270x270) sits at C,C offset (-280,0) on a 250px panel, while
+    # PendingReligionTitle sits at offset (-280,+50) -> top of title text is at y~172 inside the 270 canvas.
+    imgs = {
+        22: _amorn_solid(22, 0.86),
+        50: _amorn_solid(50, 0.84),
+        100: _amorn_constellation(100, target_w=76, cy_frac=0.50, stroke_px=1.35, dot_r=1.0, sparkle_len=7.0),
+        270: _amorn_constellation(270, target_w=156, cy_frac=96.0 / 270.0, stroke_px=2.1, dot_r=1.75, sparkle_len=14.5),
+    }
+    return {f'{RELIGION_ATLAS}_{s}': art_pipeline.emit(im, f'{RELIGION_ATLAS}_{s}', out) for s, im in imgs.items()}
+
+
 def preview_stamp(img: Image.Image, directory: Path) -> Path:
     """Ours beside the official Buddhism and Catholicism stamps on the founding book, plus 3x close-ups."""
     pantry = civ6_paths.sdk_assets_dir() / 'Civ6' / 'DLC' / 'Shared' / 'pantry' / 'Textures'
@@ -199,21 +428,22 @@ def preview_leader(made: dict, directory: Path) -> Path:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument('what', nargs='*', help='leader, icon, stamp (default: all)')
+    ap.add_argument('what', nargs='*', help='leader, icon, stamp, district, religion (default: leader icon stamp)')
     ap.add_argument('--out', type=Path, default=ROOT / 'src' / 'Textures')
     ap.add_argument('--preview', type=Path)
     a = ap.parse_args()
+    parts = {'leader': leader, 'icon': icon, 'stamp': stamp, 'district': district, 'religion': religion}
     what = a.what or ['leader', 'icon', 'stamp']
-    if set(what) - {'leader', 'icon', 'stamp'}:
+    if set(what) - set(parts):
         ap.error('unknown part: ' + ' '.join(what))
     a.out.mkdir(parents=True, exist_ok=True)
     if a.preview:
         a.preview.mkdir(parents=True, exist_ok=True)
     for part in what:
-        made = {'leader': leader, 'icon': icon, 'stamp': stamp}[part](a.out)
+        made = parts[part](a.out)
         for name, img in made.items():
             print(f'{name}: {img.width}x{img.height}')
-        if a.preview and part != 'icon':
+        if a.preview and part in ('leader', 'stamp'):
             path = preview_stamp(made[STAMP], a.preview) if part == 'stamp' else preview_leader(made, a.preview)
             print('preview:', path)
 

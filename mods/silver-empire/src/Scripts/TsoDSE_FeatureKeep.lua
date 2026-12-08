@@ -4,11 +4,14 @@
 -- Plots whose feature changes during the turn (a Builder chops or plants, a wildfire burns) are corrected in the snapshot by the feature events, so the snapshot never lags behind the map.
 
 local TRAIT_CIV = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE'
+local IMP_FABRICATOR = 'IMPROVEMENT_TSOD_SILVER_LUMBER_MILL'
+local TECH_MASS_PRODUCTION = 'TECH_MASS_PRODUCTION'
 local SETTLER_RANGE = 4           -- a settler moves, then founds the city on the same turn
 
 local tSilverCivs = {}            -- [CivilizationType] = true
 local tSnapshot = {}              -- [playerID][plotIndex] = featureType (woods or rainforest only), rebuilt at each of that player's turn starts
 local iForest, iJungle = -1, -1
+local iFabricator, iMassProd = -1, -1
 
 local function Log(sText)
     print('[TsoDSE] FeatureKeep: ' .. sText)
@@ -125,6 +128,22 @@ local function OnFeatureChanged(iX, iY)
     end
 end
 
+-- Building an Ancient Fabricator also triggers the Mass Production eureka (official boost only checks IMPROVEMENT_LUMBER_MILL).
+local function OnImprovementAdded(iX, iY, iImprovementType, iPlayer)
+    if iFabricator < 0 or iMassProd < 0 or iImprovementType ~= iFabricator then
+        return
+    end
+    local pPlayer = Players[iPlayer]
+    if pPlayer == nil or pPlayer.GetTechs == nil then
+        return
+    end
+    local pTechs = pPlayer:GetTechs()
+    if pTechs ~= nil and not pTechs:HasTech(iMassProd) and not pTechs:HasBoostBeenTriggered(iMassProd) then
+        pTechs:TriggerBoost(iMassProd)
+        Log('player ' .. iPlayer .. ' triggered Mass Production boost from Ancient Fabricator at ' .. iX .. ',' .. iY)
+    end
+end
+
 local function Register(sKind, sName, fCallback)
     local bOk, sErr = pcall(function()
         local tOwner = sKind == 'game' and GameEvents or Events
@@ -143,10 +162,13 @@ local function Initialize()
     end
     iForest = GameInfo.Features['FEATURE_FOREST'] and GameInfo.Features['FEATURE_FOREST'].Index or -1
     iJungle = GameInfo.Features['FEATURE_JUNGLE'] and GameInfo.Features['FEATURE_JUNGLE'].Index or -1
+    iFabricator = GameInfo.Improvements ~= nil and GameInfo.Improvements[IMP_FABRICATOR] and GameInfo.Improvements[IMP_FABRICATOR].Index or -1
+    iMassProd = GameInfo.Technologies ~= nil and GameInfo.Technologies[TECH_MASS_PRODUCTION] and GameInfo.Technologies[TECH_MASS_PRODUCTION].Index or -1
     Register('game', 'PlayerTurnStarted', OnTurnStarted)
     Register('events', 'PlayerTurnActivated', OnTurnStarted)
     Register('game', 'CityBuilt', OnCityBuilt)
     Register('events', 'DistrictAddedToMap', OnDistrictAdded)
+    Register('events', 'ImprovementAddedToMap', OnImprovementAdded)
     Register('events', 'FeatureRemovedFromMap', OnFeatureChanged)
     Register('events', 'FeatureAddedToMap', OnFeatureChanged)
     Register('events', 'FeatureChanged', OnFeatureChanged)

@@ -230,6 +230,9 @@
     <Content Include="ArtDefs\Improvements.artdef">
       <SubType>Content</SubType>
     </Content>
+    <Content Include="ArtDefs\Landmarks.artdef">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="ArtDefs\Overlay.artdef">
       <SubType>Content</SubType>
     </Content>
@@ -243,6 +246,9 @@
       <SubType>Content</SubType>
     </Content>
     <Content Include="ArtDefs\WonderMovie.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TSOD_Fabricator.xlp">
       <SubType>Content</SubType>
     </Content>
     <Content Include="XLPs\TSOD_OathRingMovie.xlp">

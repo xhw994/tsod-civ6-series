@@ -71,14 +71,15 @@
 - **三套单位图标/肖像与英雄弹窗（盒子已目测）**：三形态各自的单位图标（22/32/38/50/80/256 及 `_FOW`）与肖像（38/50/70/95/200/256）、伟人/英雄列表图标 `Heroes105_Soldrin` 及英雄发现/退场弹窗横幅 `Heroes_Soldrin` / `Heroes_Soldrin_Expired`（共 65 张新贴图）均已登记进 `Icons/TsoDSE_Icons_Heroes.sql`、`UI/HeroesPopup_TsoDSE.lua` 与 `XLPs/TsoDSE_UITextures.xlp`，并烘焙入 `TsoDSE_UITextures.blp`（移除全部占位别名）。第四十一轮目测：单位面板三套肖像、旗帜图标、「已发现英雄」弹窗横幅都对；退场弹窗横幅和英雄列表图标没看到。
 - **双遗物图标（《绝笔》已目测）**：《精制金发假发》（`ICON_GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN`）与《高文·塞西尔绝笔》（`ICON_GREATWORK_HERO_EPIC_TSOD_SILVER_SOLDRIN`）的 45/64/256 及 `_FOW_256` 图标已制作并登记进 `TsoDSE_Icons_Heroes.sql` 与 `TsoDSE_UITextures.xlp`。第四十一轮：《高文·塞西尔绝笔》在巨作界面显示正常；《精制金发假发》要挖遗址才出现，还没看到。
 
-### 第四十二轮（#50 #52 #53 #56）之后 Windows 要做
+### 第四十二轮之后 Windows 美术与 #50 收口（2026-12-08 已完成构建并待盒子实机看）
 
 | 项 | 内容 |
 |---|---|
-| 重新构建 | 只改了已有文件，不用重跑 `gen_civ6proj`；构建一次把脚本、SQL、文本打进包 |
-| 银林伐木场地图模型（#50） | `IMPROVEMENT_TSOD_SILVER_LUMBER_MILL` 现在地图上不画任何东西。在 `src/ArtDefs/Improvements.artdef`（和需要的话 `StrategicView.artdef`）照官方 `IMPROVEMENT_LUMBER_MILL` 的条目登记同名条目，复用官方资产；进游戏看树林和雨林上的模型 |
-| 银林伐木场图标（#50，可选） | 现在用 `IconAliases` 借官方伐木场图标；要专属图标再出图 |
-| 索尔德林按钮图标（#54） | 切换与特技按钮仍借用官方动作图标 |
+| 古代制造站（#50） | 已改为「古代制造站 / Ancient Fabricator」、`TECH_MASONRY` 砌砖解锁、显式 GS 伐木场数值、补批量生产尤里卡兼容；新增双时代官方拼装模型 `TSOD_Fabricator_Ancient` / `TSOD_Fabricator_Modern`（`TSOD_Fabricator.xlp` + `Landmarks.artdef` + `Improvements.artdef`，保留树林/雨林）与专属改良图标 `ICON_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_{38,50,80,256}` |
+| 索尔德林专用按钮图标（#54） | 已制作并登记 6 枚专用动作图标（三形态切换 + 风之祝福/酒馆套话/冬日冷风），`UI/TsoDSE_Actions.lua` 随形态与目标动态切换 |
+| 贝尔塞提娅立绘抠图与头像居中（#48 #49） | `tools/portrait_recut.py` 清理发梢与发缝暗斑；`tools/make_art.py` 调整 `ICON_HEAD = (412, -19, 760, 329)` 使头部居中进圆框，重出全部立绘与头像贴图 |
+| 先祖林地白色圣地配色（#51） | `tools/make_art.py district` 按官方圣地冷白银配色重出 7 档常规及 `_FOW` 贴图；核对 `District.sql`/`Districts.artdef` 零保护区绿色残留 |
+| 自然之神星座线稿与缩小（#55） | `tools/make_art.py religion` 保持 22/50 实心白剪影，100/270 改为细线星座+顶点光点+四角星芒并缩小上移避让标题字 |
 
 ### 盒子做不了
 

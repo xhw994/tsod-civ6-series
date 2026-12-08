@@ -42,12 +42,19 @@ local function Setup(civ, prepare)
         Features = rows({ { FeatureType = 'FEATURE_JUNGLE' }, { FeatureType = 'FEATURE_FLOODPLAINS' }, { FeatureType = 'FEATURE_FOREST' } }, 'FeatureType'),
         Units = rows({ { UnitType = 'UNIT_SETTLER', FoundCity = true }, { UnitType = 'UNIT_SCOUT' } }, 'UnitType'),
         Districts = rows({ { DistrictType = 'DISTRICT_CITY_CENTER' }, { DistrictType = 'DISTRICT_CAMPUS' } }, 'DistrictType'),
+        Improvements = rows({ { ImprovementType = 'IMPROVEMENT_FARM' }, { ImprovementType = 'IMPROVEMENT_TSOD_SILVER_LUMBER_MILL' } }, 'ImprovementType'),
+        Technologies = rows({ { TechnologyType = 'TECH_MASONRY' }, { TechnologyType = 'TECH_MASS_PRODUCTION' } }, 'TechnologyType'),
     }
     -- feature index in this stub: JUNGLE 0 would clash with "no feature" (-1) only for -1, so the stub indices are used as they are.
     FOREST, JUNGLE = GameInfo.Features['FEATURE_FOREST'].Index, GameInfo.Features['FEATURE_JUNGLE'].Index
     local settlers = {}
-    local pPlayer = { id = 0 }
+    local techs = { has = {}, boosted = {}, calls = {} }
+    function techs:HasTech(i) return self.has[i] == true end
+    function techs:HasBoostBeenTriggered(i) return self.boosted[i] == true end
+    function techs:TriggerBoost(i) self.boosted[i] = true; table.insert(self.calls, i) end
+    local pPlayer = { id = 0, techs = techs }
     function pPlayer:IsMajor() return true end
+    function pPlayer:GetTechs() return self.techs end
     function pPlayer:GetCities()
         return { Members = function() return function() end end }
     end
@@ -193,6 +200,25 @@ plots[55].feature = -1
 plots[55].district = 1
 Fire('DistrictAddedToMap', 0, 9, 1, 5, 5, GameInfo.Districts['DISTRICT_CAMPUS'].Index, 0)
 check(plots[55].feature == FOREST, 'placement right after loading a save: restored')
+
+-- Building an Ancient Fabricator triggers the Mass Production eureka once (not for other improvements, and not if already boosted or researched).
+Setup('CIVILIZATION_TSOD_SILVER_EMPIRE')
+local iFab = GameInfo.Improvements['IMPROVEMENT_TSOD_SILVER_LUMBER_MILL'].Index
+local iFarm = GameInfo.Improvements['IMPROVEMENT_FARM'].Index
+local iMass = GameInfo.Technologies['TECH_MASS_PRODUCTION'].Index
+Fire('ImprovementAddedToMap', 2, 2, iFarm, 0)
+check(#Players[0].techs.calls == 0, 'unrelated improvement does not boost Mass Production')
+Fire('ImprovementAddedToMap', 2, 3, iFab, 0)
+check(#Players[0].techs.calls == 1 and Players[0].techs.calls[1] == iMass, 'Ancient Fabricator triggers Mass Production boost')
+Fire('ImprovementAddedToMap', 2, 4, iFab, 0)
+check(#Players[0].techs.calls == 1, 'second Ancient Fabricator does not re-trigger Mass Production boost')
+
+Setup('CIVILIZATION_TSOD_SILVER_EMPIRE')
+iFab = GameInfo.Improvements['IMPROVEMENT_TSOD_SILVER_LUMBER_MILL'].Index
+iMass = GameInfo.Technologies['TECH_MASS_PRODUCTION'].Index
+Players[0].techs.has[iMass] = true
+Fire('ImprovementAddedToMap', 2, 3, iFab, 0)
+check(#Players[0].techs.calls == 0, 'already researched Mass Production is not boosted again')
 
 io.write(string.format('featurekeep_tests: %d passed, %d failed\n', passes, failures))
 os.exit(failures == 0 and 0 or 1)

@@ -40,9 +40,10 @@ NAME = '贝尔塞提娅-立绘-{}-{}'
 MOODS = {'calm': '平静', 'smile': '微笑', 'angry': '愤怒'}
 CANVAS, PAD, SIZE = (1921, 2400), 64, (1122, 1402)
 BAND = 40              # px around the coarse edge where the colour model decides alpha
-NEAR = 4               # px a sample keeps from the coarse edge
-GHOST = (.08, .2)      # alpha outside the coarse matte fades to zero below the first, is untouched above the second
-SPECK = 40             # px: smaller islands outside the coarse matte go
+NEAR_BG = 3            # px a background sample keeps from the refined edge
+NEAR_FG = 7            # px a foreground sample keeps from the refined edge
+GHOST_BG = (.20, .46)  # alpha fade inside colour-detected background pockets
+GHOST_OUT = (.12, .30) # alpha fade outside the coarse matte (background brush texture)
 
 
 def fill(values, weight, sigmas):
@@ -61,33 +62,123 @@ def fill(values, weight, sigmas):
 
 def cut(raw: np.ndarray, coarse: np.ndarray) -> np.ndarray:
     """RGBA float image of the painting's size."""
-    inside = (coarse > .02).astype(np.uint8)
-    outside_by = cv2.distanceTransform(1 - inside, cv2.DIST_L2, 5)
-    solid_by = cv2.distanceTransform((coarse > .98).astype(np.uint8), cv2.DIST_L2, 5)
-    B = fill(raw, ((coarse <= .02) & (outside_by >= NEAR)).astype(np.float32), (4, 12, 36, 108, 324))
-    F = fill(raw, (solid_by >= NEAR).astype(np.float32), (3, 8, 24, 72, 216))
+    h, w = coarse.shape
+    yy, xx = np.ogrid[:h, :w]
+    lum = 0.299 * raw[:, :, 0] + 0.587 * raw[:, :, 1] + 0.114 * raw[:, :, 2]
+    rb = raw[:, :, 0] - raw[:, :, 2]   # warm golden hair/skin > 0, cool slate background < 0
+    gr = raw[:, :, 1] - raw[:, :, 0]   # emerald-green robe > 0.026, cool slate background < 0.02
+
+    # Protected interiors: dark emerald-green robe folds (G >> R and G >= B, opened to reject 1px BG noise,
+    # then closed across deep near-black interior robe creases) and the silver-laurel crown + eyes/face region.
+    gb = raw[:, :, 1] - raw[:, :, 2]
+    green_raw = ((gr > .042) & (gb > -.005) & (lum < .42)).astype(np.uint8)
+    green_robe = cv2.morphologyEx(green_raw, cv2.MORPH_OPEN,
+                                  cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    green_closed = cv2.morphologyEx(green_robe, cv2.MORPH_CLOSE,
+                                    cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (121, 121)))
+    near_green = cv2.dilate(green_closed,
+                            cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (39, 39))) > 0
+    crown_face = (yy >= 45) & (yy <= 340) & (xx >= 785) & (xx <= 1118)
+
+    # Fill bogus interior pinholes in the coarse mask inside the torso/gown (e.g. left shoulder, under left hand).
+    # Real background holes only exist in the outer flowing hair curls, never inside the torso or lower gown.
+    coarse_clean = coarse.copy()
+    non_solid = (coarse_clean < .95).astype(np.uint8)
+    ns, slabels, sstats, scentroids = cv2.connectedComponentsWithStats(non_solid, connectivity=8)
+    sborder = set(np.unique(np.concatenate([slabels[0, :], slabels[-1, :], slabels[:, 0], slabels[:, -1]]))) - {0}
+    for i in range(1, ns):
+        if i in sborder or sstats[i, cv2.CC_STAT_AREA] > 2000:
+            continue
+        cx, cy = scentroids[i]
+        comp = slabels == i
+        in_body = (cy >= 520 and 680 <= cx <= 1360) or cy >= 1430
+        if in_body or near_green[comp].mean() > .5:
+            coarse_clean[comp] = 1.0
+
+    valid_coarse_bg = coarse_clean <= .02
+    outside_by = cv2.distanceTransform(valid_coarse_bg.astype(np.uint8), cv2.DIST_L2, 5)
+    solid_coarse = cv2.distanceTransform((coarse_clean > .90).astype(np.uint8), cv2.DIST_L2, 5)
+
+    # Hair zone where aggressive dark-charcoal/brown oil-paint edge removal applies:
+    # strictly above the lower gown (left y < 1420, right y < 1560), outside green robe, crown/face, and torso core.
+    lower_gown = (yy >= 1420) & ~((yy < 1560) & (xx > 1360))
+    torso_core = (yy >= 520) & (xx >= 680) & (xx <= 1360) & (solid_coarse >= 22)
+    hair_zone = (~near_green) & (~crown_face) & (~lower_gown) & (~torso_core)
+
+    # Two-tier dark oil-paint background detector:
+    # 1) Strict cool/neutral dark slate (never eats deep into the solid dark-green robe, lower gown, or crown).
+    # 2) Hair-zone dark charcoal/brown background & edge bleed.
+    bg_col_strict = ((lum < .24) & (rb < .045) & (gr < .016)
+                     & (~(crown_face & (lum > .15)))
+                     & (~((near_green | lower_gown | torso_core) & (solid_coarse >= 10))))
+    bg_col_hair = hair_zone & (gr < .026) & ((lum < .20) | ((lum < .26) & (rb < .10)))
+    bg_col = bg_col_strict | bg_col_hair
+
+    # Flood-fill background from the outer background and real hair-loop holes into sloppy coarse regions.
+    seed = (outside_by > BAND) | (valid_coarse_bg & bg_col)
+    _, labels = cv2.connectedComponents((seed | bg_col).astype(np.uint8), connectivity=8)
+    bg_labels = np.unique(labels[seed])
+    bg_conn = np.isin(labels, bg_labels[bg_labels > 0])
+
+    # Also open closed background pockets trapped inside flowing hair curls near the outer silhouette.
+    dist_to_bg = cv2.distanceTransform((~bg_conn).astype(np.uint8), cv2.DIST_L2, 5)
+    iso = (bg_col_hair & (~bg_conn) & (~valid_coarse_bg)).astype(np.uint8)
+    ni, ilabels, istats, _ = cv2.connectedComponentsWithStats(iso, connectivity=8)
+    trapped = np.zeros((h, w), dtype=bool)
+    for i in range(1, ni):
+        if istats[i, cv2.CC_STAT_AREA] < 12 or istats[i, cv2.CC_STAT_TOP] > 1750:
+            continue
+        comp = ilabels == i
+        if dist_to_bg[comp].min() <= 80:
+            trapped |= comp
+
+    bg_mask = bg_conn | trapped
+    into_bg = cv2.distanceTransform(bg_mask.astype(np.uint8), cv2.DIST_L2, 5)
+    into_fg = cv2.distanceTransform((~bg_mask).astype(np.uint8), cv2.DIST_L2, 5)
+
+    # Sample B strictly from pure background and F strictly from pure uncontaminated foreground.
+    sure_bg = into_bg >= NEAR_BG
+    sure_fg = (into_fg >= NEAR_FG) & (coarse_clean > .98)
+    sure_fg_clean = sure_fg & (~((~near_green) & (~crown_face) & (lum < .27) & (rb < .11)))
+    B = fill(raw, sure_bg.astype(np.float32), (4, 12, 36, 108, 324))
+    F = fill(raw, sure_fg_clean.astype(np.float32), (3, 8, 24, 72, 216))
 
     d = F - B
     d2 = (d * d).sum(-1)
     alpha = np.clip(((raw - B) * d).sum(-1) / np.maximum(d2, 1e-6), 0, 1)
-    trust = np.clip((np.sqrt(d2) - .08) / .12, 0, 1)
-    band = (outside_by <= BAND) & (solid_by < NEAR)
-    matte = coarse.copy()
-    matte[band] = (trust * alpha + (1 - trust) * coarse)[band]
-    matte[solid_by >= NEAR] = 1
-    matte[outside_by > BAND] = 0
+    trust = np.clip((np.sqrt(d2) - .10) / .12, 0, 1)
 
-    beyond = coarse <= .02
-    matte[beyond] *= np.clip((matte[beyond] - GHOST[0]) / (GHOST[1] - GHOST[0]), 0, 1)
-    count, labels, stats, _ = cv2.connectedComponentsWithStats((matte > .1).astype(np.uint8), connectivity=8)
-    small = np.isin(labels, np.nonzero(stats[:, cv2.CC_STAT_AREA] < SPECK)[0])
-    matte[small & beyond] = 0
+    # Where F and B are close (dark-green robe vs dark slate), tighten coarse smoothly instead of letting blur leak.
+    robe_fallback = np.clip((coarse_clean - .30) / .50, 0, 1)
+    geom_bg = cv2.GaussianBlur((~bg_mask).astype(np.float32), (5, 5), 1.2)
+    fallback = np.where(near_green, np.minimum(robe_fallback, np.clip(geom_bg * 1.4, 0, 1)), geom_bg)
 
-    # I = a*C + (1-a)*B, so C = B + (I-B)/a; faint pixels lean on F, opaque ones keep the painting.
-    colour = np.clip(B + (raw - B) / np.maximum(matte, .05)[..., None], 0, 1)
-    lean = np.clip((matte - .05) / .45, 0, 1)[..., None]
-    colour = lean * colour + (1 - lean) * F
-    colour = np.where((matte >= .98)[..., None], raw, colour)
+    band = (outside_by <= BAND) & (~sure_fg) & (into_bg <= 4)
+    matte = np.where(sure_fg, 1.0, 0.0).astype(np.float32)
+    matte[band] = (trust * alpha + (1 - trust) * fallback)[band]
+
+    matte[bg_mask] *= np.clip((matte[bg_mask] - GHOST_BG[0]) / (GHOST_BG[1] - GHOST_BG[0]), 0, 1)
+    matte[valid_coarse_bg] *= np.clip((matte[valid_coarse_bg] - GHOST_OUT[0]) / (GHOST_OUT[1] - GHOST_OUT[0]), 0, 1)
+
+    # Keep only the main connected figure component (drop all floating stray specks/islands).
+    _, cc_labels, cc_stats, _ = cv2.connectedComponentsWithStats((matte > .03).astype(np.uint8), connectivity=8)
+    main_cc = 1 + int(np.argmax(cc_stats[1:, cv2.CC_STAT_AREA]))
+    matte[(cc_labels > 0) & (cc_labels != main_cc)] = 0.0
+
+    # Unmix edge colours from B and lean heavily on pure F across semi-transparent hair strands.
+    unmix = np.clip(B + (raw - B) / np.maximum(matte, .12)[..., None], 0, 1)
+    lean = np.clip((matte - .25) / .60, 0, 1)[..., None]
+    colour = lean * unmix + (1 - lean) * F
+    raw_w = np.clip((matte - .88) / .11, 0, 1)[..., None]
+    colour = raw_w * raw + (1 - raw_w) * colour
+
+    # Lift any remaining 1-3 px dark oil-paint rim bleed along outer hair edges toward pure F.
+    near_edge = (into_fg <= 3.5) & (matte > .02) & (~near_green) & (~crown_face) & (trust > .5)
+    f_lum = 0.299 * F[:, :, 0] + 0.587 * F[:, :, 1] + 0.114 * F[:, :, 2]
+    c_lum = 0.299 * colour[:, :, 0] + 0.587 * colour[:, :, 1] + 0.114 * colour[:, :, 2]
+    dark_rim = near_edge & (c_lum < f_lum * .74)
+    rim_w = np.clip((3.5 - into_fg) / 3.0, 0, 1) * np.clip((f_lum * .74 - c_lum) / .18, 0, 1) * dark_rim
+    colour = colour * (1 - rim_w[..., None]) + F * rim_w[..., None]
     return np.dstack([colour, matte])
 
 

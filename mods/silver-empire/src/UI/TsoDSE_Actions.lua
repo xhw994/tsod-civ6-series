@@ -32,6 +32,16 @@ local PANEL_PADDING = 18          -- the unit panel's own padding around its act
 -- Own icons first, an official action icon until the art exists.
 local TOWER_ICONS = { "ICON_IMPROVEMENT_TSOD_SILVER_WATCHTOWER", "ICON_IMPROVEMENT_FORT" }
 local CRASH_ICONS = { "ICON_UNITOPERATION_TSOD_SILVER_CRASH", "ICON_UNITOPERATION_WMD_STRIKE" }
+local HERO_SWITCH_ICONS = {
+    { "ICON_UNITOPERATION_TSOD_SOLDRIN_TO_1", "ICON_UNITCOMMAND_FORM_CORPS", "ICON_UNITOPERATION_REST_REPAIR" },
+    { "ICON_UNITOPERATION_TSOD_SOLDRIN_TO_2", "ICON_UNITCOMMAND_FORM_CORPS", "ICON_UNITOPERATION_REST_REPAIR" },
+    { "ICON_UNITOPERATION_TSOD_SOLDRIN_TO_3", "ICON_UNITCOMMAND_FORM_ARMY",  "ICON_UNITCOMMAND_FORM_CORPS" },
+}
+local HERO_SKILL_ICONS = {
+    { "ICON_UNITOPERATION_TSOD_SOLDRIN_SKILL_1", "ICON_UNITOPERATION_RESOURCE_INSPIRE", "ICON_UNITOPERATION_WMD_STRIKE" },
+    { "ICON_UNITOPERATION_TSOD_SOLDRIN_SKILL_2", "ICON_UNITOPERATION_RESOURCE_INSPIRE", "ICON_UNITOPERATION_WMD_STRIKE" },
+    { "ICON_UNITOPERATION_TSOD_SOLDRIN_SKILL_3", "ICON_UNITOPERATION_RESOURCE_INSPIRE", "ICON_UNITOPERATION_WMD_STRIKE" },
+}
 
 -- Refusal reasons and their text; the Gameplay side uses the same keys.
 local FAIL_TEXT = {
@@ -262,6 +272,9 @@ end
 local function ShowHeroButtons(pUnit)
     local iForm = HeroForm(pUnit)
     local iNext, iOther = SwitchTargets(iForm)
+    Controls.SoldrinSwitchIcon:SetIcon(PickIcon(HERO_SWITCH_ICONS[iNext]))
+    Controls.SoldrinSwitchAltIcon:SetIcon(PickIcon(HERO_SWITCH_ICONS[iOther]))
+    Controls.SoldrinSkillIcon:SetIcon(PickIcon(HERO_SKILL_ICONS[iForm]))
     ShowSwitchButton(Controls.SoldrinSwitchButton, pUnit, iNext)
     ShowSwitchButton(Controls.SoldrinSwitchAltButton, pUnit, iOther)
     local iCharges = Players[pUnit:GetOwner()]:GetProperty(KEY_HERO_CHARGES)
@@ -610,9 +623,9 @@ local function OnInit()
     Controls.CrashButton:RegisterCallback(Mouse.eLClick, OnCrashClicked)
     if next(m_HeroTypes) ~= nil then
         m_iSelectedFx = Players[Game.GetLocalPlayer()] ~= nil and Players[Game.GetLocalPlayer()]:GetProperty(KEY_HERO_SELECT) or 0
-        Controls.SoldrinSwitchIcon:SetIcon(PickIcon({ "ICON_UNITCOMMAND_FORM_CORPS", "ICON_UNITOPERATION_REST_REPAIR" }))
-        Controls.SoldrinSkillIcon:SetIcon(PickIcon({ "ICON_UNITOPERATION_RESOURCE_INSPIRE", "ICON_UNITOPERATION_WMD_STRIKE" }))
-        Controls.SoldrinSwitchAltIcon:SetIcon(PickIcon({ "ICON_UNITCOMMAND_FORM_ARMY", "ICON_UNITCOMMAND_FORM_CORPS" }))
+        Controls.SoldrinSwitchIcon:SetIcon(PickIcon(HERO_SWITCH_ICONS[2]))
+        Controls.SoldrinSkillIcon:SetIcon(PickIcon(HERO_SKILL_ICONS[1]))
+        Controls.SoldrinSwitchAltIcon:SetIcon(PickIcon(HERO_SWITCH_ICONS[3]))
         Controls.SoldrinSwitchButton:RegisterCallback(Mouse.eLClick, function() OnHeroSwitch(1) end)
         Controls.SoldrinSwitchAltButton:RegisterCallback(Mouse.eLClick, function() OnHeroSwitch(2) end)
         Controls.SoldrinSkillButton:RegisterCallback(Mouse.eLClick, OnHeroSkill)
