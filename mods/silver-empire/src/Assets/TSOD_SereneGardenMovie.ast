@@ -65,6 +65,1110 @@
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="IMP_Chateau_Fountain" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>0.200000</x>
+							<y>-11.800000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+						</m_orientation>
+						<m_Name text="SG_Fountain_Center" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.540000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Fountain_Round_Sm" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-6.600000</x>
+							<y>-10.800000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.349066</z>
+						</m_orientation>
+						<m_Name text="SG_Fountain_SW" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.900000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Fountain_Round_Sm" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>6.800000</x>
+							<y>-11.600000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.959931</z>
+						</m_orientation>
+						<m_Name text="SG_Fountain_SE" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.900000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="DIS_THR_MuseumArtColumn" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-3.400000</x>
+							<y>-9.600000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.261799</z>
+						</m_orientation>
+						<m_Name text="SG_Col_S1" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.900000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="DIS_THR_MuseumArtColumn" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>3.600000</x>
+							<y>-10.200000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>-0.261799</z>
+						</m_orientation>
+						<m_Name text="SG_Col_S2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.900000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="DIS_THR_MuseumArtColumn" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-4.400000</x>
+							<y>-14.200000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.436332</z>
+						</m_orientation>
+						<m_Name text="SG_Col_S3" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.880000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="DIS_THR_MuseumArtColumn" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>4.600000</x>
+							<y>-14.600000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>-0.436332</z>
+						</m_orientation>
+						<m_Name text="SG_Col_S4" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.880000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="DIS_THR_MuseumArtColumn" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-11.200000</x>
+							<y>2.800000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>1.308997</z>
+						</m_orientation>
+						<m_Name text="SG_Col_W" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.900000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="DIS_THR_MuseumArtColumn" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>11.400000</x>
+							<y>-2.200000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>-1.308997</z>
+						</m_orientation>
+						<m_Name text="SG_Col_E" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.900000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Shrub_semi-circle_A_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-3.800000</x>
+							<y>-11.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.436332</z>
+						</m_orientation>
+						<m_Name text="SG_Hedge_S1" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.780000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Shrub_semi-circle_A_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>4.200000</x>
+							<y>-11.800000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>-0.488692</z>
+						</m_orientation>
+						<m_Name text="SG_Hedge_S2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.780000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Shrub_Long_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-8.600000</x>
+							<y>-7.200000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.663225</z>
+						</m_orientation>
+						<m_Name text="SG_Hedge_SW" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.820000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Shrub_Long_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>8.800000</x>
+							<y>-8.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>-0.698132</z>
+						</m_orientation>
+						<m_Name text="SG_Hedge_SE" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.820000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Shrub_Round_Sm_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-11.400000</x>
+							<y>-1.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>1.658063</z>
+						</m_orientation>
+						<m_Name text="SG_Hedge_W" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.880000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Shrub_semi-circle_A_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-8.200000</x>
+							<y>7.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>2.443461</z>
+						</m_orientation>
+						<m_Name text="SG_Hedge_NW" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.850000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Shrub_Long_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-2.600000</x>
+							<y>8.800000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>2.932153</z>
+						</m_orientation>
+						<m_Name text="SG_Hedge_N1" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.860000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Shrub_Long_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>3.200000</x>
+							<y>8.200000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>3.385939</z>
+						</m_orientation>
+						<m_Name text="SG_Hedge_N2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.860000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Shrub_semi-circle_B_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>8.600000</x>
+							<y>5.800000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>3.874631</z>
+						</m_orientation>
+						<m_Name text="SG_Hedge_NE" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.850000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Shrub_Round_Sm_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>11.600000</x>
+							<y>0.800000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>4.799655</z>
+						</m_orientation>
+						<m_Name text="SG_Hedge_E" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.880000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Shrub_Round_Single_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-2.200000</x>
+							<y>-14.800000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.174533</z>
+						</m_orientation>
+						<m_Name text="SG_Shrub_F1" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.820000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Shrub_Round_Single_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>2.400000</x>
+							<y>-15.000000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>2.268928</z>
+						</m_orientation>
+						<m_Name text="SG_Shrub_F2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.820000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Shrub_Round_Single_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-10.600000</x>
+							<y>5.600000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>1.047198</z>
+						</m_orientation>
+						<m_Name text="SG_Shrub_W2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.860000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Shrub_Round_Single_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>10.800000</x>
+							<y>-5.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>5.410521</z>
+						</m_orientation>
+						<m_Name text="SG_Shrub_E2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.860000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
 									<m_EntryName text="Tree_C_Lg" />
 									<m_XLPClass text="TileBase" />
 									<m_XLPPath text="tilebases.xlp" />
@@ -95,8 +1199,8 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>-5.200000</x>
-							<y>12.400000</y>
+							<x>-5.800000</x>
+							<y>10.400000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -104,10 +1208,10 @@
 							<y>0.000000</y>
 							<z>0.261799</z>
 						</m_orientation>
-						<m_Name text="SG_Tree_N1" />
+						<m_Name text="SG_T_N1" />
 						<m_BoneName text="TSOD_SereneGardenMovie" />
 						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>1.150000</m_scale>
+						<m_scale>1.120000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
@@ -143,8 +1247,8 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>-1.400000</x>
-							<y>13.200000</y>
+							<x>-2.200000</x>
+							<y>11.000000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -152,10 +1256,106 @@
 							<y>0.000000</y>
 							<z>0.733038</z>
 						</m_orientation>
-						<m_Name text="SG_Tree_N2" />
+						<m_Name text="SG_T_N2" />
 						<m_BoneName text="TSOD_SereneGardenMovie" />
 						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>1.050000</m_scale>
+						<m_scale>1.020000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_A_Lg" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>1.600000</x>
+							<y>10.800000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>1.919862</z>
+						</m_orientation>
+						<m_Name text="SG_T_N3" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.060000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_C_Lg" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>5.400000</x>
+							<y>9.800000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>3.577925</z>
+						</m_orientation>
+						<m_Name text="SG_T_N4" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.150000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
@@ -191,248 +1391,8 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>3.200000</x>
-							<y>13.500000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>1.919862</z>
-						</m_orientation>
-						<m_Name text="SG_Tree_N3" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>1.100000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Tree_C_Lg" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>7.400000</x>
-							<y>11.800000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>3.577925</z>
-						</m_orientation>
-						<m_Name text="SG_Tree_N4" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>1.180000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Tree_A_Lg" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>11.500000</x>
-							<y>9.200000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>1.134464</z>
-						</m_orientation>
-						<m_Name text="SG_Tree_NE1" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>1.080000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Tree_C_Sm" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>14.200000</x>
-							<y>5.400000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>2.530727</z>
-						</m_orientation>
-						<m_Name text="SG_Tree_NE2" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>1.120000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Tree_Trop_A_Flowered_White" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>14.800000</x>
-							<y>1.600000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>4.712389</z>
-						</m_orientation>
-						<m_Name text="SG_Tree_NE3" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>0.960000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Tree_A_Lg" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
 							<x>-9.400000</x>
-							<y>11.000000</y>
+							<y>9.200000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -440,439 +1400,7 @@
 							<y>0.000000</y>
 							<z>0.523599</z>
 						</m_orientation>
-						<m_Name text="SG_Tree_NW1" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>1.080000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Tree_C_Sm" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>-12.800000</x>
-							<y>8.200000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>3.141593</z>
-						</m_orientation>
-						<m_Name text="SG_Tree_NW2" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>1.150000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Tree_B_Sm" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>-8.200000</x>
-							<y>13.400000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>4.363323</z>
-						</m_orientation>
-						<m_Name text="SG_Tree_NW3" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>1.020000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Tree_C_Sm" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>1.200000</x>
-							<y>14.600000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>1.535890</z>
-						</m_orientation>
-						<m_Name text="SG_Tree_N5" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>1.050000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Tree_A_Sm" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>9.800000</x>
-							<y>11.600000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>5.585054</z>
-						</m_orientation>
-						<m_Name text="SG_Tree_N6" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>1.020000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Tree_C_Lg" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>-13.800000</x>
-							<y>-4.800000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>0.872665</z>
-						</m_orientation>
-						<m_Name text="SG_Tree_SW1" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>1.100000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Tree_Trop_A_Flowered_White" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>-11.400000</x>
-							<y>-8.800000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>2.268928</z>
-						</m_orientation>
-						<m_Name text="SG_Tree_SW2" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>0.980000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Tree_B_Sm" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>-8.600000</x>
-							<y>-12.000000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>3.665191</z>
-						</m_orientation>
-						<m_Name text="SG_Tree_SW3" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>1.020000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Tree_C_Lg" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>13.600000</x>
-							<y>-5.600000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>0.383972</z>
-						</m_orientation>
-						<m_Name text="SG_Tree_SE1" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>1.120000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Tree_A_Lg" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>11.200000</x>
-							<y>-9.600000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>3.054326</z>
-						</m_orientation>
-						<m_Name text="SG_Tree_SE2" />
+						<m_Name text="SG_T_NW1" />
 						<m_BoneName text="TSOD_SereneGardenMovie" />
 						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
 						<m_scale>1.040000</m_scale>
@@ -911,25 +1439,25 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>8.200000</x>
-							<y>-12.600000</y>
+							<x>-12.400000</x>
+							<y>6.400000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
 							<x>0.000000</x>
 							<y>0.000000</y>
-							<z>5.235988</z>
+							<z>3.141593</z>
 						</m_orientation>
-						<m_Name text="SG_Tree_SE3" />
+						<m_Name text="SG_T_NW2" />
 						<m_BoneName text="TSOD_SereneGardenMovie" />
 						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>1.060000</m_scale>
+						<m_scale>1.100000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Shrub_Round_Sm_Flowered_White" />
+									<m_EntryName text="Tree_Trop_A_Flowered_White" />
 									<m_XLPClass text="TileBase" />
 									<m_XLPPath text="tilebases.xlp" />
 									<m_BLPPackage text="landmarks/tilebases" />
@@ -959,217 +1487,25 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>-9.200000</x>
-							<y>8.800000</y>
+							<x>-13.600000</x>
+							<y>2.200000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
 							<x>0.000000</x>
 							<y>0.000000</y>
-							<z>0.610865</z>
+							<z>1.221730</z>
 						</m_orientation>
-						<m_Name text="SG_Shrub_NW" />
+						<m_Name text="SG_T_W1" />
 						<m_BoneName text="TSOD_SereneGardenMovie" />
 						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>0.920000</m_scale>
+						<m_scale>0.960000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Shrub_semi-circle_A_Flowered_White" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>-3.400000</x>
-							<y>10.600000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>2.932153</z>
-						</m_orientation>
-						<m_Name text="SG_Shrub_N1" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>0.880000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Shrub_Round_Sm_Flowered_White" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>5.400000</x>
-							<y>10.400000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>3.665191</z>
-						</m_orientation>
-						<m_Name text="SG_Shrub_N2" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>0.920000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Shrub_Round_Single_Flowered_White" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>11.800000</x>
-							<y>6.200000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>2.094395</z>
-						</m_orientation>
-						<m_Name text="SG_Shrub_NE" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>0.950000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Shrub_Round_Sm_Flowered_White" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>14.600000</x>
-							<y>-1.800000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>1.431170</z>
-						</m_orientation>
-						<m_Name text="SG_Shrub_E" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>0.880000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Shrub_Round_Sm_Flowered_White" />
+									<m_EntryName text="Tree_C_Lg" />
 									<m_XLPClass text="TileBase" />
 									<m_XLPPath text="tilebases.xlp" />
 									<m_BLPPackage text="landmarks/tilebases" />
@@ -1200,24 +1536,24 @@
 						</m_CookParams>
 						<m_position>
 							<x>-13.800000</x>
-							<y>-1.800000</y>
+							<y>-2.200000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
 							<x>0.000000</x>
 							<y>0.000000</y>
-							<z>5.061455</z>
+							<z>2.356194</z>
 						</m_orientation>
-						<m_Name text="SG_Shrub_SW1" />
+						<m_Name text="SG_T_W2" />
 						<m_BoneName text="TSOD_SereneGardenMovie" />
 						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>0.880000</m_scale>
+						<m_scale>1.080000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Shrub_semi-circle_A_Flowered_White" />
+									<m_EntryName text="Tree_Trop_A_Flowered_White" />
 									<m_XLPClass text="TileBase" />
 									<m_XLPPath text="tilebases.xlp" />
 									<m_BLPPackage text="landmarks/tilebases" />
@@ -1247,25 +1583,25 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>-8.600000</x>
-							<y>-9.200000</y>
+							<x>9.200000</x>
+							<y>8.000000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
 							<x>0.000000</x>
 							<y>0.000000</y>
-							<z>0.488692</z>
+							<z>1.134464</z>
 						</m_orientation>
-						<m_Name text="SG_Shrub_SW2" />
+						<m_Name text="SG_T_NE1" />
 						<m_BoneName text="TSOD_SereneGardenMovie" />
 						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>0.840000</m_scale>
+						<m_scale>1.000000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Shrub_semi-circle_A_Flowered_White" />
+									<m_EntryName text="Tree_C_Lg" />
 									<m_XLPClass text="TileBase" />
 									<m_XLPPath text="tilebases.xlp" />
 									<m_BLPPackage text="landmarks/tilebases" />
@@ -1295,104 +1631,8 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>8.800000</x>
-							<y>-9.600000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>-0.593412</z>
-						</m_orientation>
-						<m_Name text="SG_Shrub_SE1" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>0.840000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Shrub_Round_Single_Flowered_White" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>-3.800000</x>
-							<y>-11.400000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>0.261799</z>
-						</m_orientation>
-						<m_Name text="SG_Shrub_S1" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>0.850000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Shrub_Round_Single_Flowered_White" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>4.200000</x>
-							<y>-11.800000</y>
+							<x>12.400000</x>
+							<y>4.800000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
@@ -1400,7 +1640,1255 @@
 							<y>0.000000</y>
 							<z>2.530727</z>
 						</m_orientation>
-						<m_Name text="SG_Shrub_S2" />
+						<m_Name text="SG_T_NE2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.120000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_A_Lg" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>13.800000</x>
+							<y>0.600000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>4.712389</z>
+						</m_orientation>
+						<m_Name text="SG_T_E1" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.020000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_C_Sm" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>13.400000</x>
+							<y>-3.800000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.383972</z>
+						</m_orientation>
+						<m_Name text="SG_T_E2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.080000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_A_Lg" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-11.800000</x>
+							<y>-6.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.872665</z>
+						</m_orientation>
+						<m_Name text="SG_T_SW1" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.040000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_C_Sm" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-9.600000</x>
+							<y>-9.800000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>2.268928</z>
+						</m_orientation>
+						<m_Name text="SG_T_SW2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.060000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_Trop_A_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-8.400000</x>
+							<y>-13.200000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>3.665191</z>
+						</m_orientation>
+						<m_Name text="SG_T_SW3" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.940000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_B_Lg" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>11.600000</x>
+							<y>-7.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>3.054326</z>
+						</m_orientation>
+						<m_Name text="SG_T_SE1" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.040000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_C_Sm" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>9.800000</x>
+							<y>-10.800000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>5.235988</z>
+						</m_orientation>
+						<m_Name text="SG_T_SE2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.060000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_Trop_A_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>8.600000</x>
+							<y>-13.800000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>1.483530</z>
+						</m_orientation>
+						<m_Name text="SG_T_SE3" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.940000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_B_Lg" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-8.400000</x>
+							<y>13.200000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.436332</z>
+						</m_orientation>
+						<m_Name text="SG_OT_N1" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.160000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_C_Lg" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-4.400000</x>
+							<y>14.200000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>1.658063</z>
+						</m_orientation>
+						<m_Name text="SG_OT_N2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.220000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_A_Lg" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-0.400000</x>
+							<y>14.600000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>2.792527</z>
+						</m_orientation>
+						<m_Name text="SG_OT_N3" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.140000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_C_Sm" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>3.600000</x>
+							<y>14.200000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>4.101524</z>
+						</m_orientation>
+						<m_Name text="SG_OT_N4" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.160000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_B_Lg" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>7.600000</x>
+							<y>12.800000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>5.410521</z>
+						</m_orientation>
+						<m_Name text="SG_OT_N5" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.140000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_C_Lg" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>11.200000</x>
+							<y>10.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.698132</z>
+						</m_orientation>
+						<m_Name text="SG_OT_NE1" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.200000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_A_Sm" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>14.200000</x>
+							<y>7.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>2.007129</z>
+						</m_orientation>
+						<m_Name text="SG_OT_NE2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.080000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_B_Sm" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>16.000000</x>
+							<y>3.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>3.403392</z>
+						</m_orientation>
+						<m_Name text="SG_OT_E1" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.060000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_Trop_A_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>16.200000</x>
+							<y>-1.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>4.625123</z>
+						</m_orientation>
+						<m_Name text="SG_OT_E2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.980000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_C_Lg" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>15.000000</x>
+							<y>-6.200000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.314159</z>
+						</m_orientation>
+						<m_Name text="SG_OT_SE1" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.180000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_A_Lg" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>12.400000</x>
+							<y>-10.800000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>1.535890</z>
+						</m_orientation>
+						<m_Name text="SG_OT_SE2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.100000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_C_Lg" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-11.800000</x>
+							<y>10.200000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>2.478368</z>
+						</m_orientation>
+						<m_Name text="SG_OT_NW1" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.180000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_A_Sm" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-14.600000</x>
+							<y>6.800000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>3.700098</z>
+						</m_orientation>
+						<m_Name text="SG_OT_NW2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.080000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_B_Lg" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-16.200000</x>
+							<y>2.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>5.061455</z>
+						</m_orientation>
+						<m_Name text="SG_OT_W1" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.080000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_A_Sm" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-16.000000</x>
+							<y>-2.600000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.959931</z>
+						</m_orientation>
+						<m_Name text="SG_OT_W2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.040000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_C_Lg" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-14.400000</x>
+							<y>-7.200000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>2.181662</z>
+						</m_orientation>
+						<m_Name text="SG_OT_SW1" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.160000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Tree_B_Sm" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-11.800000</x>
+							<y>-11.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>3.490659</z>
+						</m_orientation>
+						<m_Name text="SG_OT_SW2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>1.060000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Cristo_shrub_a" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-6.800000</x>
+							<y>12.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.610865</z>
+						</m_orientation>
+						<m_Name text="SG_Under_N1" />
 						<m_BoneName text="TSOD_SereneGardenMovie" />
 						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
 						<m_scale>0.850000</m_scale>
@@ -1409,7 +2897,7 @@
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Fountain_Round_Sm" />
+									<m_EntryName text="Shrub_Round_Lg_Flowered_White" />
 									<m_XLPClass text="TileBase" />
 									<m_XLPPath text="tilebases.xlp" />
 									<m_BLPPackage text="landmarks/tilebases" />
@@ -1439,25 +2927,25 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>-5.800000</x>
-							<y>-12.600000</y>
+							<x>0.200000</x>
+							<y>12.800000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
 							<x>0.000000</x>
 							<y>0.000000</y>
-							<z>0.000000</z>
+							<z>3.054326</z>
 						</m_orientation>
-						<m_Name text="SG_Fountain_SW" />
+						<m_Name text="SG_Under_N2" />
 						<m_BoneName text="TSOD_SereneGardenMovie" />
 						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>0.950000</m_scale>
+						<m_scale>0.820000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Fountain_Round_Sm" />
+									<m_EntryName text="Cristo_shrub_c" />
 									<m_XLPClass text="TileBase" />
 									<m_XLPPath text="tilebases.xlp" />
 									<m_BLPPackage text="landmarks/tilebases" />
@@ -1487,73 +2975,25 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>5.600000</x>
-							<y>-13.000000</y>
-							<z>0.000000</z>
-						</m_position>
-						<m_orientation>
-							<x>0.000000</x>
-							<y>0.000000</y>
-							<z>0.785398</z>
-						</m_orientation>
-						<m_Name text="SG_Fountain_SE" />
-						<m_BoneName text="TSOD_SereneGardenMovie" />
-						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>0.950000</m_scale>
-					</Element>
-					<Element>
-						<m_CookParams>
-							<m_Values>
-								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="DIS_THR_MuseumArtColumn" />
-									<m_XLPClass text="TileBase" />
-									<m_XLPPath text="tilebases.xlp" />
-									<m_BLPPackage text="landmarks/tilebases" />
-									<m_LibraryName text="TileBase" />
-									<m_ParamName text="Asset" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="NONE" />
-									<m_ParamName text="ConnectionType" />
-								</Element>
-								<Element class="AssetObjects..ArtDefReferenceValue">
-									<m_ElementName text="DON'T CARE" />
-									<m_RootCollectionName text="ResourceTags" />
-									<m_ArtDefPath text="" />
-									<m_CollectionIsLocked>false</m_CollectionIsLocked>
-									<m_TemplateName text="" />
-									<m_ParamName text="ResourceType" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="Pivot Height" />
-									<m_ParamName text="TerrainFollowMode" />
-								</Element>
-								<Element class="AssetObjects..StringValue">
-									<m_Value text="PERMANENT" />
-									<m_ParamName text="Cull Mode" />
-								</Element>
-							</m_Values>
-						</m_CookParams>
-						<m_position>
-							<x>-2.200000</x>
-							<y>-12.000000</y>
+							<x>6.200000</x>
+							<y>11.600000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
 							<x>0.000000</x>
 							<y>0.000000</y>
-							<z>0.314159</z>
+							<z>4.188790</z>
 						</m_orientation>
-						<m_Name text="SG_Col_S1" />
+						<m_Name text="SG_Under_N3" />
 						<m_BoneName text="TSOD_SereneGardenMovie" />
 						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>0.920000</m_scale>
+						<m_scale>0.780000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="DIS_THR_MuseumArtColumn" />
+									<m_EntryName text="Shrub_Round_Lg_Flowered_White" />
 									<m_XLPClass text="TileBase" />
 									<m_XLPPath text="tilebases.xlp" />
 									<m_BLPPackage text="landmarks/tilebases" />
@@ -1583,25 +3023,265 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>2.600000</x>
+							<x>-11.200000</x>
+							<y>8.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>2.094395</z>
+						</m_orientation>
+						<m_Name text="SG_Under_NW" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.800000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Shrub_Round_Lg_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>11.400000</x>
+							<y>7.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>3.752458</z>
+						</m_orientation>
+						<m_Name text="SG_Under_NE" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.800000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Cristo_shrub_a" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-14.600000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>1.396263</z>
+						</m_orientation>
+						<m_Name text="SG_Under_W" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.820000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Cristo_shrub_a" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>14.800000</x>
+							<y>-0.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>4.537856</z>
+						</m_orientation>
+						<m_Name text="SG_Under_E" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.820000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Shrub_Round_Sm_Flowered_White" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-13.000000</x>
+							<y>-4.600000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.733038</z>
+						</m_orientation>
+						<m_Name text="SG_Under_SW1" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.900000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Cristo_shrub_a" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-10.200000</x>
 							<y>-12.200000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
 							<x>0.000000</x>
 							<y>0.000000</y>
-							<z>-0.314159</z>
+							<z>2.705260</z>
 						</m_orientation>
-						<m_Name text="SG_Col_S2" />
+						<m_Name text="SG_Under_SW2" />
 						<m_BoneName text="TSOD_SereneGardenMovie" />
 						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>0.920000</m_scale>
+						<m_scale>0.780000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="DIS_THR_MuseumArtColumn" />
+									<m_EntryName text="Shrub_Round_Sm_Flowered_White" />
 									<m_XLPClass text="TileBase" />
 									<m_XLPPath text="tilebases.xlp" />
 									<m_BLPPackage text="landmarks/tilebases" />
@@ -1631,25 +3311,25 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>-13.200000</x>
-							<y>4.800000</y>
+							<x>13.400000</x>
+							<y>-5.000000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
 							<x>0.000000</x>
 							<y>0.000000</y>
-							<z>1.256637</z>
+							<z>5.445427</z>
 						</m_orientation>
-						<m_Name text="SG_Col_NW" />
+						<m_Name text="SG_Under_SE1" />
 						<m_BoneName text="TSOD_SereneGardenMovie" />
 						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>0.920000</m_scale>
+						<m_scale>0.900000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="DIS_THR_MuseumArtColumn" />
+									<m_EntryName text="Cristo_shrub_a" />
 									<m_XLPClass text="TileBase" />
 									<m_XLPPath text="tilebases.xlp" />
 									<m_BLPPackage text="landmarks/tilebases" />
@@ -1679,19 +3359,115 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>13.200000</x>
-							<y>4.400000</y>
+							<x>10.400000</x>
+							<y>-12.600000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
 							<x>0.000000</x>
 							<y>0.000000</y>
-							<z>-1.256637</z>
+							<z>3.577925</z>
 						</m_orientation>
-						<m_Name text="SG_Col_NE" />
+						<m_Name text="SG_Under_SE2" />
 						<m_BoneName text="TSOD_SereneGardenMovie" />
 						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>0.920000</m_scale>
+						<m_scale>0.780000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Shrub_Round_Sm" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-6.200000</x>
+							<y>-14.200000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.261799</z>
+						</m_orientation>
+						<m_Name text="SG_Under_S1" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.820000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Shrub_Round_Sm" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>6.400000</x>
+							<y>-14.600000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>2.879793</z>
+						</m_orientation>
+						<m_Name text="SG_Under_S2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.820000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
@@ -1727,7 +3503,7 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>-7.000000</x>
+							<x>-3.600000</x>
 							<y>12.600000</y>
 							<z>0.000000</z>
 						</m_position>
@@ -1736,7 +3512,7 @@
 							<y>0.000000</y>
 							<z>0.698132</z>
 						</m_orientation>
-						<m_Name text="SG_Rock_NW" />
+						<m_Name text="SG_Rock_N1" />
 						<m_BoneName text="TSOD_SereneGardenMovie" />
 						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
 						<m_scale>0.420000</m_scale>
@@ -1775,14 +3551,206 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>12.800000</x>
-							<y>-8.000000</y>
+							<x>4.400000</x>
+							<y>12.200000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
 							<x>0.000000</x>
 							<y>0.000000</y>
 							<z>2.268928</z>
+						</m_orientation>
+						<m_Name text="SG_Rock_N2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.400000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Cristo_stone_a" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-13.200000</x>
+							<y>4.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>3.665191</z>
+						</m_orientation>
+						<m_Name text="SG_Rock_NW" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.440000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Cristo_stone_a" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>13.400000</x>
+							<y>3.200000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>1.308997</z>
+						</m_orientation>
+						<m_Name text="SG_Rock_NE" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.420000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Cristo_stone_a" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>-10.800000</x>
+							<y>-8.400000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>5.497787</z>
+						</m_orientation>
+						<m_Name text="SG_Rock_SW" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.400000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Cristo_stone_a" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>11.000000</x>
+							<y>-9.200000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>2.879793</z>
 						</m_orientation>
 						<m_Name text="SG_Rock_SE" />
 						<m_BoneName text="TSOD_SereneGardenMovie" />
@@ -1823,19 +3791,67 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>-11.200000</x>
-							<y>-6.800000</y>
+							<x>-8.200000</x>
+							<y>-11.400000</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
 							<x>0.000000</x>
 							<y>0.000000</y>
-							<z>3.926991</z>
+							<z>0.959931</z>
 						</m_orientation>
-						<m_Name text="SG_Rock_SW" />
+						<m_Name text="SG_Rock_S1" />
 						<m_BoneName text="TSOD_SereneGardenMovie" />
 						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
-						<m_scale>0.380000</m_scale>
+						<m_scale>0.340000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="Cristo_stone_a" />
+									<m_XLPClass text="TileBase" />
+									<m_XLPPath text="tilebases.xlp" />
+									<m_BLPPackage text="landmarks/tilebases" />
+									<m_LibraryName text="TileBase" />
+									<m_ParamName text="Asset" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE" />
+									<m_ParamName text="ConnectionType" />
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE" />
+									<m_RootCollectionName text="ResourceTags" />
+									<m_ArtDefPath text="" />
+									<m_CollectionIsLocked>false</m_CollectionIsLocked>
+									<m_TemplateName text="" />
+									<m_ParamName text="ResourceType" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height" />
+									<m_ParamName text="TerrainFollowMode" />
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT" />
+									<m_ParamName text="Cull Mode" />
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>8.200000</x>
+							<y>-12.200000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>4.276057</z>
+						</m_orientation>
+						<m_Name text="SG_Rock_S2" />
+						<m_BoneName text="TSOD_SereneGardenMovie" />
+						<m_ModelInstanceName text="TSOD_SereneGardenMovie" />
+						<m_scale>0.340000</m_scale>
 					</Element>
 				</m_Points>
 			</m_attachmentPoints>

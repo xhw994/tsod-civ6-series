@@ -21,7 +21,7 @@
 			</m_Groups>
 			<m_nBoundBoneCount>1</m_nBoundBoneCount>
 			<m_nPrimitiveCount>17232</m_nPrimitiveCount>
-			<m_nVertexCount>24884</m_nVertexCount>
+			<m_nVertexCount>24847</m_nVertexCount>
 		</Element>
 	</m_Meshes>
 	<m_Bones>
