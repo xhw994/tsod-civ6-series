@@ -12,7 +12,7 @@
 | 林海游侠单位图标、肖像 | **已完成**。已出图并加工 22/32/38/50/80/256 单位图标、`_FOW` 及 38/50/70/95/200/256 肖像，登记进 `TsoDSE_Icons_Content.sql` 与 `TsoDSE_UITextures.xlp`（烘焙入 `TsoDSE_UITextures.blp`），移除弓箭手图标别名；规格已写入 `icon-prompts.md`（㉑ ㉒）。**待盒子实机看** | #40 |
 | 林海游侠地图模型 | **已完成（占位）**。已在 `Units.artdef` 登记 `UNIT_TSOD_SILVER_RANGER`（复用官方弓箭手构件占位）。**待盒子实机看** | #40 |
 | 林海游侠首次出场历史时刻图 | **已完成**。已出图加工 `MOMENT_UNIT_TSOD_SILVER_RANGER`（模板 10）并在 `TsoDSE_Ranger.sql` 登记 `MomentIllustrations`（`icon-prompts.md` ㉓）。**待盒子实机看** | #40 |
-| 静谧花园奇观模型与弹窗 | **已完成（占位+原著语录）**。已在 `Buildings.artdef` 与 `WonderMovie.artdef` 登记 `BUILDING_TSOD_SILVER_SERENE_GARDEN`（复用官方空中花园战略视图与完工影片占位）；`LOC_BUILDING_TSOD_SILVER_SERENE_GARDEN_QUOTE` 已换为原著第 1310 章逐字原句。**待盒子实机看**：奇观地块显示、战略视图与完工影片弹窗 | #43 |
+| 静谧花园奇观模型与弹窗 | **已完成（自建 3D 奇观模型 + 战略视图 + 原著语录）**。已由 Blender 5.3 参数化建模并烘焙 2K PBR+AO 图集（`tools/serene_garden_model.py` + `tools/serene_garden_civ6.py`），转制并烘焙 `TSOD_SereneGardenTile`（椭圆浮空舰体花坛+12 株柏树+船首对接舱口）、`TSOD_SereneGardenMovie`（中央六向尖拱白石亭+翡翠金肋穹顶与尖顶）及 `TSOD_SereneGardenStrategic` 战略视图四态精灵，已在 `Buildings.artdef`、`WonderMovie.artdef`、`StrategicView.artdef`、`TSODSilverEmpire.Art.xml` 中替换空中花园占位；`LOC_BUILDING_TSOD_SILVER_SERENE_GARDEN_QUOTE` 为原著第 1310 章逐字原句。**待盒子实机看**：奇观地块显示、战略视图与完工影片弹窗 | #43 |
 | 静谧花园图标 | **已完成**。沿用 `ICON_BUILDING_TSOD_SILVER_SERENE_GARDEN`；旧项目图标 `ICON_PROJECT_TSOD_SILVER_SETTLE_GARDEN` 暂留包内 | #43 |
 | 群星圣殿坠毁特效 | 沿用 `TSOD_SILVER_TEMPLE_CRASH` 特效；**待盒子实机看** 1 格脚本爆炸视觉与“掠夺改良、道路、区域”是否协调 | #42 |
 
@@ -21,7 +21,7 @@
 | 顺序 | 事项 | 现状 | 要做什么 |
 |---|---|---|---|
 | 0 | 同步 | — | 白银与套件仓库 `git pull` |
-| 1 | 工坊封面和文案 | 封面三张在 `art/generated/`：方图 `TSODSilverEmpire_cover_square.jpg`（上传器预览用）、横版 `_wide.jpg`、`_banner.jpg`，未定。README / 简介由盒子起草 | 看封面定稿；README / 简介按系列版式 |
+| 1 | 工坊封面和文案 | 封面三张已用 `#48` 净边立绘重出至 `art/generated/`：方图 `TSODSilverEmpire_cover_square.jpg`（303 KB，上传器预览用）、横版 `_wide.jpg`（599 KB）、`_banner.jpg`（453 KB）。README / 简介由盒子起草 | 确认封面定稿；README / 简介按系列版式 |
 | 2 | 发布 | 未发布 | 盒子复验过后干净检出构建、上传创意工坊。上传前要明确点头 |
 | — | 先祖林地、监视塔地图模型 | 官方占位 | 首版保留占位 |
 
@@ -77,7 +77,7 @@
 
 | 项 | 内容 |
 |---|---|
-| 古代制造站（#50） | 已改为「古代制造站 / Ancient Fabricator」、`TECH_MASONRY` 砌砖解锁、显式 GS 伐木场数值、补批量生产尤里卡兼容；新增双时代官方拼装模型 `TSOD_Fabricator_Ancient` / `TSOD_Fabricator_Modern`（`TSOD_Fabricator.xlp` + `Landmarks.artdef` + `Improvements.artdef`，保留树林/雨林）与专属改良图标 `ICON_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_{38,50,80,256}` |
+| 古代制造站（#50） | 已改为「古代制造站 / Ancient Fabricator」、`TECH_MASONRY` 砌砖解锁、显式 GS 伐木场数值、补批量生产尤里卡兼容、建造者面板替代原版伐木场；双时代官方拼装模型 `TSOD_Fabricator_Ancient` / `TSOD_Fabricator_Modern`（`TSOD_Fabricator.xlp` + `Landmarks.artdef` + `Improvements.artdef`，保留树林/雨林）；专属改良图标 `ICON_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_{38,50,80,256}` 已更新为贴合拼装模型造型的第二版（白石凯旋门 + 双拱形温室 + 淡蓝晶球 + 四角立柱），历史时刻图已补齐 |
 | 索尔德林专用按钮图标（#54） | 已制作并登记 6 枚专用动作图标（三形态切换 + 风之祝福/酒馆套话/冬日冷风），`UI/TsoDSE_Actions.lua` 随形态与目标动态切换 |
 | 贝尔塞提娅立绘抠图与头像居中（#48 #49） | `tools/portrait_recut.py` 清理发梢与发缝暗斑；`tools/make_art.py` 调整 `ICON_HEAD = (412, -19, 760, 329)` 使头部居中进圆框，重出全部立绘与头像贴图 |
 | 先祖林地白色圣地配色（#51） | `tools/make_art.py district` 按官方圣地冷白银配色重出 7 档常规及 `_FOW` 贴图；核对 `District.sql`/`Districts.artdef` 零保护区绿色残留 |

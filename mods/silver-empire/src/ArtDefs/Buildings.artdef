@@ -177,7 +177,7 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..ArtDefReferenceValue">
-										<m_ElementName text="HangingGardens_UnderConstruction" />
+										<m_ElementName text="TSOD_SereneGardenStrategic_UnderConstruction" />
 										<m_RootCollectionName text="Buildings" />
 										<m_ArtDefPath text="StrategicView.artdef" />
 										<m_CollectionIsLocked>false</m_CollectionIsLocked>
@@ -202,7 +202,7 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..ArtDefReferenceValue">
-										<m_ElementName text="HangingGardens" />
+										<m_ElementName text="TSOD_SereneGardenStrategic" />
 										<m_RootCollectionName text="Buildings" />
 										<m_ArtDefPath text="StrategicView.artdef" />
 										<m_CollectionIsLocked>false</m_CollectionIsLocked>
@@ -227,7 +227,7 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..ArtDefReferenceValue">
-										<m_ElementName text="HangingGardens_Pillaged" />
+										<m_ElementName text="TSOD_SereneGardenStrategic_Pillaged" />
 										<m_RootCollectionName text="Buildings" />
 										<m_ArtDefPath text="StrategicView.artdef" />
 										<m_CollectionIsLocked>false</m_CollectionIsLocked>

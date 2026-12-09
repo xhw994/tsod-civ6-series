@@ -260,6 +260,15 @@
     <Content Include="XLPs\TSOD_OathRingTile.xlp">
       <SubType>Content</SubType>
     </Content>
+    <Content Include="XLPs\TSOD_SereneGardenMovie.xlp">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TSOD_SereneGardenStrategic.xlp">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TSOD_SereneGardenTile.xlp">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="XLPs\TSOD_StarTemple.xlp">
       <SubType>Content</SubType>
     </Content>

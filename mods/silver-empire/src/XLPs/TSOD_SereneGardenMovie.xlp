@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<AssetObjects..XLP>
+	<m_Version>
+		<major>3</major>
+		<minor>0</minor>
+		<build>195</build>
+		<revision>304</revision>
+	</m_Version>
+	<m_ClassName text="WonderMovie" />
+	<m_PackageName text="TSOD_SereneGardenMovie" />
+	<m_Entries>
+		<Element>
+			<m_EntryID text="BUILDING_TSOD_SILVER_SERENE_GARDEN" />
+			<m_ObjectName text="TSOD_SereneGardenMovie" />
+		</Element>
+	</m_Entries>
+	<m_AllowedPlatforms>
+		<Element>MACOS</Element>
+		<Element>LINUX</Element>
+		<Element>WINDOWS</Element>
+	</m_AllowedPlatforms>
+</AssetObjects..XLP>

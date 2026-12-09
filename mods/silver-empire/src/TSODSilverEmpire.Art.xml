@@ -557,6 +557,7 @@
 			<libraryName text="StrategicView_Sprite"/>
 			<relativePackagePaths>
 				<Element text="strategicview/TSOD_OathRingStrategic"/>
+				<Element text="strategicview/TSOD_SereneGardenStrategic"/>
 			</relativePackagePaths>
 		</Element>
 		<Element>
@@ -594,6 +595,7 @@
 			<relativePackagePaths>
 				<Element text="landmarks/TSOD_OathRingTile"/>
 				<Element text="landmarks/TSOD_Fabricator"/>
+				<Element text="landmarks/TSOD_SereneGardenTile"/>
 			</relativePackagePaths>
 		</Element>
 		<Element>
@@ -633,6 +635,7 @@
 			<libraryName text="WonderMovie"/>
 			<relativePackagePaths>
 				<Element text="TSOD_OathRingMovie"/>
+				<Element text="TSOD_SereneGardenMovie"/>
 			</relativePackagePaths>
 		</Element>
 	</gameLibraries>

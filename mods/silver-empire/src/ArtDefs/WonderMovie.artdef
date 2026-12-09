@@ -102,10 +102,10 @@
 				<m_Fields>
 					<m_Values>
 						<Element class="AssetObjects..BLPEntryValue">
-							<m_EntryName text="BUILDING_HANGING_GARDENS" />
+							<m_EntryName text="BUILDING_TSOD_SILVER_SERENE_GARDEN" />
 							<m_XLPClass text="WonderMovie" />
-							<m_XLPPath text="WonderMovie.xlp" />
-							<m_BLPPackage text="WonderMovie" />
+							<m_XLPPath text="TSOD_SereneGardenMovie.xlp" />
+							<m_BLPPackage text="TSOD_SereneGardenMovie" />
 							<m_LibraryName text="WonderMovie" />
 							<m_ParamName text="Asset" />
 						</Element>
