@@ -121,9 +121,10 @@ INSERT INTO TypeProperties (Type, Name, Value) VALUES
     ('HEROCLASS_TSOD_SILVER_SOLDRIN', 'HERO_LOYALTY_CHANGE_PER_TURN', '1');
 
 -- 3. Summon project (a Monument city, Cecil's Mana Obelisk counts as one), the grant modifier, relics.
--- Only Silver and Cecil hold the patron resource, a hidden strategic resource on no map; the script gives it and takes it back at the claim (#47).
+-- Only Silver and Cecil hold the patron resource, a hidden resource on no map; the script gives it and takes it back at the claim (#47).
+-- Artifact class: the engine's trade list holds strategic resources only, and the top bar and report screen skip artifacts.
 INSERT INTO Resources (ResourceType, Name, ResourceClassType, Happiness, Frequency, Clumped)
-VALUES ('RESOURCE_TSOD_SILVER_SOLDRIN_PATRON', 'LOC_RESOURCE_TSOD_SILVER_SOLDRIN_PATRON_NAME', 'RESOURCECLASS_STRATEGIC', 0, 0, 0);
+VALUES ('RESOURCE_TSOD_SILVER_SOLDRIN_PATRON', 'LOC_RESOURCE_TSOD_SILVER_SOLDRIN_PATRON_NAME', 'RESOURCECLASS_ARTIFACT', 0, 0, 0);
 
 INSERT INTO Projects
     (ProjectType, Cost, CostProgressionModel, CostProgressionParam1, RequiredBuilding, PrereqResource, UnlocksFromEffect, MaxPlayerInstances,

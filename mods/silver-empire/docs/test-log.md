@@ -1558,3 +1558,43 @@ Dylan 的决定：#42 圣殿坠毁定为方案 A（脚本爆炸，中心在圣�
 ## 2026-12-08 用户验收：#48 #49 #51 #54 #55
 
 用户进游戏看过并认可（改动见 `cac3050`、`a4b7618`）：女皇立绘抠图、领袖头像居中、先祖林地白色图标、索尔德林专用按钮图标、自然之神星座图标。五张 issue 已关。
+
+## 2026-12-09 第四十三轮：#58 隐藏资源不进交易界面（Linux 盒子，Steam 离线）
+
+起因：用户在交易界面（Quick Deals，类型选“战略资源”）看到「先祖林地数量」和「霜叶之契」。两个隐藏资源原来是 `RESOURCECLASS_STRATEGIC`，官方 `DiplomacyDealView`、Quick Deals、扩展外交横幅都只列 `LUXURY`/`STRATEGIC` 两类，数据来自 `DealManager.GetPossibleDealItems`。网上查不到现成做法；官方 `Resources` 表没有 `Tradeable` 之类的列，也没有 `ResourceClasses` 表。整个系列里自建的资源只有这两个（塞西尔的资源是真实奢侈资源，不在此列）。
+
+### 探针（盒子，神级、标准速度、盘古小地图、英雄模式，白银对图拉真；证据 `~/Workspace/acceptance-silver-58/probe/`）
+测试副本里加了探针资源和探针单位（不进仓库），分别用 STRATEGIC（对照）、ARTIFACT、BONUS、LEY_LINE，第二局把 ARTIFACT 换成自定义类 `RESOURCECLASS_TSOD_HIDDEN`。
+
+| 资源类 | `GetPossibleDealItems`（双方向、GameCore 与 InGame 两个状态） | 库存（3 回合、存读档） | 单位与项目门禁 | 官方交易界面 | 顶栏 / 报告页 |
+|---|---|---|---|---|---|
+| STRATEGIC | 出现 | 保留 | 通过 | 出现 | 顶栏不出现（上限 0），报告页出现 |
+| ARTIFACT | **不出现** | 保留 | 通过 | 不出现 | 都不出现 |
+| BONUS | 不出现 | 保留 | 通过 | 不出现 | 报告页出现 |
+| LEY_LINE | 不出现 | 保留 | 通过 | 不出现 | 报告页出现 |
+| 自定义类 | 不出现（`Types` 里不登记也能载入） | 保留 | 通过 | 不出现 | 报告页出现 |
+
+- 列表只返回战略类；用 API 手工构造含该资源的交易，`pDeal:Validate()` 对所有类都返回有效（引擎的验证不按类拦），所以拦截靠列表过滤。AI 的交易来自同一份列表。
+- `BuildQueue:CanProduce` 不看资源，门禁只能用 `CityManager.CanStartOperation`；`GetResourceStockpileCap`、`GetResourceAccumulationPerTurn` 只在 UI 状态可用。
+- 选 ARTIFACT：只有它在交易、顶栏、报告页三处都不出现（官方报告页和顶栏代码明确排除它）。
+
+### 修改与复测
+`src/Core/TsoDSE_Ranger.sql`、`src/Compat/TsoDSE_Compat_Heroes.sql` 两个资源行改成 `RESOURCECLASS_ARTIFACT`，没有新增文件。包：`mods-cooked` 盖上当前 `src` 的脚本、SQL、文本；证据 `~/Workspace/acceptance-silver-58/final/`。
+
+| 项 | 结果 |
+|---|---|
+| 数据库：两个资源都是 `RESOURCECLASS_ARTIFACT`；`Database.log` 无 TSOD 报错 | 通过 |
+| 局 A（白银对塞西尔 AI）交易列表，两个状态、两个方向 | 没有这两个资源；给白银加 5 铁后铁在列表里（对照）；塞西尔 AI 的 PATRON=1，AI→白银方向没有它 |
+| 官方交易界面（真鼠标打开）双栏 | 战略资源区只有铁，没有这两个资源（`a3-deal-both-iron.png`） |
+| 林海游侠上限 | 没有先祖林地时 `CanStartOperation` 为 false，生产、金币、信仰三个面板的提示仍是「需要：1点 [图标] 先祖林地数量」且图标正常；建成先祖林地后库存 1（下一回合重算）、可开工；造出一个后库存 0、不能再造 |
+| 索尔德林召唤 | PATRON=1 且城里有纪念碑时可开工；召唤后英雄出现、两家 PATRON 收回为 0，项目不可再开；提示文字正常 |
+| 存读档 | 类、库存、交易列表都保持 |
+| 25 回合观察 AI 提议（T3 到 T28） | `DiplomacyIncomingDeal`、`DiplomacyDealEnacted` 一次都没触发，没有涉及这两个资源的提议 |
+| 局 B（图拉真对 AI 白银）两个方向、界面右栏；23 回合 | 列表和界面都没有这两个资源（含 AI 自己建成先祖林地后的自然库存）；AI 没造出林海游侠（没有箭术，原因没查），没有 AI 提议 |
+| `Lua.log` | 两局 Runtime Error 0 行 |
+
+没测：Quick Deals（盒子分组里停用，源码只认奢侈、战略两类）；以 AI 为本地玩家看交易界面；AI 在新资源类下造林海游侠；PATRON 非零时读档；多人联机。
+看到的现象（与本轮改动无关）：库存要到下一回合才随新建先祖林地更新（脚本只在区域加入事件、回合开始等处重算）；先祖林地被洪水掠夺后库存重算为 0。
+
+静态：`validate_mod` 0 错 0 提示；`loc_audit` 通过；`modifier_lint` 0 错；`lua_lint` 0 错；桩测试 featurekeep 15、greeting 14、run 95、soldrin 92、v2 34、wp6_wp8 96、wp7_ui 33、wp7_wp4 104 全过；`wp9_ai_tests` 的 `GetRouteType` 桩缺失是以前就有的（圣殿坠毁），与本轮无关。
+Windows 要做：下次构建带上这两处 SQL 即可（没有新增文件，不用重跑 `gen_civ6proj`）；Windows 现装的旧包在交易界面仍会看到这两个资源。

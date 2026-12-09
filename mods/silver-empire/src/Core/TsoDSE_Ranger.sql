@@ -22,10 +22,11 @@ INSERT INTO Types (Type, Kind) VALUES
     ('PROMOTION_TSOD_SILVER_RANGER_SUPPRESSION',      'KIND_PROMOTION'),
     ('PROMOTION_TSOD_SILVER_RANGER_EXPERT_MARKSMAN',  'KIND_PROMOTION');
 
--- 2. The cap: a hidden strategic resource. Lua keeps each Silver player's stockpile equal to (finished Ancestral Forests - living Rangers),
--- and the unit costs one of it, so the engine itself refuses a Ranger beyond the cap. The resource is on no map and is shown to nobody but its owner.
+-- 2. The cap: a hidden resource. Lua keeps each Silver player's stockpile equal to (finished Ancestral Forests - living Rangers),
+-- and the unit costs one of it, so the engine itself refuses a Ranger beyond the cap. The resource is on no map.
+-- Artifact class: the engine's trade list holds strategic resources only, and the top bar and report screen skip artifacts.
 INSERT INTO Resources (ResourceType, Name, ResourceClassType, Happiness, Frequency, Clumped)
-VALUES ('RESOURCE_TSOD_SILVER_RANGER_SLOT', 'LOC_RESOURCE_TSOD_SILVER_RANGER_SLOT_NAME', 'RESOURCECLASS_STRATEGIC', 0, 0, 0);
+VALUES ('RESOURCE_TSOD_SILVER_RANGER_SLOT', 'LOC_RESOURCE_TSOD_SILVER_RANGER_SLOT_NAME', 'RESOURCECLASS_ARTIFACT', 0, 0, 0);
 
 -- 3. Tags and promotion class
 INSERT INTO Tags (Tag, Vocabulary) VALUES ('CLASS_TSOD_SILVER_RANGER', 'ABILITY_CLASS');

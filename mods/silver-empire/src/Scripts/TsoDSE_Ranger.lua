@@ -1,6 +1,6 @@
 -- WP16 Forest Ranger (Gameplay): the cap below, and the Silver Hair Overload bonus.
 -- WP16 Forest Ranger cap (Gameplay): the Silver player may hold no more Forest Rangers than it has finished Ancestral Forests.
--- The unit costs one hidden strategic resource; this script keeps that stockpile equal to (finished Groves - living Rangers), so the engine refuses
+-- The unit costs one hidden resource; this script keeps that stockpile equal to (finished Groves - living Rangers), so the engine refuses
 -- production and purchase beyond the cap and a Ranger lost in battle frees its place again. Stateless: every pass is computed from the map and the unit list.
 
 local TRAIT_CIV = 'TRAIT_CIVILIZATION_TSOD_SILVER_EMPIRE'

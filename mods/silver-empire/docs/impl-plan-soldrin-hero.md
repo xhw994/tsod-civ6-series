@@ -48,7 +48,7 @@
 | 单位标签 | `CLASS_HERO_TSOD_SILVER_SOLDRIN` | 挂在 `UNIT_TSOD_SILVER_HERO_SOLDRIN` |
 | 形态能力（互斥） | `ABILITY_TSOD_SOLDRIN_FORM_SOLDRIN` / `_SOLDRINA` / `_DELIN` | `Inactive=1`，由 Lua `ChangeAbilityCount` 保证三者任意时刻恰好 1 个生效 |
 | 辅助能力 | `ABILITY_TSOD_SOLDRIN_WIND_AURA` / `ABILITY_TSOD_SOLDRIN_DELIN_OVERLOAD` / `ABILITY_TSOD_SOLDRIN_DAZED` | 光环、秃头 <40% 血爆发、受震慑敌军 1 回合减力 |
-| 召唤资格资源 | `RESOURCE_TSOD_SILVER_SOLDRIN_PATRON`「霜叶之契」/ Frostleaf Pact | 隐藏战略资源，地图不刷；脚本发给白银、塞西尔，认领后全部收回（§7） |
+| 召唤资格资源 | `RESOURCE_TSOD_SILVER_SOLDRIN_PATRON`「霜叶之契」/ Frostleaf Pact | 隐藏资源（artifact 类），地图不刷；脚本发给白银、塞西尔，认领后全部收回（§7） |
 | 同步命令名 | `TSOD_SILVER_SOLDRIN_SWITCH_TO_1..3` / `TSOD_SILVER_SOLDRIN_CAST_SKILL` | 走 `UnitCommandTypes.EXECUTE_SCRIPT` |
 
 ### 2.2 单位基础面板与时代成长
@@ -180,7 +180,7 @@
 ## 7. 召唤资格：白银帝国与塞西尔帝国专属（#47，已实现并实测）
 
 - **判定**：`Soldrin.IsPatronCiv` 比对 `PlayerConfigurations[i]:GetCivilizationTypeName()` 是否为 `CIVILIZATION_TSOD_SILVER_EMPIRE` 或 `CIVILIZATION_TSOD_CECIL_EMPIRE`。只比字符串，不建跨 mod 外键，不依赖塞西尔 mod。
-- **门禁**：召唤项目 `PrereqResource='RESOURCE_TSOD_SILVER_SOLDRIN_PATRON'`。资源是 `RESOURCECLASS_STRATEGIC`、`Frequency=0` 的隐藏资源，库存大于 0 才能开工（第四十一轮实测：两家对调库存，能否开工跟着对调）。资源没有 `Resource_Consumption` 行，库存上限为 0，顶栏不显示它。
+- **门禁**：召唤项目 `PrereqResource='RESOURCE_TSOD_SILVER_SOLDRIN_PATRON'`。资源是 `RESOURCECLASS_ARTIFACT`、`Frequency=0` 的隐藏资源（战略类会进交易列表，见 #58），库存大于 0 才能开工（第四十一轮实测：两家对调库存，能否开工跟着对调）。资源没有 `Resource_Consumption` 行，顶栏和报告页都不显示它。
 - **发放**（`Soldrin.GrantPatron`，幂等补到 1，并 `SetHeroDiscovered(iPlayer, iClass, true)`）：`Events.LoadScreenClose`（新局第一回合在脚本加载前就开始了）、`Events.CityAddedToMap`、每个 `GameEvents.PlayerTurnStarted`。任何玩家认领后 Game 属性 `TSOD_SOLDRIN_CLAIMED` 记下认领者，不再发放。
 - **收回**（`Soldrin.RevokePatrons`）：第一次登记到新英雄（召唤完成）时，所有白银、塞西尔玩家的库存清零，另一家的项目随之关闭。下时代的信仰召回只在原召唤城可买，由官方规则锁定。
 - **备选（未启用）**：若 `PrereqResource` 拦不住，改用只发给白银、塞西尔纪念碑城的内部建筑作 `RequiredBuilding`。实测主路线可用，备选没做。
