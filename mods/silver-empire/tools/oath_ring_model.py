@@ -31,8 +31,9 @@ MESHES = {
     'TSOD_OathRingColumns': ('TSOD_OathRingTile', ('TSOD_OathRing_ColumnMat', 'TSOD_OathRing_IvyMat')),
     'TSOD_OathRingMovie': ('TSOD_OathRingMovie', None),
 }
-# Hex apothem of the ring this model replaces, in game units; the footprint stays the same.
-FOOTPRINT = 162.0
+# Hex apothem of the exported ring, in game units. The official district tile outline
+# (DIS_SimpleHexOB) has apothem 220.8, so 210.6 leaves the stone edge inside the tile.
+FOOTPRINT = 210.6
 # The game culls back faces and the source renders do not. Triangles that can be seen from behind
 # from any of these directions (azimuth, elevation) get a reversed copy, pushed back by this much.
 VIEWS = [(a, e) for a in range(0, 360, 45) for e in (30, 50, 70)]
