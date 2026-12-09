@@ -1674,7 +1674,7 @@ Windows 要做：新增了三个文件（`UI/TsoDSE_Ledger.lua`、`UI/TsoDSE_Led
 ### #61 / #65 文本
 - #61：加载界面（`R1-loadscreen.png`）和文明 pedia 页的能力介绍没有“研究砌砖后…古代制造站”那句。
 - #65：古代制造站 pedia 页介绍只有“解锁建造者建造白银帝国特色改良设施古代制造站的能力，取代伐木场。+2 生产力。只能建在树林或雨林上。”；`Adjacency_YieldChanges` 里 `TsoDSE_SilverLumberMill_HalfProduction`（工业区，每 2 座相邻 +1 生产力）仍在。
-- 百科“白银帝国”概述页（`LOC_PEDIA_…`）里仍写“研究砌砖后可在树林和雨林上建造‘古代制造站’”，那是概述不是能力介绍，没动。
+- 百科“白银帝国”概述页（`TsoDSE_Text_Pedia.sql`）里同样的砌砖分句也已删（用户 12-09 要求），只剩“建造者研究神秘主义后即可植树”；只做了静态检查（`loc_audit` 290/290、`validate_mod` 0 错），没有实机看概述页。
 
 ### #62 / #63 取证（交 Windows）
 - #62 静谧花园 pedia：主图正常；右栏“要求 → 建筑”里“静谧花园记录”（内部载体建筑 `BUILDING_TSOD_SILVER_GARDEN_RIGHT`）显示“?”，`Lua.log` 有 `Couldn't set the icon to ICON_BUILDING_TSOD_SILVER_GARDEN_RIGHT`，`UserInterface.log` 有两条 DataError。缺的是这个载体建筑的图标定义和贴图。
