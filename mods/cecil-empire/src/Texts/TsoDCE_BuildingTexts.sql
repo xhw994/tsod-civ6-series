@@ -22,6 +22,7 @@ VALUES
     ),
     ('LOC_TSOD_CE_OBELISK_NO_SLOT', 'zh_Hans_CN', '没有空的巨作槽，改建已撤下'),
     ('LOC_TSOD_CE_OBELISK_BLOCKED', 'zh_Hans_CN', '此城已有魔能方尖碑'),
+    ('LOC_TSOD_CE_OBELISK_WORK_KEPT', 'zh_Hans_CN', '旧神方尖碑里的巨作没有空槽可移，暂不拆除'),
     ('LOC_DISTRICT_DISTRICT_1_FOOD', 'zh_Hans_CN', '+{1_num} [ICON_Food] 食物来自相邻{1_Num : plural 1?区域; other?区域;}。'),
     (
         'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_TSOD_MANA_OBELISK_CHAPTER_HISTORY_PARA_1',
@@ -56,6 +57,7 @@ VALUES
     ),
     ('LOC_TSOD_CE_OBELISK_NO_SLOT', 'No empty great work slot: rebuilding cancelled'),
     ('LOC_TSOD_CE_OBELISK_BLOCKED', 'This city already has a Magic Obelisk'),
+    ('LOC_TSOD_CE_OBELISK_WORK_KEPT', 'No empty great work slot: the Old God Obelisk stays for now'),
     ('LOC_DISTRICT_DISTRICT_1_FOOD', '+{1_num} [ICON_Food] Food from the adjacent {1_Num : plural 1?district; other?districts;}.'),
     (
         'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_TSOD_MANA_OBELISK_CHAPTER_HISTORY_PARA_1',

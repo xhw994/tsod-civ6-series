@@ -496,32 +496,6 @@ function OnDiplomaticQuarterConstructed(playerId, districtTypeId, _, _)
     end
 end
 
--- Secret Societies: a project cannot create the Magic Obelisk for a Voidsinger (the engine hands over an Old God
--- Obelisk instead), a script can. Both conversion projects have no CreateBuilding in this mode.
-local function OnObeliskProjectCompleted(playerId, cityId, projectId, _, _, _, isCancelled)
-    local tProject = GameInfo.Projects[projectId]
-    if not GameInfo.Buildings['BUILDING_OLD_GOD_OBELISK'] or isCancelled or not tProject then
-        return
-    end
-    local sProject = tProject.ProjectType
-    if sProject ~= 'PROJECT_TSOD_CE_CONVERT_OBELISK' and sProject ~= 'PROJECT_TSOD_CE_CONVERT_MONUMENT' then
-        return
-    end
-    local pCity = CityManager.GetCity(playerId, cityId)
-    local iNew = GameInfo.Buildings['BUILDING_TSOD_MANA_OBELISK'].Index
-    if pCity and not pCity:GetBuildings():HasBuilding(iNew) then
-        pCity:GetBuildQueue():CreateBuilding(iNew)
-        print('Magic Obelisk rebuilt in city ' .. pCity:GetID() .. ' by ' .. sProject)
-    end
-end
-
-local function OnObeliskNoSlotRequest(playerId, tParameters)
-    local pCity = CityManager.GetCity(playerId, tParameters.CityID)
-    if pCity then
-        Game.AddWorldViewText(playerId, Locale.Lookup('LOC_TSOD_CE_OBELISK_NO_SLOT'), pCity:GetX(), pCity:GetY(), 0)
-    end
-end
-
 -- One obelisk per city: removes sBuilding where the Magic Obelisk stands. Returns true if it removed one.
 local function RemoveBesideMagicObelisk(pCity, sBuilding)
     local tOther = GameInfo.Buildings[sBuilding]
@@ -535,6 +509,39 @@ local function RemoveBesideMagicObelisk(pCity, sBuilding)
     return false
 end
 
+-- Secret Societies: a project cannot create the Magic Obelisk for a Voidsinger (the engine hands over an Old God
+-- Obelisk instead), a script can. Both conversion projects have no CreateBuilding in this mode.
+local function OnObeliskProjectCompleted(playerId, cityId, projectId, _, _, _, isCancelled)
+    local tProject = GameInfo.Projects[projectId]
+    if not GameInfo.Buildings['BUILDING_OLD_GOD_OBELISK'] or isCancelled or not tProject then
+        return
+    end
+    local sProject = tProject.ProjectType
+    if sProject ~= 'PROJECT_TSOD_CE_CONVERT_OBELISK' and sProject ~= 'PROJECT_TSOD_CE_CONVERT_MONUMENT' then
+        return
+    end
+    local pCity = CityManager.GetCity(playerId, cityId)
+    if not pCity then
+        return
+    end
+    local iNew = GameInfo.Buildings['BUILDING_TSOD_MANA_OBELISK'].Index
+    if not pCity:GetBuildings():HasBuilding(iNew) then
+        pCity:GetBuildQueue():CreateBuilding(iNew)
+        print('Magic Obelisk rebuilt in city ' .. pCity:GetID() .. ' by ' .. sProject)
+    end
+    RemoveBesideMagicObelisk(pCity, 'BUILDING_MONUMENT')
+end
+
+-- Floating notice for a withdrawn conversion, or for an Old God Obelisk kept because of its great work.
+local function OnObeliskNoSlotRequest(playerId, tParameters)
+    local pCity = CityManager.GetCity(playerId, tParameters.CityID)
+    if pCity then
+        local sText = tParameters.Text == 'LOC_TSOD_CE_OBELISK_WORK_KEPT' and tParameters.Text
+            or 'LOC_TSOD_CE_OBELISK_NO_SLOT'
+        Game.AddWorldViewText(playerId, Locale.Lookup(sText), pCity:GetX(), pCity:GetY(), 0)
+    end
+end
+
 local function OnMagicObeliskConstructed(playerId, cityId, buildingId, _, _)
     if not CecilPlayersMap[playerId] or GameInfo.Buildings[buildingId].BuildingType ~= 'BUILDING_TSOD_MANA_OBELISK' then
         return
@@ -545,27 +552,48 @@ local function OnMagicObeliskConstructed(playerId, cityId, buildingId, _, _)
     end
 end
 
--- Catches what the UI script cannot, such as the AI. Not on construction events: the engine's own swap to the
--- Old God Obelisk may raise one while the Magic Obelisk is still there.
+-- This turn, by city: an Old God Obelisk removed and not refunded, and a refund waiting for its removal.
+local RemovedOldGods, RefundsDue = {}, {}
+
+local RefundYields = {
+    YIELD_GOLD = function(pPlayer, amount) pPlayer:GetTreasury():ChangeGoldBalance(amount) end,
+    YIELD_FAITH = function(pPlayer, amount) pPlayer:GetReligion():ChangeFaithBalance(amount) end,
+}
+
+-- Never removes an Old God Obelisk: it may hold a great work, and only the UI can read that.
 local function OnObeliskTurnBegin()
+    RemovedOldGods, RefundsDue = {}, {}
     for _, pPlayer in pairs(CecilPlayersMap) do
         for _, pCity in pPlayer:GetCities():Members() do
-            RemoveBesideMagicObelisk(pCity, 'BUILDING_OLD_GOD_OBELISK')
             RemoveBesideMagicObelisk(pCity, 'BUILDING_MONUMENT')
         end
     end
 end
 
--- The UI script took the Old God Obelisk off the queue, or saw it bought: undo the purchase and refund it.
+-- From the UI script. Remove=1: it has just read every slot of the Old God Obelisk as empty. Yield and Amount: what
+-- a bought one cost. The two may come in separate requests, in either order.
 local function OnObeliskBlockedRequest(playerId, tParameters)
-    local pCity = CityManager.GetCity(playerId, tParameters.CityID)
+    local ownerId = tParameters.OwnerID or playerId
+    local pCity = CityManager.GetCity(ownerId, tParameters.CityID)
     if not pCity then
         return
     end
-    if tParameters.Gold and RemoveBesideMagicObelisk(pCity, 'BUILDING_OLD_GOD_OBELISK') then
-        Players[playerId]:GetTreasury():ChangeGoldBalance(tParameters.Gold)
+    local key = ownerId .. ':' .. pCity:GetID()
+    local removed = tParameters.Remove == 1 and RemoveBesideMagicObelisk(pCity, 'BUILDING_OLD_GOD_OBELISK')
+    if removed then
+        RemovedOldGods[key] = true
     end
-    Game.AddWorldViewText(playerId, Locale.Lookup('LOC_TSOD_CE_OBELISK_BLOCKED'), pCity:GetX(), pCity:GetY(), 0)
+    if RefundYields[tParameters.Yield] and (tonumber(tParameters.Amount) or 0) > 0 then
+        RefundsDue[key] = { yield = tParameters.Yield, amount = tonumber(tParameters.Amount) }
+    end
+    local refund = RefundsDue[key]
+    if refund and RemovedOldGods[key] then
+        RefundYields[refund.yield](Players[ownerId], refund.amount)
+        RemovedOldGods[key], RefundsDue[key] = nil, nil
+    end
+    if ownerId == playerId and (removed or tParameters.Remove ~= 1) then
+        Game.AddWorldViewText(playerId, Locale.Lookup('LOC_TSOD_CE_OBELISK_BLOCKED'), pCity:GetX(), pCity:GetY(), 0)
+    end
 end
 
 function InitTsoDCecilEmpireTraits()

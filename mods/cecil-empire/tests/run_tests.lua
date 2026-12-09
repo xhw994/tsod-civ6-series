@@ -490,12 +490,15 @@ Complete('PROJECT_TSOD_CE_CONVERT_MONUMENT')
 check(created == 0, "convert: without the mode the project's CreateBuilding does the work")
 
 -- One obelisk per city ------------------------------------------------------------
-local tSlot, iGold, tTexts
-local function SlotSetup(aBuildings)
+local tSlot, iGold, iFaith, tTexts, iAsked
+local function SlotSetup(aBuildings, bNoMode)
     return function()
-        GameInfo.Buildings = InfoTable({ { BuildingType = 'BUILDING_TSOD_MANA_OBELISK' },
-            { BuildingType = 'BUILDING_MONUMENT' }, { BuildingType = 'BUILDING_OLD_GOD_OBELISK' } }, 'BuildingType')
-        tSlot, iGold, tTexts = {}, 0, {}
+        local aRows = { { BuildingType = 'BUILDING_TSOD_MANA_OBELISK' }, { BuildingType = 'BUILDING_MONUMENT' } }
+        if not bNoMode then table.insert(aRows, { BuildingType = 'BUILDING_OLD_GOD_OBELISK' }) end
+        GameInfo.Buildings = InfoTable(aRows, 'BuildingType')
+        GameInfo.Projects = InfoTable({ { ProjectType = 'PROJECT_TSOD_CE_CONVERT_OBELISK' },
+            { ProjectType = 'PROJECT_TSOD_CE_CONVERT_MONUMENT' } }, 'ProjectType')
+        tSlot, iGold, iFaith, tTexts = {}, 0, 0, {}
         for _, s in ipairs(aBuildings) do tSlot[s] = true end
         local pCity = {
             GetID = function() return 5 end, GetX = function() return 1 end, GetY = function() return 1 end,
@@ -503,36 +506,114 @@ local function SlotSetup(aBuildings)
                 HasBuilding = function(_, i) return tSlot[GameInfo.Buildings[i].BuildingType] == true end,
                 RemoveBuilding = function(_, i) tSlot[GameInfo.Buildings[i].BuildingType] = nil end,
             } end,
+            GetBuildQueue = function()
+                return { CreateBuilding = function(_, i) tSlot[GameInfo.Buildings[i].BuildingType] = true end }
+            end,
         }
         Players[0].cities = { pCity }
         Players[0].GetCities = function() return { Members = function() return ipairs({ pCity }) end } end
         Players[0].GetTreasury = function() return { ChangeGoldBalance = function(_, n) iGold = iGold + n end } end
-        CityManager = { GetCity = function() return pCity end }
+        Players[0].GetReligion = function() return { ChangeFaithBalance = function(_, n) iFaith = iFaith + n end } end
+        CityManager = { GetCity = function(iOwner) iAsked = iOwner; return pCity end }
         Locale = { Lookup = function(s) return s end }
         Game.AddWorldViewText = function(_, s) table.insert(tTexts, s) end
     end
 end
+local BOTH = { 'BUILDING_TSOD_MANA_OBELISK', 'BUILDING_OLD_GOD_OBELISK' }
+local function Blocked(tParameters)
+    tParameters.CityID = 5
+    Fire('GameEvents.TsoDCE_ObeliskBlocked', 0, tParameters)
+end
+local function Gold() return { Remove = 1, Yield = 'YIELD_GOLD', Amount = 240 } end
+local function Faith() return { Remove = 1, Yield = 'YIELD_FAITH', Amount = 120 } end
 
 Load(SlotSetup({ 'BUILDING_TSOD_MANA_OBELISK', 'BUILDING_MONUMENT' }))
 Fire('GameEvents.BuildingConstructed', 0, 5, GameInfo.Buildings.BUILDING_TSOD_MANA_OBELISK.Index, 0, true)
 check(not tSlot.BUILDING_MONUMENT and tSlot.BUILDING_TSOD_MANA_OBELISK, 'one obelisk: building the Magic Obelisk removes the Monument')
 
-Load(SlotSetup({ 'BUILDING_TSOD_MANA_OBELISK', 'BUILDING_OLD_GOD_OBELISK' }))
+Load(SlotSetup({ 'BUILDING_TSOD_MANA_OBELISK', 'BUILDING_OLD_GOD_OBELISK', 'BUILDING_MONUMENT' }))
 Fire('GameEvents.BuildingConstructed', 0, 5, GameInfo.Buildings.BUILDING_OLD_GOD_OBELISK.Index, 0, true)
 check(tSlot.BUILDING_OLD_GOD_OBELISK, 'one obelisk: a construction event leaves the Old God Obelisk to the other paths')
 Fire('Events.TurnBegin')
-check(not tSlot.BUILDING_OLD_GOD_OBELISK and tSlot.BUILDING_TSOD_MANA_OBELISK, 'one obelisk: turn start removes the Old God Obelisk')
+check(tSlot.BUILDING_OLD_GOD_OBELISK, 'one obelisk: turn start never removes the Old God Obelisk')
+check(not tSlot.BUILDING_MONUMENT and tSlot.BUILDING_TSOD_MANA_OBELISK, 'one obelisk: turn start removes the Monument')
 
 Load(SlotSetup({ 'BUILDING_OLD_GOD_OBELISK' }))
-Fire('Events.TurnBegin')
-check(tSlot.BUILDING_OLD_GOD_OBELISK, 'one obelisk: a Voidsinger city without the Magic Obelisk keeps its own')
+Blocked(Gold())
+check(tSlot.BUILDING_OLD_GOD_OBELISK and iGold == 0, 'one obelisk: a Voidsinger city without the Magic Obelisk keeps its own')
 
-Load(SlotSetup({ 'BUILDING_TSOD_MANA_OBELISK', 'BUILDING_OLD_GOD_OBELISK' }))
-Fire('GameEvents.TsoDCE_ObeliskBlocked', 0, { CityID = 5, Gold = 240 })
-check(not tSlot.BUILDING_OLD_GOD_OBELISK and iGold == 240 and tTexts[1] == 'LOC_TSOD_CE_OBELISK_BLOCKED',
-    'one obelisk: a bought Old God Obelisk is removed and refunded')
-Fire('GameEvents.TsoDCE_ObeliskBlocked', 0, { CityID = 5, Gold = 240 })
-check(iGold == 240, 'one obelisk: no refund without a building to remove')
+Load(SlotSetup({ 'BUILDING_OLD_GOD_OBELISK', 'BUILDING_MONUMENT' }))
+Complete('PROJECT_TSOD_CE_CONVERT_MONUMENT')
+check(tSlot.BUILDING_TSOD_MANA_OBELISK and tSlot.BUILDING_OLD_GOD_OBELISK and not tSlot.BUILDING_MONUMENT,
+    'convert: beside an Old God Obelisk the Monument project still builds the Magic Obelisk and clears the Monument')
+
+Load(SlotSetup(BOTH))
+Blocked(Gold())
+check(not tSlot.BUILDING_OLD_GOD_OBELISK and iGold == 240 and iFaith == 0 and tTexts[1] == 'LOC_TSOD_CE_OBELISK_BLOCKED',
+    'refund: a bought Old God Obelisk is removed and refunded')
+Blocked(Gold())
+check(iGold == 240 and #tTexts == 1, 'refund: once per removed building')
+
+Load(SlotSetup(BOTH))
+Blocked(Faith())
+check(not tSlot.BUILDING_OLD_GOD_OBELISK and iFaith == 120 and iGold == 0, 'refund: a faith purchase is refunded in faith')
+
+Load(SlotSetup(BOTH))
+Blocked({ Remove = 1 })
+Blocked(Faith())
+check(iFaith == 120 and iGold == 0, 'refund: paid when the removal request came first')
+Blocked(Faith())
+check(iFaith == 120, 'refund: and only once')
+
+Load(SlotSetup(BOTH))
+Blocked({ Yield = 'YIELD_FAITH', Amount = 120 })
+check(tSlot.BUILDING_OLD_GOD_OBELISK and iFaith == 0, 'refund: without Remove nothing is removed or paid')
+Blocked({ Remove = 1 })
+check(not tSlot.BUILDING_OLD_GOD_OBELISK and iFaith == 120, 'refund: paid when the refund request came first')
+Blocked({ Remove = 1 })
+check(iFaith == 120, 'refund: a repeated removal request pays nothing')
+
+Load(SlotSetup(BOTH))
+Blocked({ Remove = 1 })
+Fire('Events.TurnBegin')
+Blocked(Faith())
+check(iFaith == 0, 'refund: a removal of an earlier turn is not paid')
+
+Load(SlotSetup(BOTH))
+Blocked({ Remove = 1 })
+check(not tSlot.BUILDING_OLD_GOD_OBELISK and iGold == 0 and iFaith == 0 and #tTexts == 1,
+    'one obelisk: removal without refund')
+
+Load(SlotSetup(BOTH))
+Blocked({})
+check(tSlot.BUILDING_OLD_GOD_OBELISK and tTexts[1] == 'LOC_TSOD_CE_OBELISK_BLOCKED',
+    'one obelisk: the queue notice leaves the building alone')
+
+Load(SlotSetup(BOTH))
+Blocked({ Remove = 1, OwnerID = 1 })
+check(iAsked == 1 and not tSlot.BUILDING_OLD_GOD_OBELISK and #tTexts == 0, "one obelisk: OwnerID removes an AI city's, silently")
+
+for _, tBad in ipairs({ { 'YIELD_SCIENCE', 240 }, { 'YIELD_GOLD', 0 }, { 'YIELD_GOLD', -240 }, { 'YIELD_FAITH' } }) do
+    Load(SlotSetup(BOTH))
+    Blocked({ Remove = 1, Yield = tBad[1], Amount = tBad[2] })
+    check(not tSlot.BUILDING_OLD_GOD_OBELISK and iGold == 0 and iFaith == 0,
+        'refund: nothing for ' .. tBad[1] .. ' ' .. tostring(tBad[2]))
+end
+
+Load(SlotSetup(BOTH))
+Fire('GameEvents.TsoDCE_ObeliskNoSlot', 0, { CityID = 5 })
+Fire('GameEvents.TsoDCE_ObeliskNoSlot', 0, { CityID = 5, Text = 'LOC_TSOD_CE_OBELISK_WORK_KEPT' })
+Fire('GameEvents.TsoDCE_ObeliskNoSlot', 0, { CityID = 5, Text = 'LOC_SOMETHING_ELSE' })
+check(tTexts[1] == 'LOC_TSOD_CE_OBELISK_NO_SLOT' and tTexts[2] == 'LOC_TSOD_CE_OBELISK_WORK_KEPT'
+    and tTexts[3] == 'LOC_TSOD_CE_OBELISK_NO_SLOT', 'notice: NO_SLOT by default, WORK_KEPT on request, nothing else')
+
+Load(SlotSetup({ 'BUILDING_TSOD_MANA_OBELISK', 'BUILDING_MONUMENT' }, true))
+Complete('PROJECT_TSOD_CE_CONVERT_MONUMENT')
+check(tSlot.BUILDING_MONUMENT, "no mode: a completed project is left to the engine")
+Blocked(Faith())
+Fire('Events.TurnBegin')
+check(not tSlot.BUILDING_MONUMENT and tSlot.BUILDING_TSOD_MANA_OBELISK and iGold == 0 and iFaith == 0 and #tTexts == 0,
+    'no mode: only the Monument goes, with no refund and no notice')
 
 -- No Cecil player in the game ------------------------------------------------------
 Load(function()
