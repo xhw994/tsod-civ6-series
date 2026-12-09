@@ -351,7 +351,17 @@ def _amorn_constellation(out_size: int, target_w: int, cy_frac: float,
     star_layer = Image.new('RGBA', (S, S), (255, 255, 255, 255))
     star_layer.putalpha(ImageChops.lighter(ImageChops.lighter(lights, dot_glow), ImageChops.lighter(sp, sp_glow)))
     canvas.alpha_composite(star_layer)
-    return canvas.convert('RGBa').resize((out_size, out_size), Image.LANCZOS).convert('RGBA')
+    out = canvas.convert('RGBa').resize((out_size, out_size), Image.LANCZOS).convert('RGBA')
+    # Re-center the final ink bbox (including sparkle) cleanly on the requested (cx=0.5, cy=cy_frac) target.
+    bbox = out.getchannel('A').point(lambda v: 255 if v > 16 else 0).getbbox()
+    if bbox is not None:
+        crop_out = out.crop(bbox)
+        centered = Image.new('RGBA', (out_size, out_size), (255, 255, 255, 0))
+        dx = round((out_size - crop_out.width) / 2.0)
+        dy = round(out_size * cy_frac - crop_out.height / 2.0)
+        centered.alpha_composite(crop_out, (dx, dy))
+        return centered
+    return out
 
 
 def _amorn_solid(size: int, fill: float) -> Image.Image:
@@ -368,14 +378,12 @@ def _amorn_solid(size: int, fill: float) -> Image.Image:
 
 
 def religion(out: Path) -> dict:
-    """Amorn religion icons: 22/50 solid white; 100/270 thin constellation line-art scaled clear of title text."""
-    # In ReligionScreen.xml, PendingReligionImage (270x270) sits at C,C offset (-280,0) on a 250px panel, while
-    # PendingReligionTitle sits at offset (-280,+50) -> top of title text is at y~172 inside the 270 canvas.
+    """Amorn religion icons: 22/50 solid white; 100/270 centered thin constellation line-art (#55 #63)."""
     imgs = {
         22: _amorn_solid(22, 0.86),
         50: _amorn_solid(50, 0.84),
         100: _amorn_constellation(100, target_w=76, cy_frac=0.50, stroke_px=1.35, dot_r=1.0, sparkle_len=7.0),
-        270: _amorn_constellation(270, target_w=156, cy_frac=96.0 / 270.0, stroke_px=2.1, dot_r=1.75, sparkle_len=14.5),
+        270: _amorn_constellation(270, target_w=160, cy_frac=0.50, stroke_px=2.1, dot_r=1.75, sparkle_len=14.5),
     }
     return {f'{RELIGION_ATLAS}_{s}': art_pipeline.emit(im, f'{RELIGION_ATLAS}_{s}', out) for s, im in imgs.items()}
 
