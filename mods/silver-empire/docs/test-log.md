@@ -1598,3 +1598,34 @@ Dylan 的决定：#42 圣殿坠毁定为方案 A（脚本爆炸，中心在圣�
 
 静态：`validate_mod` 0 错 0 提示；`loc_audit` 通过；`modifier_lint` 0 错；`lua_lint` 0 错；桩测试 featurekeep 15、greeting 14、run 95、soldrin 92、v2 34、wp6_wp8 96、wp7_ui 33、wp7_wp4 104 全过；`wp9_ai_tests` 的 `GetRouteType` 桩缺失是以前就有的（圣殿坠毁），与本轮无关。
 Windows 要做：下次构建带上这两处 SQL 即可（没有新增文件，不用重跑 `gen_civ6proj`）；Windows 现装的旧包在交易界面仍会看到这两个资源。
+
+## 2026-12-09 第四十四轮：#60 白银账本进「报告列表」（Linux 盒子，Steam 离线）
+
+起因：用户要把白银账本放进顶栏「报告列表」菜单。账本的按钮和面板此前已删（#12），数值只写日志；这一轮新做入口和窗口，数据仍是 `TsoDSE_Accounting.lua` 写进玩家属性的那七个值。
+
+### 查到的做法
+- 官方报告列表是 `Base/Assets/UI/PartialScreens/ReportsList.lua`（上下文 ID `ReportsList`，栈 `EmpireReportsStack`、`GlobalReportsStack`），没有给 mod 的扩展点。
+- 截图里的「⚡专属」不是通用入口：它是 Better Report Screen（工坊 1312585482）的 `REPORT_EMPIRE_CITIES2` 页，原文 `[ICON_Power]Cities`，被中文汉化包译成「[ICON_Power] 专属」。
+- 社区通用做法是 Infixo 的 ReportsList Loader（RLL）：`ReplaceUIScript` 替换整个 `ReportsList` 上下文，按表 `RLLReports` 重建按钮；Better Report Screen、Real Era Tracker、Real Governor Inspector、Greatest Cities 四个工坊 mod 带着逐字节相同的两份文件。缺点：仍替换官方文件，入口对所有文明可见。
+- 采用的做法（不替换任何文件，与 RLL 可同开）：`UI/TsoDSE_Ledger.lua/.xml` 里的按钮在 `Events.LoadScreenClose` 用 `ContextPtr:LookUpControl("/InGame/ReportsList/EmpireReportsStack")` + `ChangeParent` 挪进帝国栏末尾，只对白银玩家显示；点击先关列表再开账本窗口。
+
+### 窗口
+居中小窗口，三栏：先祖林地（额外旅游业绩）；监视塔（完好的监视塔、被观察到的主要文明、全国旅游业绩加成 %）；神圣盟约（宣布友谊或结盟的主要文明 +1、其中结盟的 +2、被监视塔观察到的 +1、每回合外交支持 = F + 2A + B）。注意 `FAVOR_F` 含同盟文明（`DiplomacyInputs` 里 `bAllied or bFriend` 都计入）。属性没设过按 0 显示；每次打开和窗口开着时每回合开始刷新。
+
+### 实机（盒子，神级、标准速度、盘古、DUEL 小图；证据 `~/Workspace/acceptance-silver-60/`）
+包：`mods-cooked` 盖上当前 `src` 的脚本、SQL、文本、新增的账本 UI 与补了动作的 `.modinfo`。
+
+| 项 | 结果 |
+|---|---|
+| 局 A 只开白银：日志 | `Ledger UI: ready` 一次；`button moved into the Reports list` 在 LoadScreenClose 后只一次；没有 `stack not found`；Runtime Error 0 |
+| 局 A：菜单 | 帝国栏 收益、资源、城市现状、小道消息、白银账本，账本在末尾，样式一致，背景高度合适；全球栏仍是资源；各官方按钮都能打开、关闭 |
+| 局 A：窗口 | 报告列表关闭、窗口居中；标签没有截断；右上 X 与 Esc 都能关，再开可以；开着时触发城邦、世界排名的打开事件，窗口自动关；开着时点报告图标，窗口关、列表开；窗口开着按一次 Esc 关窗，再按一次出游戏菜单 |
+| 局 A：数值 | 属性直接设值后逐行与窗口一致（24/2/2/16%/3/1/7 与 1234/15/12/100/11/10/345 两组，千位分隔正常）；窗口开着过回合自动刷新（结算把属性重写成 0） |
+| 局 A：存读档 | 读档后按钮再挪一次，仍在帝国栏末尾，窗口能开，Runtime Error 0 |
+| 局 B 人类图拉真、AI 白银 | 列表没有账本，高度比局 A 少一个按钮，Runtime Error 0 |
+| 局 C 白银 + Better Report Screen | RLL 先加载（日志第 147 行），白银上下文第 183 行，按钮挪动第 202 行；帝国栏依次 收益、资源、Cities、小道消息、外交协议、单位、政策、城邦、[⚡] Cities、白银账本，账本在末尾，背景高度容纳全部；账本能开、X 和 Esc 能关；BRS 的收益、外交协议、单位页能开能关，之后账本仍可用；存读档后两边按钮都在；`Lua.log` 无相关错误 |
+| 日志 | `Database.log`、`Modding.log`、`UserInterface.log` 无账本相关错误；`Modding.log` 里 `TsoDSE_IG_UI_Ledger` 和 `Texts/TsoDSE_Text_Ledger.sql` 正常加载 |
+
+没测：自然数据（真实友谊、监视塔、「保护地球」、先祖林地）下的非零值，只验证了“窗口按属性显示”；英文界面标签；窗口与外交、弹窗等全屏界面叠放时是否随之隐藏；联机。盒子上没有中文汉化包，所以 BRS 的城市 2 按钮显示为英文 `[⚡] Cities`，不是「专属」。
+静态：`validate_mod` 0 错 0 提示；`loc_audit` 通过（290 个 tag，中英各 290）；`lua_lint` 0 错（新增 2 条 `LocalPlayerChanged`、`LocalPlayerTurnBegin` 的联机提示，UI 脚本误报）；`modifier_lint` 0 错；桩测试 `ledger_ui_tests` 59/59，其余白银测试照常全过（`wp9_ai_tests` 的 `GetRouteType` 桩缺失是旧问题）。
+Windows 要做：新增了三个文件（`UI/TsoDSE_Ledger.lua`、`UI/TsoDSE_Ledger.xml`、`Texts/TsoDSE_Text_Ledger.sql`），`.civ6proj` 已重新生成；Windows 上 `git pull` 后跑 `python tools/gen_civ6proj.py --check`（应显示 up to date）再重新构建，旧包里没有这个入口。

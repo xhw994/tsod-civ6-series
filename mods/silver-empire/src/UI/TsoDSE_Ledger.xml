@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Context>
+  <!-- Entry for the official Reports list: same size and style as the list's own buttons (ReportButtonInstance in ReportsList.xml).
+       Hidden here; TsoDSE_Ledger.lua moves it into the list's empire stack and shows it to Silver players. -->
+  <GridButton ID="LedgerButton" Size="160,34" Style="TabButton" FontSize="14" TextOffset="0,2" Hidden="1"/>
+
+  <!-- The window: official dialog frame (as in EspionageEscape.xml), centered; moved under PartialScreens when first opened. -->
+  <Grid ID="Window" Anchor="C,C" Size="auto,auto" Style="DropShadow2" Color="255,255,255,200" AutoSizePadding="25,25" ConsumeMouse="1" Hidden="1">
+    <Grid Size="600,auto" Anchor="C,C" Style="WindowFrameTitle" AutoSizePadding="0,15">
+      <Container Size="parent,38" Anchor="C,T" Offset="0,4">
+        <Label Style="WindowHeader" Anchor="C,C" String="{LOC_TSOD_SILVER_LEDGER_TITLE:upper}"/>
+      </Container>
+      <Button ID="CloseButton" Anchor="R,T" Offset="0,0" Style="CloseButtonSmall"/>
+
+      <Stack Anchor="C,T" Offset="0,50" StackGrowth="Down" Padding="2">
+        <!-- Ancestral Forest -->
+        <Grid Style="DivHeader" Size="540,24" Color="85,137,151,220" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="C,C" String="LOC_TSOD_SILVER_LEDGER_GROVE_HEADER"/>
+        </Grid>
+        <Container Size="540,24" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="L,C" String="LOC_TSOD_SILVER_LEDGER_GROVE_TOTAL"/>
+          <Label ID="GroveTotalValue" Style="BodyTextDark16" Anchor="R,C" String="0"/>
+        </Container>
+        <Container Size="5,5"/>
+
+        <!-- Watchtowers -->
+        <Grid Style="DivHeader" Size="540,24" Color="85,137,151,220" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="C,C" String="LOC_TSOD_SILVER_LEDGER_TOWER_HEADER"/>
+        </Grid>
+        <Container Size="540,24" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="L,C" String="LOC_TSOD_SILVER_LEDGER_TOWER_COUNT"/>
+          <Label ID="TowerCountValue" Style="BodyTextDark16" Anchor="R,C" String="0"/>
+        </Container>
+        <Container Size="540,24" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="L,C" String="LOC_TSOD_SILVER_LEDGER_TOWER_OBSERVED"/>
+          <Label ID="TowerObservedValue" Style="BodyTextDark16" Anchor="R,C" String="0"/>
+        </Container>
+        <Container Size="540,24" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="L,C" String="LOC_TSOD_SILVER_LEDGER_TOWER_YIELD"/>
+          <Label ID="TowerYieldValue" Style="BodyTextDark16" Anchor="R,C" String="0"/>
+        </Container>
+        <Container Size="5,5"/>
+
+        <!-- Sacred Alliance -->
+        <Grid Style="DivHeader" Size="540,24" Color="85,137,151,220" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="C,C" String="LOC_TSOD_SILVER_LEDGER_COVENANT_HEADER"/>
+        </Grid>
+        <Container Size="540,24" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="L,C" String="LOC_TSOD_SILVER_LEDGER_FAVOR_FRIENDS"/>
+          <Label ID="FavorFriendsValue" Style="BodyTextDark16" Anchor="R,C" String="0"/>
+        </Container>
+        <Container Size="540,24" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="L,C" String="LOC_TSOD_SILVER_LEDGER_FAVOR_ALLIES"/>
+          <Label ID="FavorAlliesValue" Style="BodyTextDark16" Anchor="R,C" String="0"/>
+        </Container>
+        <Container Size="540,24" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="L,C" String="LOC_TSOD_SILVER_LEDGER_FAVOR_OBSERVED"/>
+          <Label ID="FavorObservedValue" Style="BodyTextDark16" Anchor="R,C" String="0"/>
+        </Container>
+        <Container Size="540,24" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="L,C" String="LOC_TSOD_SILVER_LEDGER_FAVOR_TOTAL"/>
+          <Label ID="FavorTotalValue" Style="BodyTextDark16" Anchor="R,C" String="0"/>
+        </Container>
+      </Stack>
+    </Grid>
+  </Grid>
+</Context>
