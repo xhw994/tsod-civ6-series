@@ -27,6 +27,10 @@
 
 #58：两个隐藏资源的资源类 SQL 改成了 artifact 类（`TsoDSE_Ranger.sql`、`TsoDSE_Compat_Heroes.sql`），下次构建带上即可，没有新增文件；Windows 现装的旧包在交易界面仍会列出这两个资源。
 
+#62（静谧花园 pedia 缺图）：缺的是内部载体建筑 `BUILDING_TSOD_SILVER_GARDEN_RIGHT`（“静谧花园记录”，静谧花园的前置建筑）的图标 `ICON_BUILDING_TSOD_SILVER_GARDEN_RIGHT`，pedia 右栏“要求”里显示“?”；出一套图标并登记，或用 `IconAliases` 借静谧花园图标。详见 issue #62。
+
+#63（自然之神 pedia 图标没摆正）：`ICON_ATLAS_TSOD_SILVER_RELIGION_270` 贴图里线稿比画布中心偏上约 39.5 像素（14.6%），水平居中；把线稿垂直居中重出 270 贴图，其余尺寸不动。详见 issue #63。
+
 石环的 6 张 `_FOW` 贴图在 `TsoDSE_UITextures.xlp` 和 `src/Textures/` 里保留，没有图标引用。⑪ 派生的宗教透镜和战略视图符号首版可不做。
 
 ## 二、盒子上还能测或做的
@@ -42,7 +46,7 @@
 | 领袖头像（#29） | 选文明列表、顶栏、外交界面的小头像：脸在圆框正中 |
 | 外交立绘三态（#31） | 平静、微笑、愤怒：头发边缘没有暗边或灰晕，脸部没有接缝 |
 | 石环图标描边（#35） | 生产列表、百科、奇观完工弹窗里的图标有深色描边，小尺寸也看得见 |
-| 载入旁白（#32） | 以贝尔塞提娅开新局和读档：`Lua.log` 有 `TsoDSE_DawnSpeech: narration started`，且在进入游戏之前；点“开始游戏”后旁白停。有没有声音、音量是否与原版相近要用户听（英文与简体中文音频语言各一次） |
+| 载入旁白（#32、#64） | 语音库 `TsoDSE_Speech.bnk`、`TsoDSEBanks.ini` 和 `UI/TsoDSE_DawnSpeech.lua` 变了（没有新文件），要先在 Windows 重新构建并同步。盒子已用录音核对英文、简体中文、繁体中文三种音频语言与读档的时间轴（原版时代句、停约 1 秒、女皇旁白，两段不重叠，点“开始游戏”后停）；还要用户听一遍音量与听感，并用一种别的音频语言确认只有时代句。`Lua.log` 有 `TsoDSE_DawnSpeech: narration started era=… lang=… event=…` |
 
 圣殿 `45920ee` 构建已通过第三十轮实机复验（[test-log](test-log.md)）：能显示、有贴图、`Renderer.log` 无报错、远程攻击和阵亡动画正常、肖像正常。还没看的：
 

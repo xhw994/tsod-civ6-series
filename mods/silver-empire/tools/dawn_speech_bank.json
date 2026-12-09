@@ -2,6 +2,7 @@
   "bank": "TsoDSE_Speech",
   "ini": "TsoDSEBanks.ini",
   "title": "Silver Empire",
+  "section": "Menu",
   "seed_prefix": "tsodse_dawn_",
   "platforms": [
     "Windows",
@@ -16,6 +17,9 @@
     {
       "event": "Play_TSOD_SILVER_DAWN_SPEECH",
       "stop": "Stop_TSOD_SILVER_DAWN_SPEECH",
+      "after_dawn_era": {
+        "gap_ms": 1000
+      },
       "tag": "dawn",
       "wems": {
         "en": "../SourceAudio/SILVER_Dawn_EN.wav",

@@ -1629,3 +1629,58 @@ Windows 要做：下次构建带上这两处 SQL 即可（没有新增文件，�
 没测：自然数据（真实友谊、监视塔、「保护地球」、先祖林地）下的非零值，只验证了“窗口按属性显示”；英文界面标签；窗口与外交、弹窗等全屏界面叠放时是否随之隐藏；联机。盒子上没有中文汉化包，所以 BRS 的城市 2 按钮显示为英文 `[⚡] Cities`，不是「专属」。
 静态：`validate_mod` 0 错 0 提示；`loc_audit` 通过（290 个 tag，中英各 290）；`lua_lint` 0 错（新增 2 条 `LocalPlayerChanged`、`LocalPlayerTurnBegin` 的联机提示，UI 脚本误报）；`modifier_lint` 0 错；桩测试 `ledger_ui_tests` 59/59，其余白银测试照常全过（`wp9_ai_tests` 的 `GetRouteType` 桩缺失是旧问题）。
 Windows 要做：新增了三个文件（`UI/TsoDSE_Ledger.lua`、`UI/TsoDSE_Ledger.xml`、`Texts/TsoDSE_Text_Ledger.sql`），`.civ6proj` 已重新生成；Windows 上 `git pull` 后跑 `python tools/gen_civ6proj.py --check`（应显示 up to date）再重新构建，旧包里没有这个入口。
+
+## 2026-12-09 第四十五轮：#61 #64 #65 与 #62 #63 取证（Linux 盒子，Steam 离线）
+
+包：`mods-cooked` + 当前 `src`（`rsync -rc --existing`），Deity、标准速度、盘古（小地图）、`RULESET_EXPANSION_2`，经调试端口 `HostGame` 开局。语音用 `pw-record` 录 PipeWire 的 Dummy Output 监听，0.1 秒窗口算 RMS，旁白起点用 `SourceAudio/SILVER_Dawn_{EN,ZH}.wav` 与录音的包络互相关定位。录音时 Music、SFX、Ambience 音量设 0 只留语音（最后一轮另开全音量对照）。证据在盒子 `~/Workspace/acceptance-1209-voice/` 与 `fix/`、`fix2/`（`.wav`、`.events`、`-Lua.log`、`analyze.py`）。
+
+### #64 加载界面语音
+
+**基线（修前）**：英文音频语言、古代开局。罗马：时代句 19.3 秒、间隔约 1.0 秒、文明段 26.2 秒；塞西尔（`PlayDawnOfManAudio=1`）只有时代句 19.3 秒；**白银全程无声**，只有点击和进游戏两个 0.4 秒音效，Lua.log 有 `narration started` 但没有任何音频报错。
+- 时代句不响：`PlayDawnOfManAudio=0`，官方 `LoadScreen.lua` 第 353 行起整段跳过，时代句和文明段都不播。
+- 旁白不响：库放 `[InGame]` 段时，事件在 InGame 上下文载入那一刻发出被引擎丢掉；同一事件在 `LoadGameViewStateDone`（约晚 15.6 秒）或进游戏后再发就响。bank 与 wem 本身没坏（进游戏后 `UI.PlaySound` 响满 34.5 秒）。
+
+**定位（实验都在白银、英文、古代）**
+
+| 实验 | ini 段 | 发出时机 | 结果 |
+|---|---|---|---|
+| 库放 `[Global]` | Global | 上下文载入时、进游戏后补发 | 都无声：模组 ini 的 `[Global]` 段库不载入 |
+| 库放 `[InGame]` | InGame | 上下文载入时 | 无声 |
+| 同上 | InGame | 进游戏后 / `LoadGameViewStateDone` 时 | 有声 |
+| `[Menu]` `[2D]` `[3D]` `[FMV]` 同时放库，不手动载入 | 四段 | 上下文载入时 | 无声 |
+| `[Menu]` + `UI.LoadSoundBankGroup(1)` | Menu | 上下文载入时（同一帧先载入再播） | **有声** |
+
+加载界面期间调试端口没有可用状态，`ContextPtr:SetUpdate` 也不 tick，所以延迟只能放在语音库里。官方 `TutorialUIRoot.lua` 985/1016、`EndGameMenu.lua` 763/332 就是这样按需载入和卸载库组（组号按 `Banks.ini` 段顺序：Global 0、Menu 1、InGame 2、2D 3、3D 4、FMV 5）。
+
+**做法（方案 F）**：`PlayDawnOfManAudio` 仍为 0；`UI/TsoDSE_DawnSpeech.lua` 在 InGame 上下文载入时先 `UI.LoadSoundBankGroup(1)`，设三个声音开关并播 `Play_DawnOfMan_Speech`（只出时代句，文明段无开关值静音），再按音频语言和开始时代播变体事件 `Play_TSOD_SILVER_DAWN_SPEECH_<LANG>_<ERA>`（读档取 `UI.GetSaveGameMetaData()` 的 `HostEra`）；`LoadScreenClose` 时先发两个 Stop 再 `UI.UnloadSoundBankGroup(1)`。语音库由套件 `quote_bank.py` 的 `section: "Menu"` 与 `after_dawn_era: {gap_ms: 1000}` 生成：3 种语言 × 9 个时代共 27 个变体，每个变体 sound 的属性 0x3B（初始延迟，秒）= 原版该语言该时代时长 + 1.0；停止动作作用在底层 mixer，库 3155 字节，wem 不变。原版时代句时长（秒，英/简中/繁中）：古代 19.285/17.890/19.015，古典 19.575/16.766/25.101，中世纪 23.192/23.067/26.483，文艺复兴 26.059/26.788/31.948，工业 24.279/22.131/28.483，现代 31.864/29.022/31.144，原子 22.897/17.748/21.479，信息 26.431/22.334/26.707，未来 27.169/27.224/38.616。
+- 设计取舍（记在 #64）：时代句比原版开播晚几秒，因为 InGame 上下文在加载界面之后才载入（盒子上约 6 到 9 秒），换来两段间隔精确 1 秒、与机器快慢无关。备选 G：时代句照原版时刻开播，旁白在上下文载入时发出，间隔随机器变化；两者库相同，只差 Lua 两行。
+
+**交付版实测**
+
+| 轮 | 条件 | 时代句 | 旁白起点−时代句起点 | 旁白长 | 结果 |
+|---|---|---|---|---|---|
+| R1 | English(US)、古代 | 82.5–101.8（19.3） | 20.24（预期 20.3±0.4） | 34.5 | 通过，不重叠 |
+| R2 | Chinese(PRC)、古代 | 16.4 可听（预期 17.89 含尾部静音） | 18.38（预期 18.9） | 31.5 | 通过；起点比预期早 0.5 秒，在时代句头部静音被门限漏掉的量级内，两段不重叠 |
+| R2 | Chinese(Taiwan)、古代 | 18.7 | 19.88（预期 20.0） | 31.5 | 通过 |
+| R3 | English、中世纪新局 | 23.3（预期 23.19） | 24.2（预期 24.2） | 34.5 | 通过；存档写出、读档后两段都响、进游戏正常 |
+| R4 | 加载界面按 Escape | — | — | — | 通过：旁白取消后 100 秒无声、进游戏 60 秒内不冒出；时代句仅弱证（按钮出现时它已快念完），库组卸载无报错 |
+| R5 | 白银 mod 开着，开罗马 | 19.3 | 间隔 0.9–1.0，罗马文明段 26.3 | — | 通过，与基线一致 |
+
+- 读档时日志 `era=RENAISSANCE`：存档元数据的 `HostEra` 是文艺复兴，而存档里的开始时代和当前时代都是中世纪（回合 136）。官方 `LoadScreen.lua` 用同一个 `HostEra`，加载界面的时代介绍文字也是文艺复兴，所以与原版一致，这是游戏自己的行为。
+- 音乐、音效全开对照：库组卸载后进游戏 5 到 70 秒的声音量级与罗马局相同（RMS 0.005–0.009 对 0.005–0.008），没有可见的声音丢失；没有在录音里单独辨认音乐。
+- Japanese（只发时代句）上一轮测过，日志 `event=nil`、只有时代句；本轮交付版没再测。
+- 日志：Lua.log 无本 mod 报错，无 `LoadSoundBankGroup` 相关报错；Modding.log 有 `UpdateAudio - Loading Platforms/Windows/Audio/TsoDSEBanks.ini`。Database.log 里每次载入都有的 Localization UNIQUE 约束冲突不带 mod 名，没有追查。
+
+### #61 / #65 文本
+- #61：加载界面（`R1-loadscreen.png`）和文明 pedia 页的能力介绍没有“研究砌砖后…古代制造站”那句。
+- #65：古代制造站 pedia 页介绍只有“解锁建造者建造白银帝国特色改良设施古代制造站的能力，取代伐木场。+2 生产力。只能建在树林或雨林上。”；`Adjacency_YieldChanges` 里 `TsoDSE_SilverLumberMill_HalfProduction`（工业区，每 2 座相邻 +1 生产力）仍在。
+- 百科“白银帝国”概述页（`LOC_PEDIA_…`）里仍写“研究砌砖后可在树林和雨林上建造‘古代制造站’”，那是概述不是能力介绍，没动。
+
+### #62 / #63 取证（交 Windows）
+- #62 静谧花园 pedia：主图正常；右栏“要求 → 建筑”里“静谧花园记录”（内部载体建筑 `BUILDING_TSOD_SILVER_GARDEN_RIGHT`）显示“?”，`Lua.log` 有 `Couldn't set the icon to ICON_BUILDING_TSOD_SILVER_GARDEN_RIGHT`，`UserInterface.log` 有两条 DataError。缺的是这个载体建筑的图标定义和贴图。
+- #63 自然之神 pedia：线稿水平居中，垂直偏高 37 像素（底板高 252 的 15%）；`ICON_ATLAS_TSOD_SILVER_RELIGION_270.dds` 里线稿中心 (134.5, 95.0) 对画布中心 (134.5, 134.5)，偏上 39.5 像素。pedia 摆放居中、无裁切，是贴图本身偏。该宗教默认不在对局里，要 `TSOD_SILVER_AMORN_RELIGION=1` 才开。
+
+### 静态与桩测试
+`validate_mod` 0 错 0 提示；`loc_audit` 通过（290 个 tag，中英各 290）；`lua_lint` 0 错（`TsoDSE_DawnSpeech.lua` 无提示）；桩测试新增 `dawn_speech_tests` 60/60，其余白银测试照常全过（`wp9_ai_tests` 的 `GetRouteType` 桩缺失是旧问题）；套件 `quote_bank.py` 不带新选项时索林巨树的库逐字节不变。`gen_civ6proj.py --check`：无新增文件，up to date。
+
+没测：联机；繁体中文和简体中文读档；Windows 机上的实际听感与音量；Quick Deals 等无关项。测完已关游戏，`Mods/TSODSilverEmpire` 与 `mods-cooked` 一致，当天存档已删，选项文件还原，Steam 离线。
