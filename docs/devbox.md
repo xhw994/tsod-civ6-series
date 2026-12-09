@@ -75,6 +75,8 @@ rsync -rc --existing --exclude 'ArtDefs/' --exclude 'Artdefs/' ~/Workspace/tsod-
 
 **新增或删除文件、改工程清单、改美术和模型**：在 Windows 上做。Windows 上 `git pull`，用套件的 `build_mod.py` 构建，把新包拷到盒子的 `mods-cooked/` 和游戏 `Mods/`。游戏运行时不改 `Mods/`。
 
+往盒子拷包只写那一个 mod 的目录（`mods-cooked/<mod>/`、`Mods/<mod>/`）。不删除、不整体替换 `Mods/` 或游戏用户目录，同步命令不带会清掉上级目录内容的选项：里面还有别的 mod 和 `Saves/`。
+
 **取证**：结论以日志为准，画面问题用截图。
 
 **提交**：做完就提交，只提交本轮改的文件。提交后直接推送，不用问。
