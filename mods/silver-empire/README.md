@@ -64,7 +64,7 @@ It belongs to the Sword of Dawnbreaker series. See the [series collection](https
 | After Ballistics | 70 / 85 |
 | After Advanced Ballistics | 100 / 90 |
 | While it stands | Ancestral Forest cities +5% / 10% / 15% Faith, and a random Eureka every 20 / 15 / 10 turns |
-| Twilight of the Stars | Crash it: a one-tile blast without fallout, then +5 Combat Strength for all Silver military units for 10 turns |
+| Twilight of the Stars | Crash it: a one-tile blast without fallout, as strong as a nuclear strike, then +5 Combat Strength for all Silver military units for 10 turns |
 
 ---
 
@@ -103,7 +103,7 @@ It belongs to the Sword of Dawnbreaker series. See the [series collection](https
 
 ### Optional Religion and Hero
 
-- **God of Nature Faith**: a game setup option (on by default) that any civilization can found.
+- **God of Nature Faith**: a religion any civilization can found.
 - **Soldrin Frostleaf** (Heroes & Legends mode): a three-form ranged hero, summonable by the Silver and Cecil Empires only.
 
 ### Also Included
@@ -116,10 +116,10 @@ The Silver Ledger screen under Reports, loading screen narration in English and 
 
 | Victory Type | Strategy |
 |---|---|
-| **Diplomatic** | Keep friends and allies, send Rangers to raise Watchtowers, build the Oath Stone Circle, join just wars |
+| **Diplomatic** | Keep friends and allies, send Rangers to raise Watchtowers, join just wars |
 | **Culture** | Let Ancestral Forests and observed civilizations raise Tourism after Conservation |
 
-**Early game tip:** found cities on Woods or Rainforest, or accept the slower growth.
+**Early game tip:** expand into Woods and Rainforest for the extra base yields.
 
 ---
 
@@ -139,7 +139,6 @@ The mod is not on the Steam Workshop yet.
 
 - **Gathering Storm** ruleset and **Rise and Fall**.
 - Soldrin also needs the **Heroes & Legends** mode (Babylon Pack).
-- Start a new game. Enabling the mod in an existing save is not supported.
 
 ---
 
@@ -161,10 +160,10 @@ If you find a conflict, please open an issue with your mod list and the `Databas
 | Source material & lore | Original novelist of *Sword of Dawnbreaker* (远瞳) |
 | Base game assets | Firaxis Games / 2K. Unit, district and improvement models reuse or are assembled from official assets |
 | Custom models | Sacred Stars Temple, Oath Stone Circle, Tranquil Garden |
-| Artwork | Emblem from official setting art. Portraits, backgrounds, moment art and icons generated with AI, then processed. AI-voiced loading narration |
+| Artwork | Emblem from official setting art. Portraits, backgrounds, moment art, icons, loading screen and narration generated with AI, then processed. Reuse and AI creation permitted by the novel's author |
 | Modding tutorials | Hemmelfort, Sukritact, QQ group 711403691 |
 | Reference material | Civilopedia, Civilization Fandom |
-| Development assistance | The three Claude sisters, Gemini Argon, ChatGPT |
+| Development assistance | The Claude and Gemini model families |
 
 ---
 

@@ -57,10 +57,10 @@ TSODSilverEmpire/
 | 动作 | 类型 | 文件 | LoadOrder / criteria |
 |---|---|---|---|
 | 类型壳 | UpdateDatabase | Civilization/Leader | 16000，GS＋所需内容包 |
-| 颜色与前端配置 | UpdateColors / 前端 UpdateDatabase | Colors/Config/Config_Amorn | 16000 |
+| 颜色与前端配置 | UpdateColors / 前端 UpdateDatabase | Colors/Config | 16000 |
 | 核心内容/修正 | UpdateDatabase | CivTrait/District/Watchtower/StarTemple/SereneGarden/Accounting/OathRing/Leader_Pedia | 16100，依赖类型壳 |
 | 议程与 AI | UpdateDatabase | Agenda_AI | 16110 |
-| 可选宗教 | UpdateDatabase | Religion_Amorn | 16200，GS＋开局选项 |
+| 可选宗教 | UpdateDatabase | Religion_Amorn | 16200，GS |
 | 联动 | UpdateDatabase / UpdateText | Compat/*、Text_Compat | 17100，数据按 ModInUse 条件 |
 | 文本与图标 | UpdateText/UpdateIcons | Texts/Icons | 16300；FrontEnd也要登记 |
 | 美术 | UpdateArt/ImportFiles | Art.xml/ArtDefs/XLP/Textures | 包名全部带TsoDSE |

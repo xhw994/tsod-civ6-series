@@ -109,7 +109,7 @@ Gameplay脚本之间只经`ExposedMembers`取对方模块，调用时才取，�
 | 类别 | ID | 用途 |
 |---|---|---|
 | 可选宗教 | `RELIGION_TSOD_SILVER_AMORN`、`COLOR_RELIGION_TSOD_SILVER_AMORN`、`ICON_RELIGION_TSOD_SILVER_AMORN` | 公共可创立。图标与创立印章是私有资产（§12），无宗教地图透镜与战略视图符号 |
-| 开局配置 | `TsodSilverAmornReligion`、`Game/TSOD_SILVER_AMORN_RELIGION`、`TsoDSE_AmornReligion` | 高级设置默认开启。风云变幻且值为 1 时载入宗教数据、颜色和图标。开关文字独立载入 |
+| 宗教载入 | `TsoDSE_Expansion2` | 宗教数据、颜色和图标随风云变幻规则集载入，没有开局开关 |
 | 议程 | `TRAIT_AGENDA_TSOD_SILVER_COVENANT_KEEPER`、`TSOD_SILVER_AGENDA_COVENANT_{FRIEND,DENOUNCED_FRIEND}` | 复制恩奇都之友条件与权重，白银独立文本 |
 | 原生 AI | `TSOD_SILVER_COVENANT_{DIPLOMACY,DISCUSSIONS}`、`TSOD_SILVER_BELSETIA_{VICTORIES,DISTRICTS,BUILDINGS,PROJECTS,SETTLEMENT}` | 独立议程和领袖偏好列表，行为待实机 |
 | 外交文本 | `LOC_DIPLO_*_LEADER_TSOD_BELSETIA_MORNINGSTAR_ANY` | `TsoDSE_Text_Diplomacy.sql` 的 41 个双语位，仅局内载入。高文专用问候见 §11 |
