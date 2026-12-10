@@ -103,13 +103,21 @@ VALUES
     ('en_US',      'LOC_PEDIA_UNITS_PAGE_UNIT_TSOD_SILVER_STAR_TEMPLE_CHAPTER_HISTORY_PARA_3',
      'At the height of the southern wasteland crisis, Empress Belsetia ordered every soldier and civilian evacuated, detached the Tranquil Garden module, and drove the Sacred Stars Temple into the contaminated breach to deny the monsters a foothold. At the moment of its fall, the hair of Silver elves along the front turned from gold to silver as they raised the Ancient Elven War Cry unheard for millennia.');
 
--- Unique unit: Forest Ranger. Soldrin's line (Ch. 278), verbatim; the English is the official translation's.
+-- Unique unit: Forest Ranger (Ch. 278, 287, 361, 537, 1173). PARA_1 is Soldrin's line (Ch. 278), verbatim, in the official translation's English.
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
 VALUES
     ('zh_Hans_CN', 'LOC_PEDIA_UNITS_PAGE_UNIT_TSOD_SILVER_RANGER_CHAPTER_HISTORY_PARA_1',
      '“一个优秀的游侠，多半也是个优秀的渗透者。”[NEWLINE]——索尔德林·霜叶'),
     ('en_US',      'LOC_PEDIA_UNITS_PAGE_UNIT_TSOD_SILVER_RANGER_CHAPTER_HISTORY_PARA_1',
-     '"A great Ranger is often also a great infiltrator."[NEWLINE]- Soldrin Frostleaf');
+     '"A great Ranger is often also a great infiltrator."[NEWLINE]- Soldrin Frostleaf'),
+    ('zh_Hans_CN', 'LOC_PEDIA_UNITS_PAGE_UNIT_TSOD_SILVER_RANGER_CHAPTER_HISTORY_PARA_2',
+     '游侠部队是白银帝国特有的精锐作战兵种，训练标准出了名的严苛：即便从军团里挑出最优秀的一百人，能有三分之一坚持到最后就算成功。娴熟的精灵游侠会为射出的每一支箭附加风的力量，让箭矢几乎不受气流干扰，飞得更快、更远。'),
+    ('en_US',      'LOC_PEDIA_UNITS_PAGE_UNIT_TSOD_SILVER_RANGER_CHAPTER_HISTORY_PARA_2',
+     'Ranger forces are an elite arm unique to the Silver Empire, and their training is famously harsh. Out of a hundred of the best soldiers, having a third last to the end counts as a success. A skilled elven ranger adds the power of the wind to every arrow, so that it is barely disturbed by moving air and flies faster and farther.'),
+    ('zh_Hans_CN', 'LOC_PEDIA_UNITS_PAGE_UNIT_TSOD_SILVER_RANGER_CHAPTER_HISTORY_PARA_3',
+     '在大陆南部，游侠们驻守林海防线的护林塔，同守护者古树和魔导师一起挡住从废土蔓延出的腐化。成年的白银精灵有踏遍世界的传统，不少游侠长年在外游历，把远方的消息带回故乡。'),
+    ('en_US',      'LOC_PEDIA_UNITS_PAGE_UNIT_TSOD_SILVER_RANGER_CHAPTER_HISTORY_PARA_3',
+     'In the south of the continent, rangers man the towers of the Forest Sea Defense Line, holding back the corruption that spreads from the wasteland alongside guardian ancient trees and mages. Adult Silver elves follow a tradition of travelling the whole world, and many rangers spend long years abroad, sending news from far lands home.');
 
 -- Unique district: Ancestral Grove (Ch. 119, 590, 1043, 1045, 1089, 1174, 1409)
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
@@ -123,6 +131,18 @@ VALUES
      '长寿的精灵不习惯远离丛林扎根，古老林地因此既是他们的家园，也是先祖记忆与德鲁伊学术传统的载体。历经岁月保存下来的林间圣所与林苑，至今仍在静谧中滋养着白银帝国的文化与信念。'),
     ('en_US',      'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_CHAPTER_HISTORY_PARA_2',
      'Long-lived elves rarely take root far from woodland canopy, making these ancient groves both home and vessel for ancestral memory and druidic scholarship. Tended across the centuries, their sanctuaries and forest gardens continue to nourish the culture and conviction of the Silver Empire.');
+
+-- Unique improvement: Ancient Fabricator (Ch. 1086, 1580)
+INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
+VALUES
+    ('zh_Hans_CN', 'LOC_PEDIA_IMPROVEMENTS_PAGE_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_CHAPTER_HISTORY_PARA_1',
+     '白银帝国的工业同样扎根林间。先祖留下的古代工厂与群星圣殿一起撑起了帝国雄厚的国力，却也把精灵牢牢留在故土，造就了白银帝国“不扩张”的性格。'),
+    ('en_US',      'LOC_PEDIA_IMPROVEMENTS_PAGE_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_CHAPTER_HISTORY_PARA_1',
+     'The industry of the Silver Empire is rooted in its forests too. The ancient factories left by its ancestors, together with the Sacred Stars Temple, give the empire great strength. They also bind the elves to their homeland, and have shaped an empire that does not expand.'),
+    ('zh_Hans_CN', 'LOC_PEDIA_IMPROVEMENTS_PAGE_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_CHAPTER_HISTORY_PARA_2',
+     '这些古代装置能在很短的时间内切换生产模式。联盟最需要的时候，白银帝国决定暂停国内半数以上的常规工业项目，把腾出的产能全部投入联盟急需装置的生产，整个国家化作一座巨大的工厂。'),
+    ('en_US',      'LOC_PEDIA_IMPROVEMENTS_PAGE_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_CHAPTER_HISTORY_PARA_2',
+     'These old installations can switch production modes in a short time. When the alliance needed it most, the empire chose to pause more than half of its ordinary industrial projects and turn the freed capacity to the devices the alliance required, making the whole country into one great factory.');
 
 -- Unique improvement: Watchtower (Ch. 304-305, 537, 554, 589, 1035, 1073, 1076)
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
