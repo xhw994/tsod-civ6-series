@@ -51,7 +51,7 @@ python <civ6-modding 技能目录>/scripts/make/build_mod.py <空目录>/src/TSO
 2. 启动 `$CIV6_SDK_DIR\ModUploader\Firaxis.SteamWorkshop.exe`。
 3. 列表里选中塞西尔帝国那一项（条目 3251898146）→ `Upload a New Version`，选 `Mods\TSODCecilEmpire\TSODCecilEmpire.modinfo`。
 4. 预览图不用选，封面与版本 3 相同。
-5. 更新说明先填一句纯 ASCII：`Version 4. Magic Obelisk gains Monument culture and loyalty, plus conversion projects (including Secret Societies).`
+5. 更新说明先填一句纯 ASCII：`Version 4. If a city has a monument other than the Magic Obelisk, you can convert it with a city project.`
 6. 卡在 `Committing Changes` 是已知现象：工坊页面「更新于」变成刚才，就是成功了。
 
 ## 5. 上传后（网页端）
@@ -60,18 +60,12 @@ python <civ6-modding 技能目录>/scripts/make/build_mod.py <空目录>/src/TSO
 
    ```
    Version 4
-   - The Magic Obelisk now also gives what the Monument gives: +1 Culture, +1 Loyalty per turn, and +1 more Culture at maximum Loyalty.
-   - New city project "Convert to Magic Obelisk": replaces a Monument with a Magic Obelisk (requires Mathematics). A city no longer keeps both.
-   - Secret Societies mode: after joining the Voidsingers, the new city project "Convert the Old God Obelisk" brings the Magic Obelisk back. A Great Work inside moves to another empty slot first; with no empty slot, the project is taken off the queue. The conversion is one-way: the city gives up the Old God Obelisk's Faith, Great Work slot and Dark Summoning, and cannot build it again.
-   - Old saves still load, but a new game is needed to get everything in this update.
+   - If a city has a monument other than the Magic Obelisk, you can convert it with a city project.
    ```
 
    ```
    版本 4
-   - 魔能方尖碑补上纪念碑的产出：+1文化值、每回合+1忠诚度，忠诚度已满时额外+1文化值。
-   - 新增城市项目“改建魔能方尖碑”：把纪念碑换成魔能方尖碑（需要数学）。一座城不再同时拥有两者。
-   - 秘密结社模式：加入虚空吟唱者后，可以用新的城市项目“改建旧神方尖碑”换回魔能方尖碑。碑里的巨作会先移到其他空槽，没有空槽时项目撤下。改建是单向的：该城失去旧神方尖碑的信仰值、巨作槽和“黑暗召唤”，也不能再造旧神方尖碑。
-   - 旧存档能读，但要开新档才能用到本次全部改动。
+   - 如果城市拥有的纪念碑不是魔能方尖碑，可以通过项目转换。
    ```
 
 2. **简介**：英文粘 `README_EN.md`，切到简体中文粘 `README_CN.md`（BBCode，各 8000 字以内）。两份都加了方尖碑和秘密结社的说明。英文版 7982 字符，贴完看结尾是否完整。
