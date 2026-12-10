@@ -1,4 +1,4 @@
--- InGame UpdateDatabase, gated by the setup switch.
+-- InGame UpdateDatabase (criteria TsoDSE_Expansion2), always loaded like Typhon's War God Faith.
 INSERT INTO Types (Type, Kind)
 VALUES ('RELIGION_TSOD_SILVER_AMORN', 'KIND_RELIGION');
 

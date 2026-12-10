@@ -1,10 +1,6 @@
--- InGame and FrontEnd UpdateText; the setup labels must be available before the switch is set.
+-- InGame UpdateText for God of Nature Faith (Amon).
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
 VALUES
-    ('zh_Hans_CN', 'LOC_TSOD_SILVER_AMORN_RELIGION_OPTION_NAME', '启用自然之神信仰'),
-    ('en_US', 'LOC_TSOD_SILVER_AMORN_RELIGION_OPTION_NAME', 'Enable God of Nature Faith'),
-    ('zh_Hans_CN', 'LOC_TSOD_SILVER_AMORN_RELIGION_OPTION_DESCRIPTION', '将自然之神信仰加入公共宗教池，任何文明均可创立。'),
-    ('en_US', 'LOC_TSOD_SILVER_AMORN_RELIGION_OPTION_DESCRIPTION', 'Adds the God of Nature Faith to the pool of religions available to all civilizations.'),
     ('zh_Hans_CN', 'LOC_RELIGION_TSOD_SILVER_AMORN', '自然之神信仰'),
     ('en_US', 'LOC_RELIGION_TSOD_SILVER_AMORN', 'God of Nature Faith'),
 

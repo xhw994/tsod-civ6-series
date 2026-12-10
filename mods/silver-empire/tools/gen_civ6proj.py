@@ -4,10 +4,10 @@
 
 Registration is by convention, so adding a source file never needs a hand edit:
   Core/*.sql        UpdateDatabase (Civilization/Leader first, Agenda_AI and Religion_* later)
-  Core/*_Colors.sql UpdateColors; Config and Config_Amorn go to the front end
+  Core/*_Colors.sql UpdateColors; Config goes to the front end
   Compat/*_<Mod>.*  own action, criteria = ModInUse <that mod's GUID>
   Texts/*.sql       UpdateText (Text_Compat has no criteria); FE_TEXTS also go to the front end
-  Icons/*           UpdateIcons; Amorn data, colors and icons share the in-game option criterion
+  Icons/*           UpdateIcons; Religion_* data, colors and icons load unconditionally in GS (like Typhon)
   Scripts/*.lua     AddGameplayScripts
   UI/*.xml          AddUserInterfaces (InGame); UI/UnitPanel_TsoDSE.lua -> ReplaceUIScript
   Platforms/*/Audio content (tools/dawn_speech_bank.json makes it); UpdateAudio lists only the Windows ini
@@ -33,13 +33,12 @@ COMPAT = {  # filename suffix -> (criteria id, GUID of the other series mod)
 }
 HEROES_FILES = (f"{P}_Icons_Heroes", f"{P}_Text_Heroes")  # Icons/ and Texts/ files that load only with the Heroes criteria
 TYPES_SHELL = ("Civilization", "Leader")  # Core files at 16000; everything else in Core at 16100
-FE_TEXTS = ("CivLeader", "CivTrait", "LeaderTrait", "District", "Ranger", "Watchtower", "StarTemple", "Amorn")
+FE_TEXTS = ("CivLeader", "CivTrait", "LeaderTrait", "District", "Ranger", "Watchtower", "StarTemple")
 DEPENDENCIES = [
     ("Expansion: Gathering Storm", "4873eb62-8ccc-4574-b784-dda455e74e68"),
     ("Expansion: Rise and Fall", "1B28771A-C749-434B-9053-D1380C553DE9"),
 ]
 XP2 = f"{P}_Expansion2"
-AMORN = f"{P}_AmornReligion"
 
 
 def files(sub, *exts):
@@ -72,24 +71,23 @@ def action(kind, aid, order, items, criteria=None, props=""):
 
 def build_actions():
     core = files("Core", ".sql")
-    amorn_colors = [f for f in core if stem(f) == f"{P}_Religion_Amorn_Colors"]
-    colors = [f for f in core if "_Colors" in stem(f) and f not in amorn_colors]
-    config = [f for f in core if stem(f) in (f"{P}_Config", f"{P}_Config_Amorn")]
-    plain = [f for f in core if f not in colors and f not in amorn_colors and f not in config]
+    religion_colors = [f for f in core if "_Religion_" in stem(f) and "_Colors" in stem(f)]
+    colors = [f for f in core if "_Colors" in stem(f) and f not in religion_colors]
+    config = [f for f in core if stem(f) == f"{P}_Config"]
+    plain = [f for f in core if f not in colors and f not in religion_colors and f not in config]
     shell = [f for f in plain if stem(f).removeprefix(f"{P}_") in TYPES_SHELL]
     agenda = [f for f in plain if stem(f) == f"{P}_Agenda_AI"]
-    amorn_data = [f for f in plain if stem(f) == f"{P}_Religion_Amorn"]
-    religion = [f for f in plain if "_Religion_" in stem(f) and f not in amorn_data]
-    rest = [f for f in plain if f not in shell and f not in agenda and f not in religion and f not in amorn_data]
+    religion = [f for f in plain if "_Religion_" in stem(f)]
+    rest = [f for f in plain if f not in shell and f not in agenda and f not in religion]
     texts = files("Texts", ".sql")
     texts_compat = [f for f in texts if stem(f) == f"{P}_Text_Compat"]
     texts_heroes = [f for f in texts if stem(f) in HEROES_FILES]
     texts_main = [f for f in texts if f not in texts_compat and f not in texts_heroes]
     fe_texts = [f for f in texts_main if stem(f).removeprefix(f"{P}_Text_") in FE_TEXTS]
     icon_files = files("Icons", ".xml", ".sql")
-    amorn_icons = [f for f in icon_files if stem(f) == f"{P}_Icons_Amorn"]
+    religion_icons = [f for f in icon_files if stem(f) == f"{P}_Icons_Amorn"]
     heroes_icons = [f for f in icon_files if stem(f) in HEROES_FILES]
-    icons = [f for f in icon_files if f not in amorn_icons and f not in heroes_icons]
+    icons = [f for f in icon_files if f not in religion_icons and f not in heroes_icons]
     scripts = files("Scripts", ".lua")
     ui_xml = files("UI", ".xml")
     ui_lua = files("UI", ".lua")
@@ -104,12 +102,11 @@ def build_actions():
         action("UpdateDatabase", f"{P}_IG_Core", 16100, rest, XP2),
         action("UpdateDatabase", f"{P}_IG_Agenda_AI", 16110, agenda, XP2),
         action("UpdateDatabase", f"{P}_IG_Religion", 16200, religion, XP2),
-        action("UpdateDatabase", f"{P}_IG_AmornData", 16200, amorn_data, AMORN),
         action("UpdateColors", f"{P}_IG_Colors", 16000, colors),
-        action("UpdateColors", f"{P}_IG_AmornColors", 16200, amorn_colors, AMORN),
+        action("UpdateColors", f"{P}_IG_ReligionColors", 16200, religion_colors, XP2),
         action("UpdateText", f"{P}_IG_Text", 16300, texts_main),
         action("UpdateIcons", f"{P}_IG_Icons", 16300, icons),
-        action("UpdateIcons", f"{P}_IG_AmornIcons", 16300, amorn_icons, AMORN),
+        action("UpdateIcons", f"{P}_IG_ReligionIcons", 16300, religion_icons, XP2),
         action("UpdateArt", f"{P}_IG_Art", 16300, art),
         action("AddGameplayScripts", f"{P}_IG_Scripts", 16400, scripts, XP2),
         action("ImportFiles", f"{P}_IG_ImportUI", 16400, ui_import, XP2),
@@ -151,10 +148,6 @@ def build_actions():
         action("UpdateArt", f"{P}_FE_Art", 16300, art),
     ]
     crit = [f'<Criteria id="{XP2}"><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria>']
-    if amorn_data or amorn_colors or amorn_icons:
-        crit.append(f'<Criteria id="{AMORN}"><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse>'
-                    '<ConfigurationValueMatches><Group>Game</Group><ConfigurationId>TSOD_SILVER_AMORN_RELIGION</ConfigurationId>'
-                    '<Value>1</Value></ConfigurationValueMatches></Criteria>')
     for key, (cid, guid) in COMPAT.items():
         extra = ""
         if key == "Heroes":  # Heroes & Legends game mode switched on in the game setup
