@@ -11,7 +11,7 @@
 
 This mod adds the **Silver Empire**, led by Empress **Belsetia Morningstar**. It is a diplomatic and cultural civilization that lives in the forest: Woods and Rainforest feed its cities, the Ancestral Forest turns them into Faith, and Forest Rangers raise Watchtowers abroad that earn Diplomatic Favor. Late in the game the empire can repair the Sacred Stars Temple, an ancient floating fortress.
 
-It belongs to the Sword of Dawnbreaker series; see the [series collection](https://steamcommunity.com/workshop/filedetails/?id=3830009835) on the Steam Workshop.
+It belongs to the Sword of Dawnbreaker series. See the [series collection](https://steamcommunity.com/workshop/filedetails/?id=3830009835) on the Steam Workshop.
 
 ---
 
@@ -48,9 +48,9 @@ It belongs to the Sword of Dawnbreaker series; see the [series collection](https
 | Unlock | Archery |
 | Strength | 15 melee, 25 ranged, range 2 |
 | Upgrades with technology | +15 ranged after Machinery, +20 after Rifling, +15 after Ballistics |
-| Purchase | Can be bought with Faith; no more Rangers than finished Ancestral Forests |
+| Purchase | Can be bought with Faith, up to the number of finished Ancestral Forests |
 | Movement | No extra cost in Woods and Rainforest |
-| Silver Hair | Wounds do not lower strength; +5 Combat Strength below 40% health |
+| Silver Hair | Wounds do not lower strength, and +5 Combat Strength below 40% health |
 | Watchtower | Each Ranger can build one outside Silver territory |
 
 ---
@@ -63,7 +63,7 @@ It belongs to the Sword of Dawnbreaker series; see the [series collection](https
 | Strength | 50 melee, 60 ranged, range 2, 1 Movement |
 | After Ballistics | 70 / 85 |
 | After Advanced Ballistics | 100 / 90 |
-| While it stands | Ancestral Forest cities +5% / 10% / 15% Faith; a random Eureka every 20 / 15 / 10 turns |
+| While it stands | Ancestral Forest cities +5% / 10% / 15% Faith, and a random Eureka every 20 / 15 / 10 turns |
 | Twilight of the Stars | Crash it: a one-tile blast without fallout, then +5 Combat Strength for all Silver military units for 10 turns |
 
 ---
@@ -73,7 +73,7 @@ It belongs to the Sword of Dawnbreaker series; see the [series collection](https
 | Improvement | Effect |
 |---|---|
 | Ancient Fabricator | Unlocked by Masonry, replaces the Lumber Mill. +2 Production on Woods or Rainforest |
-| Watchtower | Built by Forest Rangers abroad. Gives vision; a garrisoned unit gets +2 Sight through forests; counts neighbouring civilizations as observed |
+| Watchtower | Built by Forest Rangers abroad. Gives vision. A garrisoned unit gets +2 Sight and sees through forests. Neighbouring civilizations count as observed |
 
 ---
 
@@ -139,7 +139,7 @@ The mod is not on the Steam Workshop yet.
 
 - **Gathering Storm** ruleset and **Rise and Fall**.
 - Soldrin also needs the **Heroes & Legends** mode (Babylon Pack).
-- Start a new game; enabling the mod in an existing save is not supported.
+- Start a new game. Enabling the mod in an existing save is not supported.
 
 ---
 
@@ -159,9 +159,9 @@ If you find a conflict, please open an issue with your mod list and the `Databas
 | Contribution | Source |
 |---|---|
 | Source material & lore | Original novelist of *Sword of Dawnbreaker* (远瞳) |
-| Base game assets | Firaxis Games / 2K; unit, district and improvement models reuse or are assembled from official assets |
+| Base game assets | Firaxis Games / 2K. Unit, district and improvement models reuse or are assembled from official assets |
 | Custom models | Sacred Stars Temple, Oath Stone Circle, Tranquil Garden |
-| Artwork | Emblem from official setting art; portraits, backgrounds, moment art and icons generated with AI, processed; AI-voiced loading narration |
+| Artwork | Emblem from official setting art. Portraits, backgrounds, moment art and icons generated with AI, then processed. AI-voiced loading narration |
 | Modding tutorials | Hemmelfort, Sukritact, QQ group 711403691 |
 | Reference material | Civilopedia, Civilization Fandom |
 | Development assistance | The three Claude sisters, Gemini Argon, ChatGPT |
