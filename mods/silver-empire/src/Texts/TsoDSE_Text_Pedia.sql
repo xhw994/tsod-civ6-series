@@ -103,6 +103,14 @@ VALUES
     ('en_US',      'LOC_PEDIA_UNITS_PAGE_UNIT_TSOD_SILVER_STAR_TEMPLE_CHAPTER_HISTORY_PARA_3',
      'At the height of the southern wasteland crisis, Empress Belsetia ordered every soldier and civilian evacuated, detached the Tranquil Garden module, and drove the Sacred Stars Temple into the contaminated breach to deny the monsters a foothold. At the moment of its fall, the hair of Silver elves along the front turned from gold to silver as they raised the Ancient Elven War Cry unheard for millennia.');
 
+-- Unique unit: Forest Ranger. Soldrin's line (Ch. 278), verbatim; the English is the official translation's.
+INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
+VALUES
+    ('zh_Hans_CN', 'LOC_PEDIA_UNITS_PAGE_UNIT_TSOD_SILVER_RANGER_CHAPTER_HISTORY_PARA_1',
+     '“一个优秀的游侠，多半也是个优秀的渗透者。”[NEWLINE]——索尔德林·霜叶'),
+    ('en_US',      'LOC_PEDIA_UNITS_PAGE_UNIT_TSOD_SILVER_RANGER_CHAPTER_HISTORY_PARA_1',
+     '"A great Ranger is often also a great infiltrator."[NEWLINE]- Soldrin Frostleaf');
+
 -- Unique district: Ancestral Grove (Ch. 119, 590, 1043, 1045, 1089, 1174, 1409)
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
 VALUES
