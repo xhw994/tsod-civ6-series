@@ -1,7 +1,6 @@
 # 发布清单：白银帝国（首次发布）
 
-> **版本 1 已上传**（2026-12-10）：工坊条目 <https://steamcommunity.com/sharedfiles/filedetails/?id=3853790478>，可见性仅限好友。
-> **版本 2 待上传**：带 `<Homepage>`。没有 Dylan 明确点头不上传、不改公开（#8）。
+> **版本 2 已上传**（2026-12-10 02:45）：工坊条目 <https://steamcommunity.com/sharedfiles/filedetails/?id=3853790478>，可见性仅限好友，订阅版还没比对。没有 Dylan 明确点头不改公开（#8）。
 > 版式照 [系列发布规范](../../../docs/release.md)；上传器的硬性要求与已知现象见套件 `domains/publish/index.md`。
 > 文案文件：`README_EN.md`（工坊英文简介）、`README_CN.md`（工坊中文简介）、`README.md`（GitHub），都在 mod 根目录。
 
@@ -96,11 +95,10 @@
 
 ## 6. 上传后
 
-1. 上传器里选中白银帝国那一项（条目 3853790478）→ `Upload a New Version`，选 `Mods\TSODSilverEmpire\TSODSilverEmpire.modinfo`。
-2. 订阅后比对 `steamapps\workshop\content\289070\3853790478` 和 `Mods\TSODSilverEmpire`，订阅版开一局验收。
-3. 网页端把可见性改为公开。DLC 依赖写在简介里（工坊不能把 DLC 设为前置条目）。
-4. 系列合集 3830009835 已含白银。合集英文简介里的书名写的是 The Sword of Dawn，应为 Sword of Dawnbreaker。
-5. 塞西尔与索林的简介下次更新时提一句同开白银的联动。
+1. 订阅后比对 `steamapps\workshop\content\289070\3853790478` 和 `Mods\TSODSilverEmpire`，订阅版开一局验收。
+2. 网页端把可见性改为公开。DLC 依赖写在简介里（工坊不能把 DLC 设为前置条目）。
+3. 系列合集 3830009835 已含白银。合集英文简介里的书名写的是 The Sword of Dawn，应为 Sword of Dawnbreaker。
+4. 塞西尔与索林的简介下次更新时提一句同开白银的联动。
 
 ## 7. 可选（不挡发布）
 
