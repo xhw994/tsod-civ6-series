@@ -1,4 +1,4 @@
-[h1]↑ Please give me a thumb up if you like this MOD. This means a lot![/h1]
+[h1]Please give me a thumb up if you like this MOD. This means a lot![/h1]
 [b]This MOD adds the civilization Silver Empire from the online novel "Sword of Dawnbreaker", led by Empress Belsetia Morningstar.[/b]
 [url=https://steamcommunity.com/workshop/filedetails/?id=3830009835]Sword of Dawnbreaker series collection: subscribe to the series MODs at once[/url]
 

@@ -15,7 +15,7 @@
 ### BBCode 骨架（中文；英文对应标题在括号里）
 
 ```
-[h1]↑如果喜欢本mod请帮我点点大拇指，这对我真的很重要[/h1]      (↑ Please give me a thumb up if you like this MOD. This means a lot!)
+[h1]↑如果喜欢本mod请帮我点点大拇指，这对我真的很重要[/h1]      (Please give me a thumb up if you like this MOD. This means a lot!)
 [b]本 MOD 添加了来自网络小说《黎明之剑》里的<国名>文明，以及<领袖的身份与名字>。[/b]
 
 [hr][/hr]
@@ -82,7 +82,7 @@ tldr：<胜利方式>
 1. **更新会影响老玩家的地方**（只对更新）：规则集、依赖变化、存档影响 → 写进更新说明。
 2. **封面**（§2）与**截图**：1920×1080，主要几张用英文界面拍，补两张中文；新开局、只开相关 mod；按「场景 | 要拍到什么 | 备注」列 8–10 张。
 3. **标题与标签**：英文 `SoD: <Name>`（上传器里填），中文 `黎明之剑：<国名>`（网页端补）。标签按内容勾；只支持风云变幻就**不勾 Base Game**。
-4. **简介**：数英文字数；找出非 ASCII 字符（`↑`、作者名「远瞳」）——上传器里先填一句纯 ASCII，传完到网页端整段粘 BBCode。
+4. **简介**：数英文字数。英文简介写成纯 ASCII（开头不放 `↑`，作者名写 Yuantong），整段粘进上传器；非 ASCII 字符经上传器会乱码。传完在网页端核对换行和 BBCode，再添中文。
 5. **上传前**：`--clean` 构建并部署 → 对部署目录跑四条静态检查 → `db_load_test.py`（前缀见 `series-map.md` §3）→ `luajit tests/run_tests.lua` → 清掉 test-log 里的「待测」→ 英文校对已应用 → 依赖齐全、`<Files>` 里没有开发文件 → Steam 客户端切英文。
    - 部署目录里只留 mod 用的文件：两个文明 mod 走 `.civ6proj` 构建，只会部署工程登记的内容；梦境之城是手写 `.modinfo` 直发，仓库里有 README、`imgs/`、`tools/`，上传前用 `build_mod.py <目录> --files-only`（10-29 实测 39 个文件 2.3 MB → 24 个 0.6 MB）。
 6. **上传与上传后**：新建或 `Upload a New Version`；网页端改中英标题简介、传截图；DLC 依赖工坊不能设为前置条目，写进简介；加入《黎明之剑》系列合集；新条目记下 ID 回填 `<Homepage>` 与 README 链接，再传一个版本。更新说明中英各一段，照往年格式。
