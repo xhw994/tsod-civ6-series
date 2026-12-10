@@ -2,6 +2,7 @@
 
 > A fan-made Civilization VI mod introducing the **Silver Empire** of the elves from the Chinese web novel *Sword of Dawnbreaker (黎明之剑)*.
 
+[![Steam Workshop](https://img.shields.io/badge/Steam-Workshop-blue?logo=steam)](https://steamcommunity.com/sharedfiles/filedetails/?id=3853790478)
 ![Civ VI](https://img.shields.io/badge/Civilization_VI-Gathering_Storm-green)
 ![Lua](https://img.shields.io/badge/language-Lua-blue)
 
@@ -125,7 +126,10 @@ The Silver Ledger screen under Reports, loading screen narration in English and 
 
 ## Installation
 
-The mod is not on the Steam Workshop yet.
+### Steam Workshop *(recommended)*
+
+1. Subscribe on the [Steam Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3853790478).
+2. Launch Civilization VI → **Additional Content** → enable **Silver Empire**.
 
 ### Manual Installation
 

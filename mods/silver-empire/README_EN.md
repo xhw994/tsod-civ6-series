@@ -60,7 +60,7 @@ In Heroes & Legends mode this MOD replaces the hero popup and unit flag scripts,
 If you run into any issues, please provide the list of MODs and the Database.log and Lua.log files.
 
 [h1]Source[/h1]
-Unit, district and improvement models reuse or are assembled from official base game and expansion assets. The Sacred Stars Temple, Oath Stone Circle and Tranquil Garden are custom models. The emblem comes from official Sword of Dawnbreaker setting art. The leader portraits, backgrounds, historic moment art, icons, loading screen and narration were generated with AI and then processed. The novel's author, Yuantong, has permitted the reuse of the artwork and the AI creation.
+Unit, district and improvement models reuse or are assembled from official base game and expansion assets. The Sacred Stars Temple, Oath Stone Circle and Tranquil Garden are custom models. The emblem comes from official Sword of Dawnbreaker setting art. The leader portraits, backgrounds, historic moment art, icons, loading screen and narration were generated with AI and then processed. Where no concept art could be found in the novel or fan works, AI-generated art is used. Reuse of material and AI-assisted creation are permitted by the author, Yuantong. If you have better artwork, please contact me so it can be replaced.
 
 [h1]Special Thanks[/h1]
 Thanks to Hemmelfort, QQ group 711403691 and Sukritact for their tutorials, tools, and knowledge base. Thanks to Civilopedia and Civilization Fandom for providing detailed information. Thanks to the Claude and Gemini model families.

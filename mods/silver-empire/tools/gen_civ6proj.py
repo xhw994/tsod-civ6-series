@@ -199,7 +199,7 @@ def proj():
     <Name>LOC_TSOD_SILVER_EMPIRE_MOD_TITLE</Name>
     <Guid>{MOD_GUID}</Guid>
     <ProjectGuid>{PROJECT_GUID}</ProjectGuid>
-    <ModVersion>1</ModVersion>
+    <ModVersion>2</ModVersion>
     <Teaser>LOC_TSOD_SILVER_EMPIRE_MOD_TEASER</Teaser>
     <Description>LOC_TSOD_SILVER_EMPIRE_MOD_DESCRIPTION</Description>
     <AffectsSavedGames>true</AffectsSavedGames>
@@ -219,6 +219,7 @@ def proj():
 </Associations>]]></AssociationData>
     <SpecialThanks>
     </SpecialThanks>
+    <Homepage>https://steamcommunity.com/sharedfiles/filedetails/?id=3853790478</Homepage>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)' == 'Default' ">
     <OutputPath>.</OutputPath>

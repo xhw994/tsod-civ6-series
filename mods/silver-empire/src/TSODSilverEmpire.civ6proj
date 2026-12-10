@@ -5,7 +5,7 @@
     <Name>LOC_TSOD_SILVER_EMPIRE_MOD_TITLE</Name>
     <Guid>ee886c1e-b449-4f75-8fd6-c130914b33d6</Guid>
     <ProjectGuid>a4269b48-43b7-4815-af9e-06d961171d13</ProjectGuid>
-    <ModVersion>1</ModVersion>
+    <ModVersion>2</ModVersion>
     <Teaser>LOC_TSOD_SILVER_EMPIRE_MOD_TEASER</Teaser>
     <Description>LOC_TSOD_SILVER_EMPIRE_MOD_DESCRIPTION</Description>
     <AffectsSavedGames>true</AffectsSavedGames>
@@ -26,6 +26,7 @@
 </Associations>]]></AssociationData>
     <SpecialThanks>
     </SpecialThanks>
+    <Homepage>https://steamcommunity.com/sharedfiles/filedetails/?id=3853790478</Homepage>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)' == 'Default' ">
     <OutputPath>.</OutputPath>

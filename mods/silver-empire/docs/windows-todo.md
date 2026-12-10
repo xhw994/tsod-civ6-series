@@ -21,8 +21,7 @@
 | 顺序 | 事项 | 现状 | 要做什么 |
 |---|---|---|---|
 | 0 | 同步 | — | 白银与套件仓库 `git pull` |
-| 1 | 工坊封面和文案 | 封面三张已用 `#48` 净边立绘重出至 `art/generated/`：方图 `TSODSilverEmpire_cover_square.jpg`（303 KB，上传器预览用）、横版 `_wide.jpg`（599 KB）、`_banner.jpg`（453 KB）。README / 简介由盒子起草 | 确认封面定稿；README / 简介按系列版式 |
-| 2 | 发布 | 未发布 | 盒子复验过后干净检出构建、上传创意工坊。上传前要明确点头 |
+| 1 | 发布 | 版本 1 已上传，可见性仅限好友 | 照[发布清单](release-checklist.md) §6 传版本 2、改公开。上传和改公开前要明确点头 |
 | — | 先祖林地、监视塔地图模型 | 官方占位 | 首版保留占位 |
 
 #58：两个隐藏资源的资源类 SQL 改成了 artifact 类（`TsoDSE_Ranger.sql`、`TsoDSE_Compat_Heroes.sql`），下次构建带上即可，没有新增文件；Windows 现装的旧包在交易界面仍会列出这两个资源。

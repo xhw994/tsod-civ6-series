@@ -12,7 +12,7 @@
 | 提丰帝国（工坊 3829307748） | `mods/typhon-empire/src/` | 同上 |
 | 梦境之城（工坊 3795364293） | `mods/dream-city/` 的 `.modinfo`、DDS、文本 | `imgs/` 里的海报 |
 | 索林巨树 | `mods/sorin-giant-tree/` 的 `.modinfo`、FGX、BLP、DDS、音频 | `SourceArt/` 的 FBX、PNG、wav。这是已发布奇观的模型源，继续跟踪 |
-| 白银帝国 | 尚未发布。已提交的游戏模型、贴图、文本在 `mods/silver-empire/src/` | 见下一节 |
+| 白银帝国（工坊 3853790478） | `mods/silver-empire/src/` 的游戏模型、贴图、文本 | 见下一节 |
 
 GUID 和已发布 ID 不改。
 

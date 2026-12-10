@@ -1,6 +1,7 @@
 # 发布清单：白银帝国（首次发布）
 
-> **状态：未发布。** 没有 Dylan 明确点头不上传（#8）。
+> **版本 1 已上传**（2026-12-10）：工坊条目 <https://steamcommunity.com/sharedfiles/filedetails/?id=3853790478>，可见性仅限好友。
+> **版本 2 待上传**：带 `<Homepage>`。没有 Dylan 明确点头不上传、不改公开（#8）。
 > 版式照 [系列发布规范](../../../docs/release.md)；上传器的硬性要求与已知现象见套件 `domains/publish/index.md`。
 > 文案文件：`README_EN.md`（工坊英文简介）、`README_CN.md`（工坊中文简介）、`README.md`（GitHub），都在 mod 根目录。
 
@@ -10,9 +11,9 @@
 |---|---|
 | Mod GUID | `ee886c1e-b449-4f75-8fd6-c130914b33d6` |
 | ProjectGuid | `a4269b48-43b7-4815-af9e-06d961171d13` |
-| 工坊条目 | 还没有（新建条目后回填） |
-| `<Homepage>` | 空（拿到条目号后回填） |
-| `ModVersion` | 1 |
+| 工坊条目 | 3853790478 |
+| `<Homepage>` | 工坊条目页 |
+| `ModVersion` | 2 |
 | 依赖 | 风云变幻、迭起兴衰 |
 | 作者 | `Brus Gwyn Fuchkyo`（`.civ6proj` 的 `<Authors>`） |
 
@@ -26,7 +27,7 @@
 | `TSODSilverEmpire_cover_wide.jpg` | 1920×1080，688 KB | 工坊页面图集 |
 | `TSODSilverEmpire_cover_banner.jpg` | 1920×950，543 KB | 系列合集横幅备用 |
 
-- [ ] Dylan 定稿（#7）
+- [x] Dylan 定稿（#7）
 
 ## 2. 截图（1920×1080，新开局，只开系列 mod）
 
@@ -48,7 +49,7 @@
 
 素材名对应 `art/generated/release/`（不进 Git，1920×1080 JPG）。
 
-- [ ] Dylan 挑图定稿
+- [x] Dylan 挑图定稿（网页图集 9 项）
 
 ## 3. 标题与标签
 
@@ -64,13 +65,13 @@
 
 | 项 | 值 |
 |---|---|
-| 英文字符数 | 6838（上限 8000） |
+| 英文字符数 | 6987（上限 8000） |
 | 英文里的非 ASCII 字符 | 无 |
 
-上传时把 `README_EN.md` 整段粘进上传器。传完在网页端核对换行和 BBCode，再添中文标题和 `README_CN.md`。
+网页端的中英简介与 `README_CN.md`、`README_EN.md` 逐行一致。上传新版本不改简介，要改在网页端贴。
 
 - [x] 中文简介 Dylan 已改定
-- [ ] Dylan 过目英文简介
+- [x] 英文简介已上网页
 
 ## 5. 上传前
 
@@ -93,19 +94,13 @@
 
 2026-12-09 至 12-10 在 `81e67a9` 的包上跑过第 1–5 步（[test-log](test-log.md) 第四十七轮）：204 个文件、192 MB，没有开发文件混进包；静态检查 0 错误（`modifier_lint` 有 1 条动态语句没查到）；数据库载入 0 语句错误；Lua 测试除第 4 步那一组外全过；盒子单人、英雄模式、热座各开局，白银脚本 0 报错。
 
-## 6. 上传与上传后
+## 6. 上传后
 
-1. 上传器新建条目，选方图封面，标题填英文。
-2. 网页端：贴中英标题和简介，传截图，设为公开。DLC 依赖写在简介里（工坊不能把 DLC 设为前置条目）。
-3. 把条目加进系列合集 3830009835。合集英文简介那段换成下面这句（原文还写着 all three 和旧书名），中文段不用改：
-
-   ```
-   Fan-made mods based on the web novel Sword of Dawnbreaker. Click [b]Subscribe to all[/b] to get them all, then enable them in Additional Content and start a new game.
-   ```
-
-4. 记下条目号，回填 `<Homepage>`、`README.md` 的 Installation 与徽章，再传一个版本。
-5. 订阅版装到盒子上验收一遍。
-6. 塞西尔与索林的简介下次更新时提一句同开白银的联动。
+1. 上传器里选中白银帝国那一项（条目 3853790478）→ `Upload a New Version`，选 `Mods\TSODSilverEmpire\TSODSilverEmpire.modinfo`。
+2. 订阅后比对 `steamapps\workshop\content\289070\3853790478` 和 `Mods\TSODSilverEmpire`，订阅版开一局验收。
+3. 网页端把可见性改为公开。DLC 依赖写在简介里（工坊不能把 DLC 设为前置条目）。
+4. 系列合集 3830009835 已含白银。合集英文简介里的书名写的是 The Sword of Dawn，应为 Sword of Dawnbreaker。
+5. 塞西尔与索林的简介下次更新时提一句同开白银的联动。
 
 ## 7. 可选（不挡发布）
 

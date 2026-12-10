@@ -7,8 +7,8 @@
 
 | | 塞西尔帝国 | 提丰帝国 | 梦境之城 | 白银帝国 |
 |---|---|---|---|---|
-| 英文名 | SoD: Cecil Empire | SoD: Typhon Empire | SoD: Dream City | Silver Empire |
-| 状态 | 已发布（工坊 3251898146），版本 2 于 10-28 上传 | 已发布（工坊 3829307748，10-28） | 已发布（工坊 3795364293） | 实现中（工程 2026-11-03 建立，未发布） |
+| 英文名 | SoD: Cecil Empire | SoD: Typhon Empire | SoD: Dream City | SoD: Silver Empire |
+| 状态 | 已发布（工坊 3251898146），版本 2 于 10-28 上传 | 已发布（工坊 3829307748，10-28） | 已发布（工坊 3795364293） | 已上传（工坊 3853790478，12-10），仅限好友可见 |
 | 仓库目录 | `mods/cecil-empire` | `mods/typhon-empire` | `mods/dream-city` | `mods/silver-empire` |
 | 工程形式 | ModBuddy `.civ6proj`（`src/`） | ModBuddy `.civ6proj`（`src/`） | 手写 `.modinfo`，直发 | ModBuddy `.civ6proj`（`src/`，由 `tools/gen_civ6proj.py` 生成） |
 | Mod GUID | `4883e185-c2d7-4031-aae3-b67e4e885a24` | `1e55d0b1-f5d9-48d4-a9b4-32e488b7bf21` | `3b138c5a-bb00-42ce-9ae2-2186fbd5595b` | `ee886c1e-b449-4f75-8fd6-c130914b33d6` |
