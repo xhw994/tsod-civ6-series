@@ -1684,3 +1684,17 @@ Windows 要做：新增了三个文件（`UI/TsoDSE_Ledger.lua`、`UI/TsoDSE_Led
 `validate_mod` 0 错 0 提示；`loc_audit` 通过（290 个 tag，中英各 290）；`lua_lint` 0 错（`TsoDSE_DawnSpeech.lua` 无提示）；桩测试新增 `dawn_speech_tests` 60/60，其余白银测试照常全过（`wp9_ai_tests` 的 `GetRouteType` 桩缺失是旧问题）；套件 `quote_bank.py` 不带新选项时索林巨树的库逐字节不变。`gen_civ6proj.py --check`：无新增文件，up to date。
 
 没测：联机；繁体中文和简体中文读档；Windows 机上的实际听感与音量；Quick Deals 等无关项。测完已关游戏，`Mods/TSODSilverEmpire` 与 `mods-cooked` 一致，当天存档已删，选项文件还原，Steam 离线。
+
+## 2026-12-09 第四十六轮：百科语录槽位实测、游侠与古代制造站百科页（构建含 `7494468`，Linux 盒子，Steam 离线）
+
+在盒子部署副本里临时加探针语录（纪念碑、森林、制陶术、法典、图拉真各一条），测完换回，与 `mods-cooked` 逐字节相同。在百科的 Lua 状态里包住 `AddQuote` 打日志，音频用 PulseAudio 监听口录音。
+
+| 项 | 结果 |
+|---|---|
+| 誓约石环、女皇百科页 | 右栏语录框正常 |
+| 林海游侠百科页 | “历史背景”依次是索尔德林那句和两段背景，没有语录框 |
+| 古代制造站百科页 | 两段“历史背景”正常 |
+| 先祖林地、白银文明页 | 只有历史段落，没有语录框 |
+| 誓约石环完工弹窗 | 显示 `Quote` |
+
+通用结论写进套件 `domains/ui/pedia/`（语录框、无语录框的页面、完工弹窗三张卡）。测完已关游戏、音量复原、删掉这局的自动存档。
