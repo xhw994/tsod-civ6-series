@@ -157,7 +157,7 @@ If you find a conflict, please open an issue with your mod list and the `Databas
 
 | Contribution | Source |
 |---|---|
-| Source material & lore | Original novelist of *Sword of Dawnbreaker* (远瞳) |
+| Source material & lore | Original novelist of *Sword of Dawnbreaker* (Yuantong) |
 | Base game assets | Firaxis Games / 2K. Unit, district and improvement models reuse or are assembled from official assets |
 | Custom models | Sacred Stars Temple, Oath Stone Circle, Tranquil Garden |
 | Artwork | Emblem from official setting art. Portraits, backgrounds, moment art, icons, loading screen and narration generated with AI, then processed. Reuse and AI creation permitted by the novel's author |
