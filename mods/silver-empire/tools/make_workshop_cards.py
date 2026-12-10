@@ -431,8 +431,8 @@ def make_card_3(lang: str) -> Image.Image:
         canvas = draw_header_bar(canvas, "IMPERIAL WONDERS & FLOATING FORTRESS", "Sacred Stars Temple · Oath Stone Circle · Tranquil Garden", lang)
 
     # 3 crisp in-game panels cropped cleanly without any HUD / ribbon bleed
-    # Left big panel: Sacred Stars Temple [07] 20261209023756_1.jpg (y>=260 cleanly clears diplomacy ribbon!)
-    s_temple = crop_fill(Image.open(SHOTS / "20261209023756_1.jpg"), (360, 260, 1620, 1210), 940, 896)
+    # Left big panel: Sacred Stars Temple [07] 20261209023756_1.jpg (y 260..1160 clears the diplomacy ribbon and the unit-command tooltip)
+    s_temple = crop_fill(Image.open(SHOTS / "20261209023756_1.jpg"), (360, 260, 1620, 1160), 940, 896)
     # Top-right: Oath Ring [15] 20261209195119_1.jpg (enlarged +30% monumental stone circle, clears right copper icon!)
     s_oath = crop_fill(Image.open(SHOTS / "20261209195119_1.jpg"), (480, 390, 1430, 1020), 876, 434)
     # Bottom-right: Serene Garden [02] 20261209023044_1.jpg (centers jewel pavilion + fountains cleanly ABOVE bottom scrim!)
