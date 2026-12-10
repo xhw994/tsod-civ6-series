@@ -60,6 +60,7 @@ Windows 那边的 SSH 别名 `claw` 指的就是这台盒子。盒子的 `~/Work
 | 判断游戏在不在跑 | `ps -eo comm \| grep CivilizationVI`（`pgrep -f` 会匹配到自己的命令行） |
 | 挂机被弹窗卡住 | 顾问「确定」880,288；自然奇观、历史时刻的 X 在 1694,143 / 1694,203；外交初见对话只认真鼠标点选项（`xdotool mousemove … mousedown 1 … mouseup 1`）。`Esc` 会打开游戏菜单 |
 | 存档没写出来、回合不前进 | 顾问弹窗还开着：`Network.SaveGame` 不报错也不写文件。开局前先按上面把顾问关掉；开着的话先点掉再存，存完 `ls` 核对 |
+| 热座 | 对局不监听调试端口，只能用鼠标和快捷键；政策卡要分多步移动鼠标拖，一步跳到终点不认 |
 | 要到下一个时代 | 脚本推不动世界时代，只能挂机：小地图联机速度约第 32 回合、标准速度约第 50 回合进古典 |
 | 游戏卡死、调试端口 4318 连不上 | 进程名是 `CivilizationVI_`，`pkill -x CivilizationVI` 杀不到；用 `ps -eo pid,comm` 找 pid 再 `kill`。端口同时只接受一个客户端，先停掉还挂着的 `tuner_client.py`、后台过回合脚本，别用 `pkill -f` 杀自己的 shell |
 
