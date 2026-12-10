@@ -255,9 +255,9 @@ def make_card_1(lang: str) -> Image.Image:
     canvas = Image.alpha_composite(canvas.convert("RGBA"), vgrad_scrim((W, H), 800, 1080, 210)).convert("RGB")
 
     if lang == "cn":
-        canvas = draw_header_bar(canvas, "白银帝国 · 贝尔塞提娅·晨星", "森林与盟约的远古精灵帝国 — 文化 / 外交 / 信仰复合文明（风云变幻）", lang)
+        canvas = draw_header_bar(canvas, "白银帝国 · 贝尔塞提娅·晨星", "森林与盟约的远古精灵帝国 — 文化 · 外交 · 信仰复合文明", lang)
     else:
-        canvas = draw_header_bar(canvas, "SILVER EMPIRE · BELSETIA MORNINGSTAR", "Ancient Elven Empire of Woods & Alliances — Culture, Diplomacy & Faith (Gathering Storm)", lang)
+        canvas = draw_header_bar(canvas, "SILVER EMPIRE · BELSETIA MORNINGSTAR", "Ancient Elven Empire of Woods & Alliances — Culture · Diplomacy · Faith", lang)
 
     # Main right-hand trait cards
     canvas = draw_frame(canvas, (760, 146, 1876, 480), fill=CARD_FILL, alpha=232)
@@ -272,14 +272,14 @@ def make_card_1(lang: str) -> Image.Image:
         bullets_civ = [
             "• 树林与雨林 +1 食物、+1 文化值；区域与奇观不移除林地，建在树林上额外 +1 宜居度。",
             "• 神秘主义后建造者即可植树；开局随机获得当前时代 2 项与下一时代 1 项科技和市政。",
-            "• 代价与节奏：市中心不在树林或雨林上的城市，人口增长 -30%（围绕林海规划城邦）。",
+            "• 市中心不在树林或雨林上的城市，人口增长 -30%。",
         ]
-        y = 236
+        y = 238
         for b in bullets_civ:
-            y = draw_wrapped(d, 796, y, b, f_reg(lang, 23), IVORY, 1040, lang, line_gap=10) + 10
+            y = draw_wrapped(d, 796, y, b, f_reg(lang, 23), IVORY, 1040, lang, line_gap=10) + 12
 
         # Card 2: Leader Ability
-        d.text((796, 528), "领袖能力 · 神圣盟约（贝尔塞提娅）", font=f_title(lang, 36), fill=GOLD)
+        d.text((796, 528), "领袖能力 · 神圣盟约", font=f_title(lang, 36), fill=GOLD)
         d.line((796, 576, 1840, 576), fill=GOLD_LINE, width=1)
         bullets_ldr = [
             "• 每个宣布友谊的主要文明每回合 +1 外交支持，盟友额外 +2。",
@@ -290,8 +290,8 @@ def make_card_1(lang: str) -> Image.Image:
         for b in bullets_ldr:
             y = draw_wrapped(d, 796, y, b, f_reg(lang, 23), IVORY, 1040, lang, line_gap=10) + 10
 
-        # Bottom signature icon strip
-        d.text((796, 862), "特色内容一览（含 3 套自建 3D 模型 · 英雄模式联动 · 可选宗教 · 专属载入语音）", font=f_bold(lang, 20), fill=GOLD_SOFT)
+        # Bottom signature icon strip (only mention of custom 3D models across the 4-card set)
+        d.text((796, 862), "特色内容一览 · 含自建 3D 奇观与旗舰模型 · 英雄模式联动 · 专属宗教", font=f_bold(lang, 20), fill=GOLD_SOFT)
         strip = [
             ("ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_256", "先祖林地", False),
             ("ICON_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_256", "古代制造站", True),
@@ -313,7 +313,7 @@ def make_card_1(lang: str) -> Image.Image:
         for b in bullets_civ:
             y = draw_wrapped(d, 796, y, b, f_reg(lang, 22), IVORY, 1040, lang, line_gap=8) + 10
 
-        d.text((796, 528), "LEADER ABILITY · Sacred Alliance (Belsetia Morningstar)", font=f_title(lang, 34), fill=GOLD)
+        d.text((796, 528), "LEADER ABILITY · Sacred Alliance", font=f_title(lang, 34), fill=GOLD)
         d.line((796, 576, 1840, 576), fill=GOLD_LINE, width=1)
         bullets_ldr = [
             "• +1 Diplomatic Favor/turn per declared friendship, and +2 more per ally.",
@@ -324,7 +324,7 @@ def make_card_1(lang: str) -> Image.Image:
         for b in bullets_ldr:
             y = draw_wrapped(d, 796, y, b, f_reg(lang, 22), IVORY, 1040, lang, line_gap=8) + 10
 
-        d.text((796, 862), "UNIQUE INFRASTRUCTURE, 3 CUSTOM 3D MODELS, HEROES MODE CROSSOVER & VOICEOVER", font=f_bold(lang, 18), fill=GOLD_SOFT)
+        d.text((796, 862), "UNIQUE INFRASTRUCTURE · CUSTOM 3D MODELS · HEROES CROSSOVER · RELIGION", font=f_bold(lang, 18), fill=GOLD_SOFT)
         strip = [
             ("ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_256", "Ancestral Forest", False),
             ("ICON_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_256", "Fabricator", True),
@@ -363,42 +363,38 @@ def make_card_2(lang: str) -> Image.Image:
     canvas = Image.alpha_composite(canvas.convert("RGBA"), vgrad_scrim((W, H), 690, 818, 255, BG_DARK)).convert("RGB")
 
     if lang == "cn":
-        canvas = draw_header_bar(canvas, "林海与古遗设施 · 实机风貌", "区域奇观不砍树，树林与雨林同步开发：先祖林地 × 古代制造站 × 林海游侠与监视塔", lang)
+        canvas = draw_header_bar(canvas, "林海与古遗设施 · 实机风貌", "区域奇观不砍树，树林与雨林同步开发 · 先祖林地 · 古代制造站 · 林海游侠与监视塔", lang)
         cols = [
             ("ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_256", False, "特色区域 · 先祖林地",
              "替代圣地且造价更低，从相邻树林与雨林获得标准信仰加成。本城可用信仰直接购买平民单位；研究「保护地球」后相邻每格林地额外 +4 旅游业绩。"),
             ("ICON_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_256", True, "特色改良 · 古代制造站",
-             "「砌砖」解锁、取代伐木场，可同时建在树林与雨林上并提供完整风云变幻伐木场产出与工业区相邻加成；配备双时代专属 3D 地图模型。"),
+             "「砌砖」解锁并取代伐木场，可同时建在树林与雨林上，提供完整风云变幻伐木场产出与工业区相邻加成。"),
             ("ICON_UNIT_TSOD_SILVER_RANGER_PORTRAIT_256", False, "林海游侠 & 监视塔",
-             "箭术解锁的远程侦察兵（信仰可购、上限等于先祖林地数），随科技成长且低血触发「银发超载」；可在境外建监视塔，赋予视野并激活神圣盟约。"),
+             "箭术解锁的远程侦察兵，可用信仰购买，拥有上限等于先祖林地数。随科技成长且低血触发「银发超载」，可在境外建监视塔激活神圣盟约。"),
         ]
     else:
-        canvas = draw_header_bar(canvas, "LIVING FOREST INFRASTRUCTURE · IN-GAME", "Build districts and wonders without clearing Woods — Ancestral Forest, Ancient Fabricator & Watchtowers", lang)
+        canvas = draw_header_bar(canvas, "LIVING FOREST INFRASTRUCTURE · IN-GAME", "Build districts and wonders without clearing Woods — Ancestral Forest · Ancient Fabricator · Watchtowers", lang)
         cols = [
             ("ICON_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE_256", False, "UNIQUE DISTRICT · Ancestral Forest",
              "Cheaper Holy Site replacement with standard adjacency from Woods & Rainforest. Faith-buy civilian units here; +4 Tourism per adjacent forest tile after Conservation."),
             ("ICON_IMPROVEMENT_TSOD_SILVER_LUMBER_MILL_256", True, "UNIQUE IMPROVEMENT · Ancient Fabricator",
-             "Replaces Lumber Mill at Masonry and builds on both Woods and Rainforest with full Gathering Storm scaling & Industrial Zone adjacency; features a 2-era 3D model."),
+             "Replaces Lumber Mill at Masonry and builds on both Woods and Rainforest, providing full Gathering Storm yield scaling and Industrial Zone adjacency."),
             ("ICON_UNIT_TSOD_SILVER_RANGER_PORTRAIT_256", False, "Forest Ranger & Watchtower",
-             "Archery ranged recon unit (cap = Ancestral Forests) scaling with tech plus Silver Hair Overload. Builds foreign Watchtowers for +2 Sight and Sacred Alliance bonuses."),
+             "Archery ranged recon unit purchasable with Faith, capped by finished Ancestral Forests. Scales with tech and builds foreign Watchtowers for Sacred Alliance."),
         ]
 
-    # Non-obstructing golden callout badges with leader lines pointing cleanly to each landmark
-    # Mapped positions in (300, 425, 1900, 1017) -> (0, 108, 1920, 818), scale = 1.20:
-    #   Ancestral Forest colonnade: (455, 360)
-    #   Serene Garden pavilion:     (1140, 295)
-    #   Ancient Fabricator:         (852, 650)
+    # Clean, concise golden callout badges with leader lines pointing to each landmark (zero parenthetical clutter)
     tags = (
         [
             ("先祖林地", 250, 470, 425, 385),
-            ("静谧花园（79 项圣林配景）", 1215, 172, 1145, 268),
-            ("古代制造站（双时代模型）", 1200, 645, 955, 645),
+            ("静谧花园", 1145, 172, 1145, 268),
+            ("古代制造站", 1115, 645, 955, 645),
         ]
         if lang == "cn"
         else [
             ("Ancestral Forest", 250, 470, 425, 385),
-            ("Tranquil Garden (Sanctuary Grove)", 1235, 172, 1145, 268),
-            ("Ancient Fabricator (2-Era 3D)", 1220, 645, 955, 645),
+            ("Tranquil Garden", 1145, 172, 1145, 268),
+            ("Ancient Fabricator", 1135, 645, 955, 645),
         ]
     )
     tf = f_bold(lang, 19 if lang == "cn" else 17)
@@ -430,9 +426,9 @@ def make_card_2(lang: str) -> Image.Image:
 def make_card_3(lang: str) -> Image.Image:
     canvas = Image.new("RGB", (W, H), BG_DARK)
     if lang == "cn":
-        canvas = draw_header_bar(canvas, "原创 3D 奇观与浮空圣殿", "群星圣殿（专属浮空旗舰）× 誓约石环（外交世界奇观）× 静谧花园（白银专属圣林奇观）", lang)
+        canvas = draw_header_bar(canvas, "帝国奇观与浮空圣殿", "群星圣殿 · 誓约石环 · 静谧花园", lang)
     else:
-        canvas = draw_header_bar(canvas, "CUSTOM 3D WONDERS & FLOATING FORTRESS", "Sacred Stars Temple (Hovering Flagship) · Oath Stone Circle (World Wonder) · Tranquil Garden", lang)
+        canvas = draw_header_bar(canvas, "IMPERIAL WONDERS & FLOATING FORTRESS", "Sacred Stars Temple · Oath Stone Circle · Tranquil Garden", lang)
 
     # 3 crisp in-game panels cropped cleanly without any HUD / ribbon bleed
     # Left big panel: Sacred Stars Temple [07] 20261209023756_1.jpg (y>=260 cleanly clears diplomacy ribbon!)
@@ -444,22 +440,22 @@ def make_card_3(lang: str) -> Image.Image:
 
     panels = [
         ((38, 146, 978, 1042), s_temple, "ICON_UNIT_TSOD_SILVER_STAR_TEMPLE_PORTRAIT_256",
-         ("专属单位 · 群星圣殿（自定义 3D 浮空旗舰）",
-          "每局唯一浮空主力舰，可通过城市项目「改造深层动力舱」修复重返战场。破译古代档案提供随机尤里卡；危急时刻可发动「群星的落幕」实施无辐射 1 格坠毁打击，并令白银全军获得「古精灵战吼」。")
+         ("专属旗舰 · 群星圣殿",
+          "每局唯一浮空主力舰，研究「机械」后经由「改造深层动力舱」重返战场。存续时提供信仰加成与随机尤里卡；危急时刻可发动「群星的落幕」实施无辐射 1 格坠毁打击，并令白银全军获得「古精灵战吼」。")
          if lang == "cn" else
-         ("UNIQUE FLAGSHIP · Sacred Stars Temple (Custom 3D)",
-          "One-per-game hovering fortress restored via Retrofit Deep Power Chamber. Deciphers ancient archives for Eurekas, or triggers 'Twilight of the Stars' — a 1-tile radiation-free crash granting all Silver forces Elder War Cry.")),
+         ("UNIQUE FLAGSHIP · Sacred Stars Temple",
+          "One-per-game hovering fortress restored after Machinery via Retrofit Deep Power Chamber. Grants Faith and random Eurekas while standing, or triggers Twilight of the Stars for a radiation-free crash and empire-wide Elder War Cry.")),
         ((1006, 146, 1882, 580), s_oath, "ICON_BUILDING_TSOD_SILVER_OATH_RING_256",
-         ("世界奇观 · 誓约石环（11 旗列柱 3D 精模）",
-          "建成 +2 外交胜利点与 +1 外交政策槽位；所有同盟每回合额外 +0.25 同盟点数；所有领袖对拥有者外交态度 +6。")
+         ("世界奇观 · 誓约石环",
+          "所有文明可建。建成 +2 外交胜利点与 +1 外交政策槽位；所有同盟每回合额外 +0.25 同盟点数；所有领袖对拥有者外交态度 +6。")
          if lang == "cn" else
-         ("WORLD WONDER · Oath Stone Circle (Custom 3D)",
-          "+2 Diplomatic Victory Points and +1 Diplomatic policy slot. +0.25 Alliance Points/turn with all allies, and +6 diplomatic opinion from every leader.")),
+         ("WORLD WONDER · Oath Stone Circle",
+          "Open to all civilizations after Diplomatic Service. Grants +2 Diplomatic Victory Points, +1 Diplomatic policy slot, +0.25 Alliance Points per turn with all allies, and +6 opinion from every leader.")),
         ((1006, 608, 1882, 1042), s_garden, "ICON_BUILDING_TSOD_SILVER_SERENE_GARDEN_256",
-         ("专属奇观 · 静谧花园（自建 3D + 79 项圣林配景）",
+         ("专属奇观 · 静谧花园",
           "群星圣殿陨落或坠毁后解锁，白银任一城市可建；落成后全国所有先祖林地永久 +2 文化值、+2 信仰值。")
          if lang == "cn" else
-         ("SILVER WONDER · Tranquil Garden (Custom 3D)",
+         ("SILVER WONDER · Tranquil Garden",
           "Unlocked when the Sacred Stars Temple falls. Permanently grants +2 Culture and +2 Faith to every Ancestral Forest across your empire.")),
     ]
 
@@ -488,151 +484,117 @@ def make_card_3(lang: str) -> Image.Image:
 
 
 # =============================================================================
-# CARD 4: HEROES MODE CROSSOVER, OPTIONAL RELIGION & VOICEOVER
+# CARD 4: HEROES MODE CROSSOVER, RELIGION & SERIES LORE (SPACIOUS 2-COLUMN)
 # =============================================================================
 
 def make_card_4(lang: str) -> Image.Image:
     canvas = Image.new("RGB", (W, H), BG_DARK)
     if lang == "cn":
-        canvas = draw_header_bar(canvas, "英雄模式联动 · 可选宗教 · 专属语音", "开启英雄模式解锁三形态「索尔德林·霜叶」· 可选「自然之神信仰」· 多语载入语音与系列联动", lang)
+        canvas = draw_header_bar(canvas, "英雄模式联动 · 专属宗教与系列彩蛋", "三形态英雄索尔德林·霜叶 · 自然之神信仰 · 历史时刻插画与《黎明之剑》系列联动", lang)
     else:
-        canvas = draw_header_bar(canvas, "HEROES CROSSOVER · OPTIONAL RELIGION · AUDIO", "Built-in Heroes Mode Soldrin Frostleaf · Toggleable God of Nature Faith · Custom Loading Narration", lang)
+        canvas = draw_header_bar(canvas, "HEROES CROSSOVER · RELIGION & SERIES LORE", "Three-Form Hero Soldrin Frostleaf · God of Nature Faith · Historic Moments & Series Crossovers", lang)
 
-    col_w = 594
-    gap = 28
-    x0s = [41 + i * (col_w + gap) for i in range(3)]
+    col_w = 906
+    gap = 32
+    x0s = [38, 38 + col_w + gap]
     for x0 in x0s:
         canvas = draw_frame(canvas, (x0, 146, x0 + col_w, 1040), fill=CARD_FILL, alpha=244)
 
-    # --- COL 1: Heroes & Legends Soldrin (Hero Banner + 3 Forms | 2 Relics) ---
+    # --- COL 1: Heroes & Legends Soldrin (Wide Hero Banner + 3 Forms | 2 Relics) ---
     x = x0s[0]
     hero_banner = load_tex("Heroes_Soldrin").convert("RGB")
-    hero_banner = crop_fill(hero_banner, (0, 0, hero_banner.width, hero_banner.height), col_w - 32, 236)
+    hero_banner = crop_fill(hero_banner, (0, 0, hero_banner.width, hero_banner.height), col_w - 40, 260)
     # Soft dark horizontal vignette on left/right edges so portrait blends seamlessly into obsidian frame
     bw, bh = hero_banner.size
     xx = np.linspace(0.0, 1.0, bw, dtype=np.float32)
-    edge = np.clip(np.minimum(xx / 0.14, (1.0 - xx) / 0.14), 0.0, 1.0)
+    edge = np.clip(np.minimum(xx / 0.16, (1.0 - xx) / 0.16), 0.0, 1.0)
     ebg = np.array([14, 21, 20], dtype=np.float32)
     hb_arr = np.asarray(hero_banner, dtype=np.float32)
     hb_arr = hb_arr * edge[None, :, None] + ebg * (1.0 - edge[None, :, None])
-    canvas.paste(Image.fromarray(np.clip(hb_arr, 0, 255).astype(np.uint8)), (x + 16, 162))
+    canvas.paste(Image.fromarray(np.clip(hb_arr, 0, 255).astype(np.uint8)), (x + 20, 166))
     d = ImageDraw.Draw(canvas)
-    d.rectangle((x + 16, 162, x + col_w - 16, 398), outline=GOLD_LINE, width=1)
+    d.rectangle((x + 20, 166, x + col_w - 20, 426), outline=GOLD_LINE, width=1)
 
-    # 3 Forms + subtle divider + 2 Heroic Relics (all Heroes Mode assets united in Col 1!)
+    # 3 Forms + subtle vertical hairline + 2 Heroic Relics
     items_c1 = [
-        (x + 70, "ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_PORTRAIT_256", "索尔德林" if lang == "cn" else "Soldrin", (18, 36, 44)),
-        (x + 180, "ICON_UNIT_TSOD_SILVER_SOLDRINA_PORTRAIT_256", "索尔德琳" if lang == "cn" else "Soldrina", (18, 36, 44)),
-        (x + 290, "ICON_UNIT_TSOD_SILVER_DELIN_PORTRAIT_256", "德林大师" if lang == "cn" else "Delin", (18, 36, 44)),
-        (x + 414, "ICON_GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN_256", "金发假发" if lang == "cn" else "Golden Wig", (24, 34, 32)),
-        (x + 522, "ICON_GREATWORK_HERO_EPIC_TSOD_SILVER_SOLDRIN_256", "塞西尔绝笔" if lang == "cn" else "Final Note", (24, 34, 32)),
+        (x + 104, "ICON_UNIT_TSOD_SILVER_HERO_SOLDRIN_PORTRAIT_256", "金发索尔德林" if lang == "cn" else "Soldrin", (18, 36, 44)),
+        (x + 272, "ICON_UNIT_TSOD_SILVER_SOLDRINA_PORTRAIT_256", "索尔德琳女士" if lang == "cn" else "Lady Soldrina", (18, 36, 44)),
+        (x + 440, "ICON_UNIT_TSOD_SILVER_DELIN_PORTRAIT_256", "德林大师" if lang == "cn" else "Master Delin", (18, 36, 44)),
+        (x + 628, "ICON_GREATWORK_HERO_SYMBOL_TSOD_SILVER_SOLDRIN_256", "精制金发假发" if lang == "cn" else "Fine Golden Wig", (24, 34, 32)),
+        (x + 796, "ICON_GREATWORK_HERO_EPIC_TSOD_SILVER_SOLDRIN_256", "高文·塞西尔绝笔" if lang == "cn" else "Gawain's Note", (24, 34, 32)),
     ]
-    d.line((x + 352, 434, x + 352, 548), fill=GOLD_LINE, width=1)
+    d.line((x + 534, 456, x + 534, 586), fill=GOLD_LINE, width=1)
     for cx, pname, plbl, pbg in items_c1:
-        paste_circle_icon(canvas, load_tex(pname), cx, 476, 86, bg=pbg)
+        paste_circle_icon(canvas, load_tex(pname), cx, 504, 102, bg=pbg)
         d = ImageDraw.Draw(canvas)
-        lf = f_bold(lang, 15 if lang == "cn" else 14)
+        lf = f_bold(lang, 17 if lang == "cn" else 16)
         lw = d.textlength(plbl, font=lf)
-        d.text((cx - lw / 2, 532), plbl, font=lf, fill=GOLD_SOFT)
+        d.text((cx - lw / 2, 568), plbl, font=lf, fill=GOLD_SOFT)
 
     d = ImageDraw.Draw(canvas)
-    d.text((x + 28, 580), "英雄模式内置联动 · 索尔德林·霜叶" if lang == "cn" else "HEROES MODE · Soldrin Frostleaf", font=f_bold(lang, 24 if lang == "cn" else 22), fill=GOLD)
-    d.line((x + 28, 616, x + col_w - 28, 616), fill=GOLD_LINE, width=1)
+    d.text((x + 36, 622), "英雄模式联动 · 索尔德林·霜叶" if lang == "cn" else "HEROES MODE · Soldrin Frostleaf", font=f_title(lang, 32 if lang == "cn" else 30), fill=GOLD)
+    d.line((x + 36, 666, x + col_w - 36, 666), fill=GOLD_LINE, width=1)
     h_txt = (
-        "启用《英雄与传奇》模式时自动激活（仅白银帝国与塞西尔帝国可召唤）：\n"
-        "• 金发的索尔德林：林地无阻、远程/攻城 +5 光环，特技「风之祝福」刷新友军移动力并回血。\n"
-        "• 索尔德琳女士：+2 移速、隐身无视边境，特技「酒馆套话」在城邦 +1 使者、他国拿尤里卡与外交支持。\n"
-        "• 武僧德林大师：摘下假发近战真身 + 击杀回血 +「秃然超载」，特技「冬日冷风」范围冰伤震慑。\n"
-        "• 双专属遗物：《精制金发假发》与《高文·塞西尔绝笔》。"
+        "开启《英雄与传奇》模式时自动激活，仅白银帝国与塞西尔帝国可召唤：\n"
+        "• 金发的索尔德林：林地无阻、远程与攻城 +5 光环，特技「风之祝福」刷新友军移动力并回复生命。\n"
+        "• 索尔德琳女士：+2 移动力、隐身并无视国境，特技「酒馆套话」在城邦赠 1 名使者、他国获取尤里卡与外交支持。\n"
+        "• 武僧德林大师：摘下假发显露近战真身，击杀回血并触发「秃然超载」，特技「冬日冷风」范围冰伤震慑。\n"
+        "• 附带两件专属英雄遗物：《精制金发假发》与《高文·塞西尔绝笔》。"
         if lang == "cn"
         else
-        "Auto-enabled with Heroes & Legends (summonable only by Silver & Cecil):\n"
-        "• Golden-Haired Soldrin: Forest mobility, +5 ranged/siege aura, & Wind's Blessing refresh/heal.\n"
-        "• Lady Soldrina: +2 Movement, stealth border entry, & Tavern Gossip (+1 Envoy or Eureka/Gold/Favor).\n"
-        "• Master Delin: Wig off! +15 melee, heal on kill, Bald Overload, & Winter Wind AoE freeze.\n"
-        "• Two custom Heroic Relics: Fine Golden Wig & Gawain Cecil's Final Note."
+        "Automatically enabled with Heroes & Legends, summonable exclusively by the Silver and Cecil Empires:\n"
+        "• Golden-Haired Soldrin: Forest mobility, +5 ranged & siege aura, and Wind's Blessing to refresh and heal nearby allies.\n"
+        "• Lady Soldrina: +2 Movement, stealth border entry, and Tavern Gossip for +1 Envoy in City-States or Eurekas and Favor abroad.\n"
+        "• Master Delin: Wig off for +15 melee strength, heal on kill, Bald Overload, and Winter Wind area frost strike.\n"
+        "• Leaves two custom Heroic Relics: Fine Golden Wig and Gawain Cecil's Final Note."
     )
-    draw_wrapped(d, x + 28, 632, h_txt, f_reg(lang, 19 if lang == "cn" else 17), IVORY, col_w - 56, lang, line_gap=7)
+    draw_wrapped(d, x + 36, 684, h_txt, f_reg(lang, 21 if lang == "cn" else 19), IVORY, col_w - 72, lang, line_gap=9)
 
-    # --- COL 2: Optional Religion (Radiant Medallion) + Historic Moments ---
+    # --- COL 2: Built-in God of Nature Faith, Historic Moments & Series Lore ---
     x = x0s[1]
-    # Radiant circular midnight-emerald religion medallion (replaces flat blue box!)
-    rcx, rcy, rr = x + col_w // 2, 302, 128
-    # Subtle radial glow behind medallion
-    gy, gx = np.ogrid[-150:150, -150:150]
+    # Radiant circular midnight-emerald religion medallion centered at top
+    rcx, rcy, rr = x + col_w // 2, 294, 114
+    gy, gx = np.ogrid[-140:140, -140:140]
     dist = np.sqrt(gx * gx + gy * gy)
-    glow_a = np.rint(120 * np.clip(1.0 - dist / 150.0, 0.0, 1.0) ** 1.8).astype(np.uint8)
-    glow = np.zeros((300, 300, 4), dtype=np.uint8)
+    glow_a = np.rint(120 * np.clip(1.0 - dist / 140.0, 0.0, 1.0) ** 1.8).astype(np.uint8)
+    glow = np.zeros((280, 280, 4), dtype=np.uint8)
     glow[..., 0], glow[..., 1], glow[..., 2] = (46, 138, 126)
     glow[..., 3] = glow_a
-    sub = canvas.crop((rcx - 150, rcy - 150, rcx + 150, rcy + 150)).convert("RGBA")
-    canvas.paste(Image.alpha_composite(sub, Image.fromarray(glow, "RGBA")).convert("RGB"), (rcx - 150, rcy - 150))
+    sub = canvas.crop((rcx - 140, rcy - 140, rcx + 140, rcy + 140)).convert("RGBA")
+    canvas.paste(Image.alpha_composite(sub, Image.fromarray(glow, "RGBA")).convert("RGB"), (rcx - 140, rcy - 140))
 
     d = ImageDraw.Draw(canvas)
     d.ellipse((rcx - rr - 6, rcy - rr - 6, rcx + rr + 6, rcy + rr + 6), outline=GOLD_LINE, width=1)
     d.ellipse((rcx - rr, rcy - rr, rcx + rr, rcy + rr), fill=(15, 36, 52), outline=GOLD_SOFT, width=3)
-    amorn = load_tex("ICON_ATLAS_TSOD_SILVER_RELIGION_270").resize((224, 224), Image.Resampling.LANCZOS)
-    canvas.paste(amorn, (rcx - 112, rcy - 112), amorn)
+    amorn = load_tex("ICON_ATLAS_TSOD_SILVER_RELIGION_270").resize((202, 202), Image.Resampling.LANCZOS)
+    canvas.paste(amorn, (rcx - 101, rcy - 101), amorn)
 
-    # 2 Custom Historic Moment ink-wash illustrations
-    m1 = load_tex("MOMENT_BUILDING_TSOD_SILVER_SERENE_GARDEN").resize((256, 186), Image.Resampling.LANCZOS)
-    m2 = load_tex("MOMENT_UNIT_TSOD_SILVER_STAR_TEMPLE").resize((256, 186), Image.Resampling.LANCZOS)
-    canvas.paste(m1, (x + 28, 464), m1)
-    canvas.paste(m2, (x + 310, 464), m2)
-
-    d = ImageDraw.Draw(canvas)
-    d.text((x + 28, 672), "可选宗教与《黎明之剑》系列联动" if lang == "cn" else "OPTIONAL RELIGION & SERIES CROSSOVER", font=f_bold(lang, 24 if lang == "cn" else 20), fill=GOLD)
-    d.line((x + 28, 708, x + col_w - 28, 708), fill=GOLD_LINE, width=1)
-    r_txt = (
-        "• 自然之神信仰（巨鹿阿莫恩）：开局高级设置可选开关，不强制占位；含专属星座图徽与立教印记。\n"
-        "• 7 张专属原著风历史时刻插画（先祖林地、古代制造站、监视塔、林海游侠、群星圣殿、圣殿陨落、静谧花园）。\n"
-        "• 内置系列联动：与塞西尔帝国、提丰帝国、梦境之城、索林巨树奇观自动触发原著外交彩蛋与机制联动。"
-        if lang == "cn"
-        else
-        "• God of Nature Faith (Amon): Optional game-setup toggle adding a custom constellation symbol & founding emblem.\n"
-        "• 7 custom ink-wash Historic Moment illustrations covering every Silver Empire milestone.\n"
-        "• Built-in series crossovers with Cecil Empire, Typhon Empire, Dream City, and the Sorin Giant Tree wonder."
-    )
-    draw_wrapped(d, x + 28, 726, r_txt, f_reg(lang, 19 if lang == "cn" else 17), IVORY, col_w - 56, lang, line_gap=8)
-
-    # --- COL 3: Custom Loading Voiceover + Belsetia 3-Mood Diplomacy Portraits ---
-    x = x0s[2]
-    # Real loading screen screenshot [09] 20261209185103_1.jpg cleanly cropped (no black letterbox bars!)
-    load_im = crop_fill(Image.open(SHOTS / "20261209185103_1.jpg"), (0, 165, 1920, 1185), col_w - 32, 294)
-    canvas.paste(load_im, (x + 16, 162))
-    d = ImageDraw.Draw(canvas)
-    d.rectangle((x + 16, 162, x + col_w - 16, 456), outline=GOLD_LINE, width=1)
-
-    # 3 Belsetia Diplomacy Mood circular portraits (Neutral / Happy / Angry)
-    moods = [
-        ("FALLBACK_NEUTRAL_LEADER_TSOD_BELSETIA_MORNINGSTAR", "外交 · 中立" if lang == "cn" else "Neutral"),
-        ("FALLBACK_HAPPY_LEADER_TSOD_BELSETIA_MORNINGSTAR", "外交 · 友善" if lang == "cn" else "Friendly"),
-        ("FALLBACK_ANGRY_LEADER_TSOD_BELSETIA_MORNINGSTAR", "外交 · 怒视" if lang == "cn" else "Hostile"),
+    # 3 Custom Historic Moment ink-wash illustrations in a grand balanced strip
+    moments = [
+        "MOMENT_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE",
+        "MOMENT_BUILDING_TSOD_SILVER_SERENE_GARDEN",
+        "MOMENT_UNIT_TSOD_SILVER_STAR_TEMPLE",
     ]
-    for idx, (mtex, mlbl) in enumerate(moods):
-        cx = x + 114 + idx * 183
-        raw_m = load_tex(mtex)
-        # Tight bust/face crop from 825x1024 upper region showing crown + expression clearly
-        face = raw_m.crop((145, 10, 680, 545))
-        paste_circle_icon(canvas, face, cx, 546, 104, bg=(22, 34, 34), mask_circle=True)
-        d = ImageDraw.Draw(canvas)
-        lf = f_bold(lang, 16 if lang == "cn" else 15)
-        lw = d.textlength(mlbl, font=lf)
-        d.text((cx - lw / 2, 610), mlbl, font=lf, fill=GOLD_SOFT)
+    mw, mh, mgap = 264, 190, 22
+    mx0 = x + (col_w - (3 * mw + 2 * mgap)) // 2
+    for idx, mname in enumerate(moments):
+        mim = load_tex(mname).resize((mw, mh), Image.Resampling.LANCZOS)
+        canvas.paste(mim, (mx0 + idx * (mw + mgap), 426), mim)
 
-    d.text((x + 28, 672), "载入界面专属语音与完整双语" if lang == "cn" else "CUSTOM AUDIO & FULL LOCALIZATION", font=f_bold(lang, 24 if lang == "cn" else 21), fill=GOLD)
-    d.line((x + 28, 708, x + col_w - 28, 708), fill=GOLD_LINE, width=1)
-    a_txt = (
-        "• 专属载入旁白语音：先完整播报原版时代介绍，间隔 1 秒自动衔接女皇贝尔塞提娅专属旁白（支持简中 / 繁中 / 英文，自动适配所有开局时代与读档）。\n"
-        "• 完整简体中文 & 英文全量本地化：含外交三态情绪立绘、全套原著台词与详实文明百科考据。\n"
-        "• 仅依赖《风云变幻》与《迭起兴衰》，无越南包等额外 DLC 硬依赖；英雄模式仅在启用巴比伦包时自动加载。"
+    d = ImageDraw.Draw(canvas)
+    d.text((x + 36, 622), "专属宗教与《黎明之剑》系列联动" if lang == "cn" else "GOD OF NATURE FAITH & SERIES CROSSOVERS", font=f_title(lang, 32 if lang == "cn" else 28), fill=GOLD)
+    d.line((x + 36, 666, x + col_w - 36, 666), fill=GOLD_LINE, width=1)
+    r_txt = (
+        "• 自然之神信仰：源自《黎明之剑》巨鹿阿莫恩信仰，直接内置于公共宗教池供任何文明创立，配备专属星座图徽与立教印记。\n"
+        "• 7 张原著风历史时刻插画：覆盖先祖林地、古代制造站、监视塔、林海游侠、群星圣殿、圣殿陨落与静谧花园。\n"
+        "• 系列联动与细节：同开塞西尔帝国与索林巨树奇观时自动触发专属外交关系、原著台词与树林加成；配备简体中文与英文全量文本及载入语音。"
         if lang == "cn"
         else
-        "• Custom Loading-Screen Voiceover: Plays the vanilla era intro followed seamlessly (1s gap) by Belsetia's narration in English, Simplified & Traditional Chinese across all start eras & saved games.\n"
-        "• Full Simplified Chinese & English localization, 3-mood diplomacy portraits, and rich lore Civilopedia entries.\n"
-        "• Requires only Gathering Storm & Rise and Fall (zero Vietnam DLC dependency; Heroes crossover loads automatically when enabled)."
+        "• God of Nature Faith: Built directly into the public religion pool for any civilization to found, featuring a custom constellation symbol and founding emblem for Amon.\n"
+        "• 7 Custom Historic Moment Illustrations: Hand-styled ink-wash artwork covering every Silver Empire milestone from Ancestral Forests to the Tranquil Garden.\n"
+        "• Series Crossovers & Polish: Automatic diplomacy, unique dialogue, and forest synergy with the Cecil Empire and Sorin Giant Tree mods, plus full Chinese & English localization and loading narration."
     )
-    draw_wrapped(d, x + 28, 726, a_txt, f_reg(lang, 19 if lang == "cn" else 17), IVORY, col_w - 56, lang, line_gap=7)
+    draw_wrapped(d, x + 36, 684, r_txt, f_reg(lang, 21 if lang == "cn" else 19), IVORY, col_w - 72, lang, line_gap=10)
 
     return canvas
 
