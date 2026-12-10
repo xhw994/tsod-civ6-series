@@ -41,7 +41,7 @@ Updating an existing game: a Sorin Giant Tree already built in a save does not g
 
 | Contribution | Source |
 |---|---|
-| Source material | Yuan Tong (远瞳), author of *Sword of Dawnbreaker* |
+| Source material | Yuantong (远瞳), author of *Sword of Dawnbreaker* |
 | Tree model and icon | Tripo model, rendered and prepared in Blender |
 | Completion camera and strategic-view art | Firaxis Games / 2K |
 

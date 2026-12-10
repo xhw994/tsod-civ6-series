@@ -1,4 +1,4 @@
-[h1]↑ Please give me a thumb up if you like this MOD. This means a lot![/h1]
+[h1]Please give me a thumb up if you like this MOD. This means a lot![/h1]
 [b]This MOD adds the civilization Typhon Empire from the online novel "Sword of Dawnbreaker", led by Emperor Rosetta Augustus.[/b]
 [url=https://steamcommunity.com/workshop/filedetails/?id=3830009835]Sword of Dawnbreaker series collection: subscribe to all the MODs at once (Cecil Empire, Typhon Empire, Dream City)[/url]
 
@@ -53,7 +53,7 @@ This MOD replaces the Unit Panel script so that only Annihilation Seed is shown,
 If you run into any issues, please provide the list of MODs and the Database.log and Lua.log files.
 
 [h1]Source[/h1]
-Unit, district and building models reuse official assets from the base game and the Ethiopia Pack. The emblem, leader portraits, backgrounds and historic moment illustrations come from artwork posted by the novel's author, 远瞳, on Bilibili and from official Sword of Dawnbreaker setting art. Some icons were generated with AI and then processed. Please contact for removal in case of any infringement.
+Unit, district and building models reuse official assets from the base game and the Ethiopia Pack. The emblem, leader portraits, backgrounds and historic moment illustrations come from artwork posted by the novel's author, Yuantong, on Bilibili and from official Sword of Dawnbreaker setting art. Some icons were generated with AI and then processed. Please contact for removal in case of any infringement.
 
 [h1]Special Thanks[/h1]
 Thanks to Hemmelfort, and Sukritact for their tutorials, tools, and knowledge base. Thanks to Shimamura and the other creators of the Sun and Moon of Teyvat Pack MOD. Thanks to Civilopedia and Civilization Fandom for providing detailed information. Thanks to the three Claude sisters and Gemini Argon.

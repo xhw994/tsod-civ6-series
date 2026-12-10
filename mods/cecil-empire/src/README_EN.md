@@ -1,4 +1,4 @@
-[h1]↑ Please give me a thumb up if you like this MOD. This means a lot![/h1]
+[h1]Please give me a thumb up if you like this MOD. This means a lot![/h1]
 [i]My first ever MOD, dedicated to one of my three favorite web novels, and to this monster captivates and consumes my time.[/i]
 [b]This MOD adds the civilization Cecil Empire from the online novel "Sword of Dawnbreaker", including the leader, Gawain Cecil, and his team.[/b]
 [url=https://steamcommunity.com/workshop/filedetails/?id=3830009835]Sword of Dawnbreaker series collection: subscribe to all the MODs at once (Cecil Empire, Typhon Empire, Dream City)[/url]
@@ -75,7 +75,7 @@ Secret Societies: the Voidsingers turn Magic Obelisks into Old God Obelisks; the
 Given that I am a heavy MOD player, I have tested with approximately 150 community MODs, including 'Harmony in Diversity'. If there are any issues, it is highly likely that the issue lies with you, not me. If you don't believe me, please provide the list of MODs and the Database.log, Lua.log files in the comment section.
 
 [h1]Source[/h1]
-Most assets are from the game itself and status from the novel's author, 远瞳, on Bilibili. A small portion of the icons are generated using AI. Please contact for removal in case of any infringement.
+Most assets are from the game itself and status from the novel's author, Yuantong, on Bilibili. A small portion of the icons are generated using AI. Please contact for removal in case of any infringement.
 
 [h1]Special Thanks[/h1]
 Thanks to Hemmelfort, QQ group 711403691, and Sukritact for their tutorials, tools, and knowledge base. Thanks to Sukritact for the Ingolfur Arnarson mod, Ophidy for the Azur Lane: Ironblood faction mod, and the creators of 'Harmony in Diversity' and 'Mao Zedong and the Chinese Communist Party' mods for their technical references. Thanks to Civilopedia and Civilization Fandom for providing detailed information. Special thanks to ChatGPT4.0 and Claude Opus/Sonnet 5.5.

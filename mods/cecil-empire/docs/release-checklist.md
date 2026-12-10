@@ -74,7 +74,7 @@ python <civ6-modding 技能目录>/scripts/make/build_mod.py <空目录>/src/TSO
    - 旧存档能读，但要开新档才能用到本次全部改动。
    ```
 
-2. **简介**：英文粘 `README_EN.md`，切到简体中文粘 `README_CN.md`（BBCode，各 8000 字以内）。两份都加了方尖碑和秘密结社的说明。
+2. **简介**：英文粘 `README_EN.md`，切到简体中文粘 `README_CN.md`（BBCode，各 8000 字以内）。两份都加了方尖碑和秘密结社的说明。英文版 7982 字符，贴完看结尾是否完整。
 3. 回复工坊里问文化值和虚空吟唱者的两条评论。
 4. 下载校验：订阅后比对 `steamapps\workshop\content\289070\3251898146` 和 `Mods\TSODCecilEmpire`。
 5. 在 issue #57 留言并关闭。

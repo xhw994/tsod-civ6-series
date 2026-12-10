@@ -100,9 +100,9 @@
 
 ## 4. 简介文本
 
-- 英文简介：`README_EN.md`，7459 字符。工坊限制小于 8000，**只剩约 540 字符的余量**，加内容前先数字数。
+- 英文简介：`README_EN.md`，5793 字符，工坊上限 8000。
 - 中文简介：`README_CN.md`，约 2500 字符。
-- 上传器只认 ASCII：`README_EN.md` 里有 `↑`、`远瞳` 三个非 ASCII 字符，直接粘进上传器会乱码。做法是上传器里先填一句纯 ASCII 的短简介，上传完到网页端再整段粘贴 BBCode。
+- `README_EN.md` 是纯 ASCII。更新版本时上传器不收简介，到网页端整段粘贴 BBCode。
 - 工坊页面发布后，把条目链接填进 `README.md` 的 Workshop 链接、`README_*.md` 里想放的地方，以及 `.civ6proj` 的 `<Homepage>`（塞西尔的 `.modinfo` 里有 `Homepage`，指向自己的工坊条目；提丰的现在是空的）。填完要再传一个新版本。
 
 ## 5. 上传步骤
@@ -133,7 +133,7 @@
 
 1. 启动上传器：`$CIV6_SDK_DIR\ModUploader\Firaxis.SteamWorkshop.exe`（也可以从 SDK 启动器里选「Steam 创意工坊上传器」）。
 2. 新 mod：右上角 `Upload…`，三点浏览选 `Mods\TSODTyphonEmpire\TSODTyphonEmpire.modinfo`。
-3. 填英文标题、短 ASCII 简介；**预览图选封面 jpg**；勾标签；选可见性；上传。
+3. 填英文标题，简介整段粘 `README_EN.md`；**预览图选封面 jpg**；勾标签；选可见性；上传。
 4. 如果卡在 `Committing Changes`：这是已知现象。去创意工坊页面看最后更新时间，是刚才就说明已经成功，直接关掉上传器。
 5. 之后的更新：在列表里选中它，`Upload a New Version`。更新时不选预览图也可以（塞西尔的更新日志就是 `Skipping preview image`）。
 
