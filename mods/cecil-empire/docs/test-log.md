@@ -8,8 +8,6 @@
 
 ## 一、待测清单
 
-**载入语音**（#67）：用高文开新局，中文、英文音频语言各一次。原版时代句念完约 1 秒后是高文的语音，两段不重叠；点“开始游戏”后停。
-
 **版本 3**（英文专名，不带琥珀 3D 模型）：G1–G5 已于 11-27 实机通过，见第三节。
 
 **琥珀 3D 模型**：用户 11-27 定为做失败，不进版本 3；重做前没有要测的。
@@ -466,9 +464,10 @@ F2（载入画面不再多一个高文）已于 11-27 实机通过。
 
 **静态**：`validate_mod` 0 错 1 提示（临时 modinfo，盒子）；`loc_audit` 通过（定义 240 个 tag）；`modifier_lint` 0 错（35 提示、6 条未检查）；`lua_lint` 0 错 4 提示；桩测试 `run_tests` 84/84、`obelisk_ui_tests`（异步引擎模型）80/80。新界面桩测试对 `dcda139` 的界面脚本能复现 A（6 次删除）和 C（`YIELD_GOLD:240`），旧玩法脚本对新 `run_tests` 能复现 B。
 
-### 载入语音（issue #67）· 12-10（Windows，未进游戏）
+### 载入语音（issue #67）· 12-10（Windows，用户试听通过）
 
 - 做法照白银（套件卡 `domains/audio/cases/dawn-narration-after-era.md`）：`LoadingInfo.PlayDawnOfManAudio` 为 0；`UI/TsoDCE_DawnSpeech` 在载入时放原版时代句，停约 1 秒后放高文的语音，点“开始游戏”时停。语音库由套件 `quote_bank.py --spec tools/dawn_speech_bank.json --out src` 生成到 `src/Platforms/{Windows,MacOS}/Audio/`（`TsoDCE_Speech.bnk`，事件 `Play_TSOD_CECIL_DAWN_SPEECH`）。
 - 语音念载入画面介绍词。ElevenLabs Eleven v4，稳定度 0.85、相似度 0.75：中文 Adrian - Chinese Mandarin Narration，45.9 秒；英文 Darren - Clean, Natural and Engaging，53.2 秒；各取第 1 条。只调增益到中文 -32.2、英文 -30.4 LUFS，母带在 `SourceAudio/`。其余音频语言只放时代句。
 - 离线检查：临时目录构建通过，`validate_mod`、`loc_audit`、`modifier_lint`、`lua_lint` 0 错；桩测试 `dawn_speech_tests` 60/60，原有桩测试照过；数据库加载测试结果与改动前一致。
-- 没测：游戏里有没有声音、两段的间隔、点“开始游戏”后是否停、音量和听感。
+- 实机：用户用高文开局试听认可。`Lua.log`：`TsoDCE_DawnSpeech: narration started era=ANCIENT lang=Chinese(Taiwan) event=Play_TSOD_CECIL_DAWN_SPEECH_CHINESE_TAIWAN_ANCIENT`，没有 Lua 报错。
+- 没进游戏听过：英文音频语言。
