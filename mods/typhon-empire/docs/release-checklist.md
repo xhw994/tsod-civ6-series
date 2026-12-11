@@ -2,7 +2,7 @@
 
 > **10-28 已发布**：工坊条目 <https://steamcommunity.com/sharedfiles/filedetails/?id=3829307748>，下载文件校验与 `efbd50e` 构建一致；`<Homepage>`、`README.md` 已回填（`6e75cf0`），随下次上传生效。
 > **版本 2 已备好待上传**（11-24）：`ModVersion` 2，已 `--clean` 构建并部署，静态检查结果见 `test-log.md` 最后一节；内容是英文专名对齐官方英译本、系列标题改成 Sword of Dawnbreaker（SoD）、新封面、中文冬堡猎神。不影响存档。
-> **载入语音（#67）已进 main，实机未验**：11-24 备好的版本 2 包不含它。
+> **载入语音（#67）等 Dylan 试听认可**：本机 `Mods\TSODTyphonEmpire` 是 12-10 从提交 `7d0b452` 构建的带语音版本；不带语音的 11-24 版本 2 包备份在 `Civ6 modding/backup/TSODTyphonEmpire-v2-built-1124/`。
 
 
 > 照塞西尔帝国的做法整理，上传步骤来自 `civ6-modding-publish` 技能。
