@@ -1,0 +1,30 @@
+{
+  "bank": "TsoDTE_Speech",
+  "ini": "TsoDTEBanks.ini",
+  "title": "Typhon Empire",
+  "section": "Menu",
+  "seed_prefix": "tsodte_dawn_",
+  "platforms": [
+    "Windows",
+    "MacOS"
+  ],
+  "voices": {
+    "English(US)": "en",
+    "Chinese(PRC)": "zh",
+    "Chinese(Taiwan)": "zh"
+  },
+  "events": [
+    {
+      "event": "Play_TSOD_TYPHON_DAWN_SPEECH",
+      "stop": "Stop_TSOD_TYPHON_DAWN_SPEECH",
+      "after_dawn_era": {
+        "gap_ms": 1000
+      },
+      "tag": "dawn",
+      "wems": {
+        "en": "../SourceAudio/TYPHON_Dawn_EN.wav",
+        "zh": "../SourceAudio/TYPHON_Dawn_ZH.wav"
+      }
+    }
+  ]
+}

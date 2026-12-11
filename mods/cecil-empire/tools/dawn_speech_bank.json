@@ -1,0 +1,30 @@
+{
+  "bank": "TsoDCE_Speech",
+  "ini": "TsoDCEBanks.ini",
+  "title": "Cecil Empire",
+  "section": "Menu",
+  "seed_prefix": "tsodce_dawn_",
+  "platforms": [
+    "Windows",
+    "MacOS"
+  ],
+  "voices": {
+    "English(US)": "en",
+    "Chinese(PRC)": "zh",
+    "Chinese(Taiwan)": "zh"
+  },
+  "events": [
+    {
+      "event": "Play_TSOD_CECIL_DAWN_SPEECH",
+      "stop": "Stop_TSOD_CECIL_DAWN_SPEECH",
+      "after_dawn_era": {
+        "gap_ms": 1000
+      },
+      "tag": "dawn",
+      "wems": {
+        "en": "../SourceAudio/CECIL_Dawn_EN.wav",
+        "zh": "../SourceAudio/CECIL_Dawn_ZH.wav"
+      }
+    }
+  ]
+}

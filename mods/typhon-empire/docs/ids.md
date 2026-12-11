@@ -166,6 +166,15 @@ Districts 的 Xref 指向自己的 Landmarks 元素，所以两个文件要登�
 
 **仍缺**：`UpdateIcons`（IG + FE）等图标、立绘、XLP 的登记，等 WP9、WP11、WP12 交付后加。
 
+### 5.4.1 载入语音
+
+| 文件 | 动作 |
+|---|---|
+| `UI/TsoDTE_DawnSpeech.xml`、`.lua` | IG AddUserInterfaces `TsoDTE_IG_DawnSpeechUI` |
+| `Platforms/{Windows,MacOS}/Audio/`（`TsoDTE_Speech.bnk`、`TsoDTEBanks.ini`、wem `27921531`；由 `tools/dawn_speech_bank.json` 生成） | IG UpdateAudio `TsoDTE_IG_Audio` |
+
+事件 `Play_TSOD_TYPHON_DAWN_SPEECH`（加 `_<语言>_<时代>` 变体）、`Stop_TSOD_TYPHON_DAWN_SPEECH`。
+
 ### 5.5 跨包的表行归属（防止重复插入）
 
 | 行 | 写在 | 包 |

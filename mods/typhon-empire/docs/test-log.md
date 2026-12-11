@@ -224,3 +224,10 @@
 - `README_EN.md` 5789 字符，小于工坊的 8000 限制；非 ASCII 只有 `↑` 与「远瞳」，工坊简介到网页端整段粘贴。
 - 预览图：`art/generated/TSODTyphonEmpire_cover.jpg`，1024×1024，264 KB，上传器里要手动选。
 - 更新说明（上传器里填纯 ASCII）：`Version 2. Misc text and art updates.`；网页端中文：杂项文本与图片更新。
+
+## 载入语音（issue #67）· 12-10（Windows，未进游戏）
+
+- 做法照白银（套件卡 `domains/audio/cases/dawn-narration-after-era.md`）：`LoadingInfo.PlayDawnOfManAudio` 为 0；`UI/TsoDTE_DawnSpeech` 在载入时放原版时代句，停约 1 秒后放罗塞塔的语音，点“开始游戏”时停。语音库由套件 `quote_bank.py --spec tools/dawn_speech_bank.json --out src` 生成到 `src/Platforms/{Windows,MacOS}/Audio/`（`TsoDTE_Speech.bnk`，事件 `Play_TSOD_TYPHON_DAWN_SPEECH`）。
+- 语音念载入画面介绍词。ElevenLabs Eleven v4，稳定度 0.85、相似度 0.75：中文 Adrian - Chinese Mandarin Narration，27.7 秒；英文 Darren - Clean, Natural and Engaging，29.7 秒；各取第 1 条。只调增益到中文 -32.2、英文 -30.4 LUFS，母带在 `SourceAudio/`。其余音频语言只放时代句。
+- 离线检查：临时目录构建通过，`validate_mod`、`loc_audit`、`modifier_lint`、`lua_lint` 0 错；桩测试 `dawn_speech_tests` 60/60，原有桩测试照过；数据库加载测试结果与改动前一致。
+- 没测：游戏里有没有声音、两段的间隔、点“开始游戏”后是否停、音量和听感。

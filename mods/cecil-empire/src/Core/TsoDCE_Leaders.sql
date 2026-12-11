@@ -15,6 +15,7 @@ INSERT INTO
 VALUES
     ('LEADER_TSOD_GAWAIN_CECIL', 'LOC_LEADER_TSOD_GAWAIN_CECIL_INTRO_QUOTE');
 
+-- PlayDawnOfManAudio 0: UI/TsoDCE_DawnSpeech.lua plays the shared era line, then Gawain's narration.
 INSERT INTO
     LoadingInfo (LeaderType, ForegroundImage, BackgroundImage, PlayDawnOfManAudio, LeaderText)
 VALUES
@@ -22,7 +23,7 @@ VALUES
         'LEADER_TSOD_GAWAIN_CECIL',
         'LEADER_TSOD_GAWAIN_CECIL_LOADING_FOREGROUND',
         'LEADER_TSOD_GAWAIN_CECIL_LOADING_BACKGROUND',
-        '1',
+        '0',
         'LOC_LOADING_INFO_LEADER_TSOD_GAWAIN_CECIL'
     );
 

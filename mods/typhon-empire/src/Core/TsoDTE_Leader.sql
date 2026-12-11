@@ -41,13 +41,15 @@ VALUES
      'LOC_PEDIA_LEADERS_PAGE_LEADER_TSOD_ROSETTA_AUGUSTUS_QUOTE');
 
 -- 6. Loading screen (art name follows the Cecil pattern)
+-- PlayDawnOfManAudio 0: UI/TsoDTE_DawnSpeech.lua plays the shared era line, then Rosetta's narration.
 INSERT INTO LoadingInfo
-    (LeaderType, ForegroundImage, BackgroundImage, LeaderText)
+    (LeaderType, ForegroundImage, BackgroundImage, LeaderText, PlayDawnOfManAudio)
 VALUES
     ('LEADER_TSOD_ROSETTA_AUGUSTUS',
      'LEADER_TSOD_ROSETTA_AUGUSTUS_LOADING_FOREGROUND',
      'LEADER_TSOD_ROSETTA_AUGUSTUS_LOADING_BACKGROUND',
-     'LOC_LOADING_INFO_LEADER_TSOD_ROSETTA_AUGUSTUS');
+     'LOC_LOADING_INFO_LEADER_TSOD_ROSETTA_AUGUSTUS',
+     0);
 
 -- 7. Diplomacy screen background
 INSERT INTO DiplomacyInfo (Type, BackgroundImage)
