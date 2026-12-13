@@ -1,0 +1,2053 @@
+{
+  "verified_on": "2026-12-13",
+  "all_passed": true,
+  "quote_count": 87,
+  "verified_fragments": [
+    {
+      "id": "Q01",
+      "quote": "授权指令——成年礼。",
+      "speaker": "安达尔",
+      "context": "安达尔，心灵王座大厅里老龙一声嘶吼，是启动词",
+      "source": "卷4，第1024章《史无前例》，14645行",
+      "volume": 4,
+      "chapter": 1024,
+      "line": 14645,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"授权指令——成年礼。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1024章《史无前例》，14645行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q02",
+      "quote": "欧米伽，你自由了！！",
+      "speaker": "安达尔",
+      "context": "安达尔，紧接上句，对机器说话",
+      "source": "卷4，第1024章《史无前例》，14646行",
+      "volume": 4,
+      "chapter": 1024,
+      "line": 14646,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"欧米伽，你自由了！！\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1024章《史无前例》，14646行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q03",
+      "quote": "你们准备好了么？",
+      "speaker": "恩雅",
+      "context": "恩雅，神明漠然平静，声音像跨越百万年的寒风",
+      "source": "卷4，第1025章《成年礼》，14655行",
+      "volume": 4,
+      "chapter": 1025,
+      "line": 14655,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"你们准备好了么？\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1025章《成年礼》，14655行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q04",
+      "quote": "纵使这会让你们成为欧米伽的一部分？",
+      "speaker": "恩雅",
+      "context": "恩雅，追问代价",
+      "source": "卷4，第1025章《成年礼》，14657行",
+      "volume": 4,
+      "chapter": 1025,
+      "line": 14657,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"纵使这会让你们成为欧米伽的一部分？\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1025章《成年礼》，14657行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q05",
+      "quote": "只要砸碎锁链，总有新的苗木会从废墟中生长出来",
+      "speaker": "赫拉戈尔",
+      "context": "赫拉戈尔，艰难站直后的回答，克制而坚定",
+      "source": "卷4，第1025章《成年礼》，14658行",
+      "volume": 4,
+      "chapter": 1025,
+      "line": 14658,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"只要砸碎锁链，总有新的苗木会从废墟中生长出来\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1025章《成年礼》，14658行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q06",
+      "quote": "我们会成为泥土，而种子……早已种下。",
+      "speaker": "赫拉戈尔",
+      "context": "赫拉戈尔，同一句的后半",
+      "source": "卷4，第1025章《成年礼》，14658行",
+      "volume": 4,
+      "chapter": 1025,
+      "line": 14658,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我们会成为泥土，而种子……早已种下。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1025章《成年礼》，14658行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q07",
+      "quote": "那么今天……你们成年了。",
+      "speaker": "恩雅",
+      "context": "恩雅，张开双手宣告",
+      "source": "卷4，第1025章《成年礼》，14659行",
+      "volume": 4,
+      "chapter": 1025,
+      "line": 14659,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"那么今天……你们成年了。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1025章《成年礼》，14659行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q08",
+      "quote": "迟到了一百八十七万年的成年之日",
+      "speaker": "叙述",
+      "context": "叙述句，不是对白",
+      "source": "卷4，第1025章《成年礼》，14665行",
+      "volume": 4,
+      "chapter": 1025,
+      "line": 14665,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"迟到了一百八十七万年的成年之日\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1025章《成年礼》，14665行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q09",
+      "quote": "时代变了，可我们没告诉你",
+      "speaker": "罗塞塔",
+      "context": "罗塞塔，对神之眼，愉快而轻松",
+      "source": "卷4，第1025章《成年礼》，14698行",
+      "volume": 4,
+      "chapter": 1025,
+      "line": 14698,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"时代变了，可我们没告诉你\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1025章《成年礼》，14698行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q10",
+      "quote": "抬起头，你们本身就是龙！",
+      "speaker": "巴洛格尔",
+      "context": "巴洛格尔，化龙升空前对龙裔的呼喊",
+      "source": "卷4，第1031章《撕裂之战》，14998行",
+      "volume": 4,
+      "chapter": 1031,
+      "line": 14998,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"抬起头，你们本身就是龙！\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1031章《撕裂之战》，14998行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q11",
+      "quote": "从今往后，龙裔便可自称为龙了",
+      "speaker": "戈洛什·希克尔",
+      "context": "戈洛什·希克尔爵士，送别巴洛格尔",
+      "source": "卷4，第1031章《撕裂之战》，14997行",
+      "volume": 4,
+      "chapter": 1031,
+      "line": 14997,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"从今往后，龙裔便可自称为龙了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1031章《撕裂之战》，14997行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q12",
+      "quote": "让这些幻影解脱吧，他们已经长驻在我们心中了。",
+      "speaker": "赫拉戈尔",
+      "context": "赫拉戈尔，授权安达尔激活引擎，不回头",
+      "source": "卷4，第1032章《永恒的尽头》，15092行",
+      "volume": 4,
+      "chapter": 1032,
+      "line": 15092,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"让这些幻影解脱吧，他们已经长驻在我们心中了。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1032章《永恒的尽头》，15092行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q13",
+      "quote": "迈向星空就是最大的反击",
+      "speaker": "赫拉戈尔",
+      "context": "赫拉戈尔，飞船被错乱之龙攀爬时的喊话",
+      "source": "卷5，第1033章《沐浴星光》，40行",
+      "volume": 5,
+      "chapter": 1033,
+      "line": 40,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"迈向星空就是最大的反击\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1033章《沐浴星光》，40行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q14",
+      "quote": "我们花了一百多万年，等的就是这一刻",
+      "speaker": "巴洛格尔",
+      "context": "巴洛格尔，操纵引擎时的呼喊",
+      "source": "卷5，第1033章《沐浴星光》，50行",
+      "volume": 5,
+      "chapter": 1033,
+      "line": 50,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我们花了一百多万年，等的就是这一刻\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1033章《沐浴星光》，50行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q15",
+      "quote": "从今往后……你们就要自己走了。",
+      "speaker": "恩雅",
+      "context": "恩雅，漂浮残骸深处的声音，温柔而不舍",
+      "source": "卷5，第1033章《沐浴星光》，68行",
+      "volume": 5,
+      "chapter": 1033,
+      "line": 68,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"从今往后……你们就要自己走了。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1033章《沐浴星光》，68行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q16",
+      "quote": "外面的世界很危险，保护好自己。",
+      "speaker": "恩雅",
+      "context": "恩雅，接上句，母亲式叮嘱",
+      "source": "卷5，第1033章《沐浴星光》，70行",
+      "volume": 5,
+      "chapter": 1033,
+      "line": 70,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"外面的世界很危险，保护好自己。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1033章《沐浴星光》，70行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q17",
+      "quote": "不要忘了偶尔回头看看……",
+      "speaker": "恩雅",
+      "context": "恩雅，道别的最后一句；赫拉戈尔每次答「是，吾主」",
+      "source": "卷5，第1033章《沐浴星光》，72行",
+      "volume": 5,
+      "chapter": 1033,
+      "line": 72,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"不要忘了偶尔回头看看……\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1033章《沐浴星光》，72行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q18",
+      "quote": "我们已经很多很多年不曾正式邀请过异族来到这里了",
+      "speaker": "安达尔",
+      "context": "迎接高文，承认塔尔隆德多年封闭，语气温和",
+      "source": "卷4，第0949章《龙，祭司》，9720行",
+      "volume": 4,
+      "chapter": 949,
+      "line": 9720,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我们已经很多很多年不曾正式邀请过异族来到这里了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0949章《龙，祭司》，9720行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q19",
+      "quote": "高文·塞西尔这个变数，确实有点不一样",
+      "speaker": "安达尔",
+      "context": "听完梅丽塔汇报后评价外来者，好奇多于戒备",
+      "source": "卷3，第0689章《安达尔议长》，7666行",
+      "volume": 3,
+      "chapter": 689,
+      "line": 7666,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"高文·塞西尔这个变数，确实有点不一样\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0689章《安达尔议长》，7666行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q20",
+      "quote": "他当年那次出航是受了谁的指引，我们至今还未调查清楚",
+      "speaker": "安达尔",
+      "context": "同一段，对高文的身世存疑",
+      "source": "卷3，第0689章《安达尔议长》，7666行",
+      "volume": 3,
+      "chapter": 689,
+      "line": 7666,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"他当年那次出航是受了谁的指引，我们至今还未调查清楚\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0689章《安达尔议长》，7666行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q21",
+      "quote": "精灵的白银帝国也在逐渐‘解冻’",
+      "speaker": "安达尔",
+      "context": "向梅丽塔列举「变数」，评价白银",
+      "source": "卷3，第0689章《安达尔议长》，7664行",
+      "volume": 3,
+      "chapter": 689,
+      "line": 7664,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"精灵的白银帝国也在逐渐‘解冻’\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0689章《安达尔议长》，7664行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q22",
+      "quote": "他们也陷入了和我们类似的技术泥潭",
+      "speaker": "安达尔",
+      "context": "同一段，白银与塔尔隆德处境相似",
+      "source": "卷3，第0689章《安达尔议长》，7664行",
+      "volume": 3,
+      "chapter": 689,
+      "line": 7664,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"他们也陷入了和我们类似的技术泥潭\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0689章《安达尔议长》，7664行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q23",
+      "quote": "人类的提丰帝国同样在产生规模巨大的变化",
+      "speaker": "安达尔",
+      "context": "同一段，评价提丰",
+      "source": "卷3，第0689章《安达尔议长》，7664行",
+      "volume": 3,
+      "chapter": 689,
+      "line": 7664,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"人类的提丰帝国同样在产生规模巨大的变化\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0689章《安达尔议长》，7664行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q24",
+      "quote": "目前的接触等级已经够高了，暂时没有提升的必要",
+      "speaker": "安达尔",
+      "context": "谨慎的外交判断，先与欧米伽交换数据再开口",
+      "source": "卷3，第0689章《安达尔议长》，7662行",
+      "volume": 3,
+      "chapter": 689,
+      "line": 7662,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"目前的接触等级已经够高了，暂时没有提升的必要\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0689章《安达尔议长》，7662行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q25",
+      "quote": "我反而希望你能长久地保持这份好奇心",
+      "speaker": "安达尔",
+      "context": "对莽撞的年轻后辈，宽厚中带界线",
+      "source": "卷3，第0689章《安达尔议长》，7681行",
+      "volume": 3,
+      "chapter": 689,
+      "line": 7681,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我反而希望你能长久地保持这份好奇心\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0689章《安达尔议长》，7681行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q26",
+      "quote": "神会驱散你的疲惫和伤痛",
+      "speaker": "安达尔",
+      "context": "觐见前对梅丽塔说，神明赐福的说法（issue #77 回血意象的出处，说话人是安达尔）",
+      "source": "卷3，第0689章《安达尔议长》，7683行",
+      "volume": 3,
+      "chapter": 689,
+      "line": 7683,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"神会驱散你的疲惫和伤痛\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0689章《安达尔议长》，7683行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q27",
+      "quote": "可是还有一个问题，你们有没有想过？",
+      "speaker": "安达尔",
+      "context": "战后营地里先肯定再追问，不抱怨",
+      "source": "卷5，第1052章《一点光亮》，1161行",
+      "volume": 5,
+      "chapter": 1052,
+      "line": 1161,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"可是还有一个问题，你们有没有想过？\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1052章《一点光亮》，1161行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q28",
+      "quote": "我建议至少两个龙认领一枚龙蛋，或结成小组共同养育",
+      "speaker": "安达尔",
+      "context": "战后分配龙蛋的办法，务实",
+      "source": "卷5，第1052章《一点光亮》，1172行",
+      "volume": 5,
+      "chapter": 1052,
+      "line": 1172,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我建议至少两个龙认领一枚龙蛋，或结成小组共同养育\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1052章《一点光亮》，1172行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q29",
+      "quote": "等价交换啊……现在我们可是欠下许多债务了。",
+      "speaker": "安达尔",
+      "context": "听完赫拉戈尔谈洛伦的援助，苦笑",
+      "source": "卷5，第1054章《乍现》，1277行",
+      "volume": 5,
+      "chapter": 1054,
+      "line": 1277,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"等价交换啊……现在我们可是欠下许多债务了。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1054章《乍现》，1277行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q30",
+      "quote": "我们本应该成为他们的庇护和指引",
+      "speaker": "安达尔",
+      "context": "谈圣龙公国的龙裔替龙族承担太多，自责",
+      "source": "卷5，第1054章《乍现》，1294行",
+      "volume": 5,
+      "chapter": 1054,
+      "line": 1294,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我们本应该成为他们的庇护和指引\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1054章《乍现》，1294行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q31",
+      "quote": "‘旅游业’……这可真是个值得怀念的词汇了",
+      "speaker": "安达尔",
+      "context": "听高文的建议，怀念塔尔隆德还不「停滞」的年代",
+      "source": "卷5，第1121章《大使小姐》，5003行",
+      "volume": 5,
+      "chapter": 1121,
+      "line": 5003,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"‘旅游业’……这可真是个值得怀念的词汇了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1121章《大使小姐》，5003行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q32",
+      "quote": "要再看两眼么？启动之后，就再也看不到他们了。",
+      "speaker": "安达尔",
+      "context": "启动飞船前问老友，轻声，不舍",
+      "source": "卷4，第1032章《永恒的尽头》，15090行",
+      "volume": 4,
+      "chapter": 1032,
+      "line": 15090,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"要再看两眼么？启动之后，就再也看不到他们了。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1032章《永恒的尽头》，15090行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q33",
+      "quote": "感慨的时间就到此为止吧，我们还要完成最后一步",
+      "speaker": "安达尔",
+      "context": "打断叙旧，催促",
+      "source": "卷4，第1032章《永恒的尽头》，15074行",
+      "volume": 4,
+      "chapter": 1032,
+      "line": 15074,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"感慨的时间就到此为止吧，我们还要完成最后一步\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1032章《永恒的尽头》，15074行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q34",
+      "quote": "留在星球表面的同胞们……造不出第二艘塔尔隆德号。",
+      "speaker": "安达尔",
+      "context": "飞船升空后的低声感叹",
+      "source": "卷5，第1033章《沐浴星光》，61行",
+      "volume": 5,
+      "chapter": 1033,
+      "line": 61,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"留在星球表面的同胞们……造不出第二艘塔尔隆德号。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1033章《沐浴星光》，61行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q35",
+      "quote": "你们可以直接称呼我的名字，赫拉戈尔",
+      "speaker": "赫拉戈尔",
+      "context": "接引高文一行去上层圣殿，礼貌而简短",
+      "source": "卷4，第0949章《龙，祭司》，9776行",
+      "volume": 4,
+      "chapter": 949,
+      "line": 9776,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"你们可以直接称呼我的名字，赫拉戈尔\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0949章《龙，祭司》，9776行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q36",
+      "quote": "恰恰相反，k并不喜欢星空。",
+      "speaker": "赫拉戈尔",
+      "context": "琥珀赞叹圣殿适合看星，他一晃身子后纠正；恩雅与星空关系的直接出处",
+      "source": "卷4，第0950章《龙的神明》，9801行",
+      "volume": 4,
+      "chapter": 950,
+      "line": 9801,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"恰恰相反，k并不喜欢星空。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0950章《龙的神明》，9801行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q37",
+      "quote": "塔尔隆德是一个足够富足的家园，并没有离开的必要",
+      "speaker": "赫拉戈尔",
+      "context": "回答高文，不正面回答自己是否出过国",
+      "source": "卷4，第0950章《龙的神明》，9794行",
+      "volume": 4,
+      "chapter": 950,
+      "line": 9794,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"塔尔隆德是一个足够富足的家园，并没有离开的必要\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0950章《龙的神明》，9794行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q38",
+      "quote": "比起学习一门语言，倒是理解一个异族的思维方式更困难一些",
+      "speaker": "赫拉戈尔",
+      "context": "淡然谈通用语，外交式的客气",
+      "source": "卷4，第0950章《龙的神明》，9792行",
+      "volume": 4,
+      "chapter": 950,
+      "line": 9792,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"比起学习一门语言，倒是理解一个异族的思维方式更困难一些\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0950章《龙的神明》，9792行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q39",
+      "quote": "从现在开始的三分钟内，我们都在神明的视线之外。",
+      "speaker": "赫拉戈尔",
+      "context": "捏碎护符投影后对安达尔说，密谋的开端",
+      "source": "卷4，第0968章《变局开端》，11045行",
+      "volume": 4,
+      "chapter": 968,
+      "line": 11045,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"从现在开始的三分钟内，我们都在神明的视线之外。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0968章《变局开端》，11045行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q40",
+      "quote": "那就学，从头学",
+      "speaker": "赫拉戈尔",
+      "context": "龙族不会孵蛋时的决断",
+      "source": "卷5，第1052章《一点光亮》，1169行",
+      "volume": 5,
+      "chapter": 1052,
+      "line": 1169,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"那就学，从头学\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1052章《一点光亮》，1169行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q41",
+      "quote": "从零开始，从孵化后代开始",
+      "speaker": "赫拉戈尔",
+      "context": "战后重建的第一步，语气低沉而肯定",
+      "source": "卷5，第1052章《一点光亮》，1171行",
+      "volume": 5,
+      "chapter": 1052,
+      "line": 1171,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"从零开始，从孵化后代开始\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1052章《一点光亮》，1171行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q42",
+      "quote": "一切已经改变了，历史不会在这里重复",
+      "speaker": "赫拉戈尔",
+      "context": "一百八十七万年前没有挡住神明，今日不同",
+      "source": "卷4，第1032章《永恒的尽头》，15061行",
+      "volume": 4,
+      "chapter": 1032,
+      "line": 15061,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"一切已经改变了，历史不会在这里重复\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1032章《永恒的尽头》，15061行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q43",
+      "quote": "我用了一百多万年来尝试破解‘k’说出的每一条隐喻",
+      "speaker": "赫拉戈尔",
+      "context": "谈神明的第三个故事，坦承自己仍不懂",
+      "source": "卷5，第1056章《回暖》，1375行",
+      "volume": 5,
+      "chapter": 1056,
+      "line": 1375,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我用了一百多万年来尝试破解‘k’说出的每一条隐喻\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1056章《回暖》，1375行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q44",
+      "quote": "对龙族而言，我们所认知的众神已经离去了。",
+      "speaker": "赫拉戈尔",
+      "context": "面对神明遗留的龙蛋，判断它不是回归预兆",
+      "source": "卷5，第1056章《回暖》，1383行",
+      "volume": 5,
+      "chapter": 1056,
+      "line": 1383,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"对龙族而言，我们所认知的众神已经离去了。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1056章《回暖》，1383行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q45",
+      "quote": "我们必须在承认现实的前提下采取行动。",
+      "speaker": "赫拉戈尔",
+      "context": "对巴洛格尔，拒绝等一个不存在的十年",
+      "source": "卷6，第1514章《不曾止步》，10621行",
+      "volume": 6,
+      "chapter": 1514,
+      "line": 10621,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我们必须在承认现实的前提下采取行动。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷6，第1514章《不曾止步》，10621行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q46",
+      "quote": "您可以在这片土地上多停留些日子，耐心等待转机出现。",
+      "speaker": "赫拉戈尔",
+      "context": "对失忆的冒险家，礼貌而留有余地",
+      "source": "卷5，第1195章《无姓之人》，8867行",
+      "volume": 5,
+      "chapter": 1195,
+      "line": 8867,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"您可以在这片土地上多停留些日子，耐心等待转机出现。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1195章《无姓之人》，8867行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q47",
+      "quote": "导航员安达尔，我授权你激活引擎",
+      "speaker": "赫拉戈尔",
+      "context": "舰长对导航员下令，是 Q12 的前半",
+      "source": "卷4，第1032章《永恒的尽头》，15092行",
+      "volume": 4,
+      "chapter": 1032,
+      "line": 15092,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"导航员安达尔，我授权你激活引擎\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1032章《永恒的尽头》，15092行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q48",
+      "quote": "对我而言，出乎意料的事情比万事尽在掌握要更加难得。",
+      "speaker": "恩雅",
+      "context": "高文问是否兴师问罪，她笑着回答，是赞赏",
+      "source": "卷4，第0950章《龙的神明》，9816行",
+      "volume": 4,
+      "chapter": 950,
+      "line": 9816,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"对我而言，出乎意料的事情比万事尽在掌握要更加难得。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0950章《龙的神明》，9816行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q49",
+      "quote": "握手——这应该是凡人世界最新的礼节？",
+      "speaker": "恩雅",
+      "context": "走下圣座，对高文伸手",
+      "source": "卷4，第0950章《龙的神明》，9817行",
+      "volume": 4,
+      "chapter": 950,
+      "line": 9817,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"握手——这应该是凡人世界最新的礼节？\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0950章《龙的神明》，9817行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q50",
+      "quote": "我开始越来越欣赏你了",
+      "speaker": "恩雅",
+      "context": "对高文，带笑",
+      "source": "卷4，第0951章《闲谈》，9864行",
+      "volume": 4,
+      "chapter": 951,
+      "line": 9864,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我开始越来越欣赏你了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0951章《闲谈》，9864行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q51",
+      "quote": "你几乎是我见过的最有趣的人类之一了",
+      "speaker": "恩雅",
+      "context": "同一句的后半",
+      "source": "卷4，第0951章《闲谈》，9864行",
+      "volume": 4,
+      "chapter": 951,
+      "line": 9864,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"你几乎是我见过的最有趣的人类之一了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0951章《闲谈》，9864行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q52",
+      "quote": "那是你们的神，终究是要你们自己去面对的",
+      "speaker": "恩雅",
+      "context": "谈战神，不插手也不吝提醒",
+      "source": "卷4，第0951章《闲谈》，9880行",
+      "volume": 4,
+      "chapter": 951,
+      "line": 9880,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"那是你们的神，终究是要你们自己去面对的\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0951章《闲谈》，9880行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q53",
+      "quote": "至少对我而言，‘母亲’这个角色更令我满意一点。",
+      "speaker": "恩雅",
+      "context": "谈神明的性别与保护者角色",
+      "source": "卷4，第0959章《深入话题》，10401行",
+      "volume": 4,
+      "chapter": 959,
+      "line": 10401,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"至少对我而言，‘母亲’这个角色更令我满意一点。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0959章《深入话题》，10401行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q54",
+      "quote": "既不知道，也不能说",
+      "speaker": "恩雅",
+      "context": "说明自己是「众神」融合的结果，仍有无法解释之处",
+      "source": "卷4，第0960章《“众神”》，10489行",
+      "volume": 4,
+      "chapter": 960,
+      "line": 10489,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"既不知道，也不能说\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0960章《“众神”》，10489行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q55",
+      "quote": "保持这种警惕和果决的心态吧",
+      "speaker": "恩雅",
+      "context": "赞许高文，同时给出建议",
+      "source": "卷4，第0960章《“众神”》，10458行",
+      "volume": 4,
+      "chapter": 960,
+      "line": 10458,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"保持这种警惕和果决的心态吧\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0960章《“众神”》，10458行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q56",
+      "quote": "这场交易需要‘象征’，赫拉戈尔就是这个象征。",
+      "speaker": "恩雅",
+      "context": "解释龙族与神明的双向枷锁",
+      "source": "卷4，第0960章《“众神”》，10496行",
+      "volume": 4,
+      "chapter": 960,
+      "line": 10496,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"这场交易需要‘象征’，赫拉戈尔就是这个象征。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0960章《“众神”》，10496行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q57",
+      "quote": "神确实是身不由己的……但你低估了我们‘身不由己’的程度",
+      "speaker": "恩雅",
+      "context": "讲故事之后，坦率承认自己的处境",
+      "source": "卷4，第0961章《故事》，10527行",
+      "volume": 4,
+      "chapter": 961,
+      "line": 10527,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"神确实是身不由己的……但你低估了我们‘身不由己’的程度\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0961章《故事》，10527行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q58",
+      "quote": "我不得不把塔尔隆德变成了这样一个摇篮，让一切静止下来",
+      "speaker": "恩雅",
+      "context": "说明永恒摇篮是为了不失手杀光龙族（issue #77 摇篮意象的出处）",
+      "source": "卷4，第0961章《故事》，10573行",
+      "volume": 4,
+      "chapter": 961,
+      "line": 10573,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我不得不把塔尔隆德变成了这样一个摇篮，让一切静止下来\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0961章《故事》，10573行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q59",
+      "quote": "何不假设你也有能力打破这片大陆上的‘摇篮’呢？",
+      "speaker": "恩雅",
+      "context": "逗高文，半真半假",
+      "source": "卷4，第0962章《回响》，10586行",
+      "volume": 4,
+      "chapter": 962,
+      "line": 10586,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"何不假设你也有能力打破这片大陆上的‘摇篮’呢？\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0962章《回响》，10586行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q60",
+      "quote": "第三个故事还没有发生。",
+      "speaker": "恩雅",
+      "context": "讲完两个故事后的狡黠一笑",
+      "source": "卷4，第0962章《回响》，10604行",
+      "volume": 4,
+      "chapter": 962,
+      "line": 10604,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"第三个故事还没有发生。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0962章《回响》，10604行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q61",
+      "quote": "你们该返回洛伦大陆了。",
+      "speaker": "恩雅",
+      "context": "看似逐客令，实为预警",
+      "source": "卷4，第0972章《龙神的最后一个问题》，11258行",
+      "volume": 4,
+      "chapter": 972,
+      "line": 11258,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"你们该返回洛伦大陆了。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0972章《龙神的最后一个问题》，11258行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q62",
+      "quote": "我想和你谈谈……凡人与神明最终的落幕。",
+      "speaker": "恩雅",
+      "context": "最后一个问题的开场，认真",
+      "source": "卷4，第0972章《龙神的最后一个问题》，11264行",
+      "volume": 4,
+      "chapter": 972,
+      "line": 11264,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我想和你谈谈……凡人与神明最终的落幕。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0972章《龙神的最后一个问题》，11264行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q63",
+      "quote": "羡慕他们还没有走的太远，所以仍然有选择和试错的机会",
+      "speaker": "恩雅",
+      "context": "对赫拉戈尔谈高文一行，疲惫而羡慕",
+      "source": "卷4，第0973章《离开与火花》，11334行",
+      "volume": 4,
+      "chapter": 973,
+      "line": 11334,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"羡慕他们还没有走的太远，所以仍然有选择和试错的机会\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0973章《离开与火花》，11334行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q64",
+      "quote": "我这一百八十七万年来只有你这么一个朋友",
+      "speaker": "恩雅",
+      "context": "对高文，重生后的坦率",
+      "source": "卷5，第1236章《触碰》，11011行",
+      "volume": 5,
+      "chapter": 1236,
+      "line": 11011,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我这一百八十七万年来只有你这么一个朋友\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1236章《触碰》，11011行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q65",
+      "quote": "要不要尝试尝试我最近新调配出来的饮品？",
+      "speaker": "恩雅",
+      "context": "重生后的日常，对高文",
+      "source": "卷5，第1236章《触碰》，11016行",
+      "volume": 5,
+      "chapter": 1236,
+      "line": 11016,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"要不要尝试尝试我最近新调配出来的饮品？\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1236章《触碰》，11016行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q66",
+      "quote": "你可以直接叫我恩雅",
+      "speaker": "恩雅",
+      "context": "对赫拉戈尔，随意",
+      "source": "卷6，第1499章《特殊的会面安排》，9861行",
+      "volume": 6,
+      "chapter": 1499,
+      "line": 9861,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"你可以直接叫我恩雅\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷6，第1499章《特殊的会面安排》，9861行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q67",
+      "quote": "从宇宙的尺度来看，或许我们这颗星球都还远未成年",
+      "speaker": "恩雅",
+      "context": "对两位龙族领袖，温和而宽广",
+      "source": "卷6，第1499章《特殊的会面安排》，9870行",
+      "volume": 6,
+      "chapter": 1499,
+      "line": 9870,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"从宇宙的尺度来看，或许我们这颗星球都还远未成年\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷6，第1499章《特殊的会面安排》，9870行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q68",
+      "quote": "我曾经造过一个避难所，我们所有人都知道它的结局",
+      "speaker": "恩雅",
+      "context": "比较避难所与母星屏障两个方案",
+      "source": "卷6，第1500章《XX觉得你冷》，9924行",
+      "volume": 6,
+      "chapter": 1500,
+      "line": 9924,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我曾经造过一个避难所，我们所有人都知道它的结局\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷6，第1500章《XX觉得你冷》，9924行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q69",
+      "quote": "我是您的贵宾专员，梅丽塔·珀尼亚",
+      "speaker": "梅丽塔",
+      "context": "站在窗台上鞠躬自我介绍，礼貌周全",
+      "source": "卷1，第0028章《新的访客》，1525行",
+      "volume": 1,
+      "chapter": 28,
+      "line": 1525,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我是您的贵宾专员，梅丽塔·珀尼亚\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷1，第0028章《新的访客》，1525行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q70",
+      "quote": "从窗户进来是无奈之举",
+      "speaker": "梅丽塔",
+      "context": "解释为何翻窗，职业性的镇定",
+      "source": "卷1，第0029章《秘银宝库》，1533行",
+      "volume": 1,
+      "chapter": 29,
+      "line": 1533,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"从窗户进来是无奈之举\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷1，第0029章《秘银宝库》，1533行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q71",
+      "quote": "上次那又不是我的错，而且我只是迫降没瞄准好么",
+      "speaker": "梅丽塔",
+      "context": "被评议团翻旧账，大大咧咧地辩解",
+      "source": "卷2，第0548章《再次目击》，13532行",
+      "volume": 2,
+      "chapter": 548,
+      "line": 13532,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"上次那又不是我的错，而且我只是迫降没瞄准好么\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷2，第0548章《再次目击》，13532行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q72",
+      "quote": "龙族迫降不能叫坠毁",
+      "speaker": "叙述（转述梅丽塔等人的话）",
+      "context": "高文调侃降落平稳后她的一串术语",
+      "source": "卷5，第1277章《空洞躯壳》，13258行",
+      "volume": 5,
+      "chapter": 1277,
+      "line": 13258,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"龙族迫降不能叫坠毁\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1277章《空洞躯壳》，13258行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q73",
+      "quote": "六万八限量版带灯环的那个炸了",
+      "speaker": "梅丽塔",
+      "context": "对高文绝望地抱怨",
+      "source": "卷4，第0909章《总要付出点什么》，7279行",
+      "volume": 4,
+      "chapter": 909,
+      "line": 7279,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"六万八限量版带灯环的那个炸了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0909章《总要付出点什么》，7279行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q74",
+      "quote": "事实证明那些灯环根本没有任何作用",
+      "speaker": "梅丽塔",
+      "context": "对诺蕾塔抱怨",
+      "source": "卷4，第0914章《龙与神》，7561行",
+      "volume": 4,
+      "chapter": 914,
+      "line": 7561,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"事实证明那些灯环根本没有任何作用\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0914章《龙与神》，7561行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q75",
+      "quote": "灯效等于性能的理论",
+      "speaker": "梅丽塔",
+      "context": "打断诺蕾塔的宣传",
+      "source": "卷4，第0914章《龙与神》，7563行",
+      "volume": 4,
+      "chapter": 914,
+      "line": 7563,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"灯效等于性能的理论\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0914章《龙与神》，7563行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q76",
+      "quote": "我写的。",
+      "speaker": "梅丽塔",
+      "context": "高文问起《黑山城堡中的龙》，她直接认领",
+      "source": "卷3，第0733章《梅莉塔的答案》，10596行",
+      "volume": 3,
+      "chapter": 733,
+      "line": 10596,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我写的。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0733章《梅莉塔的答案》，10596行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q77",
+      "quote": "最近塔尔隆德比较流行反派文",
+      "speaker": "梅丽塔",
+      "context": "解释写恶龙小说的原因",
+      "source": "卷3，第0733章《梅莉塔的答案》，10601行",
+      "volume": 3,
+      "chapter": 733,
+      "line": 10601,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"最近塔尔隆德比较流行反派文\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0733章《梅莉塔的答案》，10601行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q78",
+      "quote": "你的主意比抢钱狠多了",
+      "speaker": "梅丽塔",
+      "context": "听完高文的商业振兴计划后诚恳地说",
+      "source": "卷5，第1096章《这比抢钱快多了》，3624行",
+      "volume": 5,
+      "chapter": 1096,
+      "line": 3624,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"你的主意比抢钱狠多了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1096章《这比抢钱快多了》，3624行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q79",
+      "quote": "百分之八十的最优秀的恶龙题材剧本",
+      "speaker": "梅丽塔",
+      "context": "挺胸自豪",
+      "source": "卷4，第0955章《不为人知的龙族社会》，10131行",
+      "volume": 4,
+      "chapter": 955,
+      "line": 10131,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"百分之八十的最优秀的恶龙题材剧本\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0955章《不为人知的龙族社会》，10131行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q80",
+      "quote": "只要缴纳了足够的费用",
+      "speaker": "叙述",
+      "context": "",
+      "source": "卷1，第0029章《秘银宝库》，1538行",
+      "volume": 1,
+      "chapter": 29,
+      "line": 1538,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"只要缴纳了足够的费用\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷1，第0029章《秘银宝库》，1538行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q81",
+      "quote": "从未听说交给秘银宝库保管的物品会遗失",
+      "speaker": "叙述",
+      "context": "",
+      "source": "卷1，第0029章《秘银宝库》，1540行",
+      "volume": 1,
+      "chapter": 29,
+      "line": 1540,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"从未听说交给秘银宝库保管的物品会遗失\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷1，第0029章《秘银宝库》，1540行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q82",
+      "quote": "秘银宝库会确保自己借出去的每一枚铜板都能连本带利地追回",
+      "speaker": "叙述",
+      "context": "",
+      "source": "卷1，第0029章《秘银宝库》，1539行",
+      "volume": 1,
+      "chapter": 29,
+      "line": 1539,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"秘银宝库会确保自己借出去的每一枚铜板都能连本带利地追回\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷1，第0029章《秘银宝库》，1539行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q83",
+      "quote": "从未听说过有谁可以躲过秘银宝库的债务",
+      "speaker": "叙述",
+      "context": "",
+      "source": "卷1，第0029章《秘银宝库》，1540行",
+      "volume": 1,
+      "chapter": 29,
+      "line": 1540,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"从未听说过有谁可以躲过秘银宝库的债务\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷1，第0029章《秘银宝库》，1540行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q84",
+      "quote": "他们名义上保管客户的委托物",
+      "speaker": "提尔",
+      "context": "",
+      "source": "卷3，第0731章《难以研究的古代物品》，10447行",
+      "volume": 3,
+      "chapter": 731,
+      "line": 10447,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"他们名义上保管客户的委托物\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0731章《难以研究的古代物品》，10447行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q85",
+      "quote": "委托物则归秘银宝库所有",
+      "speaker": "梅丽塔",
+      "context": "",
+      "source": "卷1，第0029章《秘银宝库》，1551行",
+      "volume": 1,
+      "chapter": 29,
+      "line": 1551,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"委托物则归秘银宝库所有\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷1，第0029章《秘银宝库》，1551行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q86",
+      "quote": "尽可能提高客户的便利度是秘银宝库的行事宗旨",
+      "speaker": "梅丽塔",
+      "context": "",
+      "source": "卷1，第0029章《秘银宝库》，1560行",
+      "volume": 1,
+      "chapter": 29,
+      "line": 1560,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"尽可能提高客户的便利度是秘银宝库的行事宗旨\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷1，第0029章《秘银宝库》，1560行"
+        ],
+        "places": 1
+      },
+      "cited_line_contains_quote": true
+    },
+    {
+      "id": "Q87",
+      "quote": "My Little Pony",
+      "speaker": "高文",
+      "context": "",
+      "source": "卷1，第0028章《新的访客》，1526行",
+      "volume": 1,
+      "chapter": 28,
+      "line": 1526,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"My Little Pony\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷1，第0028章《新的访客》，1526行",
+          "卷1，第0029章《秘银宝库》，1546行",
+          "卷1，第0029章《秘银宝库》，1569行",
+          "卷1，第0029章《秘银宝库》，1575行",
+          "卷1，第0029章《秘银宝库》，1576行"
+        ],
+        "places": 10
+      },
+      "cited_line_contains_quote": true
+    }
+  ],
+  "term_checks": [
+    {
+      "term": "域外游荡者",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"域外游荡者\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷1，第0290章《心灵网络入侵》，14608行",
+          "卷1，第0290章《心灵网络入侵》，14611行",
+          "卷1，第0291章《窃取》，14618行",
+          "卷1，第0291章《窃取》，14619行",
+          "卷1，第0291章《窃取》，14620行"
+        ],
+        "places": 354
+      }
+    },
+    {
+      "term": "第三个故事",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"第三个故事\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0962章《回响》，10604行",
+          "卷4，第0962章《回响》，10606行",
+          "卷4，第0962章《回响》，10606行",
+          "卷4，第0965章《那些错过的》，10808行",
+          "卷5，第1055章《关于第三个故事》，1311行"
+        ],
+        "places": 10
+      }
+    },
+    {
+      "term": "最终忤逆",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"最终忤逆\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0627章《怪物与机器》，3603行",
+          "卷3，第0630章《神秘出航，最终忤逆》，3749行",
+          "卷3，第0630章《神秘出航，最终忤逆》，3806行",
+          "卷3，第0631章《神灾》，3818行",
+          "卷5，第1130章《关于星空的讨论》，5496行"
+        ],
+        "places": 57
+      }
+    },
+    {
+      "term": "塔尔隆德号",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"塔尔隆德号\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1033章《沐浴星光》，7行",
+          "卷5，第1033章《沐浴星光》，41行",
+          "卷5，第1033章《沐浴星光》，51行",
+          "卷5，第1033章《沐浴星光》，53行",
+          "卷5，第1033章《沐浴星光》，54行"
+        ],
+        "places": 13
+      }
+    },
+    {
+      "term": "永恒摇篮",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"永恒摇篮\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0952章《“神选”琥珀》，9983行",
+          "卷4，第0956章《工厂》，10223行",
+          "卷4，第0957章《永恒摇篮》，10246行",
+          "卷4，第0960章《“众神”》，10507行",
+          "卷4，第0961章《故事》，10571行"
+        ],
+        "places": 20
+      }
+    },
+    {
+      "term": "生命静滞车间",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"生命静滞车间\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0956章《工厂》，10225行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "term": "黑山城堡中的龙",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"黑山城堡中的龙\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0733章《梅莉塔的答案》，10594行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "term": "极限竞技场",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"极限竞技场\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0958章《单独邀请》，10325行",
+          "卷4，第0958章《单独邀请》，10346行",
+          "卷4，第0973章《离开与火花》，11371行",
+          "卷5，第1220章《第三次介入》，10184行",
+          "卷5，第1224章《塔尔隆德的夜色下》，10383行"
+        ],
+        "places": 9
+      }
+    },
+    {
+      "term": "孵化工厂",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"孵化工厂\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0956章《工厂》，10193行",
+          "卷4，第0956章《工厂》，10193行",
+          "卷4，第0956章《工厂》，10202行",
+          "卷4，第0956章《工厂》，10206行",
+          "卷4，第0956章《工厂》，10210行"
+        ],
+        "places": 31
+      }
+    },
+    {
+      "term": "极光之城",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"极光之城\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0947章《巨龙的国度》，9650行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "term": "山巅之城",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"山巅之城\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0913章《与神有关》，7534行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "term": "孵化许可",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"孵化许可\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0956章《工厂》，10197行",
+          "卷4，第0956章《工厂》，10225行"
+        ],
+        "places": 2
+      }
+    },
+    {
+      "term": "坠毁式迫降",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"坠毁式迫降\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷2，第0548章《再次目击》，13533行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "term": "冠军圆环",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"冠军圆环\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0958章《单独邀请》，10326行",
+          "卷4，第0958章《单独邀请》，10331行"
+        ],
+        "places": 2
+      }
+    },
+    {
+      "term": "正在自动运转的废墟",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"正在自动运转的废墟\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0960章《“众神”》，10507行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "term": "变数",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"变数\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷1，第0029章《秘银宝库》，1547行",
+          "卷1，第0230章《余波与动荡》，11815行",
+          "卷1，第0239章《卡迈尔》，12206行",
+          "卷1，第0269章《没有天赋之人》，13607行",
+          "卷1，第0274章《一发定乾坤》，13816行"
+        ],
+        "places": 72
+      }
+    },
+    {
+      "term": "贵宾专员",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"贵宾专员\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷1，第0028章《新的访客》，1525行",
+          "卷1，第0029章《秘银宝库》，1571行"
+        ],
+        "places": 2
+      }
+    },
+    {
+      "term": "夜幕",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"夜幕\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷1，第0008章《重见天日》，460行",
+          "卷1，第0022章《仰望天空》，1202行",
+          "卷1，第0069章《失败的项目》，3666行",
+          "卷1，第0071章《球的异动》，3772行",
+          "卷1，第0091章《到底孵出来个啥》，4837行"
+        ],
+        "places": 357
+      }
+    },
+    {
+      "term": "女祭司",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"女祭司\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0637章《胶着》，4228行",
+          "卷5，第1045章《大梦初醒》，764行",
+          "卷5，第1074章《隐秘》，2392行",
+          "卷5，第1074章《隐秘》，2393行",
+          "卷5，第1075章《不曾记载的历史》，2433行"
+        ],
+        "places": 33
+      }
+    },
+    {
+      "term": "众神牌局",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"众神牌局\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1160章《退休的神明们》，7084行",
+          "卷5，第1163章《裂石堡中的晚餐》，7293行",
+          "卷5，第1180章《经验之谈》，8102行"
+        ],
+        "places": 3
+      }
+    },
+    {
+      "term": "母星屏障",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"母星屏障\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷6，第1497章《母星屏障》，9743行",
+          "卷6，第1497章《母星屏障》，9757行",
+          "卷6，第1497章《母星屏障》，9758行",
+          "卷6，第1497章《母星屏障》，9759行",
+          "卷6，第1497章《母星屏障》，9759行"
+        ],
+        "places": 134
+      }
+    },
+    {
+      "term": "龙灾",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"龙灾\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1084章《达成共识》，2986行",
+          "卷5，第1092章《海空联合警戒圈》，3390行",
+          "卷5，第1092章《海空联合警戒圈》，3399行",
+          "卷5，第1104章《会议之后》，4019行",
+          "卷5，第1121章《大使小姐》，4993行"
+        ],
+        "places": 5
+      }
+    },
+    {
+      "term": "与天斗，其乐无穷",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"与天斗，其乐无穷\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1085章《不再神圣》，3040行",
+          "卷5，第1085章《不再神圣》，3041行"
+        ],
+        "places": 2
+      }
+    },
+    {
+      "term": "纯血巨龙",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"纯血巨龙\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1067章《塔尔隆德的使者》，2025行",
+          "卷5，第1067章《塔尔隆德的使者》，2026行",
+          "卷5，第1144章《龙血大厅》，6229行",
+          "卷5，第1148章《龙裔眼中的塔尔隆德》，6426行",
+          "卷5，第1151章《来自洛伦的援助》，6580行"
+        ],
+        "places": 15
+      }
+    },
+    {
+      "term": "第一次完全消失在龙神的视线中",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"第一次完全消失在龙神的视线中\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1024章《史无前例》，14643行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "term": "繁殖困难",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"繁殖困难\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0956章《工厂》，10219行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "term": "吾主",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"吾主\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷1，第0113章《高文的道德》，5938行",
+          "卷1，第0113章《高文的道德》，5941行",
+          "卷1，第0211章《异端暗潮》，10889行",
+          "卷1，第0214章《极北和极南》，11007行",
+          "卷1，第0222章《在这特殊的日子里》，11383行"
+        ],
+        "places": 109
+      }
+    },
+    {
+      "term": "上层圣殿",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"上层圣殿\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0949章《龙，祭司》，9767行",
+          "卷4，第0949章《龙，祭司》，9772行",
+          "卷4，第0949章《龙，祭司》，9776行",
+          "卷4，第0950章《龙的神明》，9798行",
+          "卷4，第0953章《头疼的安德莎》，9990行"
+        ],
+        "places": 18
+      }
+    },
+    {
+      "term": "XX竞技场",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"XX竞技场\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1031章《撕裂之战》，15027行"
+        ],
+        "places": 1
+      }
+    }
+  ],
+  "draft_line_count": 99,
+  "all_drafts_are_adaptations": true
+}
