@@ -4,9 +4,9 @@
     {
       "order": 1,
       "name": "阿贡多尔",
-      "en": "Agondale",
-      "en_basis": "官方，译本 79 次（terms-en）",
-      "segment": "塔尔隆德本土",
+      "en": "Argondor",
+      "en_basis": "Dylan 12-13 指定；译本 Agondale 79、Argondale 35、Argondor 1",
+      "segment": "塔尔隆德·像城市名",
       "origin": "阿贡多尔（山巅之城、极光之城）",
       "kind": "高山城市，塔尔隆德最繁华之处之一；评议团总部、秘银宝库总部所在；终战中被彻底摧毁",
       "source": "卷3，第0689章《安达尔议长》，7630行；卷4，第0913章《与神有关》，7534行；卷4，第0947章《巨龙的国度》，9650行；卷4，第1031章《撕裂之战》，15026行",
@@ -19,7 +19,7 @@
       "name": "阿帕索尔",
       "en": "Apasol",
       "en_basis": "译本 1 次",
-      "segment": "塔尔隆德本土",
+      "segment": "塔尔隆德·像城市名",
       "origin": "阿帕索尔",
       "kind": "龙族城市，与阿贡多尔并列提及",
       "source": "卷4，第1025章《成年礼》，14651行",
@@ -29,240 +29,45 @@
     },
     {
       "order": 3,
-      "name": "神之城",
-      "en": "City of Gods",
-      "en_basis": "译本 4 次",
-      "segment": "塔尔隆德本土",
-      "origin": "神之城",
-      "kind": "塔尔隆德大陆中心；终战时龙族视线汇聚之处，战后大火熄灭后才再有动静；搜救时被列为需扩大搜索的方向",
-      "source": "卷4，第1025章《成年礼》，14651行；卷5，第1040章《向前转动》，470行；卷5，第1052章《一点光亮》，1151行",
-      "research_id": 4,
-      "note": "",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_003"
-    },
-    {
-      "order": 4,
-      "name": "暗城",
-      "en": "Dark City",
-      "en_basis": "译本 1 次",
-      "segment": "塔尔隆德本土",
-      "origin": "暗城",
-      "kind": "与下城区并列、被梅丽塔提议参观的一处，性质未说明",
-      "source": "卷4，第0955章《不为人知的龙族社会》，10173行",
-      "research_id": 5,
-      "note": "全书仅一处，原文没有性质描写，只作名称使用。",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_004"
-    },
-    {
-      "order": 5,
       "name": "塔尔隆德",
       "en": "Talronde",
       "en_basis": "官方，译本 1168 次",
-      "segment": "塔尔隆德本土",
+      "segment": "塔尔隆德·像城市名",
       "origin": "塔尔隆德（大陆 / 国度）",
       "kind": "巨龙国度及其大陆的名称，位于洛伦大陆以北的海外",
       "source": "卷3，第0689章《安达尔议长》，7630行；卷4，第0902章《极北之旅》，6827行；卷4，第0946章《塔尔隆德》，9593行",
       "research_id": 36,
-      "note": "国名与大陆名，用作城名；英文与文明名同写。",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_005"
+      "note": "国名与大陆名，用作城名，并承接「上层塔尔隆德」「下层塔尔隆德」两项（Dylan 12-13：合并为一个）；英文与文明名同写。",
+      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_003"
     },
     {
-      "order": 6,
-      "name": "破碎海岸",
-      "en": "Broken Shore",
-      "en_basis": "译本 13 次",
-      "segment": "塔尔隆德本土",
-      "origin": "破碎海岸",
-      "kind": "塔尔隆德东南沿海；战后安全区所在",
-      "source": "卷5，第1062章《揭开迷雾》，1716行；卷5，第1095章《塔尔隆德商业振兴计划》，3534行；卷5，第1147章《血亲》，6364行",
-      "research_id": 7,
-      "note": "",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_006"
-    },
-    {
-      "order": 7,
-      "name": "下层塔尔隆德",
-      "en": "Lower Talronde",
-      "en_basis": "译本 17 次",
-      "segment": "塔尔隆德本土",
-      "origin": "下层塔尔隆德 / 下城区",
-      "kind": "平原与山脚的城区，住着无法在上层发挥价值的一般公民；战前被密集楼宇遮蔽的区域",
-      "source": "卷4，第0954章《各自安好》，10115行；卷4，第0957章《永恒摇篮》，10289行；卷4，第0957章《永恒摇篮》，10296行",
-      "research_id": 12,
-      "note": "原文另称下城区；英文 Lower City 11 次。",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_007"
-    },
-    {
-      "order": 8,
-      "name": "上层塔尔隆德",
-      "en": "Upper Talronde",
-      "en_basis": "译本 14 次",
-      "segment": "塔尔隆德本土",
-      "origin": "上层塔尔隆德",
-      "kind": "山上的评议团、长老院、神殿群与巨型企业总部一层",
-      "source": "卷4，第0955章《不为人知的龙族社会》，10153行；卷4，第0957章《永恒摇篮》，10274行；卷4，第0923章《再次交谈》，8145行",
-      "research_id": 11,
-      "note": "",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_008"
-    },
-    {
-      "order": 9,
-      "name": "阿卡托许",
-      "en": "Akatoosh",
-      "en_basis": "译本 1 次",
-      "segment": "塔尔隆德本土",
-      "origin": "阿卡托许",
-      "kind": "设有坚固工厂、地下掩体和一处极深矿井（井下原为欧米伽系统节点）；终战后安达尔据烽火方向推测此处有幸存者营地",
-      "source": "卷5，第1054章《乍现》，1265行",
-      "research_id": 9,
-      "note": "全书仅一处，只作名称使用。",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_009"
-    },
-    {
-      "order": 10,
-      "name": "冒险者营地",
-      "en": "Adventurer Camp",
-      "en_basis": "译本 20 次",
-      "segment": "塔尔隆德本土",
-      "origin": "冒险者营地 / 冒险者管理大厅",
-      "kind": "新阿贡多尔南侧，接待洛伦冒险者的城区；中央设管理大厅",
-      "source": "卷5，第1121章《大使小姐》，5009行；卷5，第1176章《冒险者营地》，7901行；卷5，第1176章《冒险者营地》，7902行",
-      "research_id": 25,
-      "note": "",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_010"
-    },
-    {
-      "order": 11,
-      "name": "鲁斯河谷",
-      "en": "Rus Valley",
-      "en_basis": "译本 1 次",
-      "segment": "塔尔隆德本土",
-      "origin": "鲁斯河谷",
-      "kind": "营地东边的旧河谷，终战后出现火球的方向",
-      "source": "卷5，第1054章《乍现》，1256行",
-      "research_id": 10,
-      "note": "全书仅一处，只作名称使用。",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_011"
-    },
-    {
-      "order": 12,
+      "order": 4,
       "name": "滨海郡",
       "en": "Coastal Shire",
       "en_basis": "译本 30 次，译名对照",
-      "segment": "塔尔隆德本土",
+      "segment": "塔尔隆德·像城市名",
       "origin": "滨海郡",
       "kind": "战后龙族在破碎海岸建起的前进营地，后扩为城镇；红龙卡拉多尔任管理者",
       "source": "卷5，第1120章《渐渐复苏》，4974行；卷5，第1146章《前往北方的船队》，6353行；卷5，第1147章《血亲》，6397行",
       "research_id": 6,
       "note": "龙族为破碎海岸前进营地起的名字（卷5，第1120章，4974行）；提丰城名池同名，见 §7。",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_012"
+      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_004"
     },
     {
-      "order": 13,
-      "name": "晶岩山丘",
-      "en": "Crystal Rock Hillock",
-      "en_basis": "译本 17 次",
-      "segment": "塔尔隆德本土",
-      "origin": "晶岩山丘",
-      "kind": "新阿贡多尔以外最远的任务区域，龙族与冒险者合作打通到此的安全路线",
-      "source": "卷5，第1176章《冒险者营地》，7931行；卷5，第1183章《冒险》，8284行；卷5，第1193章《晶岩山丘的通路》，8728行",
-      "research_id": 28,
-      "note": "",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_013"
-    },
-    {
-      "order": 14,
-      "name": "裂岩山",
-      "en": "Splitrock Mountain",
+      "order": 5,
+      "name": "阿卡托许",
+      "en": "Akatoosh",
       "en_basis": "译本 1 次",
-      "segment": "塔尔隆德本土",
-      "origin": "裂岩山",
-      "kind": "阿贡多尔以外的一处据点，信号可稳定联络",
-      "source": "卷5，第1147章《血亲》，6372行",
-      "research_id": 29,
-      "note": "全书仅一处，只作名称使用。",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_014"
+      "segment": "塔尔隆德·像城市名",
+      "origin": "阿卡托许",
+      "kind": "设有坚固工厂、地下掩体和一处极深矿井（井下原为欧米伽系统节点）；终战后安达尔据烽火方向推测此处有幸存者营地",
+      "source": "卷5，第1054章《乍现》，1265行",
+      "research_id": 9,
+      "note": "全书仅一处，原文有工厂、掩体与深矿井的描写，其余只作名称使用。",
+      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_005"
     },
     {
-      "order": 15,
-      "name": "西海岸警戒哨",
-      "en": "West Coast Guard Post",
-      "en_basis": "译本 2 次，与 West Coast Watchpost 同为 2 次，取与「警戒哨」对应的一种",
-      "segment": "塔尔隆德本土",
-      "origin": "西海岸警戒哨（监视哨）",
-      "kind": "西海岸当时唯一的据点，监控西侧高塔；哨兵队长马格纳尔",
-      "source": "卷5，第1147章《血亲》，6375行；卷5，第1147章《血亲》，6377行；卷5，第1258章《无处不在的魔痕》，12205行",
-      "research_id": 31,
-      "note": "同一处据点原文另称西海岸监视哨。",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_015"
-    },
-    {
-      "order": 16,
-      "name": "涡流岛",
-      "en": "Vortex Island",
-      "en_basis": "译本 1 次",
-      "segment": "塔尔隆德本土",
-      "origin": "涡流岛",
-      "kind": "一处据点，滨海郡的信号覆盖不到，需要新增益单元才能联络",
-      "source": "卷5，第1147章《血亲》，6374行",
-      "research_id": 30,
-      "note": "全书仅一处，只作名称使用。",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_016"
-    },
-    {
-      "order": 17,
-      "name": "钢铁之岛",
-      "en": "Steel Island",
-      "en_basis": "译本 15 次",
-      "segment": "塔尔隆德本土",
-      "origin": "钢铁之岛",
-      "kind": "塔尔隆德近海的钢铁岛屿，起航者巨塔立于其上；梅丽塔曾把莫迪尔放在其基座，神明禁止龙族踏入",
-      "source": "卷4，第0903章《巨塔》，6889行；卷4，第0903章《巨塔》，6892行；卷4，第0903章《巨塔》，6898行",
-      "research_id": 35,
-      "note": "卷6 第1354章起「钢铁之岛」指另一座塔下的岛，不要混用；译本未覆盖。",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_017"
-    },
-    {
-      "order": 18,
-      "name": "二十二号工业高地",
-      "en": "Industrial Heights No. 22",
-      "en_basis": "译本 2 次",
-      "segment": "塔尔隆德本土",
-      "origin": "22号工业高地",
-      "kind": "阿贡多尔正南方的工业区，战后几成平地，仅剩一座塔",
-      "source": "卷5，第1048章《黄昏与寒风中》，919行",
-      "research_id": 22,
-      "note": "全书仅一处，只作名称使用。",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_018"
-    },
-    {
-      "order": 19,
-      "name": "诗碑广场",
-      "en": "Poetry Square",
-      "en_basis": "自拟，译本只有小写 poetry square 1 次",
-      "segment": "塔尔隆德本土",
-      "origin": "诗碑广场",
-      "kind": "塔尔隆德的古老广场，梅丽塔列入游览清单",
-      "source": "卷4，第0954章《各自安好》，10115行",
-      "research_id": 20,
-      "note": "全书仅一处，只作名称使用。",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_019"
-    },
-    {
-      "order": 20,
-      "name": "新阿贡多尔",
-      "en": "New Agondale",
-      "en_basis": "译本多写 New Argondale 18 次、New Agondale 1 次；与首都 Agondale 统一",
-      "segment": "塔尔隆德本土",
-      "origin": "新阿贡多尔",
-      "kind": "战后在旧城废墟边缘重建的临时首都",
-      "source": "卷5，第1120章《渐渐复苏》，4965行；卷5，第1121章《大使小姐》，4991行；卷5，第1176章《冒险者营地》，7900行",
-      "research_id": 2,
-      "note": "战后临时首都，与首都阿贡多尔不同地。",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_020"
-    },
-    {
-      "order": 21,
+      "order": 6,
       "name": "龙临堡",
       "en": "Dragonwatch Keep",
       "en_basis": "译本 33 次",
@@ -271,37 +76,11 @@
       "kind": "群山之巅的灰白巨石城堡与城市，设护盾，龙血大公的王座所在",
       "source": "卷3，第0756章《时代的步伐》，12242行；卷4，第0828章《北方》，2263行；卷5，第1062章《揭开迷雾》，1734行",
       "research_id": 38,
-      "note": "",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_021"
+      "note": "龙血大公的王座所在，圣龙公国的城市。",
+      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_006"
     },
     {
-      "order": 22,
-      "name": "龙跃崖",
-      "en": "Dragon Leap Cliff",
-      "en_basis": "译本 16 次",
-      "segment": "圣龙公国",
-      "origin": "龙跃崖",
-      "kind": "圣龙公国的悬崖，青年龙裔违禁偷偷跃下；终战后援助队的第二批由此起飞",
-      "source": "卷3，第0719章《天空》，9616行；卷4，第0849章《父女》，3636行；卷5，第1147章《血亲》，6402行",
-      "research_id": 44,
-      "note": "",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_022"
-    },
-    {
-      "order": 23,
-      "name": "极北群山",
-      "en": "Arctic Mountains",
-      "en_basis": "译本 11 次",
-      "segment": "圣龙公国",
-      "origin": "极北群山（圣龙公国的群山）",
-      "kind": "圣龙公国所在山地；龙裔飞行禁忌的范围，至少群山以南可以飞",
-      "source": "卷3，第0775章《看向大海的目光》，13567行；卷4，第0828章《北方》，2283行；卷4，第0849章《父女》，3616行",
-      "research_id": 45,
-      "note": "",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_023"
-    },
-    {
-      "order": 24,
+      "order": 7,
       "name": "唤龙峡湾",
       "en": "Dragon Summoning Gulf",
       "en_basis": "译本 13 次",
@@ -311,23 +90,36 @@
       "source": "卷3，第0776章《破碎的记忆》，13700行；卷3，第0777章《记忆带来的困惑》，13751行；卷4，第1024章《史无前例》，14626行",
       "research_id": 48,
       "note": "位置在塞西尔一侧；塞西尔文本里没有同名城。",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_024"
+      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_007"
     },
     {
-      "order": 25,
-      "name": "圣龙公国",
-      "en": "Sacred Dragon Kingdom",
-      "en_basis": "官方，译本 240 次",
+      "order": 8,
+      "name": "龙跃崖",
+      "en": "Dragon Leap Cliff",
+      "en_basis": "译本 16 次",
       "segment": "圣龙公国",
-      "origin": "圣龙公国",
-      "kind": "龙裔的国度，位于大陆极北，半数国土冰封山岭",
-      "source": "卷1，第0037章《龙的消息》，1988行；卷3，第0625章《作战方案，进军红枫》，3482行；卷3，第0775章《看向大海的目光》，13566行",
-      "research_id": 37,
-      "note": "国名，用作城名。",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_025"
+      "origin": "龙跃崖",
+      "kind": "圣龙公国的悬崖，青年龙裔违禁偷偷跃下；终战后援助队的第二批由此起飞",
+      "source": "卷3，第0719章《天空》，9616行；卷4，第0849章《父女》，3636行；卷5，第1147章《血亲》，6402行",
+      "research_id": 44,
+      "note": "悬崖，非聚居地。",
+      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_008"
     },
     {
-      "order": 26,
+      "order": 9,
+      "name": "极北群山",
+      "en": "Arctic Mountains",
+      "en_basis": "译本 11 次",
+      "segment": "圣龙公国",
+      "origin": "极北群山（圣龙公国的群山）",
+      "kind": "圣龙公国所在山地；龙裔飞行禁忌的范围，至少群山以南可以飞",
+      "source": "卷3，第0775章《看向大海的目光》，13567行；卷4，第0828章《北方》，2283行；卷4，第0849章《父女》，3616行",
+      "research_id": 45,
+      "note": "山地，非聚居地。",
+      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_009"
+    },
+    {
+      "order": 10,
       "name": "极北之地",
       "en": "Arctic Region",
       "en_basis": "译本 12 次；Far North 仅 1 次",
@@ -336,18 +128,148 @@
       "kind": "大陆极北地区总称，圣龙公国与塔尔隆德所处",
       "source": "卷3，第0688章《塔尔隆德》，7572行；卷3，第0755章《丹尼尔的调查》，12227行；卷5，第1107章《各自的一边》，4190行",
       "research_id": 46,
-      "note": "大陆极北地区总称，圣龙公国与塔尔隆德同处其中，用作城名。",
-      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_026"
+      "note": "大陆极北地区总称，圣龙公国与塔尔隆德同处其中，地域名。",
+      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_010"
+    },
+    {
+      "order": 11,
+      "name": "破碎海岸",
+      "en": "Broken Shore",
+      "en_basis": "译本 13 次",
+      "segment": "塔尔隆德·不太像城市名",
+      "origin": "破碎海岸",
+      "kind": "塔尔隆德东南沿海；战后安全区所在",
+      "source": "卷5，第1062章《揭开迷雾》，1716行；卷5，第1095章《塔尔隆德商业振兴计划》，3534行；卷5，第1147章《血亲》，6364行",
+      "research_id": 7,
+      "note": "塔尔隆德东南沿海，战后安全区所在，地域名。",
+      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_011"
+    },
+    {
+      "order": 12,
+      "name": "涡流岛",
+      "en": "Vortex Island",
+      "en_basis": "译本 1 次",
+      "segment": "塔尔隆德·不太像城市名",
+      "origin": "涡流岛",
+      "kind": "一处据点，滨海郡的信号覆盖不到，需要新增益单元才能联络",
+      "source": "卷5，第1147章《血亲》，6374行",
+      "research_id": 30,
+      "note": "全书仅一处，只作名称使用。",
+      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_012"
+    },
+    {
+      "order": 13,
+      "name": "晶岩山丘",
+      "en": "Crystal Rock Hillock",
+      "en_basis": "译本 17 次",
+      "segment": "塔尔隆德·不太像城市名",
+      "origin": "晶岩山丘",
+      "kind": "新阿贡多尔以外最远的任务区域，龙族与冒险者合作打通到此的安全路线",
+      "source": "卷5，第1176章《冒险者营地》，7931行；卷5，第1183章《冒险》，8284行；卷5，第1193章《晶岩山丘的通路》，8728行",
+      "research_id": 28,
+      "note": "龙族与冒险者打通安全路线的任务区域。",
+      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_013"
+    },
+    {
+      "order": 14,
+      "name": "裂岩山",
+      "en": "Splitrock Mountain",
+      "en_basis": "译本 1 次",
+      "segment": "塔尔隆德·不太像城市名",
+      "origin": "裂岩山",
+      "kind": "阿贡多尔以外的一处据点，信号可稳定联络",
+      "source": "卷5，第1147章《血亲》，6372行",
+      "research_id": 29,
+      "note": "全书仅一处，只作名称使用。",
+      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_014"
+    },
+    {
+      "order": 15,
+      "name": "鲁斯河谷",
+      "en": "Rus Valley",
+      "en_basis": "译本 1 次",
+      "segment": "塔尔隆德·不太像城市名",
+      "origin": "鲁斯河谷",
+      "kind": "营地东边的旧河谷，终战后出现火球的方向",
+      "source": "卷5，第1054章《乍现》，1256行",
+      "research_id": 10,
+      "note": "全书仅一处，只作名称使用。",
+      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_015"
+    },
+    {
+      "order": 16,
+      "name": "诗碑广场",
+      "en": "Poetry Square",
+      "en_basis": "自拟，译本只有小写 poetry square 1 次",
+      "segment": "塔尔隆德·不太像城市名",
+      "origin": "诗碑广场",
+      "kind": "塔尔隆德的古老广场，梅丽塔列入游览清单",
+      "source": "卷4，第0954章《各自安好》，10115行",
+      "research_id": 20,
+      "note": "全书仅一处，只作名称使用。",
+      "proposed_loc": "LOC_CITY_NAME_TSOD_TALRONDE_016"
     }
   ],
-  "city_reserve": [
+  "city_removed": [
+    {
+      "name": "新阿贡多尔",
+      "origin": "新阿贡多尔",
+      "kind": "战后在旧城废墟边缘重建的临时首都",
+      "source": "卷5，第1120章《渐渐复苏》，4965行；卷5，第1121章《大使小姐》，4991行；卷5，第1176章《冒险者营地》，7900行",
+      "research_id": 2,
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "百科（战后临时首都）",
+      "decided_by": "Dylan 12-13 编号"
+    },
+    {
+      "name": "神之城",
+      "origin": "神之城",
+      "kind": "塔尔隆德大陆中心；终战时龙族视线汇聚之处，战后大火熄灭后才再有动静；搜救时被列为需扩大搜索的方向",
+      "source": "卷4，第1025章《成年礼》，14651行；卷5，第1040章《向前转动》，470行；卷5，第1052章《一点光亮》，1151行",
+      "research_id": 4,
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "百科",
+      "decided_by": "Dylan 12-13 编号"
+    },
+    {
+      "name": "暗城",
+      "origin": "暗城",
+      "kind": "与下城区并列、被梅丽塔提议参观的一处，性质未说明",
+      "source": "卷4，第0955章《不为人知的龙族社会》，10173行",
+      "research_id": 5,
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "百科",
+      "decided_by": "Dylan 12-13 编号"
+    },
     {
       "name": "逆潮之塔",
       "origin": "逆潮之塔",
       "kind": "大陆西北的高塔；陆路因废土难以深入，只能从海上绕行确认；西海岸警戒哨专门监控",
       "source": "卷5，第1095章《塔尔隆德商业振兴计划》，3534行；卷5，第1201章《意外消息》，9148行；卷5，第1235章《可怕的推测》，10946行",
       "research_id": 8,
-      "suggested_use": "奇观或百科；城名不足时可补位"
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "百科、单位或奇观素材",
+      "decided_by": "Dylan 12-13 编号"
+    },
+    {
+      "name": "上层塔尔隆德",
+      "origin": "上层塔尔隆德",
+      "kind": "山上的评议团、长老院、神殿群与巨型企业总部一层",
+      "source": "卷4，第0955章《不为人知的龙族社会》，10153行；卷4，第0957章《永恒摇篮》，10274行；卷4，第0923章《再次交谈》，8145行",
+      "research_id": 11,
+      "reason": "Dylan 12-13 去除，与下层塔尔隆德合并为「塔尔隆德」",
+      "suggested_use": "并入塔尔隆德",
+      "decided_by": "Dylan 12-13 编号"
+    },
+    {
+      "name": "下城区",
+      "origin": "下层塔尔隆德 / 下城区",
+      "kind": "平原与山脚的城区，住着无法在上层发挥价值的一般公民；战前被密集楼宇遮蔽的区域",
+      "source": "卷4，第0954章《各自安好》，10115行；卷4，第0957章《永恒摇篮》，10289行；卷4，第0957章《永恒摇篮》，10296行",
+      "research_id": 12,
+      "reason": "Dylan 12-13 去除，与上层塔尔隆德合并为「塔尔隆德」",
+      "suggested_use": "并入塔尔隆德",
+      "decided_by": "Dylan 12-13 编号"
     },
     {
       "name": "上层圣殿",
@@ -355,7 +277,9 @@
       "kind": "评议团总部最上层的圣所，神明在此地的行宫；战后文中称其为阿贡多尔最高山峰上的“昔日”建筑",
       "source": "卷4，第0949章《龙，祭司》，9767行；卷4，第0950章《龙的神明》，9798行；卷5，第1055章《关于第三个故事》，1335行",
       "research_id": 13,
-      "suggested_use": "百科（赫拉戈尔驻地）"
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "建筑或百科名",
+      "decided_by": "Dylan 12-13 编号"
     },
     {
       "name": "评议团总部",
@@ -363,7 +287,9 @@
       "kind": "阿贡多尔山上的圆顶宫殿，评议团办公处，内设起降平台与内庭",
       "source": "卷4，第0947章《巨龙的国度》，9650行；卷4，第0948章《谁画风不对》，9684行；卷4，第0949章《龙，祭司》，9724行",
       "research_id": 14,
-      "suggested_use": "建筑或百科名"
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "建筑或百科名",
+      "decided_by": "Dylan 12-13 编号"
     },
     {
       "name": "秘银宝库总部",
@@ -371,7 +297,9 @@
       "kind": "评议团名下部门的总部，设在阿贡多尔",
       "source": "卷4，第0879章《触及边界》，5411行；卷4，第0947章《巨龙的国度》，9650行；卷4，第0948章《谁画风不对》，9684行",
       "research_id": 15,
-      "suggested_use": "百科（秘银宝库区域页）"
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "百科（秘银宝库区域页）",
+      "decided_by": "Dylan 12-13 编号"
     },
     {
       "name": "心灵王座",
@@ -379,7 +307,9 @@
       "kind": "评议团总部内的大厅，议长安达尔的王座所在",
       "source": "卷4，第0879章《触及边界》，5435行；卷4，第0968章《变局开端》，11033行",
       "research_id": 16,
-      "suggested_use": "百科（安达尔页）"
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "百科（安达尔页）",
+      "decided_by": "Dylan 12-13 编号"
     },
     {
       "name": "孵化工厂",
@@ -387,7 +317,9 @@
       "kind": "阿贡多尔附近最大的繁育设施，外形如一根大柱；龙蛋领养在战后重新开放配额",
       "source": "卷4，第0956章《工厂》，10193行；卷5，第1048章《黄昏与寒风中》，948行；卷5，第1120章《渐渐复苏》，4946行",
       "research_id": 17,
-      "suggested_use": "建筑或百科名；城名不足时可补位"
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "建筑或百科名",
+      "decided_by": "Dylan 12-13 编号"
     },
     {
       "name": "母体工厂",
@@ -395,7 +327,9 @@
       "kind": "生物质母体工厂，批量生产空白龙蛋，运往孵化工厂分拣",
       "source": "卷4，第0956章《工厂》，10217行；卷4，第0956章《工厂》，10225行",
       "research_id": 18,
-      "suggested_use": "百科"
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "百科",
+      "decided_by": "Dylan 12-13 编号"
     },
     {
       "name": "极限竞技场",
@@ -403,7 +337,9 @@
       "kind": "阿贡多尔数座大型竞技场之一；透明巨蛋形场地，十二头外挂植入体的巨龙争夺“冠军圆环”",
       "source": "卷4，第0958章《单独邀请》，10325行；卷5，第1224章《塔尔隆德的夜色下》，10383行",
       "research_id": 19,
-      "suggested_use": "本 mod 特色建筑名，不作城名"
+      "reason": "Dylan 12-13 列了两次「18」，按序判为 19；本为特色建筑名，不作城名",
+      "suggested_use": "本 mod 特色建筑名",
+      "decided_by": "Dylan 12-13 编号"
     },
     {
       "name": "永恒摇篮",
@@ -411,7 +347,19 @@
       "kind": "神明庇护下的塔尔隆德，梅丽塔以此称呼整个国度；也是第0957章章名",
       "source": "卷4，第0952章《“神选”琥珀》，9983行；卷4，第0957章《永恒摇篮》，10246行",
       "research_id": 21,
-      "suggested_use": "文明与领袖能力名的素材（D10 工作名），不作城名"
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "文明与领袖能力名的素材（D10 工作名）",
+      "decided_by": "Dylan 12-13 编号"
+    },
+    {
+      "name": "二十二号工业高地",
+      "origin": "22号工业高地",
+      "kind": "阿贡多尔正南方的工业区，战后几成平地，仅剩一座塔",
+      "source": "卷5，第1048章《黄昏与寒风中》，919行",
+      "research_id": 22,
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "百科",
+      "decided_by": "Dylan 12-13 编号"
     },
     {
       "name": "阿贡多尔营地",
@@ -419,7 +367,9 @@
       "kind": "战后幸存龙族聚居的临时避难所，文中称其为龙族临时“首府”",
       "source": "卷5，第1047章《战后废墟》，860行；卷5，第1061章《小小的失误》，1651行；卷5，第1064章《阳光》，1801行",
       "research_id": 23,
-      "suggested_use": "并入阿贡多尔与新阿贡多尔的百科注释"
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "并入阿贡多尔的百科注释",
+      "decided_by": "Dylan 12-13 编号"
     },
     {
       "name": "市政中心",
@@ -427,7 +377,19 @@
       "kind": "新阿贡多尔中心区，依托旧日工厂框架临时改造而成；赫拉戈尔与安达尔在其暗色塔楼内议事",
       "source": "卷5，第1121章《大使小姐》，4991行；卷5，第1185章《痕迹》，8361行",
       "research_id": 24,
-      "suggested_use": "百科"
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "百科",
+      "decided_by": "Dylan 12-13 编号"
+    },
+    {
+      "name": "冒险者营地",
+      "origin": "冒险者营地 / 冒险者管理大厅",
+      "kind": "新阿贡多尔南侧，接待洛伦冒险者的城区；中央设管理大厅",
+      "source": "卷5，第1121章《大使小姐》，5009行；卷5，第1176章《冒险者营地》，7901行；卷5，第1176章《冒险者营地》，7902行",
+      "research_id": 25,
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "百科",
+      "decided_by": "Dylan 12-13 编号"
     },
     {
       "name": "神殿群",
@@ -435,7 +397,9 @@
       "kind": "上层塔尔隆德的分区之一，与评议团、长老院并列，成员出身比较特殊",
       "source": "卷4，第0957章《永恒摇篮》，10274行",
       "research_id": 26,
-      "suggested_use": "百科"
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "百科",
+      "decided_by": "Dylan 12-13 编号"
     },
     {
       "name": "龙巢",
@@ -443,7 +407,19 @@
       "kind": "龙族居所中安放巨龙本体睡眠、休养的大厅，旁建人形小屋，带内部阳台",
       "source": "卷4，第0946章《塔尔隆德》，9588行；卷4，第0955章《不为人知的龙族社会》，10126行；卷4，第0955章《不为人知的龙族社会》，10136行",
       "research_id": 27,
-      "suggested_use": "建筑名素材、百科"
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "建筑名素材、百科",
+      "decided_by": "Dylan 12-13 编号"
+    },
+    {
+      "name": "西海岸警戒哨",
+      "origin": "西海岸警戒哨（监视哨）",
+      "kind": "西海岸当时唯一的据点，监控西侧高塔；哨兵队长马格纳尔",
+      "source": "卷5，第1147章《血亲》，6375行；卷5，第1147章《血亲》，6377行；卷5，第1258章《无处不在的魔痕》，12205行",
+      "research_id": 31,
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "百科",
+      "decided_by": "Dylan 12-13 编号"
     },
     {
       "name": "灼热裂谷",
@@ -451,7 +427,9 @@
       "kind": "纵贯大陆的战后裂谷",
       "source": "卷5，第1040章《向前转动》，468行",
       "research_id": 32,
-      "suggested_use": "地貌名素材；城名不足时可补位"
+      "reason": "按原则去除：与同类的 33 元素裂口一并，地貌而非居住地；译本只有小写 blazing rift",
+      "suggested_use": "地貌名素材；恢复方法：在 CITIES 末段加入",
+      "decided_by": "Dylan 12-13 原则（等）"
     },
     {
       "name": "元素裂口",
@@ -459,7 +437,9 @@
       "kind": "大陆中央的裂口，战后合拢",
       "source": "卷5，第1040章《向前转动》，470行",
       "research_id": 33,
-      "suggested_use": "地貌名素材；城名不足时可补位"
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "地貌名素材",
+      "decided_by": "Dylan 12-13 编号"
     },
     {
       "name": "塔尔隆德大护盾",
@@ -467,7 +447,29 @@
       "kind": "笼罩大陆的防护屏障，终战后熄灭",
       "source": "卷4，第0959章《深入话题》，10437行；卷4，第0968章《变局开端》，11001行；卷5，第1145章《三十世代》，6289行",
       "research_id": 34,
-      "suggested_use": "领袖能力或百科（见 lore-notes F31）"
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "领袖能力或百科（见 lore-notes F31）",
+      "decided_by": "Dylan 12-13 编号"
+    },
+    {
+      "name": "钢铁之岛",
+      "origin": "钢铁之岛",
+      "kind": "塔尔隆德近海的钢铁岛屿，起航者巨塔立于其上；梅丽塔曾把莫迪尔放在其基座，神明禁止龙族踏入",
+      "source": "卷4，第0903章《巨塔》，6889行；卷4，第0903章《巨塔》，6892行；卷4，第0903章《巨塔》，6898行",
+      "research_id": 35,
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "百科",
+      "decided_by": "Dylan 12-13 编号"
+    },
+    {
+      "name": "圣龙公国",
+      "origin": "圣龙公国",
+      "kind": "龙裔的国度，位于大陆极北，半数国土冰封山岭",
+      "source": "卷1，第0037章《龙的消息》，1988行；卷3，第0625章《作战方案，进军红枫》，3482行；卷3，第0775章《看向大海的目光》，13566行",
+      "research_id": 37,
+      "reason": "Dylan 12-13 去除（国名）",
+      "suggested_use": "文明名、百科",
+      "decided_by": "Dylan 12-13 编号"
     },
     {
       "name": "御座大厅",
@@ -475,7 +477,9 @@
       "kind": "龙临堡最深处安放御座与龙首像的大厅",
       "source": "卷5，第1144章《龙血大厅》，6241行；卷5，第1144章《龙血大厅》，6256行",
       "research_id": 39,
-      "suggested_use": "圣龙公国百科"
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "圣龙公国百科",
+      "decided_by": "Dylan 12-13 编号"
     },
     {
       "name": "龙血大厅",
@@ -483,7 +487,9 @@
       "kind": "龙临堡山体深处，与地表御座大厅结构相同的圆形高台大厅，二十二座机械龙首排列两侧，下通龙血议会",
       "source": "卷5，第1144章《龙血大厅》，6205行；卷5，第1144章《龙血大厅》，6248行；卷5，第1145章《三十世代》，6262行",
       "research_id": 40,
-      "suggested_use": "圣龙公国百科"
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "圣龙公国百科",
+      "decided_by": "Dylan 12-13 编号"
     },
     {
       "name": "无名龙冢",
@@ -491,7 +497,9 @@
       "kind": "由龙血大厅高台的阶梯向地下深处，墓碑记第一至第二十九世代，第三十世代尚未刻完",
       "source": "卷5，第1144章《龙血大厅》，6245行；卷5，第1145章《三十世代》，6278行；卷5，第1145章《三十世代》，6290行",
       "research_id": 41,
-      "suggested_use": "圣龙公国百科"
+      "reason": "按原则去除：墓地，不是居住地",
+      "suggested_use": "圣龙公国百科",
+      "decided_by": "Dylan 12-13 原则（等）"
     },
     {
       "name": "龙印石柱",
@@ -499,7 +507,9 @@
       "kind": "龙临堡廊道旁的古朴石柱，与魔法火盆并列",
       "source": "卷5，第1144章《龙血大厅》，6240行",
       "research_id": 42,
-      "suggested_use": "圣龙公国百科"
+      "reason": "按原则去除：廊道里的石柱，不是居住地",
+      "suggested_use": "圣龙公国百科",
+      "decided_by": "Dylan 12-13 原则（等）"
     },
     {
       "name": "基因库",
@@ -507,7 +517,9 @@
       "kind": "用于重启圣龙公国的基因库，毁于战火",
       "source": "卷5，第1145章《三十世代》，6289行",
       "research_id": 43,
-      "suggested_use": "圣龙公国百科"
+      "reason": "Dylan 12-13 去除",
+      "suggested_use": "圣龙公国百科",
+      "decided_by": "Dylan 12-13 编号"
     },
     {
       "name": "入海半岛",
@@ -515,7 +527,9 @@
       "kind": "圣龙公国伸入北海的半岛，带来暖流，有天然不冻港",
       "source": "卷3，第0789章《变化》，14584行；卷4，第0869章《北港》，4854行；卷4，第0902章《极北之旅》，6827行",
       "research_id": 47,
-      "suggested_use": "描述性称呼，没有专名，不作城名"
+      "reason": "按原则去除：描述性称呼，没有专名",
+      "suggested_use": "圣龙公国百科",
+      "decided_by": "Dylan 12-13 原则（等）"
     }
   ],
   "city_excluded": [
@@ -552,11 +566,21 @@
   ],
   "citizens": {
     "layers": {
-      "lore": "原著：研究表已核实的原名",
+      "lore": "原著：原文给出的人名",
       "derived": "派生：已有名与已有姓的组合，原文没有这个人名",
       "coined": "拟名：按原著命名规律新拟，非原著，英文待过目"
     },
-    "default_selection": "lore + derived + coined，不含 pending_confirm 项；只取原著层时过滤 layer == 'lore' 且 pending_confirm == false",
+    "default_selection": "lore + derived + coined；只取原著层时过滤 layer == 'lore'",
+    "leader_level_excluded": [
+      "安达尔",
+      "赫拉戈尔",
+      "恩雅",
+      "梅丽塔·珀尼亚"
+    ],
+    "ruling_post_admitted": [
+      "杜克摩尔",
+      "巴洛格尔·克纳尔"
+    ],
     "pureblood": [
       {
         "name": "诺蕾塔",
@@ -565,7 +589,6 @@
         "layer": "lore",
         "source": "卷3，第0689章《安达尔议长》，7642行；卷4，第0954章《各自安好》，10116行；卷4，第0957章《永恒摇篮》，10274行",
         "research_id": 1,
-        "pending_confirm": false,
         "note": "白龙；梅丽塔的挚友，评议团雇员（评议团订制的龙蛋，无父母）",
         "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_001"
       },
@@ -576,7 +599,6 @@
         "layer": "lore",
         "source": "卷4，第0879章《触及边界》，5428行；卷5，第1048章《黄昏与寒风中》，952行；卷5，第1147章《血亲》，6397行",
         "research_id": 2,
-        "pending_confirm": false,
         "note": "红龙，老年巨龙；营地秩序负责人，战后任滨海郡管理者",
         "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_002"
       },
@@ -587,7 +609,6 @@
         "layer": "lore",
         "source": "卷5，第1146章《前往北方的船队》，6316行；卷5，第1150章《回归与抵达》，6551行；卷5，第1151章《来自洛伦的援助》，6591行",
         "research_id": 3,
-        "pending_confirm": false,
         "note": "黑龙；塔尔隆德派出的寒冬号护航员，曾是下层龙族",
         "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_003"
       },
@@ -598,7 +619,6 @@
         "layer": "lore",
         "source": "卷5，第1255章《“门”》，12018行；卷6，第1440章《联合工程队》，6500行",
         "research_id": 4,
-        "pending_confirm": false,
         "note": "纯血红龙；照料雏龙的看护员",
         "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_004"
       },
@@ -609,7 +629,6 @@
         "layer": "lore",
         "source": "卷5，第1221章《找到了》，10246行；卷5，第1222章《祖孙（无误）》，10290行；卷5，第1224章《塔尔隆德的夜色下》，10383行",
         "research_id": 5,
-        "pending_confirm": false,
         "note": "黑龙少女；曾在极限竞技场称雄的“决斗龙娘”",
         "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_005"
       },
@@ -620,7 +639,6 @@
         "layer": "lore",
         "source": "卷5，第1258章《无处不在的魔痕》，12205行；卷5，第1258章《无处不在的魔痕》，12207行",
         "research_id": 6,
-        "pending_confirm": false,
         "note": "龙族哨兵队长，西海岸监视哨",
         "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_006"
       },
@@ -631,9 +649,19 @@
         "layer": "lore",
         "source": "卷4，第0829章《龙翼》，2297行；卷4，第0829章《龙翼》，2306行；卷4，第0829章《龙翼》，2310行",
         "research_id": 7,
-        "pending_confirm": true,
         "note": "老迈巨龙，比安达尔更古老；元老院最高统治者（长老）",
         "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_007"
+      },
+      {
+        "name": "格力斯多尔",
+        "en": "Gresthodor",
+        "gender": "M",
+        "layer": "lore",
+        "source": "卷5，第1063章《元素密辛》，1778行；卷5，第1063章《元素密辛》，1780行",
+        "research_id": null,
+        "gender_inferred": true,
+        "note": "原文没有写明种族与性别；随龙族营地出现，按名字收尾「尔」归男名",
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_008"
       },
       {
         "name": "艾蕾塔",
@@ -642,9 +670,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "女名收尾「塔」，仿诺蕾塔、柯蕾塔、贝尔兰塔；英文仿译本 -leta / -ranta",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_008"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_009"
       },
       {
         "name": "索莉塔",
@@ -653,9 +680,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "女名收尾「塔」，仿诺蕾塔、柯蕾塔、贝尔兰塔；英文仿译本 -leta / -ranta",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_009"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_010"
       },
       {
         "name": "奥蕾塔",
@@ -664,9 +690,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "女名收尾「塔」，仿诺蕾塔、柯蕾塔、贝尔兰塔；英文仿译本 -leta / -ranta",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_010"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_011"
       },
       {
         "name": "芙兰塔",
@@ -675,9 +700,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "女名收尾「塔」，仿诺蕾塔、柯蕾塔、贝尔兰塔；英文仿译本 -leta / -ranta",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_011"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_012"
       },
       {
         "name": "塞伦塔",
@@ -686,9 +710,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "女名收尾「塔」，仿诺蕾塔、柯蕾塔、贝尔兰塔；英文仿译本 -leta / -ranta",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_012"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_013"
       },
       {
         "name": "伊兰塔",
@@ -697,9 +720,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "女名收尾「塔」，仿诺蕾塔、柯蕾塔、贝尔兰塔；英文仿译本 -leta / -ranta",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_013"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_014"
       },
       {
         "name": "菲蕾塔",
@@ -708,9 +730,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "女名收尾「塔」，仿诺蕾塔、柯蕾塔、贝尔兰塔；英文仿译本 -leta / -ranta",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_014"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_015"
       },
       {
         "name": "奈兰塔",
@@ -719,9 +740,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "女名收尾「塔」，仿诺蕾塔、柯蕾塔、贝尔兰塔；英文仿译本 -leta / -ranta",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_015"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_016"
       },
       {
         "name": "吉蕾塔",
@@ -730,9 +750,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "女名收尾「塔」，仿诺蕾塔、柯蕾塔、贝尔兰塔；英文仿译本 -leta / -ranta",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_016"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_017"
       },
       {
         "name": "莫蕾塔",
@@ -741,9 +760,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "女名收尾「塔」，仿诺蕾塔、柯蕾塔、贝尔兰塔；英文仿译本 -leta / -ranta",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_017"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_018"
       },
       {
         "name": "乌兰塔",
@@ -752,9 +770,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "女名收尾「塔」，仿诺蕾塔、柯蕾塔、贝尔兰塔；英文仿译本 -leta / -ranta",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_018"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_019"
       },
       {
         "name": "蒂兰塔",
@@ -763,9 +780,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "女名收尾「塔」，仿诺蕾塔、柯蕾塔、贝尔兰塔；英文仿译本 -leta / -ranta",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_019"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_020"
       },
       {
         "name": "琳多塔",
@@ -774,9 +790,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "女名收尾「塔」，仿诺蕾塔、柯蕾塔、贝尔兰塔；英文仿译本 -leta / -ranta",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_020"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_021"
       },
       {
         "name": "厄尔索尔",
@@ -785,9 +800,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "男名收尾「尔」，仿卡拉多尔、马格纳尔；英文仿译本 -dor / -gor / -mor",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_021"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_022"
       },
       {
         "name": "费兰多尔",
@@ -796,9 +810,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "男名收尾「尔」，仿卡拉多尔、马格纳尔；英文仿译本 -dor / -gor / -mor",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_022"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_023"
       },
       {
         "name": "努瓦格尔",
@@ -807,9 +820,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "男名收尾「尔」，仿卡拉多尔、马格纳尔；英文仿译本 -dor / -gor / -mor",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_023"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_024"
       },
       {
         "name": "斯卡莫尔",
@@ -818,9 +830,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "男名收尾「尔」，仿卡拉多尔、马格纳尔；英文仿译本 -dor / -gor / -mor",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_024"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_025"
       },
       {
         "name": "特拉蒙尔",
@@ -829,9 +840,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "男名收尾「尔」，仿卡拉多尔、马格纳尔；英文仿译本 -dor / -gor / -mor",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_025"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_026"
       },
       {
         "name": "乌尔塔尔",
@@ -840,9 +850,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "男名收尾「尔」，仿卡拉多尔、马格纳尔；英文仿译本 -dor / -gor / -mor",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_026"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_027"
       },
       {
         "name": "佐拉多尔",
@@ -851,9 +860,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "男名收尾「尔」，仿卡拉多尔、马格纳尔；英文仿译本 -dor / -gor / -mor",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_027"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_028"
       },
       {
         "name": "布兰多尔",
@@ -862,9 +870,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "男名收尾「尔」，仿卡拉多尔、马格纳尔；英文仿译本 -dor / -gor / -mor",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_028"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_029"
       },
       {
         "name": "艾尔摩尔",
@@ -873,9 +880,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "男名收尾「尔」，仿卡拉多尔、马格纳尔；英文仿译本 -dor / -gor / -mor",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_029"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_030"
       },
       {
         "name": "哈洛尔",
@@ -884,9 +890,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "男名收尾「尔」，仿卡拉多尔、马格纳尔；英文仿译本 -dor / -gor / -mor",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_030"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_031"
       },
       {
         "name": "费洛格尔",
@@ -895,9 +900,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "男名收尾「尔」，仿卡拉多尔、马格纳尔；英文仿译本 -dor / -gor / -mor",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_031"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_032"
       },
       {
         "name": "伊格纳尔",
@@ -906,9 +910,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "男名收尾「尔」，仿卡拉多尔、马格纳尔；英文仿译本 -dor / -gor / -mor",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_032"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_033"
       },
       {
         "name": "霍萨尔",
@@ -917,9 +920,8 @@
         "layer": "coined",
         "source": "拟名，非原著",
         "research_id": null,
-        "pending_confirm": false,
         "note": "男名收尾「尔」，仿卡拉多尔、马格纳尔；英文仿译本 -dor / -gor / -mor",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_033"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_034"
       }
     ],
     "duchy": [
@@ -930,9 +932,8 @@
         "layer": "lore",
         "source": "卷4，第0830章《飞向蓝天》，2369行；卷4，第0849章《父女》，3616行；卷4，第0849章《父女》，3640行；卷5，第1222章《祖孙（无误）》，10284行",
         "research_id": 1,
-        "pending_confirm": false,
         "note": "龙裔；黑龙形态；塞西尔帝国空军教官；戈洛什之女",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_034"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_035"
       },
       {
         "name": "阿莎蕾娜",
@@ -941,9 +942,8 @@
         "layer": "lore",
         "source": "卷4，第0834章《来自北方的拜访者》，2669行；卷5，第1150章《回归与抵达》，6560行；卷5，第1150章《回归与抵达》，6565行",
         "research_id": 2,
-        "pending_confirm": false,
         "note": "龙裔；龙印女巫；红发；红龙形态，曾在人类世界游历",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_035"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_036"
       },
       {
         "name": "戈洛什·希克尔",
@@ -952,9 +952,8 @@
         "layer": "lore",
         "source": "卷5，第1144章《龙血大厅》，6251行；卷4，第0849章《父女》，3616行；卷5，第1063章《元素密辛》，1755行",
         "research_id": 3,
-        "pending_confirm": false,
         "note": "龙裔廷臣，爵士；玛姬之父",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_036"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_037"
       },
       {
         "name": "尤金·那托许",
@@ -963,9 +962,8 @@
         "layer": "lore",
         "source": "卷5，第1144章《龙血大厅》，6251行；卷5，第1144章《龙血大厅》，6242行；卷5，第1145章《三十世代》，6288行",
         "research_id": 4,
-        "pending_confirm": false,
         "note": "龙裔廷臣，爵士；白发",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_037"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_038"
       },
       {
         "name": "克西米尔",
@@ -974,9 +972,8 @@
         "layer": "lore",
         "source": "卷5，第1062章《揭开迷雾》，1736行；卷5，第1063章《元素密辛》，1755行；卷5，第1063章《元素密辛》，1758行",
         "research_id": 5,
-        "pending_confirm": false,
         "note": "龙裔廷臣，爵士；黑色短发，较为年轻",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_038"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_039"
       },
       {
         "name": "苏吉娜",
@@ -985,9 +982,8 @@
         "layer": "lore",
         "source": "卷3，第0745章《龙与龙》，11472行；卷4，第1022章《战争之神》，14479行；卷5，第1067章《塔尔隆德的使者》，2019行",
         "research_id": 6,
-        "pending_confirm": false,
         "note": "黑龙；龙裔特战大队指挥官；玛姬的朋友",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_039"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_040"
       },
       {
         "name": "巴洛格尔·克纳尔",
@@ -996,9 +992,8 @@
         "layer": "lore",
         "source": "卷3，第0756章《时代的步伐》，12245行；卷4，第1032章《永恒的尽头》，15070行；卷5，第1144章《龙血大厅》，6242行",
         "research_id": 7,
-        "pending_confirm": true,
         "note": "龙血大公，圣龙公国统治者，统治已逾千年",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_040"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_041"
       },
       {
         "name": "玛姬·希克尔",
@@ -1007,9 +1002,8 @@
         "layer": "derived",
         "source": "名：卷4，第0830章《飞向蓝天》，2369行；姓（戈洛什·希克尔）：卷5，第1144章《龙血大厅》，6251行",
         "research_id": null,
-        "pending_confirm": false,
         "note": "派生：已有名玛姬配已有姓希克尔，原文没有这个人名",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_041"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_042"
       },
       {
         "name": "玛姬·那托许",
@@ -1018,9 +1012,8 @@
         "layer": "derived",
         "source": "名：卷4，第0830章《飞向蓝天》，2369行；姓（尤金·那托许）：卷5，第1144章《龙血大厅》，6251行",
         "research_id": null,
-        "pending_confirm": false,
         "note": "派生：已有名玛姬配已有姓那托许，原文没有这个人名",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_042"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_043"
       },
       {
         "name": "玛姬·克纳尔",
@@ -1029,9 +1022,8 @@
         "layer": "derived",
         "source": "名：卷4，第0830章《飞向蓝天》，2369行；姓（巴洛格尔·克纳尔）：卷3，第0756章《时代的步伐》，12245行",
         "research_id": null,
-        "pending_confirm": false,
         "note": "派生：已有名玛姬配已有姓克纳尔，原文没有这个人名",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_043"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_044"
       },
       {
         "name": "阿莎蕾娜·希克尔",
@@ -1040,9 +1032,8 @@
         "layer": "derived",
         "source": "名：卷4，第0834章《来自北方的拜访者》，2669行；姓（戈洛什·希克尔）：卷5，第1144章《龙血大厅》，6251行",
         "research_id": null,
-        "pending_confirm": false,
         "note": "派生：已有名阿莎蕾娜配已有姓希克尔，原文没有这个人名",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_044"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_045"
       },
       {
         "name": "阿莎蕾娜·那托许",
@@ -1051,9 +1042,8 @@
         "layer": "derived",
         "source": "名：卷4，第0834章《来自北方的拜访者》，2669行；姓（尤金·那托许）：卷5，第1144章《龙血大厅》，6251行",
         "research_id": null,
-        "pending_confirm": false,
         "note": "派生：已有名阿莎蕾娜配已有姓那托许，原文没有这个人名",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_045"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_046"
       },
       {
         "name": "阿莎蕾娜·克纳尔",
@@ -1062,9 +1052,8 @@
         "layer": "derived",
         "source": "名：卷4，第0834章《来自北方的拜访者》，2669行；姓（巴洛格尔·克纳尔）：卷3，第0756章《时代的步伐》，12245行",
         "research_id": null,
-        "pending_confirm": false,
         "note": "派生：已有名阿莎蕾娜配已有姓克纳尔，原文没有这个人名",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_046"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_047"
       },
       {
         "name": "戈洛什·那托许",
@@ -1073,9 +1062,8 @@
         "layer": "derived",
         "source": "名：卷5，第1144章《龙血大厅》，6251行；姓（尤金·那托许）：卷5，第1144章《龙血大厅》，6251行",
         "research_id": null,
-        "pending_confirm": false,
         "note": "派生：已有名戈洛什配已有姓那托许，原文没有这个人名",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_047"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_048"
       },
       {
         "name": "戈洛什·克纳尔",
@@ -1084,9 +1072,8 @@
         "layer": "derived",
         "source": "名：卷5，第1144章《龙血大厅》，6251行；姓（巴洛格尔·克纳尔）：卷3，第0756章《时代的步伐》，12245行",
         "research_id": null,
-        "pending_confirm": false,
         "note": "派生：已有名戈洛什配已有姓克纳尔，原文没有这个人名",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_048"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_049"
       },
       {
         "name": "尤金·希克尔",
@@ -1095,9 +1082,8 @@
         "layer": "derived",
         "source": "名：卷5，第1144章《龙血大厅》，6251行；姓（戈洛什·希克尔）：卷5，第1144章《龙血大厅》，6251行",
         "research_id": null,
-        "pending_confirm": false,
         "note": "派生：已有名尤金配已有姓希克尔，原文没有这个人名",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_049"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_050"
       },
       {
         "name": "尤金·克纳尔",
@@ -1106,9 +1092,8 @@
         "layer": "derived",
         "source": "名：卷5，第1144章《龙血大厅》，6251行；姓（巴洛格尔·克纳尔）：卷3，第0756章《时代的步伐》，12245行",
         "research_id": null,
-        "pending_confirm": false,
         "note": "派生：已有名尤金配已有姓克纳尔，原文没有这个人名",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_050"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_051"
       },
       {
         "name": "克西米尔·希克尔",
@@ -1117,9 +1102,8 @@
         "layer": "derived",
         "source": "名：卷5，第1062章《揭开迷雾》，1736行；姓（戈洛什·希克尔）：卷5，第1144章《龙血大厅》，6251行",
         "research_id": null,
-        "pending_confirm": false,
         "note": "派生：已有名克西米尔配已有姓希克尔，原文没有这个人名",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_051"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_052"
       },
       {
         "name": "克西米尔·那托许",
@@ -1128,9 +1112,8 @@
         "layer": "derived",
         "source": "名：卷5，第1062章《揭开迷雾》，1736行；姓（尤金·那托许）：卷5，第1144章《龙血大厅》，6251行",
         "research_id": null,
-        "pending_confirm": false,
         "note": "派生：已有名克西米尔配已有姓那托许，原文没有这个人名",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_052"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_053"
       },
       {
         "name": "克西米尔·克纳尔",
@@ -1139,9 +1122,8 @@
         "layer": "derived",
         "source": "名：卷5，第1062章《揭开迷雾》，1736行；姓（巴洛格尔·克纳尔）：卷3，第0756章《时代的步伐》，12245行",
         "research_id": null,
-        "pending_confirm": false,
         "note": "派生：已有名克西米尔配已有姓克纳尔，原文没有这个人名",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_053"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_054"
       },
       {
         "name": "苏吉娜·希克尔",
@@ -1150,9 +1132,8 @@
         "layer": "derived",
         "source": "名：卷3，第0745章《龙与龙》，11472行；姓（戈洛什·希克尔）：卷5，第1144章《龙血大厅》，6251行",
         "research_id": null,
-        "pending_confirm": false,
         "note": "派生：已有名苏吉娜配已有姓希克尔，原文没有这个人名",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_054"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_055"
       },
       {
         "name": "苏吉娜·那托许",
@@ -1161,9 +1142,8 @@
         "layer": "derived",
         "source": "名：卷3，第0745章《龙与龙》，11472行；姓（尤金·那托许）：卷5，第1144章《龙血大厅》，6251行",
         "research_id": null,
-        "pending_confirm": false,
         "note": "派生：已有名苏吉娜配已有姓那托许，原文没有这个人名",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_055"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_056"
       },
       {
         "name": "苏吉娜·克纳尔",
@@ -1172,41 +1152,49 @@
         "layer": "derived",
         "source": "名：卷3，第0745章《龙与龙》，11472行；姓（巴洛格尔·克纳尔）：卷3，第0756章《时代的步伐》，12245行",
         "research_id": null,
-        "pending_confirm": false,
         "note": "派生：已有名苏吉娜配已有姓克纳尔，原文没有这个人名",
-        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_056"
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_057"
+      },
+      {
+        "name": "巴洛格尔·希克尔",
+        "en": "Balogar Hickel",
+        "gender": "M",
+        "layer": "derived",
+        "source": "名：卷3，第0756章《时代的步伐》，12245行；姓（戈洛什·希克尔）：卷5，第1144章《龙血大厅》，6251行",
+        "research_id": null,
+        "note": "派生：已有名巴洛格尔配已有姓希克尔，原文没有这个人名",
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_058"
+      },
+      {
+        "name": "巴洛格尔·那托许",
+        "en": "Balogar Natos",
+        "gender": "M",
+        "layer": "derived",
+        "source": "名：卷3，第0756章《时代的步伐》，12245行；姓（尤金·那托许）：卷5，第1144章《龙血大厅》，6251行",
+        "research_id": null,
+        "note": "派生：已有名巴洛格尔配已有姓那托许，原文没有这个人名",
+        "proposed_loc": "LOC_CITIZEN_NAME_TSOD_TALRONDE_059"
       }
     ],
     "counts": {
       "pureblood": {
-        "lore": 6,
+        "lore": 8,
         "derived": 0,
         "coined": 26,
-        "pending_lore": 1,
-        "lore_only": 6,
-        "lore_derived": 6,
-        "default": 32,
-        "default_with_pending": 33
+        "lore_only": 8,
+        "lore_derived": 8,
+        "default": 34
       },
       "duchy": {
-        "lore": 6,
-        "derived": 16,
+        "lore": 7,
+        "derived": 18,
         "coined": 0,
-        "pending_lore": 1,
-        "lore_only": 6,
-        "lore_derived": 22,
-        "default": 22,
-        "default_with_pending": 23
+        "lore_only": 7,
+        "lore_derived": 25,
+        "default": 25
       }
     },
-    "unverified": [
-      {
-        "name": "格力斯多尔",
-        "en": "Gresthodor 3",
-        "source": "卷5，第1063章《元素密辛》，1778行；卷5，第1063章《元素密辛》，1780行",
-        "reason": "提到者是“一名年轻的龙族”，格力斯多尔本人的种族原文没有写明，因此不计入池。"
-      }
-    ],
+    "unverified": [],
     "excluded": [
       {
         "name": "瓦伦迪安·金谷",
