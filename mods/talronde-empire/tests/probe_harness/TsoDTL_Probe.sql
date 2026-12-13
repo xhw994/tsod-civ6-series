@@ -1,5 +1,5 @@
 -- Probe switch, never shipped: defines modifiers only; probe scripts attach them with AttachModifierByID.
--- Types and argument names copy the official rows (Expansion1_Governments THEOCRACY_RELIGIOUS_PEOPLE, Expansion2_Congress WC_RES_CITY_GROWTH_PENALTY, Expansion1_Governors CARDINAL_BISHOP_PRESSURE, Expansion1_UnitAbilities TOQUI_COMBAT_BUFF_VS_GOLDEN_AGE).
+-- Types and argument names copy the official rows (Expansion1_Governments THEOCRACY_RELIGIOUS_PEOPLE, Expansion2_Congress WC_RES_CITY_GROWTH_PENALTY, Expansion1_Governors CARDINAL_BISHOP_PRESSURE, Expansion1_UnitAbilities TOQUI_COMBAT_BUFF_VS_GOLDEN_AGE, GreatPeople_Engineers GREATPERSON_CITY_AMENITIES_LARGE).
 
 INSERT INTO Modifiers (ModifierId, ModifierType) VALUES
     ('TSOD_TALRONDE_PROBE_FOOD_PER_POP', 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_PER_POPULATION'),
@@ -8,10 +8,14 @@ INSERT INTO Modifiers (ModifierId, ModifierType) VALUES
     ('TSOD_TALRONDE_PROBE_PRESSURE_100', 'MODIFIER_SINGLE_CITY_RELIGION_PRESSURE'),
     ('TSOD_TALRONDE_PROBE_CS_PLUS_35',   'MODIFIER_PLAYER_UNITS_ADJUST_COMBAT_STRENGTH');
 
+INSERT INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent) VALUES
+    ('TSOD_TALRONDE_PROBE_AMENITY_10', 'MODIFIER_SINGLE_CITY_ADJUST_CITY_AMENITIES_FROM_GREAT_PEOPLE', 1, 1);
+
 INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('TSOD_TALRONDE_PROBE_FOOD_PER_POP', 'YieldType', 'YIELD_FOOD'),
     ('TSOD_TALRONDE_PROBE_FOOD_PER_POP', 'Amount',    '2'),
     ('TSOD_TALRONDE_PROBE_GROWTH_STOP',  'Amount',    '-100'),
     ('TSOD_TALRONDE_PROBE_PRESSURE_50',  'Amount',    '50'),
     ('TSOD_TALRONDE_PROBE_PRESSURE_100', 'Amount',    '100'),
-    ('TSOD_TALRONDE_PROBE_CS_PLUS_35',   'Amount',    '35');
+    ('TSOD_TALRONDE_PROBE_CS_PLUS_35',   'Amount',    '35'),
+    ('TSOD_TALRONDE_PROBE_AMENITY_10',   'Amount',    '10');

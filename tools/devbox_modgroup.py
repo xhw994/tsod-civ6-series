@@ -2,8 +2,11 @@
 
 Official content stays enabled; of the other mods only the allow list does.
 
-Usage: devbox_modgroup.py "<user LocalAppData game dir>/Mods.sqlite"
+Usage: devbox_modgroup.py "<user LocalAppData game dir>/Mods.sqlite" [--also <mod GUID>]
+
+--also enables one more mod for this run only (a test harness); the allow list stays as is.
 """
+import argparse
 import shutil
 import sqlite3
 import subprocess
@@ -21,10 +24,16 @@ ALLOW = {
 }
 GROUP = 'SilverTest'
 
+ap = argparse.ArgumentParser()
+ap.add_argument('mods_sqlite')
+ap.add_argument('--also', metavar='GUID', help='enable one more mod GUID besides the allow list')
+args = ap.parse_args()
+allow = ALLOW | ({args.also.strip('{}').lower()} if args.also else set())
+
 if 'CivilizationVI' in subprocess.run(['ps', '-eo', 'comm'], capture_output=True, text=True).stdout:
     sys.exit('game is running, stop')
 
-db = Path(sys.argv[1])
+db = Path(args.mods_sqlite)
 backup = db.with_name(db.name + '.before-silvertest')
 if not backup.exists():
     shutil.copy2(db, backup)
@@ -51,7 +60,7 @@ enabled_official = enabled_other = disabled = 0
 for mod_row, mod_id, path in mods:
     if official(path):
         off, enabled_official = 0, enabled_official + 1
-    elif mod_id.strip('{}').lower() in ALLOW:
+    elif mod_id.strip('{}').lower() in allow:
         off, enabled_other = 0, enabled_other + 1
     else:
         off, disabled = 1, disabled + 1
@@ -60,4 +69,4 @@ cur.execute('update ModGroups set Selected = (ModGroupRowId = ?)', (gid,))
 con.commit()
 found = {mod_id.strip('{}').lower() for _, mod_id, _ in mods}
 print('group %s: official on=%d, allowed on=%d, off=%d, allow-list missing=%s'
-      % (GROUP, enabled_official, enabled_other, disabled, sorted(ALLOW - found) or 'none'))
+      % (GROUP, enabled_official, enabled_other, disabled, sorted(allow - found) or 'none'))

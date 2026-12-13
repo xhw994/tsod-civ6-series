@@ -1,0 +1,3148 @@
+{
+  "symbols": {
+    "N_START": {
+      "value": 3,
+      "range": [
+        2,
+        4
+      ],
+      "unit": "人口",
+      "meaning": "开局自带人口",
+      "origin": "任务种子",
+      "section": "§4"
+    },
+    "K_EGG": {
+      "value": 10,
+      "range": [
+        8,
+        15
+      ],
+      "unit": "标准速度回合",
+      "meaning": "全国保底产卵周期",
+      "origin": "任务种子",
+      "section": "§4"
+    },
+    "K_CITY": {
+      "value": 12,
+      "range": [
+        10,
+        18
+      ],
+      "unit": "标准速度回合",
+      "meaning": "按城保底产卵周期（候选形式）",
+      "origin": "任务种子",
+      "section": "§4"
+    },
+    "H_HATCH": {
+      "value": 40,
+      "range": [
+        20,
+        60
+      ],
+      "unit": "孵化进度",
+      "meaning": "孵化一枚龙卵所需进度",
+      "origin": "任务种子",
+      "section": "§4"
+    },
+    "R_OVERFLOW": {
+      "value": 1,
+      "range": [
+        0.5,
+        2
+      ],
+      "unit": "进度/溢出点/回合",
+      "meaning": "每点溢出宜居度每回合折算的孵化进度",
+      "origin": "任务种子",
+      "section": "§4"
+    },
+    "A_ARENA": {
+      "value": 0.5,
+      "range": [
+        0.25,
+        1.0
+      ],
+      "unit": "比例",
+      "meaning": "极限竞技场对本城宜居度供给与转化率的增强",
+      "origin": "任务种子",
+      "section": "§5"
+    },
+    "GROWTH_STOP_PCT": {
+      "value": 100,
+      "range": [
+        100,
+        150
+      ],
+      "unit": "%",
+      "meaning": "自然食物增长被抑制的幅度",
+      "origin": "模型默认",
+      "section": "§4"
+    },
+    "FOOD_PER_POP": {
+      "value": 2,
+      "range": [
+        1,
+        3
+      ],
+      "unit": "食物/人口/回合",
+      "meaning": "每人口每回合的食物消耗；数据层按同值给每人口补食物，使雪地城余粮不为负",
+      "origin": "模型默认",
+      "section": "§4"
+    },
+    "G_WW": {
+      "value": 2,
+      "range": [
+        1,
+        4
+      ],
+      "unit": "金币/回合/件",
+      "meaning": "世界奇观每件保管金",
+      "origin": "任务种子",
+      "section": "§5"
+    },
+    "G_NW": {
+      "value": 2,
+      "range": [
+        1,
+        4
+      ],
+      "unit": "金币/回合/件",
+      "meaning": "自然奇观每件保管金",
+      "origin": "任务种子",
+      "section": "§5"
+    },
+    "G_GW": {
+      "value": 1,
+      "range": [
+        0.5,
+        2
+      ],
+      "unit": "金币/回合/件",
+      "meaning": "巨作每件保管金",
+      "origin": "任务种子",
+      "section": "§5"
+    },
+    "G_RELIC": {
+      "value": 2,
+      "range": [
+        1,
+        4
+      ],
+      "unit": "金币/回合/件",
+      "meaning": "遗物每件保管金",
+      "origin": "任务种子",
+      "section": "§5"
+    },
+    "G_ARTIFACT": {
+      "value": 1,
+      "range": [
+        0.5,
+        2
+      ],
+      "unit": "金币/回合/件",
+      "meaning": "文物每件保管金",
+      "origin": "任务种子",
+      "section": "§5"
+    },
+    "CAP_BRANCH": {
+      "value": 8,
+      "range": [
+        6,
+        15
+      ],
+      "unit": "金币/回合/分部",
+      "meaning": "单个分部每回合保管金上限",
+      "origin": "任务种子",
+      "section": "§5"
+    },
+    "TIER_N": {
+      "value": 4,
+      "range": [
+        3,
+        6
+      ],
+      "unit": "件",
+      "meaning": "边际档位宽度：每 TIER_N 件为一档，满额、半额、四分之一额依次递减",
+      "origin": "模型默认",
+      "section": "§5"
+    },
+    "C_BRANCH_OPEN": {
+      "value": 100,
+      "range": [
+        60,
+        200
+      ],
+      "unit": "金币",
+      "meaning": "开设分部的一次性补贴费用",
+      "origin": "模型默认",
+      "section": "§5"
+    },
+    "ANDAR_ITEM_PLUS": {
+      "value": 1,
+      "range": [
+        0,
+        2
+      ],
+      "unit": "金币/回合/件",
+      "meaning": "安达尔的单件保管金加成",
+      "origin": "任务种子",
+      "section": "§8"
+    },
+    "ANDAR_CAP_PLUS": {
+      "value": 4,
+      "range": [
+        2,
+        8
+      ],
+      "unit": "金币/回合/分部",
+      "meaning": "安达尔的单分部上限加成",
+      "origin": "任务种子",
+      "section": "§8"
+    },
+    "ANDAR_INTEREST": {
+      "value": 0.1,
+      "range": [
+        0.05,
+        0.25
+      ],
+      "unit": "比例",
+      "meaning": "放贷利差：占本金的比例，借款期内一次性计入",
+      "origin": "模型默认",
+      "section": "§8"
+    },
+    "ANDAR_DEFAULT_CS": {
+      "value": 5,
+      "range": [
+        3,
+        8
+      ],
+      "unit": "战斗力",
+      "meaning": "全额追讨时对违约国的战斗力加成",
+      "origin": "模型默认",
+      "section": "§8"
+    },
+    "CS_DRAGON_DELTA": {
+      "value": 8,
+      "range": [
+        5,
+        12
+      ],
+      "unit": "战斗力",
+      "meaning": "纯血巨龙相对同时代基准近战单位的战力差",
+      "origin": "任务种子",
+      "section": "§6"
+    },
+    "STIM_CS": {
+      "value": 7,
+      "range": [
+        5,
+        10
+      ],
+      "unit": "战斗力",
+      "meaning": "增效剂战斗力加成",
+      "origin": "任务种子",
+      "section": "§6"
+    },
+    "STIM_MOVE": {
+      "value": 1,
+      "range": [
+        1,
+        2
+      ],
+      "unit": "移动力",
+      "meaning": "增效剂移动力加成",
+      "origin": "模型默认",
+      "section": "§6"
+    },
+    "STIM_TURNS": {
+      "value": 3,
+      "range": [
+        2,
+        5
+      ],
+      "unit": "标准速度回合",
+      "meaning": "增效剂持续回合",
+      "origin": "任务种子",
+      "section": "§6"
+    },
+    "STIM_COOLDOWN": {
+      "value": 10,
+      "range": [
+        8,
+        15
+      ],
+      "unit": "标准速度回合",
+      "meaning": "增效剂冷却回合，自注入起算",
+      "origin": "任务种子",
+      "section": "§6"
+    },
+    "STIM_COST_PER_DRAGON": {
+      "value": 40,
+      "range": [
+        20,
+        80
+      ],
+      "unit": "金币",
+      "meaning": "每个龙形态单位的增效剂成本",
+      "origin": "模型默认",
+      "section": "§6"
+    },
+    "WAVE_INTERVAL": {
+      "value": 2,
+      "range": [
+        1,
+        3
+      ],
+      "unit": "标准速度回合",
+      "meaning": "分波刷怪间隔",
+      "origin": "任务种子",
+      "section": "§7"
+    },
+    "WAVE_COUNT": {
+      "value": 4,
+      "range": [
+        3,
+        6
+      ],
+      "unit": "波",
+      "meaning": "分波刷怪波数",
+      "origin": "任务种子",
+      "section": "§7"
+    },
+    "WAVE_SIZE": {
+      "value": 3,
+      "range": [
+        2,
+        5
+      ],
+      "unit": "个/波",
+      "meaning": "每波怪群数量",
+      "origin": "模型默认",
+      "section": "§7"
+    },
+    "MONSTER_CS_DELTA": {
+      "value": 4,
+      "range": [
+        0,
+        8
+      ],
+      "unit": "战斗力",
+      "meaning": "怪群相对同时代基准近战单位的战力差",
+      "origin": "模型默认",
+      "section": "§7"
+    },
+    "BOSS_PHASES": {
+      "value": 3,
+      "range": [
+        2,
+        4
+      ],
+      "unit": "阶段",
+      "meaning": "Boss 阶段数，每阶段一个满血单位",
+      "origin": "任务种子",
+      "section": "§7"
+    },
+    "BOSS_CS_DELTA": {
+      "value": 12,
+      "range": [
+        8,
+        16
+      ],
+      "unit": "战斗力",
+      "meaning": "Boss 相对同时代基准近战单位的战力差",
+      "origin": "任务种子",
+      "section": "§7"
+    },
+    "BOSS_HEAL": {
+      "value": 20,
+      "range": [
+        10,
+        30
+      ],
+      "unit": "生命/回合",
+      "meaning": "Boss 每回合回血",
+      "origin": "任务种子",
+      "section": "§7"
+    },
+    "SACRIFICE_YIELD_PER_EGG": {
+      "value": 1.0,
+      "range": [
+        0.5,
+        2.0
+      ],
+      "unit": "%/枚",
+      "meaning": "每献祭一枚龙卵的终局生产力与科研加成",
+      "origin": "模型默认",
+      "section": "§7"
+    },
+    "SACRIFICE_CAP": {
+      "value": 50,
+      "range": [
+        30,
+        80
+      ],
+      "unit": "%",
+      "meaning": "献祭回报封顶",
+      "origin": "模型默认",
+      "section": "§7"
+    },
+    "HERAGOR_SCI_PER_POP_STEP": {
+      "value": 2,
+      "range": [
+        1,
+        4
+      ],
+      "unit": "%/每10人口",
+      "meaning": "赫拉戈尔每满 10 人口的科研加成",
+      "origin": "模型默认",
+      "section": "§8"
+    },
+    "HERAGOR_SPACE_PER_EGG": {
+      "value": 5,
+      "range": [
+        2,
+        8
+      ],
+      "unit": "%/枚",
+      "meaning": "每枚献祭龙卵的太空项目生产力加成",
+      "origin": "模型默认",
+      "section": "§8"
+    },
+    "HERAGOR_SPACE_CAP": {
+      "value": 100,
+      "range": [
+        50,
+        150
+      ],
+      "unit": "%",
+      "meaning": "太空项目生产力加成封顶",
+      "origin": "模型默认",
+      "section": "§8"
+    },
+    "ECSTATIC_PRESSURE_PCT": {
+      "value": 50,
+      "range": [
+        50,
+        100
+      ],
+      "unit": "%",
+      "meaning": "欣喜若狂城市的宗教压力增幅",
+      "origin": "任务种子",
+      "section": "§9"
+    },
+    "FESTIVAL_PULSE": {
+      "value": 150,
+      "range": [
+        100,
+        300
+      ],
+      "unit": "压力",
+      "meaning": "神圣祭典单次压力脉冲",
+      "origin": "任务种子",
+      "section": "§9"
+    },
+    "FESTIVAL_RANGE": {
+      "value": 6,
+      "range": [
+        4,
+        9
+      ],
+      "unit": "格",
+      "meaning": "神圣祭典作用范围",
+      "origin": "任务种子",
+      "section": "§9"
+    },
+    "FESTIVAL_COOLDOWN": {
+      "value": 20,
+      "range": [
+        10,
+        40
+      ],
+      "unit": "标准速度回合",
+      "meaning": "同城祭典冷却",
+      "origin": "模型默认",
+      "section": "§9"
+    },
+    "ENYA_TOURISM_PER_OVERFLOW": {
+      "value": 1,
+      "range": [
+        0.5,
+        3
+      ],
+      "unit": "旅游/溢出点/回合",
+      "meaning": "恩雅每点溢出宜居度折算的旅游（文化同值）",
+      "origin": "模型默认",
+      "section": "§8"
+    },
+    "ENYA_BRANCH_TOURISM_PCT": {
+      "value": 25,
+      "range": [
+        10,
+        50
+      ],
+      "unit": "%",
+      "meaning": "建有分部的外国对恩雅的单向旅游业绩修正",
+      "origin": "任务种子",
+      "section": "§8"
+    }
+  },
+  "assumptions": [
+    {
+      "id": "A_GROWTH_FORMULA",
+      "probe": "P1",
+      "status": "未实测",
+      "affects": "§2.1",
+      "text": "增长阈值 = floor(CITY_GROWTH_THRESHOLD + CITY_GROWTH_MULTIPLIER × (人口−1) + (人口−1)^CITY_GROWTH_EXPONENT)；标准速度，其他速度的缩放系数未验证。"
+    },
+    {
+      "id": "A_OVERALL_ADDITIVE",
+      "probe": "P2",
+      "status": "未实测",
+      "affects": "§2.3、§3",
+      "text": "食物增量 = 余粮 × 总增长修正；总增长修正 = 住房档 × (1 + 宜居度% + 其他%) × 占领修正，其中 GROWTH_STOP_PCT 计入其他%，各项相加后再相乘。"
+    },
+    {
+      "id": "A_NEG_SURPLUS",
+      "probe": "P2",
+      "status": "未实测",
+      "affects": "§2.3",
+      "text": "总增长修正对负余粮是否同样生效（−100% 把负余粮归零还是不改变）尚未确定；模型按「只作用于正余粮」计算增长残余。"
+    },
+    {
+      "id": "A_HOUSING_TIERS",
+      "probe": "P3",
+      "status": "未实测",
+      "affects": "§2.1、§3",
+      "text": "住房余量档：≥2 为 100%，1 为 50%，0 为 25%，−4 及以下为 0；0 与 −4 之间按线性插值，真实中间档未验证。"
+    },
+    {
+      "id": "A_STARVATION",
+      "probe": "P1",
+      "status": "未实测",
+      "affects": "§2.2",
+      "text": "存粮耗尽后每回合负余粮掉人口的重置值与掉人口时的忠诚度变化（IDENTITY_PER_TURN_FROM_STARVATION = −4/回合）待记录。"
+    },
+    {
+      "id": "A_AMENITY_NEED",
+      "probe": "P4",
+      "status": "未实测",
+      "affects": "§2.4、§3",
+      "text": "需求宜居度 = floor((人口−1) / CITY_POP_PER_AMENITY)；宜居度分 = 供给 − 需求；欣喜若狂自分 5 起，溢出点 = max(0, 分 − 5)。"
+    },
+    {
+      "id": "A_DAMAGE_FORMULA",
+      "probe": "P6",
+      "status": "未实测",
+      "affects": "§5",
+      "text": "伤害 = floor((COMBAT_BASE_DAMAGE + U{0..COMBAT_MAX_EXTRA_DAMAGE}) × exp(COMBAT_POWER_SCALING × 战力差))，限幅 [1,100]；每损失 100 点生命战斗力下降 COMBAT_WOUNDED_DAMAGE_MULTIPLIER。"
+    },
+    {
+      "id": "A_BENCH_CS",
+      "probe": "P6",
+      "status": "未实测",
+      "affects": "§5",
+      "text": "基准战力为同时代基准近战单位（战士 20、剑士 35、重装步兵 45、火枪手 55、线列步兵 65、步兵 75、机械化步兵 85）；巨龙、怪群、Boss 各自加差值，战斗只取决于战力差。"
+    },
+    {
+      "id": "A_PRESSURE_BASE",
+      "probe": "P5",
+      "status": "未实测",
+      "affects": "§6.4",
+      "text": "每个信徒每回合对邻近城的被动压力 P_FOLLOWER 取 1；AddReligiousPressure 的数值与被动压力同单位，修正 PRESSURE_50/100 为加算百分比。"
+    },
+    {
+      "id": "A_ARENA_APPLICATION",
+      "probe": "P4",
+      "status": "模型选择",
+      "affects": "§3.1",
+      "text": "A_ARENA 同时放大有竞技场城市的竞技场宜居度供给与溢出转化率；§3.1 给出无增强、仅供给、仅转化、两者皆有四种取法的对照。"
+    },
+    {
+      "id": "A_SETTLER_TAX",
+      "probe": "P8",
+      "status": "模型选择",
+      "affects": "§3",
+      "text": "建新城消耗开拓者的 1 人口（Units.PopulationCost = 1）；塔尔隆德无法自然回补，建城时从人口最多的城扣 1 人口、新城 1 人口，总人口不变；普通文明的新城 1 人口作净增，源城回补不计成本。"
+    },
+    {
+      "id": "A_BASELINE_CIV",
+      "probe": "P8",
+      "status": "未实测",
+      "affects": "§3",
+      "text": "普通文明基线由 scenario 的建城回合、净余粮、住房档模拟得出；P8 存档快照得到真实值后写入 baseline_civ.measured_checkpoints，模型改用实测值。"
+    },
+    {
+      "id": "A_BOSS_ARMY",
+      "probe": "P6",
+      "status": "未实测",
+      "affects": "§5.2",
+      "text": "龙军每回合每单位攻击一次，生命低于 35 休整，休整与未攻击单位每回合回复 15；Boss 与怪群每回合各攻击生命最低的龙一次；Boss 每阶段满血，击杀即换下一阶段。"
+    },
+    {
+      "id": "A_BRANCH_COUNT",
+      "probe": "P8",
+      "status": "未实测",
+      "affects": "§4",
+      "text": "目标外国城的奇观、巨作、遗物、文物数取 scenario 的三类样本；真实分布由 P8 在存档上统计。"
+    }
+  ],
+  "scenario": {
+    "horizon": 200,
+    "checkpoints": [
+      40,
+      80,
+      120,
+      180
+    ],
+    "city_founding_turns": [
+      1,
+      12,
+      22,
+      32,
+      45,
+      58,
+      72,
+      86,
+      100,
+      115
+    ],
+    "baseline_city": {
+      "surplus_by_age": [
+        [
+          0,
+          3
+        ],
+        [
+          30,
+          4
+        ],
+        [
+          70,
+          5
+        ],
+        [
+          120,
+          6
+        ]
+      ],
+      "note": "净余粮（已扣消耗），按城龄分段取值"
+    },
+    "housing_by_turn": [
+      [
+        0,
+        4
+      ],
+      [
+        60,
+        6
+      ],
+      [
+        100,
+        9
+      ],
+      [
+        140,
+        12
+      ],
+      [
+        180,
+        15
+      ]
+    ],
+    "amenity_supply_by_turn": [
+      [
+        0,
+        1
+      ],
+      [
+        40,
+        3
+      ],
+      [
+        80,
+        7
+      ],
+      [
+        120,
+        11
+      ],
+      [
+        180,
+        15
+      ]
+    ],
+    "arena_share_by_turn": [
+      [
+        0,
+        0.0
+      ],
+      [
+        60,
+        0.2
+      ],
+      [
+        120,
+        0.5
+      ],
+      [
+        180,
+        0.7
+      ]
+    ],
+    "overflow_min_city_age": 20,
+    "ecstatic_min_score": 5,
+    "speeds": [
+      "GAMESPEED_QUICK",
+      "GAMESPEED_STANDARD",
+      "GAMESPEED_EPIC",
+      "GAMESPEED_MARATHON"
+    ],
+    "bank_fractions": [
+      0.0,
+      0.25,
+      0.5
+    ],
+    "coming_of_age_turns": [
+      120,
+      150,
+      180
+    ],
+    "baseline_economy_by_turn": {
+      "gpt": [
+        [
+          0,
+          3
+        ],
+        [
+          40,
+          10
+        ],
+        [
+          80,
+          35
+        ],
+        [
+          120,
+          75
+        ],
+        [
+          180,
+          150
+        ]
+      ],
+      "science": [
+        [
+          0,
+          2
+        ],
+        [
+          40,
+          15
+        ],
+        [
+          80,
+          60
+        ],
+        [
+          120,
+          140
+        ],
+        [
+          180,
+          300
+        ]
+      ],
+      "tourism": [
+        [
+          0,
+          0
+        ],
+        [
+          40,
+          0
+        ],
+        [
+          80,
+          10
+        ],
+        [
+          120,
+          40
+        ],
+        [
+          180,
+          150
+        ]
+      ]
+    },
+    "custody": {
+      "target_cities": [
+        {
+          "name": "早期小城",
+          "ww": 0,
+          "nw": 0,
+          "gw": 1,
+          "relic": 0,
+          "artifact": 0
+        },
+        {
+          "name": "中期奇观城",
+          "ww": 2,
+          "nw": 1,
+          "gw": 3,
+          "relic": 0,
+          "artifact": 1
+        },
+        {
+          "name": "后期文化城",
+          "ww": 3,
+          "nw": 1,
+          "gw": 6,
+          "relic": 1,
+          "artifact": 2
+        },
+        {
+          "name": "极端堆叠城",
+          "ww": 6,
+          "nw": 2,
+          "gw": 12,
+          "relic": 3,
+          "artifact": 6
+        }
+      ],
+      "branches_by_turn": [
+        [
+          0,
+          0
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          100,
+          3
+        ],
+        [
+          140,
+          5
+        ],
+        [
+          180,
+          7
+        ]
+      ],
+      "sample_branch": "后期文化城",
+      "loan_principal": 300
+    },
+    "combat": {
+      "era_order": [
+        "ERA_CLASSICAL",
+        "ERA_MEDIEVAL",
+        "ERA_RENAISSANCE",
+        "ERA_INDUSTRIAL",
+        "ERA_MODERN",
+        "ERA_INFORMATION"
+      ],
+      "duels": [
+        [
+          20,
+          20
+        ],
+        [
+          50,
+          35
+        ],
+        [
+          35,
+          50
+        ],
+        [
+          130,
+          85
+        ]
+      ],
+      "wounded_hp": [
+        100,
+        50
+      ],
+      "dragon_ready_hp": 35,
+      "heal_per_turn": 15,
+      "max_turns": 80,
+      "trials": 120,
+      "seed": 20261212,
+      "win_probability": 0.9,
+      "max_dragons": 30,
+      "grid_dragon_delta": [
+        5,
+        8,
+        12
+      ],
+      "grid_boss_delta": [
+        8,
+        12,
+        16
+      ]
+    },
+    "space": {
+      "victory_projects": [
+        "PROJECT_LAUNCH_EARTH_SATELLITE",
+        "PROJECT_LAUNCH_MOON_LANDING",
+        "PROJECT_LAUNCH_MARS_BASE",
+        "PROJECT_LAUNCH_EXOPLANET_EXPEDITION"
+      ],
+      "city_production": 250,
+      "sacrificed_eggs": [
+        0,
+        10,
+        20,
+        30,
+        40
+      ]
+    },
+    "heragor": {
+      "pop_step": 10
+    },
+    "festival": {
+      "followers": [
+        5,
+        10,
+        20
+      ],
+      "ecstatic_cities": [
+        3,
+        6,
+        10
+      ]
+    },
+    "enya": {
+      "ecstatic_cities_by_turn": [
+        [
+          0,
+          0
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          100,
+          3
+        ],
+        [
+          140,
+          5
+        ],
+        [
+          180,
+          7
+        ]
+      ]
+    },
+    "pressure_per_follower": 1,
+    "thresholds": {
+      "population_ratio_low": 0.8,
+      "population_ratio_high": 1.4,
+      "custody_share_of_gpt_max": 0.35
+    }
+  },
+  "baseline_civ": {
+    "measured_checkpoints": {},
+    "note": "P8 快照得到的各回合总人口写入此处，形如 {\"40\": 14}；非空时 balance_model.py 以此代替模拟值"
+  },
+  "engine": {
+    "meta": {
+      "database": "$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Cache/DebugGameplay.sqlite",
+      "scope": "official rows only; rows added by mods are filtered by cross-checking official XML ids",
+      "cross_check": {
+        "globalparameters_checked_against_official_xml": 476,
+        "mismatches": [],
+        "xml_files": "Base GlobalParameters.xml, Expansion1 and Expansion2 *_GlobalParameters.xml"
+      }
+    },
+    "food_growth": {
+      "CITY_FOOD_CONSUMPTION_PER_POPULATION": {
+        "value": 2,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "CITY_FOOD_CONSUMPTION_PER_POPULATION"
+          }
+        }
+      },
+      "CITY_GROWTH_EXPONENT": {
+        "value": 1.5,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "CITY_GROWTH_EXPONENT"
+          }
+        }
+      },
+      "CITY_GROWTH_MULTIPLIER": {
+        "value": 8,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "CITY_GROWTH_MULTIPLIER"
+          }
+        }
+      },
+      "CITY_GROWTH_OCCUPATION_MULTIPLIER": {
+        "value": 0.0,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "CITY_GROWTH_OCCUPATION_MULTIPLIER"
+          }
+        }
+      },
+      "CITY_GROWTH_THRESHOLD": {
+        "value": 15,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "CITY_GROWTH_THRESHOLD"
+          }
+        }
+      },
+      "CITY_HOUSING_LEFT_25PCT_GROWTH": {
+        "value": 0,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "CITY_HOUSING_LEFT_25PCT_GROWTH"
+          }
+        }
+      },
+      "CITY_HOUSING_LEFT_50PCT_GROWTH": {
+        "value": 1,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "CITY_HOUSING_LEFT_50PCT_GROWTH"
+          }
+        }
+      },
+      "CITY_HOUSING_LEFT_ZERO_GROWTH": {
+        "value": -4,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "CITY_HOUSING_LEFT_ZERO_GROWTH"
+          }
+        }
+      },
+      "CITY_POPULATION_AQUEDUCT_BOOST": {
+        "value": 2,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "CITY_POPULATION_AQUEDUCT_BOOST"
+          }
+        }
+      },
+      "CITY_POPULATION_AQUEDUCT_MIN": {
+        "value": 6,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "CITY_POPULATION_AQUEDUCT_MIN"
+          }
+        }
+      },
+      "CITY_POPULATION_COAST": {
+        "value": 3,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "CITY_POPULATION_COAST"
+          }
+        }
+      },
+      "CITY_POPULATION_NO_WATER": {
+        "value": 2,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "CITY_POPULATION_NO_WATER"
+          }
+        }
+      },
+      "CITY_POPULATION_RIVER_LAKE": {
+        "value": 5,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "CITY_POPULATION_RIVER_LAKE"
+          }
+        }
+      },
+      "IDENTITY_PER_TURN_FROM_STARVATION": {
+        "value": -4,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "IDENTITY_PER_TURN_FROM_STARVATION"
+          }
+        }
+      },
+      "YIELD_FOOD_CITY_TERRAIN_REPLACE": {
+        "value": 2,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "YIELD_FOOD_CITY_TERRAIN_REPLACE"
+          }
+        }
+      }
+    },
+    "amenities": {
+      "CITY_AMENITIES_FOR_FREE": {
+        "value": 0,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "CITY_AMENITIES_FOR_FREE"
+          }
+        }
+      },
+      "CITY_POP_PER_AMENITY": {
+        "value": 2,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "CITY_POP_PER_AMENITY"
+          }
+        }
+      },
+      "LUXURY_HAPPINESS_LOSS_PER_ERA": {
+        "value": 2,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "LUXURY_HAPPINESS_LOSS_PER_ERA"
+          }
+        }
+      },
+      "LUXURY_HAPPINESS_MINIMUM": {
+        "value": 2,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "LUXURY_HAPPINESS_MINIMUM"
+          }
+        }
+      },
+      "THRESHOLD_SHIFT_PER_MISSING_AMENITY": {
+        "value": 0,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "THRESHOLD_SHIFT_PER_MISSING_AMENITY"
+          }
+        }
+      },
+      "Happinesses": {
+        "rows": [
+          {
+            "HappinessType": "HAPPINESS_ECSTATIC",
+            "MinimumAmenityScore": 5,
+            "MaximumAmenityScore": null,
+            "GrowthModifier": 20.0,
+            "NonFoodYieldModifier": 20.0,
+            "RebellionPoints": -1
+          },
+          {
+            "HappinessType": "HAPPINESS_REVOLT",
+            "MinimumAmenityScore": null,
+            "MaximumAmenityScore": -7,
+            "GrowthModifier": -100.0,
+            "NonFoodYieldModifier": -40.0,
+            "RebellionPoints": 4
+          },
+          {
+            "HappinessType": "HAPPINESS_UNREST",
+            "MinimumAmenityScore": -6,
+            "MaximumAmenityScore": -5,
+            "GrowthModifier": -100.0,
+            "NonFoodYieldModifier": -30.0,
+            "RebellionPoints": 1
+          },
+          {
+            "HappinessType": "HAPPINESS_UNHAPPY",
+            "MinimumAmenityScore": -4,
+            "MaximumAmenityScore": -3,
+            "GrowthModifier": -30.0,
+            "NonFoodYieldModifier": -20.0,
+            "RebellionPoints": 0
+          },
+          {
+            "HappinessType": "HAPPINESS_DISPLEASED",
+            "MinimumAmenityScore": -2,
+            "MaximumAmenityScore": -1,
+            "GrowthModifier": -15.0,
+            "NonFoodYieldModifier": -10.0,
+            "RebellionPoints": -1
+          },
+          {
+            "HappinessType": "HAPPINESS_CONTENT",
+            "MinimumAmenityScore": 0,
+            "MaximumAmenityScore": 2,
+            "GrowthModifier": 0.0,
+            "NonFoodYieldModifier": 0.0,
+            "RebellionPoints": -1
+          },
+          {
+            "HappinessType": "HAPPINESS_HAPPY",
+            "MinimumAmenityScore": 3,
+            "MaximumAmenityScore": 4,
+            "GrowthModifier": 10.0,
+            "NonFoodYieldModifier": 10.0,
+            "RebellionPoints": -1
+          }
+        ],
+        "source": {
+          "table": "Happinesses",
+          "pk": [
+            "HappinessType"
+          ]
+        }
+      },
+      "luxury_amenities": {
+        "rows": [
+          {
+            "Happiness": 4,
+            "resources": 32
+          },
+          {
+            "Happiness": 6,
+            "resources": 3
+          }
+        ],
+        "source": {
+          "table": "Resources",
+          "pk": [
+            "ResourceType"
+          ],
+          "filter": "ResourceClassType = 'RESOURCECLASS_LUXURY'"
+        }
+      },
+      "entertainment_buildings": {
+        "rows": [
+          {
+            "BuildingType": "BUILDING_ALHAMBRA",
+            "Entertainment": 2,
+            "RegionalRange": 0,
+            "PrereqDistrict": null
+          },
+          {
+            "BuildingType": "BUILDING_AQUARIUM",
+            "Entertainment": 1,
+            "RegionalRange": 9,
+            "PrereqDistrict": "DISTRICT_WATER_ENTERTAINMENT_COMPLEX"
+          },
+          {
+            "BuildingType": "BUILDING_AQUATICS_CENTER",
+            "Entertainment": 1,
+            "RegionalRange": 9,
+            "PrereqDistrict": "DISTRICT_WATER_ENTERTAINMENT_COMPLEX"
+          },
+          {
+            "BuildingType": "BUILDING_ARENA",
+            "Entertainment": 2,
+            "RegionalRange": 0,
+            "PrereqDistrict": "DISTRICT_ENTERTAINMENT_COMPLEX"
+          },
+          {
+            "BuildingType": "BUILDING_COLOSSEUM",
+            "Entertainment": 2,
+            "RegionalRange": 6,
+            "PrereqDistrict": null
+          },
+          {
+            "BuildingType": "BUILDING_ESTADIO_DO_MARACANA",
+            "Entertainment": 2,
+            "RegionalRange": 100000,
+            "PrereqDistrict": null
+          },
+          {
+            "BuildingType": "BUILDING_FERRIS_WHEEL",
+            "Entertainment": 2,
+            "RegionalRange": 0,
+            "PrereqDistrict": "DISTRICT_WATER_ENTERTAINMENT_COMPLEX"
+          },
+          {
+            "BuildingType": "BUILDING_GOLDEN_GATE_BRIDGE",
+            "Entertainment": 3,
+            "RegionalRange": 0,
+            "PrereqDistrict": null
+          },
+          {
+            "BuildingType": "BUILDING_GREAT_BATH",
+            "Entertainment": 1,
+            "RegionalRange": 0,
+            "PrereqDistrict": null
+          },
+          {
+            "BuildingType": "BUILDING_PALACE",
+            "Entertainment": 2,
+            "RegionalRange": 0,
+            "PrereqDistrict": "DISTRICT_CITY_CENTER"
+          },
+          {
+            "BuildingType": "BUILDING_SHOPPING_MALL",
+            "Entertainment": 1,
+            "RegionalRange": 0,
+            "PrereqDistrict": "DISTRICT_NEIGHBORHOOD"
+          },
+          {
+            "BuildingType": "BUILDING_STADIUM",
+            "Entertainment": 1,
+            "RegionalRange": 6,
+            "PrereqDistrict": "DISTRICT_ENTERTAINMENT_COMPLEX"
+          },
+          {
+            "BuildingType": "BUILDING_STUPA",
+            "Entertainment": 1,
+            "RegionalRange": 0,
+            "PrereqDistrict": "DISTRICT_HOLY_SITE"
+          },
+          {
+            "BuildingType": "BUILDING_THERMAL_BATH",
+            "Entertainment": 2,
+            "RegionalRange": 6,
+            "PrereqDistrict": "DISTRICT_ENTERTAINMENT_COMPLEX"
+          },
+          {
+            "BuildingType": "BUILDING_TLACHTLI",
+            "Entertainment": 2,
+            "RegionalRange": 0,
+            "PrereqDistrict": "DISTRICT_ENTERTAINMENT_COMPLEX"
+          },
+          {
+            "BuildingType": "BUILDING_ZOO",
+            "Entertainment": 1,
+            "RegionalRange": 6,
+            "PrereqDistrict": "DISTRICT_ENTERTAINMENT_COMPLEX"
+          }
+        ],
+        "source": {
+          "table": "Buildings",
+          "pk": [
+            "BuildingType"
+          ],
+          "columns": [
+            "Entertainment",
+            "RegionalRange"
+          ]
+        }
+      },
+      "BUILDING_ARENA_RegionalRange": {
+        "value": 0,
+        "source": {
+          "table": "Buildings",
+          "pk": {
+            "BuildingType": "BUILDING_ARENA"
+          },
+          "column": "RegionalRange"
+        }
+      }
+    },
+    "combat": {
+      "COMBAT_ARMY_STRENGTH_MODIFIER": {
+        "value": 17,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_ARMY_STRENGTH_MODIFIER"
+          }
+        }
+      },
+      "COMBAT_BASE_DAMAGE": {
+        "value": 24,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_BASE_DAMAGE"
+          }
+        }
+      },
+      "COMBAT_CORPS_STRENGTH_MODIFIER": {
+        "value": 10,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_CORPS_STRENGTH_MODIFIER"
+          }
+        }
+      },
+      "COMBAT_DAMAGE_MULTIPLIER_MINIMUM": {
+        "value": 0.25,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_DAMAGE_MULTIPLIER_MINIMUM"
+          }
+        }
+      },
+      "COMBAT_FLANKING_BONUS_MODIFIER": {
+        "value": 2,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_FLANKING_BONUS_MODIFIER"
+          }
+        }
+      },
+      "COMBAT_HEAL_CITY_GARRISON": {
+        "value": 20,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_HEAL_CITY_GARRISON"
+          }
+        }
+      },
+      "COMBAT_HEAL_CITY_OUTER_DEFENSES": {
+        "value": 10,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_HEAL_CITY_OUTER_DEFENSES"
+          }
+        }
+      },
+      "COMBAT_HEAL_LAND_ENEMY": {
+        "value": 5,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_HEAL_LAND_ENEMY"
+          }
+        }
+      },
+      "COMBAT_HEAL_LAND_FRIENDLY": {
+        "value": 15,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_HEAL_LAND_FRIENDLY"
+          }
+        }
+      },
+      "COMBAT_HEAL_LAND_NEUTRAL": {
+        "value": 10,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_HEAL_LAND_NEUTRAL"
+          }
+        }
+      },
+      "COMBAT_HEAL_NAVAL_ENEMY": {
+        "value": 0,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_HEAL_NAVAL_ENEMY"
+          }
+        }
+      },
+      "COMBAT_HEAL_NAVAL_FRIENDLY": {
+        "value": 20,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_HEAL_NAVAL_FRIENDLY"
+          }
+        }
+      },
+      "COMBAT_HEAL_NAVAL_NEUTRAL": {
+        "value": 0,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_HEAL_NAVAL_NEUTRAL"
+          }
+        }
+      },
+      "COMBAT_HEAL_OUTER_DEFENSES_COOLDOWN": {
+        "value": 3,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_HEAL_OUTER_DEFENSES_COOLDOWN"
+          }
+        }
+      },
+      "COMBAT_HEAL_RELIGIOUS_CHARGE": {
+        "value": 40,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_HEAL_RELIGIOUS_CHARGE"
+          }
+        }
+      },
+      "COMBAT_MAX_EXTRA_DAMAGE": {
+        "value": 12,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_MAX_EXTRA_DAMAGE"
+          }
+        }
+      },
+      "COMBAT_MAX_HIT_POINTS": {
+        "value": 100,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_MAX_HIT_POINTS"
+          }
+        }
+      },
+      "COMBAT_MAX_NUM_ATTACKS": {
+        "value": 1,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_MAX_NUM_ATTACKS"
+          }
+        }
+      },
+      "COMBAT_MINIMUM_DAMAGE": {
+        "value": 1,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_MINIMUM_DAMAGE"
+          }
+        }
+      },
+      "COMBAT_POWER_DAMPENER": {
+        "value": 5,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_POWER_DAMPENER"
+          }
+        }
+      },
+      "COMBAT_POWER_SCALING": {
+        "value": 0.04,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_POWER_SCALING"
+          }
+        }
+      },
+      "COMBAT_RIVER_DEFENSE": {
+        "value": 5,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_RIVER_DEFENSE"
+          }
+        }
+      },
+      "COMBAT_SUPPORT_BONUS_MODIFIER": {
+        "value": 2,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_SUPPORT_BONUS_MODIFIER"
+          }
+        }
+      },
+      "COMBAT_WOUNDED_DAMAGE_MULTIPLIER": {
+        "value": 10,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_WOUNDED_DAMAGE_MULTIPLIER"
+          }
+        }
+      },
+      "EXPERIENCE_PROMOTE_HEALED": {
+        "value": 50,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "EXPERIENCE_PROMOTE_HEALED"
+          }
+        }
+      },
+      "melee_ladder": {
+        "rows": [
+          {
+            "UnitType": "UNIT_WARRIOR",
+            "Combat": 20,
+            "Cost": 40,
+            "PrereqTech": null,
+            "EraType": null
+          },
+          {
+            "UnitType": "UNIT_SWORDSMAN",
+            "Combat": 35,
+            "Cost": 90,
+            "PrereqTech": "TECH_IRON_WORKING",
+            "EraType": "ERA_CLASSICAL"
+          },
+          {
+            "UnitType": "UNIT_MAN_AT_ARMS",
+            "Combat": 45,
+            "Cost": 160,
+            "PrereqTech": "TECH_APPRENTICESHIP",
+            "EraType": "ERA_MEDIEVAL"
+          },
+          {
+            "UnitType": "UNIT_MUSKETMAN",
+            "Combat": 55,
+            "Cost": 240,
+            "PrereqTech": "TECH_GUNPOWDER",
+            "EraType": "ERA_RENAISSANCE"
+          },
+          {
+            "UnitType": "UNIT_LINE_INFANTRY",
+            "Combat": 65,
+            "Cost": 360,
+            "PrereqTech": "TECH_MILITARY_SCIENCE",
+            "EraType": "ERA_INDUSTRIAL"
+          },
+          {
+            "UnitType": "UNIT_INFANTRY",
+            "Combat": 75,
+            "Cost": 430,
+            "PrereqTech": "TECH_REPLACEABLE_PARTS",
+            "EraType": "ERA_MODERN"
+          },
+          {
+            "UnitType": "UNIT_MECHANIZED_INFANTRY",
+            "Combat": 85,
+            "Cost": 650,
+            "PrereqTech": "TECH_SATELLITES",
+            "EraType": "ERA_INFORMATION"
+          }
+        ],
+        "source": {
+          "table": "Units",
+          "pk": [
+            "UnitType"
+          ],
+          "column": "Combat"
+        }
+      },
+      "religious_units": {
+        "rows": [
+          {
+            "UnitType": "UNIT_APOSTLE",
+            "ReligiousStrength": 110,
+            "SpreadCharges": 3,
+            "ReligionEvictPercent": 25
+          },
+          {
+            "UnitType": "UNIT_INQUISITOR",
+            "ReligiousStrength": 75,
+            "SpreadCharges": 3,
+            "ReligionEvictPercent": 75
+          },
+          {
+            "UnitType": "UNIT_MISSIONARY",
+            "ReligiousStrength": 100,
+            "SpreadCharges": 3,
+            "ReligionEvictPercent": 10
+          }
+        ],
+        "source": {
+          "table": "Units",
+          "pk": [
+            "UnitType"
+          ]
+        }
+      }
+    },
+    "religion": {
+      "COMBAT_RELIGIOUS_FOLLOWING_CITY_TILE": {
+        "value": 5,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_RELIGIOUS_FOLLOWING_CITY_TILE"
+          }
+        }
+      },
+      "COMBAT_RELIGIOUS_HOLY_CITY_TILE": {
+        "value": 15,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "COMBAT_RELIGIOUS_HOLY_CITY_TILE"
+          }
+        }
+      },
+      "RELIGION_HEALING_MULTIPLIER": {
+        "value": 3,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "RELIGION_HEALING_MULTIPLIER"
+          }
+        }
+      },
+      "RELIGION_INITIAL_BELIEFS": {
+        "value": 2,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "RELIGION_INITIAL_BELIEFS"
+          }
+        }
+      },
+      "RELIGION_PANTHEON_MIN_FAITH": {
+        "value": 25,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "RELIGION_PANTHEON_MIN_FAITH"
+          }
+        }
+      },
+      "RELIGION_SPREAD_ADJACENT_CITY_DISTANCE": {
+        "value": 10,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "RELIGION_SPREAD_ADJACENT_CITY_DISTANCE"
+          }
+        }
+      },
+      "RELIGION_SPREAD_ADJACENT_PER_TURN_PRESSURE": {
+        "value": 1,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "RELIGION_SPREAD_ADJACENT_PER_TURN_PRESSURE"
+          }
+        }
+      },
+      "RELIGION_SPREAD_ATHEISM_PRESSURE_PER_POP": {
+        "value": 50,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "RELIGION_SPREAD_ATHEISM_PRESSURE_PER_POP"
+          }
+        }
+      },
+      "RELIGION_SPREAD_COMBAT_VICTORY": {
+        "value": 250,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "RELIGION_SPREAD_COMBAT_VICTORY"
+          }
+        }
+      },
+      "RELIGION_SPREAD_HOLY_CITY_PRESSURE_MULTIPLIER": {
+        "value": 4,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "RELIGION_SPREAD_HOLY_CITY_PRESSURE_MULTIPLIER"
+          }
+        }
+      },
+      "RELIGION_SPREAD_HOLY_CITY_PRESSURE_PER_POP": {
+        "value": 200,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "RELIGION_SPREAD_HOLY_CITY_PRESSURE_PER_POP"
+          }
+        }
+      },
+      "RELIGION_SPREAD_HOLY_SITE_PRESSURE_MULTIPLIER": {
+        "value": 2,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "RELIGION_SPREAD_HOLY_SITE_PRESSURE_MULTIPLIER"
+          }
+        }
+      },
+      "RELIGION_SPREAD_RANGE_COMBAT_VICTORY": {
+        "value": 6,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "RELIGION_SPREAD_RANGE_COMBAT_VICTORY"
+          }
+        }
+      },
+      "RELIGION_SPREAD_RANGE_UNIT_CAPTURE": {
+        "value": 6,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "RELIGION_SPREAD_RANGE_UNIT_CAPTURE"
+          }
+        }
+      },
+      "RELIGION_SPREAD_STRENGTH_MULTIPLIER": {
+        "value": 200,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "RELIGION_SPREAD_STRENGTH_MULTIPLIER"
+          }
+        }
+      },
+      "RELIGION_SPREAD_TRADE_ROUTE_PRESSURE_FOR_DESTINATION": {
+        "value": 1.0,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "RELIGION_SPREAD_TRADE_ROUTE_PRESSURE_FOR_DESTINATION"
+          }
+        }
+      },
+      "RELIGION_SPREAD_TRADE_ROUTE_PRESSURE_FOR_ORIGIN": {
+        "value": 0.5,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "RELIGION_SPREAD_TRADE_ROUTE_PRESSURE_FOR_ORIGIN"
+          }
+        }
+      },
+      "RELIGION_SPREAD_UNIT_CAPTURE": {
+        "value": 125,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "RELIGION_SPREAD_UNIT_CAPTURE"
+          }
+        }
+      },
+      "TOURISM_DIFFERENT_RELIGION_REDUCTION": {
+        "value": 50,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "TOURISM_DIFFERENT_RELIGION_REDUCTION"
+          }
+        }
+      },
+      "Projects_XP2_ReligiousPressureModifier": {
+        "rows": [
+          {
+            "ProjectType": "PROJECT_ENHANCE_DISTRICT_HOLY_SITE",
+            "ReligiousPressureModifier": 100
+          }
+        ],
+        "source": {
+          "table": "Projects_XP2",
+          "pk": [
+            "ProjectType"
+          ]
+        }
+      }
+    },
+    "tourism": {
+      "TOURISM_ADVANCED_ERA_WONDER": {
+        "value": 1,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "TOURISM_ADVANCED_ERA_WONDER"
+          }
+        }
+      },
+      "TOURISM_BASE_FROM_WONDER": {
+        "value": 2,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "TOURISM_BASE_FROM_WONDER"
+          }
+        }
+      },
+      "TOURISM_BOMB_WONDER_ADDITIONAL": {
+        "value": 1000,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "TOURISM_BOMB_WONDER_ADDITIONAL"
+          }
+        }
+      },
+      "TOURISM_CONFLICTING_GOVERNMENT_MULTIPLIER": {
+        "value": 1,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "TOURISM_CONFLICTING_GOVERNMENT_MULTIPLIER"
+          }
+        }
+      },
+      "TOURISM_CULTURE_PER_CITIZEN": {
+        "value": 100,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "TOURISM_CULTURE_PER_CITIZEN"
+          }
+        }
+      },
+      "TOURISM_DIFFERENT_RELIGION_REDUCTION": {
+        "value": 50,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "TOURISM_DIFFERENT_RELIGION_REDUCTION"
+          }
+        }
+      },
+      "TOURISM_FROM_HOLY_CITY": {
+        "value": 8,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "TOURISM_FROM_HOLY_CITY"
+          }
+        }
+      },
+      "TOURISM_OPEN_BORDERS_BONUS": {
+        "value": 25,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "TOURISM_OPEN_BORDERS_BONUS"
+          }
+        }
+      },
+      "TOURISM_TOURISM_TO_MOVE_CITIZEN": {
+        "value": 200,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "TOURISM_TOURISM_TO_MOVE_CITIZEN"
+          }
+        }
+      },
+      "TOURISM_TRADE_ROUTE_BONUS": {
+        "value": 25,
+        "source": {
+          "table": "GlobalParameters",
+          "pk": {
+            "Name": "TOURISM_TRADE_ROUTE_BONUS"
+          }
+        }
+      }
+    },
+    "terrain_food": {
+      "terrain_rows": [
+        {
+          "TerrainType": "TERRAIN_COAST",
+          "YieldChange": 1
+        },
+        {
+          "TerrainType": "TERRAIN_GRASS",
+          "YieldChange": 2
+        },
+        {
+          "TerrainType": "TERRAIN_GRASS_HILLS",
+          "YieldChange": 2
+        },
+        {
+          "TerrainType": "TERRAIN_OCEAN",
+          "YieldChange": 1
+        },
+        {
+          "TerrainType": "TERRAIN_PLAINS",
+          "YieldChange": 1
+        },
+        {
+          "TerrainType": "TERRAIN_PLAINS_HILLS",
+          "YieldChange": 1
+        },
+        {
+          "TerrainType": "TERRAIN_TUNDRA",
+          "YieldChange": 1
+        },
+        {
+          "TerrainType": "TERRAIN_TUNDRA_HILLS",
+          "YieldChange": 1
+        }
+      ],
+      "terrains_without_food": [
+        "TERRAIN_DESERT",
+        "TERRAIN_DESERT_HILLS",
+        "TERRAIN_DESERT_MOUNTAIN",
+        "TERRAIN_GRASS_MOUNTAIN",
+        "TERRAIN_PLAINS_MOUNTAIN",
+        "TERRAIN_SNOW",
+        "TERRAIN_SNOW_HILLS",
+        "TERRAIN_SNOW_MOUNTAIN",
+        "TERRAIN_TUNDRA_MOUNTAIN"
+      ],
+      "feature_rows": [
+        {
+          "FeatureType": "FEATURE_BARRIER_REEF",
+          "YieldChange": 3
+        },
+        {
+          "FeatureType": "FEATURE_CHOCOLATEHILLS",
+          "YieldChange": 1
+        },
+        {
+          "FeatureType": "FEATURE_CLIFFS_DOVER",
+          "YieldChange": 2
+        },
+        {
+          "FeatureType": "FEATURE_FLOODPLAINS",
+          "YieldChange": 2
+        },
+        {
+          "FeatureType": "FEATURE_HA_LONG_BAY",
+          "YieldChange": 3
+        },
+        {
+          "FeatureType": "FEATURE_JUNGLE",
+          "YieldChange": 1
+        },
+        {
+          "FeatureType": "FEATURE_MARSH",
+          "YieldChange": 1
+        },
+        {
+          "FeatureType": "FEATURE_OASIS",
+          "YieldChange": 3
+        },
+        {
+          "FeatureType": "FEATURE_PANTANAL",
+          "YieldChange": 2
+        },
+        {
+          "FeatureType": "FEATURE_REEF",
+          "YieldChange": 1
+        },
+        {
+          "FeatureType": "FEATURE_UBSUNUR_HOLLOW",
+          "YieldChange": 1
+        }
+      ],
+      "source": {
+        "table": "Terrain_YieldChanges",
+        "pk": [
+          "TerrainType",
+          "YieldType"
+        ],
+        "feature_table": "Feature_YieldChanges"
+      }
+    },
+    "game_speed": {
+      "GameSpeeds": {
+        "rows": [
+          {
+            "GameSpeedType": "GAMESPEED_ONLINE",
+            "CostMultiplier": 50,
+            "CivicUnlockMaxCost": 50,
+            "CivicUnlockPerTurnDrop": 5,
+            "CivicUnlockMinCost": 10
+          },
+          {
+            "GameSpeedType": "GAMESPEED_QUICK",
+            "CostMultiplier": 67,
+            "CivicUnlockMaxCost": 75,
+            "CivicUnlockPerTurnDrop": 10,
+            "CivicUnlockMinCost": 15
+          },
+          {
+            "GameSpeedType": "GAMESPEED_STANDARD",
+            "CostMultiplier": 100,
+            "CivicUnlockMaxCost": 100,
+            "CivicUnlockPerTurnDrop": 10,
+            "CivicUnlockMinCost": 20
+          },
+          {
+            "GameSpeedType": "GAMESPEED_EPIC",
+            "CostMultiplier": 150,
+            "CivicUnlockMaxCost": 150,
+            "CivicUnlockPerTurnDrop": 15,
+            "CivicUnlockMinCost": 30
+          },
+          {
+            "GameSpeedType": "GAMESPEED_MARATHON",
+            "CostMultiplier": 300,
+            "CivicUnlockMaxCost": 300,
+            "CivicUnlockPerTurnDrop": 30,
+            "CivicUnlockMinCost": 60
+          }
+        ],
+        "source": {
+          "table": "GameSpeeds",
+          "pk": [
+            "GameSpeedType"
+          ]
+        }
+      },
+      "GameSpeed_Scalings": {
+        "rows": [
+          {
+            "GameSpeedScalingType": "EPIC_HALF",
+            "GameSpeedType": "GAMESPEED_EPIC",
+            "ScalingType": "SCALING_HALF",
+            "DefaultCostMultiplier": 125
+          },
+          {
+            "GameSpeedScalingType": "EPIC_SLIGHT",
+            "GameSpeedType": "GAMESPEED_EPIC",
+            "ScalingType": "SCALING_SLIGHT",
+            "DefaultCostMultiplier": 110
+          },
+          {
+            "GameSpeedScalingType": "MARATHON_HALF",
+            "GameSpeedType": "GAMESPEED_MARATHON",
+            "ScalingType": "SCALING_HALF",
+            "DefaultCostMultiplier": 200
+          },
+          {
+            "GameSpeedScalingType": "MARATHON_SLIGHT",
+            "GameSpeedType": "GAMESPEED_MARATHON",
+            "ScalingType": "SCALING_SLIGHT",
+            "DefaultCostMultiplier": 120
+          },
+          {
+            "GameSpeedScalingType": "ONLINE_HALF",
+            "GameSpeedType": "GAMESPEED_ONLINE",
+            "ScalingType": "SCALING_HALF",
+            "DefaultCostMultiplier": 66
+          },
+          {
+            "GameSpeedScalingType": "ONLINE_SLIGHT",
+            "GameSpeedType": "GAMESPEED_ONLINE",
+            "ScalingType": "SCALING_SLIGHT",
+            "DefaultCostMultiplier": 80
+          },
+          {
+            "GameSpeedScalingType": "QUICK_HALF",
+            "GameSpeedType": "GAMESPEED_QUICK",
+            "ScalingType": "SCALING_HALF",
+            "DefaultCostMultiplier": 87
+          },
+          {
+            "GameSpeedScalingType": "QUICK_SLIGHT",
+            "GameSpeedType": "GAMESPEED_QUICK",
+            "ScalingType": "SCALING_SLIGHT",
+            "DefaultCostMultiplier": 90
+          }
+        ],
+        "source": {
+          "table": "GameSpeed_Scalings",
+          "pk": [
+            "GameSpeedScalingType"
+          ]
+        }
+      },
+      "GameSpeed_Durations": {
+        "rows": [
+          {
+            "GameSpeedScalingType": "EPIC_HALF",
+            "NumberOfTurnsOnStandard": 5,
+            "NumberOfTurnsScaled": 10
+          },
+          {
+            "GameSpeedScalingType": "EPIC_HALF",
+            "NumberOfTurnsOnStandard": 10,
+            "NumberOfTurnsScaled": 15
+          },
+          {
+            "GameSpeedScalingType": "EPIC_HALF",
+            "NumberOfTurnsOnStandard": 15,
+            "NumberOfTurnsScaled": 20
+          },
+          {
+            "GameSpeedScalingType": "EPIC_HALF",
+            "NumberOfTurnsOnStandard": 29,
+            "NumberOfTurnsScaled": 39
+          },
+          {
+            "GameSpeedScalingType": "EPIC_HALF",
+            "NumberOfTurnsOnStandard": 30,
+            "NumberOfTurnsScaled": 40
+          },
+          {
+            "GameSpeedScalingType": "EPIC_HALF",
+            "NumberOfTurnsOnStandard": 60,
+            "NumberOfTurnsScaled": 80
+          },
+          {
+            "GameSpeedScalingType": "MARATHON_HALF",
+            "NumberOfTurnsOnStandard": 5,
+            "NumberOfTurnsScaled": 15
+          },
+          {
+            "GameSpeedScalingType": "MARATHON_HALF",
+            "NumberOfTurnsOnStandard": 10,
+            "NumberOfTurnsScaled": 25
+          },
+          {
+            "GameSpeedScalingType": "MARATHON_HALF",
+            "NumberOfTurnsOnStandard": 15,
+            "NumberOfTurnsScaled": 30
+          },
+          {
+            "GameSpeedScalingType": "MARATHON_HALF",
+            "NumberOfTurnsOnStandard": 29,
+            "NumberOfTurnsScaled": 59
+          },
+          {
+            "GameSpeedScalingType": "MARATHON_HALF",
+            "NumberOfTurnsOnStandard": 30,
+            "NumberOfTurnsScaled": 60
+          },
+          {
+            "GameSpeedScalingType": "MARATHON_HALF",
+            "NumberOfTurnsOnStandard": 60,
+            "NumberOfTurnsScaled": 120
+          },
+          {
+            "GameSpeedScalingType": "ONLINE_HALF",
+            "NumberOfTurnsOnStandard": 5,
+            "NumberOfTurnsScaled": 5
+          },
+          {
+            "GameSpeedScalingType": "ONLINE_HALF",
+            "NumberOfTurnsOnStandard": 10,
+            "NumberOfTurnsScaled": 8
+          },
+          {
+            "GameSpeedScalingType": "ONLINE_HALF",
+            "NumberOfTurnsOnStandard": 15,
+            "NumberOfTurnsScaled": 10
+          },
+          {
+            "GameSpeedScalingType": "ONLINE_HALF",
+            "NumberOfTurnsOnStandard": 29,
+            "NumberOfTurnsScaled": 19
+          },
+          {
+            "GameSpeedScalingType": "ONLINE_HALF",
+            "NumberOfTurnsOnStandard": 30,
+            "NumberOfTurnsScaled": 20
+          },
+          {
+            "GameSpeedScalingType": "ONLINE_HALF",
+            "NumberOfTurnsOnStandard": 60,
+            "NumberOfTurnsScaled": 40
+          },
+          {
+            "GameSpeedScalingType": "QUICK_HALF",
+            "NumberOfTurnsOnStandard": 5,
+            "NumberOfTurnsScaled": 5
+          },
+          {
+            "GameSpeedScalingType": "QUICK_HALF",
+            "NumberOfTurnsOnStandard": 10,
+            "NumberOfTurnsScaled": 9
+          },
+          {
+            "GameSpeedScalingType": "QUICK_HALF",
+            "NumberOfTurnsOnStandard": 15,
+            "NumberOfTurnsScaled": 12
+          },
+          {
+            "GameSpeedScalingType": "QUICK_HALF",
+            "NumberOfTurnsOnStandard": 29,
+            "NumberOfTurnsScaled": 24
+          },
+          {
+            "GameSpeedScalingType": "QUICK_HALF",
+            "NumberOfTurnsOnStandard": 30,
+            "NumberOfTurnsScaled": 25
+          },
+          {
+            "GameSpeedScalingType": "QUICK_HALF",
+            "NumberOfTurnsOnStandard": 60,
+            "NumberOfTurnsScaled": 50
+          }
+        ],
+        "source": {
+          "table": "GameSpeed_Durations",
+          "pk": [
+            "GameSpeedScalingType",
+            "NumberOfTurnsOnStandard"
+          ]
+        }
+      }
+    },
+    "space_race": {
+      "projects": {
+        "rows": [
+          {
+            "ProjectType": "PROJECT_ORBITAL_LASER",
+            "Cost": 600,
+            "CostProgressionModel": "NO_PROGRESSION_MODEL",
+            "CostProgressionParam1": 0,
+            "PrereqTech": "TECH_OFFWORLD_MISSION",
+            "PrereqDistrict": "DISTRICT_SPACEPORT",
+            "RequiredPowerWhileActive": null,
+            "ReligiousPressureModifier": null,
+            "MaxSimultaneousInstances": null
+          },
+          {
+            "ProjectType": "PROJECT_TERRESTRIAL_LASER",
+            "Cost": 600,
+            "CostProgressionModel": "NO_PROGRESSION_MODEL",
+            "CostProgressionParam1": 0,
+            "PrereqTech": "TECH_OFFWORLD_MISSION",
+            "PrereqDistrict": "DISTRICT_SPACEPORT",
+            "RequiredPowerWhileActive": null,
+            "ReligiousPressureModifier": null,
+            "MaxSimultaneousInstances": null
+          },
+          {
+            "ProjectType": "PROJECT_LAUNCH_EARTH_SATELLITE",
+            "Cost": 900,
+            "CostProgressionModel": "NO_PROGRESSION_MODEL",
+            "CostProgressionParam1": 0,
+            "PrereqTech": "TECH_ROCKETRY",
+            "PrereqDistrict": "DISTRICT_SPACEPORT",
+            "RequiredPowerWhileActive": null,
+            "ReligiousPressureModifier": null,
+            "MaxSimultaneousInstances": null
+          },
+          {
+            "ProjectType": "PROJECT_LAUNCH_MOON_LANDING",
+            "Cost": 1500,
+            "CostProgressionModel": "NO_PROGRESSION_MODEL",
+            "CostProgressionParam1": 0,
+            "PrereqTech": "TECH_SATELLITES",
+            "PrereqDistrict": "DISTRICT_SPACEPORT",
+            "RequiredPowerWhileActive": null,
+            "ReligiousPressureModifier": null,
+            "MaxSimultaneousInstances": null
+          },
+          {
+            "ProjectType": "PROJECT_LAUNCH_MARS_BASE",
+            "Cost": 1800,
+            "CostProgressionModel": "NO_PROGRESSION_MODEL",
+            "CostProgressionParam1": 0,
+            "PrereqTech": "TECH_NANOTECHNOLOGY",
+            "PrereqDistrict": "DISTRICT_SPACEPORT",
+            "RequiredPowerWhileActive": null,
+            "ReligiousPressureModifier": null,
+            "MaxSimultaneousInstances": null
+          },
+          {
+            "ProjectType": "PROJECT_LAUNCH_EXOPLANET_EXPEDITION",
+            "Cost": 2100,
+            "CostProgressionModel": "NO_PROGRESSION_MODEL",
+            "CostProgressionParam1": 0,
+            "PrereqTech": "TECH_SMART_MATERIALS",
+            "PrereqDistrict": "DISTRICT_SPACEPORT",
+            "RequiredPowerWhileActive": null,
+            "ReligiousPressureModifier": null,
+            "MaxSimultaneousInstances": null
+          }
+        ],
+        "source": {
+          "table": "Projects",
+          "pk": [
+            "ProjectType"
+          ],
+          "filter": "SpaceRace = 1",
+          "joined": "Projects_XP2"
+        }
+      },
+      "official_modifiers": {
+        "rows": [
+          {
+            "ModifierId": "EDUCATOR_FASTER_SPACE_RACE_PRODUCTION",
+            "ModifierType": "MODIFIER_SINGLE_CITY_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION",
+            "arguments": {
+              "Amount": 30
+            }
+          },
+          {
+            "ModifierId": "GREATPERSON_SPACE_RACE_PRODUCTION_RATE_LARGE",
+            "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION",
+            "arguments": {
+              "Amount": 100
+            }
+          },
+          {
+            "ModifierId": "GREATPERSON_SPACE_RACE_PRODUCTION_RATE_SMALL",
+            "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION",
+            "arguments": {
+              "Amount": 20
+            }
+          },
+          {
+            "ModifierId": "INTEGRATEDSPACECELL_SPACE_RACE_PROJECTS_PRODUCTION",
+            "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION",
+            "arguments": {
+              "Amount": 15
+            }
+          },
+          {
+            "ModifierId": "ISS_BOTTOM_TIER_SPACE_RACE_PRODUCTION",
+            "ModifierType": "MODIFIER_EMERGENCY_CITIES_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION",
+            "arguments": {
+              "Amount": 20
+            }
+          },
+          {
+            "ModifierId": "ISS_TOP_TIER_SPACE_RACE_PRODUCTION",
+            "ModifierType": "MODIFIER_EMERGENCY_CITIES_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION",
+            "arguments": {
+              "Amount": 40
+            }
+          }
+        ],
+        "source": {
+          "table": "Modifiers",
+          "pk": [
+            "ModifierId"
+          ],
+          "joined": "ModifierArguments",
+          "filter": "ModifierType LIKE '%SPACE_RACE%'"
+        }
+      }
+    },
+    "tourism_modifiers": {
+      "rows": [
+        {
+          "ModifierId": "ADD_TOURISM_FROM_GREAT_WORK_OBJECT",
+          "ModifierType": "MODIFIER_PLAYER_ADJUST_GREAT_WORK_OBJECT_TOURISM",
+          "arguments": {
+            "Amount": 100
+          }
+        },
+        {
+          "ModifierId": "ALLIANCE_TOURISM_SHARING_FROM_ALLY",
+          "ModifierType": "MODIFIER_ALLIANCE_PLAYERS_TOURISM_FROM_ALLY",
+          "arguments": {
+            "Amount": 20
+          }
+        },
+        {
+          "ModifierId": "AQUATICS_CENTER_WONDER_TOURISM",
+          "ModifierType": "MODIFIER_CITY_DISTRICTS_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 2
+          }
+        },
+        {
+          "ModifierId": "BIOSPHERE_GREEN_ENERGY_TOURISM",
+          "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_GREEN_ENERGY_TOURISM_MODIFIER",
+          "arguments": {
+            "Amount": 100
+          }
+        },
+        {
+          "ModifierId": "CIVIC_REDUCE_RELIGIOUS_TOURISM",
+          "ModifierType": "MODIFIER_PLAYER_ADJUST_RELIGIOUS_TOURISM_REDUCTION",
+          "arguments": {
+            "Modifier": 50
+          }
+        },
+        {
+          "ModifierId": "COMMEMORATION_TOURISM_GA_NATIONAL_PARKS",
+          "ModifierType": "MODIFIER_PLAYER_ADJUST_TOURISM_FROM_NATIONAL_PARKS",
+          "arguments": {
+            "Amount": 100
+          }
+        },
+        {
+          "ModifierId": "COMMEMORATION_TOURISM_GA_WONDERS",
+          "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_TOURISM",
+          "arguments": {
+            "BoostsWonders": 1,
+            "ScalingFactor": 150
+          }
+        },
+        {
+          "ModifierId": "COMPUTERS_BOOST_ALL_TOURISM",
+          "ModifierType": "MODIFIER_PLAYER_ADJUST_TOURISM",
+          "arguments": {
+            "Amount": 25
+          }
+        },
+        {
+          "ModifierId": "CONSERVATION_ANCIENT_WALL_TOURISM",
+          "ModifierType": "MODIFIER_PLAYER_DISTRICTS_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 1
+          }
+        },
+        {
+          "ModifierId": "CONSERVATION_ARENA_TOURISM",
+          "ModifierType": "MODIFIER_PLAYER_DISTRICTS_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 1
+          }
+        },
+        {
+          "ModifierId": "CONSERVATION_MEDIEVAL_WALL_TOURISM",
+          "ModifierType": "MODIFIER_PLAYER_DISTRICTS_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 2
+          }
+        },
+        {
+          "ModifierId": "CONSERVATION_RENAISSANCE_WALL_TOURISM",
+          "ModifierType": "MODIFIER_PLAYER_DISTRICTS_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 3
+          }
+        },
+        {
+          "ModifierId": "CONSERVATION_TSIKHE_TOURISM_GOLDEN_AGE",
+          "ModifierType": "MODIFIER_PLAYER_DISTRICTS_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 3
+          }
+        },
+        {
+          "ModifierId": "CRISTOREDENTOR_BEACHTOURISM",
+          "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_TOURISM",
+          "arguments": {
+            "ImprovementType": "IMPROVEMENT_BEACH_RESORT",
+            "ScalingFactor": 200
+          }
+        },
+        {
+          "ModifierId": "CRISTOREDENTOR_FULLRELIGIOUSTOURISM",
+          "ModifierType": "MODIFIER_PLAYER_ADJUST_ALWAYS_FULL_RELIGIOUS_TOURISM",
+          "arguments": {
+            "Enable": 1
+          }
+        },
+        {
+          "ModifierId": "CURATOR_DOUBLE_LANDSCAPE_TOURISM",
+          "ModifierType": "MODIFIER_SINGLE_CITY_ADJUST_TOURISM",
+          "arguments": {
+            "GreatWorkObjectType": "GREATWORKOBJECT_LANDSCAPE",
+            "ScalingFactor": 200
+          }
+        },
+        {
+          "ModifierId": "CURATOR_DOUBLE_MUSIC_TOURISM",
+          "ModifierType": "MODIFIER_SINGLE_CITY_ADJUST_TOURISM",
+          "arguments": {
+            "GreatWorkObjectType": "GREATWORKOBJECT_MUSIC",
+            "ScalingFactor": 200
+          }
+        },
+        {
+          "ModifierId": "CURATOR_DOUBLE_PORTRAIT_TOURISM",
+          "ModifierType": "MODIFIER_SINGLE_CITY_ADJUST_TOURISM",
+          "arguments": {
+            "GreatWorkObjectType": "GREATWORKOBJECT_PORTRAIT",
+            "ScalingFactor": 200
+          }
+        },
+        {
+          "ModifierId": "CURATOR_DOUBLE_RELIGIOUS_TOURISM",
+          "ModifierType": "MODIFIER_SINGLE_CITY_ADJUST_TOURISM",
+          "arguments": {
+            "GreatWorkObjectType": "GREATWORKOBJECT_RELIGIOUS",
+            "ScalingFactor": 200
+          }
+        },
+        {
+          "ModifierId": "CURATOR_DOUBLE_SCULPTURE_TOURISM",
+          "ModifierType": "MODIFIER_SINGLE_CITY_ADJUST_TOURISM",
+          "arguments": {
+            "GreatWorkObjectType": "GREATWORKOBJECT_SCULPTURE",
+            "ScalingFactor": 200
+          }
+        },
+        {
+          "ModifierId": "CURATOR_DOUBLE_WRITING_TOURISM",
+          "ModifierType": "MODIFIER_SINGLE_CITY_ADJUST_TOURISM",
+          "arguments": {
+            "GreatWorkObjectType": "GREATWORKOBJECT_WRITING",
+            "ScalingFactor": 200
+          }
+        },
+        {
+          "ModifierId": "ENVIRONMENTALISM_BOOST_ALL_TOURISM",
+          "ModifierType": "MODIFIER_PLAYER_ADJUST_TOURISM",
+          "arguments": {
+            "Amount": 25
+          }
+        },
+        {
+          "ModifierId": "FERRIS_WHEEL_TOURISM",
+          "ModifierType": "MODIFIER_PLAYER_DISTRICT_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 2
+          }
+        },
+        {
+          "ModifierId": "FILMSTUDIO_ENHANCEDLATETOURISM",
+          "ModifierType": "MODIFIER_SINGLE_CITY_ADJUST_TOURISM_LATE_ERAS",
+          "arguments": {
+            "MinimumEra": "ERA_MODERN",
+            "Modifier": 100
+          }
+        },
+        {
+          "ModifierId": "FLOWER_POWER_TOURISM_BOMB_CONCERT_VALUE",
+          "ModifierType": "MODIFIER_PLAYER_UNITS_ADJUST_ROCK_BAND_TOURISM_BOMB_VALUE_PEACE",
+          "arguments": {
+            "Amount": 50
+          }
+        },
+        {
+          "ModifierId": "FUTURE_COUNTER_CULTURE_TOURISM_REDUCTION",
+          "ModifierType": "MODIFIER_PLAYER_ADJUST_OVERALL_TOURISM_REDUCTION",
+          "arguments": {
+            "Modifier": 20
+          }
+        },
+        {
+          "ModifierId": "GOLDENGATE_IMPROVEMENT_TOURISM",
+          "ModifierType": "MODIFIER_SINGLE_CITY_ADJUST_IMPROVEMENT_TOURISM",
+          "arguments": {
+            "Amount": 100
+          }
+        },
+        {
+          "ModifierId": "GOLDENGATE_NATIONAL_PARK_TOURISM",
+          "ModifierType": "MODIFIER_SINGLE_CITY_ADJUST_NATIONAL_PARK_TOURISM",
+          "arguments": {
+            "Amount": 100
+          }
+        },
+        {
+          "ModifierId": "GREATPERSON_ARTIFACT_TOURISM_MODIFIER",
+          "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_TOURISM",
+          "arguments": {
+            "GreatWorkObjectType": "GREATWORKOBJECT_ARTIFACT",
+            "ScalingFactor": 300
+          }
+        },
+        {
+          "ModifierId": "GREATPERSON_CAMPUS_TOURISM",
+          "ModifierType": "MODIFIER_PLAYER_DISTRICTS_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 10
+          }
+        },
+        {
+          "ModifierId": "GREATPERSON_DISTRICT_CULTURE_ADJACENCY_AS_TOURISM",
+          "ModifierType": "MODIFIER_CITY_DISTRICTS_ADJUST_TOURISM_ADJACENCY_YIELD_MOFIFIER",
+          "arguments": {
+            "Amount": 100,
+            "YieldType": "YIELD_CULTURE"
+          }
+        },
+        {
+          "ModifierId": "GREATPERSON_DISTRICT_FAITH_ADJACENCY_AS_TOURISM",
+          "ModifierType": "MODIFIER_CITY_DISTRICTS_ADJUST_TOURISM_ADJACENCY_YIELD_MOFIFIER",
+          "arguments": {
+            "Amount": 50,
+            "YieldType": "YIELD_FAITH"
+          }
+        },
+        {
+          "ModifierId": "GREATPERSON_DISTRICT_GOLD_ADJACENCY_AS_TOURISM",
+          "ModifierType": "MODIFIER_CITY_DISTRICTS_ADJUST_TOURISM_ADJACENCY_YIELD_MOFIFIER",
+          "arguments": {
+            "Amount": 50,
+            "YieldType": "YIELD_GOLD"
+          }
+        },
+        {
+          "ModifierId": "GREATPERSON_DISTRICT_PRODUCTION_ADJACENCY_AS_TOURISM",
+          "ModifierType": "MODIFIER_CITY_DISTRICTS_ADJUST_TOURISM_ADJACENCY_YIELD_MOFIFIER",
+          "arguments": {
+            "Amount": 100,
+            "YieldType": "YIELD_PRODUCTION"
+          }
+        },
+        {
+          "ModifierId": "GREATPERSON_DISTRICT_SCIENCE_ADJACENCY_AS_TOURISM",
+          "ModifierType": "MODIFIER_CITY_DISTRICTS_ADJUST_TOURISM_ADJACENCY_YIELD_MOFIFIER",
+          "arguments": {
+            "Amount": 100,
+            "YieldType": "YIELD_SCIENCE"
+          }
+        },
+        {
+          "ModifierId": "GREATPERSON_INDUSTRIAL_ZONE_TOURISM",
+          "ModifierType": "MODIFIER_PLAYER_DISTRICTS_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 10
+          }
+        },
+        {
+          "ModifierId": "GREATPERSON_TRADE_ROUTE_TOURISM_MODIFIER",
+          "ModifierType": "MODIFIER_PLAYER_ADJUST_TRADE_ROUTE_TOURISM_MODIFIER",
+          "arguments": {
+            "Amount": 25
+          }
+        },
+        {
+          "ModifierId": "HERITAGE_ARTIFACTTOURISM",
+          "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_TOURISM",
+          "arguments": {
+            "GreatWorkObjectType": "GREATWORKOBJECT_ARTIFACT",
+            "ScalingFactor": 200
+          }
+        },
+        {
+          "ModifierId": "HERITAGE_LANDSCAPETOURISM",
+          "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_TOURISM",
+          "arguments": {
+            "GreatWorkObjectType": "GREATWORKOBJECT_LANDSCAPE",
+            "ScalingFactor": 200
+          }
+        },
+        {
+          "ModifierId": "HERITAGE_PORTRAITTOURISM",
+          "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_TOURISM",
+          "arguments": {
+            "GreatWorkObjectType": "GREATWORKOBJECT_PORTRAIT",
+            "ScalingFactor": 200
+          }
+        },
+        {
+          "ModifierId": "HERITAGE_RELIGIOUSTOURISM",
+          "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_TOURISM",
+          "arguments": {
+            "GreatWorkObjectType": "GREATWORKOBJECT_RELIGIOUS",
+            "ScalingFactor": 200
+          }
+        },
+        {
+          "ModifierId": "HERITAGE_SCULPTURETOURISM",
+          "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_TOURISM",
+          "arguments": {
+            "GreatWorkObjectType": "GREATWORKOBJECT_SCULPTURE",
+            "ScalingFactor": 200
+          }
+        },
+        {
+          "ModifierId": "LUDWIG_CULTURE_TOURISM_DISTRICTS",
+          "ModifierType": "MODIFIER_PLAYER_DISTRICTS_ADJUST_TOURISM_ADJACENCY_YIELD_MOFIFIER",
+          "arguments": {
+            "Amount": 100,
+            "YieldType": "YIELD_CULTURE"
+          }
+        },
+        {
+          "ModifierId": "MARAE_TOURISM_FEATURES",
+          "ModifierType": "MODIFIER_SINGLE_CITY_ADJUST_TOURISM_PER_FEATURE",
+          "arguments": {
+            "Amount": 1
+          }
+        },
+        {
+          "ModifierId": "NO_TOURISM_FROM_GREAT_WORK_OBJECT",
+          "ModifierType": "MODIFIER_PLAYER_ADJUST_GREAT_WORK_OBJECT_NO_TOURISM",
+          "arguments": {
+            "NoTourism": 1
+          }
+        },
+        {
+          "ModifierId": "ONLINECOMMUNITIES_TOURISM",
+          "ModifierType": "MODIFIER_PLAYER_ADJUST_TRADE_ROUTE_TOURISM_MODIFIER",
+          "arguments": {
+            "Amount": 50
+          }
+        },
+        {
+          "ModifierId": "PRASAT_TOURISM_10_POPULATION",
+          "ModifierType": "MODIFIER_PLAYER_DISTRICTS_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 10
+          }
+        },
+        {
+          "ModifierId": "PRASAT_TOURISM_20_POPULATION",
+          "ModifierType": "MODIFIER_PLAYER_DISTRICTS_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 10
+          }
+        },
+        {
+          "ModifierId": "PRINTING_BOOST_WRITING_TOURISM",
+          "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_TOURISM",
+          "arguments": {
+            "GreatWorkObjectType": "GREATWORKOBJECT_WRITING",
+            "ScalingFactor": 200
+          }
+        },
+        {
+          "ModifierId": "RELIQUARIES_RELIC_TOURISM_MODIFIER",
+          "ModifierType": "MODIFIER_SINGLE_CITY_ADJUST_TOURISM",
+          "arguments": {
+            "GreatWorkObjectType": "GREATWORKOBJECT_RELIC",
+            "ScalingFactor": 300
+          }
+        },
+        {
+          "ModifierId": "ROCKBAND_GOES_TO",
+          "ModifierType": "MODIFIER_PLAYER_UNIT_ADJUST_TOURISM_BOMB_RANGE",
+          "arguments": {
+            "Modifier": -50,
+            "Range": 10
+          }
+        },
+        {
+          "ModifierId": "ROCKBAND_INDIE",
+          "ModifierType": "MODIFIER_SINGLE_UNIT_ADJUST_POST_TOURISM_BOMB_LOYALTY",
+          "arguments": {
+            "Amount": -40
+          }
+        },
+        {
+          "ModifierId": "ROCKBAND_MUSIC_FESTIVAL_TOURISM_BOMB",
+          "ModifierType": "MODIFIER_PLAYER_UNIT_ADJUST_TOURISM_BOMB_NATIONAL_PARK",
+          "arguments": {
+            "Amount": 1000
+          }
+        },
+        {
+          "ModifierId": "ROCKBAND_MUSIC_FESTIVAL_TOURISM_BOMB_NATURAL_WONDER",
+          "ModifierType": "MODIFIER_PLAYER_UNIT_ADJUST_TOURISM_BOMB_NATURAL_WONDER",
+          "arguments": {
+            "Amount": 1000
+          }
+        },
+        {
+          "ModifierId": "ROCKBAND_POP",
+          "ModifierType": "MODIFIER_PLAYER_UNIT_ADJUST_TOURISM_BOMB_ADDITIONAL_YIELD",
+          "arguments": {
+            "Amount": -75,
+            "YieldType": "YIELD_GOLD"
+          }
+        },
+        {
+          "ModifierId": "ROCKBAND_RELIGIOUS_ROCK",
+          "ModifierType": "MODIFIER_PLAYER_UNIT_ADJUST_TOURISM_BOMB_CONVERT_CITY",
+          "arguments": {
+            "Convert": 1
+          }
+        },
+        {
+          "ModifierId": "ROCKBAND_SPACE_ROCK_CAMPUS_MODIFIER",
+          "ModifierType": "MODIFIER_PLAYER_UNIT_ADJUST_TOURISM_BOMB_DISTRICT",
+          "arguments": {
+            "Amount": 500,
+            "DistrictType": "DISTRICT_CAMPUS"
+          }
+        },
+        {
+          "ModifierId": "ROCKBAND_SPACE_ROCK_OBSERVATORY_MODIFIER",
+          "ModifierType": "MODIFIER_PLAYER_UNIT_ADJUST_TOURISM_BOMB_DISTRICT",
+          "arguments": {
+            "Amount": 500,
+            "DistrictType": "DISTRICT_OBSERVATORY"
+          }
+        },
+        {
+          "ModifierId": "ROCKBAND_SPACE_ROCK_SEOWON_MODIFIER",
+          "ModifierType": "MODIFIER_PLAYER_UNIT_ADJUST_TOURISM_BOMB_DISTRICT",
+          "arguments": {
+            "Amount": 500,
+            "DistrictType": "DISTRICT_SEOWON"
+          }
+        },
+        {
+          "ModifierId": "ROCKBAND_SPACE_ROCK_TOURISM_BOMB",
+          "ModifierType": "MODIFIER_PLAYER_UNIT_ADJUST_TOURISM_BOMB_DISTRICT",
+          "arguments": {
+            "Amount": 500,
+            "DistrictType": "DISTRICT_SPACEPORT"
+          }
+        },
+        {
+          "ModifierId": "ROCKBAND_SURF_ROCK_COTHON_MODIFIER",
+          "ModifierType": "MODIFIER_PLAYER_UNIT_ADJUST_TOURISM_BOMB_DISTRICT",
+          "arguments": {
+            "Amount": 500,
+            "DistrictType": "DISTRICT_COTHON"
+          }
+        },
+        {
+          "ModifierId": "ROCKBAND_SURF_ROCK_HARBOR_MODIFIER",
+          "ModifierType": "MODIFIER_PLAYER_UNIT_ADJUST_TOURISM_BOMB_DISTRICT",
+          "arguments": {
+            "Amount": 500,
+            "DistrictType": "DISTRICT_HARBOR"
+          }
+        },
+        {
+          "ModifierId": "ROCKBAND_SURF_ROCK_ROYAL_NAVY_DOCKYARD_MODIFIER",
+          "ModifierType": "MODIFIER_PLAYER_UNIT_ADJUST_TOURISM_BOMB_DISTRICT",
+          "arguments": {
+            "Amount": 500,
+            "DistrictType": "DISTRICT_ROYAL_NAVY_DOCKYARD"
+          }
+        },
+        {
+          "ModifierId": "ROCKBAND_SURF_ROCK_TOURISM_BOMB",
+          "ModifierType": "MODIFIER_PLAYER_UNIT_ADJUST_TOURISM_BOMB_IMPROVEMENT",
+          "arguments": {
+            "Amount": 500,
+            "ImprovementType": "IMPROVEMENT_BEACH_RESORT"
+          }
+        },
+        {
+          "ModifierId": "SATELLITEBROADCASTS_MUSICTOURISM",
+          "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_TOURISM",
+          "arguments": {
+            "GreatWorkObjectType": "GREATWORKOBJECT_MUSIC",
+            "ScalingFactor": 300
+          }
+        },
+        {
+          "ModifierId": "SHOPPING_MALL_TOURISM",
+          "ModifierType": "MODIFIER_PLAYER_DISTRICT_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 4
+          }
+        },
+        {
+          "ModifierId": "STADIUM_10_POPULATION_TOURISM",
+          "ModifierType": "MODIFIER_PLAYER_DISTRICT_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 2
+          }
+        },
+        {
+          "ModifierId": "STADIUM_20_POPULATION_TOURISM",
+          "ModifierType": "MODIFIER_PLAYER_DISTRICT_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 5
+          }
+        },
+        {
+          "ModifierId": "STBASILS_ADDRELIGIOUSTOURISM",
+          "ModifierType": "MODIFIER_SINGLE_CITY_ADJUST_TOURISM",
+          "arguments": {
+            "Religious": 1,
+            "ScalingFactor": 200
+          }
+        },
+        {
+          "ModifierId": "SYNTHETIC_TECHNOCRACY_TOURISM_PENALTY",
+          "ModifierType": "MODIFIER_PLAYER_ADJUST_TOURISM",
+          "arguments": {
+            "Amount": -10
+          }
+        },
+        {
+          "ModifierId": "THANH_TOURISM_CULTURE",
+          "ModifierType": "MODIFIER_PLAYER_DISTRICT_ADJUST_TOURISM_ADJACENCY_YIELD_MOFIFIER",
+          "arguments": {
+            "Amount": 100,
+            "YieldType": "YIELD_CULTURE"
+          }
+        },
+        {
+          "ModifierId": "THEMED_TOURISM_MODIFIER",
+          "ModifierType": "MODIFIER_PLAYER_ADJUST_THEMED_TOURISM",
+          "arguments": {
+            "Amount": 100
+          }
+        },
+        {
+          "ModifierId": "THERMALBATH_ADDTOURISM",
+          "ModifierType": "MODIFIER_PLAYER_DISTRICT_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 3
+          }
+        },
+        {
+          "ModifierId": "TOKUGAWA_NEGATIVE_INTERNATIONAL_TOURISM",
+          "ModifierType": "MODIFIER_PLAYER_ADJUST_TRADE_ROUTE_TOURISM_MODIFIER",
+          "arguments": {
+            "Amount": -25
+          }
+        },
+        {
+          "ModifierId": "TOKUGAWA_TOURISM_DISTRICTS",
+          "ModifierType": "MODIFIER_PLAYER_DISTRICTS_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 1
+          }
+        },
+        {
+          "ModifierId": "TRAIT_TOURISM_INTO_FAVOR",
+          "ModifierType": "MODIFIER_PLAYER_ADJUST_TOURISM_INTO_FAVOR",
+          "arguments": {
+            "Favor": 1,
+            "Tourism": 100
+          }
+        },
+        {
+          "ModifierId": "TRAIT_WONDER_DOUBLETOURISM",
+          "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_TOURISM",
+          "arguments": {
+            "BoostsWonders": 1,
+            "ScalingFactor": 200
+          }
+        },
+        {
+          "ModifierId": "WORLD_GAMES_BOTTOM_TIER_AQUATIC_CENTERS_TOURISM",
+          "ModifierType": "MODIFIER_EMERGENCY_DISTRICTS_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 1
+          }
+        },
+        {
+          "ModifierId": "WORLD_GAMES_BOTTOM_TIER_STADIUMS_TOURISM",
+          "ModifierType": "MODIFIER_EMERGENCY_DISTRICTS_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 1
+          }
+        },
+        {
+          "ModifierId": "WORLD_GAMES_FIRST_PLACE_CAMPUS_TOURISM",
+          "ModifierType": "MODIFIER_EMERGENCY_DISTRICTS_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 2
+          }
+        },
+        {
+          "ModifierId": "WORLD_GAMES_TOP_TIER_AQUATIC_CENTERS_TOURISM",
+          "ModifierType": "MODIFIER_EMERGENCY_DISTRICTS_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 2
+          }
+        },
+        {
+          "ModifierId": "WORLD_GAMES_TOP_TIER_STADIUMS_TOURISM",
+          "ModifierType": "MODIFIER_EMERGENCY_DISTRICTS_ADJUST_TOURISM_CHANGE",
+          "arguments": {
+            "Amount": 2
+          }
+        }
+      ],
+      "source": {
+        "table": "Modifiers",
+        "pk": [
+          "ModifierId"
+        ],
+        "joined": "ModifierArguments",
+        "filter": "ModifierType LIKE '%TOURISM%'"
+      }
+    },
+    "great_works": {
+      "tourism_by_object_type": {
+        "rows": [
+          {
+            "GreatWorkObjectType": "GREATWORKOBJECT_ARTIFACT",
+            "min_tourism": 3,
+            "max_tourism": 3,
+            "works": 25
+          },
+          {
+            "GreatWorkObjectType": "GREATWORKOBJECT_LANDSCAPE",
+            "min_tourism": 2,
+            "max_tourism": 4,
+            "works": 25
+          },
+          {
+            "GreatWorkObjectType": "GREATWORKOBJECT_MUSIC",
+            "min_tourism": 4,
+            "max_tourism": 4,
+            "works": 38
+          },
+          {
+            "GreatWorkObjectType": "GREATWORKOBJECT_PORTRAIT",
+            "min_tourism": 2,
+            "max_tourism": 4,
+            "works": 18
+          },
+          {
+            "GreatWorkObjectType": "GREATWORKOBJECT_RELIC",
+            "min_tourism": 8,
+            "max_tourism": 8,
+            "works": 24
+          },
+          {
+            "GreatWorkObjectType": "GREATWORKOBJECT_RELIGIOUS",
+            "min_tourism": 2,
+            "max_tourism": 2,
+            "works": 12
+          },
+          {
+            "GreatWorkObjectType": "GREATWORKOBJECT_SCULPTURE",
+            "min_tourism": 2,
+            "max_tourism": 2,
+            "works": 14
+          },
+          {
+            "GreatWorkObjectType": "GREATWORKOBJECT_WRITING",
+            "min_tourism": 2,
+            "max_tourism": 4,
+            "works": 59
+          }
+        ],
+        "source": {
+          "table": "GreatWorks",
+          "pk": [
+            "GreatWorkType"
+          ],
+          "column": "Tourism"
+        }
+      },
+      "object_types": [
+        "GREATWORKOBJECT_ARTIFACT",
+        "GREATWORKOBJECT_LANDSCAPE",
+        "GREATWORKOBJECT_MUSIC",
+        "GREATWORKOBJECT_PORTRAIT",
+        "GREATWORKOBJECT_RELIC",
+        "GREATWORKOBJECT_RELIGIOUS",
+        "GREATWORKOBJECT_SCULPTURE",
+        "GREATWORKOBJECT_WRITING"
+      ],
+      "world_wonders": {
+        "value": 54,
+        "source": {
+          "table": "Buildings",
+          "pk": [
+            "BuildingType"
+          ],
+          "filter": "IsWonder = 1"
+        }
+      },
+      "natural_wonders": {
+        "value": 34,
+        "source": {
+          "table": "Features",
+          "pk": [
+            "FeatureType"
+          ],
+          "filter": "NaturalWonder = 1"
+        }
+      }
+    },
+    "settler": {
+      "rows": [
+        {
+          "UnitType": "UNIT_SETTLER",
+          "PopulationCost": 1,
+          "Cost": 80
+        }
+      ],
+      "source": {
+        "table": "Units",
+        "pk": [
+          "UnitType"
+        ],
+        "column": "PopulationCost"
+      }
+    }
+  }
+}
