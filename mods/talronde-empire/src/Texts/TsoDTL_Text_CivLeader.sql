@@ -18,4 +18,4 @@ VALUES
     ('en_US',      'LOC_LEADER_TSOD_TALRONDE_ENYA_NAME',         'Enya'),
     -- Capital (volume 4, chapter 879, line 5411)
     ('zh_Hans_CN', 'LOC_CITY_NAME_TSOD_TALRONDE_001',             '阿贡多尔'),
-    ('en_US',      'LOC_CITY_NAME_TSOD_TALRONDE_001',             'Agondale');
+    ('en_US',      'LOC_CITY_NAME_TSOD_TALRONDE_001',             'Argondor');
