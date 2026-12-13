@@ -46,7 +46,7 @@ Windows 从注册表 `HKCU\Software\Valve\Steam` 的 `SteamPath` 拿。没有这
 | 系列仓库 | 仓库根 |
 | 素材库 | `library/`。不在时设 `TSOD_LIBRARY` |
 | 套件 | `vendor/civ6-modding-suite/`。不在时设 `CIV6_MODDING` |
-| 各 mod | `mods/cecil-empire`、`typhon-empire`、`dream-city`、`silver-empire`、`sorin-giant-tree`、`cult-societies` |
+| 各 mod | `mods/cecil-empire`、`typhon-empire`、`dream-city`、`silver-empire`、`talronde-empire`、`sorin-giant-tree`、`cult-societies` |
 | 旧的独立目录 | `$TSOD_WORKSPACE/TSOD*`。只留未跟踪的工作文件，不再当仓库用 |
 
 定位逻辑在 `tools/paths.py`。
@@ -57,6 +57,6 @@ python tools/term_check.py
 python tools/novel_grep.py 罗塞塔 --chapters
 ```
 
-部署目录名仍是工程名（`TSODCecilEmpire`、`TSODTyphonEmpire`、`TSODSilverEmpire`、`DreamCity`、`TSODSorinGiantTree`），不是 kebab 目录名。
+部署目录名仍是工程名（`TSODCecilEmpire`、`TSODTyphonEmpire`、`TSODSilverEmpire`、`TSODTalrondeEmpire`、`DreamCity`、`TSODSorinGiantTree`），不是 kebab 目录名。
 
 套件自己的本机资源在 suite 的 `knowledge-base/local-resources.md`。

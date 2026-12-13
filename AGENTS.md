@@ -16,6 +16,7 @@ mods/cecil-empire/             原 TSODCecilEmpire，mainline
 mods/typhon-empire/
 mods/dream-city/               手写 .modinfo
 mods/silver-empire/
+mods/talronde-empire/          塔尔隆德，ModBuddy 工程，.civ6proj 由 tools/gen_civ6proj.py 生成
 mods/sorin-giant-tree/         手写 .modinfo。已发布的奇观
 mods/cult-societies/           设计稿，尚未做 mod
 ```
