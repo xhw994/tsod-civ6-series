@@ -18,6 +18,12 @@ local function emitList(id, a, n)
     print(TAG .. " " .. id .. " " .. table.concat(parts, " "))
 end
 local function emit(id, ...) emitList(id, { ... }, select("#", ...)) end
+-- some getters exist in one state only: a missing one reads as nil
+local function call(o, name)
+    if type(o[name]) ~= "function" then return nil end
+    return o[name](o)
+end
+
 local function prop(key)
     local ok, v = pcall(function() return Game:GetProperty(key) end)
     if ok then return v end
@@ -25,7 +31,7 @@ end
 local function pickCity()
     local player = Players[prop("TSODTL_PLAYER") or 0]
     if player == nil then return nil, nil end
-    local cities, city = player:GetCities(), nil
+    local cities, city = call(player, "GetCities"), nil
     local want = prop("TSODTL_CITY_ID")
     if want ~= nil then city = cities:FindID(want) end
     if city == nil then city = cities:GetCapitalCity() end
@@ -38,20 +44,20 @@ local city, player = pickCity()
 local objs = {}
 if city ~= nil then
     objs.City = city
-    objs.CityGrowth = city:GetGrowth()
-    objs.CityBuildings = city:GetBuildings()
-    objs.CityCulture = city:GetCulture()
-    objs.CityCulturalIdentity = city:GetCulturalIdentity()
-    objs.CityReligion = city:GetReligion()
+    objs.CityGrowth = call(city, "GetGrowth")
+    objs.CityBuildings = call(city, "GetBuildings")
+    objs.CityCulture = call(city, "GetCulture")
+    objs.CityCulturalIdentity = call(city, "GetCulturalIdentity")
+    objs.CityReligion = call(city, "GetReligion")
 end
 if player ~= nil then
     objs.Player = player
-    objs.PlayerCulture = player:GetCulture()
-    objs.PlayerStats = player:GetStats()
-    objs.PlayerTreasury = player:GetTreasury()
-    objs.PlayerReligion = player:GetReligion()
-    objs.PlayerTechs = player:GetTechs()
-    objs.PlayerCities = player:GetCities()
+    objs.PlayerCulture = call(player, "GetCulture")
+    objs.PlayerStats = call(player, "GetStats")
+    objs.PlayerTreasury = call(player, "GetTreasury")
+    objs.PlayerReligion = call(player, "GetReligion")
+    objs.PlayerTechs = call(player, "GetTechs")
+    objs.PlayerCities = call(player, "GetCities")
 end
 local checks = {
     { "CityGrowth", "GetAmenitiesNeeded" }, { "CityGrowth", "GetAmenities" }, { "CityGrowth", "GetHappiness" },
@@ -86,7 +92,7 @@ for _, s in ipairs(statics) do
 end
 for _, g in ipairs({ "UI", "Events", "GameEvents", "LuaEvents", "ContextPtr", "Network", "AutoplayManager", "GameInfo",
     "Locale", "CityManager", "YieldTypes", "CombatResultParameters", "WarTypes" }) do
-    emit("P0", "state", STATE, "obj", "global", "method", g, "type", type(_G[g]))
+    emit("P0", "state", STATE, "obj", "global", "method", g, "type", type(select(2, pcall(loadstring("return " .. g)))))
 end
 emit("P0", "state", STATE, "obj", "sample", "method", "city", "type", city ~= nil and "present" or "none",
     "turn", Game.GetCurrentGameTurn())
