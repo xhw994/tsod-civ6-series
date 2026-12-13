@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod id="1bf4f888-7b6e-4fc3-9747-9c40bb2a6db2" version="1">
+  <Properties>
+    <Name>[测试] 塔尔隆德 · 数值探针</Name>
+    <Teaser>只在跑数值探针时启用。</Teaser>
+    <Description>测试用开关，正式游戏不要启用：只定义粮食、增长、宗教压力和战斗力修正，不挂到任何特性；探针脚本用 AttachModifierByID 按需挂载。</Description>
+    <Authors>Xegnal</Authors>
+    <AffectsSavedGames>1</AffectsSavedGames>
+    <CompatibleVersions>2.0</CompatibleVersions>
+  </Properties>
+  <Dependencies>
+    <Mod id="4873eb62-8ccc-4574-b784-dda455e74e68" title="Expansion: Gathering Storm" />
+  </Dependencies>
+  <ActionCriteria>
+    <Criteria id="TsoDTL_Probe_Expansion2">
+      <RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse>
+    </Criteria>
+  </ActionCriteria>
+  <InGameActions>
+    <UpdateDatabase id="TsoDTL_Probe_Data" criteria="TsoDTL_Probe_Expansion2">
+      <Properties>
+        <LoadOrder>300</LoadOrder>
+      </Properties>
+      <File>TsoDTL_Probe.sql</File>
+    </UpdateDatabase>
+  </InGameActions>
+  <Files>
+    <File>TsoDTL_Probe.sql</File>
+  </Files>
+</Mod>

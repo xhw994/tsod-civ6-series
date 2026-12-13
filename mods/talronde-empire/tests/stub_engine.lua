@@ -1,0 +1,150 @@
+-- Stand-ins for the Gameplay Lua engine objects the mod scripts touch.
+-- They follow the engine facts the scripts rely on: an unset property returns no value, Members() yields (index, object),
+-- Events/GameEvents handlers are delivered only when a test fires them. They do not prove that the engine fires an event
+-- or that a modifier applies: only Lua.log from a real game shows that.
+
+local Stub = {}
+
+-- GameInfo table: indexable by key and by Index, and callable as an iterator over the rows.
+function Stub.info_table(rows, key)
+    local t = {}
+    for i, row in ipairs(rows) do
+        row.Index = i - 1
+        row.Hash = 1000 + i
+        if key then t[row[key]] = row end
+        t[row.Index] = row
+    end
+    return setmetatable(t, { __call = function()
+        local i = 0
+        return function() i = i + 1; return rows[i] end
+    end })
+end
+
+local function with_properties(obj)
+    obj.props = {}
+    function obj:GetProperty(k) local v = self.props[k]; if v == nil then return end; return v end
+    function obj:SetProperty(k, v) self.props[k] = v end
+    return obj
+end
+
+local function members(list)
+    return { Members = function() return ipairs(list) end, GetCount = function() return #list end }
+end
+
+local function default_gameinfo()
+    local civ, leaders = 'CIVILIZATION_TSOD_TALRONDE', { 'ANDAR', 'HERAGOR', 'ENYA' }
+    local leader_rows, leader_traits, civ_leaders = {}, {}, {}
+    for _, name in ipairs(leaders) do
+        local leader = 'LEADER_TSOD_TALRONDE_' .. name
+        table.insert(leader_rows, { LeaderType = leader })
+        table.insert(leader_traits, { LeaderType = leader, TraitType = 'TRAIT_LEADER_TSOD_TALRONDE_' .. name })
+        table.insert(civ_leaders, { CivilizationType = civ, LeaderType = leader, CapitalName = 'LOC_CITY_NAME_TSOD_TALRONDE_001' })
+    end
+    return {
+        Civilizations = Stub.info_table({ { CivilizationType = civ } }, 'CivilizationType'),
+        Leaders = Stub.info_table(leader_rows, 'LeaderType'),
+        CivilizationLeaders = Stub.info_table(civ_leaders),
+        CivilizationTraits = Stub.info_table({ { CivilizationType = civ, TraitType = 'TRAIT_CIVILIZATION_TSOD_TALRONDE' } }),
+        LeaderTraits = Stub.info_table(leader_traits),
+    }
+end
+
+-- Installs fresh globals and returns the world. opts.gameinfo adds or replaces GameInfo tables; opts.turn sets the turn.
+function Stub.reset(opts)
+    opts = opts or {}
+    local W = { handlers = {}, players = {}, config = {}, turn = opts.turn or 1, randCursor = 0, randCalls = 0 }
+
+    local function event_table(prefix)
+        return setmetatable({}, { __index = function(t, name)
+            local key = prefix .. '.' .. name
+            local e = {
+                Add = function(f) W.handlers[key] = W.handlers[key] or {}; table.insert(W.handlers[key], f) end,
+                Remove = function(f)
+                    for i, h in ipairs(W.handlers[key] or {}) do if h == f then table.remove(W.handlers[key], i); return end end
+                end,
+            }
+            rawset(t, name, e)
+            return e
+        end })
+    end
+    Events, GameEvents = event_table('Events'), event_table('GameEvents')
+
+    -- Calls every handler subscribed to e.g. 'GameEvents.PlayerTurnStarted'; returns how many ran.
+    function W.fire(name, ...)
+        local list = W.handlers[name] or {}
+        for _, f in ipairs(list) do f(...) end
+        return #list
+    end
+
+    local gameinfo = default_gameinfo()
+    for name, tbl in pairs(opts.gameinfo or {}) do gameinfo[name] = tbl end
+    GameInfo = gameinfo
+
+    PlayerConfigurations = W.config
+    ExposedMembers = {}
+    Players = setmetatable({}, { __index = function(_, id) return W.players[id] end })
+    PlayerManager = { GetAliveMajors = function() local l = {}; for i = 0, 63 do local p = W.players[i]; if p and p.alive and p.major then table.insert(l, p) end end; return l end }
+
+    local plots = {}
+    local width, height = 12, 12
+    for y = 0, height - 1 do
+        for x = 0, width - 1 do
+            local p = with_properties({ x = x, y = y, index = y * width + x, owner = -1 })
+            function p:GetX() return self.x end
+            function p:GetY() return self.y end
+            function p:GetIndex() return self.index end
+            function p:GetOwner() return self.owner end
+            plots[p.index] = p
+        end
+    end
+    Map = {
+        GetPlot = function(x, y) if x < 0 or y < 0 or x >= width or y >= height then return nil end; return plots[y * width + x] end,
+        GetPlotByIndex = function(i) return plots[i] end,
+        GetGridSize = function() return width, height end,
+    }
+
+    Game = with_properties({
+        GetCurrentGameTurn = function() return W.turn end,
+        GetLocalPlayer = function() return W.localPlayer or -1 end,
+        -- Deterministic stand-in for the synced random draw.
+        GetRandNum = function(n) W.randCalls = W.randCalls + 1; local v = W.randCursor % n; W.randCursor = W.randCursor + 7; return v end,
+    })
+
+    -- Adds a player; civ and leader are type names. opts: human, major (default true), alive (default true).
+    function W.player(id, civ, leader, popts)
+        popts = popts or {}
+        local p = with_properties({ id = id, civ = civ, leader = leader, cities = {}, human = popts.human == true,
+                                    major = popts.major ~= false, alive = popts.alive ~= false })
+        function p:GetID() return self.id end
+        function p:IsAlive() return self.alive end
+        function p:IsMajor() return self.major end
+        function p:IsHuman() return self.human end
+        function p:GetCities() local c = members(self.cities); c.GetCapitalCity = function() return self.capital end; return c end
+        W.players[id] = p
+        W.config[id] = { GetCivilizationTypeName = function() return civ end, GetLeaderTypeName = function() return leader end }
+        return p
+    end
+
+    -- Adds a city to a player and registers it as the capital when it is the first.
+    function W.city(player, id, x, y)
+        local c = with_properties({ id = id, owner = player, x = x, y = y })
+        function c:GetID() return self.id end
+        function c:GetOwner() return self.owner.id end
+        function c:GetX() return self.x end
+        function c:GetY() return self.y end
+        table.insert(player.cities, c)
+        player.capital = player.capital or c
+        return c
+    end
+
+    return W
+end
+
+-- Runs a mod script (path relative to the mod root) against the installed globals.
+function Stub.load_script(relpath)
+    local chunk, err = loadfile(MOD_ROOT .. '/' .. relpath)
+    if not chunk then error(err, 0) end
+    return chunk()
+end
+
+return Stub

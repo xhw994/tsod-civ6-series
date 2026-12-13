@@ -1,0 +1,13 @@
+cooker.log
+/Cooked
+*.civ6suo
+
+# Working models and art masters stay outside Git (docs/release-sources.md)
+/art/
+/models/
+
+# docs/ is tracked; databases, screenshots, logs and agent transcripts stay local
+docs/**/*.sqlite
+docs/**/*.log
+docs/**/*.png
+docs/**/*.jsonl
