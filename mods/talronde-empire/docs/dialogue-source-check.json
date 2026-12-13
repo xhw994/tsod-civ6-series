@@ -1661,6 +1661,3343 @@
       "cited_line_contains_quote": true
     }
   ],
+  "sentence_library_count": 126,
+  "sentence_library": [
+    {
+      "id": "A01",
+      "sentence": "我们已经很多很多年不曾正式邀请过异族来到这里了",
+      "speaker": "安达尔",
+      "source": "卷4，第0949章《龙，祭司》，9720行",
+      "volume": 4,
+      "chapter": 949,
+      "line": 9720,
+      "english": "We have not formally invited representatives of other races here for many years",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我们已经很多很多年不曾正式邀请过异族来到这里了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0949章《龙，祭司》，9720行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A02",
+      "sentence": "希望你对我们安排的迎接仪式还算满意",
+      "speaker": "安达尔",
+      "source": "卷4，第0949章《龙，祭司》，9722行",
+      "volume": 4,
+      "chapter": 949,
+      "line": 9722,
+      "english": "I hope you find our welcoming ceremony satisfactory",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"希望你对我们安排的迎接仪式还算满意\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0949章《龙，祭司》，9722行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A03",
+      "sentence": "那么请随我来",
+      "speaker": "安达尔",
+      "source": "卷4，第0949章《龙，祭司》，9772行",
+      "volume": 4,
+      "chapter": 949,
+      "line": 9772,
+      "english": "Then please follow me",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"那么请随我来\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0949章《龙，祭司》，9772行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A04",
+      "sentence": "现在通讯断绝，恶劣的自然条件已经把塔尔隆德各个地区分割开了",
+      "speaker": "安达尔",
+      "source": "卷5，第1052章《一点光亮》，1181行",
+      "volume": 5,
+      "chapter": 1052,
+      "line": 1181,
+      "english": "Communication is cut off, and the harsh natural conditions have fragmented different areas in Talronde",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"现在通讯断绝，恶劣的自然条件已经把塔尔隆德各个地区分割开了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1052章《一点光亮》，1181行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A05",
+      "sentence": "你们来了",
+      "speaker": "安达尔",
+      "source": "卷4，第0879章《触及边界》，5436行",
+      "volume": 4,
+      "chapter": 879,
+      "line": 5436,
+      "english": "you have arrived",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"你们来了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷2，第0544章《新实验室》，13294行",
+          "卷4，第0879章《触及边界》，5436行",
+          "卷4，第1004章《解析》，13385行",
+          "卷5，第1158章《机缘巧合》，6987行",
+          "卷5，第1202章《警兆》，9213行"
+        ],
+        "places": 7
+      }
+    },
+    {
+      "id": "A06",
+      "sentence": "等价交换啊……现在我们可是欠下许多债务了",
+      "speaker": "安达尔",
+      "source": "卷5，第1054章《乍现》，1277行",
+      "volume": 5,
+      "chapter": 1054,
+      "line": 1277,
+      "english": "Equivalent exchange... we owe a lot of debts now",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"等价交换啊……现在我们可是欠下许多债务了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1054章《乍现》，1277行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A07",
+      "sentence": "如今时代已经变了",
+      "speaker": "安达尔",
+      "source": "卷5，第1122章《好日子里的好消息》，5049行",
+      "volume": 5,
+      "chapter": 1122,
+      "line": 5049,
+      "english": "Now the era has changed",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"如今时代已经变了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1122章《好日子里的好消息》，5049行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A08",
+      "sentence": "我同意",
+      "speaker": "安达尔",
+      "source": "卷5，第1122章《好日子里的好消息》，5059行",
+      "volume": 5,
+      "chapter": 1122,
+      "line": 5059,
+      "english": "I agree",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我同意\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷1，第0095章《维罗妮卡》，5038行",
+          "卷1，第0235章《门的异动》，12015行",
+          "卷2，第0355章《新庇护地》，2926行",
+          "卷2，第0528章《另一笔生意》，12296行",
+          "卷2，第0572章《路》，15011行"
+        ],
+        "places": 17
+      }
+    },
+    {
+      "id": "A09",
+      "sentence": "这么简单又原始的办法，我们一开始就应该想到的",
+      "speaker": "安达尔",
+      "source": "卷5，第1052章《一点光亮》，1185行",
+      "volume": 5,
+      "chapter": 1052,
+      "line": 1185,
+      "english": "we should have thought of such a simple and primitive method from the beginning",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"这么简单又原始的办法，我们一开始就应该想到的\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1052章《一点光亮》，1185行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A10",
+      "sentence": "是啊，也是，这不是几年内就能解决的",
+      "speaker": "安达尔",
+      "source": "卷3，第0734章《冬日的龙影》，10652行",
+      "volume": 3,
+      "chapter": 734,
+      "line": 10652,
+      "english": "Yes, indeed, this isn't something that can be resolved within a few years",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"是啊，也是，这不是几年内就能解决的\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0734章《冬日的龙影》，10652行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A11",
+      "sentence": "我对此没有意见，只是要注意，这件事必须格外慎重",
+      "speaker": "安达尔",
+      "source": "卷5，第1121章《大使小姐》，4998行",
+      "volume": 5,
+      "chapter": 1121,
+      "line": 4998,
+      "english": "I have no objections to this; just be mindful, this matter must be handled with extreme caution",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我对此没有意见，只是要注意，这件事必须格外慎重\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1121章《大使小姐》，4998行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A12",
+      "sentence": "目前的接触等级已经够高了，暂时没有提升的必要",
+      "speaker": "安达尔",
+      "source": "卷3，第0689章《安达尔议长》，7662行",
+      "volume": 3,
+      "chapter": 689,
+      "line": 7662,
+      "english": "The current contact level is already quite high, so there's no need for elevation at the moment",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"目前的接触等级已经够高了，暂时没有提升的必要\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0689章《安达尔议长》，7662行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A13",
+      "sentence": "眼下这个局面，再杰出的龙也需要更多帮手",
+      "speaker": "安达尔",
+      "source": "卷5，第1050章《进一步解锁》，1063行",
+      "volume": 5,
+      "chapter": 1050,
+      "line": 1063,
+      "english": "in the current situation, even the most outstanding dragons need more helpers",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"眼下这个局面，再杰出的龙也需要更多帮手\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1050章《进一步解锁》，1063行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A14",
+      "sentence": "好了，不用说下去了",
+      "speaker": "安达尔",
+      "source": "卷3，第0734章《冬日的龙影》，10645行",
+      "volume": 3,
+      "chapter": 734,
+      "line": 10645,
+      "english": "Alright, no need to go on",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"好了，不用说下去了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0734章《冬日的龙影》，10645行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A15",
+      "sentence": "感慨的时间就到此为止吧，我们还要完成最后一步",
+      "speaker": "安达尔",
+      "source": "卷4，第1032章《永恒的尽头》，15074行",
+      "volume": 4,
+      "chapter": 1032,
+      "line": 15074,
+      "english": "Let the sentiment end here, we need to complete the final step",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"感慨的时间就到此为止吧，我们还要完成最后一步\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1032章《永恒的尽头》，15074行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A16",
+      "sentence": "要再看两眼么？启动之后，就再也看不到他们了",
+      "speaker": "安达尔",
+      "source": "卷4，第1032章《永恒的尽头》，15090行",
+      "volume": 4,
+      "chapter": 1032,
+      "line": 15090,
+      "english": "Want to take one last look? Once we launch, we'll never see them again",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"要再看两眼么？启动之后，就再也看不到他们了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1032章《永恒的尽头》，15090行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A17",
+      "sentence": "留在星球表面的同胞们……造不出第二艘塔尔隆德号",
+      "speaker": "安达尔",
+      "source": "卷5，第1033章《沐浴星光》，61行",
+      "volume": 5,
+      "chapter": 1033,
+      "line": 61,
+      "english": "Our kin who remain on the planetary surface... cannot build a second Talronde Ship",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"留在星球表面的同胞们……造不出第二艘塔尔隆德号\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1033章《沐浴星光》，61行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A18",
+      "sentence": "‘旅游业’……这可真是个值得怀念的词汇了",
+      "speaker": "安达尔",
+      "source": "卷5，第1121章《大使小姐》，5003行",
+      "volume": 5,
+      "chapter": 1121,
+      "line": 5003,
+      "english": "'Tourism'... now that's a word that brings back memories",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"‘旅游业’……这可真是个值得怀念的词汇了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1121章《大使小姐》，5003行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A19",
+      "sentence": "先观察几天吧，我们要做好准备再与之接触",
+      "speaker": "安达尔",
+      "source": "卷5，第1185章《痕迹》，8368行",
+      "volume": 5,
+      "chapter": 1185,
+      "line": 8368,
+      "english": "Let's observe for a few days first. We should prepare ourselves before direct contact",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"先观察几天吧，我们要做好准备再与之接触\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1185章《痕迹》，8368行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A20",
+      "sentence": "我们在那边得有一个长期驻守的代表和联络人员",
+      "speaker": "安达尔",
+      "source": "卷5，第1121章《大使小姐》，5034行",
+      "volume": 5,
+      "chapter": 1121,
+      "line": 5034,
+      "english": "we need a permanent representative and liaison there",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我们在那边得有一个长期驻守的代表和联络人员\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1121章《大使小姐》，5034行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A21",
+      "sentence": "希望你的判断是正确的",
+      "speaker": "安达尔",
+      "source": "卷3，第0734章《冬日的龙影》，10656行",
+      "volume": 3,
+      "chapter": 734,
+      "line": 10656,
+      "english": "I hope your judgement is correct",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"希望你的判断是正确的\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0734章《冬日的龙影》，10656行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A22",
+      "sentence": "这件事情很严肃",
+      "speaker": "安达尔",
+      "source": "卷5，第1121章《大使小姐》，5022行",
+      "volume": 5,
+      "chapter": 1121,
+      "line": 5022,
+      "english": "this is very serious",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"这件事情很严肃\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1121章《大使小姐》，5022行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A23",
+      "sentence": "你是最合适的",
+      "speaker": "安达尔",
+      "source": "卷5，第1122章《好日子里的好消息》，5041行",
+      "volume": 5,
+      "chapter": 1122,
+      "line": 5041,
+      "english": "You are the most suitable",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"你是最合适的\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1122章《好日子里的好消息》，5041行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A24",
+      "sentence": "可是还有一个问题，你们有没有想过",
+      "speaker": "安达尔",
+      "source": "卷5，第1052章《一点光亮》，1161行",
+      "volume": 5,
+      "chapter": 1052,
+      "line": 1161,
+      "english": "But there's still a problem, have you ever thought about it",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"可是还有一个问题，你们有没有想过\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1052章《一点光亮》，1161行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A25",
+      "sentence": "很好，应该这么做",
+      "speaker": "安达尔",
+      "source": "卷5，第1052章《一点光亮》，1161行",
+      "volume": 5,
+      "chapter": 1052,
+      "line": 1161,
+      "english": "Good, that should be the approach",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"很好，应该这么做\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1052章《一点光亮》，1161行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A26",
+      "sentence": "但我仍然不太放心",
+      "speaker": "安达尔",
+      "source": "卷5，第1196章《生死之间》，8915行",
+      "volume": 5,
+      "chapter": 1196,
+      "line": 8915,
+      "english": "But I still don't feel at ease",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"但我仍然不太放心\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1196章《生死之间》，8915行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A27",
+      "sentence": "我们不能继续了",
+      "speaker": "安达尔",
+      "source": "卷4，第0879章《触及边界》，5460行",
+      "volume": 4,
+      "chapter": 879,
+      "line": 5460,
+      "english": "We cannot proceed further",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我们不能继续了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0879章《触及边界》，5460行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A28",
+      "sentence": "就算这是个好消息吧",
+      "speaker": "安达尔",
+      "source": "卷5，第1042章《留下些东西》，591行",
+      "volume": 5,
+      "chapter": 1042,
+      "line": 591,
+      "english": "I suppose that's good news",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"就算这是个好消息吧\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1042章《留下些东西》，591行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A29",
+      "sentence": "这件事情可以暂且放在一边",
+      "speaker": "安达尔",
+      "source": "卷5，第1185章《痕迹》，8368行",
+      "volume": 5,
+      "chapter": 1185,
+      "line": 8368,
+      "english": "This matter can be set aside for now",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"这件事情可以暂且放在一边\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1185章《痕迹》，8368行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A30",
+      "sentence": "我们将向外界敞开大门",
+      "speaker": "安达尔",
+      "source": "卷5，第1122章《好日子里的好消息》，5049行",
+      "volume": 5,
+      "chapter": 1122,
+      "line": 5049,
+      "english": "we are opening our doors to the outside world",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我们将向外界敞开大门\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1122章《好日子里的好消息》，5049行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A31",
+      "sentence": "我认为这没有问题",
+      "speaker": "安达尔",
+      "source": "卷5，第1122章《好日子里的好消息》，5049行",
+      "volume": 5,
+      "chapter": 1122,
+      "line": 5049,
+      "english": "I believe there's no issue with that",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我认为这没有问题\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1122章《好日子里的好消息》，5049行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A32",
+      "sentence": "一切长距离活动都危险重重",
+      "speaker": "安达尔",
+      "source": "卷5，第1052章《一点光亮》，1181行",
+      "volume": 5,
+      "chapter": 1052,
+      "line": 1181,
+      "english": "All long-distance activities are fraught with danger",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"一切长距离活动都危险重重\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1052章《一点光亮》，1181行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A33",
+      "sentence": "我们并不是质疑，我们只是……有点惊讶",
+      "speaker": "安达尔",
+      "source": "卷5，第1052章《一点光亮》，1185行",
+      "volume": 5,
+      "chapter": 1052,
+      "line": 1185,
+      "english": "we're not questioning, we're just... a bit surprised",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我们并不是质疑，我们只是……有点惊讶\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1052章《一点光亮》，1185行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A34",
+      "sentence": "高文·塞西尔这个变数，确实有点不一样",
+      "speaker": "安达尔",
+      "source": "卷3，第0689章《安达尔议长》，7666行",
+      "volume": 3,
+      "chapter": 689,
+      "line": 7666,
+      "english": "The variable that is Gawain Cecil is indeed somewhat different",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"高文·塞西尔这个变数，确实有点不一样\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0689章《安达尔议长》，7666行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A35",
+      "sentence": "人类的提丰帝国同样在产生规模巨大的变化，技术和文化的突破都在进行",
+      "speaker": "安达尔",
+      "source": "卷3，第0689章《安达尔议长》，7664行",
+      "volume": 3,
+      "chapter": 689,
+      "line": 7664,
+      "english": "the human Typhon Empire is also undergoing massive changes. There are breakthroughs in technology and culture",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"人类的提丰帝国同样在产生规模巨大的变化，技术和文化的突破都在进行\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0689章《安达尔议长》，7664行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A36",
+      "sentence": "精灵的白银帝国也在逐渐‘解冻’",
+      "speaker": "安达尔",
+      "source": "卷3，第0689章《安达尔议长》，7664行",
+      "volume": 3,
+      "chapter": 689,
+      "line": 7664,
+      "english": "the elves' Silver Empire is also gradually 'thawing,'",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"精灵的白银帝国也在逐渐‘解冻’\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0689章《安达尔议长》，7664行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "A37",
+      "sentence": "他们也陷入了和我们类似的技术泥潭",
+      "speaker": "安达尔",
+      "source": "卷3，第0689章《安达尔议长》，7664行",
+      "volume": 3,
+      "chapter": 689,
+      "line": 7664,
+      "english": "they have fallen into a technical mire similar to ours",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"他们也陷入了和我们类似的技术泥潭\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0689章《安达尔议长》，7664行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H01",
+      "sentence": "你们可以直接称呼我的名字，赫拉戈尔",
+      "speaker": "赫拉戈尔",
+      "source": "卷4，第0949章《龙，祭司》，9776行",
+      "volume": 4,
+      "chapter": 949,
+      "line": 9776,
+      "english": "you may simply call me by name",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"你们可以直接称呼我的名字，赫拉戈尔\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0949章《龙，祭司》，9776行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H02",
+      "sentence": "诸位客人，我来接引你们前往上层圣殿",
+      "speaker": "赫拉戈尔",
+      "source": "卷4，第0949章《龙，祭司》，9776行",
+      "volume": 4,
+      "chapter": 949,
+      "line": 9776,
+      "english": "Guests, I have come to guide you to the Upper Sanctum",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"诸位客人，我来接引你们前往上层圣殿\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0949章《龙，祭司》，9776行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H03",
+      "sentence": "请随我来",
+      "speaker": "赫拉戈尔",
+      "source": "卷4，第0950章《龙的神明》，9806行",
+      "volume": 4,
+      "chapter": 950,
+      "line": 9806,
+      "english": "Please follow me",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"请随我来\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0624章《驰援计划》，3376行",
+          "卷4，第0835章《脑机连接工程》，2755行",
+          "卷4，第0949章《龙，祭司》，9772行",
+          "卷4，第0950章《龙的神明》，9806行",
+          "卷4，第0959章《深入话题》，10382行"
+        ],
+        "places": 10
+      }
+    },
+    {
+      "id": "H04",
+      "sentence": "我们已经记下了出现信号的方位",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1054章《乍现》，1264行",
+      "volume": 5,
+      "chapter": 1054,
+      "line": 1264,
+      "english": "We have already recorded the positions of the signals",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我们已经记下了出现信号的方位\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1054章《乍现》，1264行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H05",
+      "sentence": "塔尔隆德的变化很大",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1247章《沧海桑田》，11636行",
+      "volume": 5,
+      "chapter": 1247,
+      "line": 11636,
+      "english": "Talronde has changed greatly",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"塔尔隆德的变化很大\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1247章《沧海桑田》，11636行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H06",
+      "sentence": "这边的情况不必细说",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1247章《沧海桑田》，11636行",
+      "volume": 5,
+      "chapter": 1247,
+      "line": 11636,
+      "english": "There's no need to go into detail about conditions here",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"这边的情况不必细说\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1247章《沧海桑田》，11636行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H07",
+      "sentence": "高文·塞西尔……这一次，塔尔隆德欠下了一个巨大的人情",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1120章《渐渐复苏》，4977行",
+      "volume": 5,
+      "chapter": 1120,
+      "line": 4977,
+      "english": "Gawain Cecil... this time, Talronde owes a significant favor",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"高文·塞西尔……这一次，塔尔隆德欠下了一个巨大的人情\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1120章《渐渐复苏》，4977行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H08",
+      "sentence": "你是我们巨龙永远的朋友",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1247章《沧海桑田》，11634行",
+      "volume": 5,
+      "chapter": 1247,
+      "line": 11634,
+      "english": "You are forever a friend of our dragons",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"你是我们巨龙永远的朋友\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1247章《沧海桑田》，11634行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H09",
+      "sentence": "那就学，从头学",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1052章《一点光亮》，1169行",
+      "volume": 5,
+      "chapter": 1052,
+      "line": 1169,
+      "english": "Then we learn, start learning",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"那就学，从头学\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1052章《一点光亮》，1169行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H10",
+      "sentence": "我尊重您的选择",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1196章《生死之间》，8882行",
+      "volume": 5,
+      "chapter": 1196,
+      "line": 8882,
+      "english": "I respect your choice",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我尊重您的选择\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1196章《生死之间》，8882行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H11",
+      "sentence": "那么您请自便",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1196章《生死之间》，8882行",
+      "volume": 5,
+      "chapter": 1196,
+      "line": 8882,
+      "english": "Then feel free",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"那么您请自便\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1196章《生死之间》，8882行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H12",
+      "sentence": "那么，我会尽可能帮忙",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1195章《无姓之人》，8867行",
+      "volume": 5,
+      "chapter": 1195,
+      "line": 8867,
+      "english": "Then I will help as much as I can",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"那么，我会尽可能帮忙\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1195章《无姓之人》，8867行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H13",
+      "sentence": "我还需要了解更多",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1064章《阳光》，1812行",
+      "volume": 5,
+      "chapter": 1064,
+      "line": 1812,
+      "english": "I still need to learn more",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我还需要了解更多\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1064章《阳光》，1812行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H14",
+      "sentence": "塔尔隆德是一个足够富足的家园，并没有离开的必要",
+      "speaker": "赫拉戈尔",
+      "source": "卷4，第0950章《龙的神明》，9794行",
+      "volume": 4,
+      "chapter": 950,
+      "line": 9794,
+      "english": "Talronde is a sufficiently abundant home, there's no need to leave",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"塔尔隆德是一个足够富足的家园，并没有离开的必要\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0950章《龙的神明》，9794行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H15",
+      "sentence": "与其等着情况继续恶化",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1054章《乍现》，1274行",
+      "volume": 5,
+      "chapter": 1054,
+      "line": 1274,
+      "english": "Instead of waiting for the situation to worsen",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"与其等着情况继续恶化\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1054章《乍现》，1274行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H16",
+      "sentence": "我们不如主动做些什么",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1054章《乍现》，1274行",
+      "volume": 5,
+      "chapter": 1054,
+      "line": 1274,
+      "english": "we should take proactive measures",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我们不如主动做些什么\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1054章《乍现》，1274行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H17",
+      "sentence": "塔尔隆德封闭的时代已经结束了",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1054章《乍现》，1274行",
+      "volume": 5,
+      "chapter": 1054,
+      "line": 1274,
+      "english": "The era of Talronde's isolation is over",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"塔尔隆德封闭的时代已经结束了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1054章《乍现》，1274行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H18",
+      "sentence": "一切已经改变了，历史不会在这里重复",
+      "speaker": "赫拉戈尔",
+      "source": "卷4，第1032章《永恒的尽头》，15061行",
+      "volume": 4,
+      "chapter": 1032,
+      "line": 15061,
+      "english": "everything has changed, history will not repeat itself here",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"一切已经改变了，历史不会在这里重复\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1032章《永恒的尽头》，15061行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H19",
+      "sentence": "我们必须在承认现实的前提下采取行动",
+      "speaker": "赫拉戈尔",
+      "source": "卷6，第1514章《不曾止步》，10621行",
+      "volume": 6,
+      "chapter": 1514,
+      "line": 10621,
+      "english": "（译本未覆盖）",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我们必须在承认现实的前提下采取行动\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷6，第1514章《不曾止步》，10621行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H20",
+      "sentence": "只要砸碎锁链，总有新的苗木会从废墟中生长出来",
+      "speaker": "赫拉戈尔",
+      "source": "卷4，第1025章《成年礼》，14658行",
+      "volume": 4,
+      "chapter": 1025,
+      "line": 14658,
+      "english": "As long as the chains are shattered, new saplings will always grow from the ruins",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"只要砸碎锁链，总有新的苗木会从废墟中生长出来\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1025章《成年礼》，14658行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H21",
+      "sentence": "我们会成为泥土，而种子……早已种下",
+      "speaker": "赫拉戈尔",
+      "source": "卷4，第1025章《成年礼》，14658行",
+      "volume": 4,
+      "chapter": 1025,
+      "line": 14658,
+      "english": "We will become the soil, and the seeds...have already been planted",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我们会成为泥土，而种子……早已种下\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1025章《成年礼》，14658行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H22",
+      "sentence": "请坐吧",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1195章《无姓之人》，8826行",
+      "volume": 5,
+      "chapter": 1195,
+      "line": 8826,
+      "english": "Please, have a seat",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"请坐吧\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷1，第0141章《邪教徒的身份》，7397行",
+          "卷2，第0510章《知识传播》，11151行",
+          "卷2，第0510章《知识传播》，11151行",
+          "卷3，第0617章《前方与后方》，2842行",
+          "卷5，第1195章《无姓之人》，8826行"
+        ],
+        "places": 6
+      }
+    },
+    {
+      "id": "H23",
+      "sentence": "您可以放松一些",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1195章《无姓之人》，8826行",
+      "volume": 5,
+      "chapter": 1195,
+      "line": 8826,
+      "english": "you can relax a bit",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"您可以放松一些\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1195章《无姓之人》，8826行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H24",
+      "sentence": "请见谅，因为我不希望太过引人注目",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1195章《无姓之人》，8826行",
+      "volume": 5,
+      "chapter": 1195,
+      "line": 8826,
+      "english": "Please forgive me, as I wish to be less conspicuous",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"请见谅，因为我不希望太过引人注目\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1195章《无姓之人》，8826行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H25",
+      "sentence": "我已经派人去安排了",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1247章《沧海桑田》，11640行",
+      "volume": 5,
+      "chapter": 1247,
+      "line": 11640,
+      "english": "I've already sent people to make arrangements",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我已经派人去安排了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1247章《沧海桑田》，11640行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H26",
+      "sentence": "这确实是个问题",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1214章《神之悬案》，9883行",
+      "volume": 5,
+      "chapter": 1214,
+      "line": 9883,
+      "english": "That indeed is a problem",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"这确实是个问题\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0698章《赶不走的“住客”》，8261行",
+          "卷5，第1214章《神之悬案》，9883行",
+          "卷6，第1527章《手段了得》，11304行"
+        ],
+        "places": 3
+      }
+    },
+    {
+      "id": "H27",
+      "sentence": "不能有一丝一毫的折扣和‘讨论’空间",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1121章《大使小姐》，5033行",
+      "volume": 5,
+      "chapter": 1121,
+      "line": 5033,
+      "english": "leaving no room for any discount or 'discussable' space",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"不能有一丝一毫的折扣和‘讨论’空间\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1121章《大使小姐》，5033行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H28",
+      "sentence": "迈向星空就是最大的反击",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1033章《沐浴星光》，40行",
+      "volume": 5,
+      "chapter": 1033,
+      "line": 40,
+      "english": "Reaching for the stars is the greatest counterattack",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"迈向星空就是最大的反击\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1033章《沐浴星光》，40行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H29",
+      "sentence": "但这种‘安全’并无意义",
+      "speaker": "赫拉戈尔",
+      "source": "卷6，第1514章《不曾止步》，10618行",
+      "volume": 6,
+      "chapter": 1514,
+      "line": 10618,
+      "english": "（译本未覆盖）",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"但这种‘安全’并无意义\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷6，第1514章《不曾止步》，10618行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H30",
+      "sentence": "巨龙恪守承诺，我们欠多少就还多少，能拿出什么就拿出什么",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1054章《乍现》，1280行",
+      "volume": 5,
+      "chapter": 1054,
+      "line": 1280,
+      "english": "Dragons keep their promises, we repay what we owe, whatever we can offer, we'll offer it",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"巨龙恪守承诺，我们欠多少就还多少，能拿出什么就拿出什么\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1054章《乍现》，1280行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H31",
+      "sentence": "抱歉，这方面我帮不上你的忙",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1213章《一些答案》，9853行",
+      "volume": 5,
+      "chapter": 1213,
+      "line": 9853,
+      "english": "I'm sorry, I can't help you with that",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"抱歉，这方面我帮不上你的忙\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1213章《一些答案》，9853行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H32",
+      "sentence": "我们换个话题吧",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1122章《好日子里的好消息》，5058行",
+      "volume": 5,
+      "chapter": 1122,
+      "line": 5058,
+      "english": "Let's change the topic",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我们换个话题吧\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1122章《好日子里的好消息》，5058行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H33",
+      "sentence": "比如讨论一下经济振兴计划的细节",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1122章《好日子里的好消息》，5058行",
+      "volume": 5,
+      "chapter": 1122,
+      "line": 5058,
+      "english": "Perhaps we should discuss the details of the economic revitalization plan",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"比如讨论一下经济振兴计划的细节\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1122章《好日子里的好消息》，5058行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H34",
+      "sentence": "我们一点一点来，从零开始，从孵化后代开始，我们会在这片废土上重建龙族的",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1052章《一点光亮》，1171行",
+      "volume": 5,
+      "chapter": 1052,
+      "line": 1171,
+      "english": "We will take it bit by bit, start from zero, beginning with nurturing offspring, and we will rebuild Dragonkin society on this wasteland",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我们一点一点来，从零开始，从孵化后代开始，我们会在这片废土上重建龙族的\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1052章《一点光亮》，1171行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H35",
+      "sentence": "现在我们没办法具体讨论这件事情",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1196章《生死之间》，8878行",
+      "volume": 5,
+      "chapter": 1196,
+      "line": 8878,
+      "english": "We can't discuss this matter in detail now",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"现在我们没办法具体讨论这件事情\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1196章《生死之间》，8878行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H36",
+      "sentence": "您可以在这片土地上多停留些日子，耐心等待转机出现",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1195章《无姓之人》，8867行",
+      "volume": 5,
+      "chapter": 1195,
+      "line": 8867,
+      "english": "You can stay on this land for a few more days and patiently wait for a turn of events",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"您可以在这片土地上多停留些日子，耐心等待转机出现\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1195章《无姓之人》，8867行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "H37",
+      "sentence": "那座塔最近令我越来越不安了",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1196章《生死之间》，8917行",
+      "volume": 5,
+      "chapter": 1196,
+      "line": 8917,
+      "english": "That tower has been making me more uneasy lately",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"那座塔最近令我越来越不安了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1196章《生死之间》，8917行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E01",
+      "sentence": "我想这样面对面的交谈会让气氛更好一些",
+      "speaker": "恩雅",
+      "source": "卷4，第0950章《龙的神明》，9817行",
+      "volume": 4,
+      "chapter": 950,
+      "line": 9817,
+      "english": "I think a face-to-face conversation like this would improve the atmosphere",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我想这样面对面的交谈会让气氛更好一些\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0950章《龙的神明》，9817行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E02",
+      "sentence": "握手——这应该是凡人世界最新的礼节",
+      "speaker": "恩雅",
+      "source": "卷4，第0950章《龙的神明》，9817行",
+      "volume": 4,
+      "chapter": 950,
+      "line": 9817,
+      "english": "A handshake — this should be the newest etiquette among mortals",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"握手——这应该是凡人世界最新的礼节\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0950章《龙的神明》，9817行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E03",
+      "sentence": "如果你感觉不适，我可以让这里变成别的样子——甚至变成你熟悉的某个房间",
+      "speaker": "恩雅",
+      "source": "卷4，第0959章《深入话题》，10391行",
+      "volume": 4,
+      "chapter": 959,
+      "line": 10391,
+      "english": "If you feel uncomfortable, I can turn this place into something else—even a familiar room of yours",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"如果你感觉不适，我可以让这里变成别的样子——甚至变成你熟悉的某个房间\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0959章《深入话题》，10391行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E04",
+      "sentence": "我让安达尔做的安排，要让我们的客人看到一个完整的塔尔隆德",
+      "speaker": "恩雅",
+      "source": "卷4，第0957章《永恒摇篮》，10305行",
+      "volume": 4,
+      "chapter": 957,
+      "line": 10305,
+      "english": "I instructed Andar to arrange this, to let our guests see a complete Talronde",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我让安达尔做的安排，要让我们的客人看到一个完整的塔尔隆德\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0957章《永恒摇篮》，10305行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E05",
+      "sentence": "还有什么想问的么",
+      "speaker": "恩雅",
+      "source": "卷4，第0962章《回响》，10608行",
+      "volume": 4,
+      "chapter": 962,
+      "line": 10608,
+      "english": "Is there anything else you want to ask",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"还有什么想问的么\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0962章《回响》，10608行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E06",
+      "sentence": "时间还早，我们可以多聊一点",
+      "speaker": "恩雅",
+      "source": "卷4，第0962章《回响》，10608行",
+      "volume": 4,
+      "chapter": 962,
+      "line": 10608,
+      "english": "It's early, we can chat a bit more",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"时间还早，我们可以多聊一点\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0962章《回响》，10608行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E07",
+      "sentence": "仅此一项，你带给我的意外就已经超过了这一季人类文明带给我意外的总和",
+      "speaker": "恩雅",
+      "source": "卷4，第0950章《龙的神明》，9814行",
+      "volume": 4,
+      "chapter": 950,
+      "line": 9814,
+      "english": "just this alone, the surprise you brought me has already surpassed the total surprises brought by this entire season of human civilization",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"仅此一项，你带给我的意外就已经超过了这一季人类文明带给我意外的总和\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0950章《龙的神明》，9814行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E08",
+      "sentence": "我开始越来越欣赏你了",
+      "speaker": "恩雅",
+      "source": "卷4，第0951章《闲谈》，9864行",
+      "volume": 4,
+      "chapter": 951,
+      "line": 9864,
+      "english": "I am starting to appreciate you more and more",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我开始越来越欣赏你了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0951章《闲谈》，9864行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E09",
+      "sentence": "你几乎是我见过的最有趣的人类之一了",
+      "speaker": "恩雅",
+      "source": "卷4，第0951章《闲谈》，9864行",
+      "volume": 4,
+      "chapter": 951,
+      "line": 9864,
+      "english": "you are almost one of the most interesting humans I have ever seen",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"你几乎是我见过的最有趣的人类之一了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0951章《闲谈》，9864行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E10",
+      "sentence": "对我而言，出乎意料的事情比万事尽在掌握要更加难得",
+      "speaker": "恩雅",
+      "source": "卷4，第0950章《龙的神明》，9816行",
+      "volume": 4,
+      "chapter": 950,
+      "line": 9816,
+      "english": "for me, unexpected things are much more precious than having everything under control",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"对我而言，出乎意料的事情比万事尽在掌握要更加难得\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0950章《龙的神明》，9816行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E11",
+      "sentence": "邀请是一回事，赴约是另一回事",
+      "speaker": "恩雅",
+      "source": "卷4，第0959章《深入话题》，10426行",
+      "volume": 4,
+      "chapter": 959,
+      "line": 10426,
+      "english": "An invitation is one thing; attending it is another",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"邀请是一回事，赴约是另一回事\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0959章《深入话题》，10426行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E12",
+      "sentence": "既不知道，也不能说",
+      "speaker": "恩雅",
+      "source": "卷4，第0960章《“众神”》，10489行",
+      "volume": 4,
+      "chapter": 960,
+      "line": 10489,
+      "english": "I neither know, nor can I say",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"既不知道，也不能说\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0960章《“众神”》，10489行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E13",
+      "sentence": "否则谁也不能独善其身",
+      "speaker": "恩雅",
+      "source": "卷4，第0964章《上古神灾与起航者》，10736行",
+      "volume": 4,
+      "chapter": 964,
+      "line": 10736,
+      "english": "no one can escape unscathed",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"否则谁也不能独善其身\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0964章《上古神灾与起航者》，10736行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E14",
+      "sentence": "自然法则对失败者从不宽容",
+      "speaker": "恩雅",
+      "source": "卷4，第0962章《回响》，10583行",
+      "volume": 4,
+      "chapter": 962,
+      "line": 10583,
+      "english": "the laws of nature are never lenient to failures",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"自然法则对失败者从不宽容\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0962章《回响》，10583行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E15",
+      "sentence": "我确实不希望自己陷入疯狂",
+      "speaker": "恩雅",
+      "source": "卷4，第0961章《故事》，10527行",
+      "volume": 4,
+      "chapter": 961,
+      "line": 10527,
+      "english": "I truly don't wish to fall into madness",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我确实不希望自己陷入疯狂\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0961章《故事》，10527行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E16",
+      "sentence": "凡人与神明最终的落幕",
+      "speaker": "恩雅",
+      "source": "卷4，第0972章《龙神的最后一个问题》，11264行",
+      "volume": 4,
+      "chapter": 972,
+      "line": 11264,
+      "english": "the final curtain between mortals and gods",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"凡人与神明最终的落幕\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0972章《龙神的最后一个问题》，11264行",
+          "卷4，第0972章《龙神的最后一个问题》，11265行"
+        ],
+        "places": 2
+      }
+    },
+    {
+      "id": "E17",
+      "sentence": "昨日如此，今日如此，永远如此……",
+      "speaker": "恩雅",
+      "source": "卷3，第0688章《塔尔隆德》，7623行",
+      "volume": 3,
+      "chapter": 688,
+      "line": 7623,
+      "english": "yesterday, today, forever...",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"昨日如此，今日如此，永远如此……\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0688章《塔尔隆德》，7623行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E18",
+      "sentence": "今天不是礼拜的日子，你可以放松一些",
+      "speaker": "恩雅",
+      "source": "卷4，第0914章《龙与神》，7576行",
+      "volume": 4,
+      "chapter": 914,
+      "line": 7576,
+      "english": "Today is not the day for worship; you can relax a little",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"今天不是礼拜的日子，你可以放松一些\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0914章《龙与神》，7576行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E19",
+      "sentence": "你们该返回洛伦大陆了",
+      "speaker": "恩雅",
+      "source": "卷4，第0972章《龙神的最后一个问题》，11258行",
+      "volume": 4,
+      "chapter": 972,
+      "line": 11258,
+      "english": "You should be returning to the Loren Continent",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"你们该返回洛伦大陆了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0972章《龙神的最后一个问题》，11258行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E20",
+      "sentence": "外面的世界……有趣么",
+      "speaker": "恩雅",
+      "source": "卷4，第0893章《锁链两端》，6334行",
+      "volume": 4,
+      "chapter": 893,
+      "line": 6334,
+      "english": "Is the world outside...interesting",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"外面的世界……有趣么\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0893章《锁链两端》，6334行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E21",
+      "sentence": "不要把我想象的太过闭塞和盲目",
+      "speaker": "恩雅",
+      "source": "卷4，第0951章《闲谈》，9903行",
+      "volume": 4,
+      "chapter": 951,
+      "line": 9903,
+      "english": "Do not imagine me as excessively closed or blind",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"不要把我想象的太过闭塞和盲目\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0951章《闲谈》，9903行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E22",
+      "sentence": "记住，千万记住——不管是任何凡人种族，他们都只有一次机会",
+      "speaker": "恩雅",
+      "source": "卷4，第0960章《“众神”》，10463行",
+      "volume": 4,
+      "chapter": 960,
+      "line": 10463,
+      "english": "Remember this, remember it well—no matter which Mortal Races they are, they only have one chance",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"记住，千万记住——不管是任何凡人种族，他们都只有一次机会\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0960章《“众神”》，10463行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E23",
+      "sentence": "你低估了我们‘身不由己’的程度",
+      "speaker": "恩雅",
+      "source": "卷4，第0961章《故事》，10527行",
+      "volume": 4,
+      "chapter": 961,
+      "line": 10527,
+      "english": "you underestimate the degree of our 'not being our own masters'",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"你低估了我们‘身不由己’的程度\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0961章《故事》，10527行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E24",
+      "sentence": "既然如此，那我就不问了",
+      "speaker": "恩雅",
+      "source": "卷4，第0951章《闲谈》，9908行",
+      "volume": 4,
+      "chapter": 951,
+      "line": 9908,
+      "english": "In that case, I won't ask further",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"既然如此，那我就不问了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0951章《闲谈》，9908行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E25",
+      "sentence": "可惜的是，我给不了你答案",
+      "speaker": "恩雅",
+      "source": "卷4，第0960章《“众神”》，10487行",
+      "volume": 4,
+      "chapter": 960,
+      "line": 10487,
+      "english": "Unfortunately, I can't give you an answer",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"可惜的是，我给不了你答案\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0960章《“众神”》，10487行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E26",
+      "sentence": "让一切静止下来",
+      "speaker": "恩雅",
+      "source": "卷4，第0961章《故事》，10573行",
+      "volume": 4,
+      "chapter": 961,
+      "line": 10573,
+      "english": "making everything stationary",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"让一切静止下来\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0961章《故事》，10573行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E27",
+      "sentence": "我很高兴",
+      "speaker": "恩雅",
+      "source": "卷4，第0961章《故事》，10560行",
+      "volume": 4,
+      "chapter": 961,
+      "line": 10560,
+      "english": "I'm very pleased",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我很高兴\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷2，第0457章《安排的明明白白》，8104行",
+          "卷2，第0553章《特使》，13856行",
+          "卷2，第0563章《初步信任》，14458行",
+          "卷3，第0599章《面对面》，1571行",
+          "卷3，第0681章《暗影之魂》，7197行"
+        ],
+        "places": 30
+      }
+    },
+    {
+      "id": "E28",
+      "sentence": "第三个故事还没有发生",
+      "speaker": "恩雅",
+      "source": "卷4，第0962章《回响》，10604行",
+      "volume": 4,
+      "chapter": 962,
+      "line": 10604,
+      "english": "The third story hasn't happened yet",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"第三个故事还没有发生\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0962章《回响》，10604行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E29",
+      "sentence": "不要在意，只是……风声",
+      "speaker": "恩雅",
+      "source": "卷4，第0965章《那些错过的》，10779行",
+      "volume": 4,
+      "chapter": 965,
+      "line": 10779,
+      "english": "Pay it no mind, it is only... the sound of storms",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"不要在意，只是……风声\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0965章《那些错过的》，10779行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E30",
+      "sentence": "至少对我而言，‘母亲’这个角色更令我满意一点",
+      "speaker": "恩雅",
+      "source": "卷4，第0959章《深入话题》，10401行",
+      "volume": 4,
+      "chapter": 959,
+      "line": 10401,
+      "english": "for me, the role of 'mother' is more satisfying",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"至少对我而言，‘母亲’这个角色更令我满意一点\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0959章《深入话题》，10401行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E31",
+      "sentence": "即便陨石坠落，大护盾也能安然无恙",
+      "speaker": "恩雅",
+      "source": "卷4，第0959章《深入话题》，10438行",
+      "volume": 4,
+      "chapter": 959,
+      "line": 10438,
+      "english": "Even if meteors fall, the Great Shield could remain unscathed",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"即便陨石坠落，大护盾也能安然无恙\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0959章《深入话题》，10438行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E32",
+      "sentence": "羡慕他们还没有走的太远，所以仍然有选择和试错的机会",
+      "speaker": "恩雅",
+      "source": "卷4，第0973章《离开与火花》，11334行",
+      "volume": 4,
+      "chapter": 973,
+      "line": 11334,
+      "english": "Envious that they haven't traveled too far yet, so they still have opportunities for choices and trial and error",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"羡慕他们还没有走的太远，所以仍然有选择和试错的机会\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0973章《离开与火花》，11334行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E33",
+      "sentence": "我开始越来越欣赏你了，‘高文·塞西尔’，你几乎是我见过的最有趣的人类之一了",
+      "speaker": "恩雅",
+      "source": "卷4，第0951章《闲谈》，9864行",
+      "volume": 4,
+      "chapter": 951,
+      "line": 9864,
+      "english": "I am starting to appreciate you more and more, 'Gawain Cecil', you are almost one of the most interesting humans I have ever seen",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"我开始越来越欣赏你了，‘高文·塞西尔’，你几乎是我见过的最有趣的人类之一了\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0951章《闲谈》，9864行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "E34",
+      "sentence": "神明之间难以相互交流，但我通过自己的方式，可以掌握部分神明的大致情况",
+      "speaker": "恩雅",
+      "source": "卷4，第0951章《闲谈》，9868行",
+      "volume": 4,
+      "chapter": 951,
+      "line": 9868,
+      "english": "communication between gods is difficult, but through my own way, I can grasp the general situation of some gods",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"神明之间难以相互交流，但我通过自己的方式，可以掌握部分神明的大致情况\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0951章《闲谈》，9868行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "M01",
+      "sentence": "一百多万年来，塔尔隆德第一次完全消失在龙神的视线中",
+      "speaker": "叙述",
+      "source": "卷4，第1024章《史无前例》，14643行",
+      "volume": 4,
+      "chapter": 1024,
+      "line": 14643,
+      "english": "For the first time in over one million years, Talronde completely vanished from the Dragon God's sight",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"一百多万年来，塔尔隆德第一次完全消失在龙神的视线中\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1024章《史无前例》，14643行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "M02",
+      "sentence": "授权指令——成年礼",
+      "speaker": "安达尔",
+      "source": "卷4，第1024章《史无前例》，14645行",
+      "volume": 4,
+      "chapter": 1024,
+      "line": 14645,
+      "english": "Authorization command—Coming-of-age ceremony",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"授权指令——成年礼\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1024章《史无前例》，14645行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "M03",
+      "sentence": "欧米伽，你自由了！！",
+      "speaker": "安达尔",
+      "source": "卷4，第1024章《史无前例》，14646行",
+      "volume": 4,
+      "chapter": 1024,
+      "line": 14646,
+      "english": "Omega, you are free!!",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"欧米伽，你自由了！！\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1024章《史无前例》，14646行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "M04",
+      "sentence": "所有的交通停摆，所有的灯火熄灭，所有的投影幕墙都褪去光彩，还原到原本灰扑扑的形态，大护盾在一阵闪烁中消失",
+      "speaker": "叙述",
+      "source": "卷4，第1025章《成年礼》，14650行",
+      "volume": 4,
+      "chapter": 1025,
+      "line": 14650,
+      "english": "all transportation halted, all lights extinguished, all projection walls faded back to their original dull form, the Great Shield vanished in a flicker",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"所有的交通停摆，所有的灯火熄灭，所有的投影幕墙都褪去光彩，还原到原本灰扑扑的形态，大护盾在一阵闪烁中消失\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1025章《成年礼》，14650行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "M05",
+      "sentence": "原始的、不经任何过滤的霞光百万年来第一次直接照耀在巨龙的大地上",
+      "speaker": "叙述",
+      "source": "卷4，第1025章《成年礼》，14650行",
+      "volume": 4,
+      "chapter": 1025,
+      "line": 14650,
+      "english": "the primitive, unfiltered sunset light for the first time in millions of years directly shone upon the land of dragons",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"原始的、不经任何过滤的霞光百万年来第一次直接照耀在巨龙的大地上\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1025章《成年礼》，14650行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "M06",
+      "sentence": "陷入了大约两秒钟的沉寂与昏暗",
+      "speaker": "叙述",
+      "source": "卷4，第1025章《成年礼》，14650行",
+      "volume": 4,
+      "chapter": 1025,
+      "line": 14650,
+      "english": "fell into about two seconds of silence and darkness",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"陷入了大约两秒钟的沉寂与昏暗\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1025章《成年礼》，14650行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "M07",
+      "sentence": "你们准备好了么？",
+      "speaker": "恩雅",
+      "source": "卷4，第1025章《成年礼》，14655行",
+      "volume": 4,
+      "chapter": 1025,
+      "line": 14655,
+      "english": "Are you ready?",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"你们准备好了么？\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1025章《成年礼》，14655行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "M08",
+      "sentence": "是的，吾主。",
+      "speaker": "赫拉戈尔",
+      "source": "卷4，第1025章《成年礼》，14656行",
+      "volume": 4,
+      "chapter": 1025,
+      "line": 14656,
+      "english": "Yes, my Lord.",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"是的，吾主。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0745章《龙与龙》，11460行",
+          "卷3，第0761章《蓦然回首，那人却在……卧槽？》，12596行",
+          "卷4，第1025章《成年礼》，14656行"
+        ],
+        "places": 3
+      }
+    },
+    {
+      "id": "M09",
+      "sentence": "纵使这会让你们成为欧米伽的一部分？",
+      "speaker": "恩雅",
+      "source": "卷4，第1025章《成年礼》，14657行",
+      "volume": 4,
+      "chapter": 1025,
+      "line": 14657,
+      "english": "Even if it means becoming part of Omega?",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"纵使这会让你们成为欧米伽的一部分？\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1025章《成年礼》，14657行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "M10",
+      "sentence": "那么今天……你们成年了。",
+      "speaker": "恩雅",
+      "source": "卷4，第1025章《成年礼》，14659行",
+      "volume": 4,
+      "chapter": 1025,
+      "line": 14659,
+      "english": "Then today...you have come of age.",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"那么今天……你们成年了。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1025章《成年礼》，14659行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "M11",
+      "sentence": "龙族们迟到了一百八十七万年的成年之日……终于到来",
+      "speaker": "叙述",
+      "source": "卷4，第1025章《成年礼》，14665行",
+      "volume": 4,
+      "chapter": 1025,
+      "line": 14665,
+      "english": "the overdue adulthood day of the dragonkin...finally arrived",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"龙族们迟到了一百八十七万年的成年之日……终于到来\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第1025章《成年礼》，14665行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "M12",
+      "sentence": "那是一团狰狞扭曲的残骸，是被缩小了许多倍的错乱之龙",
+      "speaker": "叙述",
+      "source": "卷5，第1033章《沐浴星光》，65行",
+      "volume": 5,
+      "chapter": 1033,
+      "line": 65,
+      "english": "It was a mass of hideous, twisted wreckage—the Dragon of Chaos, now shrunken many times over.",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"那是一团狰狞扭曲的残骸，是被缩小了许多倍的错乱之龙\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1033章《沐浴星光》，65行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "M13",
+      "sentence": "仍然有残存的光辉在那团残骸之间游走着",
+      "speaker": "叙述",
+      "source": "卷5，第1033章《沐浴星光》，66行",
+      "volume": 5,
+      "chapter": 1033,
+      "line": 66,
+      "english": "There was still a lingering radiance wandering through that cluster of debris.",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"仍然有残存的光辉在那团残骸之间游走着\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1033章《沐浴星光》，66行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "M14",
+      "sentence": "从今往后……你们就要自己走了。",
+      "speaker": "恩雅",
+      "source": "卷5，第1033章《沐浴星光》，68行",
+      "volume": 5,
+      "chapter": 1033,
+      "line": 68,
+      "english": "From this day forth... you must walk on your own.",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"从今往后……你们就要自己走了。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1033章《沐浴星光》，68行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "M15",
+      "sentence": "是，吾主。",
+      "speaker": "赫拉戈尔",
+      "source": "卷5，第1033章《沐浴星光》，69行",
+      "volume": 5,
+      "chapter": 1033,
+      "line": 69,
+      "english": "Yes, my Lord.",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"是，吾主。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷2，第0329章《疑点》，1594行",
+          "卷2，第0473章《技术价值》，9011行",
+          "卷3，第0587章《情报交流与布置》，789行",
+          "卷3，第0587章《情报交流与布置》，804行",
+          "卷3，第0736章《心灵阴影》，10811行"
+        ],
+        "places": 13
+      }
+    },
+    {
+      "id": "M16",
+      "sentence": "外面的世界很危险，保护好自己。",
+      "speaker": "恩雅",
+      "source": "卷5，第1033章《沐浴星光》，70行",
+      "volume": 5,
+      "chapter": 1033,
+      "line": 70,
+      "english": "The world beyond is dangerous. Guard yourselves well.",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"外面的世界很危险，保护好自己。\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1033章《沐浴星光》，70行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "M17",
+      "sentence": "不要忘了偶尔回头看看……",
+      "speaker": "恩雅",
+      "source": "卷5，第1033章《沐浴星光》，72行",
+      "volume": 5,
+      "chapter": 1033,
+      "line": 72,
+      "english": "Do not forget to glance back, every now and then...",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"不要忘了偶尔回头看看……\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1033章《沐浴星光》，72行"
+        ],
+        "places": 1
+      }
+    },
+    {
+      "id": "M18",
+      "sentence": "默默地注视着那团漂浮在宇宙中的残骸，看着它深处的光芒逐渐熄灭",
+      "speaker": "叙述",
+      "source": "卷5，第1033章《沐浴星光》，67行",
+      "volume": 5,
+      "chapter": 1033,
+      "line": 67,
+      "english": "watched in silence as that cluster of wreckage drifted in the universe, watched as the light deep within it gradually went out",
+      "cited_line_contains_sentence": true,
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"默默地注视着那团漂浮在宇宙中的残骸，看着它深处的光芒逐渐熄灭\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷5，第1033章《沐浴星光》，67行"
+        ],
+        "places": 1
+      }
+    }
+  ],
+  "dialogue_row_count": 99,
+  "dialogue_type_counts": {
+    "全原句": 37,
+    "原句+补": 62
+  },
+  "dialogue_rows": [
+    {
+      "leader": "A",
+      "key": "FIRST_MEET",
+      "sentence_ids": [
+        "A01",
+        "A02"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "VISIT_RECIPIENT",
+      "sentence_ids": [
+        "A03"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "NO_MANS_INFO_EXCHANGE",
+      "sentence_ids": [
+        "A04"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "GREETING",
+      "sentence_ids": [
+        "A05"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "NEAR_INITIATOR_POSITIVE",
+      "sentence_ids": [
+        "A06"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "DECLARE_FRIEND_FROM_AI",
+      "sentence_ids": [
+        "A07"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "ACCEPT_DECLARE_FRIEND_FROM_AI",
+      "sentence_ids": [
+        "A08",
+        "A09"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "REJECT_DECLARE_FRIEND_FROM_AI",
+      "sentence_ids": [
+        "A10"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "ACCEPT_DECLARE_FRIEND_FROM_HUMAN",
+      "sentence_ids": [
+        "A11"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "REJECT_DECLARE_FRIEND_FROM_HUMAN",
+      "sentence_ids": [
+        "A12"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "MAKE_ALLIANCE_FROM_AI",
+      "sentence_ids": [
+        "A13"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "DECLARE_WAR_FROM_HUMAN",
+      "sentence_ids": [
+        "A14"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "DECLARE_WAR_FROM_AI",
+      "sentence_ids": [
+        "A15"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "DEFEAT_FROM_HUMAN",
+      "sentence_ids": [
+        "A16"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "DEFEAT_FROM_AI",
+      "sentence_ids": [
+        "A17"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "ACCEPT_DELEGATION_FROM_HUMAN",
+      "sentence_ids": [
+        "A18"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "REJECT_DELEGATION_FROM_HUMAN",
+      "sentence_ids": [
+        "A19"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "DELEGATION_FROM_AI",
+      "sentence_ids": [
+        "A20"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "DENOUNCE_FROM_HUMAN",
+      "sentence_ids": [
+        "A21"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "DENOUNCE_FROM_AI",
+      "sentence_ids": [
+        "A22"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "KUDO_EXIT",
+      "sentence_ids": [
+        "A23"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "WARNING_EXIT",
+      "sentence_ids": [
+        "A24"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "ACCEPT_MAKE_DEAL_FROM_AI",
+      "sentence_ids": [
+        "A25"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "REJECT_MAKE_DEAL_FROM_AI",
+      "sentence_ids": [
+        "A26"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "MAKE_PEACE_FROM_AI",
+      "sentence_ids": [
+        "A27"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "MAKE_PEACE_AI_ACCEPT_DEAL",
+      "sentence_ids": [
+        "A28"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "MAKE_PEACE_AI_REFUSE_DEAL",
+      "sentence_ids": [
+        "A29"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "OPEN_BORDERS_FROM_AI",
+      "sentence_ids": [
+        "A30"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "ACCEPT_OPEN_BORDERS_FROM_HUMAN",
+      "sentence_ids": [
+        "A31"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "REJECT_OPEN_BORDERS_FROM_HUMAN",
+      "sentence_ids": [
+        "A32"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "A",
+      "key": "WARNING_TOO_MANY_TROOPS_NEAR_ME",
+      "sentence_ids": [
+        "A33"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "FIRST_MEET",
+      "sentence_ids": [
+        "H01"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "VISIT_RECIPIENT",
+      "sentence_ids": [
+        "H02",
+        "H03"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "NO_MANS_INFO_EXCHANGE",
+      "sentence_ids": [
+        "H04"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "GREETING",
+      "sentence_ids": [
+        "H05",
+        "H06"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "NEAR_INITIATOR_POSITIVE",
+      "sentence_ids": [
+        "H07"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "DECLARE_FRIEND_FROM_AI",
+      "sentence_ids": [
+        "H08"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "ACCEPT_DECLARE_FRIEND_FROM_AI",
+      "sentence_ids": [
+        "H09"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "REJECT_DECLARE_FRIEND_FROM_AI",
+      "sentence_ids": [
+        "H10",
+        "H11"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "ACCEPT_DECLARE_FRIEND_FROM_HUMAN",
+      "sentence_ids": [
+        "H12"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "REJECT_DECLARE_FRIEND_FROM_HUMAN",
+      "sentence_ids": [
+        "H13"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "MAKE_ALLIANCE_FROM_AI",
+      "sentence_ids": [
+        "H15",
+        "H16"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "DECLARE_WAR_FROM_HUMAN",
+      "sentence_ids": [
+        "H18"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "DECLARE_WAR_FROM_AI",
+      "sentence_ids": [
+        "H19"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "DEFEAT_FROM_HUMAN",
+      "sentence_ids": [
+        "H20"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "DEFEAT_FROM_AI",
+      "sentence_ids": [
+        "H21"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "ACCEPT_DELEGATION_FROM_HUMAN",
+      "sentence_ids": [
+        "H22",
+        "H23"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "REJECT_DELEGATION_FROM_HUMAN",
+      "sentence_ids": [
+        "H24"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "DELEGATION_FROM_AI",
+      "sentence_ids": [
+        "H25"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "DENOUNCE_FROM_HUMAN",
+      "sentence_ids": [
+        "H26"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "DENOUNCE_FROM_AI",
+      "sentence_ids": [
+        "H27"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "KUDO_EXIT",
+      "sentence_ids": [
+        "H28"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "WARNING_EXIT",
+      "sentence_ids": [
+        "H29"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "ACCEPT_MAKE_DEAL_FROM_AI",
+      "sentence_ids": [
+        "H30"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "REJECT_MAKE_DEAL_FROM_AI",
+      "sentence_ids": [
+        "H31"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "MAKE_PEACE_FROM_AI",
+      "sentence_ids": [
+        "H32",
+        "H33"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "MAKE_PEACE_AI_ACCEPT_DEAL",
+      "sentence_ids": [
+        "H34"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "MAKE_PEACE_AI_REFUSE_DEAL",
+      "sentence_ids": [
+        "H35"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "OPEN_BORDERS_FROM_AI",
+      "sentence_ids": [
+        "H17"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "ACCEPT_OPEN_BORDERS_FROM_HUMAN",
+      "sentence_ids": [
+        "H36"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "REJECT_OPEN_BORDERS_FROM_HUMAN",
+      "sentence_ids": [
+        "H14"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "H",
+      "key": "WARNING_TOO_MANY_TROOPS_NEAR_ME",
+      "sentence_ids": [
+        "H37"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "FIRST_MEET",
+      "sentence_ids": [
+        "E01",
+        "E02"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "VISIT_RECIPIENT",
+      "sentence_ids": [
+        "E03"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "NO_MANS_INFO_EXCHANGE",
+      "sentence_ids": [
+        "E04"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "GREETING",
+      "sentence_ids": [
+        "E05",
+        "E06"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "NEAR_INITIATOR_POSITIVE",
+      "sentence_ids": [
+        "E07"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "DECLARE_FRIEND_FROM_AI",
+      "sentence_ids": [
+        "E08"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "ACCEPT_DECLARE_FRIEND_FROM_AI",
+      "sentence_ids": [
+        "E10"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "REJECT_DECLARE_FRIEND_FROM_AI",
+      "sentence_ids": [
+        "E11"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "ACCEPT_DECLARE_FRIEND_FROM_HUMAN",
+      "sentence_ids": [
+        "E09"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "REJECT_DECLARE_FRIEND_FROM_HUMAN",
+      "sentence_ids": [
+        "E12"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "MAKE_ALLIANCE_FROM_AI",
+      "sentence_ids": [
+        "E13"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "DECLARE_WAR_FROM_HUMAN",
+      "sentence_ids": [
+        "E14"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "DECLARE_WAR_FROM_AI",
+      "sentence_ids": [
+        "E15"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "DEFEAT_FROM_HUMAN",
+      "sentence_ids": [
+        "E16"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "DEFEAT_FROM_AI",
+      "sentence_ids": [
+        "E17"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "ACCEPT_DELEGATION_FROM_HUMAN",
+      "sentence_ids": [
+        "E18"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "REJECT_DELEGATION_FROM_HUMAN",
+      "sentence_ids": [
+        "E19"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "DELEGATION_FROM_AI",
+      "sentence_ids": [
+        "E20"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "DENOUNCE_FROM_HUMAN",
+      "sentence_ids": [
+        "E21"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "DENOUNCE_FROM_AI",
+      "sentence_ids": [
+        "E23"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "KUDO_EXIT",
+      "sentence_ids": [
+        "E32"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "WARNING_EXIT",
+      "sentence_ids": [
+        "E22"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "ACCEPT_MAKE_DEAL_FROM_AI",
+      "sentence_ids": [
+        "E24"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "REJECT_MAKE_DEAL_FROM_AI",
+      "sentence_ids": [
+        "E25"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "MAKE_PEACE_FROM_AI",
+      "sentence_ids": [
+        "E26"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "MAKE_PEACE_AI_ACCEPT_DEAL",
+      "sentence_ids": [
+        "E27"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "MAKE_PEACE_AI_REFUSE_DEAL",
+      "sentence_ids": [
+        "E28"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "OPEN_BORDERS_FROM_AI",
+      "sentence_ids": [
+        "E06"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "ACCEPT_OPEN_BORDERS_FROM_HUMAN",
+      "sentence_ids": [
+        "E29"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "REJECT_OPEN_BORDERS_FROM_HUMAN",
+      "sentence_ids": [
+        "E30"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "E",
+      "key": "WARNING_TOO_MANY_TROOPS_NEAR_ME",
+      "sentence_ids": [
+        "E31"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "LINK",
+      "key": "LINK_ANDAR_GAWAIN",
+      "sentence_ids": [
+        "A34",
+        "A01"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "LINK",
+      "key": "LINK_HERAGOR_GAWAIN",
+      "sentence_ids": [
+        "H07"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "LINK",
+      "key": "LINK_ENYA_GAWAIN",
+      "sentence_ids": [
+        "E02",
+        "E33"
+      ],
+      "type": "全原句",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "LINK",
+      "key": "LINK_ANDAR_ROSETTA",
+      "sentence_ids": [
+        "A35"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "LINK",
+      "key": "LINK_ENYA_ROSETTA",
+      "sentence_ids": [
+        "E34"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    },
+    {
+      "leader": "LINK",
+      "key": "LINK_ANDAR_BELSETIA",
+      "sentence_ids": [
+        "A36",
+        "A37"
+      ],
+      "type": "原句+补",
+      "all_original_segments_verified": true
+    }
+  ],
   "term_checks": [
     {
       "term": "域外游荡者",
@@ -2046,8 +5383,77 @@
         ],
         "places": 1
       }
+    },
+    {
+      "term": "神圣祭典",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"神圣祭典\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷3，第0688章《塔尔隆德》，7594行",
+          "卷3，第0689章《安达尔议长》，7632行",
+          "卷6，第1577章《当量堆起来》，13969行"
+        ],
+        "places": 3
+      }
+    },
+    {
+      "term": "熄灯",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"熄灯\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0810章《虚与实之间》，970行",
+          "卷4，第0839章《越境》，2953行",
+          "卷4，第0981章《螺旋触底》，11961行"
+        ],
+        "places": 3
+      }
+    },
+    {
+      "term": "评议团",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"评议团\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷1，第0210章《魔潮中的出路》，10863行",
+          "卷2，第0370章《领地上的新运动》，3656行",
+          "卷2，第0370章《领地上的新运动》，3656行",
+          "卷2，第0378章《老祖宗在天上看着呢》，4045行",
+          "卷2，第0378章《老祖宗在天上看着呢》，4046行"
+        ],
+        "places": 87
+      }
+    },
+    {
+      "term": "大护盾",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"大护盾\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷2，第0442章《战斗结束》，7297行",
+          "卷2，第0520章《往南方去》，11796行",
+          "卷2，第0520章《往南方去》，11797行",
+          "卷3，第0631章《神灾》，3852行",
+          "卷3，第0636章《守城》，4142行"
+        ],
+        "places": 115
+      }
+    },
+    {
+      "term": "永恒摇篮",
+      "verify": {
+        "command": "python3 tools/novel_grep.py \"永恒摇篮\" --verify",
+        "exit_code": 0,
+        "found": [
+          "卷4，第0952章《“神选”琥珀》，9983行",
+          "卷4，第0956章《工厂》，10223行",
+          "卷4，第0957章《永恒摇篮》，10246行",
+          "卷4，第0960章《“众神”》，10507行",
+          "卷4，第0961章《故事》，10571行"
+        ],
+        "places": 20
+      }
     }
-  ],
-  "draft_line_count": 99,
-  "all_drafts_are_adaptations": true
+  ]
 }
