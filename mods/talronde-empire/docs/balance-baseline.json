@@ -9,18 +9,38 @@
       "unit": "人口",
       "meaning": "开局自带人口",
       "origin": "任务种子",
-      "section": "§4"
+      "section": "§4",
+      "pack": "#71",
+      "basis": "与 N_START_EGGS 一起决定早期人口，§3.4",
+      "seed": 3
+    },
+    "N_START_EGGS": {
+      "value": 1,
+      "range": [
+        0,
+        4
+      ],
+      "unit": "枚",
+      "meaning": "开局额外龙卵（库存，首都建成后即可认领）",
+      "origin": "本文求得",
+      "section": "§4",
+      "pack": "#71",
+      "basis": "§3.4 的取值扫描：取 0 时早期检查点低于带下限；取 1 起入带",
+      "seed": null
     },
     "K_EGG": {
-      "value": 10,
+      "value": 15,
       "range": [
-        8,
-        15
+        10,
+        24
       ],
       "unit": "标准速度回合",
-      "meaning": "全国保底产卵周期",
-      "origin": "任务种子",
-      "section": "§4"
+      "meaning": "全国兜底保底周期",
+      "origin": "本文求得",
+      "section": "§4",
+      "pack": "#71",
+      "basis": "§3.3：与 K_CITY、K_ERA_STEP、N_START_EGGS 联动后九个检查点全部入带；区间是联动调整其他参数后仍有可行解的范围，单独改动的影响见 §3.6",
+      "seed": 10
     },
     "K_CITY": {
       "value": 12,
@@ -29,9 +49,26 @@
         18
       ],
       "unit": "标准速度回合",
-      "meaning": "按城保底产卵周期（候选形式）",
+      "meaning": "按城保底的起始周期",
       "origin": "任务种子",
-      "section": "§4"
+      "section": "§4",
+      "pack": "#71",
+      "basis": "§3.3，与 K_ERA_STEP 联动",
+      "seed": 12
+    },
+    "K_ERA_STEP": {
+      "value": 8,
+      "range": [
+        4,
+        8
+      ],
+      "unit": "回合/时代",
+      "meaning": "按城保底周期每过一个时代增加的回合数",
+      "origin": "本文求得",
+      "section": "§4",
+      "pack": "#71",
+      "basis": "§3.3：晚期城数增多后拉长按城周期，压住后期人口；时代换档回合是模型默认",
+      "seed": null
     },
     "H_HATCH": {
       "value": 40,
@@ -42,7 +79,10 @@
       "unit": "孵化进度",
       "meaning": "孵化一枚龙卵所需进度",
       "origin": "任务种子",
-      "section": "§4"
+      "section": "§4",
+      "pack": "#71",
+      "basis": "§3.6 敏感度",
+      "seed": 40
     },
     "R_OVERFLOW": {
       "value": 1,
@@ -53,7 +93,10 @@
       "unit": "进度/溢出点/回合",
       "meaning": "每点溢出宜居度每回合折算的孵化进度",
       "origin": "任务种子",
-      "section": "§4"
+      "section": "§4",
+      "pack": "#71",
+      "basis": "§3.6 敏感度",
+      "seed": 1
     },
     "A_ARENA": {
       "value": 0.5,
@@ -62,31 +105,68 @@
         1.0
       ],
       "unit": "比例",
-      "meaning": "极限竞技场对本城宜居度供给与转化率的增强",
+      "meaning": "极限竞技场对宜居度供给与转化率的增强",
       "origin": "任务种子",
-      "section": "§5"
+      "section": "§5",
+      "pack": "#72",
+      "basis": "§3.5 取法对比",
+      "seed": 0.5
+    },
+    "R_ARENA": {
+      "value": 6,
+      "range": [
+        3,
+        9
+      ],
+      "unit": "格",
+      "meaning": "极限竞技场辐射半径",
+      "origin": "本文求得",
+      "section": "§5",
+      "pack": "#72",
+      "basis": "官方 Colosseum 的 RegionalRange 为 6；§3.5 覆盖表",
+      "seed": null
+    },
+    "POP_OVER_HOUSING": {
+      "value": 3,
+      "range": [
+        0,
+        6
+      ],
+      "unit": "人口",
+      "meaning": "撤掉每人口补粮的起点：住房之上多少人口",
+      "origin": "模型默认",
+      "section": "§4",
+      "pack": "#71",
+      "basis": "只决定备选回落机制的起点，对人口曲线无影响；§2.4",
+      "seed": null
     },
     "GROWTH_STOP_PCT": {
-      "value": 100,
+      "value": 220,
       "range": [
-        100,
-        150
+        215,
+        300
       ],
       "unit": "%",
       "meaning": "自然食物增长被抑制的幅度",
-      "origin": "模型默认",
-      "section": "§4"
+      "origin": "本文求得",
+      "section": "§4",
+      "pack": "#71",
+      "basis": "官方库增长修正最坏叠加 +115%，加 100 为 215，取 220；§2.2",
+      "seed": 100
     },
     "FOOD_PER_POP": {
       "value": 2,
       "range": [
-        1,
-        3
+        2,
+        2
       ],
       "unit": "食物/人口/回合",
-      "meaning": "每人口每回合的食物消耗；数据层按同值给每人口补食物，使雪地城余粮不为负",
-      "origin": "模型默认",
-      "section": "§4"
+      "meaning": "数据层按人口补的食物，等于官方每人口消耗",
+      "origin": "实测",
+      "section": "§4",
+      "pack": "#71",
+      "basis": "P3 实测 +2 粮/人口生效且存读档后保持；E8",
+      "seed": 2
     },
     "G_WW": {
       "value": 2,
@@ -97,7 +177,10 @@
       "unit": "金币/回合/件",
       "meaning": "世界奇观每件保管金",
       "origin": "任务种子",
-      "section": "§5"
+      "section": "§5",
+      "pack": "#72",
+      "basis": "§4.1 固定值",
+      "seed": 2
     },
     "G_NW": {
       "value": 2,
@@ -108,7 +191,10 @@
       "unit": "金币/回合/件",
       "meaning": "自然奇观每件保管金",
       "origin": "任务种子",
-      "section": "§5"
+      "section": "§5",
+      "pack": "#72",
+      "basis": "§4.1 固定值",
+      "seed": 2
     },
     "G_GW": {
       "value": 1,
@@ -119,7 +205,10 @@
       "unit": "金币/回合/件",
       "meaning": "巨作每件保管金",
       "origin": "任务种子",
-      "section": "§5"
+      "section": "§5",
+      "pack": "#72",
+      "basis": "§4.1 固定值；§4.5 防套利",
+      "seed": 1
     },
     "G_RELIC": {
       "value": 2,
@@ -130,7 +219,10 @@
       "unit": "金币/回合/件",
       "meaning": "遗物每件保管金",
       "origin": "任务种子",
-      "section": "§5"
+      "section": "§5",
+      "pack": "#72",
+      "basis": "§4.1 固定值",
+      "seed": 2
     },
     "G_ARTIFACT": {
       "value": 1,
@@ -141,18 +233,24 @@
       "unit": "金币/回合/件",
       "meaning": "文物每件保管金",
       "origin": "任务种子",
-      "section": "§5"
+      "section": "§5",
+      "pack": "#72",
+      "basis": "§4.1 固定值",
+      "seed": 1
     },
     "CAP_BRANCH": {
-      "value": 8,
+      "value": 4,
       "range": [
-        6,
-        15
+        3,
+        8
       ],
       "unit": "金币/回合/分部",
       "meaning": "单个分部每回合保管金上限",
-      "origin": "任务种子",
-      "section": "§5"
+      "origin": "本文求得",
+      "section": "§5",
+      "pack": "#72",
+      "basis": "§4.3：与安达尔上限加成相加后不超过第 120 回合的允许值",
+      "seed": 8
     },
     "TIER_N": {
       "value": 4,
@@ -161,9 +259,12 @@
         6
       ],
       "unit": "件",
-      "meaning": "边际档位宽度：每 TIER_N 件为一档，满额、半额、四分之一额依次递减",
+      "meaning": "边际档位宽度",
       "origin": "模型默认",
-      "section": "§5"
+      "section": "§5",
+      "pack": "#72",
+      "basis": "§4.1 边际收入表",
+      "seed": 4
     },
     "C_BRANCH_OPEN": {
       "value": 100,
@@ -174,29 +275,38 @@
       "unit": "金币",
       "meaning": "开设分部的一次性补贴费用",
       "origin": "模型默认",
-      "section": "§5"
+      "section": "§5",
+      "pack": "#72",
+      "basis": "§4.7：满上限的分部回本 25 回合",
+      "seed": 100
     },
     "ANDAR_ITEM_PLUS": {
-      "value": 1,
+      "value": 0.5,
       "range": [
         0,
-        2
+        1
       ],
       "unit": "金币/回合/件",
       "meaning": "安达尔的单件保管金加成",
-      "origin": "任务种子",
-      "section": "§8"
+      "origin": "本文求得",
+      "section": "§8",
+      "pack": "#75",
+      "basis": "§4.6：与上限加成合用，总收入不超过底座 1.5 倍",
+      "seed": 1
     },
     "ANDAR_CAP_PLUS": {
-      "value": 4,
+      "value": 2,
       "range": [
-        2,
-        8
+        0,
+        4
       ],
       "unit": "金币/回合/分部",
       "meaning": "安达尔的单分部上限加成",
-      "origin": "任务种子",
-      "section": "§8"
+      "origin": "本文求得",
+      "section": "§8",
+      "pack": "#75",
+      "basis": "§4.6：上限倍数 1.5",
+      "seed": 4
     },
     "ANDAR_INTEREST": {
       "value": 0.1,
@@ -205,9 +315,12 @@
         0.25
       ],
       "unit": "比例",
-      "meaning": "放贷利差：占本金的比例，借款期内一次性计入",
+      "meaning": "放贷利差",
       "origin": "模型默认",
-      "section": "§8"
+      "section": "§8",
+      "pack": "#75",
+      "basis": "§4.7 盈亏平衡违约概率",
+      "seed": 0.1
     },
     "ANDAR_DEFAULT_CS": {
       "value": 5,
@@ -218,7 +331,10 @@
       "unit": "战斗力",
       "meaning": "全额追讨时对违约国的战斗力加成",
       "origin": "模型默认",
-      "section": "§8"
+      "section": "§8",
+      "pack": "#75",
+      "basis": "缺实测，T13 复测",
+      "seed": 5
     },
     "CS_DRAGON_DELTA": {
       "value": 8,
@@ -229,7 +345,10 @@
       "unit": "战斗力",
       "meaning": "纯血巨龙相对同时代基准近战单位的战力差",
       "origin": "任务种子",
-      "section": "§6"
+      "section": "§6",
+      "pack": "#73",
+      "basis": "§5.1 战力阶梯",
+      "seed": 8
     },
     "STIM_CS": {
       "value": 7,
@@ -240,7 +359,10 @@
       "unit": "战斗力",
       "meaning": "增效剂战斗力加成",
       "origin": "任务种子",
-      "section": "§6"
+      "section": "§6",
+      "pack": "#73",
+      "basis": "§5.1：Boss 战力差须大于龙加增效剂",
+      "seed": 7
     },
     "STIM_MOVE": {
       "value": 1,
@@ -251,7 +373,10 @@
       "unit": "移动力",
       "meaning": "增效剂移动力加成",
       "origin": "模型默认",
-      "section": "§6"
+      "section": "§6",
+      "pack": "#73",
+      "basis": "缺实测",
+      "seed": 1
     },
     "STIM_TURNS": {
       "value": 3,
@@ -262,7 +387,10 @@
       "unit": "标准速度回合",
       "meaning": "增效剂持续回合",
       "origin": "任务种子",
-      "section": "§6"
+      "section": "§6",
+      "pack": "#73",
+      "basis": "§5.2 注入时机",
+      "seed": 3
     },
     "STIM_COOLDOWN": {
       "value": 10,
@@ -273,7 +401,10 @@
       "unit": "标准速度回合",
       "meaning": "增效剂冷却回合，自注入起算",
       "origin": "任务种子",
-      "section": "§6"
+      "section": "§6",
+      "pack": "#73",
+      "basis": "§5.2 注入时机",
+      "seed": 10
     },
     "STIM_COST_PER_DRAGON": {
       "value": 40,
@@ -284,7 +415,10 @@
       "unit": "金币",
       "meaning": "每个龙形态单位的增效剂成本",
       "origin": "模型默认",
-      "section": "§6"
+      "section": "§6",
+      "pack": "#73",
+      "basis": "§5.4 成本表",
+      "seed": 40
     },
     "WAVE_INTERVAL": {
       "value": 2,
@@ -295,7 +429,10 @@
       "unit": "标准速度回合",
       "meaning": "分波刷怪间隔",
       "origin": "任务种子",
-      "section": "§7"
+      "section": "§7",
+      "pack": "#74",
+      "basis": "§5.1 分波节奏",
+      "seed": 2
     },
     "WAVE_COUNT": {
       "value": 4,
@@ -306,62 +443,80 @@
       "unit": "波",
       "meaning": "分波刷怪波数",
       "origin": "任务种子",
-      "section": "§7"
+      "section": "§7",
+      "pack": "#74",
+      "basis": "§5.1 分波节奏",
+      "seed": 4
     },
     "WAVE_SIZE": {
-      "value": 3,
+      "value": 2,
       "range": [
-        2,
-        5
+        1,
+        4
       ],
       "unit": "个/波",
       "meaning": "每波怪群数量",
-      "origin": "模型默认",
-      "section": "§7"
+      "origin": "本文求得",
+      "section": "§7",
+      "pack": "#74",
+      "basis": "§5.2：在 D_min 与损失目标内取得",
+      "seed": 3
     },
     "MONSTER_CS_DELTA": {
-      "value": 4,
+      "value": 0,
       "range": [
-        0,
-        8
+        -2,
+        6
       ],
       "unit": "战斗力",
       "meaning": "怪群相对同时代基准近战单位的战力差",
-      "origin": "模型默认",
-      "section": "§7"
+      "origin": "本文求得",
+      "section": "§7",
+      "pack": "#74",
+      "basis": "§5.2：与怪群数量一起取得",
+      "seed": 4
     },
     "BOSS_PHASES": {
-      "value": 3,
+      "value": 2,
       "range": [
         2,
         4
       ],
       "unit": "阶段",
-      "meaning": "Boss 阶段数，每阶段一个满血单位",
-      "origin": "任务种子",
-      "section": "§7"
+      "meaning": "Boss 阶段数",
+      "origin": "本文求得",
+      "section": "§7",
+      "pack": "#74",
+      "basis": "§5.2：Boss 战力提高后，用阶段数控制兵力门槛",
+      "seed": 3
     },
     "BOSS_CS_DELTA": {
-      "value": 12,
+      "value": 19,
       "range": [
-        8,
-        16
+        16,
+        24
       ],
       "unit": "战斗力",
       "meaning": "Boss 相对同时代基准近战单位的战力差",
-      "origin": "任务种子",
-      "section": "§7"
+      "origin": "本文求得",
+      "section": "§7",
+      "pack": "#74",
+      "basis": "§5.1：大于龙加增效剂；§5.2 满足 D_min",
+      "seed": 12
     },
     "BOSS_HEAL": {
-      "value": 20,
+      "value": 10,
       "range": [
-        10,
+        0,
         30
       ],
       "unit": "生命/回合",
       "meaning": "Boss 每回合回血",
-      "origin": "任务种子",
-      "section": "§7"
+      "origin": "本文求得",
+      "section": "§7",
+      "pack": "#74",
+      "basis": "§5.2：与阶段数一起取得",
+      "seed": 20
     },
     "SACRIFICE_YIELD_PER_EGG": {
       "value": 1.0,
@@ -372,7 +527,10 @@
       "unit": "%/枚",
       "meaning": "每献祭一枚龙卵的终局生产力与科研加成",
       "origin": "模型默认",
-      "section": "§7"
+      "section": "§7",
+      "pack": "#74",
+      "basis": "§5.5",
+      "seed": 1.0
     },
     "SACRIFICE_CAP": {
       "value": 50,
@@ -383,18 +541,38 @@
       "unit": "%",
       "meaning": "献祭回报封顶",
       "origin": "模型默认",
-      "section": "§7"
+      "section": "§7",
+      "pack": "#74",
+      "basis": "§5.5",
+      "seed": 50
     },
     "HERAGOR_SCI_PER_POP_STEP": {
-      "value": 2,
+      "value": 4,
       "range": [
-        1,
-        4
+        2,
+        6
       ],
       "unit": "%/每10人口",
       "meaning": "赫拉戈尔每满 10 人口的科研加成",
       "origin": "模型默认",
-      "section": "§8"
+      "section": "§8",
+      "pack": "#76",
+      "basis": "§5.6：第 180 回合约 +28%",
+      "seed": 2
+    },
+    "HERAGOR_SCI_CAP": {
+      "value": 40,
+      "range": [
+        20,
+        60
+      ],
+      "unit": "%",
+      "meaning": "赫拉戈尔人口科研加成封顶",
+      "origin": "模型默认",
+      "section": "§8",
+      "pack": "#76",
+      "basis": "§5.6",
+      "seed": null
     },
     "HERAGOR_SPACE_PER_EGG": {
       "value": 5,
@@ -405,7 +583,10 @@
       "unit": "%/枚",
       "meaning": "每枚献祭龙卵的太空项目生产力加成",
       "origin": "模型默认",
-      "section": "§8"
+      "section": "§8",
+      "pack": "#76",
+      "basis": "§5.5",
+      "seed": 5
     },
     "HERAGOR_SPACE_CAP": {
       "value": 100,
@@ -416,29 +597,38 @@
       "unit": "%",
       "meaning": "太空项目生产力加成封顶",
       "origin": "模型默认",
-      "section": "§8"
+      "section": "§8",
+      "pack": "#76",
+      "basis": "§5.5",
+      "seed": 100
     },
     "ECSTATIC_PRESSURE_PCT": {
-      "value": 50,
+      "value": 100,
       "range": [
         50,
-        100
+        150
       ],
       "unit": "%",
-      "meaning": "欣喜若狂城市的宗教压力增幅",
-      "origin": "任务种子",
-      "section": "§9"
+      "meaning": "欣喜若狂城市作为源城的宗教压力输出增幅",
+      "origin": "本文求得",
+      "section": "§9",
+      "pack": "#78",
+      "basis": "§5.7：压力修正只放大源城自己的输出，翻倍后 8 个信徒的源城多出约 73% 的自然流入",
+      "seed": 50
     },
     "FESTIVAL_PULSE": {
-      "value": 150,
+      "value": 200,
       "range": [
         100,
         300
       ],
       "unit": "压力",
-      "meaning": "神圣祭典单次压力脉冲",
-      "origin": "任务种子",
-      "section": "§9"
+      "meaning": "神圣祭典单次压力脉冲（对范围内每座城）",
+      "origin": "本文求得",
+      "section": "§9",
+      "pack": "#78",
+      "basis": "§5.7：低于一次战斗胜利（250），单次小于典型翻盘差距",
+      "seed": 150
     },
     "FESTIVAL_RANGE": {
       "value": 6,
@@ -449,7 +639,10 @@
       "unit": "格",
       "meaning": "神圣祭典作用范围",
       "origin": "任务种子",
-      "section": "§9"
+      "section": "§9",
+      "pack": "#78",
+      "basis": "与官方战斗胜利压力范围 6 格一致",
+      "seed": 6
     },
     "FESTIVAL_COOLDOWN": {
       "value": 20,
@@ -460,18 +653,24 @@
       "unit": "标准速度回合",
       "meaning": "同城祭典冷却",
       "origin": "模型默认",
-      "section": "§9"
+      "section": "§9",
+      "pack": "#78",
+      "basis": "§5.7 翻盘回合表",
+      "seed": 20
     },
     "ENYA_TOURISM_PER_OVERFLOW": {
-      "value": 1,
+      "value": 3,
       "range": [
-        0.5,
-        3
+        1,
+        4
       ],
       "unit": "旅游/溢出点/回合",
-      "meaning": "恩雅每点溢出宜居度折算的旅游（文化同值）",
+      "meaning": "恩雅每点溢出宜居度折算的旅游",
       "origin": "模型默认",
-      "section": "§8"
+      "section": "§8",
+      "pack": "#77",
+      "basis": "§5.8：使第 180 回合的恩雅旅游接近 AI 中位数",
+      "seed": 1
     },
     "ENYA_BRANCH_TOURISM_PCT": {
       "value": 25,
@@ -482,114 +681,84 @@
       "unit": "%",
       "meaning": "建有分部的外国对恩雅的单向旅游业绩修正",
       "origin": "任务种子",
-      "section": "§8"
+      "section": "§8",
+      "pack": "#77",
+      "basis": "官方开放边界与国际商路的旅游加成均为 25%",
+      "seed": 25
     }
   },
   "assumptions": [
     {
-      "id": "A_GROWTH_FORMULA",
-      "probe": "P1",
-      "status": "未实测",
-      "affects": "§2.1",
-      "text": "增长阈值 = floor(CITY_GROWTH_THRESHOLD + CITY_GROWTH_MULTIPLIER × (人口−1) + (人口−1)^CITY_GROWTH_EXPONENT)；标准速度，其他速度的缩放系数未验证。"
+      "id": "A1",
+      "text": "增长门槛、每人口耗 2 粮、饥荒重置、增长修正相加、住房档、需求宜居度与心情分档、近战伤害公式",
+      "status": "已核实",
+      "evidence": "E1–E8（§1.2）"
     },
     {
-      "id": "A_OVERALL_ADDITIVE",
-      "probe": "P2",
-      "status": "未实测",
-      "affects": "§2.3、§3",
-      "text": "食物增量 = 余粮 × 总增长修正；总增长修正 = 住房档 × (1 + 宜居度% + 其他%) × 占领修正，其中 GROWTH_STOP_PCT 计入其他%，各项相加后再相乘。"
+      "id": "A2",
+      "text": "负余粮不被增长修正缩放",
+      "status": "已核实",
+      "evidence": "E5；P2 读数"
     },
     {
-      "id": "A_NEG_SURPLUS",
-      "probe": "P2",
-      "status": "未实测",
-      "affects": "§2.3",
-      "text": "总增长修正对负余粮是否同样生效（−100% 把负余粮归零还是不改变）尚未确定；模型按「只作用于正余粮」计算增长残余。"
+      "id": "A3",
+      "text": "塔尔隆德城的宜居度供给表（每城点数随回合）",
+      "status": "开放",
+      "evidence": "AI 城实测中位数只有第 81/120/180 回合；塔尔隆德参考打法的供给取模型默认，§3.6 给敏感度，复测见 T5"
     },
     {
-      "id": "A_HOUSING_TIERS",
-      "probe": "P3",
-      "status": "未实测",
-      "affects": "§2.1、§3",
-      "text": "住房余量档：≥2 为 100%，1 为 50%，0 为 25%，−4 及以下为 0；0 与 −4 之间按线性插值，真实中间档未验证。"
+      "id": "A4",
+      "text": "按城保底周期的时代换档回合（第 45/90/130/165 回合）",
+      "status": "开放",
+      "evidence": "模型默认；实现包按玩家当前时代取，§3.2；复测并入 T5 的人口曲线对照"
     },
     {
-      "id": "A_STARVATION",
-      "probe": "P1",
-      "status": "未实测",
-      "affects": "§2.2",
-      "text": "存粮耗尽后每回合负余粮掉人口的重置值与掉人口时的忠诚度变化（IDENTITY_PER_TURN_FROM_STARVATION = −4/回合）待记录。"
+      "id": "A5",
+      "text": "分部数随回合的上限（第 60/100/140/180 回合 1/3/5/7 个）",
+      "status": "开放",
+      "evidence": "情景假设；§4.4 给分部数不等式，复测见 T9"
     },
     {
-      "id": "A_AMENITY_NEED",
-      "probe": "P4",
-      "status": "未实测",
-      "affects": "§2.4、§3",
-      "text": "需求宜居度 = floor((人口−1) / CITY_POP_PER_AMENITY)；宜居度分 = 供给 − 需求；欣喜若狂自分 5 起，溢出点 = max(0, 分 − 5)。"
+      "id": "A6",
+      "text": "分波刷怪规则（龙每回合攻击一次、怪群与 Boss 打血量最低的龙、血量低于 35 的龙不出击）",
+      "status": "开放",
+      "evidence": "模型默认；复测见 T11"
     },
     {
-      "id": "A_DAMAGE_FORMULA",
-      "probe": "P6",
-      "status": "未实测",
-      "affects": "§5",
-      "text": "伤害 = floor((COMBAT_BASE_DAMAGE + U{0..COMBAT_MAX_EXTRA_DAMAGE}) × exp(COMBAT_POWER_SCALING × 战力差))，限幅 [1,100]；每损失 100 点生命战斗力下降 COMBAT_WOUNDED_DAMAGE_MULTIPLIER。"
+      "id": "A7",
+      "text": "恩雅欣喜若狂城数随回合（第 60/100/140/180 回合 1/3/5/7 座）",
+      "status": "开放",
+      "evidence": "情景假设；§5.8，复测见 T15"
     },
     {
-      "id": "A_BENCH_CS",
-      "probe": "P6",
-      "status": "未实测",
-      "affects": "§5",
-      "text": "基准战力为同时代基准近战单位（战士 20、剑士 35、重装步兵 45、火枪手 55、线列步兵 65、步兵 75、机械化步兵 85）；巨龙、怪群、Boss 各自加差值，战斗只取决于战力差。"
+      "id": "A8",
+      "text": "竞技场所在城占比与每城占格 24",
+      "status": "开放",
+      "evidence": "模型默认；§3.5 覆盖表，复测见 T6"
     },
     {
-      "id": "A_PRESSURE_BASE",
-      "probe": "P5",
-      "status": "未实测",
-      "affects": "§6.4",
-      "text": "每个信徒每回合对邻近城的被动压力 P_FOLLOWER 取 1；AddReligiousPressure 的数值与被动压力同单位，修正 PRESSURE_50/100 为加算百分比。"
-    },
-    {
-      "id": "A_ARENA_APPLICATION",
-      "probe": "P4",
-      "status": "模型选择",
-      "affects": "§3.1",
-      "text": "A_ARENA 同时放大有竞技场城市的竞技场宜居度供给与溢出转化率；§3.1 给出无增强、仅供给、仅转化、两者皆有四种取法的对照。"
-    },
-    {
-      "id": "A_SETTLER_TAX",
-      "probe": "P8",
-      "status": "模型选择",
-      "affects": "§3",
-      "text": "建新城消耗开拓者的 1 人口（Units.PopulationCost = 1）；塔尔隆德无法自然回补，建城时从人口最多的城扣 1 人口、新城 1 人口，总人口不变；普通文明的新城 1 人口作净增，源城回补不计成本。"
-    },
-    {
-      "id": "A_BASELINE_CIV",
-      "probe": "P8",
-      "status": "未实测",
-      "affects": "§3",
-      "text": "普通文明基线由 scenario 的建城回合、净余粮、住房档模拟得出；P8 存档快照得到真实值后写入 baseline_civ.measured_checkpoints，模型改用实测值。"
-    },
-    {
-      "id": "A_BOSS_ARMY",
-      "probe": "P6",
-      "status": "未实测",
-      "affects": "§5.2",
-      "text": "龙军每回合每单位攻击一次，生命低于 35 休整，休整与未攻击单位每回合回复 15；Boss 与怪群每回合各攻击生命最低的龙一次；Boss 每阶段满血，击杀即换下一阶段。"
-    },
-    {
-      "id": "A_BRANCH_COUNT",
-      "probe": "P8",
-      "status": "未实测",
-      "affects": "§4",
-      "text": "目标外国城的奇观、巨作、遗物、文物数取 scenario 的三类样本；真实分布由 P8 在存档上统计。"
+      "id": "A9",
+      "text": "放贷期限、违约概率、回收率与还款占债务国毛收入比例",
+      "status": "开放",
+      "evidence": "情景假设；§4.7，复测见 T13"
     }
   ],
   "scenario": {
     "horizon": 200,
     "checkpoints": [
-      40,
-      80,
+      23,
+      41,
+      60,
+      81,
+      100,
+      120,
+      140,
+      160,
+      180
+    ],
+    "band_turns": [
+      41,
+      81,
       120,
       180
     ],
@@ -597,55 +766,33 @@
       1,
       12,
       22,
-      32,
-      45,
-      58,
-      72,
-      86,
-      100,
-      115
+      35,
+      52,
+      90,
+      110,
+      150,
+      158
     ],
-    "baseline_city": {
-      "surplus_by_age": [
-        [
-          0,
-          3
-        ],
-        [
-          30,
-          4
-        ],
-        [
-          70,
-          5
-        ],
-        [
-          120,
-          6
-        ]
-      ],
-      "note": "净余粮（已扣消耗），按城龄分段取值"
-    },
     "housing_by_turn": [
       [
         0,
         4
       ],
       [
-        60,
-        6
+        40,
+        5
       ],
       [
-        100,
-        9
+        81,
+        7
       ],
       [
-        140,
-        12
+        120,
+        10
       ],
       [
         180,
-        15
+        12
       ]
     ],
     "amenity_supply_by_turn": [
@@ -654,40 +801,43 @@
         1
       ],
       [
-        40,
+        41,
         3
       ],
       [
-        80,
-        7
+        81,
+        5
       ],
       [
         120,
-        11
+        6
       ],
       [
         180,
-        15
+        8
       ]
     ],
-    "arena_share_by_turn": [
-      [
-        0,
-        0.0
+    "arena": {
+      "host_fraction_by_turn": [
+        [
+          0,
+          0.0
+        ],
+        [
+          60,
+          0.2
+        ],
+        [
+          120,
+          0.35
+        ],
+        [
+          180,
+          0.5
+        ]
       ],
-      [
-        60,
-        0.2
-      ],
-      [
-        120,
-        0.5
-      ],
-      [
-        180,
-        0.7
-      ]
-    ],
+      "tiles_per_city": 24
+    },
     "overflow_min_city_age": 20,
     "ecstatic_min_score": 5,
     "speeds": [
@@ -701,114 +851,81 @@
       0.25,
       0.5
     ],
+    "bank_start_turn": 80,
     "coming_of_age_turns": [
       120,
       150,
       180
     ],
-    "baseline_economy_by_turn": {
-      "gpt": [
-        [
-          0,
-          3
-        ],
-        [
-          40,
-          10
-        ],
-        [
-          80,
-          35
-        ],
-        [
-          120,
-          75
-        ],
-        [
-          180,
-          150
-        ]
+    "floor_forms": {
+      "chosen": "combined",
+      "early_turns_max": 41,
+      "era_turns": [
+        0,
+        45,
+        90,
+        130,
+        165
       ],
-      "science": [
-        [
-          0,
-          2
-        ],
-        [
-          40,
-          15
-        ],
-        [
-          80,
-          60
-        ],
-        [
-          120,
-          140
-        ],
-        [
-          180,
-          300
-        ]
+      "city_turns_tall": [
+        1,
+        12,
+        22,
+        35,
+        52
       ],
-      "tourism": [
-        [
-          0,
-          0
-        ],
-        [
-          40,
-          0
-        ],
-        [
-          80,
-          10
-        ],
-        [
-          120,
-          40
-        ],
-        [
-          180,
-          150
-        ]
-      ]
+      "city_turns_wide": [
+        1,
+        10,
+        19,
+        28,
+        38,
+        50,
+        64,
+        80,
+        95,
+        110,
+        125,
+        140
+      ],
+      "empire": {
+        "label": "全国每 K_EGG 回合 1 枚",
+        "params": {
+          "K_EGG": 4,
+          "N_START_EGGS": 0,
+          "K_CITY": 12,
+          "K_ERA_STEP": 0
+        }
+      },
+      "city": {
+        "label": "按城每 K_CITY 回合每城 1 枚",
+        "params": {
+          "K_EGG": 10,
+          "N_START_EGGS": 3,
+          "K_CITY": 16,
+          "K_ERA_STEP": 0
+        }
+      },
+      "era": {
+        "label": "按城保底，周期随时代拉长",
+        "params": {
+          "K_EGG": 10,
+          "N_START_EGGS": 1,
+          "K_CITY": 10,
+          "K_ERA_STEP": 5
+        }
+      },
+      "combined": {
+        "label": "全国兜底加按城保底，周期随时代拉长",
+        "params": {
+          "K_EGG": 15,
+          "N_START_EGGS": 1,
+          "K_CITY": 12,
+          "K_ERA_STEP": 8
+        }
+      }
     },
     "custody": {
-      "target_cities": [
-        {
-          "name": "早期小城",
-          "ww": 0,
-          "nw": 0,
-          "gw": 1,
-          "relic": 0,
-          "artifact": 0
-        },
-        {
-          "name": "中期奇观城",
-          "ww": 2,
-          "nw": 1,
-          "gw": 3,
-          "relic": 0,
-          "artifact": 1
-        },
-        {
-          "name": "后期文化城",
-          "ww": 3,
-          "nw": 1,
-          "gw": 6,
-          "relic": 1,
-          "artifact": 2
-        },
-        {
-          "name": "极端堆叠城",
-          "ww": 6,
-          "nw": 2,
-          "gw": 12,
-          "relic": 3,
-          "artifact": 6
-        }
-      ],
       "branches_by_turn": [
         [
           0,
@@ -831,8 +948,40 @@
           7
         ]
       ],
-      "sample_branch": "后期文化城",
-      "loan_principal": 300
+      "designed_profiles": [
+        {
+          "name": "玩家堆叠城（13 件）",
+          "ww": 3,
+          "nw": 1,
+          "gw": 6,
+          "relic": 1,
+          "artifact": 2
+        },
+        {
+          "name": "极端堆叠城（29 件）",
+          "ww": 6,
+          "nw": 2,
+          "gw": 12,
+          "relic": 3,
+          "artifact": 6
+        }
+      ],
+      "loan": {
+        "principal": 300,
+        "term_turns": 30,
+        "default_probabilities": [
+          0.0,
+          0.1,
+          0.25,
+          0.5
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.5
+        ],
+        "mean_unpaid_fraction": 0.5,
+        "payment_share_of_debtor_gpt": 0.25
+      }
     },
     "combat": {
       "era_order": [
@@ -843,28 +992,6 @@
         "ERA_MODERN",
         "ERA_INFORMATION"
       ],
-      "duels": [
-        [
-          20,
-          20
-        ],
-        [
-          50,
-          35
-        ],
-        [
-          35,
-          50
-        ],
-        [
-          130,
-          85
-        ]
-      ],
-      "wounded_hp": [
-        100,
-        50
-      ],
       "dragon_ready_hp": 35,
       "heal_per_turn": 15,
       "max_turns": 80,
@@ -873,14 +1000,14 @@
       "win_probability": 0.9,
       "max_dragons": 30,
       "grid_dragon_delta": [
-        5,
+        6,
         8,
-        12
+        10
       ],
       "grid_boss_delta": [
-        8,
-        12,
-        16
+        19,
+        21,
+        23
       ]
     },
     "space": {
@@ -902,16 +1029,52 @@
     "heragor": {
       "pop_step": 10
     },
+    "edge_cases": [
+      {
+        "id": "snow",
+        "label": "无粮雪地城",
+        "food_before": 2,
+        "food_after": 2,
+        "pop": 12,
+        "cap": 8
+      },
+      {
+        "id": "captured",
+        "label": "占领的肥沃城",
+        "food_before": 14,
+        "food_after": 14,
+        "pop": 12,
+        "cap": 8
+      },
+      {
+        "id": "trade",
+        "label": "雪地城加商路或城邦粮 +3",
+        "food_before": 5,
+        "food_after": 5,
+        "pop": 12,
+        "cap": 8
+      },
+      {
+        "id": "drought",
+        "label": "肥沃城的农场被干旱劫掠或被围城占格",
+        "food_before": 14,
+        "food_after": 2,
+        "pop": 12,
+        "cap": 8
+      }
+    ],
     "festival": {
-      "followers": [
-        5,
-        10,
-        20
+      "natural_intake_per_turn": 11,
+      "typical_majority_gap": 520,
+      "festival_cities_in_range": [
+        1,
+        2,
+        3
       ],
-      "ecstatic_cities": [
-        3,
-        6,
-        10
+      "source_followers": [
+        4,
+        8,
+        12
       ]
     },
     "enya": {
@@ -936,18 +1099,36 @@
           180,
           7
         ]
-      ]
+      ],
+      "foreign_civs": 5
     },
-    "pressure_per_follower": 1,
     "thresholds": {
-      "population_ratio_low": 0.8,
-      "population_ratio_high": 1.4,
-      "custody_share_of_gpt_max": 0.35
+      "population_ratio_low": 0.85,
+      "population_ratio_high": 1.0,
+      "custody_share_max_by_turn": [
+        [
+          0,
+          0.35
+        ],
+        [
+          120,
+          0.35
+        ],
+        [
+          180,
+          0.5
+        ]
+      ],
+      "andar_total_ratio_max": 1.5,
+      "min_dragons_low": 4,
+      "min_dragons_high": 6,
+      "mean_lost_max": 2
     }
   },
   "baseline_civ": {
-    "measured_checkpoints": {},
-    "note": "P8 快照得到的各回合总人口写入此处，形如 {\"40\": 14}；非空时 balance_model.py 以此代替模拟值"
+    "source": "research/baseline-180.tsv, research/baseline-snapshot.json",
+    "statistic": "median over the five AI leaders (observer seat excluded)",
+    "note": "the population, science, culture, gold, tourism and city-level reference values are read from the research files by balance_model.py"
   },
   "engine": {
     "meta": {
@@ -3142,6 +3323,113 @@
           "UnitType"
         ],
         "column": "PopulationCost"
+      }
+    }
+  },
+  "engine_ext": {
+    "growth_modifiers": {
+      "rows": [
+        {
+          "ModifierId": "COLONIALOFFICES_FOREIGNGROWTH",
+          "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_CITY_GROWTH",
+          "arguments": {
+            "Amount": 15
+          }
+        },
+        {
+          "ModifierId": "FERTILITY_RITES_GROWTH",
+          "ModifierType": "MODIFIER_ALL_CITIES_ADJUST_CITY_GROWTH",
+          "arguments": {
+            "Amount": 10
+          }
+        },
+        {
+          "ModifierId": "HANGING_GARDEN_ADDGROWTH",
+          "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_CITY_GROWTH",
+          "arguments": {
+            "Amount": 15
+          }
+        },
+        {
+          "ModifierId": "MINOR_CIV_PALENQUE_CAMPUS_GROWTH_BONUS",
+          "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_CITY_GROWTH",
+          "arguments": {
+            "Amount": 15
+          }
+        },
+        {
+          "ModifierId": "SURPLUS_LOGISTICS_EXTRA_GROWTH",
+          "ModifierType": "MODIFIER_SINGLE_CITY_ADJUST_CITY_GROWTH",
+          "arguments": {
+            "Amount": 20
+          }
+        },
+        {
+          "ModifierId": "WC_RES_CITY_GROWTH_BONUS",
+          "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_CITY_GROWTH",
+          "arguments": {
+            "Amount": 20
+          }
+        },
+        {
+          "ModifierId": "WC_RES_CITY_GROWTH_PENALTY",
+          "ModifierType": "MODIFIER_PLAYER_CITIES_ADJUST_CITY_GROWTH",
+          "arguments": {
+            "Amount": -20
+          }
+        }
+      ],
+      "source": {
+        "table": "Modifiers",
+        "joined": "ModifierArguments",
+        "filter": "ModifierType LIKE '%ADJUST_CITY_GROWTH%', official ids"
+      }
+    },
+    "drought": {
+      "events": {
+        "RANDOM_EVENT_DROUGHT_EXTREME": {
+          "terrains": [
+            "TERRAIN_GRASS",
+            "TERRAIN_GRASS_HILLS",
+            "TERRAIN_PLAINS",
+            "TERRAIN_PLAINS_HILLS"
+          ],
+          "pillaged_improvements": [
+            "IMPROVEMENT_CAMP",
+            "IMPROVEMENT_FARM",
+            "IMPROVEMENT_HACIENDA",
+            "IMPROVEMENT_MEKEWAP",
+            "IMPROVEMENT_MOUND",
+            "IMPROVEMENT_OUTBACK_STATION",
+            "IMPROVEMENT_PASTURE",
+            "IMPROVEMENT_PLANTATION",
+            "IMPROVEMENT_TERRACE_FARM"
+          ]
+        },
+        "RANDOM_EVENT_DROUGHT_MAJOR": {
+          "terrains": [
+            "TERRAIN_GRASS",
+            "TERRAIN_GRASS_HILLS",
+            "TERRAIN_PLAINS",
+            "TERRAIN_PLAINS_HILLS"
+          ],
+          "pillaged_improvements": [
+            "IMPROVEMENT_CAMP",
+            "IMPROVEMENT_FARM",
+            "IMPROVEMENT_HACIENDA",
+            "IMPROVEMENT_MEKEWAP",
+            "IMPROVEMENT_MOUND",
+            "IMPROVEMENT_OUTBACK_STATION",
+            "IMPROVEMENT_PASTURE",
+            "IMPROVEMENT_PLANTATION",
+            "IMPROVEMENT_TERRACE_FARM"
+          ]
+        }
+      },
+      "source": {
+        "table": "RandomEvents",
+        "joined": "RandomEvent_Terrains, RandomEvent_PillagedImprovements",
+        "filter": "EffectOperatorType = 'DROUGHT'"
       }
     }
   }

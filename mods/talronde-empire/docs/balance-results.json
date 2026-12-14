@@ -1,1223 +1,3906 @@
 {
- "version": "1.0",
- "engine": {
+ "version": "2.0",
+ "evidence": {
+  "rows": [
+   {
+    "id": "E1",
+    "title": "growth threshold",
+    "n": 13,
+    "ok": 13,
+    "max_abs_err": 0,
+    "detail": "pop 1,2,3,4,5,6,7,8,9,10,11,12,14"
+   },
+   {
+    "id": "E2",
+    "title": "consumption 2 per citizen",
+    "n": 44,
+    "ok": 44,
+    "max_abs_err": 0,
+    "detail": ""
+   },
+   {
+    "id": "E3",
+    "title": "starvation reset stock = threshold(new pop) + surplus",
+    "n": 2,
+    "ok": 2,
+    "max_abs_err": 0,
+    "detail": ""
+   },
+   {
+    "id": "E4",
+    "title": "housing multiplier tiers",
+    "n": 68,
+    "ok": 68,
+    "max_abs_err": 0,
+    "detail": ""
+   },
+   {
+    "id": "E5",
+    "title": "total growth modifier = housing x max(0, 1 + sum)",
+    "n": 68,
+    "ok": 68,
+    "max_abs_err": 0.0016,
+    "detail": "tolerance 0.005 (fixed-point steps)"
+   },
+   {
+    "id": "E6",
+    "title": "needed amenities = ceil(pop/2); mood band from score",
+    "n": 16,
+    "ok": 16,
+    "max_abs_err": 0,
+    "detail": ""
+   },
+   {
+    "id": "E7",
+    "title": "damage floor(30 exp(0.04 delta))",
+    "n": 16,
+    "ok": 11,
+    "max_abs_err": 1,
+    "detail": "exact matches; every miss is 1 point"
+   },
+   {
+    "id": "E8",
+    "title": "FOOD_PER_POP makes surplus independent of population",
+    "n": 1,
+    "ok": 1,
+    "max_abs_err": 0,
+    "detail": ""
+   },
+   {
+    "id": "E9",
+    "title": "loyalty per turn with negative food, same population",
+    "n": 1,
+    "ok": 1,
+    "max_abs_err": 0,
+    "detail": "official IDENTITY_PER_TURN_FROM_STARVATION = -4"
+   }
+  ],
+  "tables": {
+   "thresholds": [
+    {
+     "pop": 1,
+     "measured": 15,
+     "model": 15
+    },
+    {
+     "pop": 2,
+     "measured": 24,
+     "model": 24
+    },
+    {
+     "pop": 3,
+     "measured": 33,
+     "model": 33
+    },
+    {
+     "pop": 4,
+     "measured": 44,
+     "model": 44
+    },
+    {
+     "pop": 5,
+     "measured": 55,
+     "model": 55
+    },
+    {
+     "pop": 6,
+     "measured": 66,
+     "model": 66
+    },
+    {
+     "pop": 7,
+     "measured": 77,
+     "model": 77
+    },
+    {
+     "pop": 8,
+     "measured": 89,
+     "model": 89
+    },
+    {
+     "pop": 9,
+     "measured": 101,
+     "model": 101
+    },
+    {
+     "pop": 10,
+     "measured": 114,
+     "model": 114
+    },
+    {
+     "pop": 11,
+     "measured": 126,
+     "model": 126
+    },
+    {
+     "pop": 12,
+     "measured": 139,
+     "model": 139
+    },
+    {
+     "pop": 14,
+     "measured": 165,
+     "model": 165
+    }
+   ],
+   "starvation": [
+    {
+     "pop_from": 6,
+     "pop_to": 5,
+     "surplus_before": -4,
+     "stock_after": 51,
+     "predicted": 51,
+     "stock_before": 0
+    },
+    {
+     "pop_from": 12,
+     "pop_to": 11,
+     "surplus_before": -6,
+     "stock_after": 120,
+     "predicted": 120,
+     "stock_before": 2
+    }
+   ],
+   "housing": [
+    {
+     "housing": 4,
+     "pop": 1,
+     "measured": 1,
+     "model": 1.0
+    },
+    {
+     "housing": 4,
+     "pop": 2,
+     "measured": 1,
+     "model": 1.0
+    },
+    {
+     "housing": 4,
+     "pop": 3,
+     "measured": 0.5,
+     "model": 0.5
+    },
+    {
+     "housing": 4,
+     "pop": 4,
+     "measured": 0.25,
+     "model": 0.25
+    },
+    {
+     "housing": 4,
+     "pop": 5,
+     "measured": 0.25,
+     "model": 0.25
+    },
+    {
+     "housing": 4,
+     "pop": 6,
+     "measured": 0.25,
+     "model": 0.25
+    },
+    {
+     "housing": 4,
+     "pop": 7,
+     "measured": 0.25,
+     "model": 0.25
+    },
+    {
+     "housing": 4,
+     "pop": 8,
+     "measured": 0.25,
+     "model": 0.25
+    },
+    {
+     "housing": 4,
+     "pop": 9,
+     "measured": 0,
+     "model": 0.0
+    },
+    {
+     "housing": 4,
+     "pop": 10,
+     "measured": 0,
+     "model": 0.0
+    },
+    {
+     "housing": 4,
+     "pop": 14,
+     "measured": 0,
+     "model": 0.0
+    },
+    {
+     "housing": 5,
+     "pop": 2,
+     "measured": 1,
+     "model": 1.0
+    },
+    {
+     "housing": 5,
+     "pop": 11,
+     "measured": 0,
+     "model": 0.0
+    },
+    {
+     "housing": 5,
+     "pop": 12,
+     "measured": 0,
+     "model": 0.0
+    },
+    {
+     "housing": 6,
+     "pop": 1,
+     "measured": 1,
+     "model": 1.0
+    },
+    {
+     "housing": 7,
+     "pop": 1,
+     "measured": 1,
+     "model": 1.0
+    },
+    {
+     "housing": 7,
+     "pop": 2,
+     "measured": 1,
+     "model": 1.0
+    },
+    {
+     "housing": 7,
+     "pop": 3,
+     "measured": 1,
+     "model": 1.0
+    },
+    {
+     "housing": 7,
+     "pop": 4,
+     "measured": 1,
+     "model": 1.0
+    },
+    {
+     "housing": 7,
+     "pop": 5,
+     "measured": 1,
+     "model": 1.0
+    },
+    {
+     "housing": 7,
+     "pop": 6,
+     "measured": 0.5,
+     "model": 0.5
+    },
+    {
+     "housing": 7,
+     "pop": 7,
+     "measured": 0.25,
+     "model": 0.25
+    },
+    {
+     "housing": 7,
+     "pop": 8,
+     "measured": 0.25,
+     "model": 0.25
+    },
+    {
+     "housing": 7,
+     "pop": 9,
+     "measured": 0.25,
+     "model": 0.25
+    },
+    {
+     "housing": 7,
+     "pop": 10,
+     "measured": 0.25,
+     "model": 0.25
+    },
+    {
+     "housing": 7,
+     "pop": 11,
+     "measured": 0.25,
+     "model": 0.25
+    },
+    {
+     "housing": 7,
+     "pop": 12,
+     "measured": 0,
+     "model": 0.0
+    },
+    {
+     "housing": 7,
+     "pop": 13,
+     "measured": 0,
+     "model": 0.0
+    },
+    {
+     "housing": 7,
+     "pop": 14,
+     "measured": 0,
+     "model": 0.0
+    },
+    {
+     "housing": 7,
+     "pop": 15,
+     "measured": 0,
+     "model": 0.0
+    },
+    {
+     "housing": 7,
+     "pop": 16,
+     "measured": 0,
+     "model": 0.0
+    },
+    {
+     "housing": 10,
+     "pop": 8,
+     "measured": 1,
+     "model": 1.0
+    }
+   ],
+   "amenity": [
+    {
+     "pop": 1,
+     "needed": 1,
+     "model_needed": 1,
+     "amenities": 2,
+     "mood": "HAPPINESS_CONTENT",
+     "model_mood": "HAPPINESS_CONTENT"
+    },
+    {
+     "pop": 2,
+     "needed": 1,
+     "model_needed": 1,
+     "amenities": 2,
+     "mood": "HAPPINESS_CONTENT",
+     "model_mood": "HAPPINESS_CONTENT"
+    },
+    {
+     "pop": 3,
+     "needed": 2,
+     "model_needed": 2,
+     "amenities": 2,
+     "mood": "HAPPINESS_CONTENT",
+     "model_mood": "HAPPINESS_CONTENT"
+    },
+    {
+     "pop": 4,
+     "needed": 2,
+     "model_needed": 2,
+     "amenities": 2,
+     "mood": "HAPPINESS_CONTENT",
+     "model_mood": "HAPPINESS_CONTENT"
+    },
+    {
+     "pop": 5,
+     "needed": 3,
+     "model_needed": 3,
+     "amenities": 2,
+     "mood": "HAPPINESS_DISPLEASED",
+     "model_mood": "HAPPINESS_DISPLEASED"
+    },
+    {
+     "pop": 6,
+     "needed": 3,
+     "model_needed": 3,
+     "amenities": 2,
+     "mood": "HAPPINESS_DISPLEASED",
+     "model_mood": "HAPPINESS_DISPLEASED"
+    },
+    {
+     "pop": 7,
+     "needed": 4,
+     "model_needed": 4,
+     "amenities": 2,
+     "mood": "HAPPINESS_DISPLEASED",
+     "model_mood": "HAPPINESS_DISPLEASED"
+    },
+    {
+     "pop": 8,
+     "needed": 4,
+     "model_needed": 4,
+     "amenities": 2,
+     "mood": "HAPPINESS_DISPLEASED",
+     "model_mood": "HAPPINESS_DISPLEASED"
+    },
+    {
+     "pop": 9,
+     "needed": 5,
+     "model_needed": 5,
+     "amenities": 2,
+     "mood": "HAPPINESS_UNHAPPY",
+     "model_mood": "HAPPINESS_UNHAPPY"
+    },
+    {
+     "pop": 10,
+     "needed": 5,
+     "model_needed": 5,
+     "amenities": 2,
+     "mood": "HAPPINESS_UNHAPPY",
+     "model_mood": "HAPPINESS_UNHAPPY"
+    },
+    {
+     "pop": 11,
+     "needed": 6,
+     "model_needed": 6,
+     "amenities": 2,
+     "mood": "HAPPINESS_UNHAPPY",
+     "model_mood": "HAPPINESS_UNHAPPY"
+    },
+    {
+     "pop": 12,
+     "needed": 6,
+     "model_needed": 6,
+     "amenities": 2,
+     "mood": "HAPPINESS_UNHAPPY",
+     "model_mood": "HAPPINESS_UNHAPPY"
+    },
+    {
+     "pop": 13,
+     "needed": 7,
+     "model_needed": 7,
+     "amenities": 2,
+     "mood": "HAPPINESS_UNREST",
+     "model_mood": "HAPPINESS_UNREST"
+    },
+    {
+     "pop": 14,
+     "needed": 7,
+     "model_needed": 7,
+     "amenities": 2,
+     "mood": "HAPPINESS_UNREST",
+     "model_mood": "HAPPINESS_UNREST"
+    },
+    {
+     "pop": 15,
+     "needed": 8,
+     "model_needed": 8,
+     "amenities": 2,
+     "mood": "HAPPINESS_UNREST",
+     "model_mood": "HAPPINESS_UNREST"
+    },
+    {
+     "pop": 16,
+     "needed": 8,
+     "model_needed": 8,
+     "amenities": 2,
+     "mood": "HAPPINESS_UNREST",
+     "model_mood": "HAPPINESS_UNREST"
+    }
+   ],
+   "loyalty": [
+    {
+     "pop": 7,
+     "negative": 13,
+     "negative_surplus": -6,
+     "nonnegative": 17,
+     "nonnegative_surplus": 9,
+     "diff": -4
+    }
+   ]
+  }
+ },
+ "food": {
   "thresholds": [
    {
     "pop": 1,
     "threshold": 15,
     "cumulative_to_next": 15,
     "consumption": 2,
-    "amenity_need": 0
+    "amenity_need": 1
    },
    {
     "pop": 2,
     "threshold": 24,
     "cumulative_to_next": 39,
     "consumption": 4,
-    "amenity_need": 0
+    "amenity_need": 1
    },
    {
     "pop": 3,
     "threshold": 33,
     "cumulative_to_next": 72,
     "consumption": 6,
-    "amenity_need": 1
+    "amenity_need": 2
    },
    {
     "pop": 4,
     "threshold": 44,
     "cumulative_to_next": 116,
     "consumption": 8,
-    "amenity_need": 1
+    "amenity_need": 2
    },
    {
     "pop": 5,
     "threshold": 55,
     "cumulative_to_next": 171,
     "consumption": 10,
-    "amenity_need": 2
+    "amenity_need": 3
    },
    {
     "pop": 6,
     "threshold": 66,
     "cumulative_to_next": 237,
     "consumption": 12,
-    "amenity_need": 2
+    "amenity_need": 3
    },
    {
     "pop": 7,
     "threshold": 77,
     "cumulative_to_next": 314,
     "consumption": 14,
-    "amenity_need": 3
+    "amenity_need": 4
    },
    {
     "pop": 8,
     "threshold": 89,
     "cumulative_to_next": 403,
     "consumption": 16,
-    "amenity_need": 3
+    "amenity_need": 4
    },
    {
     "pop": 9,
     "threshold": 101,
     "cumulative_to_next": 504,
     "consumption": 18,
-    "amenity_need": 4
+    "amenity_need": 5
    },
    {
     "pop": 10,
     "threshold": 114,
     "cumulative_to_next": 618,
     "consumption": 20,
-    "amenity_need": 4
+    "amenity_need": 5
    },
    {
     "pop": 11,
     "threshold": 126,
     "cumulative_to_next": 744,
     "consumption": 22,
-    "amenity_need": 5
+    "amenity_need": 6
    },
    {
     "pop": 12,
     "threshold": 139,
     "cumulative_to_next": 883,
     "consumption": 24,
-    "amenity_need": 5
+    "amenity_need": 6
    },
    {
     "pop": 13,
     "threshold": 152,
     "cumulative_to_next": 1035,
     "consumption": 26,
-    "amenity_need": 6
+    "amenity_need": 7
    },
    {
     "pop": 14,
     "threshold": 165,
     "cumulative_to_next": 1200,
     "consumption": 28,
-    "amenity_need": 6
+    "amenity_need": 7
    },
    {
     "pop": 15,
     "threshold": 179,
     "cumulative_to_next": 1379,
     "consumption": 30,
-    "amenity_need": 7
+    "amenity_need": 8
    },
    {
     "pop": 16,
     "threshold": 193,
     "cumulative_to_next": 1572,
     "consumption": 32,
-    "amenity_need": 7
+    "amenity_need": 8
    },
    {
     "pop": 17,
     "threshold": 207,
     "cumulative_to_next": 1779,
     "consumption": 34,
-    "amenity_need": 8
+    "amenity_need": 9
    },
    {
     "pop": 18,
     "threshold": 221,
     "cumulative_to_next": 2000,
     "consumption": 36,
-    "amenity_need": 8
+    "amenity_need": 9
    },
    {
     "pop": 19,
     "threshold": 235,
     "cumulative_to_next": 2235,
     "consumption": 38,
-    "amenity_need": 9
+    "amenity_need": 10
    },
    {
     "pop": 20,
     "threshold": 249,
     "cumulative_to_next": 2484,
     "consumption": 40,
-    "amenity_need": 9
+    "amenity_need": 10
    }
   ],
   "snow_city": [
    {
     "pop": 1,
     "bare_surplus": 0,
-    "with_offset_surplus": 2,
-    "loyalty_per_turn_bare": 0
+    "with_offset_surplus": 2
    },
    {
     "pop": 2,
     "bare_surplus": -2,
-    "with_offset_surplus": 2,
-    "loyalty_per_turn_bare": -4
+    "with_offset_surplus": 2
    },
    {
     "pop": 3,
     "bare_surplus": -4,
-    "with_offset_surplus": 2,
-    "loyalty_per_turn_bare": -4
+    "with_offset_surplus": 2
    },
    {
     "pop": 4,
     "bare_surplus": -6,
-    "with_offset_surplus": 2,
-    "loyalty_per_turn_bare": -4
+    "with_offset_surplus": 2
    },
    {
     "pop": 5,
     "bare_surplus": -8,
-    "with_offset_surplus": 2,
-    "loyalty_per_turn_bare": -4
+    "with_offset_surplus": 2
    },
    {
     "pop": 6,
     "bare_surplus": -10,
-    "with_offset_surplus": 2,
-    "loyalty_per_turn_bare": -4
+    "with_offset_surplus": 2
    },
    {
     "pop": 7,
     "bare_surplus": -12,
-    "with_offset_surplus": 2,
-    "loyalty_per_turn_bare": -4
+    "with_offset_surplus": 2
    },
    {
     "pop": 8,
     "bare_surplus": -14,
-    "with_offset_surplus": 2,
-    "loyalty_per_turn_bare": -4
+    "with_offset_surplus": 2
    },
    {
     "pop": 9,
     "bare_surplus": -16,
-    "with_offset_surplus": 2,
-    "loyalty_per_turn_bare": -4
+    "with_offset_surplus": 2
    },
    {
     "pop": 10,
     "bare_surplus": -18,
-    "with_offset_surplus": 2,
-    "loyalty_per_turn_bare": -4
+    "with_offset_surplus": 2
    },
    {
     "pop": 11,
     "bare_surplus": -20,
-    "with_offset_surplus": 2,
-    "loyalty_per_turn_bare": -4
+    "with_offset_surplus": 2
    },
    {
     "pop": 12,
     "bare_surplus": -22,
-    "with_offset_surplus": 2,
-    "loyalty_per_turn_bare": -4
+    "with_offset_surplus": 2
    },
    {
     "pop": 13,
     "bare_surplus": -24,
-    "with_offset_surplus": 2,
-    "loyalty_per_turn_bare": -4
+    "with_offset_surplus": 2
    },
    {
     "pop": 14,
     "bare_surplus": -26,
-    "with_offset_surplus": 2,
-    "loyalty_per_turn_bare": -4
+    "with_offset_surplus": 2
    },
    {
     "pop": 15,
     "bare_surplus": -28,
-    "with_offset_surplus": 2,
-    "loyalty_per_turn_bare": -4
+    "with_offset_surplus": 2
    },
    {
     "pop": 16,
     "bare_surplus": -30,
-    "with_offset_surplus": 2,
-    "loyalty_per_turn_bare": -4
+    "with_offset_surplus": 2
    }
   ],
-  "growth_leak": [
+  "growth_modifiers": {
+   "COLONIALOFFICES_FOREIGNGROWTH": 15,
+   "FERTILITY_RITES_GROWTH": 10,
+   "HANGING_GARDEN_ADDGROWTH": 15,
+   "MINOR_CIV_PALENQUE_CAMPUS_GROWTH_BONUS": 15,
+   "SURPLUS_LOGISTICS_EXTRA_GROWTH": 20,
+   "WC_RES_CITY_GROWTH_BONUS": 20,
+   "WC_RES_CITY_GROWTH_PENALTY": -20
+  },
+  "stop_pct_needed": 215.0,
+  "worst_extra_pct": 115.0,
+  "stop_rows": [
    {
     "stop_pct": 100,
-    "happiness": "HAPPINESS_CONTENT",
-    "surplus": 2,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
-   },
-   {
-    "stop_pct": 100,
-    "happiness": "HAPPINESS_CONTENT",
-    "surplus": 4,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
-   },
-   {
-    "stop_pct": 100,
-    "happiness": "HAPPINESS_CONTENT",
-    "surplus": 8,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
+    "state": "HAPPY",
+    "extra_pct": 10.0,
+    "overall": 0.1,
+    "turns_to_grow_pop6": 166
    },
    {
     "stop_pct": 100,
-    "happiness": "HAPPINESS_HAPPY",
-    "surplus": 2,
-    "multiplier": 0.1,
-    "food_per_turn": 0.2,
-    "turns_to_one_pop_at_pop6": 331
+    "state": "ECSTATIC",
+    "extra_pct": 20.0,
+    "overall": 0.2,
+    "turns_to_grow_pop6": 83
    },
    {
     "stop_pct": 100,
-    "happiness": "HAPPINESS_HAPPY",
-    "surplus": 4,
-    "multiplier": 0.1,
-    "food_per_turn": 0.4,
-    "turns_to_one_pop_at_pop6": 166
+    "state": "ECSTATIC + HG + WC",
+    "extra_pct": 55.0,
+    "overall": 0.55,
+    "turns_to_grow_pop6": 30
    },
    {
     "stop_pct": 100,
-    "happiness": "HAPPINESS_HAPPY",
-    "surplus": 8,
-    "multiplier": 0.1,
-    "food_per_turn": 0.8,
-    "turns_to_one_pop_at_pop6": 83
-   },
-   {
-    "stop_pct": 100,
-    "happiness": "HAPPINESS_ECSTATIC",
-    "surplus": 2,
-    "multiplier": 0.2,
-    "food_per_turn": 0.4,
-    "turns_to_one_pop_at_pop6": 166
-   },
-   {
-    "stop_pct": 100,
-    "happiness": "HAPPINESS_ECSTATIC",
-    "surplus": 4,
-    "multiplier": 0.2,
-    "food_per_turn": 0.8,
-    "turns_to_one_pop_at_pop6": 83
-   },
-   {
-    "stop_pct": 100,
-    "happiness": "HAPPINESS_ECSTATIC",
-    "surplus": 8,
-    "multiplier": 0.2,
-    "food_per_turn": 1.6,
-    "turns_to_one_pop_at_pop6": 42
+    "state": "worst case",
+    "extra_pct": 115.0,
+    "overall": 1.15,
+    "turns_to_grow_pop6": 15
    },
    {
     "stop_pct": 120,
-    "happiness": "HAPPINESS_CONTENT",
-    "surplus": 2,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
+    "state": "HAPPY",
+    "extra_pct": 10.0,
+    "overall": 0.0,
+    "turns_to_grow_pop6": null
    },
    {
     "stop_pct": 120,
-    "happiness": "HAPPINESS_CONTENT",
-    "surplus": 4,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
+    "state": "ECSTATIC",
+    "extra_pct": 20.0,
+    "overall": 0.0,
+    "turns_to_grow_pop6": null
    },
    {
     "stop_pct": 120,
-    "happiness": "HAPPINESS_CONTENT",
-    "surplus": 8,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
+    "state": "ECSTATIC + HG + WC",
+    "extra_pct": 55.0,
+    "overall": 0.35,
+    "turns_to_grow_pop6": 48
    },
    {
     "stop_pct": 120,
-    "happiness": "HAPPINESS_HAPPY",
-    "surplus": 2,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
-   },
-   {
-    "stop_pct": 120,
-    "happiness": "HAPPINESS_HAPPY",
-    "surplus": 4,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
-   },
-   {
-    "stop_pct": 120,
-    "happiness": "HAPPINESS_HAPPY",
-    "surplus": 8,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
-   },
-   {
-    "stop_pct": 120,
-    "happiness": "HAPPINESS_ECSTATIC",
-    "surplus": 2,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
-   },
-   {
-    "stop_pct": 120,
-    "happiness": "HAPPINESS_ECSTATIC",
-    "surplus": 4,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
-   },
-   {
-    "stop_pct": 120,
-    "happiness": "HAPPINESS_ECSTATIC",
-    "surplus": 8,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
+    "state": "worst case",
+    "extra_pct": 115.0,
+    "overall": 0.95,
+    "turns_to_grow_pop6": 18
    },
    {
     "stop_pct": 150,
-    "happiness": "HAPPINESS_CONTENT",
-    "surplus": 2,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
+    "state": "HAPPY",
+    "extra_pct": 10.0,
+    "overall": 0.0,
+    "turns_to_grow_pop6": null
    },
    {
     "stop_pct": 150,
-    "happiness": "HAPPINESS_CONTENT",
-    "surplus": 4,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
+    "state": "ECSTATIC",
+    "extra_pct": 20.0,
+    "overall": 0.0,
+    "turns_to_grow_pop6": null
    },
    {
     "stop_pct": 150,
-    "happiness": "HAPPINESS_CONTENT",
-    "surplus": 8,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
+    "state": "ECSTATIC + HG + WC",
+    "extra_pct": 55.0,
+    "overall": 0.05,
+    "turns_to_grow_pop6": 330
    },
    {
     "stop_pct": 150,
-    "happiness": "HAPPINESS_HAPPY",
-    "surplus": 2,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
-   },
-   {
-    "stop_pct": 150,
-    "happiness": "HAPPINESS_HAPPY",
-    "surplus": 4,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
-   },
-   {
-    "stop_pct": 150,
-    "happiness": "HAPPINESS_HAPPY",
-    "surplus": 8,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
-   },
-   {
-    "stop_pct": 150,
-    "happiness": "HAPPINESS_ECSTATIC",
-    "surplus": 2,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
-   },
-   {
-    "stop_pct": 150,
-    "happiness": "HAPPINESS_ECSTATIC",
-    "surplus": 4,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
-   },
-   {
-    "stop_pct": 150,
-    "happiness": "HAPPINESS_ECSTATIC",
-    "surplus": 8,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
+    "state": "worst case",
+    "extra_pct": 115.0,
+    "overall": 0.65,
+    "turns_to_grow_pop6": 26
    },
    {
     "stop_pct": 200,
-    "happiness": "HAPPINESS_CONTENT",
-    "surplus": 2,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
+    "state": "HAPPY",
+    "extra_pct": 10.0,
+    "overall": 0.0,
+    "turns_to_grow_pop6": null
    },
    {
     "stop_pct": 200,
-    "happiness": "HAPPINESS_CONTENT",
-    "surplus": 4,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
+    "state": "ECSTATIC",
+    "extra_pct": 20.0,
+    "overall": 0.0,
+    "turns_to_grow_pop6": null
    },
    {
     "stop_pct": 200,
-    "happiness": "HAPPINESS_CONTENT",
-    "surplus": 8,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
+    "state": "ECSTATIC + HG + WC",
+    "extra_pct": 55.0,
+    "overall": 0.0,
+    "turns_to_grow_pop6": null
    },
    {
     "stop_pct": 200,
-    "happiness": "HAPPINESS_HAPPY",
-    "surplus": 2,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
+    "state": "worst case",
+    "extra_pct": 115.0,
+    "overall": 0.15,
+    "turns_to_grow_pop6": 110
    },
    {
-    "stop_pct": 200,
-    "happiness": "HAPPINESS_HAPPY",
-    "surplus": 4,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
+    "stop_pct": 220,
+    "state": "HAPPY",
+    "extra_pct": 10.0,
+    "overall": 0.0,
+    "turns_to_grow_pop6": null
    },
    {
-    "stop_pct": 200,
-    "happiness": "HAPPINESS_HAPPY",
-    "surplus": 8,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
+    "stop_pct": 220,
+    "state": "ECSTATIC",
+    "extra_pct": 20.0,
+    "overall": 0.0,
+    "turns_to_grow_pop6": null
    },
    {
-    "stop_pct": 200,
-    "happiness": "HAPPINESS_ECSTATIC",
-    "surplus": 2,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
+    "stop_pct": 220,
+    "state": "ECSTATIC + HG + WC",
+    "extra_pct": 55.0,
+    "overall": 0.0,
+    "turns_to_grow_pop6": null
    },
    {
-    "stop_pct": 200,
-    "happiness": "HAPPINESS_ECSTATIC",
-    "surplus": 4,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
+    "stop_pct": 220,
+    "state": "worst case",
+    "extra_pct": 115.0,
+    "overall": 0.0,
+    "turns_to_grow_pop6": null
    },
    {
-    "stop_pct": 200,
-    "happiness": "HAPPINESS_ECSTATIC",
-    "surplus": 8,
-    "multiplier": 0.0,
-    "food_per_turn": 0.0,
-    "turns_to_one_pop_at_pop6": null
+    "stop_pct": 250,
+    "state": "HAPPY",
+    "extra_pct": 10.0,
+    "overall": 0.0,
+    "turns_to_grow_pop6": null
+   },
+   {
+    "stop_pct": 250,
+    "state": "ECSTATIC",
+    "extra_pct": 20.0,
+    "overall": 0.0,
+    "turns_to_grow_pop6": null
+   },
+   {
+    "stop_pct": 250,
+    "state": "ECSTATIC + HG + WC",
+    "extra_pct": 55.0,
+    "overall": 0.0,
+    "turns_to_grow_pop6": null
+   },
+   {
+    "stop_pct": 250,
+    "state": "worst case",
+    "extra_pct": 115.0,
+    "overall": 0.0,
+    "turns_to_grow_pop6": null
    }
   ],
-  "stop_pct_needed_for_ecstatic": 120,
-  "speeds": {
-   "GAMESPEED_QUICK": {
-    "cost_multiplier": 67,
-    "turns": {
-     "K_EGG": {
-      "linear": 7,
-      "half_table": 9
-     },
-     "K_CITY": {
-      "linear": 8,
-      "half_table": null
-     },
-     "FESTIVAL_COOLDOWN": {
-      "linear": 13,
-      "half_table": null
-     },
-     "STIM_COOLDOWN": {
-      "linear": 7,
-      "half_table": 9
-     },
-     "STIM_TURNS": {
-      "linear": 2,
-      "half_table": null
-     },
-     "WAVE_INTERVAL": {
-      "linear": 1,
-      "half_table": null
-     }
-    }
+  "first_drop": [
+   {
+    "pop": 10,
+    "deficit_bare": 18,
+    "stock_fraction": 0.0,
+    "stock": 0,
+    "first_drop_turn": 1
    },
-   "GAMESPEED_STANDARD": {
-    "cost_multiplier": 100,
-    "turns": {
-     "K_EGG": {
-      "linear": 10,
-      "half_table": null
-     },
-     "K_CITY": {
-      "linear": 12,
-      "half_table": null
-     },
-     "FESTIVAL_COOLDOWN": {
-      "linear": 20,
-      "half_table": null
-     },
-     "STIM_COOLDOWN": {
-      "linear": 10,
-      "half_table": null
-     },
-     "STIM_TURNS": {
-      "linear": 3,
-      "half_table": null
-     },
-     "WAVE_INTERVAL": {
-      "linear": 2,
-      "half_table": null
-     }
-    }
+   {
+    "pop": 10,
+    "deficit_bare": 18,
+    "stock_fraction": 0.25,
+    "stock": 28,
+    "first_drop_turn": 2
    },
-   "GAMESPEED_EPIC": {
-    "cost_multiplier": 150,
-    "turns": {
-     "K_EGG": {
-      "linear": 15,
-      "half_table": 15
-     },
-     "K_CITY": {
-      "linear": 18,
-      "half_table": null
-     },
-     "FESTIVAL_COOLDOWN": {
-      "linear": 30,
-      "half_table": null
-     },
-     "STIM_COOLDOWN": {
-      "linear": 15,
-      "half_table": 15
-     },
-     "STIM_TURNS": {
-      "linear": 4,
-      "half_table": null
-     },
-     "WAVE_INTERVAL": {
-      "linear": 3,
-      "half_table": null
-     }
-    }
+   {
+    "pop": 10,
+    "deficit_bare": 18,
+    "stock_fraction": 0.5,
+    "stock": 57,
+    "first_drop_turn": 4
    },
-   "GAMESPEED_MARATHON": {
-    "cost_multiplier": 300,
-    "turns": {
-     "K_EGG": {
-      "linear": 30,
-      "half_table": 25
-     },
-     "K_CITY": {
-      "linear": 36,
-      "half_table": null
-     },
-     "FESTIVAL_COOLDOWN": {
-      "linear": 60,
-      "half_table": null
-     },
-     "STIM_COOLDOWN": {
-      "linear": 30,
-      "half_table": 25
-     },
-     "STIM_TURNS": {
-      "linear": 9,
-      "half_table": null
-     },
-     "WAVE_INTERVAL": {
-      "linear": 6,
-      "half_table": null
+   {
+    "pop": 10,
+    "deficit_bare": 18,
+    "stock_fraction": 1.0,
+    "stock": 113,
+    "first_drop_turn": 7
+   },
+   {
+    "pop": 12,
+    "deficit_bare": 22,
+    "stock_fraction": 0.0,
+    "stock": 0,
+    "first_drop_turn": 1
+   },
+   {
+    "pop": 12,
+    "deficit_bare": 22,
+    "stock_fraction": 0.25,
+    "stock": 34,
+    "first_drop_turn": 2
+   },
+   {
+    "pop": 12,
+    "deficit_bare": 22,
+    "stock_fraction": 0.5,
+    "stock": 69,
+    "first_drop_turn": 4
+   },
+   {
+    "pop": 12,
+    "deficit_bare": 22,
+    "stock_fraction": 1.0,
+    "stock": 138,
+    "first_drop_turn": 7
+   },
+   {
+    "pop": 14,
+    "deficit_bare": 26,
+    "stock_fraction": 0.0,
+    "stock": 0,
+    "first_drop_turn": 1
+   },
+   {
+    "pop": 14,
+    "deficit_bare": 26,
+    "stock_fraction": 0.25,
+    "stock": 41,
+    "first_drop_turn": 2
+   },
+   {
+    "pop": 14,
+    "deficit_bare": 26,
+    "stock_fraction": 0.5,
+    "stock": 82,
+    "first_drop_turn": 4
+   },
+   {
+    "pop": 14,
+    "deficit_bare": 26,
+    "stock_fraction": 1.0,
+    "stock": 164,
+    "first_drop_turn": 7
+   },
+   {
+    "pop": 16,
+    "deficit_bare": 30,
+    "stock_fraction": 0.0,
+    "stock": 0,
+    "first_drop_turn": 1
+   },
+   {
+    "pop": 16,
+    "deficit_bare": 30,
+    "stock_fraction": 0.25,
+    "stock": 48,
+    "first_drop_turn": 2
+   },
+   {
+    "pop": 16,
+    "deficit_bare": 30,
+    "stock_fraction": 0.5,
+    "stock": 96,
+    "first_drop_turn": 4
+   },
+   {
+    "pop": 16,
+    "deficit_bare": 30,
+    "stock_fraction": 1.0,
+    "stock": 192,
+    "first_drop_turn": 7
+   }
+  ],
+  "chains": [
+   {
+    "cap": 6,
+    "pop": 7,
+    "deficit": 0,
+    "drops": [],
+    "settles_at": 7,
+    "turns_to_settle": 0
+   },
+   {
+    "cap": 6,
+    "pop": 8,
+    "deficit": 2,
+    "drops": [
+     {
+      "turn": 1,
+      "pop": 7,
+      "stock": 75
      }
+    ],
+    "settles_at": 7,
+    "turns_to_settle": 1
+   },
+   {
+    "cap": 6,
+    "pop": 9,
+    "deficit": 4,
+    "drops": [
+     {
+      "turn": 1,
+      "pop": 8,
+      "stock": 85
+     },
+     {
+      "turn": 44,
+      "pop": 7,
+      "stock": 75
+     }
+    ],
+    "settles_at": 7,
+    "turns_to_settle": 44
+   },
+   {
+    "cap": 6,
+    "pop": 10,
+    "deficit": 6,
+    "drops": [
+     {
+      "turn": 1,
+      "pop": 9,
+      "stock": 95
+     },
+     {
+      "turn": 25,
+      "pop": 8,
+      "stock": 85
+     },
+     {
+      "turn": 68,
+      "pop": 7,
+      "stock": 75
+     }
+    ],
+    "settles_at": 7,
+    "turns_to_settle": 68
+   },
+   {
+    "cap": 6,
+    "pop": 12,
+    "deficit": 10,
+    "drops": [
+     {
+      "turn": 1,
+      "pop": 11,
+      "stock": 116
+     },
+     {
+      "turn": 16,
+      "pop": 10,
+      "stock": 106
+     },
+     {
+      "turn": 34,
+      "pop": 9,
+      "stock": 95
+     },
+     {
+      "turn": 58,
+      "pop": 8,
+      "stock": 85
+     },
+     {
+      "turn": 101,
+      "pop": 7,
+      "stock": 75
+     }
+    ],
+    "settles_at": 7,
+    "turns_to_settle": 101
+   },
+   {
+    "cap": 8,
+    "pop": 9,
+    "deficit": 0,
+    "drops": [],
+    "settles_at": 9,
+    "turns_to_settle": 0
+   },
+   {
+    "cap": 8,
+    "pop": 10,
+    "deficit": 2,
+    "drops": [
+     {
+      "turn": 1,
+      "pop": 9,
+      "stock": 99
+     }
+    ],
+    "settles_at": 9,
+    "turns_to_settle": 1
+   },
+   {
+    "cap": 8,
+    "pop": 11,
+    "deficit": 4,
+    "drops": [
+     {
+      "turn": 1,
+      "pop": 10,
+      "stock": 110
+     },
+     {
+      "turn": 57,
+      "pop": 9,
+      "stock": 99
+     }
+    ],
+    "settles_at": 9,
+    "turns_to_settle": 57
+   },
+   {
+    "cap": 8,
+    "pop": 12,
+    "deficit": 6,
+    "drops": [
+     {
+      "turn": 1,
+      "pop": 11,
+      "stock": 120
+     },
+     {
+      "turn": 32,
+      "pop": 10,
+      "stock": 110
+     },
+     {
+      "turn": 88,
+      "pop": 9,
+      "stock": 99
+     }
+    ],
+    "settles_at": 9,
+    "turns_to_settle": 88
+   },
+   {
+    "cap": 8,
+    "pop": 14,
+    "deficit": 10,
+    "drops": [
+     {
+      "turn": 1,
+      "pop": 13,
+      "stock": 142
+     },
+     {
+      "turn": 19,
+      "pop": 12,
+      "stock": 131
+     },
+     {
+      "turn": 41,
+      "pop": 11,
+      "stock": 120
+     },
+     {
+      "turn": 72,
+      "pop": 10,
+      "stock": 110
+     },
+     {
+      "turn": 128,
+      "pop": 9,
+      "stock": 99
+     }
+    ],
+    "settles_at": 9,
+    "turns_to_settle": 128
+   },
+   {
+    "cap": 10,
+    "pop": 11,
+    "deficit": 0,
+    "drops": [],
+    "settles_at": 11,
+    "turns_to_settle": 0
+   },
+   {
+    "cap": 10,
+    "pop": 12,
+    "deficit": 2,
+    "drops": [
+     {
+      "turn": 1,
+      "pop": 11,
+      "stock": 124
+     }
+    ],
+    "settles_at": 11,
+    "turns_to_settle": 1
+   },
+   {
+    "cap": 10,
+    "pop": 13,
+    "deficit": 4,
+    "drops": [
+     {
+      "turn": 1,
+      "pop": 12,
+      "stock": 135
+     },
+     {
+      "turn": 69,
+      "pop": 11,
+      "stock": 124
+     }
+    ],
+    "settles_at": 11,
+    "turns_to_settle": 69
+   },
+   {
+    "cap": 10,
+    "pop": 14,
+    "deficit": 6,
+    "drops": [
+     {
+      "turn": 1,
+      "pop": 13,
+      "stock": 146
+     },
+     {
+      "turn": 38,
+      "pop": 12,
+      "stock": 135
+     },
+     {
+      "turn": 106,
+      "pop": 11,
+      "stock": 124
+     }
+    ],
+    "settles_at": 11,
+    "turns_to_settle": 106
+   },
+   {
+    "cap": 10,
+    "pop": 16,
+    "deficit": 10,
+    "drops": [
+     {
+      "turn": 1,
+      "pop": 15,
+      "stock": 169
+     },
+     {
+      "turn": 23,
+      "pop": 14,
+      "stock": 157
+     },
+     {
+      "turn": 50,
+      "pop": 13,
+      "stock": 146
+     },
+     {
+      "turn": 87,
+      "pop": 12,
+      "stock": 135
+     },
+     {
+      "turn": 155,
+      "pop": 11,
+      "stock": 124
+     }
+    ],
+    "settles_at": 11,
+    "turns_to_settle": 155
+   }
+  ],
+  "edge": [
+   {
+    "case": "snow",
+    "label": "无粮雪地城",
+    "food_before": 2,
+    "food_after": 2,
+    "surplus_at_cap_before": 2,
+    "settles_before": 9,
+    "drops_before": 3,
+    "first_drop_before": 1,
+    "surplus_at_cap_after": 2,
+    "settles_after": 9,
+    "drops_after": 3,
+    "first_drop_after": 1
+   },
+   {
+    "case": "captured",
+    "label": "占领的肥沃城",
+    "food_before": 14,
+    "food_after": 14,
+    "surplus_at_cap_before": 14,
+    "settles_before": 12,
+    "drops_before": 0,
+    "first_drop_before": null,
+    "surplus_at_cap_after": 14,
+    "settles_after": 12,
+    "drops_after": 0,
+    "first_drop_after": null
+   },
+   {
+    "case": "trade",
+    "label": "雪地城加商路或城邦粮 +3",
+    "food_before": 5,
+    "food_after": 5,
+    "surplus_at_cap_before": 5,
+    "settles_before": 10,
+    "drops_before": 2,
+    "first_drop_before": 1,
+    "surplus_at_cap_after": 5,
+    "settles_after": 10,
+    "drops_after": 2,
+    "first_drop_after": 1
+   },
+   {
+    "case": "drought",
+    "label": "肥沃城的农场被干旱劫掠或被围城占格",
+    "food_before": 14,
+    "food_after": 2,
+    "surplus_at_cap_before": 14,
+    "settles_before": 12,
+    "drops_before": 0,
+    "first_drop_before": null,
+    "surplus_at_cap_after": 2,
+    "settles_after": 9,
+    "drops_after": 3,
+    "first_drop_after": 1
+   }
+  ],
+  "bare_chain": [
+   {
+    "pop": 8,
+    "drops": [
+     {
+      "turn": 1,
+      "pop": 7,
+      "stock": 63
+     },
+     {
+      "turn": 7,
+      "pop": 6,
+      "stock": 54
+     },
+     {
+      "turn": 13,
+      "pop": 5,
+      "stock": 45
+     },
+     {
+      "turn": 19,
+      "pop": 4,
+      "stock": 36
+     },
+     {
+      "turn": 26,
+      "pop": 3,
+      "stock": 27
+     },
+     {
+      "turn": 33,
+      "pop": 2,
+      "stock": 20
+     },
+     {
+      "turn": 44,
+      "pop": 1,
+      "stock": 13
+     }
+    ]
+   },
+   {
+    "pop": 12,
+    "drops": [
+     {
+      "turn": 1,
+      "pop": 11,
+      "stock": 104
+     },
+     {
+      "turn": 7,
+      "pop": 10,
+      "stock": 94
+     },
+     {
+      "turn": 13,
+      "pop": 9,
+      "stock": 83
+     },
+     {
+      "turn": 19,
+      "pop": 8,
+      "stock": 73
+     },
+     {
+      "turn": 25,
+      "pop": 7,
+      "stock": 63
+     },
+     {
+      "turn": 31,
+      "pop": 6,
+      "stock": 54
+     },
+     {
+      "turn": 37,
+      "pop": 5,
+      "stock": 45
+     },
+     {
+      "turn": 43,
+      "pop": 4,
+      "stock": 36
+     },
+     {
+      "turn": 50,
+      "pop": 3,
+      "stock": 27
+     },
+     {
+      "turn": 57,
+      "pop": 2,
+      "stock": 20
+     },
+     {
+      "turn": 68,
+      "pop": 1,
+      "stock": 13
+     }
+    ]
+   }
+  ],
+  "cap_x": [
+   {
+    "cap": 6,
+    "over": 2,
+    "deficit": 2,
+    "x_second": null
+   },
+   {
+    "cap": 6,
+    "over": 3,
+    "deficit": 4,
+    "x_second": 43
+   },
+   {
+    "cap": 6,
+    "over": 4,
+    "deficit": 6,
+    "x_second": 24
+   },
+   {
+    "cap": 6,
+    "over": 6,
+    "deficit": 10,
+    "x_second": 15
+   },
+   {
+    "cap": 8,
+    "over": 2,
+    "deficit": 2,
+    "x_second": null
+   },
+   {
+    "cap": 8,
+    "over": 3,
+    "deficit": 4,
+    "x_second": 56
+   },
+   {
+    "cap": 8,
+    "over": 4,
+    "deficit": 6,
+    "x_second": 31
+   },
+   {
+    "cap": 8,
+    "over": 6,
+    "deficit": 10,
+    "x_second": 18
+   },
+   {
+    "cap": 10,
+    "over": 2,
+    "deficit": 2,
+    "x_second": null
+   },
+   {
+    "cap": 10,
+    "over": 3,
+    "deficit": 4,
+    "x_second": 68
+   },
+   {
+    "cap": 10,
+    "over": 4,
+    "deficit": 6,
+    "x_second": 37
+   },
+   {
+    "cap": 10,
+    "over": 6,
+    "deficit": 10,
+    "x_second": 22
+   },
+   {
+    "cap": 12,
+    "over": 2,
+    "deficit": 2,
+    "x_second": null
+   },
+   {
+    "cap": 12,
+    "over": 3,
+    "deficit": 4,
+    "x_second": 81
+   },
+   {
+    "cap": 12,
+    "over": 4,
+    "deficit": 6,
+    "x_second": 44
+   },
+   {
+    "cap": 12,
+    "over": 6,
+    "deficit": 10,
+    "x_second": 25
+   }
+  ],
+  "center_food": 2,
+  "starvation_loyalty": -4,
+  "settler_population_cost": 1,
+  "drought": {
+   "RANDOM_EVENT_DROUGHT_EXTREME": {
+    "terrains": [
+     "TERRAIN_GRASS",
+     "TERRAIN_GRASS_HILLS",
+     "TERRAIN_PLAINS",
+     "TERRAIN_PLAINS_HILLS"
+    ],
+    "pillaged_improvements": [
+     "IMPROVEMENT_CAMP",
+     "IMPROVEMENT_FARM",
+     "IMPROVEMENT_HACIENDA",
+     "IMPROVEMENT_MEKEWAP",
+     "IMPROVEMENT_MOUND",
+     "IMPROVEMENT_OUTBACK_STATION",
+     "IMPROVEMENT_PASTURE",
+     "IMPROVEMENT_PLANTATION",
+     "IMPROVEMENT_TERRACE_FARM"
+    ]
+   },
+   "RANDOM_EVENT_DROUGHT_MAJOR": {
+    "terrains": [
+     "TERRAIN_GRASS",
+     "TERRAIN_GRASS_HILLS",
+     "TERRAIN_PLAINS",
+     "TERRAIN_PLAINS_HILLS"
+    ],
+    "pillaged_improvements": [
+     "IMPROVEMENT_CAMP",
+     "IMPROVEMENT_FARM",
+     "IMPROVEMENT_HACIENDA",
+     "IMPROVEMENT_MEKEWAP",
+     "IMPROVEMENT_MOUND",
+     "IMPROVEMENT_OUTBACK_STATION",
+     "IMPROVEMENT_PASTURE",
+     "IMPROVEMENT_PLANTATION",
+     "IMPROVEMENT_TERRACE_FARM"
+    ]
+   }
+  }
+ },
+ "speeds": {
+  "GAMESPEED_QUICK": {
+   "cost_multiplier": 67,
+   "turns": {
+    "K_EGG": {
+     "linear": 10,
+     "half_table": 12
+    },
+    "K_CITY": {
+     "linear": 8,
+     "half_table": null
+    },
+    "FESTIVAL_COOLDOWN": {
+     "linear": 13,
+     "half_table": null
+    },
+    "STIM_COOLDOWN": {
+     "linear": 7,
+     "half_table": 9
+    },
+    "STIM_TURNS": {
+     "linear": 2,
+     "half_table": null
+    },
+    "WAVE_INTERVAL": {
+     "linear": 1,
+     "half_table": null
     }
    }
   },
-  "center_food": 2,
-  "starvation_loyalty": -4,
-  "settler_population_cost": 1
+  "GAMESPEED_STANDARD": {
+   "cost_multiplier": 100,
+   "turns": {
+    "K_EGG": {
+     "linear": 15,
+     "half_table": null
+    },
+    "K_CITY": {
+     "linear": 12,
+     "half_table": null
+    },
+    "FESTIVAL_COOLDOWN": {
+     "linear": 20,
+     "half_table": null
+    },
+    "STIM_COOLDOWN": {
+     "linear": 10,
+     "half_table": null
+    },
+    "STIM_TURNS": {
+     "linear": 3,
+     "half_table": null
+    },
+    "WAVE_INTERVAL": {
+     "linear": 2,
+     "half_table": null
+    }
+   }
+  },
+  "GAMESPEED_EPIC": {
+   "cost_multiplier": 150,
+   "turns": {
+    "K_EGG": {
+     "linear": 22,
+     "half_table": 20
+    },
+    "K_CITY": {
+     "linear": 18,
+     "half_table": null
+    },
+    "FESTIVAL_COOLDOWN": {
+     "linear": 30,
+     "half_table": null
+    },
+    "STIM_COOLDOWN": {
+     "linear": 15,
+     "half_table": 15
+    },
+    "STIM_TURNS": {
+     "linear": 4,
+     "half_table": null
+    },
+    "WAVE_INTERVAL": {
+     "linear": 3,
+     "half_table": null
+    }
+   }
+  },
+  "GAMESPEED_MARATHON": {
+   "cost_multiplier": 300,
+   "turns": {
+    "K_EGG": {
+     "linear": 45,
+     "half_table": 30
+    },
+    "K_CITY": {
+     "linear": 36,
+     "half_table": null
+    },
+    "FESTIVAL_COOLDOWN": {
+     "linear": 60,
+     "half_table": null
+    },
+    "STIM_COOLDOWN": {
+     "linear": 30,
+     "half_table": 25
+    },
+    "STIM_TURNS": {
+     "linear": 9,
+     "half_table": null
+    },
+    "WAVE_INTERVAL": {
+     "linear": 6,
+     "half_table": null
+    }
+   }
+  }
  },
  "population": {
   "baseline": {
-   "40": {
-    "cities": 4,
-    "pop_simulated": 12,
-    "pop_measured": null,
-    "pop": 12
+   "rows": {
+    "23": {
+     "cities": 3,
+     "pop_median": 7,
+     "pop_min": 6,
+     "pop_max": 8,
+     "pop_values": [
+      6,
+      7,
+      7,
+      8,
+      8
+     ],
+     "science_median": 8,
+     "culture_median": 10,
+     "score_median": 48
+    },
+    "41": {
+     "cities": 4,
+     "pop_median": 12,
+     "pop_min": 10,
+     "pop_max": 14,
+     "pop_values": [
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "science_median": 16,
+     "culture_median": 16,
+     "score_median": 105
+    },
+    "60": {
+     "cities": 5,
+     "pop_median": 19,
+     "pop_min": 16,
+     "pop_max": 21,
+     "pop_values": [
+      16,
+      18,
+      19,
+      19,
+      21
+     ],
+     "science_median": 25,
+     "culture_median": 24,
+     "score_median": 161
+    },
+    "81": {
+     "cities": 5,
+     "pop_median": 26,
+     "pop_min": 19,
+     "pop_max": 37,
+     "pop_values": [
+      19,
+      26,
+      26,
+      29,
+      37
+     ],
+     "science_median": 39,
+     "culture_median": 41,
+     "score_median": 261
+    },
+    "100": {
+     "cities": 6,
+     "pop_median": 34,
+     "pop_min": 26,
+     "pop_max": 52,
+     "pop_values": [
+      26,
+      31,
+      34,
+      36,
+      52
+     ],
+     "science_median": 70,
+     "culture_median": 50,
+     "score_median": 324
+    },
+    "120": {
+     "cities": 7,
+     "pop_median": 41,
+     "pop_min": 35,
+     "pop_max": 61,
+     "pop_values": [
+      35,
+      39,
+      41,
+      46,
+      61
+     ],
+     "science_median": 82,
+     "culture_median": 64,
+     "score_median": 415
+    },
+    "140": {
+     "cities": 7,
+     "pop_median": 47,
+     "pop_min": 43,
+     "pop_max": 73,
+     "pop_values": [
+      43,
+      46,
+      47,
+      56,
+      73
+     ],
+     "science_median": 112,
+     "culture_median": 80,
+     "score_median": 466
+    },
+    "160": {
+     "cities": 9,
+     "pop_median": 57,
+     "pop_min": 45,
+     "pop_max": 82,
+     "pop_values": [
+      45,
+      56,
+      57,
+      69,
+      82
+     ],
+     "science_median": 135,
+     "culture_median": 110,
+     "score_median": 541
+    },
+    "180": {
+     "cities": 9,
+     "pop_median": 75,
+     "pop_min": 44,
+     "pop_max": 98,
+     "pop_values": [
+      44,
+      63,
+      75,
+      76,
+      98
+     ],
+     "science_median": 182,
+     "culture_median": 180,
+     "score_median": 609
+    }
    },
-   "80": {
-    "cities": 7,
-    "pop_simulated": 29,
-    "pop_measured": null,
-    "pop": 29
+   "snapshot": {
+    "81": {
+     "gold_gross": {
+      "median": 40.1992,
+      "min": 29,
+      "max": 115.8945
+     },
+     "maintenance": {
+      "median": 35,
+      "min": 12,
+      "max": 41
+     },
+     "gold_net": {
+      "median": 7,
+      "min": -0.8008,
+      "max": 80.8945
+     },
+     "tourism": {
+      "median": 8,
+      "min": 0,
+      "max": 17
+     },
+     "science": {
+      "median": 39.7422,
+      "min": 30.5898,
+      "max": 85.7656
+     },
+     "culture": {
+      "median": 41.4766,
+      "min": 31.082,
+      "max": 73.582
+     },
+     "cities": 27,
+     "city_pop": {
+      "p50": 5,
+      "p75": 7,
+      "p90": 8,
+      "max": 10
+     },
+     "amenities_per_city_median": 4,
+     "needed_per_city_median": 3,
+     "amenity_score_median": 2,
+     "items": {
+      "worldWonders": 3,
+      "naturalWonders": 1,
+      "relics": 0,
+      "artifacts": 0,
+      "greatWorks": 2
+     }
+    },
+    "120": {
+     "gold_gross": {
+      "median": 51.5938,
+      "min": 40,
+      "max": 164.3906
+     },
+     "maintenance": {
+      "median": 56,
+      "min": 29,
+      "max": 72
+     },
+     "gold_net": {
+      "median": 11,
+      "min": -4.4062,
+      "max": 92.3906
+     },
+     "tourism": {
+      "median": 21,
+      "min": 6,
+      "max": 30
+     },
+     "science": {
+      "median": 82.3359,
+      "min": 62.9375,
+      "max": 134.6367
+     },
+     "culture": {
+      "median": 64.1406,
+      "min": 51.9844,
+      "max": 145.4961
+     },
+     "cities": 35,
+     "city_pop": {
+      "p50": 6,
+      "p75": 10,
+      "p90": 11,
+      "max": 13
+     },
+     "amenities_per_city_median": 3,
+     "needed_per_city_median": 3,
+     "amenity_score_median": 0,
+     "items": {
+      "worldWonders": 7,
+      "naturalWonders": 1,
+      "relics": 0,
+      "artifacts": 0,
+      "greatWorks": 12
+     }
+    },
+    "180": {
+     "gold_gross": {
+      "median": 203.293,
+      "min": 137.7461,
+      "max": 341.4805
+     },
+     "maintenance": {
+      "median": 110,
+      "min": 104,
+      "max": 128
+     },
+     "gold_net": {
+      "median": 99.293,
+      "min": 17.7461,
+      "max": 213.4805
+     },
+     "tourism": {
+      "median": 62,
+      "min": 18,
+      "max": 89
+     },
+     "science": {
+      "median": 182.0273,
+      "min": 122.5078,
+      "max": 204.6172
+     },
+     "culture": {
+      "median": 180.2227,
+      "min": 85.9727,
+      "max": 280.7695
+     },
+     "cities": 46,
+     "city_pop": {
+      "p50": 7.5,
+      "p75": 11,
+      "p90": 13,
+      "max": 17
+     },
+     "amenities_per_city_median": 4,
+     "needed_per_city_median": 4,
+     "amenity_score_median": -1,
+     "items": {
+      "worldWonders": 10,
+      "naturalWonders": 1,
+      "relics": 1,
+      "artifacts": 0,
+      "greatWorks": 41
+     }
+    }
    },
-   "120": {
-    "cities": 10,
-    "pop_simulated": 55,
-    "pop_measured": null,
-    "pop": 55
+   "city_count_match": {
+    "23": true,
+    "41": true,
+    "60": true,
+    "81": true,
+    "100": true,
+    "120": true,
+    "140": true,
+    "160": true,
+    "180": true
    },
-   "180": {
-    "cities": 10,
-    "pop_simulated": 90,
-    "pop_measured": null,
-    "pop": 90
+   "observer_excluded": "player 0 (LEADER_TRAJAN observer seat) is not an AI and is left out",
+   "ai_players": 5
+  },
+  "forms": {
+   "empire": {
+    "params": {
+     "K_EGG": 4,
+     "N_START_EGGS": 0,
+     "K_CITY": 12,
+     "K_ERA_STEP": 0
+    },
+    "label": "全国每 K_EGG 回合 1 枚",
+    "rows": {
+     "23": {
+      "pop": 8,
+      "ratio": 1.1429,
+      "floor_only_pop": 8,
+      "floor_only_ratio": 1.1429,
+      "overflow_only_ratio": 0.4286,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 0,
+       "empire": 5,
+       "city": 0,
+       "overflow": 0
+      },
+      "cities": 3
+     },
+     "41": {
+      "pop": 13,
+      "ratio": 1.0833,
+      "floor_only_pop": 13,
+      "floor_only_ratio": 1.0833,
+      "overflow_only_ratio": 0.3333,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 0,
+       "empire": 10,
+       "city": 0,
+       "overflow": 0
+      },
+      "cities": 4
+     },
+     "60": {
+      "pop": 18,
+      "ratio": 0.9474,
+      "floor_only_pop": 18,
+      "floor_only_ratio": 0.9474,
+      "overflow_only_ratio": 0.2632,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 0,
+       "empire": 15,
+       "city": 0,
+       "overflow": 0
+      },
+      "cities": 5
+     },
+     "81": {
+      "pop": 23,
+      "ratio": 0.8846,
+      "floor_only_pop": 23,
+      "floor_only_ratio": 0.8846,
+      "overflow_only_ratio": 0.1923,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 0,
+       "empire": 20,
+       "city": 0,
+       "overflow": 0
+      },
+      "cities": 5
+     },
+     "100": {
+      "pop": 28,
+      "ratio": 0.8235,
+      "floor_only_pop": 28,
+      "floor_only_ratio": 0.8235,
+      "overflow_only_ratio": 0.3235,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 0,
+       "empire": 25,
+       "city": 0,
+       "overflow": 0
+      },
+      "cities": 6
+     },
+     "120": {
+      "pop": 34,
+      "ratio": 0.8293,
+      "floor_only_pop": 33,
+      "floor_only_ratio": 0.8049,
+      "overflow_only_ratio": 0.4634,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 0,
+       "empire": 30,
+       "city": 0,
+       "overflow": 1
+      },
+      "cities": 7
+     },
+     "140": {
+      "pop": 45,
+      "ratio": 0.9574,
+      "floor_only_pop": 38,
+      "floor_only_ratio": 0.8085,
+      "overflow_only_ratio": 0.5957,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 0,
+       "empire": 35,
+       "city": 0,
+       "overflow": 7
+      },
+      "cities": 7
+     },
+     "160": {
+      "pop": 55,
+      "ratio": 0.9649,
+      "floor_only_pop": 43,
+      "floor_only_ratio": 0.7544,
+      "overflow_only_ratio": 0.7368,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 0,
+       "empire": 40,
+       "city": 0,
+       "overflow": 12
+      },
+      "cities": 9
+     },
+     "180": {
+      "pop": 70,
+      "ratio": 0.9333,
+      "floor_only_pop": 48,
+      "floor_only_ratio": 0.64,
+      "overflow_only_ratio": 0.7467,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 0,
+       "empire": 45,
+       "city": 0,
+       "overflow": 22
+      },
+      "cities": 9
+     }
+    },
+    "mean_abs_dev_from_mid": 0.0796,
+    "in_band": false,
+    "wide": {
+     "tall": {
+      "cities_180": 5,
+      "pop_180": 51,
+      "ratio_180": 0.68
+     },
+     "reference": {
+      "cities_180": 9,
+      "pop_180": 70,
+      "ratio_180": 0.9333
+     },
+     "wide": {
+      "cities_180": 12,
+      "pop_180": 97,
+      "ratio_180": 1.2933
+     }
+    },
+    "start_eggs_sweep": [
+     {
+      "start_eggs": 0,
+      "ratios": {
+       "23": 1.1429,
+       "41": 1.0833,
+       "60": 0.9474,
+       "81": 0.8846,
+       "100": 0.8235,
+       "120": 0.8293,
+       "140": 0.9574,
+       "160": 0.9649,
+       "180": 0.9333
+      }
+     },
+     {
+      "start_eggs": 1,
+      "ratios": {
+       "23": 1.2857,
+       "41": 1.1667,
+       "60": 1.0,
+       "81": 0.9231,
+       "100": 0.8529,
+       "120": 0.8293,
+       "140": 0.9574,
+       "160": 0.9649,
+       "180": 0.9333
+      }
+     },
+     {
+      "start_eggs": 2,
+      "ratios": {
+       "23": 1.4286,
+       "41": 1.25,
+       "60": 1.0526,
+       "81": 0.9615,
+       "100": 0.8824,
+       "120": 0.8537,
+       "140": 0.9787,
+       "160": 0.9649,
+       "180": 0.9333
+      }
+     },
+     {
+      "start_eggs": 3,
+      "ratios": {
+       "23": 1.5714,
+       "41": 1.3333,
+       "60": 1.1053,
+       "81": 1.0,
+       "100": 0.9118,
+       "120": 0.878,
+       "140": 1.0,
+       "160": 0.9298,
+       "180": 0.92
+      }
+     },
+     {
+      "start_eggs": 4,
+      "ratios": {
+       "23": 1.7143,
+       "41": 1.4167,
+       "60": 1.1579,
+       "81": 1.0385,
+       "100": 0.9412,
+       "120": 0.9024,
+       "140": 1.0213,
+       "160": 0.9474,
+       "180": 0.92
+      }
+     },
+     {
+      "start_eggs": 5,
+      "ratios": {
+       "23": 1.8571,
+       "41": 1.5,
+       "60": 1.2105,
+       "81": 1.0769,
+       "100": 0.9706,
+       "120": 0.9268,
+       "140": 1.0426,
+       "160": 0.9649,
+       "180": 0.8933
+      }
+     },
+     {
+      "start_eggs": 6,
+      "ratios": {
+       "23": 2.0,
+       "41": 1.5833,
+       "60": 1.2632,
+       "81": 1.1154,
+       "100": 1.0,
+       "120": 0.9512,
+       "140": 1.0426,
+       "160": 0.9825,
+       "180": 0.9067
+      }
+     },
+     {
+      "start_eggs": 7,
+      "ratios": {
+       "23": 2.1429,
+       "41": 1.6667,
+       "60": 1.3158,
+       "81": 1.1538,
+       "100": 1.0294,
+       "120": 0.9756,
+       "140": 1.0426,
+       "160": 1.0,
+       "180": 0.92
+      }
+     },
+     {
+      "start_eggs": 8,
+      "ratios": {
+       "23": 2.2857,
+       "41": 1.75,
+       "60": 1.3684,
+       "81": 1.1923,
+       "100": 1.0588,
+       "120": 1.0,
+       "140": 1.0426,
+       "160": 1.0,
+       "180": 0.9333
+      }
+     }
+    ],
+    "start_eggs_needed_early": 0,
+    "floor_eggs_180": 45,
+    "overflow_eggs_180": 22,
+    "idle_180": 0
+   },
+   "city": {
+    "params": {
+     "K_EGG": 10,
+     "N_START_EGGS": 3,
+     "K_CITY": 16,
+     "K_ERA_STEP": 0
+    },
+    "label": "按城每 K_CITY 回合每城 1 枚",
+    "rows": {
+     "23": {
+      "pop": 7,
+      "ratio": 1.0,
+      "floor_only_pop": 7,
+      "floor_only_ratio": 1.0,
+      "overflow_only_ratio": 0.8571,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 3,
+       "empire": 0,
+       "city": 1,
+       "overflow": 0
+      },
+      "cities": 3
+     },
+     "41": {
+      "pop": 10,
+      "ratio": 0.8333,
+      "floor_only_pop": 10,
+      "floor_only_ratio": 0.8333,
+      "overflow_only_ratio": 0.5,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 3,
+       "empire": 0,
+       "city": 4,
+       "overflow": 0
+      },
+      "cities": 4
+     },
+     "60": {
+      "pop": 15,
+      "ratio": 0.7895,
+      "floor_only_pop": 15,
+      "floor_only_ratio": 0.7895,
+      "overflow_only_ratio": 0.3158,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 3,
+       "empire": 0,
+       "city": 9,
+       "overflow": 0
+      },
+      "cities": 5
+     },
+     "81": {
+      "pop": 21,
+      "ratio": 0.8077,
+      "floor_only_pop": 21,
+      "floor_only_ratio": 0.8077,
+      "overflow_only_ratio": 0.2308,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 3,
+       "empire": 0,
+       "city": 15,
+       "overflow": 0
+      },
+      "cities": 5
+     },
+     "100": {
+      "pop": 28,
+      "ratio": 0.8235,
+      "floor_only_pop": 28,
+      "floor_only_ratio": 0.8235,
+      "overflow_only_ratio": 0.3235,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 3,
+       "empire": 0,
+       "city": 22,
+       "overflow": 0
+      },
+      "cities": 6
+     },
+     "120": {
+      "pop": 35,
+      "ratio": 0.8537,
+      "floor_only_pop": 35,
+      "floor_only_ratio": 0.8537,
+      "overflow_only_ratio": 0.4634,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 3,
+       "empire": 0,
+       "city": 29,
+       "overflow": 0
+      },
+      "cities": 7
+     },
+     "140": {
+      "pop": 50,
+      "ratio": 1.0638,
+      "floor_only_pop": 44,
+      "floor_only_ratio": 0.9362,
+      "overflow_only_ratio": 0.5957,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 3,
+       "empire": 0,
+       "city": 38,
+       "overflow": 6
+      },
+      "cities": 7
+     },
+     "160": {
+      "pop": 61,
+      "ratio": 1.0702,
+      "floor_only_pop": 52,
+      "floor_only_ratio": 0.9123,
+      "overflow_only_ratio": 0.7368,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 3,
+       "empire": 0,
+       "city": 46,
+       "overflow": 9
+      },
+      "cities": 9
+     },
+     "180": {
+      "pop": 79,
+      "ratio": 1.0533,
+      "floor_only_pop": 64,
+      "floor_only_ratio": 0.8533,
+      "overflow_only_ratio": 0.7467,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 3,
+       "empire": 0,
+       "city": 58,
+       "overflow": 15
+      },
+      "cities": 9
+     }
+    },
+    "mean_abs_dev_from_mid": 0.1116,
+    "in_band": false,
+    "wide": {
+     "tall": {
+      "cities_180": 5,
+      "pop_180": 55,
+      "ratio_180": 0.7333
+     },
+     "reference": {
+      "cities_180": 9,
+      "pop_180": 79,
+      "ratio_180": 1.0533
+     },
+     "wide": {
+      "cities_180": 12,
+      "pop_180": 118,
+      "ratio_180": 1.5733
+     }
+    },
+    "start_eggs_sweep": [
+     {
+      "start_eggs": 0,
+      "ratios": {
+       "23": 0.5714,
+       "41": 0.5833,
+       "60": 0.6316,
+       "81": 0.6923,
+       "100": 0.7353,
+       "120": 0.878,
+       "140": 1.0213,
+       "160": 1.0877,
+       "180": 1.08
+      }
+     },
+     {
+      "start_eggs": 1,
+      "ratios": {
+       "23": 0.7143,
+       "41": 0.6667,
+       "60": 0.6842,
+       "81": 0.7308,
+       "100": 0.7647,
+       "120": 0.878,
+       "140": 1.0213,
+       "160": 1.0877,
+       "180": 1.08
+      }
+     },
+     {
+      "start_eggs": 2,
+      "ratios": {
+       "23": 0.8571,
+       "41": 0.75,
+       "60": 0.7368,
+       "81": 0.7692,
+       "100": 0.7941,
+       "120": 0.878,
+       "140": 1.0426,
+       "160": 1.0702,
+       "180": 1.0667
+      }
+     },
+     {
+      "start_eggs": 3,
+      "ratios": {
+       "23": 1.0,
+       "41": 0.8333,
+       "60": 0.7895,
+       "81": 0.8077,
+       "100": 0.8235,
+       "120": 0.8537,
+       "140": 1.0638,
+       "160": 1.0702,
+       "180": 1.0533
+      }
+     },
+     {
+      "start_eggs": 4,
+      "ratios": {
+       "23": 1.1429,
+       "41": 0.9167,
+       "60": 0.8421,
+       "81": 0.8462,
+       "100": 0.8529,
+       "120": 0.878,
+       "140": 1.0851,
+       "160": 1.0702,
+       "180": 1.0533
+      }
+     },
+     {
+      "start_eggs": 5,
+      "ratios": {
+       "23": 1.2857,
+       "41": 1.0,
+       "60": 0.8947,
+       "81": 0.8846,
+       "100": 0.8824,
+       "120": 0.9024,
+       "140": 1.0851,
+       "160": 1.0702,
+       "180": 1.0667
+      }
+     },
+     {
+      "start_eggs": 6,
+      "ratios": {
+       "23": 1.4286,
+       "41": 1.0833,
+       "60": 0.9474,
+       "81": 0.9231,
+       "100": 0.9118,
+       "120": 0.9268,
+       "140": 1.0851,
+       "160": 1.0877,
+       "180": 1.08
+      }
+     },
+     {
+      "start_eggs": 7,
+      "ratios": {
+       "23": 1.5714,
+       "41": 1.1667,
+       "60": 1.0,
+       "81": 0.9615,
+       "100": 0.9412,
+       "120": 0.9512,
+       "140": 1.0851,
+       "160": 1.1053,
+       "180": 1.0933
+      }
+     },
+     {
+      "start_eggs": 8,
+      "ratios": {
+       "23": 1.7143,
+       "41": 1.25,
+       "60": 1.0526,
+       "81": 1.0,
+       "100": 0.9706,
+       "120": 0.9756,
+       "140": 1.0851,
+       "160": 1.1228,
+       "180": 1.1067
+      }
+     }
+    ],
+    "start_eggs_needed_early": 4,
+    "floor_eggs_180": 58,
+    "overflow_eggs_180": 15,
+    "idle_180": 0
+   },
+   "era": {
+    "params": {
+     "K_EGG": 10,
+     "N_START_EGGS": 1,
+     "K_CITY": 10,
+     "K_ERA_STEP": 5
+    },
+    "label": "按城保底，周期随时代拉长",
+    "rows": {
+     "23": {
+      "pop": 7,
+      "ratio": 1.0,
+      "floor_only_pop": 7,
+      "floor_only_ratio": 1.0,
+      "overflow_only_ratio": 0.5714,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 1,
+       "empire": 0,
+       "city": 3,
+       "overflow": 0
+      },
+      "cities": 3
+     },
+     "41": {
+      "pop": 11,
+      "ratio": 0.9167,
+      "floor_only_pop": 11,
+      "floor_only_ratio": 0.9167,
+      "overflow_only_ratio": 0.3333,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 1,
+       "empire": 0,
+       "city": 7,
+       "overflow": 0
+      },
+      "cities": 4
+     },
+     "60": {
+      "pop": 17,
+      "ratio": 0.8947,
+      "floor_only_pop": 17,
+      "floor_only_ratio": 0.8947,
+      "overflow_only_ratio": 0.2632,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 1,
+       "empire": 0,
+       "city": 13,
+       "overflow": 0
+      },
+      "cities": 5
+     },
+     "81": {
+      "pop": 23,
+      "ratio": 0.8846,
+      "floor_only_pop": 23,
+      "floor_only_ratio": 0.8846,
+      "overflow_only_ratio": 0.1923,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 1,
+       "empire": 0,
+       "city": 19,
+       "overflow": 0
+      },
+      "cities": 5
+     },
+     "100": {
+      "pop": 29,
+      "ratio": 0.8529,
+      "floor_only_pop": 29,
+      "floor_only_ratio": 0.8529,
+      "overflow_only_ratio": 0.3235,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 1,
+       "empire": 0,
+       "city": 25,
+       "overflow": 0
+      },
+      "cities": 6
+     },
+     "120": {
+      "pop": 35,
+      "ratio": 0.8537,
+      "floor_only_pop": 35,
+      "floor_only_ratio": 0.8537,
+      "overflow_only_ratio": 0.4634,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 1,
+       "empire": 0,
+       "city": 31,
+       "overflow": 0
+      },
+      "cities": 7
+     },
+     "140": {
+      "pop": 47,
+      "ratio": 1.0,
+      "floor_only_pop": 41,
+      "floor_only_ratio": 0.8723,
+      "overflow_only_ratio": 0.5957,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 1,
+       "empire": 0,
+       "city": 37,
+       "overflow": 6
+      },
+      "cities": 7
+     },
+     "160": {
+      "pop": 55,
+      "ratio": 0.9649,
+      "floor_only_pop": 48,
+      "floor_only_ratio": 0.8421,
+      "overflow_only_ratio": 0.7368,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 1,
+       "empire": 0,
+       "city": 44,
+       "overflow": 7
+      },
+      "cities": 9
+     },
+     "180": {
+      "pop": 70,
+      "ratio": 0.9333,
+      "floor_only_pop": 53,
+      "floor_only_ratio": 0.7067,
+      "overflow_only_ratio": 0.7467,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 1,
+       "empire": 0,
+       "city": 49,
+       "overflow": 17
+      },
+      "cities": 9
+     }
+    },
+    "mean_abs_dev_from_mid": 0.0467,
+    "in_band": true,
+    "wide": {
+     "tall": {
+      "cities_180": 5,
+      "pop_180": 50,
+      "ratio_180": 0.6667
+     },
+     "reference": {
+      "cities_180": 9,
+      "pop_180": 70,
+      "ratio_180": 0.9333
+     },
+     "wide": {
+      "cities_180": 12,
+      "pop_180": 108,
+      "ratio_180": 1.44
+     }
+    },
+    "start_eggs_sweep": [
+     {
+      "start_eggs": 0,
+      "ratios": {
+       "23": 0.8571,
+       "41": 0.8333,
+       "60": 0.8421,
+       "81": 0.8462,
+       "100": 0.8235,
+       "120": 0.8293,
+       "140": 0.9787,
+       "160": 0.9825,
+       "180": 0.9333
+      }
+     },
+     {
+      "start_eggs": 1,
+      "ratios": {
+       "23": 1.0,
+       "41": 0.9167,
+       "60": 0.8947,
+       "81": 0.8846,
+       "100": 0.8529,
+       "120": 0.8537,
+       "140": 1.0,
+       "160": 0.9649,
+       "180": 0.9333
+      }
+     },
+     {
+      "start_eggs": 2,
+      "ratios": {
+       "23": 1.1429,
+       "41": 1.0,
+       "60": 0.9474,
+       "81": 0.9231,
+       "100": 0.8824,
+       "120": 0.878,
+       "140": 1.0213,
+       "160": 0.9825,
+       "180": 0.92
+      }
+     },
+     {
+      "start_eggs": 3,
+      "ratios": {
+       "23": 1.2857,
+       "41": 1.0833,
+       "60": 1.0,
+       "81": 0.9615,
+       "100": 0.9118,
+       "120": 0.9024,
+       "140": 1.0213,
+       "160": 1.0,
+       "180": 0.92
+      }
+     },
+     {
+      "start_eggs": 4,
+      "ratios": {
+       "23": 1.4286,
+       "41": 1.1667,
+       "60": 1.0526,
+       "81": 1.0,
+       "100": 0.9412,
+       "120": 0.9268,
+       "140": 1.0213,
+       "160": 1.0175,
+       "180": 0.9333
+      }
+     },
+     {
+      "start_eggs": 5,
+      "ratios": {
+       "23": 1.5714,
+       "41": 1.25,
+       "60": 1.1053,
+       "81": 1.0385,
+       "100": 0.9706,
+       "120": 0.9512,
+       "140": 1.0213,
+       "160": 1.0351,
+       "180": 0.9467
+      }
+     },
+     {
+      "start_eggs": 6,
+      "ratios": {
+       "23": 1.7143,
+       "41": 1.3333,
+       "60": 1.1579,
+       "81": 1.0769,
+       "100": 1.0,
+       "120": 0.9756,
+       "140": 1.0213,
+       "160": 1.0526,
+       "180": 0.96
+      }
+     },
+     {
+      "start_eggs": 7,
+      "ratios": {
+       "23": 1.8571,
+       "41": 1.4167,
+       "60": 1.2105,
+       "81": 1.1154,
+       "100": 1.0294,
+       "120": 1.0,
+       "140": 1.0213,
+       "160": 1.0526,
+       "180": 0.9733
+      }
+     },
+     {
+      "start_eggs": 8,
+      "ratios": {
+       "23": 2.0,
+       "41": 1.5,
+       "60": 1.2632,
+       "81": 1.1538,
+       "100": 1.0588,
+       "120": 1.0244,
+       "140": 1.0213,
+       "160": 1.0526,
+       "180": 0.9867
+      }
+     }
+    ],
+    "start_eggs_needed_early": 1,
+    "floor_eggs_180": 49,
+    "overflow_eggs_180": 17,
+    "idle_180": 0
+   },
+   "combined": {
+    "params": {
+     "K_EGG": 15,
+     "N_START_EGGS": 1,
+     "K_CITY": 12,
+     "K_ERA_STEP": 8
+    },
+    "label": "全国兜底加按城保底，周期随时代拉长",
+    "rows": {
+     "23": {
+      "pop": 6,
+      "ratio": 0.8571,
+      "floor_only_pop": 6,
+      "floor_only_ratio": 0.8571,
+      "overflow_only_ratio": 0.5714,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 1,
+       "empire": 1,
+       "city": 1,
+       "overflow": 0
+      },
+      "cities": 3
+     },
+     "41": {
+      "pop": 12,
+      "ratio": 1.0,
+      "floor_only_pop": 12,
+      "floor_only_ratio": 1.0,
+      "overflow_only_ratio": 0.3333,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 1,
+       "empire": 2,
+       "city": 6,
+       "overflow": 0
+      },
+      "cities": 4
+     },
+     "60": {
+      "pop": 18,
+      "ratio": 0.9474,
+      "floor_only_pop": 18,
+      "floor_only_ratio": 0.9474,
+      "overflow_only_ratio": 0.2632,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 1,
+       "empire": 4,
+       "city": 10,
+       "overflow": 0
+      },
+      "cities": 5
+     },
+     "81": {
+      "pop": 24,
+      "ratio": 0.9231,
+      "floor_only_pop": 24,
+      "floor_only_ratio": 0.9231,
+      "overflow_only_ratio": 0.1923,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 1,
+       "empire": 5,
+       "city": 15,
+       "overflow": 0
+      },
+      "cities": 5
+     },
+     "100": {
+      "pop": 30,
+      "ratio": 0.8824,
+      "floor_only_pop": 30,
+      "floor_only_ratio": 0.8824,
+      "overflow_only_ratio": 0.3235,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 1,
+       "empire": 6,
+       "city": 20,
+       "overflow": 0
+      },
+      "cities": 6
+     },
+     "120": {
+      "pop": 36,
+      "ratio": 0.878,
+      "floor_only_pop": 36,
+      "floor_only_ratio": 0.878,
+      "overflow_only_ratio": 0.4634,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 1,
+       "empire": 8,
+       "city": 24,
+       "overflow": 0
+      },
+      "cities": 7
+     },
+     "140": {
+      "pop": 45,
+      "ratio": 0.9574,
+      "floor_only_pop": 39,
+      "floor_only_ratio": 0.8298,
+      "overflow_only_ratio": 0.5957,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 1,
+       "empire": 9,
+       "city": 26,
+       "overflow": 6
+      },
+      "cities": 7
+     },
+     "160": {
+      "pop": 57,
+      "ratio": 1.0,
+      "floor_only_pop": 47,
+      "floor_only_ratio": 0.8246,
+      "overflow_only_ratio": 0.7368,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 1,
+       "empire": 10,
+       "city": 33,
+       "overflow": 10
+      },
+      "cities": 9
+     },
+     "180": {
+      "pop": 70,
+      "ratio": 0.9333,
+      "floor_only_pop": 50,
+      "floor_only_ratio": 0.6667,
+      "overflow_only_ratio": 0.7467,
+      "idle_eggs": 0,
+      "eggs": {
+       "start": 1,
+       "empire": 12,
+       "city": 34,
+       "overflow": 20
+      },
+      "cities": 9
+     }
+    },
+    "mean_abs_dev_from_mid": 0.0414,
+    "in_band": true,
+    "wide": {
+     "tall": {
+      "cities_180": 5,
+      "pop_180": 50,
+      "ratio_180": 0.6667
+     },
+     "reference": {
+      "cities_180": 9,
+      "pop_180": 70,
+      "ratio_180": 0.9333
+     },
+     "wide": {
+      "cities_180": 12,
+      "pop_180": 107,
+      "ratio_180": 1.4267
+     }
+    },
+    "start_eggs_sweep": [
+     {
+      "start_eggs": 0,
+      "ratios": {
+       "23": 0.7143,
+       "41": 0.9167,
+       "60": 0.8947,
+       "81": 0.8846,
+       "100": 0.8529,
+       "120": 0.8537,
+       "140": 0.9362,
+       "160": 1.0,
+       "180": 0.92
+      }
+     },
+     {
+      "start_eggs": 1,
+      "ratios": {
+       "23": 0.8571,
+       "41": 1.0,
+       "60": 0.9474,
+       "81": 0.9231,
+       "100": 0.8824,
+       "120": 0.878,
+       "140": 0.9574,
+       "160": 1.0,
+       "180": 0.9333
+      }
+     },
+     {
+      "start_eggs": 2,
+      "ratios": {
+       "23": 1.0,
+       "41": 1.0833,
+       "60": 1.0,
+       "81": 0.9615,
+       "100": 0.9118,
+       "120": 0.9024,
+       "140": 0.9787,
+       "160": 1.0,
+       "180": 0.92
+      }
+     },
+     {
+      "start_eggs": 3,
+      "ratios": {
+       "23": 1.1429,
+       "41": 1.1667,
+       "60": 1.0526,
+       "81": 1.0,
+       "100": 0.9412,
+       "120": 0.9268,
+       "140": 1.0,
+       "160": 0.9825,
+       "180": 0.92
+      }
+     },
+     {
+      "start_eggs": 4,
+      "ratios": {
+       "23": 1.2857,
+       "41": 1.25,
+       "60": 1.1053,
+       "81": 1.0385,
+       "100": 0.9706,
+       "120": 0.9512,
+       "140": 1.0213,
+       "160": 1.0,
+       "180": 0.8933
+      }
+     },
+     {
+      "start_eggs": 5,
+      "ratios": {
+       "23": 1.4286,
+       "41": 1.3333,
+       "60": 1.1579,
+       "81": 1.0769,
+       "100": 1.0,
+       "120": 0.9756,
+       "140": 1.0426,
+       "160": 1.0175,
+       "180": 0.9067
+      }
+     },
+     {
+      "start_eggs": 6,
+      "ratios": {
+       "23": 1.5714,
+       "41": 1.4167,
+       "60": 1.2105,
+       "81": 1.1154,
+       "100": 1.0294,
+       "120": 1.0,
+       "140": 1.0426,
+       "160": 1.0351,
+       "180": 0.92
+      }
+     },
+     {
+      "start_eggs": 7,
+      "ratios": {
+       "23": 1.7143,
+       "41": 1.5,
+       "60": 1.2632,
+       "81": 1.1538,
+       "100": 1.0588,
+       "120": 1.0244,
+       "140": 1.0426,
+       "160": 1.0526,
+       "180": 0.9333
+      }
+     },
+     {
+      "start_eggs": 8,
+      "ratios": {
+       "23": 1.8571,
+       "41": 1.5833,
+       "60": 1.3158,
+       "81": 1.1923,
+       "100": 1.0882,
+       "120": 1.0488,
+       "140": 1.0426,
+       "160": 1.0526,
+       "180": 0.9467
+      }
+     }
+    ],
+    "start_eggs_needed_early": 1,
+    "floor_eggs_180": 46,
+    "overflow_eggs_180": 20,
+    "idle_180": 0
    }
   },
-  "schemes": {
-   "empire_only": {
-    "40": {
-     "pop": 7,
-     "ratio_to_baseline": 0.5833,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 4,
-      "city": 0,
-      "overflow": 0
-     },
-     "cities": 4
-    },
-    "80": {
-     "pop": 11,
-     "ratio_to_baseline": 0.3793,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 8,
-      "city": 0,
-      "overflow": 0
-     },
-     "cities": 7
-    },
-    "120": {
-     "pop": 15,
-     "ratio_to_baseline": 0.2727,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 12,
-      "city": 0,
-      "overflow": 0
-     },
-     "cities": 10
-    },
-    "180": {
-     "pop": 21,
-     "ratio_to_baseline": 0.2333,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 18,
-      "city": 0,
-      "overflow": 0
-     },
-     "cities": 10
-    }
-   },
-   "city_only": {
-    "40": {
-     "pop": 9,
-     "ratio_to_baseline": 0.75,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 0,
-      "city": 6,
-      "overflow": 0
-     },
-     "cities": 4
-    },
-    "80": {
-     "pop": 25,
-     "ratio_to_baseline": 0.8621,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 0,
-      "city": 22,
-      "overflow": 0
-     },
-     "cities": 7
-    },
-    "120": {
-     "pop": 54,
-     "ratio_to_baseline": 0.9818,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 0,
-      "city": 51,
-      "overflow": 0
-     },
-     "cities": 10
-    },
-    "180": {
-     "pop": 104,
-     "ratio_to_baseline": 1.1556,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 0,
-      "city": 101,
-      "overflow": 0
-     },
-     "cities": 10
-    }
-   },
-   "overflow_only": {
-    "40": {
-     "pop": 4,
-     "ratio_to_baseline": 0.3333,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 0,
-      "city": 0,
-      "overflow": 0
-     },
-     "cities": 4
-    },
-    "80": {
-     "pop": 7,
-     "ratio_to_baseline": 0.2414,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 0,
-      "city": 0,
-      "overflow": 0
-     },
-     "cities": 7
-    },
-    "120": {
-     "pop": 26,
-     "ratio_to_baseline": 0.4727,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 0,
-      "city": 0,
-      "overflow": 18
-     },
-     "cities": 10
-    },
-    "180": {
-     "pop": 112,
-     "ratio_to_baseline": 1.2444,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 0,
-      "city": 0,
-      "overflow": 104
-     },
-     "cities": 10
-    }
-   },
-   "empire_city": {
-    "40": {
-     "pop": 13,
-     "ratio_to_baseline": 1.0833,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 4,
-      "city": 6,
-      "overflow": 0
-     },
-     "cities": 4
-    },
-    "80": {
-     "pop": 33,
-     "ratio_to_baseline": 1.1379,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 8,
-      "city": 22,
-      "overflow": 0
-     },
-     "cities": 7
-    },
-    "120": {
-     "pop": 66,
-     "ratio_to_baseline": 1.2,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 12,
-      "city": 51,
-      "overflow": 0
-     },
-     "cities": 10
-    },
-    "180": {
-     "pop": 122,
-     "ratio_to_baseline": 1.3556,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 18,
-      "city": 101,
-      "overflow": 0
-     },
-     "cities": 10
-    }
-   },
-   "all": {
-    "40": {
-     "pop": 13,
-     "ratio_to_baseline": 1.0833,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 4,
-      "city": 6,
-      "overflow": 0
-     },
-     "cities": 4
-    },
-    "80": {
-     "pop": 33,
-     "ratio_to_baseline": 1.1379,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 8,
-      "city": 22,
-      "overflow": 0
-     },
-     "cities": 7
-    },
-    "120": {
-     "pop": 66,
-     "ratio_to_baseline": 1.2,
-     "idle_eggs": 0,
-     "eggs": {
-      "start": 3,
-      "empire": 12,
-      "city": 51,
-      "overflow": 0
-     },
-     "cities": 10
-    },
-    "180": {
-     "pop": 150,
-     "ratio_to_baseline": 1.6667,
-     "idle_eggs": 29,
-     "eggs": {
-      "start": 3,
-      "empire": 18,
-      "city": 101,
-      "overflow": 57
-     },
-     "cities": 10
-    }
-   }
-  },
+  "chosen": "combined",
+  "band": [
+   0.85,
+   1.0
+  ],
   "arena_modes": {
    "none": {
-    "40": {
-     "pop": 13,
+    "23": {
+     "pop": 6,
      "overflow_eggs": 0
     },
-    "80": {
-     "pop": 33,
+    "41": {
+     "pop": 12,
+     "overflow_eggs": 0
+    },
+    "60": {
+     "pop": 18,
+     "overflow_eggs": 0
+    },
+    "81": {
+     "pop": 24,
+     "overflow_eggs": 0
+    },
+    "100": {
+     "pop": 30,
      "overflow_eggs": 0
     },
     "120": {
-     "pop": 66,
+     "pop": 36,
+     "overflow_eggs": 0
+    },
+    "140": {
+     "pop": 39,
+     "overflow_eggs": 0
+    },
+    "160": {
+     "pop": 47,
      "overflow_eggs": 0
     },
     "180": {
-     "pop": 150,
-     "overflow_eggs": 38
+     "pop": 57,
+     "overflow_eggs": 7
     }
    },
    "supply": {
-    "40": {
-     "pop": 13,
+    "23": {
+     "pop": 6,
      "overflow_eggs": 0
     },
-    "80": {
-     "pop": 33,
+    "41": {
+     "pop": 12,
+     "overflow_eggs": 0
+    },
+    "60": {
+     "pop": 18,
+     "overflow_eggs": 0
+    },
+    "81": {
+     "pop": 24,
+     "overflow_eggs": 0
+    },
+    "100": {
+     "pop": 30,
      "overflow_eggs": 0
     },
     "120": {
-     "pop": 66,
+     "pop": 36,
      "overflow_eggs": 0
     },
+    "140": {
+     "pop": 39,
+     "overflow_eggs": 0
+    },
+    "160": {
+     "pop": 54,
+     "overflow_eggs": 7
+    },
     "180": {
-     "pop": 150,
-     "overflow_eggs": 48
+     "pop": 64,
+     "overflow_eggs": 14
     }
    },
    "conversion": {
-    "40": {
-     "pop": 13,
+    "23": {
+     "pop": 6,
      "overflow_eggs": 0
     },
-    "80": {
-     "pop": 33,
+    "41": {
+     "pop": 12,
+     "overflow_eggs": 0
+    },
+    "60": {
+     "pop": 18,
+     "overflow_eggs": 0
+    },
+    "81": {
+     "pop": 24,
+     "overflow_eggs": 0
+    },
+    "100": {
+     "pop": 30,
      "overflow_eggs": 0
     },
     "120": {
-     "pop": 66,
+     "pop": 36,
+     "overflow_eggs": 0
+    },
+    "140": {
+     "pop": 39,
+     "overflow_eggs": 0
+    },
+    "160": {
+     "pop": 47,
      "overflow_eggs": 0
     },
     "180": {
-     "pop": 150,
-     "overflow_eggs": 48
+     "pop": 63,
+     "overflow_eggs": 13
     }
    },
    "both": {
-    "40": {
-     "pop": 13,
+    "23": {
+     "pop": 6,
      "overflow_eggs": 0
     },
-    "80": {
-     "pop": 33,
+    "41": {
+     "pop": 12,
+     "overflow_eggs": 0
+    },
+    "60": {
+     "pop": 18,
+     "overflow_eggs": 0
+    },
+    "81": {
+     "pop": 24,
+     "overflow_eggs": 0
+    },
+    "100": {
+     "pop": 30,
      "overflow_eggs": 0
     },
     "120": {
-     "pop": 66,
+     "pop": 36,
      "overflow_eggs": 0
     },
+    "140": {
+     "pop": 45,
+     "overflow_eggs": 6
+    },
+    "160": {
+     "pop": 57,
+     "overflow_eggs": 10
+    },
     "180": {
-     "pop": 150,
-     "overflow_eggs": 57
+     "pop": 70,
+     "overflow_eggs": 20
     }
    }
   },
+  "radius": [
+   {
+    "radius": 0,
+    "cover_180": 0.5,
+    "cover_120": 0.35,
+    "overflow_eggs_180": 0,
+    "pop_180": 50,
+    "ratio_180": 0.6667
+   },
+   {
+    "radius": 2,
+    "cover_180": 0.7027,
+    "cover_120": 0.5295,
+    "overflow_eggs_180": 7,
+    "pop_180": 57,
+    "ratio_180": 0.76
+   },
+   {
+    "radius": 3,
+    "cover_180": 0.8232,
+    "cover_120": 0.6594,
+    "overflow_eggs_180": 14,
+    "pop_180": 64,
+    "ratio_180": 0.8533
+   },
+   {
+    "radius": 4,
+    "cover_180": 0.9116,
+    "cover_120": 0.7786,
+    "overflow_eggs_180": 16,
+    "pop_180": 66,
+    "ratio_180": 0.88
+   },
+   {
+    "radius": 6,
+    "cover_180": 0.9869,
+    "cover_120": 0.9323,
+    "overflow_eggs_180": 20,
+    "pop_180": 70,
+    "ratio_180": 0.9333
+   },
+   {
+    "radius": 9,
+    "cover_180": 0.998,
+    "cover_120": 0.951,
+    "overflow_eggs_180": 21,
+    "pop_180": 71,
+    "ratio_180": 0.9467
+   }
+  ],
   "sensitivity": [
    {
     "symbol": "N_START",
     "end": "low",
     "value": 2,
-    "pop": {
-     "40": 12,
-     "80": 32,
-     "120": 65,
-     "180": 150
+    "ratios": {
+     "41": 0.9167,
+     "81": 0.8846,
+     "120": 0.8537,
+     "180": 0.92
     },
-    "eggs": {
-     "40": 10,
-     "80": 30,
-     "120": 63,
-     "180": 177
+    "pop": {
+     "41": 11,
+     "81": 23,
+     "120": 35,
+     "180": 69
     }
    },
    {
     "symbol": "N_START",
     "end": "high",
     "value": 4,
-    "pop": {
-     "40": 14,
-     "80": 34,
-     "120": 67,
-     "180": 150
+    "ratios": {
+     "41": 1.0833,
+     "81": 0.9615,
+     "120": 0.9024,
+     "180": 0.92
     },
-    "eggs": {
-     "40": 10,
-     "80": 30,
-     "120": 63,
-     "180": 176
+    "pop": {
+     "41": 13,
+     "81": 25,
+     "120": 37,
+     "180": 69
+    }
+   },
+   {
+    "symbol": "N_START_EGGS",
+    "end": "low",
+    "value": 0,
+    "ratios": {
+     "41": 0.9167,
+     "81": 0.8846,
+     "120": 0.8537,
+     "180": 0.92
+    },
+    "pop": {
+     "41": 11,
+     "81": 23,
+     "120": 35,
+     "180": 69
+    }
+   },
+   {
+    "symbol": "N_START_EGGS",
+    "end": "high",
+    "value": 4,
+    "ratios": {
+     "41": 1.25,
+     "81": 1.0385,
+     "120": 0.9512,
+     "180": 0.8933
+    },
+    "pop": {
+     "41": 15,
+     "81": 27,
+     "120": 39,
+     "180": 67
     }
    },
    {
     "symbol": "K_EGG",
     "end": "low",
-    "value": 8,
-    "pop": {
-     "40": 14,
-     "80": 35,
-     "120": 69,
-     "180": 150
+    "value": 10,
+    "ratios": {
+     "41": 1.1667,
+     "81": 1.0385,
+     "120": 0.9756,
+     "180": 0.9333
     },
-    "eggs": {
-     "40": 11,
-     "80": 32,
-     "120": 66,
-     "180": 179
+    "pop": {
+     "41": 14,
+     "81": 27,
+     "120": 40,
+     "180": 70
     }
    },
    {
     "symbol": "K_EGG",
     "end": "high",
-    "value": 15,
-    "pop": {
-     "40": 11,
-     "80": 30,
-     "120": 62,
-     "180": 150
+    "value": 24,
+    "ratios": {
+     "41": 0.9167,
+     "81": 0.8462,
+     "120": 0.8293,
+     "180": 0.8933
     },
-    "eggs": {
-     "40": 8,
-     "80": 27,
-     "120": 59,
-     "180": 171
+    "pop": {
+     "41": 11,
+     "81": 22,
+     "120": 34,
+     "180": 67
     }
    },
    {
     "symbol": "K_CITY",
     "end": "low",
     "value": 10,
-    "pop": {
-     "40": 13,
-     "80": 38,
-     "120": 75,
-     "180": 150
+    "ratios": {
+     "41": 1.0833,
+     "81": 1.0385,
+     "120": 0.9268,
+     "180": 0.92
     },
-    "eggs": {
-     "40": 10,
-     "80": 35,
-     "120": 72,
-     "180": 193
+    "pop": {
+     "41": 13,
+     "81": 27,
+     "120": 38,
+     "180": 69
     }
    },
    {
     "symbol": "K_CITY",
     "end": "high",
     "value": 18,
-    "pop": {
-     "40": 11,
-     "80": 25,
-     "120": 54,
-     "180": 150
+    "ratios": {
+     "41": 0.8333,
+     "81": 0.7308,
+     "120": 0.8293,
+     "180": 0.8933
     },
-    "eggs": {
-     "40": 8,
-     "80": 22,
-     "120": 51,
-     "180": 149
+    "pop": {
+     "41": 10,
+     "81": 19,
+     "120": 34,
+     "180": 67
+    }
+   },
+   {
+    "symbol": "K_ERA_STEP",
+    "end": "low",
+    "value": 4,
+    "ratios": {
+     "41": 1.0,
+     "81": 1.0,
+     "120": 1.0,
+     "180": 1.0267
+    },
+    "pop": {
+     "41": 12,
+     "81": 26,
+     "120": 41,
+     "180": 77
+    }
+   },
+   {
+    "symbol": "K_ERA_STEP",
+    "end": "high",
+    "value": 8,
+    "ratios": {
+     "41": 1.0,
+     "81": 0.9231,
+     "120": 0.878,
+     "180": 0.9333
+    },
+    "pop": {
+     "41": 12,
+     "81": 24,
+     "120": 36,
+     "180": 70
     }
    },
    {
     "symbol": "H_HATCH",
     "end": "low",
     "value": 20,
-    "pop": {
-     "40": 13,
-     "80": 33,
-     "120": 72,
-     "180": 150
+    "ratios": {
+     "41": 1.0,
+     "81": 0.9231,
+     "120": 0.9024,
+     "180": 1.1067
     },
-    "eggs": {
-     "40": 10,
-     "80": 30,
-     "120": 69,
-     "180": 232
+    "pop": {
+     "41": 12,
+     "81": 24,
+     "120": 37,
+     "180": 83
     }
    },
    {
     "symbol": "H_HATCH",
     "end": "high",
     "value": 60,
-    "pop": {
-     "40": 13,
-     "80": 33,
-     "120": 66,
-     "180": 150
+    "ratios": {
+     "41": 1.0,
+     "81": 0.9231,
+     "120": 0.878,
+     "180": 0.8533
     },
-    "eggs": {
-     "40": 10,
-     "80": 30,
-     "120": 63,
-     "180": 157
+    "pop": {
+     "41": 12,
+     "81": 24,
+     "120": 36,
+     "180": 64
     }
    },
    {
     "symbol": "R_OVERFLOW",
     "end": "low",
     "value": 0.5,
-    "pop": {
-     "40": 13,
-     "80": 33,
-     "120": 66,
-     "180": 150
+    "ratios": {
+     "41": 1.0,
+     "81": 0.9231,
+     "120": 0.878,
+     "180": 0.7867
     },
-    "eggs": {
-     "40": 10,
-     "80": 30,
-     "120": 63,
-     "180": 148
+    "pop": {
+     "41": 12,
+     "81": 24,
+     "120": 36,
+     "180": 59
     }
    },
    {
     "symbol": "R_OVERFLOW",
     "end": "high",
     "value": 2,
-    "pop": {
-     "40": 13,
-     "80": 33,
-     "120": 72,
-     "180": 150
+    "ratios": {
+     "41": 1.0,
+     "81": 0.9231,
+     "120": 0.9024,
+     "180": 1.1067
     },
-    "eggs": {
-     "40": 10,
-     "80": 30,
-     "120": 69,
-     "180": 232
+    "pop": {
+     "41": 12,
+     "81": 24,
+     "120": 37,
+     "180": 83
     }
    },
    {
     "symbol": "A_ARENA",
     "end": "low",
     "value": 0.25,
-    "pop": {
-     "40": 13,
-     "80": 33,
-     "120": 66,
-     "180": 150
+    "ratios": {
+     "41": 1.0,
+     "81": 0.9231,
+     "120": 0.878,
+     "180": 0.8
     },
-    "eggs": {
-     "40": 10,
-     "80": 30,
-     "120": 63,
-     "180": 167
+    "pop": {
+     "41": 12,
+     "81": 24,
+     "120": 36,
+     "180": 60
     }
    },
    {
     "symbol": "A_ARENA",
     "end": "high",
     "value": 1.0,
-    "pop": {
-     "40": 13,
-     "80": 33,
-     "120": 68,
-     "180": 150
+    "ratios": {
+     "41": 1.0,
+     "81": 0.9231,
+     "120": 1.0488,
+     "180": 1.1467
     },
-    "eggs": {
-     "40": 10,
-     "80": 30,
-     "120": 65,
-     "180": 198
+    "pop": {
+     "41": 12,
+     "81": 24,
+     "120": 43,
+     "180": 86
     }
+   },
+   {
+    "symbol": "R_ARENA",
+    "end": "low",
+    "value": 3,
+    "ratios": {
+     "41": 1.0,
+     "81": 0.9231,
+     "120": 0.878,
+     "180": 0.8533
+    },
+    "pop": {
+     "41": 12,
+     "81": 24,
+     "120": 36,
+     "180": 64
+    }
+   },
+   {
+    "symbol": "R_ARENA",
+    "end": "high",
+    "value": 9,
+    "ratios": {
+     "41": 1.0,
+     "81": 0.9231,
+     "120": 0.878,
+     "180": 0.9467
+    },
+    "pop": {
+     "41": 12,
+     "81": 24,
+     "120": 36,
+     "180": 71
+    }
+   },
+   {
+    "symbol": "POP_OVER_HOUSING",
+    "end": "low",
+    "value": 0,
+    "ratios": {
+     "41": 1.0,
+     "81": 0.9231,
+     "120": 0.878,
+     "180": 0.9333
+    },
+    "pop": {
+     "41": 12,
+     "81": 24,
+     "120": 36,
+     "180": 70
+    }
+   },
+   {
+    "symbol": "POP_OVER_HOUSING",
+    "end": "high",
+    "value": 6,
+    "ratios": {
+     "41": 1.0,
+     "81": 0.9231,
+     "120": 0.878,
+     "180": 0.9333
+    },
+    "pop": {
+     "41": 12,
+     "81": 24,
+     "120": 36,
+     "180": 70
+    }
+   }
+  ],
+  "supply_sensitivity": [
+   {
+    "shift": -4,
+    "ratios": {
+     "41": 1.0,
+     "81": 0.9231,
+     "120": 0.878,
+     "180": 0.6667
+    },
+    "overflow_eggs_180": 0,
+    "pop_180": 50
+   },
+   {
+    "shift": -2,
+    "ratios": {
+     "41": 1.0,
+     "81": 0.9231,
+     "120": 0.878,
+     "180": 0.6667
+    },
+    "overflow_eggs_180": 0,
+    "pop_180": 50
+   },
+   {
+    "shift": 0,
+    "ratios": {
+     "41": 1.0,
+     "81": 0.9231,
+     "120": 0.878,
+     "180": 0.9333
+    },
+    "overflow_eggs_180": 20,
+    "pop_180": 70
+   },
+   {
+    "shift": 2,
+    "ratios": {
+     "41": 1.0,
+     "81": 1.0769,
+     "120": 1.2439,
+     "180": 1.2933
+    },
+    "overflow_eggs_180": 47,
+    "pop_180": 97
+   }
+  ],
+  "cover": [
+   {
+    "cities": 5,
+    "radius": 0,
+    "cover": 0.3
+   },
+   {
+    "cities": 5,
+    "radius": 3,
+    "cover": 0.59
+   },
+   {
+    "cities": 5,
+    "radius": 4,
+    "cover": 0.713
+   },
+   {
+    "cities": 5,
+    "radius": 6,
+    "cover": 0.8319
+   },
+   {
+    "cities": 7,
+    "radius": 0,
+    "cover": 0.3
+   },
+   {
+    "cities": 7,
+    "radius": 3,
+    "cover": 0.59
+   },
+   {
+    "cities": 7,
+    "radius": 4,
+    "cover": 0.713
+   },
+   {
+    "cities": 7,
+    "radius": 6,
+    "cover": 0.8924
+   },
+   {
+    "cities": 9,
+    "radius": 0,
+    "cover": 0.3
+   },
+   {
+    "cities": 9,
+    "radius": 3,
+    "cover": 0.59
+   },
+   {
+    "cities": 9,
+    "radius": 4,
+    "cover": 0.713
+   },
+   {
+    "cities": 9,
+    "radius": 6,
+    "cover": 0.8924
    }
   ],
   "bank": [
    {
     "bank_fraction": 0.0,
     "turn": 120,
-    "pop": 66,
+    "pop": 36,
     "banked_eggs": 0,
     "idle_eggs": 0,
     "pop_vs_full_claim": 1.0
@@ -1225,288 +3908,751 @@
    {
     "bank_fraction": 0.0,
     "turn": 150,
-    "pop": 120,
+    "pop": 50,
     "banked_eggs": 0,
-    "idle_eggs": 1,
+    "idle_eggs": 0,
     "pop_vs_full_claim": 1.0
    },
    {
     "bank_fraction": 0.0,
     "turn": 180,
-    "pop": 150,
+    "pop": 70,
     "banked_eggs": 0,
-    "idle_eggs": 29,
+    "idle_eggs": 0,
     "pop_vs_full_claim": 1.0
    },
    {
     "bank_fraction": 0.25,
     "turn": 120,
-    "pop": 54,
-    "banked_eggs": 17,
+    "pop": 33,
+    "banked_eggs": 3,
     "idle_eggs": 0,
-    "pop_vs_full_claim": 0.8182
+    "pop_vs_full_claim": 0.9167
    },
    {
     "bank_fraction": 0.25,
     "turn": 150,
-    "pop": 102,
-    "banked_eggs": 33,
+    "pop": 45,
+    "banked_eggs": 7,
     "idle_eggs": 0,
-    "pop_vs_full_claim": 0.85
+    "pop_vs_full_claim": 0.9
    },
    {
     "bank_fraction": 0.25,
     "turn": 180,
-    "pop": 144,
-    "banked_eggs": 47,
+    "pop": 63,
+    "banked_eggs": 13,
     "idle_eggs": 0,
-    "pop_vs_full_claim": 0.96
+    "pop_vs_full_claim": 0.9
    },
    {
     "bank_fraction": 0.5,
     "turn": 120,
+    "pop": 30,
+    "banked_eggs": 6,
+    "idle_eggs": 0,
+    "pop_vs_full_claim": 0.8333
+   },
+   {
+    "bank_fraction": 0.5,
+    "turn": 150,
     "pop": 39,
-    "banked_eggs": 36,
+    "banked_eggs": 15,
     "idle_eggs": 0,
-    "pop_vs_full_claim": 0.5909
-   },
-   {
-    "bank_fraction": 0.5,
-    "turn": 150,
-    "pop": 76,
-    "banked_eggs": 73,
-    "idle_eggs": 0,
-    "pop_vs_full_claim": 0.6333
+    "pop_vs_full_claim": 0.78
    },
    {
     "bank_fraction": 0.5,
     "turn": 180,
-    "pop": 109,
-    "banked_eggs": 106,
+    "pop": 53,
+    "banked_eggs": 29,
     "idle_eggs": 0,
-    "pop_vs_full_claim": 0.7267
+    "pop_vs_full_claim": 0.7571
    }
   ]
  },
  "custody": {
+  "andar_max_ratio": 1.5,
   "samples": [
    {
-    "name": "早期小城",
-    "items": 1,
+    "name": "AI 实测最富城 T81",
+    "source": "snapshot T81 CAIRO",
+    "turn": 81,
+    "items": 2,
+    "detail": {
+     "ww": 2,
+     "nw": 0,
+     "gw": 0,
+     "relic": 0,
+     "artifact": 0
+    },
     "plain": {
-     "raw": 1,
-     "after_tiers": 1.0,
-     "cap": 8,
-     "income": 1.0
+     "raw": 4,
+     "after_tiers": 4.0,
+     "cap": 4,
+     "income": 4.0
     },
     "andar": {
-     "raw": 2,
-     "after_tiers": 2.0,
-     "cap": 12,
-     "income": 2.0
+     "raw": 5.0,
+     "after_tiers": 5.0,
+     "cap": 6,
+     "income": 5.0
     },
-    "cap_only_income": 1
+    "andar_ratio": 1.25,
+    "andar_ratio_uncapped": 1.25,
+    "payback_plain": 25.0,
+    "payback_andar": 20.0
    },
    {
-    "name": "中期奇观城",
+    "name": "AI 实测最富城 T120",
+    "source": "snapshot T120 CAIRO",
+    "turn": 120,
+    "items": 3,
+    "detail": {
+     "ww": 3,
+     "nw": 0,
+     "gw": 0,
+     "relic": 0,
+     "artifact": 0
+    },
+    "plain": {
+     "raw": 6,
+     "after_tiers": 6.0,
+     "cap": 4,
+     "income": 4
+    },
+    "andar": {
+     "raw": 7.5,
+     "after_tiers": 7.5,
+     "cap": 6,
+     "income": 6
+    },
+    "andar_ratio": 1.5,
+    "andar_ratio_uncapped": 1.25,
+    "payback_plain": 25.0,
+    "payback_andar": 16.6667
+   },
+   {
+    "name": "AI 实测最富城 T180",
+    "source": "snapshot T180 KYOTO",
+    "turn": 180,
     "items": 7,
+    "detail": {
+     "ww": 2,
+     "nw": 0,
+     "gw": 5,
+     "relic": 0,
+     "artifact": 0
+    },
     "plain": {
-     "raw": 10,
-     "after_tiers": 8.5,
-     "cap": 8,
-     "income": 8
+     "raw": 9,
+     "after_tiers": 7.5,
+     "cap": 4,
+     "income": 4
     },
     "andar": {
-     "raw": 17,
-     "after_tiers": 14.0,
-     "cap": 12,
-     "income": 12
+     "raw": 12.5,
+     "after_tiers": 10.25,
+     "cap": 6,
+     "income": 6
     },
-    "cap_only_income": 8
+    "andar_ratio": 1.5,
+    "andar_ratio_uncapped": 1.3667,
+    "payback_plain": 25.0,
+    "payback_andar": 16.6667
    },
    {
-    "name": "后期文化城",
+    "name": "玩家堆叠城（13 件）",
+    "source": "designed stack",
+    "turn": null,
     "items": 13,
+    "detail": {
+     "ww": 3,
+     "nw": 1,
+     "gw": 6,
+     "relic": 1,
+     "artifact": 2
+    },
     "plain": {
      "raw": 18,
      "after_tiers": 11.75,
-     "cap": 8,
-     "income": 8
+     "cap": 4,
+     "income": 4
     },
     "andar": {
-     "raw": 31,
-     "after_tiers": 19.0,
-     "cap": 12,
-     "income": 12
+     "raw": 24.5,
+     "after_tiers": 15.375,
+     "cap": 6,
+     "income": 6
     },
-    "cap_only_income": 8
+    "andar_ratio": 1.5,
+    "andar_ratio_uncapped": 1.3085,
+    "payback_plain": 25.0,
+    "payback_andar": 16.6667
    },
    {
-    "name": "极端堆叠城",
+    "name": "极端堆叠城（29 件）",
+    "source": "designed stack",
+    "turn": null,
     "items": 29,
+    "detail": {
+     "ww": 6,
+     "nw": 2,
+     "gw": 12,
+     "relic": 3,
+     "artifact": 6
+    },
     "plain": {
      "raw": 40,
      "after_tiers": 18.0,
-     "cap": 8,
-     "income": 8
+     "cap": 4,
+     "income": 4
     },
     "andar": {
-     "raw": 69,
-     "after_tiers": 29.25,
-     "cap": 12,
-     "income": 12
+     "raw": 54.5,
+     "after_tiers": 23.625,
+     "cap": 6,
+     "income": 6
     },
-    "cap_only_income": 8
+    "andar_ratio": 1.5,
+    "andar_ratio_uncapped": 1.3125,
+    "payback_plain": 25.0,
+    "payback_andar": 16.6667
    }
   ],
   "timeline": [
    {
-    "turn": 40,
-    "branches": 0,
-    "baseline_gpt": 10.0,
-    "income_plain": 0,
-    "income_andar": 0,
-    "share_plain": 0.0,
-    "share_andar": 0.0
-   },
-   {
-    "turn": 80,
+    "turn": 81,
     "branches": 1,
-    "baseline_gpt": 35.0,
-    "income_plain": 8,
-    "income_andar": 12,
-    "share_plain": 0.2286,
-    "share_andar": 0.3429
+    "gpt_median": 40.1992,
+    "gpt_min": 29,
+    "gpt_max": 115.8945,
+    "real_plain": 4.0,
+    "real_andar": 5.0,
+    "saturated_plain": 4,
+    "saturated_andar": 6,
+    "share_real_plain": 0.0995,
+    "share_real_andar": 0.1244,
+    "share_sat_plain": 0.0995,
+    "share_sat_andar": 0.1493,
+    "share_sat_andar_vs_min": 0.2069,
+    "all_cities_vault_share_andar": 0.7463,
+    "share_max": 0.35,
+    "gpt_net_median": 7
    },
    {
     "turn": 120,
     "branches": 3,
-    "baseline_gpt": 75.0,
-    "income_plain": 24,
-    "income_andar": 36,
-    "share_plain": 0.32,
-    "share_andar": 0.48
+    "gpt_median": 51.5938,
+    "gpt_min": 40,
+    "gpt_max": 164.3906,
+    "real_plain": 11.0,
+    "real_andar": 15.5,
+    "saturated_plain": 12,
+    "saturated_andar": 18,
+    "share_real_plain": 0.2132,
+    "share_real_andar": 0.3004,
+    "share_sat_plain": 0.2326,
+    "share_sat_andar": 0.3489,
+    "share_sat_andar_vs_min": 0.45,
+    "all_cities_vault_share_andar": 0.8141,
+    "share_max": 0.35,
+    "gpt_net_median": 11
    },
    {
     "turn": 180,
     "branches": 7,
-    "baseline_gpt": 150.0,
-    "income_plain": 56,
-    "income_andar": 84,
-    "share_plain": 0.3733,
-    "share_andar": 0.56
+    "gpt_median": 203.293,
+    "gpt_min": 137.7461,
+    "gpt_max": 341.4805,
+    "real_plain": 28.0,
+    "real_andar": 42.0,
+    "saturated_plain": 28,
+    "saturated_andar": 42,
+    "share_real_plain": 0.1377,
+    "share_real_andar": 0.2066,
+    "share_sat_plain": 0.1377,
+    "share_sat_andar": 0.2066,
+    "share_sat_andar_vs_min": 0.3049,
+    "all_cities_vault_share_andar": 0.2656,
+    "share_max": 0.5,
+    "gpt_net_median": 99.293
    }
   ],
-  "payback": {
-   "plain": 12.5,
-   "andar": 8.3333
-  },
-  "bound": {
-   "per_branch_plain": 8,
-   "per_branch_andar": 12,
-   "doubling_item_count": {
-    "早期小城": 1.0,
-    "中期奇观城": 8,
-    "后期文化城": 8,
-    "极端堆叠城": 8
+  "cap_bound": [
+   {
+    "turn": 81,
+    "branches": 1,
+    "share_max": 0.35,
+    "max_cap_total": 14.0697
+   },
+   {
+    "turn": 120,
+    "branches": 3,
+    "share_max": 0.35,
+    "max_cap_total": 6.0193
+   },
+   {
+    "turn": 180,
+    "branches": 7,
+    "share_max": 0.5,
+    "max_cap_total": 14.5209
    }
+  ],
+  "marginal": [
+   {
+    "items": 1,
+    "gain": 1.0,
+    "income": 1.0,
+    "gain_andar": 1.5,
+    "income_andar": 1.5
+   },
+   {
+    "items": 2,
+    "gain": 1.0,
+    "income": 2.0,
+    "gain_andar": 1.5,
+    "income_andar": 3.0
+   },
+   {
+    "items": 3,
+    "gain": 1.0,
+    "income": 3.0,
+    "gain_andar": 1.5,
+    "income_andar": 4.5
+   },
+   {
+    "items": 4,
+    "gain": 1.0,
+    "income": 4.0,
+    "gain_andar": 1.5,
+    "income_andar": 6.0
+   },
+   {
+    "items": 5,
+    "gain": 0.0,
+    "income": 4,
+    "gain_andar": 0.0,
+    "income_andar": 6
+   },
+   {
+    "items": 6,
+    "gain": 0,
+    "income": 4,
+    "gain_andar": 0,
+    "income_andar": 6
+   },
+   {
+    "items": 7,
+    "gain": 0,
+    "income": 4,
+    "gain_andar": 0,
+    "income_andar": 6
+   },
+   {
+    "items": 8,
+    "gain": 0,
+    "income": 4,
+    "gain_andar": 0,
+    "income_andar": 6
+   },
+   {
+    "items": 9,
+    "gain": 0,
+    "income": 4,
+    "gain_andar": 0,
+    "income_andar": 6
+   },
+   {
+    "items": 10,
+    "gain": 0,
+    "income": 4,
+    "gain_andar": 0,
+    "income_andar": 6
+   },
+   {
+    "items": 11,
+    "gain": 0,
+    "income": 4,
+    "gain_andar": 0,
+    "income_andar": 6
+   },
+   {
+    "items": 12,
+    "gain": 0,
+    "income": 4,
+    "gain_andar": 0,
+    "income_andar": 6
+   },
+   {
+    "items": 13,
+    "gain": 0,
+    "income": 4,
+    "gain_andar": 0,
+    "income_andar": 6
+   },
+   {
+    "items": 14,
+    "gain": 0,
+    "income": 4,
+    "gain_andar": 0,
+    "income_andar": 6
+   }
+  ],
+  "loop": [
+   {
+    "name": "空城（0 件）",
+    "income_before": 0,
+    "income_cap": 4,
+    "great_works_to_add": 4,
+    "extra_per_turn": 4,
+    "extra_50_turns": 200,
+    "extra_50_turns_andar": 300
+   },
+   {
+    "name": "AI 实测最富城 T81",
+    "income_before": 4.0,
+    "income_cap": 4,
+    "great_works_to_add": 0,
+    "extra_per_turn": 0.0,
+    "extra_50_turns": 0.0,
+    "extra_50_turns_andar": 50.0
+   },
+   {
+    "name": "AI 实测最富城 T120",
+    "income_before": 4,
+    "income_cap": 4,
+    "great_works_to_add": 0,
+    "extra_per_turn": 0,
+    "extra_50_turns": 0,
+    "extra_50_turns_andar": 0
+   },
+   {
+    "name": "AI 实测最富城 T180",
+    "income_before": 4,
+    "income_cap": 4,
+    "great_works_to_add": 0,
+    "extra_per_turn": 0,
+    "extra_50_turns": 0,
+    "extra_50_turns_andar": 0
+   }
+  ],
+  "trade": [
+   {
+    "item_plus": 0,
+    "cap_plus": 0,
+    "max_ratio": 1.0,
+    "share_120": 0.2326,
+    "share_180": 0.1377,
+    "cap_ratio": 1.0
+   },
+   {
+    "item_plus": 0,
+    "cap_plus": 1,
+    "max_ratio": 1.25,
+    "share_120": 0.2907,
+    "share_180": 0.1722,
+    "cap_ratio": 1.25
+   },
+   {
+    "item_plus": 0,
+    "cap_plus": 2,
+    "max_ratio": 1.5,
+    "share_120": 0.3489,
+    "share_180": 0.2066,
+    "cap_ratio": 1.5
+   },
+   {
+    "item_plus": 0,
+    "cap_plus": 4,
+    "max_ratio": 2.0,
+    "share_120": 0.4652,
+    "share_180": 0.2755,
+    "cap_ratio": 2.0
+   },
+   {
+    "item_plus": 0.25,
+    "cap_plus": 0,
+    "max_ratio": 1.25,
+    "share_120": 0.2326,
+    "share_180": 0.1377,
+    "cap_ratio": 1.0
+   },
+   {
+    "item_plus": 0.25,
+    "cap_plus": 1,
+    "max_ratio": 1.25,
+    "share_120": 0.2907,
+    "share_180": 0.1722,
+    "cap_ratio": 1.25
+   },
+   {
+    "item_plus": 0.25,
+    "cap_plus": 2,
+    "max_ratio": 1.5,
+    "share_120": 0.3489,
+    "share_180": 0.2066,
+    "cap_ratio": 1.5
+   },
+   {
+    "item_plus": 0.25,
+    "cap_plus": 4,
+    "max_ratio": 2.0,
+    "share_120": 0.4652,
+    "share_180": 0.2755,
+    "cap_ratio": 2.0
+   },
+   {
+    "item_plus": 0.5,
+    "cap_plus": 0,
+    "max_ratio": 1.5,
+    "share_120": 0.2326,
+    "share_180": 0.1377,
+    "cap_ratio": 1.0
+   },
+   {
+    "item_plus": 0.5,
+    "cap_plus": 1,
+    "max_ratio": 1.5,
+    "share_120": 0.2907,
+    "share_180": 0.1722,
+    "cap_ratio": 1.25
+   },
+   {
+    "item_plus": 0.5,
+    "cap_plus": 2,
+    "max_ratio": 1.5,
+    "share_120": 0.3489,
+    "share_180": 0.2066,
+    "cap_ratio": 1.5
+   },
+   {
+    "item_plus": 0.5,
+    "cap_plus": 4,
+    "max_ratio": 2.0,
+    "share_120": 0.4652,
+    "share_180": 0.2755,
+    "cap_ratio": 2.0
+   },
+   {
+    "item_plus": 1,
+    "cap_plus": 0,
+    "max_ratio": 2.0,
+    "share_120": 0.2326,
+    "share_180": 0.1377,
+    "cap_ratio": 1.0
+   },
+   {
+    "item_plus": 1,
+    "cap_plus": 1,
+    "max_ratio": 2.0,
+    "share_120": 0.2907,
+    "share_180": 0.1722,
+    "cap_ratio": 1.25
+   },
+   {
+    "item_plus": 1,
+    "cap_plus": 2,
+    "max_ratio": 2.0,
+    "share_120": 0.3489,
+    "share_180": 0.2066,
+    "cap_ratio": 1.5
+   },
+   {
+    "item_plus": 1,
+    "cap_plus": 4,
+    "max_ratio": 2.0,
+    "share_120": 0.4652,
+    "share_180": 0.2755,
+    "cap_ratio": 2.0
+   }
+  ],
+  "loans": [
+   {
+    "default_probability": 0.0,
+    "recovery": 0.0,
+    "expected_net": 30.0
+   },
+   {
+    "default_probability": 0.0,
+    "recovery": 0.5,
+    "expected_net": 30.0
+   },
+   {
+    "default_probability": 0.1,
+    "recovery": 0.0,
+    "expected_net": 12.0
+   },
+   {
+    "default_probability": 0.1,
+    "recovery": 0.5,
+    "expected_net": 19.5
+   },
+   {
+    "default_probability": 0.25,
+    "recovery": 0.0,
+    "expected_net": -15.0
+   },
+   {
+    "default_probability": 0.25,
+    "recovery": 0.5,
+    "expected_net": 3.75
+   },
+   {
+    "default_probability": 0.5,
+    "recovery": 0.0,
+    "expected_net": -60.0
+   },
+   {
+    "default_probability": 0.5,
+    "recovery": 0.5,
+    "expected_net": -22.5
+   }
+  ],
+  "loan_breakeven": {
+   "0.0": 0.1667,
+   "0.5": 0.2857
   },
+  "loan_cap": [
+   {
+    "turn": 81,
+    "weakest_debtor_gpt": 29,
+    "max_payment_per_turn": 7.25,
+    "max_principal": 217.5,
+    "spread": 21.75,
+    "spread_per_turn": 0.725
+   },
+   {
+    "turn": 120,
+    "weakest_debtor_gpt": 40,
+    "max_payment_per_turn": 10.0,
+    "max_principal": 300.0,
+    "spread": 30.0,
+    "spread_per_turn": 1.0
+   },
+   {
+    "turn": 180,
+    "weakest_debtor_gpt": 137.7461,
+    "max_payment_per_turn": 34.4365,
+    "max_principal": 1033.0958,
+    "spread": 103.3096,
+    "spread_per_turn": 3.4437
+   }
+  ],
   "sensitivity": [
    {
     "symbol": "CAP_BRANCH",
     "end": "low",
-    "value": 6,
-    "after_tiers": 11.75,
-    "cap": 6,
-    "income": 6,
-    "payback": 16.6667
+    "value": 3,
+    "income": 3,
+    "income_andar": 5,
+    "payback": 33.3333
    },
    {
     "symbol": "CAP_BRANCH",
     "end": "high",
-    "value": 15,
-    "after_tiers": 11.75,
-    "cap": 15,
-    "income": 11.75,
-    "payback": 8.5106
+    "value": 8,
+    "income": 7.5,
+    "income_andar": 10,
+    "payback": 13.3333
    },
    {
     "symbol": "G_WW",
     "end": "low",
     "value": 1,
-    "after_tiers": 9.25,
-    "cap": 8,
-    "income": 8,
-    "payback": 12.5
+    "income": 4,
+    "income_andar": 6,
+    "payback": 25.0
    },
    {
     "symbol": "G_WW",
     "end": "high",
     "value": 4,
-    "after_tiers": 17.75,
-    "cap": 8,
-    "income": 8,
-    "payback": 12.5
+    "income": 4,
+    "income_andar": 6,
+    "payback": 25.0
    },
    {
     "symbol": "G_GW",
     "end": "low",
     "value": 0.5,
-    "after_tiers": 10.875,
-    "cap": 8,
-    "income": 8,
-    "payback": 12.5
+    "income": 4,
+    "income_andar": 6,
+    "payback": 25.0
    },
    {
     "symbol": "G_GW",
     "end": "high",
     "value": 2,
-    "after_tiers": 14.0,
-    "cap": 8,
-    "income": 8,
-    "payback": 12.5
+    "income": 4,
+    "income_andar": 6,
+    "payback": 25.0
    },
    {
     "symbol": "TIER_N",
     "end": "low",
     "value": 3,
-    "after_tiers": 10.25,
-    "cap": 8,
-    "income": 8,
-    "payback": 12.5
+    "income": 4,
+    "income_andar": 6,
+    "payback": 25.0
    },
    {
     "symbol": "TIER_N",
     "end": "high",
     "value": 6,
-    "after_tiers": 14.25,
-    "cap": 8,
-    "income": 8,
-    "payback": 12.5
+    "income": 4,
+    "income_andar": 6,
+    "payback": 25.0
    },
    {
     "symbol": "C_BRANCH_OPEN",
     "end": "low",
     "value": 60,
-    "after_tiers": 11.75,
-    "cap": 8,
-    "income": 8,
-    "payback": 7.5
+    "income": 4,
+    "income_andar": 6,
+    "payback": 15.0
    },
    {
     "symbol": "C_BRANCH_OPEN",
     "end": "high",
     "value": 200,
-    "after_tiers": 11.75,
-    "cap": 8,
-    "income": 8,
+    "income": 4,
+    "income_andar": 6,
+    "payback": 50.0
+   },
+   {
+    "symbol": "ANDAR_ITEM_PLUS",
+    "end": "low",
+    "value": 0,
+    "income": 4,
+    "income_andar": 6,
+    "payback": 25.0
+   },
+   {
+    "symbol": "ANDAR_ITEM_PLUS",
+    "end": "high",
+    "value": 1,
+    "income": 4,
+    "income_andar": 6,
+    "payback": 25.0
+   },
+   {
+    "symbol": "ANDAR_CAP_PLUS",
+    "end": "low",
+    "value": 0,
+    "income": 4,
+    "income_andar": 4,
+    "payback": 25.0
+   },
+   {
+    "symbol": "ANDAR_CAP_PLUS",
+    "end": "high",
+    "value": 4,
+    "income": 4,
+    "income_andar": 8,
     "payback": 25.0
    }
-  ],
-  "andar_loan": {
-   "principal": 300,
-   "spread": 30.0
-  }
+  ]
  },
  "combat": {
   "eras": [
@@ -1516,8 +4662,8 @@
     "bench": 20,
     "dragon": 28,
     "dragon_stim": 35,
-    "monster": 24,
-    "boss": 32
+    "monster": 20,
+    "boss": 39
    },
    {
     "era": "ERA_CLASSICAL",
@@ -1525,8 +4671,8 @@
     "bench": 35,
     "dragon": 43,
     "dragon_stim": 50,
-    "monster": 39,
-    "boss": 47
+    "monster": 35,
+    "boss": 54
    },
    {
     "era": "ERA_MEDIEVAL",
@@ -1534,8 +4680,8 @@
     "bench": 45,
     "dragon": 53,
     "dragon_stim": 60,
-    "monster": 49,
-    "boss": 57
+    "monster": 45,
+    "boss": 64
    },
    {
     "era": "ERA_RENAISSANCE",
@@ -1543,8 +4689,8 @@
     "bench": 55,
     "dragon": 63,
     "dragon_stim": 70,
-    "monster": 59,
-    "boss": 67
+    "monster": 55,
+    "boss": 74
    },
    {
     "era": "ERA_INDUSTRIAL",
@@ -1552,8 +4698,8 @@
     "bench": 65,
     "dragon": 73,
     "dragon_stim": 80,
-    "monster": 69,
-    "boss": 77
+    "monster": 65,
+    "boss": 84
    },
    {
     "era": "ERA_MODERN",
@@ -1561,8 +4707,8 @@
     "bench": 75,
     "dragon": 83,
     "dragon_stim": 90,
-    "monster": 79,
-    "boss": 87
+    "monster": 75,
+    "boss": 94
    },
    {
     "era": "ERA_INFORMATION",
@@ -1570,223 +4716,449 @@
     "bench": 85,
     "dragon": 93,
     "dragon_stim": 100,
-    "monster": 89,
-    "boss": 97
+    "monster": 85,
+    "boss": 104
    }
   ],
   "duels": [
    {
-    "attacker": 20,
-    "defender": 20,
-    "defender_hp": 100,
-    "defender_effective_cs": 20.0,
-    "to_defender_mean": 30.0,
-    "to_attacker_mean": 30.0,
-    "to_defender_range": [
-     24,
-     36
-    ]
+    "case": "130v85",
+    "hp": 50,
+    "delta": 50,
+    "measured_to_defender": 100,
+    "measured_to_attacker": 4,
+    "model_to_defender": 100,
+    "model_to_attacker": 4,
+    "mean_to_defender": 100.0,
+    "mean_to_attacker": 3.5385
    },
    {
-    "attacker": 20,
-    "defender": 20,
-    "defender_hp": 50,
-    "defender_effective_cs": 15.0,
-    "to_defender_mean": 36.0769,
-    "to_attacker_mean": 24.0769,
-    "to_defender_range": [
-     29,
-     43
-    ]
+    "case": "130v85",
+    "hp": 100,
+    "delta": 45,
+    "measured_to_defender": 100,
+    "measured_to_attacker": 5,
+    "model_to_defender": 100,
+    "model_to_attacker": 4,
+    "mean_to_defender": 100.0,
+    "mean_to_attacker": 4.3846
    },
    {
-    "attacker": 50,
-    "defender": 35,
-    "defender_hp": 100,
-    "defender_effective_cs": 35.0,
-    "to_defender_mean": 54.1538,
-    "to_attacker_mean": 16.0,
-    "to_defender_range": [
-     43,
-     65
-    ]
+    "case": "20v20",
+    "hp": 50,
+    "delta": 5,
+    "measured_to_defender": 36,
+    "measured_to_attacker": 25,
+    "model_to_defender": 36,
+    "model_to_attacker": 24,
+    "mean_to_defender": 36.0769,
+    "mean_to_attacker": 24.0769
    },
    {
-    "attacker": 50,
-    "defender": 35,
-    "defender_hp": 50,
-    "defender_effective_cs": 30.0,
-    "to_defender_mean": 66.2308,
-    "to_attacker_mean": 13.0,
-    "to_defender_range": [
-     53,
-     80
-    ]
+    "case": "20v20",
+    "hp": 100,
+    "delta": 0,
+    "measured_to_defender": 30,
+    "measured_to_attacker": 30,
+    "model_to_defender": 30,
+    "model_to_attacker": 30,
+    "mean_to_defender": 30.0,
+    "mean_to_attacker": 30.0
    },
    {
-    "attacker": 35,
-    "defender": 50,
-    "defender_hp": 100,
-    "defender_effective_cs": 50.0,
-    "to_defender_mean": 16.0,
-    "to_attacker_mean": 54.1538,
-    "to_defender_range": [
-     13,
-     19
-    ]
+    "case": "35v50",
+    "hp": 50,
+    "delta": -10,
+    "measured_to_defender": 20,
+    "measured_to_attacker": 44,
+    "model_to_defender": 20,
+    "model_to_attacker": 44,
+    "mean_to_defender": 19.6923,
+    "mean_to_attacker": 44.2308
    },
    {
-    "attacker": 35,
-    "defender": 50,
-    "defender_hp": 50,
-    "defender_effective_cs": 45.0,
-    "to_defender_mean": 19.6923,
-    "to_attacker_mean": 44.2308,
-    "to_defender_range": [
-     16,
-     24
-    ]
+    "case": "35v50",
+    "hp": 100,
+    "delta": -15,
+    "measured_to_defender": 17,
+    "measured_to_attacker": 54,
+    "model_to_defender": 16,
+    "model_to_attacker": 54,
+    "mean_to_defender": 16.0,
+    "mean_to_attacker": 54.1538
    },
    {
-    "attacker": 130,
-    "defender": 85,
-    "defender_hp": 100,
-    "defender_effective_cs": 85.0,
-    "to_defender_mean": 100.0,
-    "to_attacker_mean": 4.3846,
-    "to_defender_range": [
-     100,
-     100
-    ]
+    "case": "50v35",
+    "hp": 50,
+    "delta": 20,
+    "measured_to_defender": 66,
+    "measured_to_attacker": 14,
+    "model_to_defender": 66,
+    "model_to_attacker": 13,
+    "mean_to_defender": 66.2308,
+    "mean_to_attacker": 13.0
    },
    {
-    "attacker": 130,
-    "defender": 85,
-    "defender_hp": 50,
-    "defender_effective_cs": 80.0,
-    "to_defender_mean": 100.0,
-    "to_attacker_mean": 3.5385,
-    "to_defender_range": [
-     100,
-     100
-    ]
+    "case": "50v35",
+    "hp": 100,
+    "delta": 15,
+    "measured_to_defender": 54,
+    "measured_to_attacker": 17,
+    "model_to_defender": 54,
+    "model_to_attacker": 16,
+    "mean_to_defender": 54.1538,
+    "mean_to_attacker": 16.0
    }
   ],
   "main": {
-   "stim": {
-    "dragons": 8,
+   "boss_stim": {
+    "dragons": 6,
     "win_probability": 1.0,
-    "median_turns": 10,
-    "mean_lost": 3.9
+    "median_turns": 9,
+    "mean_lost": 1.375
+   },
+   "start_stim": {
+    "dragons": 7,
+    "win_probability": 1.0,
+    "median_turns": 9,
+    "mean_lost": 3.3667
    },
    "no_stim": {
-    "dragons": 9,
-    "win_probability": 0.975,
-    "median_turns": 10,
-    "mean_lost": 5.275
+    "dragons": 7,
+    "win_probability": 0.9833,
+    "median_turns": 9,
+    "mean_lost": 4.4417
    },
    "boss_only_stim": {
-    "dragons": 4,
-    "win_probability": 1.0,
+    "dragons": 3,
+    "win_probability": 0.975,
     "median_turns": 3,
-    "mean_lost": 0.8917
+    "mean_lost": 1.7083
    },
-   "waves_only_attack_budget": {
-    "attacks_per_monster": 2.8761,
-    "attacks_per_wave": 8.6283,
-    "dragons_to_keep_pace": 4.3142
+   "mean_damage": {
+    "dragons": 5,
+    "win_probability": 1.0,
+    "median_turns": 10,
+    "mean_lost": 3.0
    }
   },
+  "by_n": [
+   {
+    "dragons": 4,
+    "win_probability": 0.0,
+    "median_turns": null,
+    "mean_lost": 4.0,
+    "stim": "boss"
+   },
+   {
+    "dragons": 5,
+    "win_probability": 0.85,
+    "median_turns": 10,
+    "mean_lost": 3.7417,
+    "stim": "boss"
+   },
+   {
+    "dragons": 6,
+    "win_probability": 1.0,
+    "median_turns": 9,
+    "mean_lost": 1.375,
+    "stim": "boss"
+   },
+   {
+    "dragons": 7,
+    "win_probability": 1.0,
+    "median_turns": 9,
+    "mean_lost": 1.1667,
+    "stim": "boss"
+   },
+   {
+    "dragons": 8,
+    "win_probability": 1.0,
+    "median_turns": 8,
+    "mean_lost": 0.5167,
+    "stim": "boss"
+   },
+   {
+    "dragons": 9,
+    "win_probability": 1.0,
+    "median_turns": 8,
+    "mean_lost": 0.05,
+    "stim": "boss"
+   }
+  ],
+  "by_n_no_stim": [
+   {
+    "dragons": 5,
+    "win_probability": 0.0,
+    "median_turns": null,
+    "mean_lost": 5.0,
+    "stim": "none"
+   },
+   {
+    "dragons": 6,
+    "win_probability": 0.3167,
+    "median_turns": 10,
+    "mean_lost": 5.775,
+    "stim": "none"
+   },
+   {
+    "dragons": 7,
+    "win_probability": 0.9833,
+    "median_turns": 9,
+    "mean_lost": 4.4417,
+    "stim": "none"
+   },
+   {
+    "dragons": 8,
+    "win_probability": 1.0,
+    "median_turns": 9,
+    "mean_lost": 2.8083,
+    "stim": "none"
+   },
+   {
+    "dragons": 9,
+    "win_probability": 1.0,
+    "median_turns": 9,
+    "mean_lost": 2.2333,
+    "stim": "none"
+   }
+  ],
   "grid": [
    {
-    "dragon_delta": 5,
-    "boss_delta": 8,
-    "result": {
-     "dragons": 9,
-     "win_probability": 1.0,
-     "median_turns": 10,
-     "mean_lost": 3.9333
-    }
-   },
-   {
-    "dragon_delta": 5,
-    "boss_delta": 12,
-    "result": {
-     "dragons": 10,
-     "win_probability": 1.0,
-     "median_turns": 10,
-     "mean_lost": 5.9083
-    }
-   },
-   {
-    "dragon_delta": 5,
-    "boss_delta": 16,
-    "result": {
-     "dragons": 12,
-     "win_probability": 0.9917,
-     "median_turns": 10,
-     "mean_lost": 8.125
-    }
-   },
-   {
-    "dragon_delta": 8,
-    "boss_delta": 8,
-    "result": {
-     "dragons": 8,
-     "win_probability": 1.0,
-     "median_turns": 9,
-     "mean_lost": 2.05
-    }
-   },
-   {
-    "dragon_delta": 8,
-    "boss_delta": 12,
-    "result": {
-     "dragons": 8,
-     "win_probability": 1.0,
-     "median_turns": 10,
-     "mean_lost": 3.9
-    }
-   },
-   {
-    "dragon_delta": 8,
-    "boss_delta": 16,
-    "result": {
-     "dragons": 9,
-     "win_probability": 0.9417,
-     "median_turns": 10,
-     "mean_lost": 6.325
-    }
-   },
-   {
-    "dragon_delta": 12,
-    "boss_delta": 8,
+    "dragon_delta": 6,
+    "boss_delta": 19,
     "result": {
      "dragons": 6,
-     "win_probability": 1.0,
-     "median_turns": 11,
-     "mean_lost": 2.4667
+     "win_probability": 0.9833,
+     "median_turns": 10,
+     "mean_lost": 3.5417
     }
    },
    {
-    "dragon_delta": 12,
-    "boss_delta": 12,
-    "result": {
-     "dragons": 6,
-     "win_probability": 1.0,
-     "median_turns": 11,
-     "mean_lost": 3.3333
-    }
-   },
-   {
-    "dragon_delta": 12,
-    "boss_delta": 16,
+    "dragon_delta": 6,
+    "boss_delta": 21,
     "result": {
      "dragons": 7,
-     "win_probability": 0.9917,
-     "median_turns": 11,
-     "mean_lost": 2.8167
+     "win_probability": 1.0,
+     "median_turns": 9,
+     "mean_lost": 3.3083
     }
+   },
+   {
+    "dragon_delta": 6,
+    "boss_delta": 23,
+    "result": {
+     "dragons": 7,
+     "win_probability": 0.9667,
+     "median_turns": 10,
+     "mean_lost": 4.9083
+    }
+   },
+   {
+    "dragon_delta": 8,
+    "boss_delta": 19,
+    "result": {
+     "dragons": 6,
+     "win_probability": 1.0,
+     "median_turns": 9,
+     "mean_lost": 1.375
+    }
+   },
+   {
+    "dragon_delta": 8,
+    "boss_delta": 21,
+    "result": {
+     "dragons": 6,
+     "win_probability": 1.0,
+     "median_turns": 9,
+     "mean_lost": 2.2667
+    }
+   },
+   {
+    "dragon_delta": 8,
+    "boss_delta": 23,
+    "result": {
+     "dragons": 6,
+     "win_probability": 0.9833,
+     "median_turns": 9,
+     "mean_lost": 3.85
+    }
+   },
+   {
+    "dragon_delta": 10,
+    "boss_delta": 19,
+    "result": {
+     "dragons": 5,
+     "win_probability": 1.0,
+     "median_turns": 9,
+     "mean_lost": 1.5583
+    }
+   },
+   {
+    "dragon_delta": 10,
+    "boss_delta": 21,
+    "result": {
+     "dragons": 5,
+     "win_probability": 1.0,
+     "median_turns": 9,
+     "mean_lost": 2.325
+    }
+   },
+   {
+    "dragon_delta": 10,
+    "boss_delta": 23,
+    "result": {
+     "dragons": 6,
+     "win_probability": 1.0,
+     "median_turns": 9,
+     "mean_lost": 1.6833
+    }
+   }
+  ],
+  "sensitivity": [
+   {
+    "symbol": "CS_DRAGON_DELTA",
+    "end": "low",
+    "value": 5,
+    "dragons": 7,
+    "win_probability": 1.0,
+    "mean_lost": 3.1417
+   },
+   {
+    "symbol": "CS_DRAGON_DELTA",
+    "end": "high",
+    "value": 12,
+    "dragons": 5,
+    "win_probability": 1.0,
+    "mean_lost": 0.4667
+   },
+   {
+    "symbol": "STIM_CS",
+    "end": "low",
+    "value": 5,
+    "dragons": 6,
+    "win_probability": 1.0,
+    "mean_lost": 2.2667
+   },
+   {
+    "symbol": "STIM_CS",
+    "end": "high",
+    "value": 10,
+    "dragons": 5,
+    "win_probability": 1.0,
+    "mean_lost": 2.5417
+   },
+   {
+    "symbol": "WAVE_SIZE",
+    "end": "low",
+    "value": 1,
+    "dragons": 4,
+    "win_probability": 0.9667,
+    "mean_lost": 2.725
+   },
+   {
+    "symbol": "WAVE_SIZE",
+    "end": "high",
+    "value": 4,
+    "dragons": 10,
+    "win_probability": 1.0,
+    "mean_lost": 2.7167
+   },
+   {
+    "symbol": "WAVE_COUNT",
+    "end": "low",
+    "value": 3,
+    "dragons": 5,
+    "win_probability": 0.9333,
+    "mean_lost": 3.1167
+   },
+   {
+    "symbol": "WAVE_COUNT",
+    "end": "high",
+    "value": 6,
+    "dragons": 6,
+    "win_probability": 1.0,
+    "mean_lost": 2.2917
+   },
+   {
+    "symbol": "WAVE_INTERVAL",
+    "end": "low",
+    "value": 1,
+    "dragons": 8,
+    "win_probability": 1.0,
+    "mean_lost": 3.275
+   },
+   {
+    "symbol": "WAVE_INTERVAL",
+    "end": "high",
+    "value": 3,
+    "dragons": 5,
+    "win_probability": 1.0,
+    "mean_lost": 1.575
+   },
+   {
+    "symbol": "MONSTER_CS_DELTA",
+    "end": "low",
+    "value": -2,
+    "dragons": 5,
+    "win_probability": 1.0,
+    "mean_lost": 2.325
+   },
+   {
+    "symbol": "MONSTER_CS_DELTA",
+    "end": "high",
+    "value": 6,
+    "dragons": 7,
+    "win_probability": 0.9667,
+    "mean_lost": 3.825
+   },
+   {
+    "symbol": "BOSS_CS_DELTA",
+    "end": "low",
+    "value": 16,
+    "dragons": 5,
+    "win_probability": 1.0,
+    "mean_lost": 2.5417
+   },
+   {
+    "symbol": "BOSS_CS_DELTA",
+    "end": "high",
+    "value": 24,
+    "dragons": 6,
+    "win_probability": 0.9167,
+    "mean_lost": 4.4083
+   },
+   {
+    "symbol": "BOSS_HEAL",
+    "end": "low",
+    "value": 0,
+    "dragons": 5,
+    "win_probability": 0.95,
+    "mean_lost": 3.4083
+   },
+   {
+    "symbol": "BOSS_HEAL",
+    "end": "high",
+    "value": 30,
+    "dragons": 6,
+    "win_probability": 1.0,
+    "mean_lost": 1.7917
+   },
+   {
+    "symbol": "BOSS_PHASES",
+    "end": "low",
+    "value": 2,
+    "dragons": 6,
+    "win_probability": 1.0,
+    "mean_lost": 1.375
+   },
+   {
+    "symbol": "BOSS_PHASES",
+    "end": "high",
+    "value": 4,
+    "dragons": 8,
+    "win_probability": 0.9917,
+    "mean_lost": 4.2
    }
   ],
   "stim_cost": [
@@ -1794,34 +5166,40 @@
     "dragons": 6,
     "cost_per_use": 240,
     "uses_in_30_turns": 4,
-    "cost_30_turns": 960
+    "cost_30_turns": 960,
+    "turns_of_gpt_120": 4.6517,
+    "turns_of_gpt_180": 1.1806
    },
    {
-    "dragons": 10,
-    "cost_per_use": 400,
+    "dragons": 12,
+    "cost_per_use": 480,
     "uses_in_30_turns": 4,
-    "cost_30_turns": 1600
-   },
-   {
-    "dragons": 14,
-    "cost_per_use": 560,
-    "uses_in_30_turns": 4,
-    "cost_30_turns": 2240
+    "cost_30_turns": 1920,
+    "turns_of_gpt_120": 9.3034,
+    "turns_of_gpt_180": 2.3611
    },
    {
     "dragons": 20,
     "cost_per_use": 800,
     "uses_in_30_turns": 4,
-    "cost_30_turns": 3200
+    "cost_30_turns": 3200,
+    "turns_of_gpt_120": 15.5057,
+    "turns_of_gpt_180": 3.9352
    }
   ],
   "waves": {
-   "total_monsters": 12,
+   "total_monsters": 8,
    "last_spawn_turn": 6,
-   "boss_hp_pool": 300,
-   "boss_net_damage_per_attack": 25.0769,
-   "boss_net_damage_per_attack_stim": 33.3846,
-   "retaliation_per_attack": 34.7692
+   "boss_hp_pool": 200,
+   "budget": {
+    "attacks_per_monster": 2.4482,
+    "attacks_per_wave": 4.8964,
+    "dragons_to_keep_pace": 2.4482
+   },
+   "boss_net_damage_per_attack": 18.8462,
+   "boss_net_damage_per_attack_stim": 25.0769,
+   "retaliation_per_attack": 46.0769,
+   "retaliation_per_attack_stim": 34.7692
   }
  },
  "endgame": {
@@ -1832,7 +5210,7 @@
     "banked_eggs": 0,
     "idle_eggs": 0,
     "sacrificable_eggs": 0,
-    "pop": 66,
+    "pop": 36,
     "pop_vs_full_claim": 1.0,
     "yield_pct": 0.0
    },
@@ -1840,81 +5218,81 @@
     "bank_fraction": 0.0,
     "turn": 150,
     "banked_eggs": 0,
-    "idle_eggs": 1,
-    "sacrificable_eggs": 1,
-    "pop": 120,
+    "idle_eggs": 0,
+    "sacrificable_eggs": 0,
+    "pop": 50,
     "pop_vs_full_claim": 1.0,
-    "yield_pct": 1.0
+    "yield_pct": 0.0
    },
    {
     "bank_fraction": 0.0,
     "turn": 180,
     "banked_eggs": 0,
-    "idle_eggs": 29,
-    "sacrificable_eggs": 29,
-    "pop": 150,
+    "idle_eggs": 0,
+    "sacrificable_eggs": 0,
+    "pop": 70,
     "pop_vs_full_claim": 1.0,
-    "yield_pct": 29.0
+    "yield_pct": 0.0
    },
    {
     "bank_fraction": 0.25,
     "turn": 120,
-    "banked_eggs": 17,
+    "banked_eggs": 3,
     "idle_eggs": 0,
-    "sacrificable_eggs": 17,
-    "pop": 54,
-    "pop_vs_full_claim": 0.8182,
-    "yield_pct": 17.0
+    "sacrificable_eggs": 3,
+    "pop": 33,
+    "pop_vs_full_claim": 0.9167,
+    "yield_pct": 3.0
    },
    {
     "bank_fraction": 0.25,
     "turn": 150,
-    "banked_eggs": 33,
+    "banked_eggs": 7,
     "idle_eggs": 0,
-    "sacrificable_eggs": 33,
-    "pop": 102,
-    "pop_vs_full_claim": 0.85,
-    "yield_pct": 33.0
+    "sacrificable_eggs": 7,
+    "pop": 45,
+    "pop_vs_full_claim": 0.9,
+    "yield_pct": 7.0
    },
    {
     "bank_fraction": 0.25,
     "turn": 180,
-    "banked_eggs": 47,
+    "banked_eggs": 13,
     "idle_eggs": 0,
-    "sacrificable_eggs": 47,
-    "pop": 144,
-    "pop_vs_full_claim": 0.96,
-    "yield_pct": 47.0
+    "sacrificable_eggs": 13,
+    "pop": 63,
+    "pop_vs_full_claim": 0.9,
+    "yield_pct": 13.0
    },
    {
     "bank_fraction": 0.5,
     "turn": 120,
-    "banked_eggs": 36,
+    "banked_eggs": 6,
     "idle_eggs": 0,
-    "sacrificable_eggs": 36,
+    "sacrificable_eggs": 6,
+    "pop": 30,
+    "pop_vs_full_claim": 0.8333,
+    "yield_pct": 6.0
+   },
+   {
+    "bank_fraction": 0.5,
+    "turn": 150,
+    "banked_eggs": 15,
+    "idle_eggs": 0,
+    "sacrificable_eggs": 15,
     "pop": 39,
-    "pop_vs_full_claim": 0.5909,
-    "yield_pct": 36.0
-   },
-   {
-    "bank_fraction": 0.5,
-    "turn": 150,
-    "banked_eggs": 73,
-    "idle_eggs": 0,
-    "sacrificable_eggs": 73,
-    "pop": 76,
-    "pop_vs_full_claim": 0.6333,
-    "yield_pct": 50
+    "pop_vs_full_claim": 0.78,
+    "yield_pct": 15.0
    },
    {
     "bank_fraction": 0.5,
     "turn": 180,
-    "banked_eggs": 106,
+    "banked_eggs": 29,
     "idle_eggs": 0,
-    "sacrificable_eggs": 106,
-    "pop": 109,
-    "pop_vs_full_claim": 0.7267,
-    "yield_pct": 50
+    "sacrificable_eggs": 29,
+    "pop": 53,
+    "pop_vs_full_claim": 0.7571,
+    "yield_pct": 29.0
    }
   ],
   "eggs_to_sacrifice_cap": 50.0,
@@ -1961,66 +5339,105 @@
   },
   "heragor_science": [
    {
-    "turn": 40,
-    "pop": 13,
-    "bonus_pct": 2,
-    "baseline_science": 15.0,
-    "science_gain": 0.3
+    "turn": 23,
+    "pop": 6,
+    "bonus_pct": 0,
+    "baseline_science": 8,
+    "science_gain": 0.0
    },
    {
-    "turn": 80,
-    "pop": 33,
-    "bonus_pct": 6,
-    "baseline_science": 60.0,
-    "science_gain": 3.6
+    "turn": 41,
+    "pop": 12,
+    "bonus_pct": 4,
+    "baseline_science": 16,
+    "science_gain": 0.64
+   },
+   {
+    "turn": 60,
+    "pop": 18,
+    "bonus_pct": 4,
+    "baseline_science": 25,
+    "science_gain": 1.0
+   },
+   {
+    "turn": 81,
+    "pop": 24,
+    "bonus_pct": 8,
+    "baseline_science": 39,
+    "science_gain": 3.12
+   },
+   {
+    "turn": 100,
+    "pop": 30,
+    "bonus_pct": 12,
+    "baseline_science": 70,
+    "science_gain": 8.4
    },
    {
     "turn": 120,
-    "pop": 66,
+    "pop": 36,
     "bonus_pct": 12,
-    "baseline_science": 140.0,
-    "science_gain": 16.8
+    "baseline_science": 82,
+    "science_gain": 9.84
+   },
+   {
+    "turn": 140,
+    "pop": 45,
+    "bonus_pct": 16,
+    "baseline_science": 112,
+    "science_gain": 17.92
+   },
+   {
+    "turn": 160,
+    "pop": 57,
+    "bonus_pct": 20,
+    "baseline_science": 135,
+    "science_gain": 27.0
    },
    {
     "turn": 180,
-    "pop": 150,
-    "bonus_pct": 30,
-    "baseline_science": 300.0,
-    "science_gain": 90.0
+    "pop": 70,
+    "bonus_pct": 28,
+    "baseline_science": 182,
+    "science_gain": 50.96
    }
   ],
   "enya": [
    {
-    "turn": 40,
-    "ecstatic_cities": 0,
-    "overflow_points_per_city": 0.0,
-    "enya_overflow_tourism": 0.0,
-    "baseline_tourism": 0.0,
-    "ratio_to_baseline": null
-   },
-   {
-    "turn": 80,
+    "turn": 81,
     "ecstatic_cities": 1,
-    "overflow_points_per_city": 1.6,
-    "enya_overflow_tourism": 1.6,
-    "baseline_tourism": 10.0,
-    "ratio_to_baseline": 0.16
+    "overflow_points_per_city": 0.2999,
+    "enya_overflow_tourism": 0.8996,
+    "branch_cover": 0.2,
+    "enya_total": 0.9446,
+    "baseline_tourism": 8,
+    "baseline_tourism_max": 17,
+    "ratio_to_median": 0.1181,
+    "ratio_to_max": 0.0556
    },
    {
     "turn": 120,
     "ecstatic_cities": 3,
-    "overflow_points_per_city": 5.5,
-    "enya_overflow_tourism": 16.5,
-    "baseline_tourism": 40.0,
-    "ratio_to_baseline": 0.4125
+    "overflow_points_per_city": 0.7968,
+    "enya_overflow_tourism": 7.1716,
+    "branch_cover": 0.6,
+    "enya_total": 8.2473,
+    "baseline_tourism": 21,
+    "baseline_tourism_max": 30,
+    "ratio_to_median": 0.3927,
+    "ratio_to_max": 0.2749
    },
    {
     "turn": 180,
     "ecstatic_cities": 7,
-    "overflow_points_per_city": 5.1,
-    "enya_overflow_tourism": 35.7,
-    "baseline_tourism": 150.0,
-    "ratio_to_baseline": 0.238
+    "overflow_points_per_city": 1.9606,
+    "enya_overflow_tourism": 41.1722,
+    "branch_cover": 1.0,
+    "enya_total": 51.4653,
+    "baseline_tourism": 62,
+    "baseline_tourism_max": 89,
+    "ratio_to_median": 0.8301,
+    "ratio_to_max": 0.5783
    }
   ],
   "enya_branch": {
@@ -2030,164 +5447,397 @@
   },
   "festival": [
    {
-    "followers": 5,
-    "ecstatic_cities": 3,
-    "pulse_in_passive_turns": 30.0,
-    "pulse_if_ecstatic_applies": 225.0,
-    "global_pulses_per_turn": 0.15,
-    "global_pressure_per_turn": 22.5
+    "pulse": 100,
+    "festival_cities": 1,
+    "turns_of_natural_intake": 9.0909,
+    "extra_per_turn": 5.0,
+    "intake_multiplier": 1.4545,
+    "share_of_combat_victory": 0.4,
+    "cycles_to_flip_typical_gap": 6
    },
    {
-    "followers": 5,
-    "ecstatic_cities": 6,
-    "pulse_in_passive_turns": 30.0,
-    "pulse_if_ecstatic_applies": 225.0,
-    "global_pulses_per_turn": 0.3,
-    "global_pressure_per_turn": 45.0
+    "pulse": 100,
+    "festival_cities": 2,
+    "turns_of_natural_intake": 9.0909,
+    "extra_per_turn": 10.0,
+    "intake_multiplier": 1.9091,
+    "share_of_combat_victory": 0.4,
+    "cycles_to_flip_typical_gap": 6
    },
    {
-    "followers": 5,
-    "ecstatic_cities": 10,
-    "pulse_in_passive_turns": 30.0,
-    "pulse_if_ecstatic_applies": 225.0,
-    "global_pulses_per_turn": 0.5,
-    "global_pressure_per_turn": 75.0
+    "pulse": 100,
+    "festival_cities": 3,
+    "turns_of_natural_intake": 9.0909,
+    "extra_per_turn": 15.0,
+    "intake_multiplier": 2.3636,
+    "share_of_combat_victory": 0.4,
+    "cycles_to_flip_typical_gap": 6
    },
    {
-    "followers": 10,
-    "ecstatic_cities": 3,
-    "pulse_in_passive_turns": 15.0,
-    "pulse_if_ecstatic_applies": 225.0,
-    "global_pulses_per_turn": 0.15,
-    "global_pressure_per_turn": 22.5
+    "pulse": 150,
+    "festival_cities": 1,
+    "turns_of_natural_intake": 13.6364,
+    "extra_per_turn": 7.5,
+    "intake_multiplier": 1.6818,
+    "share_of_combat_victory": 0.6,
+    "cycles_to_flip_typical_gap": 4
    },
    {
-    "followers": 10,
-    "ecstatic_cities": 6,
-    "pulse_in_passive_turns": 15.0,
-    "pulse_if_ecstatic_applies": 225.0,
-    "global_pulses_per_turn": 0.3,
-    "global_pressure_per_turn": 45.0
+    "pulse": 150,
+    "festival_cities": 2,
+    "turns_of_natural_intake": 13.6364,
+    "extra_per_turn": 15.0,
+    "intake_multiplier": 2.3636,
+    "share_of_combat_victory": 0.6,
+    "cycles_to_flip_typical_gap": 4
    },
    {
-    "followers": 10,
-    "ecstatic_cities": 10,
-    "pulse_in_passive_turns": 15.0,
-    "pulse_if_ecstatic_applies": 225.0,
-    "global_pulses_per_turn": 0.5,
-    "global_pressure_per_turn": 75.0
+    "pulse": 150,
+    "festival_cities": 3,
+    "turns_of_natural_intake": 13.6364,
+    "extra_per_turn": 22.5,
+    "intake_multiplier": 3.0455,
+    "share_of_combat_victory": 0.6,
+    "cycles_to_flip_typical_gap": 4
    },
    {
-    "followers": 20,
-    "ecstatic_cities": 3,
-    "pulse_in_passive_turns": 7.5,
-    "pulse_if_ecstatic_applies": 225.0,
-    "global_pulses_per_turn": 0.15,
-    "global_pressure_per_turn": 22.5
+    "pulse": 200,
+    "festival_cities": 1,
+    "turns_of_natural_intake": 18.1818,
+    "extra_per_turn": 10.0,
+    "intake_multiplier": 1.9091,
+    "share_of_combat_victory": 0.8,
+    "cycles_to_flip_typical_gap": 3
    },
    {
-    "followers": 20,
-    "ecstatic_cities": 6,
-    "pulse_in_passive_turns": 7.5,
-    "pulse_if_ecstatic_applies": 225.0,
-    "global_pulses_per_turn": 0.3,
-    "global_pressure_per_turn": 45.0
+    "pulse": 200,
+    "festival_cities": 2,
+    "turns_of_natural_intake": 18.1818,
+    "extra_per_turn": 20.0,
+    "intake_multiplier": 2.8182,
+    "share_of_combat_victory": 0.8,
+    "cycles_to_flip_typical_gap": 3
    },
    {
-    "followers": 20,
-    "ecstatic_cities": 10,
-    "pulse_in_passive_turns": 7.5,
-    "pulse_if_ecstatic_applies": 225.0,
-    "global_pulses_per_turn": 0.5,
-    "global_pressure_per_turn": 75.0
+    "pulse": 200,
+    "festival_cities": 3,
+    "turns_of_natural_intake": 18.1818,
+    "extra_per_turn": 30.0,
+    "intake_multiplier": 3.7273,
+    "share_of_combat_victory": 0.8,
+    "cycles_to_flip_typical_gap": 3
+   },
+   {
+    "pulse": 250,
+    "festival_cities": 1,
+    "turns_of_natural_intake": 22.7273,
+    "extra_per_turn": 12.5,
+    "intake_multiplier": 2.1364,
+    "share_of_combat_victory": 1.0,
+    "cycles_to_flip_typical_gap": 3
+   },
+   {
+    "pulse": 250,
+    "festival_cities": 2,
+    "turns_of_natural_intake": 22.7273,
+    "extra_per_turn": 25.0,
+    "intake_multiplier": 3.2727,
+    "share_of_combat_victory": 1.0,
+    "cycles_to_flip_typical_gap": 3
+   },
+   {
+    "pulse": 250,
+    "festival_cities": 3,
+    "turns_of_natural_intake": 22.7273,
+    "extra_per_turn": 37.5,
+    "intake_multiplier": 4.4091,
+    "share_of_combat_victory": 1.0,
+    "cycles_to_flip_typical_gap": 3
+   },
+   {
+    "pulse": 300,
+    "festival_cities": 1,
+    "turns_of_natural_intake": 27.2727,
+    "extra_per_turn": 15.0,
+    "intake_multiplier": 2.3636,
+    "share_of_combat_victory": 1.2,
+    "cycles_to_flip_typical_gap": 2
+   },
+   {
+    "pulse": 300,
+    "festival_cities": 2,
+    "turns_of_natural_intake": 27.2727,
+    "extra_per_turn": 30.0,
+    "intake_multiplier": 3.7273,
+    "share_of_combat_victory": 1.2,
+    "cycles_to_flip_typical_gap": 2
+   },
+   {
+    "pulse": 300,
+    "festival_cities": 3,
+    "turns_of_natural_intake": 27.2727,
+    "extra_per_turn": 45.0,
+    "intake_multiplier": 5.0909,
+    "share_of_combat_victory": 1.2,
+    "cycles_to_flip_typical_gap": 2
+   }
+  ],
+  "ecstatic": [
+   {
+    "pct": 50,
+    "followers": 4,
+    "source_output": 4,
+    "extra_per_turn": 2.0,
+    "share_of_natural_intake": 0.1818
+   },
+   {
+    "pct": 50,
+    "followers": 8,
+    "source_output": 8,
+    "extra_per_turn": 4.0,
+    "share_of_natural_intake": 0.3636
+   },
+   {
+    "pct": 50,
+    "followers": 12,
+    "source_output": 12,
+    "extra_per_turn": 6.0,
+    "share_of_natural_intake": 0.5455
+   },
+   {
+    "pct": 100,
+    "followers": 4,
+    "source_output": 4,
+    "extra_per_turn": 4.0,
+    "share_of_natural_intake": 0.3636
+   },
+   {
+    "pct": 100,
+    "followers": 8,
+    "source_output": 8,
+    "extra_per_turn": 8.0,
+    "share_of_natural_intake": 0.7273
+   },
+   {
+    "pct": 100,
+    "followers": 12,
+    "source_output": 12,
+    "extra_per_turn": 12.0,
+    "share_of_natural_intake": 1.0909
+   },
+   {
+    "pct": 150,
+    "followers": 4,
+    "source_output": 4,
+    "extra_per_turn": 6.0,
+    "share_of_natural_intake": 0.5455
+   },
+   {
+    "pct": 150,
+    "followers": 8,
+    "source_output": 8,
+    "extra_per_turn": 12.0,
+    "share_of_natural_intake": 1.0909
+   },
+   {
+    "pct": 150,
+    "followers": 12,
+    "source_output": 12,
+    "extra_per_turn": 18.0,
+    "share_of_natural_intake": 1.6364
+   }
+  ],
+  "flip": [
+   {
+    "pulse": 100,
+    "festival_cities": 1,
+    "gap": 520,
+    "turns_without": 47.2727,
+    "turns_with": 32.5
+   },
+   {
+    "pulse": 100,
+    "festival_cities": 2,
+    "gap": 520,
+    "turns_without": 47.2727,
+    "turns_with": 24.7619
+   },
+   {
+    "pulse": 100,
+    "festival_cities": 3,
+    "gap": 520,
+    "turns_without": 47.2727,
+    "turns_with": 20.0
+   },
+   {
+    "pulse": 150,
+    "festival_cities": 1,
+    "gap": 520,
+    "turns_without": 47.2727,
+    "turns_with": 28.1081
+   },
+   {
+    "pulse": 150,
+    "festival_cities": 2,
+    "gap": 520,
+    "turns_without": 47.2727,
+    "turns_with": 20.0
+   },
+   {
+    "pulse": 150,
+    "festival_cities": 3,
+    "gap": 520,
+    "turns_without": 47.2727,
+    "turns_with": 15.5224
+   },
+   {
+    "pulse": 200,
+    "festival_cities": 1,
+    "gap": 520,
+    "turns_without": 47.2727,
+    "turns_with": 24.7619
+   },
+   {
+    "pulse": 200,
+    "festival_cities": 2,
+    "gap": 520,
+    "turns_without": 47.2727,
+    "turns_with": 16.7742
+   },
+   {
+    "pulse": 200,
+    "festival_cities": 3,
+    "gap": 520,
+    "turns_without": 47.2727,
+    "turns_with": 12.6829
+   },
+   {
+    "pulse": 300,
+    "festival_cities": 1,
+    "gap": 520,
+    "turns_without": 47.2727,
+    "turns_with": 20.0
+   },
+   {
+    "pulse": 300,
+    "festival_cities": 2,
+    "gap": 520,
+    "turns_without": 47.2727,
+    "turns_with": 12.6829
+   },
+   {
+    "pulse": 300,
+    "festival_cities": 3,
+    "gap": 520,
+    "turns_without": 47.2727,
+    "turns_with": 9.2857
    }
   ],
   "pressure": {
-   "passive_per_turn_at_10_followers": 10,
-   "ecstatic_plus_pct": {
-    "+50": 15.0,
-    "double": 20
+   "measured_gaps": {
+    "target0": {
+     "top": 585,
+     "second": 145,
+     "gap": 440
+    },
+    "nb_base": {
+     "top": 1008.0977,
+     "second": 487.9375,
+     "gap": 520.1602
+    }
    },
-   "khmer_token": 300
+   "natural_per_turn": 11,
+   "combat_victory": 250,
+   "combat_victory_range": 6,
+   "per_follower": 1,
+   "source_view": "MODIFIER_SINGLE_CITY_RELIGION_PRESSURE scales only the source city's own output"
   }
  },
  "checks": [
   {
-   "id": "growth_stop_covers_ecstatic",
+   "id": "growth_stop_covers_all",
    "symbol": "GROWTH_STOP_PCT",
-   "value": 100,
-   "needed": 120,
-   "ok": false
-  },
-  {
-   "id": "population_ratio_in_band",
-   "turn": 40,
-   "value": 1.0833,
-   "low": 0.8,
-   "high": 1.4,
+   "value": 220,
+   "needed": 215.0,
    "ok": true
   },
   {
    "id": "population_ratio_in_band",
-   "turn": 80,
-   "value": 1.1379,
-   "low": 0.8,
-   "high": 1.4,
+   "turn": 23,
+   "value": 0.8571,
+   "low": 0.85,
+   "high": 1.0,
+   "ok": true
+  },
+  {
+   "id": "population_ratio_in_band",
+   "turn": 41,
+   "value": 1.0,
+   "low": 0.85,
+   "high": 1.0,
+   "ok": true
+  },
+  {
+   "id": "population_ratio_in_band",
+   "turn": 60,
+   "value": 0.9474,
+   "low": 0.85,
+   "high": 1.0,
+   "ok": true
+  },
+  {
+   "id": "population_ratio_in_band",
+   "turn": 81,
+   "value": 0.9231,
+   "low": 0.85,
+   "high": 1.0,
+   "ok": true
+  },
+  {
+   "id": "population_ratio_in_band",
+   "turn": 100,
+   "value": 0.8824,
+   "low": 0.85,
+   "high": 1.0,
    "ok": true
   },
   {
    "id": "population_ratio_in_band",
    "turn": 120,
-   "value": 1.2,
-   "low": 0.8,
-   "high": 1.4,
+   "value": 0.878,
+   "low": 0.85,
+   "high": 1.0,
+   "ok": true
+  },
+  {
+   "id": "population_ratio_in_band",
+   "turn": 140,
+   "value": 0.9574,
+   "low": 0.85,
+   "high": 1.0,
+   "ok": true
+  },
+  {
+   "id": "population_ratio_in_band",
+   "turn": 160,
+   "value": 1.0,
+   "low": 0.85,
+   "high": 1.0,
    "ok": true
   },
   {
    "id": "population_ratio_in_band",
    "turn": 180,
-   "value": 1.6667,
-   "low": 0.8,
-   "high": 1.4,
-   "ok": false
-  },
-  {
-   "id": "custody_share_of_gpt",
-   "turn": 40,
-   "variant": "plain",
-   "value": 0.0,
-   "max": 0.35,
-   "ok": true
-  },
-  {
-   "id": "custody_share_of_gpt",
-   "turn": 40,
-   "variant": "andar",
-   "value": 0.0,
-   "max": 0.35,
-   "ok": true
-  },
-  {
-   "id": "custody_share_of_gpt",
-   "turn": 80,
-   "variant": "plain",
-   "value": 0.2286,
-   "max": 0.35,
-   "ok": true
-  },
-  {
-   "id": "custody_share_of_gpt",
-   "turn": 80,
-   "variant": "andar",
-   "value": 0.3429,
-   "max": 0.35,
+   "value": 0.9333,
+   "low": 0.85,
+   "high": 1.0,
    "ok": true
   },
   {
    "id": "custody_share_of_gpt",
    "turn": 120,
    "variant": "plain",
-   "value": 0.32,
+   "value": 0.2326,
    "max": 0.35,
    "ok": true
   },
@@ -2195,25 +5845,68 @@
    "id": "custody_share_of_gpt",
    "turn": 120,
    "variant": "andar",
-   "value": 0.48,
+   "value": 0.3489,
    "max": 0.35,
-   "ok": false
+   "ok": true
   },
   {
    "id": "custody_share_of_gpt",
    "turn": 180,
    "variant": "plain",
-   "value": 0.3733,
-   "max": 0.35,
-   "ok": false
+   "value": 0.1377,
+   "max": 0.5,
+   "ok": true
   },
   {
    "id": "custody_share_of_gpt",
    "turn": 180,
    "variant": "andar",
-   "value": 0.56,
-   "max": 0.35,
-   "ok": false
+   "value": 0.2066,
+   "max": 0.5,
+   "ok": true
+  },
+  {
+   "id": "andar_total_ratio",
+   "value": 1.5,
+   "max": 1.5,
+   "ok": true
+  },
+  {
+   "id": "andar_cap_ratio",
+   "value": 1.5,
+   "max": 1.5,
+   "ok": true
+  },
+  {
+   "id": "chosen_form_matches_symbols",
+   "value": "combined",
+   "mismatch": [],
+   "ok": true
+  },
+  {
+   "id": "combat_min_dragons",
+   "value": 6,
+   "low": 4,
+   "high": 6,
+   "ok": true
+  },
+  {
+   "id": "combat_mean_lost",
+   "value": 1.375,
+   "max": 2,
+   "ok": true
+  },
+  {
+   "id": "boss_above_stimmed_dragon",
+   "value": 19,
+   "min_exclusive": 15,
+   "ok": true
+  },
+  {
+   "id": "combat_no_stim",
+   "value": 7,
+   "max": 8,
+   "ok": true
   }
  ]
 }
