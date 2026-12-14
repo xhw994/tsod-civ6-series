@@ -480,8 +480,6 @@ class Model:
                     if donor['pop'] > 1:
                         donor['pop'] -= 1
                     cities.append({'founded': t, 'pop': 1, 'floor': 0.0, 'hatch': 0.0})
-            housing = step(sc['housing_by_turn'], t)
-            cap = housing + S['POP_OVER_HOUSING']
             new = 0
             if floor and form in ('empire', 'combined'):
                 nat_progress += 1.0 / (S['K_EGG'] * speed_mult)
@@ -521,18 +519,12 @@ class Model:
                 stock += new * (1 - bank)
             else:
                 stock += new
-            # integer eggs only: split fractional bank share deterministically
-            whole = int(stock + 1e-9)
+            # integer eggs only: split fractional bank share deterministically; claims have no housing limit
+            whole = int(stock + 1e-9) if cities else 0
             stock -= whole
-            claimed = 0
-            while claimed < whole:
-                open_cities = [c for c in cities if c['pop'] < cap]
-                if not open_cities:
-                    break
-                min(open_cities, key=lambda c: c['pop'])['pop'] += 1
-                claimed += 1
-            stock += whole - claimed
-            out[t] = {'cities': len(cities), 'pop': sum(c['pop'] for c in cities), 'idle_eggs': int(stock + 1e-9),
+            for _ in range(whole):
+                min(cities, key=lambda c: c['pop'])['pop'] += 1
+            out[t] = {'cities': len(cities), 'pop': sum(c['pop'] for c in cities),
                       'banked_eggs': int(banked + 1e-9), 'eggs': dict(eggs), 'cover': cover}
         return out
 
@@ -558,7 +550,7 @@ class Model:
                 rows[t] = {'pop': full[t]['pop'], 'ratio': full[t]['pop'] / self.ai[t]['population']['median'],
                            'floor_only_pop': floor_only[t]['pop'], 'floor_only_ratio': floor_only[t]['pop'] / self.ai[t]['population']['median'],
                            'overflow_only_ratio': overflow_only[t]['pop'] / self.ai[t]['population']['median'],
-                           'idle_eggs': full[t]['idle_eggs'], 'eggs': full[t]['eggs'], 'cities': full[t]['cities']}
+                           'eggs': full[t]['eggs'], 'cities': full[t]['cities']}
             errs = [abs(rows[t]['ratio'] - (lo + hi) / 2) for t in cps]
             # city-count sensitivity: tall (first 5 cities only) and wide (extra settlements)
             wide = {}
@@ -583,7 +575,7 @@ class Model:
                            'in_band': all(lo <= rows[t]['ratio'] <= hi for t in cps),
                            'wide': wide, 'start_eggs_sweep': sweep, 'start_eggs_needed_early': need,
                            'floor_eggs_180': full[180]['eggs']['empire'] + full[180]['eggs']['city'],
-                           'overflow_eggs_180': full[180]['eggs']['overflow'], 'idle_180': full[180]['idle_eggs']}
+                           'overflow_eggs_180': full[180]['eggs']['overflow']}
         chosen = sc['floor_forms']['chosen']
         S = self.form_params(chosen)
         arena = {}
@@ -599,7 +591,7 @@ class Model:
                            'overflow_eggs_180': run[180]['eggs']['overflow'], 'pop_180': run[180]['pop'],
                            'ratio_180': run[180]['pop'] / self.ai[180]['population']['median']})
         sens = []
-        for key in ('N_START', 'N_START_EGGS', 'K_EGG', 'K_CITY', 'K_ERA_STEP', 'H_HATCH', 'R_OVERFLOW', 'A_ARENA', 'R_ARENA', 'POP_OVER_HOUSING'):
+        for key in ('N_START', 'N_START_EGGS', 'K_EGG', 'K_CITY', 'K_ERA_STEP', 'H_HATCH', 'R_OVERFLOW', 'A_ARENA', 'R_ARENA'):
             lo_v, hi_v = self.base['symbols'][key]['range']
             for label, v in (('low', lo_v), ('high', hi_v)):
                 T = dict(S)
@@ -622,7 +614,7 @@ class Model:
             run = self.talronde(S=S, form=chosen, bank=fraction)
             for turn in sc['coming_of_age_turns']:
                 bank.append({'bank_fraction': fraction, 'turn': turn, 'pop': run[turn]['pop'], 'banked_eggs': run[turn]['banked_eggs'],
-                             'idle_eggs': run[turn]['idle_eggs'], 'pop_vs_full_claim': run[turn]['pop'] / full[turn]['pop']})
+                             'pop_vs_full_claim': run[turn]['pop'] / full[turn]['pop']})
         return {'baseline': base, 'forms': forms, 'chosen': chosen, 'band': [lo, hi], 'arena_modes': arena, 'radius': radius,
                 'sensitivity': sens, 'supply_sensitivity': supply, 'cover': cover_rows, 'bank': bank}
 
@@ -976,9 +968,9 @@ class Model:
         chosen = pop['chosen']
         sacrifice = []
         for row in pop['bank']:
-            eggs = row['banked_eggs'] + row['idle_eggs']
+            eggs = row['banked_eggs']
             sacrifice.append({'bank_fraction': row['bank_fraction'], 'turn': row['turn'], 'banked_eggs': row['banked_eggs'],
-                              'idle_eggs': row['idle_eggs'], 'sacrificable_eggs': eggs, 'pop': row['pop'],
+                              'sacrificable_eggs': eggs, 'pop': row['pop'],
                               'pop_vs_full_claim': row['pop_vs_full_claim'],
                               'yield_pct': min(S['SACRIFICE_CAP'], eggs * S['SACRIFICE_YIELD_PER_EGG'])})
         projects = {r['ProjectType']: r['Cost'] for r in self.e['space_race']['projects']['rows']}

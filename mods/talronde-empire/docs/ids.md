@@ -1,7 +1,7 @@
 # 塔尔隆德 · ID 与文件归属登记
 
 > **统筹者独占**。子代理只读，不改。需要新 ID、新 LOC tag、新属性键时写进回报，由统筹者登记到这里。
-> 依据：[master-plan.md](master-plan.md)（v0.2）、[research/terms-en.md](research/terms-en.md)、[names.md](names.md)、[dialogue-draft.md](dialogue-draft.md)、issue #70–#80、`tools/gen_civ6proj.py` 与 `src/` 里已有的文件。文件的动作、LoadOrder、criteria 以 `tools/gen_civ6proj.py` 为准，本表只登记文件名与归属。`.civ6proj`、`.civ6sln`、`*.Art.xml`、`docs/*`、`tools/*` 只由统筹者改。
+> 依据：[master-plan.md](master-plan.md)（v0.3）、[research/terms-en.md](research/terms-en.md)、[names.md](names.md)、[dialogue-draft.md](dialogue-draft.md)、issue #70–#80、`tools/gen_civ6proj.py` 与 `src/` 里已有的文件。文件的动作、LoadOrder、criteria 以 `tools/gen_civ6proj.py` 为准，本表只登记文件名与归属。`.civ6proj`、`.civ6sln`、`*.Art.xml`、`docs/*`、`tools/*` 只由统筹者改。
 > 包号就是 issue 号：#70 骨架、#71 文明底座①（生命静滞）、#72 底座②（秘银宝库、极限竞技场、秘银分部、账本）、#73 底座③（龙使与巨龙、增效剂）、#74 成年礼、#75 安达尔、#76 赫拉戈尔、#77 恩雅、#78 神圣祭典信条、#79 梅丽塔、#80 美术（Windows）。「统筹者」是集成、登记与改工程文件的一方。
 
 ## 1. Mod 身份与外部 ID
@@ -84,12 +84,11 @@
 
 | 内容 | ID | 所属包 |
 |---|---|---|
-| 城名 002–016（首都 001 在 §3.1；共 16 个，英文见 §7.1） | `LOC_CITY_NAME_TSOD_TALRONDE_002` 至 `_016` | #71 |
-| 市民名（纯血巨龙 001–034、圣龙公国龙裔 035–059；取哪几层依 [names.md](names.md) §6、§7） | `LOC_CITIZEN_NAME_TSOD_TALRONDE_001` 至 `_059` | #71 |
+| 城名 002–020（首都 001 在 §3.1；共 20 个，英文见 §7.1） | `LOC_CITY_NAME_TSOD_TALRONDE_002` 至 `_020` | #71 |
+| 市民名（只用原著层：纯血巨龙 001–008、圣龙公国龙裔 009–015，见 [names.md](names.md) §6） | `LOC_CITIZEN_NAME_TSOD_TALRONDE_001` 至 `_015` | #71 |
 | 欣喜若狂的需求与需求组（Lua 每回合在市中心地块写属性 `TSOD_TALRONDE_ECSTATIC`，修正读该标记；#78 引用） | `REQ_TSOD_TALRONDE_CITY_ECSTATIC`、`REQSET_TSOD_TALRONDE_CITY_ECSTATIC` | #71 |
 | 备用龙卵资源（`RESOURCECLASS_ARTIFACT`，只在项目需要 `PrereqResource` 门禁时建行；库存真值在玩家属性 `EGGS`） | `RESOURCE_TSOD_TALRONDE_EGG` | #71 |
-| 超载标记的需求与需求组（只在 master-plan §4.4 的「超载人口自然回落」探针通过后建；标记写在市中心地块属性 `TSOD_TALRONDE_OVERLOAD`） | `REQ_TSOD_TALRONDE_CITY_OVERLOADED`、`REQSET_TSOD_TALRONDE_CITY_OVERLOADED` | #71 |
-| 认领龙卵（城市按钮，不受住房上限限制）与自动分配开关 | 命令 `TSOD_TALRONDE_CLAIM_EGG`、`TSOD_TALRONDE_SET_AUTO_CLAIM` | #71 |
+| 认领龙卵（城市按钮）与自动分配开关 | 命令 `TSOD_TALRONDE_CLAIM_EGG`、`TSOD_TALRONDE_SET_AUTO_CLAIM` | #71 |
 
 ### 3.3 秘银宝库、极限竞技场与秘银分部（#72）
 
@@ -100,7 +99,7 @@
 | 特色建筑（替代竞技场 `BUILDING_ARENA`；辐射型） | `BUILDING_TSOD_TALRONDE_EXTREME_ARENA` | #72 |
 | 建筑特性 | `TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_EXTREME_ARENA` | #72 |
 | 相邻加成（秘银宝库与娱乐中心） | `TSOD_TALRONDE_VAULT_*`（`YieldChangeId`） | #72 |
-| 极限竞技场的辐射与增效（半径符号 R_ARENA；实现候选 `Buildings.RegionalRange` 或 Lua 属性标记，见 master-plan §5.2） | 修正族 `TSOD_TALRONDE_ARENA_*`；走属性标记时用地块属性 `TSOD_TALRONDE_ARENA_COVER` | #72 |
+| 极限竞技场的辐射与宜居度增强（半径符号 R_ARENA；实现候选 `Buildings.RegionalRange` 或 Lua 属性标记，见 master-plan §5.2） | 修正族 `TSOD_TALRONDE_ARENA_*`；走属性标记时用地块属性 `TSOD_TALRONDE_ARENA_COVER` | #72 |
 | 备用份额资源（`RESOURCECLASS_ARTIFACT`，只在需要 `PrereqResource` 门禁时建行；份额真值在玩家属性 `BRANCH_SHARES`） | `RESOURCE_TSOD_TALRONDE_BRANCH_SHARE` | #72 |
 | 开设秘银分部（单位按钮） | 命令 `TSOD_TALRONDE_OPEN_BRANCH` | #72 |
 | 首建历史时刻（`MomentIllustrations` 行，`MOMENT_ILLUSTRATION_UNIQUE_DISTRICT` / `_UNIQUE_BUILDING`） | 贴图名见 §8 | #72 |
@@ -172,7 +171,7 @@
 
 | 内容 | ID | 所属包 |
 |---|---|---|
-| 信条（全文明创教可选；类别 D9 定后写进 `Beliefs`，不改 ID） | `BELIEF_TSOD_TALRONDE_SACRED_FESTIVAL` | #78 |
+| 信条（全文明创教可选；追随者类，D9 已定，写进 `Beliefs`） | `BELIEF_TSOD_TALRONDE_SACRED_FESTIVAL` | #78 |
 | 城市项目（娱乐中心；`UnlocksFromEffect = 1`） | `PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL` | #78 |
 | 城市项目（水上乐园） | `PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_WATER` | #78 |
 | 城市项目（圣地） | `PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE` | #78 |
@@ -219,15 +218,17 @@
 | Player | `TSOD_TALRONDE_RITE_WAVE` | 已刷波次 | #74 | #74 |
 | Player | `TSOD_TALRONDE_RITE_BOSS` | Boss 单位编号 | #74 | #74 |
 | Player | `TSOD_TALRONDE_RITE_SACRIFICE` | 献祭龙卵数（终局回报与 #76 的太空生产力乘数都按它） | #74 | #74 #76 |
+| Player | `TSOD_TALRONDE_LEDGER_TURN` | 保管费统计表最近一次由界面同步的回合；界面监听全部相关变化后经命令 `TSOD_TALRONDE_SYNC_LEDGER` 请求 Gameplay 写入，读档后仍在 | #72 | #72 |
 | Player | `TSOD_TALRONDE_DEBTS` | 债务账本条数；条目 `TSOD_TALRONDE_DEBTS_<i>`，编码见 §7.4 | #75 | #75 #72（账本） |
 | Player | `TSOD_TALRONDE_HERAGOR_STACKS` | 人口积累阶数 | #76 | #76 |
 | Player | `TSOD_TALRONDE_MELITA_*` | 梅丽塔记录（英雄、身体、形态、充能、寿命等，键名由 #79 定） | #79 | #79 |
 | Player | `TSOD_TALRONDE_ENYA_*` | 恩雅的分部旅游累进等（键名由 #77 定） | #77 | #77 |
 | City（外国城） | `TSOD_TALRONDE_BRANCH` | 开设该城分部的玩家编号；nil 表示没有（每外国城限 1 家） | #72 | #72 #75 #77 |
+| City（外国城） | `TSOD_TALRONDE_LEDGER_GW`、`TSOD_TALRONDE_LEDGER_RELIC`、`TSOD_TALRONDE_LEDGER_ARTIFACT` | 该城的巨作、遗物、文物件数（保管费统计表，来自界面同步）；保管金结算只读这几个键 | #72 | #72 |
 | City | `TSOD_TALRONDE_FESTIVAL_*` | 神圣祭典同城冷却等（键名由 #78 定） | #78 | #78 |
 | Unit | `TSOD_TALRONDE_FORM_*` | 形态切换时随单位携带的数据（键名由 #73 定） | #73 | #73 |
 | Plot（己方市中心） | `TSOD_TALRONDE_ECSTATIC` | 1 表示该城欣喜若狂，每回合由 #71 重写 | #71 | #71 #78 |
-| Plot（己方市中心） | `TSOD_TALRONDE_OVERLOAD`、`TSOD_TALRONDE_ARENA_COVER` | 超载标记、极限竞技场覆盖标记；只有对应方案采用时才写 | #71、#72 | 对应修正 |
+| Plot（己方市中心） | `TSOD_TALRONDE_ARENA_COVER` | 极限竞技场覆盖标记；只有走属性标记方案时才写 | #72 | 对应修正 |
 
 ### 3.12 命令与事件
 
@@ -236,6 +237,7 @@
 | `TSOD_TALRONDE_CLAIM_EGG` | 城市按钮「认领龙卵」 | #71 |
 | `TSOD_TALRONDE_SET_AUTO_CLAIM` | 自动分配开关 | #71 |
 | `TSOD_TALRONDE_OPEN_BRANCH` | 开设秘银分部 | #72 |
+| `TSOD_TALRONDE_SYNC_LEDGER` | 界面把受影响城市的巨作、遗物、文物件数回传给 Gameplay，写入保管费统计表（`PlayerOperations.EXECUTE_SCRIPT`；只传城市编号与三个件数，规则在 Gameplay 里重新校验） | #72 |
 | `TSOD_TALRONDE_SWITCH_FORM` | 秘银龙使与纯血巨龙互换 | #73 |
 | `TSOD_TALRONDE_INJECT_STIMULANT` | 注入增效剂 | #73 |
 | `TSOD_TALRONDE_MELITA_SWITCH_ENVOY`、`TSOD_TALRONDE_MELITA_SWITCH_DRAGON`、`TSOD_TALRONDE_MELITA_CAST_SKILL` | 梅丽塔切换形态与放特技 | #79 |
@@ -246,12 +248,12 @@
 
 | 内容 | ID | 所属包 |
 |---|---|---|
-| 双向态度修正（`MODIFIER_PLAYER_DIPLOMACY_SIMPLE_MODIFIER`，条件 `REQUIREMENT_PLAYER_LEADER_TYPE_MATCHES`，挂各自领袖特性，取值照 D11） | `TSOD_TALRONDE_<MOD>_<领袖>_TO_<对方>`、`TSOD_TALRONDE_<MOD>_<对方>_TO_<领袖>`（`<MOD>` 为 `CECIL` / `TYPHON` / `SILVER`，`<对方>` 为 `GAWAIN` / `ROSETTA` / `BELSETIA`） | #75 / #76 / #77 |
+| 双向态度修正（`MODIFIER_PLAYER_DIPLOMACY_SIMPLE_MODIFIER`，条件 `REQUIREMENT_PLAYER_LEADER_TYPE_MATCHES`，挂各自领袖特性；取值草案见 dialogue-draft §4.3，D11 待点头） | `TSOD_TALRONDE_<MOD>_<领袖>_TO_<对方>`、`TSOD_TALRONDE_<MOD>_<对方>_TO_<领袖>`（`<MOD>` 为 `CECIL` / `TYPHON` / `SILVER`，`<对方>` 为 `GAWAIN` / `ROSETTA` / `BELSETIA`） | #75 / #76 / #77 |
 | 联动的需求与需求组 | `REQ_TSOD_TALRONDE_<MOD>_<领袖>_*`、`REQSET_TSOD_TALRONDE_<MOD>_<领袖>_*` | 同上 |
 | 态度说明文本 | `LOC_DIPLO_MODIFIER_TSOD_TALRONDE_<MOD>_<领袖>_TO_<对方>`、`LOC_DIPLO_MODIFIER_TSOD_TALRONDE_<MOD>_<对方>_TO_<领袖>` | 同上 |
 | 联动问候文本（六条已写：安达尔对高文、罗塞塔、贝尔塞提娅；赫拉戈尔对高文；恩雅对高文、罗塞塔） | `LOC_TSOD_TALRONDE_GREETING_<领袖>_<对方>` | 同上 |
 
-联动数据文件只登记有问候依据的六组（见 §5.4 的 Compat 表）；dialogue-draft §4.2 的缺口按同一命名规则补，用户定了方向再登记。
+联动数据文件只登记有问候依据的六组（见 §5.4 的 Compat 表）；dialogue-draft §4.2 的缺口留空，不登记（Dylan 12-14），该节给出章节索引。
 
 ## 4. LOC tag 归属
 
@@ -260,8 +262,8 @@
 | tag | 写在 | 包 |
 |---|---|---|
 | `LOC_CIVILIZATION_TSOD_TALRONDE_NAME` / `_DESCRIPTION` / `_ADJECTIVE`，`LOC_LEADER_TSOD_TALRONDE_<领袖>_NAME`，`LOC_CITY_NAME_TSOD_TALRONDE_001` | `CivLeader`（FE） | #70 建，#71 接手 |
-| `LOC_CITY_NAME_TSOD_TALRONDE_002` 至 `_016`，`LOC_CITIZEN_NAME_TSOD_TALRONDE_001` 至 `_059` | `Cities` | #71 |
-| `LOC_TRAIT_CIVILIZATION_TSOD_TALRONDE_NAME` / `_DESCRIPTION`，`LOC_TSOD_TALRONDE_EGG_*`（认领、自动分配、孵化与库存提示），`LOC_TSOD_TALRONDE_STASIS_*`（生命静滞各修正说明） | `CivTrait`（FE） | #71 |
+| `LOC_CITY_NAME_TSOD_TALRONDE_002` 至 `_020`，`LOC_CITIZEN_NAME_TSOD_TALRONDE_001` 至 `_015` | `Cities` | #71 |
+| `LOC_TRAIT_CIVILIZATION_TSOD_TALRONDE_NAME` / `_DESCRIPTION`，`LOC_TSOD_TALRONDE_EGG_*`（认领、自动分配、孵化与库存提示），`LOC_TSOD_TALRONDE_STASIS_*`（生命静滞各修正说明、静滞车间面板文字） | `CivTrait`（FE） | #71 |
 | `LOC_TRAIT_LEADER_TSOD_TALRONDE_ANDAR_NAME` / `_DESCRIPTION`，`_HERAGOR_`、`_ENYA_` 同 | `LeaderTrait`（FE） | 统筹者合并：三个领袖包回报各自的最终名称与说明，统筹者写入 |
 | `LOC_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_*`，`LOC_TSOD_TALRONDE_VAULT_*`、`LOC_TSOD_TALRONDE_BRANCH_*`、`LOC_TSOD_TALRONDE_LEDGER_*`（含账本里别包数据的标签文字） | `MithrilVault`（FE） | #72 |
 | `LOC_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_NAME` / `_DESCRIPTION`，`LOC_TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_NAME`，`LOC_TSOD_TALRONDE_ARENA_*` | `ExtremeArena`（FE） | #72 |
@@ -293,7 +295,7 @@
 | `TsoDTL_Leader_Andar.sql`、`_Leader_Heragor.sql`、`_Leader_Enya.sql`（类型壳：领袖、文明-领袖连接、领袖特性行） | #70 建，之后只由统筹者改 | 同上 |
 | `TsoDTL_Colors.sql` | #70 建，取值 #80 定 | IG UpdateColors `TsoDTL_IG_Colors`、FE UpdateColors `TsoDTL_FE_Colors`（18100） |
 | `TsoDTL_Config.sql` | #70 建，统筹者 | FE UpdateDatabase `TsoDTL_FE_Config`（18000），不进 IG |
-| `TsoDTL_Cities.sql`（`CityNames` 002–016、`CivilizationCitizenNames`） | #71 | IG UpdateDatabase `TsoDTL_IG_Core`（18100） |
+| `TsoDTL_Cities.sql`（`CityNames` 002–020、`CivilizationCitizenNames`） | #71 | IG UpdateDatabase `TsoDTL_IG_Core`（18100） |
 | `TsoDTL_CivTrait.sql`（生命静滞的修正、欣喜若狂的需求与需求组、备用龙卵资源） | #71 | 同上 |
 | `TsoDTL_MithrilVault.sql`（区域、特性、相邻加成、份额与分部的数据） | #72 | 同上 |
 | `TsoDTL_ExtremeArena.sql` | #72 | 同上 |
@@ -363,7 +365,7 @@
 | `EggActions` | 认领龙卵按钮、自动分配开关 | 城市面板；`ContextPtr:LookUpControl` + `ChangeParent`，范本 `mods/silver-empire/src/UI/TsoDSE_Actions.lua`、套件 `domains/ui/unit-panel-button.md` |
 | `BranchActions` | 开设秘银分部按钮 | 单位面板，同上 |
 | `DragonActions` | 人龙切换、注入增效剂 | 单位面板，同上 |
-| `Ledger` | 主界面顶部菜单入口按钮 + 「秘银总账 / 静滞库」窗口，只读，不放操作按钮 | 顶部菜单 `LaunchBar` 的 `ButtonStack`（评估见下） |
+| `Ledger` | 主界面顶部菜单入口按钮 + 「秘银总账 / 静滞车间」窗口，只读，不放操作按钮 | 顶部菜单 `LaunchBar` 的 `ButtonStack`（评估见下） |
 
 自动分配开关与注入增效剂的最终位置（城市面板、单位面板或账本窗口里）由 #71、#73 在盒子上评估；所属 UI 文件不变，账本窗口只显示它们写的属性。
 
@@ -419,7 +421,7 @@
 | 梅丽塔的全部数据库行 | `Compat/TsoDTL_Compat_Heroes.sql` | #79 |
 | **前端 `Players`（3 行）与 `PlayerItems`（12 行）** | `Core/TsoDTL_Config.sql`（前端唯一的数据库文件） | 统筹者 |
 | 城名 001 | `Civilization.sql`（`CityNames`） | #70 建，#71 接手 |
-| 城名 002–016、市民名 | `Cities.sql`（`CityNames`、`CivilizationCitizenNames`），文本在 `Texts/Cities.sql` | #71 |
+| 城名 002–020、市民名 | `Cities.sql`（`CityNames`、`CivilizationCitizenNames`），文本在 `Texts/Cities.sql` | #71 |
 | `.civ6sln` | `mods/talronde-empire/TSODTalrondeEmpire.civ6sln`，照白银、提丰的同款模板，项目名 `TSODTalrondeEmpire`，路径 `src\TSODTalrondeEmpire.civ6proj`，GUID 取 §1 的 ProjectGuid（大写） | 统筹者 |
 | `.civ6proj` | `src/TSODTalrondeEmpire.civ6proj`，只经 `python3 tools/gen_civ6proj.py` 重新生成 | 统筹者 |
 | `TSODTalrondeEmpire.Art.xml` | `src/`，`<id>` 同 Mod GUID，第一个 ArtDef 或 XLP 出现时建 | #80 |
@@ -466,10 +468,12 @@
 | 错乱之龙 | Dragon of Chaos | 官方 | 译本 29 |
 | 龙卵 | Dragon Egg | 官方 | 译本 256 |
 | 增效剂 | Enhancer | 官方 | 译本 99 |
-| 生命静滞库 | Life Stasis Vault | 自拟 | 取生命静滞车间、Hall of Stasis 与 Mithril Vault 的零件 |
-| 静滞库 | Stasis Vault | 自拟 | 生命静滞库的简称 |
+| 生命静滞车间 | Life Suspension Workshop | 官方 | 译本小写 life suspension workshop 1（卷4，第0956章，10225行） |
+| 静滞车间 | Suspension Workshop | Dylan 12-14 定名 | 生命静滞车间的简称，取其后两词；全国龙卵库存的名字 |
+| 信誉的力量 | Power of Credibility | Dylan 12-14 定名 | 自拟；信誉取译本 credibility（Mithril Vault’s credibility） |
 | 永恒大屏障 | Eternal Great Shield | Dylan 12-13 指定 | 自拟；塔尔隆德穹顶在译本里通称 Great Shield |
 | 神圣祭典 | Sacred Festival | Dylan 12-13 指定 | 信条与项目共用；译本小写 sacred festival 1、divine festival 2 |
+| 授权指令 | Authorization Command | 定稿 | 成年礼开始时刻名（dialogue-draft §5.2，Dylan 12-14 选定） |
 | 临别叮嘱 | Parting Words | 定稿 | 成年礼结束时刻名（dialogue-draft §5.3） |
 | 龙族 | Dragonkin | 官方 | 译本 656 |
 | 龙裔 | Dragonborn | 官方 | 译本 324 |
@@ -483,45 +487,47 @@
 
 ## 7. 待登记
 
-### 7.1 城市英文名（待用户过目）
+### 7.1 城市英文名
 
-顺序即 `CityNames` 插入顺序（引擎按此取名）。英文照 [names.md](names.md) §2：§6 已定的照抄，译本有的照译本，自拟的标自拟；整列过目之后才算定。池只有 16 个，低于 issue #68 的「20+」，不借人名凑数。
+顺序即 `CityNames` 插入顺序（引擎按此取名）。英文照 [names.md](names.md) §2：§6 已定的照抄，译本有的照译本，自拟的标自拟；自译英文只要人名无误即默认通过（Dylan 12-14）。池共 20 个，达到 issue #68 的「20+」，不借人名凑数。
 
 | # | 中文 | 英文 | LOC tag | 说明 |
 |---|---|---|---|---|
-| 1 | 阿贡多尔 | Argondor | `LOC_CITY_NAME_TSOD_TALRONDE_001` | 首都；Dylan 12-13 指定，译本多数写法 Agondale |
+| 1 | 阿贡多尔 | Argondor | `LOC_CITY_NAME_TSOD_TALRONDE_001` | 首都；Dylan 12-13 指定并 12-14 确认，译本多数写法 Agondale |
 | 2 | 阿帕索尔 | Apasol | `LOC_CITY_NAME_TSOD_TALRONDE_002` | 译本 1 次 |
 | 3 | 塔尔隆德 | Talronde | `LOC_CITY_NAME_TSOD_TALRONDE_003` | 国名，与文明名同写，承接上层与下层塔尔隆德 |
-| 4 | 滨海郡 | Coastal Shire | `LOC_CITY_NAME_TSOD_TALRONDE_004` | 译名对照；提丰城名池同名 |
-| 5 | 阿卡托许 | Akatoosh | `LOC_CITY_NAME_TSOD_TALRONDE_005` | 译本 1 次 |
-| 6 | 龙临堡 | Dragonwatch Keep | `LOC_CITY_NAME_TSOD_TALRONDE_006` | 译本 33 次 |
-| 7 | 唤龙峡湾 | Dragon Summoning Gulf | `LOC_CITY_NAME_TSOD_TALRONDE_007` | 译本 13 次；位置在塞西尔一侧 |
-| 8 | 龙跃崖 | Dragon Leap Cliff | `LOC_CITY_NAME_TSOD_TALRONDE_008` | 译本 16 次 |
-| 9 | 极北群山 | Arctic Mountains | `LOC_CITY_NAME_TSOD_TALRONDE_009` | 译本 11 次 |
-| 10 | 极北之地 | Arctic Region | `LOC_CITY_NAME_TSOD_TALRONDE_010` | 译本 12 次 |
-| 11 | 破碎海岸 | Broken Shore | `LOC_CITY_NAME_TSOD_TALRONDE_011` | 译本 13 次 |
-| 12 | 涡流岛 | Vortex Island | `LOC_CITY_NAME_TSOD_TALRONDE_012` | 译本 1 次 |
-| 13 | 晶岩山丘 | Crystal Rock Hillock | `LOC_CITY_NAME_TSOD_TALRONDE_013` | 译本 17 次 |
-| 14 | 裂岩山 | Splitrock Mountain | `LOC_CITY_NAME_TSOD_TALRONDE_014` | 译本 1 次 |
-| 15 | 鲁斯河谷 | Rus Valley | `LOC_CITY_NAME_TSOD_TALRONDE_015` | 译本 1 次 |
-| 16 | 诗碑广场 | Poetry Square | `LOC_CITY_NAME_TSOD_TALRONDE_016` | 自拟，译本只有小写 poetry square 1 次 |
+| 4 | 阿卡托许 | Akatoosh | `LOC_CITY_NAME_TSOD_TALRONDE_004` | 译本 1 次 |
+| 5 | 龙临堡 | Dragonwatch Keep | `LOC_CITY_NAME_TSOD_TALRONDE_005` | 译本 33 次 |
+| 6 | 唤龙峡湾 | Dragon Summoning Gulf | `LOC_CITY_NAME_TSOD_TALRONDE_006` | 译本 13 次；位置在塞西尔一侧，Dylan 12-14 保留 |
+| 7 | 龙跃崖 | Dragon Leap Cliff | `LOC_CITY_NAME_TSOD_TALRONDE_007` | 译本 16 次 |
+| 8 | 极北群山 | Arctic Mountains | `LOC_CITY_NAME_TSOD_TALRONDE_008` | 译本 11 次 |
+| 9 | 极北之地 | Arctic Region | `LOC_CITY_NAME_TSOD_TALRONDE_009` | 译本 12 次 |
+| 10 | 破碎海岸 | Broken Shore | `LOC_CITY_NAME_TSOD_TALRONDE_010` | 译本 13 次 |
+| 11 | 涡流岛 | Vortex Island | `LOC_CITY_NAME_TSOD_TALRONDE_011` | 译本 1 次 |
+| 12 | 晶岩山丘 | Crystal Rock Hillock | `LOC_CITY_NAME_TSOD_TALRONDE_012` | 译本 17 次 |
+| 13 | 裂岩山 | Splitrock Mountain | `LOC_CITY_NAME_TSOD_TALRONDE_013` | 译本 1 次 |
+| 14 | 鲁斯河谷 | Rus Valley | `LOC_CITY_NAME_TSOD_TALRONDE_014` | 译本 1 次 |
+| 15 | 灼热裂谷 | Blazing Rift | `LOC_CITY_NAME_TSOD_TALRONDE_015` | 译本小写 blazing rift 1 次，取标题式大写 |
+| 16 | 入海半岛 | Peninsula Toward the Sea | `LOC_CITY_NAME_TSOD_TALRONDE_016` | 译本引号专名 Peninsula toward the sea 1 次，取标题式大写 |
+| 17 | 诗碑广场 | Poetry Square | `LOC_CITY_NAME_TSOD_TALRONDE_017` | 自拟，译本只有小写 poetry square 1 次 |
+| 18 | 无名龙冢 | Nameless Dragon Tombs | `LOC_CITY_NAME_TSOD_TALRONDE_018` | 译本 5 次（标题式大写 4） |
+| 19 | 龙印石柱 | Dragon Seal Pillar | `LOC_CITY_NAME_TSOD_TALRONDE_019` | 译本 1 次 |
+| 20 | 滨海郡 | Coastal Shire | `LOC_CITY_NAME_TSOD_TALRONDE_020` | 译名对照；提丰城名池同名，放最末，前 19 个用尽才会取到（Dylan 12-14） |
 
-滨海郡与提丰重名、唤龙峡湾的位置、城名数量不足的补法，见 names.md §7.2。
-
-### 7.2 未定的专名与显示名
+### 7.2 已定与未定的专名、显示名
 
 | 项 | 现状 |
 |---|---|
-| 阿贡多尔的英文 | Dylan 指定 Argondor，译本多数写法是 Agondale，待用户再确认（terms-en.md §3） |
-| 成年礼开始时刻的名称（D15） | 候选 A「授权指令」Authorization Command、B「准备好了」Ready（推荐）、C「熄灯」Polar Night Blackout；选定后写入 `Rite` 文本，并补进 §6 |
-| 三位领袖的议程显示名（D11） | 未定；ID 按领袖取（§3.6–§3.8），不受影响 |
-| 文明能力、安达尔能力的显示名（D10） | 现用工作名「生命静滞」「连本带利」，备选见 master-plan §14；`CivTrait` 与 `LeaderTrait` 先用现用名 |
-| 文明显示名（D1） | 「塔尔隆德」或「塔尔隆德帝国」，现为「塔尔隆德」 |
+| 阿贡多尔的英文 | Argondor，Dylan 12-14 确认 |
+| 成年礼开始时刻（D15） | 开始时刻选定 A「授权指令」Authorization Command，启动通知取始-A；结束时刻「临别叮嘱」Parting Words（§6） |
+| 三位领袖的议程显示名（D11） | 草案「还款日」「迈向星空」「选择和试错」，见 dialogue-draft §3.4，待点头；ID 按领袖取（§3.6–§3.8），不随显示名变化 |
+| 文明能力与领袖能力的显示名（D10） | 已定：文明「生命静滞」、安达尔「信誉的力量」、赫拉戈尔「最终极的忤逆」、恩雅「永恒摇篮」；账本面板「秘银总账」 |
+| 文明显示名（D1） | 已定「塔尔隆德」 |
 | 《恶龙与骑士》《带炫酷灯环的第三颗辅助心脏》的英文名 | 未定，原著与译本都没有这两个名字；定后补进 §6 |
 
 ### 7.3 怪物所属阵营
 
-怪群与 Boss 的阵营未定：自由城优先验证（P0 探针 4）；备选是蛮族阵营加专属免疫能力 `ABILITY_TSOD_TALRONDE_ORDEAL`（`CLASS_TSOD_TALRONDE_ORDEAL` 标签）。要求不变：免疫使徒「异教徒转化」与反蛮族政策卡（纪律），允许其他文明与城邦攻击 Boss。结论由 #74 回报后登记。
+阵营原则（Dylan 12-14）：自由城、蛮族、专属阵营三种都可以试，用哪种取决于哪种能稳定地对玩家保持敌对；P0 探针 4 先验证自由城，备选是蛮族阵营加专属免疫能力 `ABILITY_TSOD_TALRONDE_ORDEAL`（`CLASS_TSOD_TALRONDE_ORDEAL` 标签），再备选专属阵营。要求不变：免疫使徒「异教徒转化」与反蛮族政策卡（纪律），允许其他文明与城邦攻击 Boss。状态：测试中，结论由 #74 回报后登记。
 
 ### 7.4 跨包接口与待核
 
@@ -530,10 +536,10 @@
 | 分部汇总 | #72 → #75、#77 | #75 的外交能见度与 #77 的单向旅游修正要知道哪些外国文明建有分部、数量多少；#72 在 `TSOD_TALRONDE_BRANCH`（城市属性）之外提供按外国玩家汇总的属性，键名与编码回报后登记 |
 | 债务条目编码 | #75 → #72 | 账本窗口显示债务；`TSOD_TALRONDE_DEBTS_<i>` 的字段与顺序由 #75 回报后登记 |
 | 极限竞技场辐射 | #72 | `Buildings.RegionalRange` 对宜居度类效果是否生效未验证；不行就用地块属性标记（`TSOD_TALRONDE_ARENA_COVER`）；P0 评估 |
-| 超载人口自然回落 | #71 | 超载标记（`TSOD_TALRONDE_OVERLOAD`）切换后余粮是否即时变负、重置存粮、掉人口时的忠诚度变化未验证；做不到不影响其余设计 |
 | 英雄弹窗与停放旗帜 | #79 | 官方 `HeroesPopup.lua` 的肖像表是局部表，缺行时发现、创建、阵亡弹窗报 `HeroesPopup.lua:287`（套件 `domains/ui/screens/hero-portrait-table.md`）；停放英雄的旗帜隐藏只有替换 `UnitFlagManager` 一条路（`hide-unit-flag.md`）。本 mod 不替换，白银已替换这两个上下文。#79 在盒子上实测不替换时的表现，并把结论与形态做法（单单位互斥能力，还是两个单位类型加停放）回报统筹者定 |
 | 联动问候的显示脚本 | #75–#77 | 六条问候文本已有 tag（§3.13）；白银用 `UI/TsoDSE_Greeting` 把问候写进外交界面的台词控件，塔尔隆德的 UI 文件表里还没有对应文件，归属由统筹者定 |
-| 顶部菜单入口 | #72 | 评估与风险见 §5.4，P0 验证 |
+| 顶部菜单入口 | #72 | 评估与风险见 §5.4，P0 验证；状态：测试中，先验证做完再看 |
+| 保管费统计表 | #72 | 界面监听全部相关变化并经 `TSOD_TALRONDE_SYNC_LEDGER` 写入 `TSOD_TALRONDE_LEDGER_*`（§3.11）；事件覆盖由 P0 探针 1 核实，状态：测试中 |
 | 火箭发射选型 | #76 | 代理项目还是免费宇航中心，预研结论写进 `notes.md`，新增 ID 回报后登记 |
 
 ## 8. 之后：美术、模型、可选内容

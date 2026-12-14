@@ -158,11 +158,9 @@ def render(base, res):
         ['增长门槛 15、24、33、44、55、66、77、89、101、114（1–10 人口）', 'CITY_GROWTH_THRESHOLD/MULTIPLIER/EXPONENT = %s/%s/%s' % (
             f(fg['CITY_GROWTH_THRESHOLD']['value']), f(fg['CITY_GROWTH_MULTIPLIER']['value']), f(fg['CITY_GROWTH_EXPONENT']['value'])), 'E1：%s/%s 条吻合' % (ev['rows'][0]['ok'], ev['rows'][0]['n'])],
         ['饥荒：存粮耗尽且余粮为负，下一回合人口 −1，存粮重置为新人口门槛加余粮', '引擎逻辑，库内无对应参数', 'E3；P3 人口 12、存粮 22 逐回合 22、15、8、2 后掉到 11，存粮 120'],
-        ['人口只因负食物下降；住房与宜居度超额都不减人口', '—', 'P3：人口 14、住房 4、动荡，补粮后连续 7 回合不掉，存读档后仍在'],
+        ['人口只因负食物下降；宜居度不足也不减人口', '—', 'P3：人口 14、动荡，补粮后连续 7 回合不掉，存读档后仍在'],
         ['每人口 +2 粮（FOOD_PER_POP）让余粮与人口无关', 'CITY_FOOD_CONSUMPTION_PER_POPULATION = %s' % f(fg['CITY_FOOD_CONSUMPTION_PER_POPULATION']['value']), 'E8'],
         ['增长修正相加，欣喜若狂 +%s 加停长 −100 约为 0.2，不是 0' % f(ecstatic_pct), 'Happinesses.GrowthModifier：欣喜若狂 +%s' % f(ecstatic_pct), 'E5；P2：0.1992'],
-        ['住房档 0.5 / 0.25 / 0', 'CITY_HOUSING_LEFT_50PCT/25PCT/ZERO_GROWTH = %s/%s/%s' % (
-            f(fg['CITY_HOUSING_LEFT_50PCT_GROWTH']['value']), f(fg['CITY_HOUSING_LEFT_25PCT_GROWTH']['value']), f(fg['CITY_HOUSING_LEFT_ZERO_GROWTH']['value'])), 'E4：%s/%s 条吻合' % (ev['rows'][3]['ok'], ev['rows'][3]['n'])],
         ['饥荒时每回合忠诚度 %s' % f(food['starvation_loyalty']), 'IDENTITY_PER_TURN_FROM_STARVATION = %s' % f(food['starvation_loyalty']), 'E9（同人口的一对读数）']]))
     if ev['tables']['loyalty']:
         lo = ev['tables']['loyalty'][0]
@@ -178,9 +176,9 @@ def render(base, res):
     state = {'HAPPY': '快乐', 'ECSTATIC': '欣喜若狂', 'ECSTATIC + HG + WC': '欣喜若狂 + 空中花园 + 世界议会增长决议', 'worst case': '最坏叠加'}
     w(table(['GROWTH_STOP_PCT', '状态', '修正合计%', '总修正', '余粮 4 时 6 人口长到下一人口的回合数'],
             [[r['stop_pct'], state[r['state']], r['extra_pct'], r['overall'], '不增长' if r['turns_to_grow_pop6'] is None else r['turns_to_grow_pop6']] for r in food['stop_rows']]))
-    w('**方案 a（推荐，默认）**：数据层给所有塔尔隆德城挂 −GROWTH_STOP_PCT 的增长修正，取 %s。取 100 时欣喜若狂城市仍有约 0.2 的总修正（P2 实测 0.1992），取 120 只盖住欣喜若狂、不盖住叠加来源；取 %s 及以上时表中每个状态的总修正都是 0。叠加后的实际读数由 T1 复测。\n' % (
+    w('**方案 a（先试，待实机实验）**：数据层给所有塔尔隆德城挂 −GROWTH_STOP_PCT 的增长修正，取 %s。增长修正总和不低于 −120%% 即让欣喜若狂也停长；取 100 时欣喜若狂城市仍有约 0.2 的总修正（P2 实测 0.1992），取 120 盖住欣喜若狂、不盖住叠加来源；取 %s 及以上时表中每个状态的总修正都是 0。叠加后的实际读数由 T1 实机实验。\n' % (
         f(S['GROWTH_STOP_PCT']), f(food['stop_pct_needed'])))
-    w('**方案 b（备选）**：Gameplay Lua 每回合把余粮钳到 0。不依赖修正数值，但需要逐城每回合写属性，城内显示的余粮与钳制不同步；仅在方案 a 复测仍有残余增长时启用。\n')
+    w('**方案 b（备选）**：Gameplay Lua 每回合把余粮钳到 0。不依赖修正数值，但需要逐城每回合写属性，城内显示的余粮与钳制不同步；仅在方案 a 实机实验仍有残余增长时启用。\n')
     w('认领龙卵是增人口的唯一正向来源；自然增长停掉后，人口曲线只由 §3 的龙卵节奏决定。\n')
 
     w('### 2.3 雪地城与 FOOD_PER_POP\n')
@@ -190,10 +188,10 @@ def render(base, res):
     w('无补给的雪地城从人口 8 或 12 出发的逐次掉人口（存粮从 0 起）：\n')
     w(table(['起始人口', '掉人口的回合与新人口'],
             [[b['pop'], '；'.join('第 %s 回合 → %s（存粮 %s）' % (d['turn'], d['pop'], d['stock']) for d in b['drops'])] for b in food['bare_chain']]))
-    w('「合理范围内已投放人口绝不因雪地缺粮饿死」由 FOOD_PER_POP 的覆盖范围保证：只要被覆盖的人口数不小于城内人口，余粮不小于市中心食物。覆盖上限与超出后的处理见 §2.4。\n')
+    w('「合理范围内已投放人口绝不因雪地缺粮饿死」由 FOOD_PER_POP 的覆盖范围保证：只要被覆盖的人口数不小于城内人口，余粮不小于市中心食物。覆盖上限与超出后的备选处理见 §2.4。\n')
 
-    w('### 2.4 超出覆盖上限后的自然回落（备选机制）\n')
-    w('认领不受住房限制，宜居度不足的惩罚是兜底。若方案 a 复测后人口仍需要回落，机制是：FOOD_PER_POP 只对前 cap 个人口生效（cap = 住房 + POP_OVER_HOUSING，POP_OVER_HOUSING = %s），超出的人口按 2 粮消耗：余粮 = F − 2 × max(0, n − cap)，F 为市中心加地块食物。余粮为负时按 F3 掉人口，直到余粮回到 0 以上。整体撤掉补粮会让城市整体崩溃，所以只撤超出部分。\n' % f(S['POP_OVER_HOUSING']))
+    w('### 2.4 备选：超出覆盖上限后的自然回落\n')
+    w('本节是备选，只在认领后人口需要回落时启用，不属于人口曲线；认领本身不检查住房。机制：FOOD_PER_POP 只对前 cap 个人口生效（cap = 住房 + POP_OVER_HOUSING，POP_OVER_HOUSING = %s），超出的人口按 2 粮消耗：余粮 = F − 2 × max(0, n − cap)，F 为市中心加地块食物。余粮为负时按 F3 掉人口，直到余粮回到 0 以上。整体撤掉补粮会让城市整体崩溃，所以只撤超出部分。\n' % f(S['POP_OVER_HOUSING']))
     w('首次掉人口的回合数 X 是存粮 S 与缺口 d = 2n − 2·cap − F 的函数：X = ⌊S / d⌋ + 1（探针存粮 0 时下一回合就掉，吻合 +1）。下表按无补给计缺口（cap = 0）读 X 对存粮的依赖；cap 大于 0 时缺口按式子缩小，X 按同式重算。\n')
     w(table(['人口 n', '无补给缺口（F = %s）' % f(food['center_food']), '存粮占阈值', '存粮', '首次掉人口回合 X'],
             [[r['pop'], r['deficit_bare'], pct(r['stock_fraction']), r['stock'], r['first_drop_turn']] for r in food['first_drop']]))
@@ -202,7 +200,7 @@ def render(base, res):
             [[r['cap'], r['pop'], r['deficit'], '；'.join('%s → %s（%s）' % (d['turn'], d['pop'], d['stock']) for d in r['drops']) or '不掉', r['settles_at'], r['turns_to_settle']] for r in food['chains']]))
     w('第二次掉人口相隔的回合数（存粮重置为 threshold(n−1) 加余粮后，按新缺口算）：\n')
     w(table(['cap', '超出人数', '缺口 d', '第二次掉人口相隔回合'], [[r['cap'], r['over'], r['deficit'], r['x_second']] for r in food['cap_x']]))
-    w('超出 cap 的人口按每次约「阈值 / 缺口」回合回落一人，缺口 ≤ 0 时不再回落，所以 cap 是自然回落的起点，不是硬上限。POP_OVER_HOUSING 对 §3 的人口曲线没有影响（校准结果里闲置龙卵恒为 %s）。\n' % f(max(forms[k]['idle_180'] for k in FORMS)))
+    w('超出 cap 的人口按每次约「阈值 / 缺口」回合回落一人，缺口 ≤ 0 时不再回落，所以 cap 是自然回落的起点，不是硬上限。POP_OVER_HOUSING 只出现在这一备选机制里，§3 的人口曲线不含它。\n')
 
     w('### 2.5 边角情形\n')
     edge = {r['case']: r for r in food['edge']}
@@ -217,7 +215,6 @@ def render(base, res):
         ['干旱', '只影响 %s，劫掠 %d 种改良设施；雪地与苔原不受影响。覆盖范围内的人口余粮仍不小于市中心食物' % (terr, len(dr['pillaged_improvements'])),
          '肥沃城的地块食物全部丢失：食物 %s → %s，人口 12、cap 8 的城掉 %s 次后稳定在 %s' % (
              f(edge['drought']['food_before']), f(edge['drought']['food_after']), edge['drought']['drops_after'], edge['drought']['settles_after']), 'engine_ext.drought'],
-        ['超住房', '补粮后人口不因住房而掉；住房只影响自然增长，自然增长已被停掉', '无', 'P3'],
         ['商路或城邦的额外食物', '额外食物直接加在余粮上，缺口缩小', '雪地城加 3 食物：人口 12、cap 8 掉 %s 次后稳定在 %s（无额外食物稳定在 %s）' % (
             edge['trade']['drops_before'], edge['trade']['settles_before'], edge['snow']['settles_before']), 'F2'],
         ['围城', '被占或被劫的地块不产食物，同干旱的极端情形；覆盖范围内余粮不小于市中心食物', '同干旱行', 'F2；§2.4'],
@@ -243,7 +240,7 @@ def render(base, res):
     w('- 开局 N_START = %s 人口、N_START_EGGS 枚库存龙卵；新城建成消耗 %s 人口（官方 PopulationCost），由人口最多的城让出。' % (f(S['N_START']), f(food['settler_population_cost'])))
     w('- 保底：全国每 K_EGG 回合 1 枚（兜底）；按城每城每「K_CITY + 时代序号 × K_ERA_STEP」回合 1 枚，时代序号在第 %s 回合换档（换档回合是模型默认，实现包取玩家当前时代）。' % '、'.join(str(t) for t in ff['era_turns'][1:]))
     w('- 溢出：城龄满 %s 回合后，溢出点 = max(0, 宜居度供给 + 竞技场增益 − 需求 − %s)，每回合折成 R_OVERFLOW × 转化率的孵化进度，满 H_HATCH 得 1 枚。' % (f(sc['overflow_min_city_age']), f(sc['ecstatic_min_score'])))
-    w('- 认领：每枚龙卵给人口最少的城加 1 人口，不受住房限制；闲置龙卵只在所有城都到 cap 时出现。')
+    w('- 认领：每枚龙卵给人口最少的城加 1 人口，不检查住房。')
     w('- 宜居度供给（点/城）按第 %s 回合取 %s，线性插值。AI 城的实测中位数是第 81/120/180 回合 %s/%s/%s 点，与需求持平；塔尔隆德以娱乐为主，参考打法的供给高于此。这是模型里缺实测的核心假设（A3），§3.6 给敏感度，T5 复测。\n'
       % ('/'.join(str(t) for t, _ in sc['amenity_supply_by_turn']), '/'.join(f(v) for _, v in sc['amenity_supply_by_turn']),
          f(pop['baseline']['snapshot']['81']['amenities_per_city_median']), f(pop['baseline']['snapshot']['120']['amenities_per_city_median']),
@@ -270,10 +267,9 @@ def render(base, res):
     w('入带的形式：%s。未入带的形式：%s。推荐形式：**%s**，K_EGG = %s、K_CITY = %s、K_ERA_STEP = %s、N_START_EGGS = %s；它保留 K_EGG 兜底、K_CITY 按城保底、溢出转化三种机制。\n'
       % ('；'.join(inb) or '无', '；'.join(out_b) or '无', label[chosen], f(cp['K_EGG']), f(cp['K_CITY']), f(cp['K_ERA_STEP']), f(cp['N_START_EGGS'])))
     w('**推荐形式的各项来源（累计龙卵）**\n')
-    w(table(['回合', '城数', '人口', '对基线', '开局库存', '全国保底', '按城保底', '溢出转化', '闲置'],
+    w(table(['回合', '城数', '人口', '对基线', '开局库存', '全国保底', '按城保底', '溢出转化'],
             [[c, forms[chosen]['rows'][c]['cities'], forms[chosen]['rows'][c]['pop'], f(forms[chosen]['rows'][c]['ratio']) + '×', forms[chosen]['rows'][c]['eggs']['start'],
-              forms[chosen]['rows'][c]['eggs']['empire'], forms[chosen]['rows'][c]['eggs']['city'], forms[chosen]['rows'][c]['eggs']['overflow'],
-              forms[chosen]['rows'][c]['idle_eggs']] for c in cps]))
+              forms[chosen]['rows'][c]['eggs']['empire'], forms[chosen]['rows'][c]['eggs']['city'], forms[chosen]['rows'][c]['eggs']['overflow']] for c in cps]))
 
     w('### 3.4 开局额外龙卵 N_START_EGGS\n')
     w('推荐形式下，N_START_EGGS 从 0 取到 8 的人口倍数：\n')
@@ -366,6 +362,7 @@ def render(base, res):
     w('取 ANDAR_ITEM_PLUS = %s、ANDAR_CAP_PLUS = %s：样本与小城里最大倍数 %s×，上限倍数 %s×，不超过底座的 %s×；第 120/180 回合封顶总收入占中位数 %s/%s。\n'
       % (f(S['ANDAR_ITEM_PLUS']), f(S['ANDAR_CAP_PLUS']), f(next(r['max_ratio'] for r in cust['trade'] if r['item_plus'] == S['ANDAR_ITEM_PLUS'] and r['cap_plus'] == S['ANDAR_CAP_PLUS'])),
          f(cap_t / S['CAP_BRANCH']), f(th['andar_total_ratio_max']), pct(tl[120]['share_sat_andar'], 1), pct(tl[180]['share_sat_andar'], 1)))
+    w('ANDAR_ITEM_PLUS 与 ANDAR_CAP_PLUS 可以压低；当前取值是上界，最终取值待 M3 最终数据（状态：待 M3 最终数据）。\n')
     w('「1.5×」在这组取值下有两种读法且重合：单件加成使巨作与文物件（单件值 %s）的收入变为 %s×，上限加成使封顶总收入变为 %s×；世界奇观件（单件值 %s）按 %s× 计。\n'
       % (f(S['G_GW']), f((S['G_GW'] + S['ANDAR_ITEM_PLUS']) / S['G_GW']), f(cap_t / S['CAP_BRANCH']), f(S['G_WW']), f((S['G_WW'] + S['ANDAR_ITEM_PLUS']) / S['G_WW'])))
     w('### 4.7 开设分部与放贷\n')
@@ -484,18 +481,18 @@ def render(base, res):
         ['保底形式', '%s；K_EGG = %s、K_CITY = %s、K_ERA_STEP = %s' % (label[chosen], f(cp['K_EGG']), f(cp['K_CITY']), f(cp['K_ERA_STEP'])),
          '入带的形式见 §3.3；去掉 K_EGG 兜底即「%s」，参数更少，保留三种机制则用推荐形式' % label['era']],
         ['开局额外龙卵 N_START_EGGS', f(cp['N_START_EGGS']), '§3.4 给 0–8 的人口倍数；取值与保底参数联动，每多 1 枚早期人口多 1'],
-        ['停长方案', '方案 a：GROWTH_STOP_PCT = %s' % f(S['GROWTH_STOP_PCT']), '方案 b：Lua 钳余粮到 0；方案 a 复测仍有残余增长时启用（§2.2）'],
-        ['安达尔加成', 'ANDAR_ITEM_PLUS = %s、ANDAR_CAP_PLUS = %s，总收入不超过底座 %s×' % (f(S['ANDAR_ITEM_PLUS']), f(S['ANDAR_CAP_PLUS']), f(th['andar_total_ratio_max'])),
-         '第 120 回合份额 %s，贴近 %s 的上限；加成再大须同时压低 CAP_BRANCH 或分部数（§4.6）' % (pct(tl[120]['share_sat_andar'], 1), pct(th['custody_share_max_by_turn'][1][1]))],
+        ['停长方案', '方案 a：GROWTH_STOP_PCT = %s（待实机实验，先试 a）' % f(S['GROWTH_STOP_PCT']), '方案 b：Lua 钳余粮到 0；方案 a 实机实验仍有残余增长时启用（§2.2）'],
+        ['安达尔加成（待 M3 最终数据）', 'ANDAR_ITEM_PLUS = %s、ANDAR_CAP_PLUS = %s，总收入不超过底座 %s×' % (f(S['ANDAR_ITEM_PLUS']), f(S['ANDAR_CAP_PLUS']), f(th['andar_total_ratio_max'])),
+         '第 120 回合份额 %s，贴近 %s 的上限；可以压低，加成再大须同时压低 CAP_BRANCH 或分部数（§4.6）' % (pct(tl[120]['share_sat_andar'], 1), pct(th['custody_share_max_by_turn'][1][1]))],
         ['增效剂用法', 'Boss 出现时注入', '战斗开始注入会在清怪群时浪费冷却；不用增效剂时最少龙数多 %s 条（§5.2）' % f(m['no_stim']['dragons'] - m['boss_stim']['dragons'])],
     ]))
 
     # ------------------------------------------------------------------ 7
     w('## 7. 实现包测试点\n')
     w(table(['编号', '测试点', '要验证的假设', '判定', '实现包'], [
-        ['T1', '停长叠加后的总修正', '挂 −%s 后，欣喜若狂加最坏情形多层修正的城每个状态总修正为 0' % f(S['GROWTH_STOP_PCT']), '读 GetGrowth 总修正，连续 5 回合为 0；否则启用方案 b', '#71'],
+        ['T1', '停长叠加后的总修正', '挂 −%s 后，欣喜若狂加最坏情形多层修正的城每个状态总修正为 0（待实机实验，先试方案 a）' % f(S['GROWTH_STOP_PCT']), '读 GetGrowth 总修正，连续 5 回合为 0；否则启用方案 b', '#71'],
         ['T2', '首次掉人口的回合 ±1', '存粮 S、缺口 d 时首次掉人口在 ⌊S/d⌋ + 1 回合（§2.4）', '多组 (S, d) 读逐回合存粮，误差不超过 1 回合', '#71'],
-        ['T3', '超出 cap 撤补粮的机制', '只撤超出部分的 FOOD_PER_POP 能做到；整体撤掉会让城崩溃', '人口 cap + %s 的城按 §2.4 序列回落并稳定' % f(S['POP_OVER_HOUSING']), '#71'],
+        ['T3', '备选：超出 cap 撤补粮的机制', '只撤超出部分的 FOOD_PER_POP 能做到；整体撤掉会让城崩溃', '人口 cap + %s 的城按 §2.4 序列回落并稳定' % f(S['POP_OVER_HOUSING']), '#71'],
         ['T4', '负食物与忠诚度', '负余粮时每回合忠诚度 %s（E9 的一对读数与 conclusions 不一致）' % f(food['starvation_loyalty']), '同一城余粮正负切换，读每回合忠诚度差', '#71'],
         ['T5', '宜居度供给的实际取值', '参考打法在第 %s 回合的每城宜居度接近 §3.2 的表' % '/'.join(str(t) for t, _ in sc['amenity_supply_by_turn'][1:]), '读存档中塔尔隆德城的宜居度，与表比；偏差大时按 §3.6 重标 H_HATCH 或 R_OVERFLOW', '#72'],
         ['T6', 'RegionalRange 对宜居度类效果', '官方竞技场 RegionalRange = 0；设为 %s 后效果类型是否随范围生效' % f(S['R_ARENA']), '范围内相邻城的宜居度来源出现该建筑效果', '#72'],

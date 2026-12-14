@@ -1,6 +1,6 @@
 # 塔尔隆德三位领袖外交台词、成年礼历史时刻与通知文案
 
-2026-12-13。三位领袖（安达尔 Speaker Andar、赫拉戈尔 Heragor、龙神恩雅 Dragon God Enya）的基础外交台词、系列联动问候、成年礼开始与结束两个历史时刻、通知中英文案，对应 issue #68。配套 [master-plan](master-plan.md) §8 与 §7.5、[原著考据](lore-notes.md)。台词按 `docs/writing.md` 的做法先做对照表，**用户逐条点头后才写进 SQL**；游戏内文本以后落在 `src/Texts/` 下。
+2026-12-14。三位领袖（安达尔 Speaker Andar、赫拉戈尔 Heragor、龙神恩雅 Dragon God Enya）的基础外交台词、系列联动问候、成年礼开始与结束两个历史时刻、通知中英文案，对应 issue #68。配套 [master-plan](master-plan.md) §8 与 §7.5、[原著考据](lore-notes.md)。台词按 `docs/writing.md` 的做法先做对照表。**Dylan 已逐条通过 93 条外交台词与 6 条联动问候（12-14），可以写进 SQL**；游戏内文本落在 `src/Texts/` 下。
 
 台词以原作原句为主（Dylan 12-13）：原句逐字取自原著，标卷章行并附官方英译，集中在 §2.5 的原句库；不能完全照原作的，用原作里的句子去补，补充句只做连接并在表里标出。
 
@@ -20,10 +20,10 @@
 - **类型**：「全原句」= 中文列全部是原句；「原句+补」= 原句加连接补充句。补充句不冒充原作，`构成` 列只列原句编号（§2.5）。
 - **逐字**：每条原句用 `python3 tools/novel_grep.py "<原句>" --verify` 核对，并回查到所引行；取句时可去掉句首的连接词与首尾标点，句中字一个不改。原文里用 `k` 指神明的句子不取。
 - **借用场景**：原句来自另一个场景（例如安达尔对梅丽塔说的话），句子本身不改，情境是迁移；表里的原句出处就是原场景。
-- **说话人**：Q26「神会驱散你的疲惫和伤痛」（卷3，第0689章，7683行）是安达尔对梅丽塔说的，不是恩雅或大护盾说的（F33）。恩雅的台词与文本一律不引用它；领土内回血意象若要出处，标安达尔，或另找恩雅的句子（§8）。
+- **说话人**：Q26「神会驱散你的疲惫和伤痛」（卷3，第0689章，7683行）是安达尔对梅丽塔说的，不是恩雅或大护盾说的（F33）。恩雅的台词与文本一律不引用它；领土内回血意象不引该句，出处标安达尔（F33 已定，master-plan §8.3）。
 - **第二人称**：外交台词是人物说话，可以称「你」「阁下」；历史时刻与通知属于游戏文本，不用第二人称（人物对白的引文除外）。
-- **恩雅的时间线**：恩雅的原句只取成年礼之前（卷3、卷4第1025章之前）的材料；成年礼之后的句子（Q15–Q17、Q64–Q68）不用于外交台词，Q64 版的联动句记在待定表（§4.2）。恩雅取消成年礼的理由未定（F30，§8）。
-- **议程方向未定**：议程名称与取值由 D11 决定。KUDO_EXIT 与 WARNING_EXIT 两行按拟定方向写（安达尔：信用与还账；赫拉戈尔：向星空迈进；恩雅：稳定与试错余地），议程定下后同步改。
+- **恩雅的时间线**：恩雅的原句只取成年礼之前（卷3、卷4第1025章之前）的材料；成年礼之后的句子（Q15–Q17、Q64–Q68）不用于外交台词，Q64 版的联动句记在待定表（§4.2）。恩雅取消成年礼与原著不冲突（F30 已关闭，lore-notes §11.4）：成年礼要杀的是神，恩雅既是神也是统治者。
+- **议程**：议程名与联动态度取值的草案见 §3.4、§4.3（D11）。KUDO_EXIT 与 WARNING_EXIT 两行与草案方向一致（安达尔：信用与还账；赫拉戈尔：向星空迈进；恩雅：稳定与试错余地）；议程名改动时同步改这两行。
 - **英文**：专名按 Dylan 12-13 指定与官方英译（Talronde、Argondor、Dragonkin、Talronde Council、Mithril Vault、Omega、Great Shield 等）；官方英译的原句里，译本把 Heragor 拼成 Helagor、Heragol 的，改回 Heragor；卷6 第1314 章之后译本未覆盖，对应英文是自译，标在 §2.5。
 
 ## 2. 逐字短引（Q01–Q68）
@@ -253,7 +253,7 @@
 
 ## 3. 外交台词候选
 
-每位领袖 31 条，条目集与白银一致。类型键登记在各 mod 的 `src/Texts/*_Text_Diplomacy.sql`；只生成 LOC 不等于引擎会显示，默认接收对象与代表团方向分别实测。「全原句」「原句+补」的含义见 §1.2；三位领袖的统计：安达尔 全原句 11、原句+补 20；赫拉戈尔 全原句 16、原句+补 15；恩雅 全原句 7、原句+补 24。
+**状态：Dylan 已逐条通过（12-14），可以写进 SQL。** 每位领袖 31 条，条目集与白银一致。类型键登记在各 mod 的 `src/Texts/*_Text_Diplomacy.sql`；只生成 LOC 不等于引擎会显示，默认接收对象与代表团方向分别实测。「全原句」「原句+补」的含义见 §1.2；三位领袖的统计：安达尔 全原句 11、原句+补 20；赫拉戈尔 全原句 16、原句+补 15；恩雅 全原句 7、原句+补 24。
 
 ### 3.1 安达尔（Speaker Andar）
 
@@ -363,11 +363,39 @@
 | REJECT_OPEN_BORDERS_FROM_HUMAN 拒绝开放边界 | 边界暂时还不能开放，我不想让孩子们先去冒险。**至少对我而言，‘母亲’这个角色更令我满意一点**。 | The borders cannot open yet; I would not have the children be the first to take risks. **For me, the role of 'mother' is more satisfying**. | E30 | 原句+补 |
 | WARNING_TOO_MANY_TROOPS_NEAR_ME 边境驻军警告 | 你的士兵离我的孩子们太近了。**即便陨石坠落，大护盾也能安然无恙**。 | Your soldiers are too close to my children. **Even if meteors fall, the Great Shield could remain unscathed**. | E31 | 原句+补 |
 
+### 3.4 公开议程（草案，D11）
+
+每位领袖一项议程。议程 ID 按领袖取（`AGENDA_TSOD_TALRONDE_ANDAR` / `_HERAGOR` / `_ENYA`，不随显示名变）；赞许与警告台词是 §3.1–§3.3 的 KUDO_EXIT 与 WARNING_EXIT 两行。显示名必须是原著里的用语，出处已用 `tools/novel_grep.py --verify` 回查；官方先例是引擎里已有的议程，条件与取值照它们落地，实现与实测归 #75–#77。
+
+| 领袖 | 议程名（推荐） | English | 原著出处 | 喜欢（+） | 讨厌（−） | 官方先例与取值 |
+|---|---|---|---|---|---|---|
+| 安达尔 | 还款日 | Repayment Day（自拟，译本只有 the third day after his debt was due） | 卷1，第0029章《秘银宝库》，1541行 | 与他有商路往来的文明 | 背信突袭宣战的文明 | 喜欢项照 Wilhelmina 的 `AGENDA_BILLIONAIRE`（`MODIFIER_PLAYER_DIPLOMACY_TRADE_RELATIONS`）；讨厌项照 `AGENDA_BACKSTAB_AVERSE` 的突袭宣战项，−10，每 10 回合衰减 1 点 |
+| 赫拉戈尔 | 迈向星空 | Reaching for the Stars（官方，H28 译本原句） | 卷5，第1033章《沐浴星光》，40行 | 科技值高于基准的文明 | 科技值低于基准的文明 | 照 Seondeok 的 `AGENDA_CHEOMSEONGDAE`（`PLAYER_HAS_HIGH_SCIENCE` / `PLAYER_HAS_LOW_SCIENCE`），+8 / −8 |
+| 恩雅 | 选择和试错 | Choices and Trial and Error（官方片段，E32 译本） | 卷4，第0973章《离开与火花》，11334行 | 不是好战者的文明 | 好战者 | 照 Gandhi 的 `AGENDA_PEACEKEEPER`（`PLAYER_NOT_WARMONGER_SUBJECT` / `PLAYER_IS_WARMONGER_SUBJECT`），+5 / −8 |
+
+议程描述（草案，机制文本不用第二人称）：
+
+| 领袖 | 中文 | English |
+|---|---|---|
+| 安达尔 | 重视信誉与契约。喜欢与他有商路往来的文明，讨厌背信突袭宣战的文明。 | Values credit and contracts. Likes civilizations that trade with him; dislikes civilizations that declare surprise wars. |
+| 赫拉戈尔 | 把希望押在星空上。喜欢科技值高于基准的文明，讨厌科技值落后、停在原地的文明。 | Stakes his hopes on the stars. Likes civilizations with high Science; dislikes those that fall behind and stand still. |
+| 恩雅 | 愿凡人保有选择与试错的余地。亲近维持和平的文明，讨厌好战者。 | Wishes mortals to keep room for choice and trial and error. Favors civilizations that keep the peace; dislikes warmongers. |
+
+备选议程名（同样已回查原著）：
+
+| 领袖 | 备选 | 原著出处 | 取舍 |
+|---|---|---|---|
+| 安达尔 | 信誉举世皆知 | 卷1，第0260章《新成果？》，13195行 | 与领袖能力「信誉的力量」字面相近，易混；所以推荐「还款日」 |
+| 赫拉戈尔 | 沐浴星光 | 卷5，第1033章《沐浴星光》，2行（章名） | 偏意象，不带「评价他国」的含义 |
+| 恩雅 | 只有一次机会 | 卷4，第0960章《“众神”》，10463行（「不管是任何凡人种族，他们都只有一次机会」） | 对应警告一侧（E22），语气偏重；所以推荐「选择和试错」（赞许一侧，E32） |
+
 ## 4. 系列联动问候
 
 对象是三个系列 mod 的领袖。联动文本只写在塔尔隆德自己的 `Compat/` 文件里，criteria 为 `ModInUse <对方 GUID>`（master-plan §1）。**只写有原著依据的**，没有依据的列入 §4.2。
 
 ### 4.1 已写（6 条）
+
+**状态：Dylan 已逐条通过（12-14），可以写进 SQL。**
 
 | 键 / 说话人 → 对象 | 对象 ID | 中文（粗体为原句） | English（粗体为官方英译） | 构成 | 类型 |
 |---|---|---|---|---|---|
@@ -380,15 +408,32 @@
 
 说明：安达尔对高文的评语在原著里是对梅丽塔说的（卷3，第0689章，7666行），当面致词是迁移；恩雅对罗塞塔的问候取自她谈神明的原句，后半句依据罗塞塔自述奥古斯都家族与自称为神的存在共生两个世纪（卷5，第1084章，2969行），原著没有二人直接对话。
 
-### 4.2 待定（依据不足，不入已写清单）
+### 4.2 联动缺口（留空，不写台词）
 
-| 缺口 | 对象 ID | 现有素材与缺口 | 备选方向 |
+没有原著依据的缺口留空（Dylan 12-14）。下表给每个缺口对应的原著章节与可点击入口，链接到[原著考据](lore-notes.md)的相应小节；要看原文用 `python3 tools/novel_grep.py --chapter <章号> --lines 60`。
+
+| 缺口 | 对象 ID | 现有素材与缺口 | 章节索引 |
 |---|---|---|---|
-| 赫拉戈尔 → 罗塞塔 | LEADER_TSOD_ROSETTA_AUGUSTUS | 原著没有赫拉戈尔对罗塞塔或冬堡之战的直接表态。成年礼与冬堡战役同一时刻发生（卷4，第1024章，14643–14646行），但龙族是否把战神陨落归功于冬堡，原文没有写。 | Q09 只是罗塞塔一侧的话；备选方向：写成对「同一个黄昏」的感慨（迁移创作），需要用户点头。 |
-| 赫拉戈尔 → 贝尔塞提娅 | LEADER_TSOD_BELSETIA_MORNINGSTAR | 二人只有同席的记录（卷6，第1499章，9851–9853行），没有对话。群星圣殿与塔尔隆德号同为先祖遗产的对照是迁移创作（白银 dialogue-draft Q10 与本文 Q14）。 | 备选方向：遗产对照；需要用户点头。 |
-| 恩雅 → 贝尔塞提娅 | LEADER_TSOD_BELSETIA_MORNINGSTAR | 阿莫恩称贝尔塞提娅理论上是自己的「女祭司」（卷6，第1316章，174行），恩雅与阿莫恩同为退休神明、常打牌局（卷5，第1160章，7084行；第1163章，7279–7280行）。这些都属成年礼之后的时间线，与恩雅取消成年礼的方案（F30）互相牵连；古神遗产对照（F35）原著没有二人对话。 | 备选句：「阿莫恩说你是他的女祭司。我们这些退休的神明，常在牌桌上谈起你。」（改写，依据上列行号）；待用户先定 F30。 |
-| 恩雅 → 高文（成年礼之后版） | LEADER_TSOD_GAWAIN_CECIL | Q64「我这一百八十七万年来只有你这么一个朋友」（卷5，第1236章，11011行）属成年礼之后的时间线。 | F30 若选「成年礼发生过」，可把 LINK_ENYA_GAWAIN 的后半句换成 Q64。 |
-| 赫拉戈尔的星海 / 起航者彩蛋 | LEADER_TSOD_GAWAIN_CECIL | master-plan §1 联动表列了这一项。原著里「起航者」是另一个已离去的文明，塔尔隆德号是龙族自己造的船（F21），赫拉戈尔与高文没有谈起航者的场景。 | 缺原著依据；LINK_HERAGOR_GAWAIN 只取「欠下人情」一句；起航者彩蛋待用户定方向。 |
+| 赫拉戈尔 → 罗塞塔 | LEADER_TSOD_ROSETTA_AUGUSTUS | 原著没有赫拉戈尔对罗塞塔或冬堡之战的直接表态。成年礼与冬堡战役同一时刻发生，但龙族是否把战神陨落归功于冬堡，原文没有写。 | 卷4，第1024章，14643–14646行；第1025章，14698行（Q09 是罗塞塔一侧的话）。入口：[原著考据 §10.2](lore-notes.md#102-罗塞塔奥古斯都提丰)、[成年礼的章节与时间线](lore-notes.md#81-章节与时间线) |
+| 赫拉戈尔 → 贝尔塞提娅 | LEADER_TSOD_BELSETIA_MORNINGSTAR | 二人只有同席的记录，没有对话。群星圣殿与塔尔隆德号同为先祖遗产的对照不是原著内容。 | 卷6，第1499章，9851–9853行；卷5，第1129章，5465行（女皇谈神明与星空）。入口：[原著考据 §10.3](lore-notes.md#103-贝尔塞提娅晨星白银) |
+| 恩雅 → 贝尔塞提娅 | LEADER_TSOD_BELSETIA_MORNINGSTAR | 阿莫恩称贝尔塞提娅理论上是自己的「女祭司」，恩雅与阿莫恩同为退休神明、常打牌局；这些都属成年礼之后的时间线，恩雅与贝尔塞提娅没有直接对话。 | 卷6，第1316章，174行；卷5，第1160章，7084行；第1163章，7279–7280行；卷6，第1428章，5855–5857行。入口：[原著考据 §10.3](lore-notes.md#103-贝尔塞提娅晨星白银) |
+| 恩雅 → 高文（成年礼之后版） | LEADER_TSOD_GAWAIN_CECIL | Q64「我这一百八十七万年来只有你这么一个朋友」属成年礼之后的时间线，恩雅外交台词不取该时间线的材料。 | 卷5，第1236章，11011、11016行；卷6，第1499章，9859行。入口：[原著考据 §10.1](lore-notes.md#101-高文塞西尔塞西尔) |
+| 赫拉戈尔的星海 / 起航者彩蛋 | LEADER_TSOD_GAWAIN_CECIL | 原著里「起航者」是另一个已离去的文明，塔尔隆德号是龙族自己造的船（F21），赫拉戈尔与高文没有谈起航者的场景。 | 卷5，第1033章，6行；第1138章，5946行；第1143章，6160–6162行。入口：[原著考据 F21](lore-notes.md#113-赫拉戈尔) |
+
+### 4.3 联动态度取值（草案，D11）
+
+写法照白银 `Compat/TsoDSE_Compat_Cecil.sql`：每一对两条 `MODIFIER_PLAYER_DIPLOMACY_SIMPLE_MODIFIER`（塔尔隆德领袖对对方、对方对塔尔隆德领袖各一条），条件 `REQUIREMENT_PLAYER_LEADER_TYPE_MATCHES`，挂各自的领袖特性，不写 `StatementKey`（不是议程，AI 不会因此夸或警告）；系列现有联动取值是 +6（提丰与塞西尔、白银与塞西尔）。草案按原著依据分三档：直接往来或欠人情、赞赏 +8；直接往来 +6；只有评价 +3。
+
+| 领袖 ↔ 对象 | 对象 ID | 取值（双向各一条） | 依据 |
+|---|---|---|---|
+| 安达尔 ↔ 高文·塞西尔 | LEADER_TSOD_GAWAIN_CECIL | +6 | 直接往来：安达尔称高文是不一样的「变数」，秘银宝库接下他的委托（卷3，第0689章，7666、7668行） |
+| 赫拉戈尔 ↔ 高文·塞西尔 | LEADER_TSOD_GAWAIN_CECIL | +8 | 欠人情：「塔尔隆德欠下了一个巨大的人情」（H07，卷5，第1120章，4977行） |
+| 恩雅 ↔ 高文·塞西尔 | LEADER_TSOD_GAWAIN_CECIL | +8 | 赞赏：「几乎是我见过的最有趣的人类之一」（E33，卷4，第0951章，9864行） |
+| 安达尔 ↔ 罗塞塔·奥古斯都 | LEADER_TSOD_ROSETTA_AUGUSTUS | +3 | 只有评价：提丰在产生规模巨大的变化（A35，卷3，第0689章，7664行） |
+| 恩雅 ↔ 罗塞塔·奥古斯都 | LEADER_TSOD_ROSETTA_AUGUSTUS | +3 | 只有评论：谈神明与奥古斯都家族的共生（E34；卷5，第1084章，2969行），二人没有直接往来 |
+| 安达尔 ↔ 贝尔塞提娅·晨星 | LEADER_TSOD_BELSETIA_MORNINGSTAR | +3 | 只有评价：白银在逐渐「解冻」（A36，卷3，第0689章，7664行） |
+
+保守备选：六对全部取系列惯例 +6。态度说明文本（`LOC_DIPLO_MODIFIER_TSOD_TALRONDE_<MOD>_*`，ids §3.13）按各行「依据」一句话写成，由 #75–#77 在各自的 `Compat_<领袖>.sql` 里落地，英文照 [terms-en](research/terms-en.md)。
 
 ## 5. 成年礼历史时刻
 
@@ -398,13 +443,13 @@
 
 中文名「熄灯」对应项目名 Polar Night Blackout（Dylan 12-13）；原著里该刻是极昼的黄昏（卷4，第1025章，14650行），英文名保留 Polar Night。
 
-开始与结束各成一套，每套含：载体名称、描述、面板正文、同槽位的通知、原句出处。结束时刻固定，开始时刻三选一，**推荐候选 B**。
+开始与结束各成一套，每套含：载体名称、描述、面板正文、同槽位的通知、原句出处。结束时刻固定为「临别叮嘱」，开始时刻选定候选 A「授权指令」（Dylan 12-14）；候选 B、C 照原稿留在 §5.2 备查。
 
-### 5.2 开始时刻（三个候选）
+### 5.2 开始时刻（A 选定，B、C 备查）
 
-三个候选都取自成年礼开始前后的原著段落（卷4，第1024–1025章）。
+三套都取自成年礼开始前后的原著段落（卷4，第1024–1025章）。
 
-#### 候选 A　授权指令
+#### 选定：授权指令（候选 A）
 
 | 项 | 中文 | English |
 |---|---|---|
@@ -417,7 +462,7 @@
 
 这是仪式的真正触发点：成年礼由安达尔的授权指令启动，与「迟到」「锁链」等意象无关，最贴近游戏里「玩家下令启动」的操作。
 
-#### 候选 B　准备好了（推荐）
+#### 备查：准备好了（候选 B）
 
 | 项 | 中文 | English |
 |---|---|---|
@@ -428,9 +473,7 @@
 | 通知正文 | 龙神问：「你们准备好了么？」赫拉戈尔答：「是的，吾主。」成年礼开始，海外分部收益、龙卵孵化与溢出加成暂停。 | The Dragon God asks: "Are you ready?" Heragor answers: "Yes, my Lord." The ceremony begins; overseas branch income, Dragon Egg incubation and the overflow bonus are suspended. |
 | 原句 | M07 M08 H20：恩雅「你们准备好了么？」（卷4，第1025章，14655行）；赫拉戈尔「是的，吾主。」（14656行）；「只要砸碎锁链，总有新的苗木会从废墟中生长出来」（14658行）。另有 M09 M10：恩雅「纵使这会让你们成为欧米伽的一部分？」（14657行）、「那么今天……你们成年了。」（14659行）可作为百科补充 |  |
 
-推荐理由：与结束时刻首尾呼应——开始时赫拉戈尔答「是的，吾主」，结束时每一句叮嘱他都答「是，吾主」（M15）；全部是对白原句，没有叙述句要改写。
-
-#### 候选 C　熄灯
+#### 备查：熄灯（候选 C）
 
 | 项 | 中文 | English |
 |---|---|---|
@@ -443,15 +486,15 @@
 
 名称就是游戏里的「熄灯」冻结项；全是叙述句，面板正文按原句缩写，没有对白。
 
-开始时刻三个候选嵌入官方句式的读法：
+开始时刻三套嵌入官方句式的读法：
 
-- A：「授权指令」体现出了我们的价值观和先进性，人民十分自豪。 / Our people take pride in Authorization Command, which reflects our values and priorities.
+- A（选定）：「授权指令」体现出了我们的价值观和先进性，人民十分自豪。 / Our people take pride in Authorization Command, which reflects our values and priorities.
 - B：「准备好了」体现出了我们的价值观和先进性，人民十分自豪。 / Our people take pride in Ready, which reflects our values and priorities.
 - C：「熄灯」体现出了我们的价值观和先进性，人民十分自豪。 / Our people take pride in Polar Night Blackout, which reflects our values and priorities.
 
 ### 5.3 结束时刻（固定）
 
-结束时刻取恩雅消散的一段（卷5，第1033章《沐浴星光》，65–75行）：龙神残骸里的光芒熄灭，一个模糊的声音向赫拉戈尔说出三句叮嘱，他每一次都答「是，吾主」。声音的说话人是恩雅（Q15–Q17 同段，原文写作「分不清是现实还是虚幻的声音」，没有点名）。
+结束时刻取恩雅消散的一段（卷5，第1033章《沐浴星光》，65–75行）：龙神残骸里的光芒熄灭，一个模糊的声音向赫拉戈尔说出三句叮嘱，他每一次都答「是，吾主」。声音的说话人是恩雅（Q15–Q17 同段，原文写作「分不清是现实还是虚幻的声音」，没有点名；归属恩雅已由 Dylan 12-14 认可，卷5，第1033章，68行）。
 
 | 项 | 中文 | English |
 |---|---|---|
@@ -466,13 +509,13 @@
 
 ## 6. 成年礼通知文案
 
-槽位：Gameplay Lua 用官方 `NotificationTypes.USER_DEFINED_1..9`，不登记自定义类型。已占用：提丰 1–5、白银 6–7（各自 `docs/ids.md`），塔尔隆德取 **8（启动）与 9（完成）**；最终以塔尔隆德 `docs/ids.md` 登记为准。摘要 ≤ 10 字，正文 ≤ 60 字，已逐条核对字数；不写地下武器阵列。启动通知与 §5.2 选定的开始时刻同版，完成通知固定。
+槽位：Gameplay Lua 用官方 `NotificationTypes.USER_DEFINED_1..9`，不登记自定义类型。已占用：提丰 1–5、白银 6–7（各自 `docs/ids.md`），塔尔隆德取 **8（启动）与 9（完成）**；最终以塔尔隆德 `docs/ids.md` 登记为准。摘要 ≤ 10 字，正文 ≤ 60 字，已逐条核对字数；不写地下武器阵列。启动通知取开始时刻 A 的版本（始-A），完成通知固定；始-B、始-C 是备查版。
 
 | 版本 | 槽位 | 摘要（中） | 正文（中） | 摘要（英） | 正文（英） |
 |---|---|---|---|---|---|
-| 始-A | USER_DEFINED_8（启动） | 授权指令 | 议长下达授权指令，欧米伽获得自由。灯火熄灭，海外分部收益、龙卵孵化与溢出加成暂停。 | Authorization Command | The Speaker issues the authorization command and Omega is freed. The lights go out; overseas branch income, Dragon Egg incubation and the overflow bonus are suspended. |
-| 始-B | USER_DEFINED_8（启动） | 准备好了 | 龙神问：「你们准备好了么？」赫拉戈尔答：「是的，吾主。」成年礼开始，海外分部收益、龙卵孵化与溢出加成暂停。 | Ready | The Dragon God asks: "Are you ready?" Heragor answers: "Yes, my Lord." The ceremony begins; overseas branch income, Dragon Egg incubation and the overflow bonus are suspended. |
-| 始-C | USER_DEFINED_8（启动） | 熄灯 | 灯火熄灭，大护盾消散。成年礼开始：海外秘银分部收益、龙卵孵化与溢出宜居加成暂停。 | Polar Night Blackout | The lights go out and the Great Shield fades. The Coming-of-Age Ceremony begins: overseas Mithril Vault Branch income, Dragon Egg incubation and the overflow-amenity bonus are suspended. |
+| 始-A（选定） | USER_DEFINED_8（启动） | 授权指令 | 议长下达授权指令，欧米伽获得自由。灯火熄灭，海外分部收益、龙卵孵化与溢出加成暂停。 | Authorization Command | The Speaker issues the authorization command and Omega is freed. The lights go out; overseas branch income, Dragon Egg incubation and the overflow bonus are suspended. |
+| 始-B（备查） | USER_DEFINED_8（启动） | 准备好了 | 龙神问：「你们准备好了么？」赫拉戈尔答：「是的，吾主。」成年礼开始，海外分部收益、龙卵孵化与溢出加成暂停。 | Ready | The Dragon God asks: "Are you ready?" Heragor answers: "Yes, my Lord." The ceremony begins; overseas branch income, Dragon Egg incubation and the overflow bonus are suspended. |
+| 始-C（备查） | USER_DEFINED_8（启动） | 熄灯 | 灯火熄灭，大护盾消散。成年礼开始：海外秘银分部收益、龙卵孵化与溢出宜居加成暂停。 | Polar Night Blackout | The lights go out and the Great Shield fades. The Coming-of-Age Ceremony begins: overseas Mithril Vault Branch income, Dragon Egg incubation and the overflow-amenity bonus are suspended. |
 | 终 | USER_DEFINED_9（完成） | 临别叮嘱 | 残骸深处的光芒熄灭，龙神留下最后的叮嘱，赫拉戈尔答：「是，吾主。」暂停的收益恢复，成礼回报永久生效。 | Parting Words | The light deep within the wreckage goes out. The Dragon God leaves a last counsel, and Heragor answers: "Yes, my Lord." Suspended income resumes and the ceremony's rewards take effect permanently. |
 
 「暂停的收益」对应 issue #74 的熄灯冻结：海外秘银分部收益、龙卵孵化、溢出宜居加成；具体冻结项以 [balance-analysis](balance-analysis.md) 为准。「成礼回报」对应终局爆发。
@@ -483,17 +526,18 @@
 - 原始候选与说话人核对：[成年礼与领袖广搜](research/lore-quotes-breadth.md)。
 - 对白批准或改字时，同步更新来源标签和英文，不能让补充句在后续搬运时变成「逐字原句」；用户没采用的那条照原稿留着，并记进 test-log 的决定表。
 
-## 8. 待用户确认
+## 8. 已定与待确认
 
-英文差异、人名池层级、阿贡多尔英文等命名类项目在 [names](names.md) §7，下表只列与对白直接相关的项并给出影响。
+英文差异、人名池、阿贡多尔英文等命名类项目见 [names](names.md) §7。
 
-| 编号 | 事项 | 选项或现状 | 对本文的影响 |
+| 编号 | 事项 | 结果 | 出处 |
 |---|---|---|---|
-| 1 | 恩雅取消成年礼的理由（F30） | 原著里恩雅亲口宣告成年（Q07）并在残骸中叮嘱（M14–M17）。选项：(a) 写成平行时间线，成年礼没有发生；(b) 把取消理由改成「不愿失手伤害龙族」，用 Q58 | 恩雅原句已避开成年礼之后的材料；(a) 选定则 §4.2 里成年礼之后的句子留作备选，(b) 选定则 DECLARE_WAR、OPEN_BORDERS 等摇篮意象直接可用；§5.3 的结束时刻与 F30 无关（成年礼发生才有结束时刻），(a) 选定时结束时刻需另议 |
-| 2 | 领土内回血意象的出处（F33） | 「神会驱散你的疲惫和伤痛」是安达尔的话。选项：出处改标安达尔；或另找恩雅的句子 | 恩雅台词与文本均未使用该句 |
-| 3 | 开始时刻三选一 | §5.2 候选 A 授权指令、B 准备好了（推荐）、C 熄灯 | 选定后启动通知同版；未选的两版照原稿留在本文 |
-| 4 | 联动缺口 | §4.2 的五项缺口：赫拉戈尔对罗塞塔、赫拉戈尔对贝尔塞提娅、恩雅对贝尔塞提娅、恩雅对高文（成年礼之后版）、赫拉戈尔的星海 / 起航者彩蛋 | 已写 6 条，缺口不写台词，等用户定方向 |
-| 5 | 议程名称与方向（D11） | KUDO_EXIT / WARNING_EXIT 按拟定方向写 | 议程定下后同步改写这两行 |
-| 6 | 借用场景的原句 | 原句来自对梅丽塔、对高文等另一场景（构成列的出处即原场景），句子不改，情境是迁移 | 用户认为某条借用不合适时，换同表里的其他原句或改成补充句 |
-| 7 | 卷6 的原句没有官方英文 | H19、H29 取自卷6 第1514 章，译本未覆盖，英文是自译 | 英文待过目 |
-| 8 | 台词逐条确认 | writing.md：用户逐条点头后才写进 SQL | 全部 93 条外交台词与 6 条联动问候待逐条确认 |
+| 1 | 恩雅取消成年礼的理由（F30） | 与原著不冲突，F30 关闭：成年礼就是要杀神，恩雅既是神也是统治者，取消成年礼成立；§5.3 的结束时刻只在成年礼发生时才有 | Dylan 12-14（#68、#77） |
+| 2 | 领土内回血意象的出处（F33） | 可以改动：恩雅的台词与文本不引用该句，出处标安达尔 | Dylan 12-14（#77） |
+| 3 | 成年礼开始时刻 | 选定 A「授权指令」（§5.2），启动通知取始-A | Dylan 12-14（#68） |
+| 4 | 联动缺口 | 留空，不写台词；§4.2 给章节索引 | Dylan 12-14（#68、#77） |
+| 5 | 结束时刻的声音归属 | 卷5，第1033章，68行的声音归恩雅 | Dylan 12-14（#77） |
+| 6 | 借用场景的原句 | 随台词整体通过（构成列的出处即原场景，句子不改，情境是迁移） | Dylan 12-14（#68） |
+| 7 | 卷6 的原句没有官方英文 | H19、H29 取自卷6 第1514 章，英文是自译；人名无误即默认通过 | Dylan 12-14（#68） |
+| 8 | 台词逐条确认 | 93 条外交台词与 6 条联动问候全部通过，可以写进 SQL | Dylan 12-14（#68） |
+| 9 | 议程名称与联动态度取值（D11） | 草案见 §3.4、§4.3，待点头（Dylan：你来拟稿） | Dylan 12-14（#75） |

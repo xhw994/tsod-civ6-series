@@ -34,8 +34,8 @@
 | 纯血巨龙 | Pureblood Dragon | 6（Pureblood Dragons 的各种大小写，块 1068、1145、1149、1219、1223；中文 15，卷6 4 处） | Pureblood Great Dragon 6（块 1068、1152、1223、1225）；pure-blood red dragon 2；true dragon 10（泛指或口语，含 true dragon style 一处习语，只在第1067章有一句与纯血巨龙相邻）；Great Dragon 全书 7 处，其中 6 处就在 Pureblood Great Dragon 里，巨龙通常译成 dragon | 卷5，第1067章《塔尔隆德的使者》，2025行 | 官方；与龙裔 Dragonborn 对举时用 pureblood |
 | 增效剂 | Enhancer | 99（中文 99，卷6 4 处） | 无；植入体一侧的增效器写 enhancer device | 卷2，第0515章《丹尼尔的往事》，11541行；龙族语境首见 卷3，第0734章《冬日的龙影》，10621行 | 官方 |
 | 错乱之龙 | Dragon of Chaos | 29（中文 33，卷6 4 处无译文） | 无 | 卷4，第0951章《闲谈》，9849行 | 官方 |
-| 生命静滞库 | Life Stasis Vault | 原文无此词；相关零件：Hall of Stasis 10（静滞大厅）、life suspension workshop 1（生命静滞车间）、stasis 20 | Life Suspension Vault（取 suspension 的写法，只有 1 处，不取） | 零件首见 卷1，第0240章《真相》，12267行（静滞大厅）；卷4，第0956章《工厂》，10225行（生命静滞车间） | 自拟：Life 取生命静滞车间，Stasis 取 Hall of Stasis，Vault 与 Mithril Vault 的库字一致 |
-| 静滞库 | Stasis Vault | 原文无此词 | 无 | 同上 | 自拟，生命静滞库的简称 |
+| 生命静滞车间 | Life Suspension Workshop | life suspension workshop 1（译本小写，游戏内标题式大写）；相关零件 Hall of Stasis 10（静滞大厅）、stasis 20 | 无 | 卷4，第0956章《工厂》，10225行 | 官方；原著术语，Dylan 12-14 定名 |
+| 静滞车间 | Suspension Workshop | 取生命静滞车间的后两词；译本 suspension workshop 仅作 life suspension workshop 的一部分出现 | Stasis Workshop（自拟，译本 0 处，不取） | 同上 | 简称；Dylan 12-14 定为国家级龙卵库存设施的名字，文明能力名仍是「生命静滞」 |
 | 秘银分部 | Mithril Vault Branch | 原文无此词；官方词组 Mithril Vault branch 2（块 29、134，原文中文是秘银宝库代理点）、branches 1（块 29） | Mithril Branch（界面缩写，不入表） | 卷1，第0029章《秘银宝库》，1571行（秘银宝库代理点） | 自拟，依官方 branch 的用法 |
 | 秘银龙使 | Mithril Dragon Envoy | 原文无此词；相关：dragon envoy 3（块 842、1069、1093，其中 1069 即巨龙使者）、Dragonkin envoy 5、Dragonkin ambassador 5（块 1065、1092、1202；中文 巨龙大使 3 处全在卷6，无译文） | Mithril Dragonkin Envoy（Dragonkin 与 Envoy 连用在译本里略多，但 巨龙使者 直译是 dragon envoy） | 卷5，第1068章《礼物》，2060行（巨龙使者） | Dylan 12-13 指定；自拟 |
 | 熄灯 | Polar Night Blackout | 原文无此词；polar night 13（极夜）；熄灯 在原文只是日常用语（译成 lights out 等）；原文该刻是极昼的黄昏（卷4，第1025章，14650行） | Polar Night Lights-Out（字面对应） | 极夜 卷1，第0172章《康德领的客人》，8923行；塔尔隆德语境首见 卷4，第0946章《塔尔隆德》，9591行 | Dylan 12-13：中文名「熄灯」，英文 Polar Night Blackout；自拟 |
