@@ -59,6 +59,9 @@ Windows 那边的 SSH 别名 `claw` 指的就是这台盒子。盒子的 `~/Work
 | 游戏弹出「Unhandled Exception」崩溃框 | 点 OK（约 1117,647）后进程可能还挂着，用 `ps -eo pid,comm` 找到后 `kill`。定位时先用 `mods-cooked` 原样开一局做基线，再按文件二分 |
 | 判断游戏在不在跑 | `ps -eo comm \| grep CivilizationVI`（`pgrep -f` 会匹配到自己的命令行） |
 | 挂机被弹窗卡住 | 顾问「确定」880,288；自然奇观、历史时刻的 X 在 1694,143 / 1694,203；外交初见对话只认真鼠标点选项（`xdotool mousemove … mousedown 1 … mouseup 1`）。`Esc` 会打开游戏菜单 |
+| 游戏内读档卡死 | 不要在对局里读档：先 `Events.UserConfirmedClose()` 回主菜单（或重启到主菜单），再用 `QuerySaveGameList` 的 MainMenu 方式读。每回合会自动存档到 `Saves/Single/auto/AutoSave_NNNN.Civ6Save`，可直接当存档用；测完删掉自己产生的 |
+| 玩家城没有生产队列 | 回合被「选择生产项目」挡住，`UserForced` 过不去，自动挂机（AutoplayManager）也会卡死；开局前先给玩家城设好生产 |
+| 外交初见与尤里卡弹窗卡回合 | 用鼠标点（`mousedown`/`mouseup` 间隔 0.5 秒），不要只发键盘 |
 | 存档没写出来、回合不前进 | 顾问弹窗还开着：`Network.SaveGame` 不报错也不写文件。开局前先按上面把顾问关掉；开着的话先点掉再存，存完 `ls` 核对 |
 | 热座 | 对局不监听调试端口，只能用鼠标和快捷键；政策卡要分多步移动鼠标拖，一步跳到终点不认 |
 | 要到下一个时代 | 脚本推不动世界时代，只能挂机：小地图联机速度约第 32 回合、标准速度约第 50 回合进古典 |
