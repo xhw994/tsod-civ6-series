@@ -11,3 +11,4 @@ docs/**/*.sqlite
 docs/**/*.log
 docs/**/*.png
 docs/**/*.jsonl
+docs/evidence/
