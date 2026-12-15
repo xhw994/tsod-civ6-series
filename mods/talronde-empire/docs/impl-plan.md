@@ -552,6 +552,7 @@ Phase 3   #78 ‖ #79（并行）                ─▶ 终局集成轮（与塞
 | D6 成年礼是否另扣核心人口 | #74 | 未答复，沿用默认（只献祭库存龙卵） | 开工按默认；他回复后再改 | master §14；#74 |
 | D14 AI 何时启动成年礼 | #74 | 未答复，沿用默认（库存与龙军门槛同时满足；恩雅永不启动） | 同上 | master §14；#74 |
 | X1–X15 | 各归属包 | 测试中 | 实测后按上面的格式贴；只有「之后」一列写明需要他定的才请他定 | §4.4 |
+| 守护者之盾不能点名发放 | #84 | 官方文件已核实，不是玩法待决 | 不用 `EFFECT_GRANT_RELIC` 指定 `GreatWorkType`；也不建非数字后缀的 `GREATWORKOBJECT_RELIC` | §6.2 S11；master §10.1 |
 
 ### 4.6 统筹者的派发前置与集成事项
 
@@ -734,6 +735,7 @@ T1–T16 是 balance-analysis.md §7 的测试点，编号不变；T17 起是本
 | S8 | balance-analysis.md §3.5 | 官方 Colosseum：`Entertainment` 2、`RegionalRange` 6；官方竞技场 `RegionalRange = 0` | X6、`R_ARENA` |
 | S9 | 白银 #41、#45、#52、#53、#58 的踩坑记录（见 master §8、§9.2） | 能见度 `SetVisibilityOn`、旅游位账本、英雄彩蛋、移动力约束、隐藏资源防交易泄漏 | WP5、WP7、WP9 |
 | S10 | balance-analysis.md E1–E9、F1–F8 | 模型对实机读数的核对（E5 误差来自 1/64 取整，E7 全部差 1 点） | §2.7、T10 |
+| S11 | 套件 `domains/modifier/cases/relic-grant-pool.md`、`domains/ui/screens/relic-icon-index.md`（`2c176bc`） | 遗物发放不能点名；非数字遗物类型在巨作总览与展示弹窗里报错。加性通配只能拦住总览的图标函数，拦不住展示弹窗里的遗物分支 | #84 |
 
 ---
 
