@@ -226,6 +226,7 @@
 | Player | `TSOD_TALRONDE_RITE_SACRIFICE` | 献祭龙卵数（终局回报与 #76 的太空生产力乘数都按它） | #74 | #74 #76 |
 | Player | `TSOD_TALRONDE_LEDGER_TURN` | 保管费统计表最近一次由界面同步的回合；界面监听全部相关变化后经命令 `TSOD_TALRONDE_SYNC_LEDGER` 请求 Gameplay 写入，读档后仍在 | #72 | #72 |
 | Player | `TSOD_TALRONDE_DEBTS` | 债务账本条数；条目 `TSOD_TALRONDE_DEBTS_<i>`，编码见 §7.4 | #75 | #75 #72（账本） |
+| Player | `TSOD_TALRONDE_KEEP_ITEM_PLUS`、`TSOD_TALRONDE_KEEP_CAP_PLUS` | 保管金领袖加成：单件值加成与上限加成（安达尔玩家，取 `ANDAR_ITEM_PLUS`、`ANDAR_CAP_PLUS`）；nil 按 0 | #75 | #72（收入公式只有一份） |
 | Player | `TSOD_TALRONDE_HERAGOR_STACKS` | 人口积累阶数 | #76 | #76 |
 | Player | `TSOD_TALRONDE_MELITA_*` | 梅丽塔记录（英雄、身体、形态、充能、寿命等，键名由 #79 定） | #79 | #79 |
 | Player | `TSOD_TALRONDE_ENYA_*` | 恩雅的分部旅游累进等（键名由 #77 定） | #77 | #77 |
@@ -233,7 +234,7 @@
 | City（外国城） | `TSOD_TALRONDE_LEDGER_GW`、`TSOD_TALRONDE_LEDGER_RELIC`、`TSOD_TALRONDE_LEDGER_ARTIFACT` | 该城的巨作、遗物、文物件数（保管费统计表，来自界面同步）；保管金结算只读这几个键 | #72 | #72 |
 | City | `TSOD_TALRONDE_FESTIVAL_*` | 神圣祭典同城冷却等（键名由 #78 定） | #78 | #78 |
 | Unit | `TSOD_TALRONDE_FORM_*` | 形态切换时随单位携带的数据（键名由 #73 定） | #73 | #73 |
-| Plot（己方市中心） | `TSOD_TALRONDE_ECSTATIC` | 1 表示该城欣喜若狂，每回合由 #71 重写 | #71 | #71 #78 |
+| Plot（市中心） | `TSOD_TALRONDE_ECSTATIC` | 1 表示该城欣喜若狂，每回合重写；塔尔隆德玩家的城由 #71 写，#78 的神圣祭典对非塔尔隆德玩家城的写入由 #78 在自己的脚本里做（同键，只写非塔尔隆德玩家的城，互不覆盖） | #71（塔尔隆德城）、#78（其他玩家的城） | #71 #78 |
 | Plot（己方市中心） | `TSOD_TALRONDE_ARENA_COVER` | 极限竞技场覆盖标记；只有走属性标记方案时才写 | #72 | 对应修正 |
 
 ### 3.12 命令与事件
@@ -544,7 +545,7 @@
 | 债务条目编码 | #75 → #72 | 账本窗口显示债务；`TSOD_TALRONDE_DEBTS_<i>` 的字段与顺序由 #75 回报后登记 |
 | 极限竞技场辐射 | #72 | `Buildings.RegionalRange` 对宜居度类效果是否生效未验证；不行就用地块属性标记（`TSOD_TALRONDE_ARENA_COVER`）；P0 评估 |
 | 英雄弹窗与停放旗帜 | #79 | 官方 `HeroesPopup.lua` 的肖像表是局部表，缺行时发现、创建、阵亡弹窗报 `HeroesPopup.lua:287`（套件 `domains/ui/screens/hero-portrait-table.md`）；停放英雄的旗帜隐藏只有替换 `UnitFlagManager` 一条路（`hide-unit-flag.md`）。本 mod 不替换，白银已替换这两个上下文。#79 在盒子上实测不替换时的表现，并把结论与形态做法（单单位互斥能力，还是两个单位类型加停放）回报统筹者定 |
-| 联动问候的显示脚本 | #75–#77 | 六条问候文本已有 tag（§3.13）；白银用 `UI/TsoDSE_Greeting` 把问候写进外交界面的台词控件，塔尔隆德的 UI 文件表里还没有对应文件，归属由统筹者定 |
+| 联动问候的显示脚本 | #75 建文件，#76、#77 只加数据 | 文件 `UI/TsoDTL_Greeting.xml` + `.lua`（IG AddUserInterfaces `TsoDTL_IG_UI_Greeting` + ImportFiles），范本白银 `UI/TsoDSE_Greeting`；问候文本 tag 见 §3.13，读 `Compat/` 里各联动数据文件登记的对应表 |
 | 顶部菜单入口 | #72 | 评估与风险见 §5.4，P0 验证；状态：测试中，先验证做完再看 |
 | 保管费统计表 | #72 | 界面监听全部相关变化并经 `TSOD_TALRONDE_SYNC_LEDGER` 写入 `TSOD_TALRONDE_LEDGER_*`（§3.11）；事件覆盖由 P0 探针 1 核实，状态：测试中 |
 | 火箭发射选型 | #76 | 代理项目还是免费宇航中心，预研结论写进 `notes.md`，新增 ID 回报后登记 |
