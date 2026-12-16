@@ -421,7 +421,7 @@ do
     check(place and tonumber(place.backing) == tonumber(place.stackAfter) + 116 and tonumber(place.tile) == tonumber(place.stackAfter) - 20, "X5: the three backing widths follow the stack width")
     check(W.stack.kids[#W.stack.kids].id == "LedgerBolt" and W.stack.kids[#W.stack.kids - 1].id == "LedgerButton", "X5: button and pip are at the end of the stack")
     W.run(PROBES .. "x5_read.lua", "ui")
-    check(#W.find("child") == 6 and W.find("bar")[1] ~= nil, "x5_read prints the bar and 6 children")
+    check(#W.find("child") == 7 and W.find("bar")[1] ~= nil, "x5_read prints the bar and 7 named children")
     W.props.TSODTL_X5_CMD_KIND = 2
     W.run(PROBES .. "x5_cmd.lua", "gp")
     W.lines = {}
