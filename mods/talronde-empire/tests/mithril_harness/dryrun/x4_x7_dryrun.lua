@@ -291,7 +291,7 @@ local function newWorld()
                 if path == "/InGame/LaunchBar/LaunchBackingTile" then return tile end
                 if path == "/InGame/LaunchBar/LaunchBarDropShadow" then return shadow end
                 if path == "/InGame/HUD" then return hud end
-            end, SetUpdate = function(_, f) W.update = f end }
+            end, SetUpdate = function(_, f) W.update = f end, SetHide = function() end }
             E.Controls = { LedgerButton = control("LedgerButton"), LedgerBolt = control("LedgerBolt", 7), HudButton = control("HudButton"), Window = control("Window", 400),
                 StateLabel = control("StateLabel"), CloseButton = control("CloseButton") }
             E.Controls.LedgerButton.hidden, E.Controls.LedgerBolt.hidden, E.Controls.HudButton.hidden, E.Controls.Window.hidden = true, true, true, true
