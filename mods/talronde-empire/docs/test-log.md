@@ -164,3 +164,29 @@
 **T11 引擎模式**：RUNS=1、6 龙跑通（胜，9 回合，损失 0，29 次攻击，541 秒）。RUNS=5 前三局丢弃：攻击请求在 UI 里 `canStart=true request=true`，引擎不执行，卡在 Boss 阶段和新刷怪的目标上，`GetReachableTargets` 读空而 Gameplay 里目标在，原因没查清，未硬撑。
 
 **流程事实**：弹窗会让 InGame 读不到新写的 Game 属性；换本地玩家会触发外交初见；T12 的 +200 科研后会弹研究完成与尤里卡。
+
+### 第 7 轮 · 2026-12-16 · Linux 盒子 · #72 正式文件实机（T27–T31）
+
+构建：做法甲，scratch modinfo 由 `.civ6proj`（仓库 238a1df，32 个文件）生成，部署为 `Mods/TSODTalrondeEmpire`，`--also b2076a79-…`；盘古小图，槽 0 安达（人类）、槽 1 赫拉戈尔（AI 塔尔隆德），打到第 25 回合。桩测试 2449 通过。两局 Lua.log 无运行时错误，Database、Modding、UserInterface 日志无 tsod 报错。证据（不入库）在盒子 `~/Workspace/acceptance-talronde-72b/`。
+
+**T27 底层：通过。**
+- 份额：两座金库 `shares 1→2`，开设分部扣一份；每城一个分部（`HAS_BRANCH`）；拒绝原因 `NOT_FOREIGN`、`NO_SHARE`、`NO_GOLD`、`AT_WAR` 均见。
+- 固定保管费：两座世界奇观 `fees 4000/1000 paid 4`，金币 500→511（收入 7）；同城三座奇观仍是 4000（封顶），无乘数。
+- 副本偏好：对方有丝绸、肉桂、葡萄酒时取 `COPY_SILK`；肉桂没有副本，日志 `skipped`；另一分部取 `COPY_SPICES`。
+- 暂停：宣战后 `fees 0/1000 paid 0`，议和后恢复 4000；`RITE_STATE=1` 时 paid 0。
+- 城市被毁：分部关闭、副本 1→0、份额退回；被塔尔隆德占领：副本释放、`shares 0→1`、`HOSTED` 清除；城市被送给第三方：登记表随新主人与新编号转移，`HOSTED` 跟着移。
+- 存读档：份额、登记表、摘要、结转、白名单、副本库存、城市标记、宿主计数前后一致（diff IDENTICAL），读档后无重复扣费。
+- `SYNC_LEDGER`：合法请求写入 2/1/3；`BAD_OWNER`、`NO_CITY`、`BAD_COUNT` 拒绝；UI 下一回合重数覆盖伪造值。
+- 没测：0.5、0.25 档权重的实机读数（只有桩测试）；真实巨作与文物。
+
+**T28 隐藏资源：通过。** 给安达放 29 行（份额加 28 副本），`GetPossibleDealItems` 双向只列葡萄酒与铁；真鼠标进交易界面，每侧只有一种奢侈品加一种战略资源（t28_deal_screen_both_sides.png）。没测 AI「索取」副本。宜居度：每个副本每城 +1，份额资源 0；回合后只剩登记的丝绸副本与葡萄酒。
+
+**T29 金库与竞技场：部分。** 金库造价 27（商业中心 54）；`PrereqTech` 为 TECH_CURRENCY（没测缺科技的情形）；商业中心自身 `CanStartOperation` 为 false；雪地、冻土丘陵、冻土上都可放，但学院在同格也可放，不能区分金库；每座金库 +1 份额；极限竞技场替代竞技场，娱乐 3 对 2，`RegionalRange` 6；首都金币 5.5→9.6，邻接 +2 没单独分离。没测：真实生产队列（用 `CreateIncompleteDistrict`）、历史时刻插图。
+
+**T30 开设分部：通过。** 真鼠标点单位面板按钮（秘银龙使）：金币 585→485，份额 0；禁用时红字原因「须位于外国城市的领土内」。AI 开分部成功（赫拉戈尔的龙使站在罗斯福领土内，`player 1 opened a branch … shares left 0`，次回合起付 4000）。
+
+**缺陷：AI 龙使走不进外国领土。** 龙使在领土外时，`UnitManager.MoveUnit` 朝对方城市格或对方拥有的边界格都耗尽移动力而不移动；空地能走；从对方领土格走向其城市格也不动。双方已会面、无战争、无开放边境。这样 `Mithril.AiRound` 只有在龙使恰好已在外国领土内才会开分部。人类走进去没测（UI 列表晚一回合才含脚本创建的单位）。
+
+**T31 账本：通过。** 发射栏第 9 个也是最后一个图标；窗口显示 2 座金库、剩余份额 1、分部 1、费用 100、每回合 4、分部行「伦敦（马普切）收取中 4」，下方卵库存、孵化、自动分配、增效剂、债务；读档后入口还在；本地玩家换成非塔尔隆德时按钮消失。观察：「巨作、遗物、文物统计：尚未同步」整局不变，因为 `LEDGER_TURN` 只在计数与存值不同时写入，全 0 时永远不写。
+
+**新引擎事实**：外国城市格上 `InitUnit` 返回 (-9999,-9999)；宣战把宣战方单位移出对方边界；`MakePeaceWith` 在 `CanMakePeaceWith` 为 false 时无效（战争第 11 回合起，19 回合仍 false，23 回合 true）；`TransferCity`（BY_GIFT）换城市编号并清空自定义属性，送出最后一座城会淘汰玩家；`Cities:Destroy` 在 Gameplay 可用，`CityRemovedFromMap` 稍后触发；`CreateIncompleteBuilding(idx, plot, 100)` 能放奇观，无地块的 `CreateBuilding` 对奇观无效；本规则集 `BUILDING_COLOSSEUM` 是世界奇观，计入保管费；换本地玩家后回合计数会前跳。
