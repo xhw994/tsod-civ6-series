@@ -135,3 +135,16 @@
 **X6 RegionalRange 对宜居度（T6）：通过，不需要 ARENA_COVER 备选。** 极限竞技场复制行 `RegionalRange` 6：A 城 +4（含建筑本身 2），距 5 的 B 城 +2，距 8 的 C 城 0；范围 0 的对照只有 A 城 +2。UI 读数要过一个回合才反映（刚建完 Gameplay 已 +2，UI 还是 0）。
 
 **X7 奢侈品副本与份额资源的可交易性（T28）：按判据不通过。** 交易界面（真鼠标核对）列出 LUXURY 类与 STRATEGIC 类的副本，不列 ARTIFACT 类与 BONUS 类，份额资源（ARTIFACT、Happiness 0）不列；点副本放进提议后出现在「持续 30 回合」栏。对宜居度：LUXURY、ARTIFACT、BONUS 类、Happiness > 0 的副本各贡献 1，份额（Happiness 0）与 STRATEGIC 类不贡献。结论：副本用 ARTIFACT 或 BONUS 类且 Happiness > 0，既不能卖又能抬宜居度；库存是用 `ChangeResourceAmount` 直接发的，不是正式建分部的创建路径。卖丝绸一项只在真实交易界面用葡萄酒对照核对，没有成交。
+
+### 第 5 轮 · 2026-12-16 · Linux 盒子 · #73 探针 X8、T33、X9
+
+构建：无 mod 包。探针 mod `TSODTalrondeDragonProbe`（`tests/dragon_harness/`，GUID eb4b56ff-3993-48d6-99d4-e31cb8f6db04，手写 modinfo，永不发布），Proton 版 1.0.12.74，风云变幻规则集，盘古小图，标准速度。证据（不入库）在盒子 `~/Workspace/acceptance-talronde-73/`。探针缺陷已修并提交（106f078）：`Map.GetNeighborPlots(x, y, 1)` 把中心格也返回、敌我同格；`MOVE_TO` 没带攻击修饰；罗斯福本土 +5 战力被计入 anchor；新增 `x8_meet.lua`。
+
+**X8 龙使形态切换继承（T35）**
+- 路线 A（换单位类型 DRAGON→ENVOY→DRAGON）：血量、剩余移动力、经验、晋升、单位属性全部继承（`dmgOk movesOk xpOk promoOk propsOk` 全 true，`xpOld=15 xpNew=15 promo BATTLECRY`）；`SetPromotion` 用索引即可，不需要 UI 的 PROMOTE 后备；换型必得新单位编号；攻击次数没有设置接口（测试单位本来就是 1，「已用掉攻击」的情形没测）；人形态能带经验与晋升，但不能升级晋升。
+- 路线 B（单单位互斥能力）：同一单位（编号不变），继承项全保留；人形态 `GetReachableTargets` 为 0、龙形态为 1，真实攻击请求在人形态不发生（敌方伤害 0、攻击次数仍 1），龙形态发生（伤害 38）——禁攻在实际效果上有效；但人形态 Combat 仍是 20、`CanStartOperation` 与 MOVE_TO 照常返回 true（不反映禁攻），UI 要用 `GetReachableTargets` 判断；战斗预览两种形态相同（28、伤害 41）。
+- 结论：路线 A 全部继承，默认路线成立。
+
+**T33 外国领土**：规则表（两局一致）和平时对方领土 `forbid=true`、宣战后 false、自己的与无主地 false；在外国领土切龙形被拒、切人形放行、宣战后放行。开放边境在 Gameplay 里读不到（UI 读到 false），城邦领土没测到。引擎既不拒绝也不驱逐：和平且开放边境为 false 时，人形、无能力的军事龙形、龙形带人形能力三种单位都能真实 `MOVE_TO` 进入对方领土，过 2 回合都没被驱逐（只测了这两回合）。含义：T33 的限制只能由 mod 自己在切换时重新校验，引擎不替它拦。
+
+**X9 龙战力（T10 龙一侧）：通过。** 28 个读数（时代 0–6，基准、基准差值、修正差值、增效剂各一）全部 `good=true`；伤害与 F7 的 ⌊30·exp(0.04Δ)⌋ 对攻方一侧差 0、反击一侧差 1，最大差 1；增效剂移动 3→4。游戏时代与玩家时代两种读数可分开（`ERA=2` 局游戏时代 0、玩家时代 2）；ERA_ATOMIC 之后没有基准行，由 #73 自定；新局世界时代只有古代，没读到第二个世界时代。
