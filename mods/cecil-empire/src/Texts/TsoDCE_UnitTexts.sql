@@ -55,9 +55,21 @@ VALUES
     ('LOC_GREAT_PERSON_INDIVIDUAL_TSOD_CE_NICHOLAS_EGG_NAME', 'zh_Hans_CN', '尼古拉斯·蛋'),
     ('LOC_GREATPERSON_AOE_TSOD_CE_NICHOLAS_EGG_ATTACH_DESCRIPTION', 'zh_Hans_CN', '如果单位位于或相邻市中心，所在城市生产单位时+25%[ICON_Production]生产力。'),
     ('LOC_UNIT_TSOD_GORGON_PLATFORM_NAME', 'zh_Hans_CN', '戈尔贡平台'),
-    ('LOC_UNIT_TSOD_GORGON_PLATFORM_DESCRIPTION', 'zh_Hans_CN', '塞西尔的独特支援单位，替代无人机。为1单元格内的攻城单位+1[ICON_Range]射程，+5[ICON_Strength]攻击力。能治疗邻近单位。'),
-    ('LOC_TSOD_GORGON_PLATFORM_SIEGE_BONUS_DESCRIPTION', 'zh_Hans_CN', '相邻戈尔贡平台的攻城单位+5[ICON_Strength]攻击力。'),
-    ('LOC_TSOD_GORGON_PLATFORM_SIEGE_BONUS_MODIFIER', 'zh_Hans_CN', '相邻戈尔贡平台+{1_Amount}战斗力。'),
+    (
+        'LOC_UNIT_TSOD_GORGON_PLATFORM_DESCRIPTION',
+        'zh_Hans_CN',
+        '取代无人机的塞西尔现代特色支援单位。所有模块通用：为1个单元格内的攻城类单位+1 [ICON_Range] 射程。可搭载1个空中单位，平台被消灭时一并损失。可通过“模块整备”在作战火控型、防守基建型、云底种田型之间切换。'
+    ),
+    (
+        'LOC_TSOD_GORGON_PLATFORM_SIEGE_BONUS_DESCRIPTION',
+        'zh_Hans_CN',
+        '与装配作战火控型的戈尔贡平台相邻的攻城类单位+5 [ICON_Bombard] 炮击攻击力。'
+    ),
+    (
+        'LOC_TSOD_GORGON_PLATFORM_SIEGE_BONUS_MODIFIER',
+        'zh_Hans_CN',
+        '来自作战火控型戈尔贡平台的+{1_Amount} [ICON_Bombard] 炮击攻击力'
+    ),
     ('LOC_PROMOTION_CLASS_TSOD_SCOUT_AMBER_NAME', 'zh_Hans_CN', '琥珀'),
     ('LOC_PROMOTION_TSOD_CE_SHADOW_REALM_NAME', 'zh_Hans_CN', '暗影视界'),
     ('LOC_PROMOTION_TSOD_CE_SHADOW_REALM_DESCRIPTION', 'zh_Hans_CN', '+1视野范围，视野能穿过所有地形和地貌。'),
@@ -164,13 +176,13 @@ VALUES
     ('LOC_UNIT_TSOD_GORGON_PLATFORM_NAME', 'Gorgon Platform'),
     (
         'LOC_UNIT_TSOD_GORGON_PLATFORM_DESCRIPTION',
-        'Cecilian unique Atomic era support unit that replaces the Drone. Siege units within 1 tile get +1 [ICON_Range] Range and +5 [ICON_Bombard] Bombard Strength. Can heal adjacent units.'
+        'Cecilian unique Modern era support unit that replaces the Drone. All modules: Siege class units within 1 tile get +1 [ICON_Range] Range. Carries 1 air unit, which is lost if the platform is destroyed. Module Refit changes the fitted module: Combat Fire Control, Defense and Infrastructure or Cloudbase Farming.'
     ),
     (
         'LOC_TSOD_GORGON_PLATFORM_SIEGE_BONUS_DESCRIPTION',
-        '+1 [ICON_Range] Range and +5 [ICON_Bombard] Bombard Strength to siege units adjacent to a Gorgon Platform.'
+        '+5 [ICON_Bombard] Bombard Strength to Siege class units adjacent to a Gorgon Platform fitted with Combat Fire Control.'
     ),
-    ('LOC_TSOD_GORGON_PLATFORM_SIEGE_BONUS_MODIFIER', '+{1_Amount} Bombard Strength from an adjacent Gorgon Platform.'),
+    ('LOC_TSOD_GORGON_PLATFORM_SIEGE_BONUS_MODIFIER', '+{1_Amount} [ICON_Bombard] Bombard Strength from a Combat Fire Control Gorgon Platform'),
     ('LOC_PROMOTION_CLASS_TSOD_SCOUT_AMBER_NAME', 'Amber'),
     ('LOC_PROMOTION_TSOD_CE_SHADOW_REALM_NAME', 'Shadow Realm'),
     ('LOC_PROMOTION_TSOD_CE_SHADOW_REALM_DESCRIPTION', '+1 sight range. Can see through all terrain types and features.'),
