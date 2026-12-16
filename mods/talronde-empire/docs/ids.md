@@ -227,6 +227,8 @@
 | Player | `TSOD_TALRONDE_RITE_STATE` | 成年礼状态：0 未启动；1 熄灯中；2 已完成。读到 1 的脚本暂停：孵化与溢出转化（#71）、分部收益（#72）、娱乐区溢出加成 | #74 | #71 #72 #74 |
 | Player | `TSOD_TALRONDE_RITE_WAVE` | 已刷波次 | #74 | #74 |
 | Player | `TSOD_TALRONDE_RITE_PHASE`、`_RITE_WAVE_TURN`、`_RITE_UNITS`、`_RITE_TURN`、`_RITE_AWAKENED`、`_RITE_MOMENT_START`、`_RITE_MOMENT_END` | 上次刷出的 Boss 阶段、上次波次回合、在场怪物单位编号（逗号串）、回合步进戳、终局回报百分比（附加后写入）、两个历史时刻已记录标记 | #74 | #74 |
+| Player | `TSOD_TALRONDE_RITE_NOTICE_END` | 结束通知待发（1 = 下一个回合开始时发送槽 9，发后清除） | #74 | #74 |
+| Player | `TSOD_TALRONDE_AI_SUPPLY_TURN` | AI 龙使补给上次送出的回合 | #73 | #73 |
 | Unit | `TSOD_TALRONDE_RITE_UNIT` | 怪物所属的成年礼发起玩家编号 | #74 | #74 |
 | Game | `TSOD_TALRONDE_RITE_FACTION` | 专属阵营分支用的玩家编号（默认分支不用） | #74 | #74 |
 | Player | `TSOD_TALRONDE_RITE_BOSS` | Boss 单位编号 | #74 | #74 |
