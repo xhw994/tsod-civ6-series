@@ -90,6 +90,7 @@
 | 备用龙卵资源（未建：没有项目需要 `PrereqResource` 门禁；库存真值在玩家属性 `EGGS`，需要时再建） | `RESOURCE_TSOD_TALRONDE_EGG` | #71 |
 | 增长停滞与每人口补粮修正、雪地冻土产出修正（16 条）、对应需求与需求组（仅 #71 内部使用） | `TSOD_TALRONDE_STASIS_*`、`REQ_TSOD_TALRONDE_STASIS_*`、`REQSET_TSOD_TALRONDE_STASIS_*` | #71 |
 | 认领与自动分配的界面文本、特质名「生命静滞」（英文 Life Suspension） | `LOC_TSOD_TALRONDE_STASIS_NAME`、`LOC_TSOD_TALRONDE_EGG_{CLAIM_NAME,CLAIM_DESCRIPTION,STOCK,HATCH,FAIL_EMPTY,PAUSED,AUTO_NAME,AUTO_ON_DESCRIPTION,AUTO_OFF_DESCRIPTION}`；图标占位 `ICON_TSOD_TALRONDE_EGG_CLAIM`、`ICON_TSOD_TALRONDE_EGG_AUTO`（#80，暂借官方图标） | #71 |
+| 龙使与纯血巨龙：形态能力 `ABILITY_TSOD_TALRONDE_DRAGON_FORM_ENVOY/_DRAGON`、时代战力能力 `ABILITY_TSOD_TALRONDE_DRAGON_ERA_{CLASSICAL,MEDIEVAL,RENAISSANCE,INDUSTRIAL,MODERN,INFORMATION}`、修正 `TSOD_TALRONDE_DRAGON_ENVOY_NO_ATTACK/_ENTER_LANDS`、`_DRAGON_FORM_IGNORE_TERRAIN/_MOVE`、`_DRAGON_ERA_<ERA>_STRENGTH`、`_STIM_STRENGTH`、`_STIM_MOVE`（均 #73 内部）；LOC 族 `LOC_ABILITY_TSOD_TALRONDE_DRAGON_FORM_*`、`LOC_TSOD_TALRONDE_DRAGON_*`、`LOC_TSOD_TALRONDE_STIM_*`；图标占位 `ICON_TSOD_TALRONDE_DRAGON_SWITCH`、`_STIM_INJECT`（#80）；新造英文词 Human Form、Dragon Form、Take Dragon Form、Take Human Form、Inject Enhancer | #73 |
 | 秘银分部：额外命令参数 `CityOwner`（SYNC_LEDGER）、事件 `TSOD_TALRONDE_ADD_BRANCH_UNIT`（运行时追加商人白名单，#73 并入用）、邻接 `TSOD_TALRONDE_VAULT_ENTERTAINMENT_GOLD`、`_VAULT_WATER_PARK_GOLD`、竞技场标记备选 `REQ_/REQSET_TSOD_TALRONDE_ARENA_COVERED`、`TSOD_TALRONDE_ARENA_COVER_AMENITY`（`ARENA_COVER_MODE=false` 时休眠）、历史时刻 `MOMENT_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT`、`MOMENT_BUILDING_TSOD_TALRONDE_EXTREME_ARENA`、界面 `TsoDTL_IG_UI_BranchActions`、`TsoDTL_IG_UI_Ledger`；英文名「Mithril Ledger」（秘银总账，自拟待定） | #72 |
 | 认领龙卵（城市按钮）与自动分配开关 | 命令 `TSOD_TALRONDE_CLAIM_EGG`、`TSOD_TALRONDE_SET_AUTO_CLAIM` | #71 |
 
@@ -236,7 +237,8 @@
 | City（外国城） | `TSOD_TALRONDE_BRANCH` | 开设该城分部的玩家编号；nil 表示没有（每外国城限 1 家） | #72 | #72 #75 #77 |
 | City（外国城） | `TSOD_TALRONDE_LEDGER_GW`、`TSOD_TALRONDE_LEDGER_RELIC`、`TSOD_TALRONDE_LEDGER_ARTIFACT` | 该城的巨作、遗物、文物件数（保管费统计表，来自界面同步）；保管金结算只读这几个键 | #72 | #72 |
 | City | `TSOD_TALRONDE_FESTIVAL_*` | 神圣祭典同城冷却等（键名由 #78 定） | #78 | #78 |
-| Unit | `TSOD_TALRONDE_FORM_*` | 形态切换时随单位携带的数据（键名由 #73 定） | #73 | #73 |
+| Unit | `TSOD_TALRONDE_FORM_STATE`、`_FORM_XP`、`_FORM_PROMOS` | 0 人形 1 龙形；仅 TYPE 模式：人形单位上记龙的经验与晋升（`;PROMOTION_X;`） | #73 | #73 |
+| Player | `TSOD_TALRONDE_FORM_MODE`、`_FORM_SELECT`、`_FORM_TURN`、`_DRAGON_COUNT`、`_STIM_COST`、`_DRAGON_PARAMS` | 切换模式（`ABILITY` 或 `TYPE`，给 UI 读）、上次切换产生的新单位编号（UI 据此选中）、上次退维护费与 AI 回合、龙形态单位数（两种模式都对；#74 数龙军兵力读它，不按 `CLASS_TSOD_TALRONDE_DRAGON` 标签数）、下次注入总金币、参数串（切换移动力;增效剂回合;冷却;每龙金币） | #73 | #73 #74 |
 | Plot（市中心） | `TSOD_TALRONDE_ECSTATIC` | 1 表示该城欣喜若狂，每回合重写；塔尔隆德玩家的城由 #71 写，#78 的神圣祭典对非塔尔隆德玩家城的写入由 #78 在自己的脚本里做（同键，只写非塔尔隆德玩家的城，互不覆盖） | #71（塔尔隆德城）、#78（其他玩家的城） | #71 #78 |
 | Plot（己方市中心） | `TSOD_TALRONDE_ARENA_COVER` | 极限竞技场覆盖标记；只有走属性标记方案时才写 | #72 | 对应修正 |
 

@@ -14,8 +14,8 @@
     <SupportsHotSeat>true</SupportsHotSeat>
     <CompatibleVersions>2.0</CompatibleVersions>
     <ActionCriteriaData><![CDATA[<ActionCriteria><Criteria id="TsoDTL_Expansion2"><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria><Criteria id="TsoDTL_ModCecil"><ModInUse>4883e185-c2d7-4031-aae3-b67e4e885a24</ModInUse><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria><Criteria id="TsoDTL_ModTyphon"><ModInUse>1e55d0b1-f5d9-48d4-a9b4-32e488b7bf21</ModInUse><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria><Criteria id="TsoDTL_ModSilver"><ModInUse>ee886c1e-b449-4f75-8fd6-c130914b33d6</ModInUse><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria><Criteria id="TsoDTL_HeroesMode"><ModInUse>8424840C-92EF-4426-A9B4-B4E0CB818049</ModInUse><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse><ConfigurationValueMatches><Group>Game</Group><ConfigurationId>GAMEMODE_HEROES</ConfigurationId><Value>1</Value></ConfigurationValueMatches></Criteria></ActionCriteria>]]></ActionCriteriaData>
-    <InGameActionData><![CDATA[<InGameActions><UpdateDatabase id="TsoDTL_IG_Types" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18000</LoadOrder></Properties><File>Core/TsoDTL_Civilization.sql</File><File>Core/TsoDTL_Leader_Andar.sql</File><File>Core/TsoDTL_Leader_Enya.sql</File><File>Core/TsoDTL_Leader_Heragor.sql</File></UpdateDatabase><UpdateDatabase id="TsoDTL_IG_Core" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18100</LoadOrder></Properties><File>Core/TsoDTL_Cities.sql</File><File>Core/TsoDTL_CivTrait.sql</File><File>Core/TsoDTL_ExtremeArena.sql</File><File>Core/TsoDTL_MithrilVault.sql</File></UpdateDatabase><UpdateColors id="TsoDTL_IG_Colors"><Properties><LoadOrder>18100</LoadOrder></Properties><File>Core/TsoDTL_Colors.sql</File></UpdateColors><UpdateText id="TsoDTL_IG_Text"><Properties><LoadOrder>18300</LoadOrder></Properties><File>Texts/TsoDTL_Text_Cities.sql</File><File>Texts/TsoDTL_Text_CivLeader.sql</File><File>Texts/TsoDTL_Text_CivTrait.sql</File><File>Texts/TsoDTL_Text_ExtremeArena.sql</File><File>Texts/TsoDTL_Text_MithrilVault.sql</File></UpdateText><AddGameplayScripts id="TsoDTL_IG_Scripts" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder></Properties><File>Scripts/TsoDTL_Eggs.lua</File><File>Scripts/TsoDTL_Mithril.lua</File></AddGameplayScripts><ImportFiles id="TsoDTL_IG_ImportUI" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder></Properties><File>UI/TsoDTL_BranchActions.xml</File><File>UI/TsoDTL_EggActions.xml</File><File>UI/TsoDTL_Ledger.xml</File><File>UI/TsoDTL_BranchActions.lua</File><File>UI/TsoDTL_EggActions.lua</File><File>UI/TsoDTL_Ledger.lua</File></ImportFiles><AddUserInterfaces id="TsoDTL_IG_UI_BranchActions" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_BranchActions.xml</File></AddUserInterfaces><AddUserInterfaces id="TsoDTL_IG_UI_EggActions" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_EggActions.xml</File></AddUserInterfaces><AddUserInterfaces id="TsoDTL_IG_UI_Ledger" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_Ledger.xml</File></AddUserInterfaces></InGameActions>]]></InGameActionData>
-    <FrontEndActionData><![CDATA[<FrontEndActions><UpdateDatabase id="TsoDTL_FE_Config"><Properties><LoadOrder>18000</LoadOrder></Properties><File>Core/TsoDTL_Config.sql</File></UpdateDatabase><UpdateColors id="TsoDTL_FE_Colors"><Properties><LoadOrder>18100</LoadOrder></Properties><File>Core/TsoDTL_Colors.sql</File></UpdateColors><UpdateText id="TsoDTL_FE_Text"><Properties><LoadOrder>18300</LoadOrder></Properties><File>Texts/TsoDTL_Text_CivLeader.sql</File><File>Texts/TsoDTL_Text_CivTrait.sql</File><File>Texts/TsoDTL_Text_ExtremeArena.sql</File><File>Texts/TsoDTL_Text_MithrilVault.sql</File></UpdateText></FrontEndActions>]]></FrontEndActionData>
+    <InGameActionData><![CDATA[<InGameActions><UpdateDatabase id="TsoDTL_IG_Types" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18000</LoadOrder></Properties><File>Core/TsoDTL_Civilization.sql</File><File>Core/TsoDTL_Leader_Andar.sql</File><File>Core/TsoDTL_Leader_Enya.sql</File><File>Core/TsoDTL_Leader_Heragor.sql</File></UpdateDatabase><UpdateDatabase id="TsoDTL_IG_Core" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18100</LoadOrder></Properties><File>Core/TsoDTL_Cities.sql</File><File>Core/TsoDTL_CivTrait.sql</File><File>Core/TsoDTL_Dragon.sql</File><File>Core/TsoDTL_ExtremeArena.sql</File><File>Core/TsoDTL_MithrilVault.sql</File></UpdateDatabase><UpdateColors id="TsoDTL_IG_Colors"><Properties><LoadOrder>18100</LoadOrder></Properties><File>Core/TsoDTL_Colors.sql</File></UpdateColors><UpdateText id="TsoDTL_IG_Text"><Properties><LoadOrder>18300</LoadOrder></Properties><File>Texts/TsoDTL_Text_Cities.sql</File><File>Texts/TsoDTL_Text_CivLeader.sql</File><File>Texts/TsoDTL_Text_CivTrait.sql</File><File>Texts/TsoDTL_Text_Dragon.sql</File><File>Texts/TsoDTL_Text_ExtremeArena.sql</File><File>Texts/TsoDTL_Text_MithrilVault.sql</File></UpdateText><AddGameplayScripts id="TsoDTL_IG_Scripts" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder></Properties><File>Scripts/TsoDTL_Dragon.lua</File><File>Scripts/TsoDTL_Eggs.lua</File><File>Scripts/TsoDTL_Mithril.lua</File></AddGameplayScripts><ImportFiles id="TsoDTL_IG_ImportUI" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder></Properties><File>UI/TsoDTL_BranchActions.xml</File><File>UI/TsoDTL_DragonActions.xml</File><File>UI/TsoDTL_EggActions.xml</File><File>UI/TsoDTL_Ledger.xml</File><File>UI/TsoDTL_BranchActions.lua</File><File>UI/TsoDTL_DragonActions.lua</File><File>UI/TsoDTL_EggActions.lua</File><File>UI/TsoDTL_Ledger.lua</File></ImportFiles><AddUserInterfaces id="TsoDTL_IG_UI_BranchActions" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_BranchActions.xml</File></AddUserInterfaces><AddUserInterfaces id="TsoDTL_IG_UI_DragonActions" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_DragonActions.xml</File></AddUserInterfaces><AddUserInterfaces id="TsoDTL_IG_UI_EggActions" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_EggActions.xml</File></AddUserInterfaces><AddUserInterfaces id="TsoDTL_IG_UI_Ledger" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_Ledger.xml</File></AddUserInterfaces></InGameActions>]]></InGameActionData>
+    <FrontEndActionData><![CDATA[<FrontEndActions><UpdateDatabase id="TsoDTL_FE_Config"><Properties><LoadOrder>18000</LoadOrder></Properties><File>Core/TsoDTL_Config.sql</File></UpdateDatabase><UpdateColors id="TsoDTL_FE_Colors"><Properties><LoadOrder>18100</LoadOrder></Properties><File>Core/TsoDTL_Colors.sql</File></UpdateColors><UpdateText id="TsoDTL_FE_Text"><Properties><LoadOrder>18300</LoadOrder></Properties><File>Texts/TsoDTL_Text_CivLeader.sql</File><File>Texts/TsoDTL_Text_CivTrait.sql</File><File>Texts/TsoDTL_Text_Dragon.sql</File><File>Texts/TsoDTL_Text_ExtremeArena.sql</File><File>Texts/TsoDTL_Text_MithrilVault.sql</File></UpdateText></FrontEndActions>]]></FrontEndActionData>
     <LocalizedTextData><![CDATA[<LocalizedText><Text id="LOC_TSOD_TALRONDE_MOD_TITLE"><en_US>[Sword of Dawnbreaker (SoD)] Talronde Civilization</en_US><zh_Hans_CN>《黎明之剑》塔尔隆德文明</zh_Hans_CN></Text><Text id="LOC_TSOD_TALRONDE_MOD_TEASER"><en_US>New Civilization and Leaders - Talronde, led by Speaker Andar, Heragor or Enya, from the web novel Sword of Dawnbreaker.</en_US><zh_Hans_CN>新文明和领袖——由安达尔、赫拉戈尔或恩雅领导的塔尔隆德文明</zh_Hans_CN></Text><Text id="LOC_TSOD_TALRONDE_MOD_DESCRIPTION"><en_US>This MOD adds the civilization Talronde from the online novel "Sword of Dawnbreaker", with three leaders: Speaker Andar, Heragor and Enya.[NEWLINE][NEWLINE]Requires the Gathering Storm ruleset and Rise and Fall.</en_US><zh_Hans_CN>此模组添加了来自网络小说《黎明之剑》的文明“塔尔隆德”，领袖为安达尔、赫拉戈尔和恩雅三位。[NEWLINE][NEWLINE]需要《风云变幻》规则集与《迭起兴衰》。</zh_Hans_CN></Text></LocalizedText>]]></LocalizedTextData>
     <AssemblyName>TSODTalrondeEmpire</AssemblyName>
     <RootNamespace>TSODTalrondeEmpire</RootNamespace>
@@ -54,6 +54,9 @@
     <Content Include="Core\TsoDTL_Config.sql">
       <SubType>Content</SubType>
     </Content>
+    <Content Include="Core\TsoDTL_Dragon.sql">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="Core\TsoDTL_ExtremeArena.sql">
       <SubType>Content</SubType>
     </Content>
@@ -78,10 +81,16 @@
     <Content Include="Texts\TsoDTL_Text_CivTrait.sql">
       <SubType>Content</SubType>
     </Content>
+    <Content Include="Texts\TsoDTL_Text_Dragon.sql">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="Texts\TsoDTL_Text_ExtremeArena.sql">
       <SubType>Content</SubType>
     </Content>
     <Content Include="Texts\TsoDTL_Text_MithrilVault.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Scripts\TsoDTL_Dragon.lua">
       <SubType>Content</SubType>
     </Content>
     <Content Include="Scripts\TsoDTL_Eggs.lua">
@@ -94,6 +103,12 @@
       <SubType>Content</SubType>
     </Content>
     <Content Include="UI\TsoDTL_BranchActions.xml">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="UI\TsoDTL_DragonActions.lua">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="UI\TsoDTL_DragonActions.xml">
       <SubType>Content</SubType>
     </Content>
     <Content Include="UI\TsoDTL_EggActions.lua">
