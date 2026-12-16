@@ -1,0 +1,144 @@
+塞西尔 · 戈尔贡平台重做 Step 0 引擎探针 harness：P1 陆地载机、P2 替换无人机与飞行解锁、P3 市中心收食物、P4 奢侈品与战略资源进口开关、A1 观测射程、A2 API 扫描（#81，gorgon-impl-plan §3）
+
+名称       [测试] 塞西尔 · 戈尔贡探针（TSODCecilGorgonProbe），永不发布
+GUID       f205baa8-94a1-4bb2-b4ca-8523f68b2428
+做法       talronde-empire impl-plan §0.4 做法乙：手写 modinfo，风云变幻依赖，criteria TsoDCE_GorgonProbe_Expansion2（RULESET_EXPANSION_2），AffectsSavedGames = 1，UpdateDatabase LoadOrder 300
+内容文件   TSODCecilGorgonProbe.modinfo、TsoDCE_GorgonProbe.sql（只这两个进游戏）；需要塞西尔帝国同时启用（SilverTest 白名单已含），harness 的 UPDATE 改的是它的 UNIT_TSOD_GORGON_PLATFORM
+探针脚本   ../probes/gorgon_*.lua，每个文件独立可跑；桩环境干跑 ../probes/gorgon_dryrun.lua（luajit，只证语法与分支，不证引擎行为）
+数据       所有 ID 含 TSOD_CE_GORGON_PROBE（db_load_test 前缀 TSOD 清得干净）；harness 不挂到任何特性，探针用 AttachModifierByID 挂载；挂上的修正摘不掉，所以按下面分三局，每局新开
+证据       盒子 ~/Workspace/acceptance-cecil-81/step0/（不入库）
+
+────────────────────────────────────────────────────────────
+0 前置与变量（仓库根 R 下执行）
+
+  . ~/.civ6env
+  R=~/Workspace/tsod-civ6-series
+  P=$R/mods/cecil-empire/tests/probes
+  T="python3 $R/vendor/civ6-modding-suite/scripts/check/tuner_client.py"
+  D="$CIV6_USER_DIR/Mods/TSODCecilGorgonProbe"
+  GUID=f205baa8-94a1-4bb2-b4ca-8523f68b2428
+  E=~/Workspace/acceptance-cecil-81/step0; mkdir -p $E
+  log() { grep -F "[TsoDCE-" "$CIV6_LOGS_DIR/Lua.log"; }     # 取证：log > $E/<名字>.txt
+
+- 开游戏前 ps -eo comm | grep CivilizationVI；有进程在跑就不开。Steam 离线，同一时刻一局，只写 $D 这一个目录，Mods/ 里别的目录不动。与塔尔隆德的实机窗口排队，塔尔隆德优先；--also 一次只收一个 GUID，两个 harness 不同开。
+- 已装的塞西尔要带戈尔贡单位：grep -c UNIT_TSOD_GORGON_PLATFORM "$CIV6_USER_DIR/Mods/TSODCecilEmpire/Core/TsoDCE_Units.sql" 大于 0。
+- UserOptions.txt 的 TutorialLevel 改 -1（测完改回 1），否则顾问弹窗卡回合、存档写不出。
+- 调试端口 4318 同时只接受一个客户端：先停掉其它 tuner_client 与后台过回合脚本。
+- 游戏内读档会卡死：读档一律先回主菜单（§6）。
+
+1 部署（游戏关着）
+
+  mkdir -p "$D"
+  cp $R/mods/cecil-empire/tests/gorgon_harness/{TSODCecilGorgonProbe.modinfo,TsoDCE_GorgonProbe.sql} "$D/"
+  bash $R/tools/devbox_start.sh                              # 到主菜单，游戏扫描 Mods 入库
+  $T run MainMenu -e 'Events.UserConfirmedClose()'           # 关游戏
+  python3 $R/tools/devbox_modgroup.py "$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Mods.sqlite" --also $GUID
+
+modinfo 与 SQL 改过就要关游戏、重新拷贝、重新启动（游戏只在启动时读 .modinfo）。
+
+2 开局（每局一次；神难度、决斗地图、标准速度）
+
+  tools/devbox_start.sh 没有难度参数，用 sed 生成一份带神难度的副本再跑（root 也改成仓库根，副本放哪都行）：
+
+  S=$(mktemp)
+  sed -e "s|^root=.*|root=$R|" \
+      -e 's|^GameConfiguration.SetRuleSet("RULESET_EXPANSION_2")$|&\nGameConfiguration.SetValue("GAME_HANDICAP", DB.MakeHash("DIFFICULTY_DEITY"))|' \
+      $R/tools/devbox_start.sh > $S
+  bash $S LEADER_TSOD_GAWAIN_CECIL ; rm -f $S
+
+  进局后 $T states 应见 InGame 与 GameCore_Tuner；玩家 0 是盖文，玩家 1 是一个 AI。第 1 回合就跑 setup，不要先过回合。
+  局 A：P2 → P1 → A1 → A2（P2 的「飞行前」读数必须在任何授予飞行科技之前，所以 P2 先）
+  局 B：P3
+  局 C：P4
+  每做完一项就 log > $E/<项名>.txt 存一份 Lua.log 原文，必要时 scrot -o $E/<名字>.png。
+
+3 局 A
+
+  3.1 P2（判据在 gorgon_p2.lua 文件头）
+    $T run GameCore_Tuner $P/gorgon_p2_setup.lua --timeout 60        # 两个玩家各一座首都、3000 金、飞行以下科技全齐、各一个观测气球
+    $T run InGame $P/gorgon_p2.lua                                   # stage 0（飞行前）
+    $T run InGame $P/gorgon_p2_upgrade.lua
+    $T run GameCore_Tuner $P/gorgon_p2_tech.lua --timeout 60         # 授予飞行
+    $T run InGame $P/gorgon_p2.lua ; $T run InGame $P/gorgon_p2_upgrade.lua
+    $T run GameCore_Tuner $P/gorgon_p2_tech.lua --timeout 60         # 授予计算机
+    $T run InGame $P/gorgon_p2.lua ; $T run InGame $P/gorgon_p2_upgrade.lua
+    $T run GameCore_Tuner -e 'PlayerManager.SetLocalPlayerAndObserver(1)'    # 换成 AI 重读（切换后等 3 秒）
+    $T run InGame $P/gorgon_p2.lua ; $T run InGame $P/gorgon_p2_upgrade.lua
+    $T run GameCore_Tuner -e 'PlayerManager.SetLocalPlayerAndObserver(0)'    # 换回
+  截图（玩家 0，每个阶段各一张，Escape 关）：
+    $T run InGame -e 'LuaEvents.LaunchBar_RaiseTechTree()'            # 科技树；看「飞行」「计算机」卡片上的单位图标
+    $T run InGame -e 'LuaEvents.OpenCivilopedia("UNIT_TSOD_GORGON_PLATFORM")'   # 戈尔贡百科页
+  通过：塞西尔从飞行起能造戈尔贡，任何时候无人机不出现，戈尔贡可造后观测气球不再列出且可升级成戈尔贡，科技树戈尔贡只在飞行卡片，其他文明照原样。观测气球与戈尔贡同时可造，或科技树显示异常，只记录，带读数请 Dylan 定（plan §3 P2 的两个已测选项）。
+
+  3.2 P1（判据在各文件头）
+    $T run GameCore_Tuner $P/gorgon_p1_setup.lua --timeout 60        # 飞行与高级飞行、戈尔贡（首都外 3 格）、首都双翼机、跑道上的战斗机、对面的敌方战士
+    $T run InGame $P/gorgon_p1.lua                                   # ①②③ 读机位、读 REBASE 目标、请求换防
+    sleep 3; $T run InGame $P/gorgon_p1_read.lua                     # 飞机 onGorgon=true 即变体甲成立
+    $T run InGame $P/gorgon_p1_move.lua ; sleep 4 ; $T run InGame $P/gorgon_p1_read.lua      # ④ 戈尔贡走 2 格，飞机跟随
+    $T run InGame $P/gorgon_turn.lua                                 # 过一回合（等 Lua.log 出现 step=begin 再继续）
+    $T run InGame $P/gorgon_p1_sortie.lua ; sleep 6 ; $T run InGame $P/gorgon_p1_read.lua    # ⑤ 出击并回到戈尔贡格
+    变体乙（#82 加载机位的做法也靠它，不论甲过不过都跑一次）：
+    $T run GameCore_Tuner $P/gorgon_p1_variant_b.lua ; $T run InGame $P/gorgon_p1_read.lua   # 授予：airSlots 1 → 2
+    $T run GameCore_Tuner $P/gorgon_p1_variant_b.lua ; $T run InGame $P/gorgon_p1_read.lua   # 收回：回到 1
+    变体丙（甲不过时才跑）：$T run GameCore_Tuner $P/gorgon_p1_variant_c.lua ; $T run InGame $P/gorgon_p1_read.lua
+    读档后飞机还在吗（只记录）：存档 → 回主菜单 → 读档（§6）后 $T run InGame $P/gorgon_p1_read.lua
+    戈尔贡被消灭时飞机下场（只记录，最后做）：$T run GameCore_Tuner $P/gorgon_p1_kill.lua ; $T run InGame $P/gorgon_p1_read.lua
+  通过：变体甲全过（gorgonAirSlots=1、REBASE 目标含戈尔贡格、飞机落到戈尔贡格、跟随移动、出击后回到戈尔贡格），底座保持 AirSlots=1。不通过依次看乙、丙；全不通过走 issue §3.2 兜底，把读数原样回报。
+
+  3.3 A1（同一局，P1 之后；每个文件跑三次：建场、去掉、还原）
+    $T run GameCore_Tuner $P/gorgon_a1.lua --timeout 30   # 第 1 次：建场与基线
+    $T run GameCore_Tuner $P/gorgon_a1.lua --timeout 30   # 第 2 次：ChangeAbilityCount(…, -1)
+    $T run GameCore_Tuner $P/gorgon_a1.lua --timeout 30   # 第 3 次：还原
+  通过：第 2 次的 after 行 gorgonAbility=0 且 nearRange 等于 farRange；去不掉（gorgonAbility 变 0 而 nearRange 仍高于 farRange）就把 +1 射程写成底座常驻，贴 #81 告知。
+
+  3.4 A2（同一局）
+    $T run GameCore_Tuner $P/gorgon_a2.lua --timeout 30 ; $T run InGame $P/gorgon_a2_ui.lua --timeout 30
+  读：presence 行里 HasOpenBordersFrom 之类有无（决定 A3：Gameplay 读不到时 a 站在对方领土内，b UI 回传本地玩家状态）、moves 行 ChangeMovesRemaining 是否改动并恢复、workers 行 GetWorkerCount、purchase 行哪种参数形态返回城市、unitprop readBack=7（UI 读得到 Gameplay 写的单位属性）、methods 行列出的全部方法名。
+
+4 局 B（P3，判据在 gorgon_p3.lua 文件头）
+
+    $T run GameCore_Tuner $P/gorgon_p3_setup.lua --timeout 60        # 首都 ≥3 人口、在岗农场、长生产、挂四条修正（属性都是 0）；worked=none 时过一回合再跑一遍
+    $T run InGame $P/gorgon_p3_ui.lua                                # 基线粮库
+  每一种（先 DIST，再 PLOT、CITY、PROD；换种用 -e 设 TSODCE_P3_KIND）：
+    $T run GameCore_Tuner -e 'Game:SetProperty("TSODCE_P3_KIND","DIST")'
+    $T run GameCore_Tuner $P/gorgon_p3.lua                           # 置 1，同一段代码里读 before 与 immediate
+    $T run GameCore_Tuner $P/gorgon_p3_read.lua                      # 下一次调用读
+    $T run InGame $P/gorgon_p3_ui.lua                                # 粮库与余粮
+    $T run InGame $P/gorgon_turn.lua                                 # 过一回合，Lua.log 出现 step=begin 后：
+    $T run GameCore_Tuner $P/gorgon_p3_read.lua ; $T run InGame $P/gorgon_p3_ui.lua          # 下一回合读；dStock 应等于上次的余粮
+    $T run GameCore_Tuner $P/gorgon_p3.lua                           # 置 0
+    $T run GameCore_Tuner $P/gorgon_p3_read.lua ; $T run InGame $P/gorgon_p3_ui.lua          # 恢复
+  通过：余粮 +4、粮库同幅度增长、置 0 恢复。DIST 通过就用市中心区域产出；不通过依次看 PLOT、CITY；PROD 一定跑，结果（同一段代码、下一次调用还是下一回合才变）写进 B 包契约。
+
+5 局 C（P4，判据在 gorgon_p4.lua 文件头）
+
+    $T run GameCore_Tuner $P/gorgon_p4_setup.lua --timeout 60        # 两个首都、见面、挂三条修正；own luxury=none 表示边境内没有丝绸或葡萄酒格，种植园那一项记「没测」
+    $T run InGame $P/gorgon_p4_ui.lua                                # 基线：可交易列表里没有丝绸
+  每一种（SILK、WINE、IRON）：
+    $T run GameCore_Tuner -e 'Game:SetProperty("TSODCE_P4_KEY","SILK")'
+    $T run GameCore_Tuner $P/gorgon_p4.lua                           # 置 1，before / immediate
+    $T run GameCore_Tuner $P/gorgon_p4_read.lua ; $T run InGame $P/gorgon_p4_ui.lua          # 下一次调用；宜居度面板截图 scrot -o $E/p4-silk-on.png
+    $T run InGame $P/gorgon_turn.lua                                 # 过一回合后再读一遍两个文件
+    $T run GameCore_Tuner $P/gorgon_p4.lua                           # 置 0，再读
+  IRON 连开两回合（每回合读 gorgon_p4_read.lua，增量应为每回合 +2），关掉后再两回合（增量停止、储量不变）。
+  卖丝绸（只在 SILK 置 1 且 gorgon_p4_ui.lua 的 deal_items 里 silk > 0 时做，真鼠标，mousedown 与 mouseup 间隔 0.5 秒；外交初见弹窗也只认真鼠标）：
+    打开与 AI 的外交，把丝绸放到我方、一次性金币放到对方，成交；再 $T run GameCore_Tuner $P/gorgon_p4.lua 置 0；
+    读 gorgon_p4_read.lua、gorgon_p4_ui.lua，截图交易列表，记：协议是否自动取消、本方丝绸数是否变负、AI 的宜居度。
+  对照组与变体（SILK、WINE、IRON 测完后做；对照组挂到 AI 上，摘不掉）：
+    $T run GameCore_Tuner $P/gorgon_p4_ctrl.lua ; $T run GameCore_Tuner $P/gorgon_p4_read.lua    # 官方进口修正直接挂：COFFEE 0 → 1，AI 首都 fromLuxuries 应上升
+    $T run GameCore_Tuner $P/gorgon_p4_variant_d.lua   # +1，读；再跑一次是 −1，再读；过一回合确认没被重置
+  通过：宜居度与储量跟随开、关双向变化无残留；可交易性只记录。对照组也不给宜居度就改测区域宜居度位（语义变化请 Dylan 定）；只是属性门控失败就用变体丁；可交易则列出已测选项（规则拦截 / 宜居度位 / 变体丁）加推荐请 Dylan 定。
+
+6 存档、回主菜单、读档（游戏内读档会卡死，一律走主菜单）
+
+  $T run InGame -e "Network.SaveGame({Name='gorgon_p1', Location=SaveLocations.LOCAL_STORAGE, Type=SaveTypes.SINGLE_PLAYER})" ; sleep 6
+  ls "$CIV6_USER_DIR/Saves/Single/" | grep gorgon_p1                     # 核对写出来了；没写出来是顾问弹窗还开着
+  $T run InGame -e 'Events.ExitToMainMenu()' ; sleep 35
+  before=$(grep -ac OnLoadGameViewStateDone "$CIV6_LOGS_DIR/Lua.log")
+  $T run MainMenu -e "Network.LoadGame({Location=SaveLocations.LOCAL_STORAGE, Type=SaveTypes.SINGLE_PLAYER, IsAutosave=false, IsQuicksave=false, Directory=SaveDirectories.DEFAULT, Name='gorgon_p1', Path=''}, ServerType.SERVER_TYPE_NONE)"
+  等 OnLoadGameViewStateDone 的计数超过 $before 之后，每隔几秒 xdotool key Escape，直到 $T states 见 InGame（早按 Escape 会取消读档）。
+
+7 记录与清理
+
+  - 记录：每项结论标证据级别（实机 / 桩 / 先例）；回报写：做了什么、没测到什么、结果与 Lua.log 行、操作坑。桩环境干跑通过不算实机。
+  - 清理：关游戏；删 $D、自己产生的存档（gorgon_p1）与自动存档、$E 以外的临时文件；python3 $R/tools/devbox_modgroup.py "<Mods.sqlite>" 不带 --also 重建分组；TutorialLevel 改回 1。

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod id="f205baa8-94a1-4bb2-b4ca-8523f68b2428" version="1">
+  <Properties>
+    <Name>[测试] 塞西尔 · 戈尔贡探针</Name>
+    <Teaser>只在跑戈尔贡引擎探针时启用。</Teaser>
+    <Description>测试用开关，正式游戏不要启用：把戈尔贡平台改成探针数值，并定义市中心食物、地块产出与资源进口修正，不挂到任何特性；探针脚本用 AttachModifierByID 按需挂载。需要与塞西尔帝国同时启用。</Description>
+    <Authors>Xegnal</Authors>
+    <AffectsSavedGames>1</AffectsSavedGames>
+    <CompatibleVersions>2.0</CompatibleVersions>
+  </Properties>
+  <Dependencies>
+    <Mod id="4873eb62-8ccc-4574-b784-dda455e74e68" title="Expansion: Gathering Storm" />
+  </Dependencies>
+  <ActionCriteria>
+    <Criteria id="TsoDCE_GorgonProbe_Expansion2">
+      <RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse>
+    </Criteria>
+  </ActionCriteria>
+  <InGameActions>
+    <UpdateDatabase id="TsoDCE_GorgonProbe_Data" criteria="TsoDCE_GorgonProbe_Expansion2">
+      <Properties>
+        <LoadOrder>300</LoadOrder>
+      </Properties>
+      <File>TsoDCE_GorgonProbe.sql</File>
+    </UpdateDatabase>
+  </InGameActions>
+  <Files>
+    <File>TsoDCE_GorgonProbe.sql</File>
+  </Files>
+</Mod>
