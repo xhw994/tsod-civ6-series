@@ -1,0 +1,126 @@
+塔尔隆德 · 龙卵底座探针 harness：X1 停长方式 a、X2 欣喜若狂标记、X3 城名池耗尽（#71，impl-plan §4.4 X1–X3，T1、T25、T26）
+
+名称       [测试] 塔尔隆德 · 龙卵底座探针（TSODTalrondeEggsProbe），永不发布
+GUID       b87361d0-ee3c-46d0-8520-b85dc4bdb704
+做法       impl-plan §0.4 做法乙：手写 modinfo，风云变幻依赖，criteria TsoDTL_EggsProbe_Expansion2，AffectsSavedGames = 1
+内容文件   TSODTalrondeEggsProbe.modinfo、TsoDTL_EggsProbe.sql、TsoDTL_EggsProbe_Names.sql、TsoDTL_EggsProbe_Text.sql（只这四个进游戏）
+探针脚本   ../probes/x1_*.lua、x2_*.lua、x3_*.lua；驱动脚本 drive/*.sh；桩环境干跑 dryrun/x_dryrun.lua（luajit，从 mod 根目录运行）
+数据       所有 ID 含 TALRONDE（TSOD_TALRONDE_EGGS_PROBE_*）；harness 不挂到任何特性，探针用 AttachModifierByID 挂载，修正挂上后无法摘除，每项实验开新局
+
+────────────────────────────────────────────────────────────
+0 前置与变量（仓库根目录下执行，R 是仓库根）
+
+  . ~/.civ6env
+  R=~/Workspace/tsod-civ6-series
+  T="python3 $R/vendor/civ6-modding-suite/scripts/check/tuner_client.py"
+  D="$CIV6_USER_DIR/Mods/TSODTalrondeEggsProbe"
+  GUID=b87361d0-ee3c-46d0-8520-b85dc4bdb704
+
+- 开游戏前 ps -eo comm | grep CivilizationVI；有进程在跑就不开。Steam 离线，同一时刻一局，只写 $D 这一个目录。
+- UserOptions.txt 的 TutorialLevel 改 -1（测完改回 1），否则顾问弹窗卡回合。
+- 调试端口 4318 同时只接受一个客户端：先停掉其它 tuner_client 与后台过回合脚本。
+- 游戏内读档会卡死；本实验不读档，出问题就关游戏重开。
+
+1 部署（游戏关着）
+
+  mkdir -p "$D"
+  cp $R/mods/talronde-empire/tests/eggs_harness/{TSODTalrondeEggsProbe.modinfo,TsoDTL_EggsProbe.sql,TsoDTL_EggsProbe_Names.sql,TsoDTL_EggsProbe_Text.sql} "$D/"
+  bash $R/tools/devbox_start.sh                              # 到主菜单，游戏扫描 Mods 入库
+  $T run MainMenu -e 'Events.UserConfirmedClose()'           # 关游戏
+  python3 $R/tools/devbox_modgroup.py "$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Mods.sqlite" --also $GUID
+
+modinfo 与 SQL 改过就要关游戏、重新拷贝、重新启动（游戏只在启动时读 .modinfo）。--also 一次只收一个 GUID，所以本 harness 单独开，不与主包同开。
+
+2 开局（drive/start_game.sh 先调 tools/devbox_start.sh 到主菜单，再设置配置、开局、在载入画面按 Escape）
+
+  X1 与 X2 同一局（X2 先做，约 2 分钟；X1 约 25 个回合）：
+    bash $R/mods/talronde-empire/tests/eggs_harness/drive/start_game.sh MAPSIZE_SMALL LEADER_T_ROOSEVELT
+  X3 另开一局（三个文明各一位，深度 1、5、10）：
+    bash $R/mods/talronde-empire/tests/eggs_harness/drive/start_game.sh MAPSIZE_SMALL LEADER_T_ROOSEVELT LEADER_VICTORIA LEADER_CATHERINE_DE_MEDICI
+
+  地图：盘古小图（默认 Pangaea.lua，标准速度）。X1 需要雪地格，X3 需要放得下 24 + 12 + 12 座城；devbox_start.sh 默认的 MAPSIZE_DUEL 太小，不用。
+  MAP_SCRIPT、GAME_SPEED 可用环境变量改。进局后 $T states 应见 InGame 与 GameCore_Tuner。
+
+3 X2 欣喜若狂标记（T26）
+
+  bash $R/mods/talronde-empire/tests/eggs_harness/drive/x2_drive.sh
+
+  做法：x2_init.lua（GameCore_Tuner）把首都的宜居度供给补到 7，挂两条读标记的修正，装好标记写入函数；之后人口 +1 到 16，每一步先在 Gameplay 读
+  CityGrowth:GetHappiness() 与 GetAmenities，把标记写到市中心地块（地块属性 TSOD_TALRONDE_EGGS_PROBE_X2_ECSTATIC，欣喜若狂为 1，否则 0），
+  一秒后 x2_read.lua（InGame）读 GetAmenitiesNeeded、GetHappiness 与信仰产出。
+  读标记的修正：REQUIREMENT_PLOT_PROPERTY_MATCHES（PropertyMinimum 1）；城市行 X2_FAITH_CITY 给 +7 信仰，玩家行 X2_FAITH_PLAYER 给 +100；
+  信仰产出减 faithBase 为 0 / 7 / 100 / 107，说明哪条读到了标记。
+  判据（每一步一行 TSODTL_PROBE x2 part=ui）：
+    neededOk = true      GetAmenitiesNeeded 等于 ⌈人口/2⌉，人口 1..16（第一行是 x2_init 之后的起始人口）
+    markerOk = true      标记为 1 当且仅当 UI 心情是 HAPPINESS_ECSTATIC（供给 7 时人口 ≤ 4 欣喜若狂，5–8 快乐，9–14 满意，15–16 不满）
+    effectOk = true      标记为 1 时 effect = 107，为 0 时 effect = 0
+  GP 行 part=mark 的 agree = true：Gameplay 的 GetHappiness 与按分数阈值自算的心情一致（欣喜若狂 ≥ 5，快乐 3–4，满意 0–2，不满 −2..−1）。
+  通过 = 三项在 1..16 每一步都对。effect = 0 而标记为 1：修正读不到城市中心地块的属性（套件卡 city-center-property 只有第三方证据），备选为需求量改由 UI 回传。
+  effect 只出现 7 或只出现 100：只有一种挂法读得到标记，回报写明哪种。刚写标记时 effect 可能滞后一回合：一秒后读不到时用下一项的逐回合模式确认。
+
+  逐回合模式（可选，与 X1 同时跑）：
+    $T run GameCore_Tuner -e 'Game:SetProperty("TSODTL_X2_DOWN", 1)'
+    然后跑 X1；x2_init.lua 装的 GameEvents.PlayerTurnStarted 处理函数每回合先把首都人口 −1，再写标记；x1_watch.lua 每回合调 x2_read.lua 装的
+    TSODTL_X2_READ，输出 part=turn 行。读它判断标记与修正的回合时序。
+
+4 X1 停长方式 a（T1，另含「雪城补粮不掉人口」）
+
+  bash $R/mods/talronde-empire/tests/eggs_harness/drive/x1_drive.sh
+
+  场景（x1_setup.lua 建 14 座城，雪地优先，没有雪地时落到冻土再落到沃土）：
+    C0              无停长，欣喜若狂；对照，证明读数能反映增长
+    K220E/K220H     停长 220，欣喜若狂（E）/ 快乐（H）；K120E/K120H 停长 120；K100E/K100H 停长 100；这六座额外 +20 食物、+10 住房，让残余增长看得见
+    RSNOW/RNORM     正式形态：停长 220，雪地城 / 沃土城，不加食物与住房
+    P6 P8 P10 P12 P14   雪地城，人口 6、8、10、12、14，停长 220，只靠每人口 +2 粮（玩家级 FOOD_PER_POP）
+  阶段（每阶段读 6 个回合：k0 是挂载当回合，k1..k5 是之后；挂载后下一回合才生效，k0 不判）：
+    A  各城自己的状态加停长（欣喜若狂 +20、快乐 +10，停长是城市级修正）
+    B  玩家级官方 HANGING_GARDEN_ADDGROWTH +15（空中花园）与 WC_RES_CITY_GROWTH_BONUS +20（世界议会增长决议）
+    C  每城官方 SURPLUS_LOGISTICS_EXTRA_GROWTH +20，加三条 MIMIC（殖民办事处 15、帕伦克 15、生育仪式 10，官方原条有需求组，挂不上，取同值去掉需求组）；
+       欣喜若狂城合计 +115，就是 balance-analysis §2.2 的最坏叠加
+    D  玩家级 TSOD_TALRONDE_EGGS_PROBE_STOP_220（正式形态）；C0 没有城市级停长，只靠它
+  每回合每城一行 TSODTL_PROBE x1 part=read：overall（GetOverallGrowthModifier）与分项 housing、happy、other、occ、loyalty，model 是按「住房 ×（1 + 各项之和）取下限 0」
+  自算的值，food、dFood（与上一回合的食物差）、expD（余粮 × overall）。
+  每阶段末每城一行 part=verdict，再一行 part=summary（fail 列失败的城）、一行 part=done。
+  判据：k1..k5 的 overall 为 0（偏差不超过 0.0005，负值也算不为 0，看 minOverall），k2..k5 的 |dFood| ≤ 0.05，k1 到 k5 人口不变。
+        第一回合的 dFood1 只记不判（挂载后第一次回合结算是否已用新修正，本身是要记录的事实）。
+        C0 作对照：overall > 0 且人口或食物在涨。
+  按 balance-analysis §2.2（总修正 = 1 + 各项之和，取下限 0，住房系数 1）预期，K 系列城的 overall：
+          阶段 A（E / H）      阶段 B（E / H）       阶段 C（E / H）      阶段 D
+    220      0 / 0                0 / 0                 0 / 0               0
+    120      0 / 0                0.35 / 0.25           0.95 / 0.85         —
+    100      0.2 / 0.1            0.55 / 0.45           1.15 / 1.05         —
+  所以停长 120、100 的行在对应阶段 pass = false 是预期，作对比；T1 看停长 220 的各行、RSNOW、RNORM、P6..P14 在 A、B、C 全 pass，以及阶段 D 的 C0（玩家级）。
+  方案 a 通过 = 上述全部成立；任何一格 overall ≠ 0 或食物在涨，T1 不过，改走 master §4.2 的方案 b，并把读数原样回报。
+  第二项（雪城补粮不掉人口）：P6..P14 各阶段 popStart = popEnd、maxAbsDFood = 0。
+  手动单步（驱动卡住时）：
+    $T run GameCore_Tuner $R/mods/talronde-empire/tests/probes/x1_setup.lua --timeout 120
+    $T run InGame $R/mods/talronde-empire/tests/probes/x1_watch.lua        # 等 Lua.log 里出现 part=done stage=A；卡住时 $T run InGame -e 'TSODTL_X1_STEP()'
+    $T run GameCore_Tuner $R/mods/talronde-empire/tests/probes/x1_stage.lua   # 进入下一阶段，再跑 x1_watch.lua
+  x1_watch.lua 每回合给没有生产的城排一个单位生产，并在研究、市政阻塞时自动选一项，再请求 UserForced 结束回合；仍被弹窗卡住时点掉弹窗（devbox.md「操作」表）。
+
+5 X3 城名池耗尽（T25，回 #68）
+
+  先开 X3 那一局（见 2）。新开局第 1 回合就跑，不要先过回合：AI 扩张会占用名字。
+    bash $R/mods/talronde-empire/tests/eggs_harness/drive/x3_drive.sh 0 24      # 美国：RandomCityNameDepth 1，首都占名 001，再建 24 座，第 21 座起超出池
+    bash $R/mods/talronde-empire/tests/eggs_harness/drive/x3_drive.sh 1 12      # 英国：深度 5（与 src/Core/TsoDTL_Civilization.sql 的取值相同）
+    bash $R/mods/talronde-empire/tests/eggs_harness/drive/x3_drive.sh 2 12      # 法国：深度 10（官方主要文明的默认值）
+  做法：harness 把这三个官方文明的城名池换成 names.md 的 20 个名字（ids.md §7.1 的顺序，首都名 = 001），只改深度不同；x3_found.lua 用 PlayerCities:Create
+  连续建城（Gameplay；用 query_game_data.py lua 查过：PlayerCities:Create、IsValidFoundLocation 是 Gameplay 方法），每座城取名后输出名字与池位置。
+  输出（TSODTL_PROBE x3）：
+    part=pool        civ、depth、池大小
+    part=existing    建城前已有的城（首都）及其名字
+    part=found       n（第几座城）、name（原始 LOC tag）、poolIdx（在池里的第几个）、rank（取名时在「尚未用过的池名」里排第几，1 = 最靠前的空闲名）、inPool
+    part=summary     order（取名顺序的池序号）、maxRank、notFirstRank（rank ≠ 1 的次数）、reusedPoolNames（池名被重复用的次数）、exhaustedAt（第一座池外名字的序号）、overflow（超出池之后拿到的名字）
+  判据（T25：取名顺序与耗尽后的行为已记录）：
+    深度 1：order 应是 1,2,3…20，maxRank = 1；深度 5、10：rank 分布与上限（rank ≤ 深度时说明「在前 depth 个空闲名里随机取」）。
+    池用尽（首都 + 19 个池名之后）的第一座城拿到什么：overflow 列出的原始名字、是否重名、是否出现空字符串或 LOC 原文；x3_read.lua 输出的 text 是游戏里显示的字。
+  这些结果只对本 harness 的三个官方文明成立；塔尔隆德本文明的深度取值（现为 5）按深度 5 的读数定。
+  备选（PlayerCities:Create 取的名字不来自池时，例如 name 全是首都名或全是官方旧名）：
+    bash $R/mods/talronde-empire/tests/eggs_harness/drive/x3_drive.sh 0 24 settlers
+  先用 x3_settlers.lua 放设置者，再由界面 UnitManager.RequestOperation(FOUND_CITY) 逐个建城（只对本地玩家），最后 count = 0 读名字。要在新局里做，不与前一次混。
+
+6 记录与清理
+
+  - Lua.log 里的 TSODTL_PROBE 行：测完立刻 grep -F TSODTL_PROBE "$CIV6_LOGS_DIR/Lua.log" 存到临时文件，再按需用 python3 mods/talronde-empire/tools/parse_probe_log.py --log <文件> --out <临时 json> --run <名字> 汇总（--out 指向临时文件，不写 docs/）。
+  - 回报写：做了什么、没测到什么、结果与日志行、操作坑；每个结论标证据级别（实机 / 桩 / 先例）。桩环境干跑通过不算实机。
+  - 清理（impl-plan §0.4 步骤 6）：关游戏；删 $D、自己产生的存档与自动存档；python3 $R/tools/devbox_modgroup.py "<Mods.sqlite>" 不带 --also 重建分组；TutorialLevel 改回 1；删临时文件。

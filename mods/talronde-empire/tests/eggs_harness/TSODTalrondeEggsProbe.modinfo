@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod id="b87361d0-ee3c-46d0-8520-b85dc4bdb704" version="1">
+  <Properties>
+    <Name>[测试] 塔尔隆德 · 龙卵底座探针</Name>
+    <Teaser>只在跑 X1、X2、X3 探针时启用。</Teaser>
+    <Description>测试用开关，正式游戏不要启用：只定义增长停滞、补粮、欣喜若狂标记与城名池的测试数据，不挂到任何特性；探针脚本用 AttachModifierByID 按需挂载。</Description>
+    <Authors>Xegnal</Authors>
+    <AffectsSavedGames>1</AffectsSavedGames>
+    <CompatibleVersions>2.0</CompatibleVersions>
+  </Properties>
+  <Dependencies>
+    <Mod id="4873eb62-8ccc-4574-b784-dda455e74e68" title="Expansion: Gathering Storm" />
+  </Dependencies>
+  <ActionCriteria>
+    <Criteria id="TsoDTL_EggsProbe_Expansion2">
+      <RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse>
+    </Criteria>
+  </ActionCriteria>
+  <InGameActions>
+    <UpdateDatabase id="TsoDTL_EggsProbe_Data" criteria="TsoDTL_EggsProbe_Expansion2">
+      <Properties>
+        <LoadOrder>300</LoadOrder>
+      </Properties>
+      <File>TsoDTL_EggsProbe.sql</File>
+    </UpdateDatabase>
+    <UpdateDatabase id="TsoDTL_EggsProbe_Names" criteria="TsoDTL_EggsProbe_Expansion2">
+      <Properties>
+        <LoadOrder>310</LoadOrder>
+      </Properties>
+      <File>TsoDTL_EggsProbe_Names.sql</File>
+    </UpdateDatabase>
+    <UpdateText id="TsoDTL_EggsProbe_Text">
+      <Properties>
+        <LoadOrder>320</LoadOrder>
+      </Properties>
+      <File>TsoDTL_EggsProbe_Text.sql</File>
+    </UpdateText>
+  </InGameActions>
+  <Files>
+    <File>TsoDTL_EggsProbe.sql</File>
+    <File>TsoDTL_EggsProbe_Names.sql</File>
+    <File>TsoDTL_EggsProbe_Text.sql</File>
+  </Files>
+</Mod>
