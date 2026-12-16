@@ -4,6 +4,7 @@
 -- Run: python3 vendor/civ6-modding-suite/scripts/check/tuner_client.py run GameCore_Tuner mods/talronde-empire/tests/probes/x8_world.lua --timeout 60
 -- Judge: part=players pid and opp are alive majors that met; part=plot what=a (own land, free) and what=e (next to a) found; part=border pairs >= 1
 --   (pairs = 3 lets T33 test all three units; fewer reuse the first pair); part=minor is optional (a city-state or other non-major owner for the T33 rule table).
+-- Property TSODTL_X8_NOMEET = 1 (set before the run) skips the forced contact; see x8_meet.lua.
 -- Output: TSODTL_PROBE x8 part=players pid=.. opp=.. cap=x,y   part=plot what=a|e|o1|i1|o2|i2|o3|i3|neutral|minor x=.. y=.. owner=..
 --   part=border pairs=..   part=world ok=..
 -- Game properties written: TSODTL_X8_PID, _OPP, and for each plot label L: TSODTL_X8_<L>_X, _Y (L = A, E, O1, I1, O2, I2, O3, I3, NEUTRAL, MINOR); _MINOR_PID.
@@ -45,10 +46,15 @@ if me == nil or opp == nil then
     emit("x8", "part", "world", "ok", false, "err", "need_two_majors")
     return
 end
-pcall(function()
-    me:GetDiplomacy():SetHasMet(opp)
-    Players[opp]:GetDiplomacy():SetHasMet(pid)
-end)
+-- Game property TSODTL_X8_NOMEET = 1 leaves the contact to the game (x8_meet.lua puts a scout next to the opponent's border); otherwise contact is forced
+local noMeet = false
+pcall(function() noMeet = Game:GetProperty("TSODTL_X8_NOMEET") == 1 end)
+if not noMeet then
+    pcall(function()
+        me:GetDiplomacy():SetHasMet(opp)
+        Players[opp]:GetDiplomacy():SetHasMet(pid)
+    end)
+end
 local cap = me:GetCities():GetCapitalCity()
 if cap == nil then
     emit("x8", "part", "world", "ok", false, "err", "no_capital")
@@ -75,7 +81,7 @@ for r = 2, 4 do
     for _, p in ipairs(Map.GetNeighborPlots(cap:GetX(), cap:GetY(), r)) do
         if a == nil and plain(p) and (p:GetOwner() == pid or p:GetOwner() == -1) then
             for _, q in ipairs(Map.GetNeighborPlots(p:GetX(), p:GetY(), 1)) do
-                if plain(q) and (q:GetOwner() == pid or q:GetOwner() == -1) then a, e = p, q break end
+                if (q:GetX() ~= p:GetX() or q:GetY() ~= p:GetY()) and plain(q) and (q:GetOwner() == pid or q:GetOwner() == -1) then a, e = p, q break end
             end
         end
     end

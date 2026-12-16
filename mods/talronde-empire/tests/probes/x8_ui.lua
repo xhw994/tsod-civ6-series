@@ -17,7 +17,7 @@
 --   state really cannot attack; a true in the envoy form means CANNOT_ATTACK does not hide the target and route B needs another way to stay peaceful.
 --   enemyInRangeTargets only means something for a ranged type (the test unit is melee: expect false in both forms).
 --   reach: foreignPlots > 0 for the envoy and the route-B envoy form, 0 for the military control at peace = the unit may walk into foreign land.
--- Output: TSODTL_PROBE x8 part=snap|promote|targets|reach|diplo ... (key=value)
+-- Output: TSODTL_PROBE x8 part=snap|promote|targets|targets2|attack|reach|diplo ... (key=value)
 -- helpers repeated in every probe: the tuner sends one file at a time
 local TAG = "TSODTL_PROBE"
 local function fmt(v)
@@ -121,10 +121,32 @@ elseif cmd == "targets" then
     params[UnitOperationTypes.PARAM_X] = enemy:GetX()
     params[UnitOperationTypes.PARAM_Y] = enemy:GetY()
     local okC, canMove = fcall(UnitManager.CanStartOperation, u, UnitOperationTypes.MOVE_TO, nil, params)
+    local atkParams = {}
+    atkParams[UnitOperationTypes.PARAM_X] = enemy:GetX()
+    atkParams[UnitOperationTypes.PARAM_Y] = enemy:GetY()
+    atkParams[UnitOperationTypes.PARAM_MODIFIERS] = UnitOperationMoveModifiers.ATTACK
+    local okA, canAtk = fcall(UnitManager.CanStartOperation, u, UnitOperationTypes.MOVE_TO, nil, atkParams)
+    emit("x8", "part", "targets2", "maxMoves", call(u, "GetMaxMoves"), "enemyAdjacent", Map.GetPlotDistance(u:GetX(), u:GetY(), enemy:GetX(), enemy:GetY()) == 1, "attackOpCall", okA,
+        "canAttackOp", okA and tostring(canAtk) or "ERR", "enemyDmg", call(enemy, "GetDamage"))
     emit("x8", "part", "targets", "unit", GameInfo.Units[u:GetType()].UnitType:gsub("^UNIT_TSOD_TALRONDE_DRAGON_PROBE_", ""), "combat", u:GetCombat(),
         "attacksLeft", call(u, "GetAttacksRemaining"), "enemyPlot", ei, "reachableTargetsCall", okT, "reachableTargets", count(reach),
         "enemyInReachableTargets", inList(reach, ei), "rangeOpCall", okO, "rangeTargets", rangeN, "enemyInRangeTargets", rangeHit,
         "moveToCall", okC, "moveToEnemy", okC and tostring(canMove) or "ERR", "reachableMovementCall", okM, "reachableMovement", count(move))
+
+elseif cmd == "attack" then
+    -- a real melee attack request (MOVE_TO with the ATTACK modifier) on the enemy; the next targets row shows enemyDmg and attacksLeft afterwards
+    local u = unitById(pid, prop("TSODTL_X8_CUR"))
+    local enemy = unitById(opp, prop("TSODTL_X8_ENEMY"))
+    if u == nil or enemy == nil then emit("x8", "part", "attack", "err", "need_unit_and_enemy_run_war") return end
+    local params = {}
+    params[UnitOperationTypes.PARAM_X] = enemy:GetX()
+    params[UnitOperationTypes.PARAM_Y] = enemy:GetY()
+    params[UnitOperationTypes.PARAM_MODIFIERS] = UnitOperationMoveModifiers.ATTACK
+    local okC, can = fcall(UnitManager.CanStartOperation, u, UnitOperationTypes.MOVE_TO, nil, params)
+    local okR, err = false, "not_allowed"
+    if okC and can then okR, err = fcall(UnitManager.RequestOperation, u, UnitOperationTypes.MOVE_TO, params) end
+    emit("x8", "part", "attack", "canStart", okC and tostring(can) or "ERR", "request", okR, "err", okR and "none" or tostring(err):sub(1, 60),
+        "enemyDmgBefore", call(enemy, "GetDamage"), "unitDmgBefore", call(u, "GetDamage"))
 
 elseif cmd == "reach" then
     for _, which in ipairs({ { "E", "T33_E", 1 }, { "M", "T33_M", 2 }, { "B", "T33_B", 3 } }) do

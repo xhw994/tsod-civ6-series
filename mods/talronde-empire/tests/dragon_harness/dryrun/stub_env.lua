@@ -276,7 +276,8 @@ function S.env(W, state)
     if state == "ui" then
         E.UnitCommandTypes = { PROMOTE = 1, PARAM_PROMOTION_TYPE = "promo" }
         E.UnitCommandResults = { PROMOTIONS = "promos" }
-        E.UnitOperationTypes = { MOVE_TO = 1, RANGE_ATTACK = 2, PARAM_X = "x", PARAM_Y = "y" }
+        E.UnitOperationTypes = { MOVE_TO = 1, RANGE_ATTACK = 2, PARAM_X = "x", PARAM_Y = "y", PARAM_MODIFIERS = "mod" }
+        E.UnitOperationMoveModifiers = { ATTACK = 1 }
         E.UnitOperationResults = { PLOTS = "plots", MODIFIERS = "mods", MODIFIER_IS_TARGET = "target" }
         local function canEnter(u, x, y)
             local o = ownerOf(x, y)

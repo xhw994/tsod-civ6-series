@@ -56,8 +56,14 @@ route_b() {
     gp x8_unit.lua form
     ui x8_ui.lua snap
     ui x8_ui.lua targets
+    ui x8_ui.lua attack
+    sleep 3
+    ui x8_ui.lua targets
     prop TSODTL_X8_TARGET '"DRAGON"'
     gp x8_unit.lua form
+    ui x8_ui.lua targets
+    ui x8_ui.lua attack
+    sleep 3
     ui x8_ui.lua targets
     gp x8_unit.lua kill
 }

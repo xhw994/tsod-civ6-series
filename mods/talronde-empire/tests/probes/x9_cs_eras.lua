@@ -126,6 +126,7 @@ local MODES = {
     { "stim", { "DELTA_BASE", "STIM" }, DELTA, STIM },
 }
 local cases, bad = 0, 0
+local bg = 0  -- leader-side modifier already present in the anchor read (for example Roosevelt on his home continent), not part of the dragon delta
 for step = 0, #BASELINES - 1 do
     local baseRow = GameInfo.Units[BASELINES[step + 1]]
     for _, m in ipairs(MODES) do
@@ -146,13 +147,14 @@ for step = 0, #BASELINES - 1 do
                 local aEff, dEff = r.aCS + r.aMod, r.dCS + r.dMod  -- terrain shows in dMod; F7 uses both
                 local delta = aEff - dEff
                 local expD, expA = math.floor(30 * math.exp(0.04 * delta)), math.floor(30 * math.exp(-0.04 * delta))
-                local wantEff = baseRow.Combat + DELTA * (m[1] == "anchor" and 0 or 1) + (m[1] == "stim" and STIM or 0)
+                if m[1] == "anchor" then bg = r.aMod end
+                local wantEff = baseRow.Combat + bg + DELTA * (m[1] == "anchor" and 0 or 1) + (m[1] == "stim" and STIM or 0)
                 local csOk = aEff == wantEff and r.dCS == baseRow.Combat
                 local diffD, diffA = math.abs((r.dmgToD or -99) - expD), math.abs((r.dmgToA or -99) - expA)
                 local good = csOk and diffD <= 1 and diffA <= 1
                 if not good then bad = bad + 1 end
                 cases = cases + 1
-                emit(ID, "part", "case", "step", step, "era", baseRow.UnitType:gsub("^UNIT_", ""), "mode", m[1], "aBase", a:GetCombat(), "aCS", r.aCS, "aMod", r.aMod,
+                emit(ID, "part", "case", "step", step, "era", baseRow.UnitType:gsub("^UNIT_", ""), "mode", m[1], "aBase", a:GetCombat(), "aCS", r.aCS, "aMod", r.aMod, "bg", bg,
                     "dCS", r.dCS, "dMod", r.dMod, "want", wantEff, "delta", delta, "dmgToD", r.dmgToD, "expD", expD, "dmgDiffD", diffD, "dmgToA", r.dmgToA,
                     "expA", expA, "dmgDiffA", diffA, "csOk", csOk, "good", good)
             end

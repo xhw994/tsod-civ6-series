@@ -76,6 +76,7 @@ GUID       eb4b56ff-3993-48d6-99d4-e31cb8f6db04（uuid4，已在仓库里查过�
     form 命令不换单位：ChangeAbilityCount 关一个开一个。cmp 行给出同一单位前后的伤害、剩余移动力、经验、晋升、属性（idNew=false，应全部保留）、
     combatOld / combatNew（Combat 不会因为人形态变 0，它仍是 20：人形态是「不能攻击」的限制，不是平民）、maxMovesOld / New（人形态少 1 步）、
     simCSOld / simCSNew、simDmgToEnemyOld / New（对敌方单位的战斗预览读数）。
+    x8_drive.sh b 在每个形态下还发一次真实近战请求（x8_ui.lua attack，MOVE_TO 带 ATTACK 修饰），随后的 targets2 行读敌方伤害与剩余攻击次数；人形态敌方伤害不变、攻击次数不减 = 攻击没有发生。
     判据（UI targets 行）：人形态 enemyInReachableTargets = false 且 moveToEnemy = false，龙形态为 true = CANNOT_ATTACK 让这个单位真的打不了；
       人形态为 true = 这种做法不能让单位在和平状态之外保持「不攻击」，路线 B 不成立或需另想办法。enemyInRangeTargets 只对远程类型有意义，测试单位是近战，两种形态都应为 false。
     这条路线的读数报告「Combat、移动力、攻击目标」三项（impl-plan §4.3 要求的平民态与战斗态切换），不要求 Combat 为 0。
@@ -83,6 +84,7 @@ GUID       eb4b56ff-3993-48d6-99d4-e31cb8f6db04（uuid4，已在仓库里查过�
 4 T33 外国领土与形态
 
   bash $H/drive/t33_drive.sh      （world 阶段已跑过时 SKIP_WORLD=1）
+    REAL_MEET=1 bash $H/drive/t33_drive.sh：world 阶段不强制 SetHasMet，用 x8_meet.lua 在对方边界旁放一个侦察兵，让游戏自己建立接触（读 HasMet 为 true 后继续）。
     1 规则表（x8_t33.lua rule）：自己的空地、无主地、对方领土、城邦领土、自己的首都各一格，读 Plot:GetOwner、IsOwned、PlayerDiplomacy:IsAtWarWith / HasMet / HasEmbassyAt，
       forbid = 对方是别的玩家、不处于战争、非蛮族。开放边境（TeamDiplomacy:HasOpenBordersFrom）与 Player:IsMinor 只在 UI 状态可读，Gameplay 里打印 nomethod，UI 的 diplo 命令补读；读不到的项目在报告里写「读不到」。
     2 单位站在对方领土（和平）申请切形态：goto I1 后 swap DRAGON 应 forbid=true 且不生成新单位；swap ENVOY（人形）不受限。
@@ -101,6 +103,7 @@ GUID       eb4b56ff-3993-48d6-99d4-e31cb8f6db04（uuid4，已在仓库里查过�
   每个时代档 k = 0…6 各读 4 种口径，共 28 行：anchor（只有 ERA_1..k，无差值）、base（DELTA_BASE，差值进 GetCombat）、mod（DELTA_MOD，差值只进 STRENGTH_MODIFIER）、stim（DELTA_BASE + STIM）；
   对手是同档官方基准单位（WARRIOR … MECHANIZED_INFANTRY），读 CombatManager.SimulateAttackVersus 的 COMBAT_STRENGTH、STRENGTH_MODIFIER、DAMAGE_TO，
   期望按 F7（balance-analysis.md）：伤害 = ⌊30·exp(±0.04·Δ)⌋，Δ = 攻方有效战力 − 守方有效战力，有效战力 = COMBAT_STRENGTH + STRENGTH_MODIFIER，伤害上限为守方剩余血量。
+  anchor 行的 aMod 若不为 0（领袖自带的战力加成，如罗斯福在本土大陆），探针把它记成 bg 并从期望里扣掉；bg 与龙差值分开。
   判据：每行 good=true（csOk：攻方有效战力 = 基准单位 Combat + 差值，守方基础 = 官方 Combat；dmgDiffD、dmgDiffA ≤ 1），summary bad=0，moves 行 moveGain=1。
   时代读数：part=era 同时给出游戏时代（Game.GetEras():GetCurrentEra()）和两位玩家的时代（Players[p]:GetEras():GetEra()）及其 EraType；part=eras 列出 GameInfo.Eras 的全部索引；
     新局只能读到古代档（世界时代推不动，impl-plan §0.3：标准速度约第 50 回合进古典，联机速度约第 32 回合），要读第二个时代需挂机或用 ERA=n 对比两种读法如何分开。
