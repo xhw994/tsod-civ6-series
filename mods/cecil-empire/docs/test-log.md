@@ -471,3 +471,28 @@ F2（载入画面不再多一个高文）已于 11-27 实机通过。
 - 离线检查：临时目录构建通过，`validate_mod`、`loc_audit`、`modifier_lint`、`lua_lint` 0 错；桩测试 `dawn_speech_tests` 60/60，原有桩测试照过；数据库加载测试结果与改动前一致。
 - 实机：用户用高文开局试听认可。`Lua.log`：`TsoDCE_DawnSpeech: narration started era=ANCIENT lang=Chinese(Taiwan) event=Play_TSOD_CECIL_DAWN_SPEECH_CHINESE_TAIWAN_ANCIENT`，没有 Lua 报错。
 - 没进游戏听过：英文音频语言。
+
+### 戈尔贡 Step 0 探针（issue #81）· 12-16（Linux 盒子）
+
+探针 mod `tests/gorgon_harness`（GUID f205baa8-94a1-4bb2-b4ca-8523f68b2428，手写 modinfo，永不发布），三局 A/B/C。证据（不入库）在盒子 `~/Workspace/acceptance-cecil-81/step0/`。探针缺陷已修（de259e7）：P3 的余粮判据拿了界面一侧的旧值，改为 Gameplay 一侧写属性再比；P1 空袭动画要 10 秒以上，sleep 6 改 12。
+
+| 假设 | 探针 | 结论 |
+|---|---|---|
+| H1 陆地 AirSlots=1 能载机、飞机随它走 | P1 | 通过（变体甲） |
+| H2 到飞行科技观测气球退出列表 | P2 | 通过；科技树卡片没看成 |
+| H3 市中心区域食物计入余粮 | P3 | 通过 |
+| H4 写属性后 `Plot:GetYield` 同步 | P3 | 不通过 |
+| H5 进口开关奢侈品宜居度与战略资源 | P4 | 部分：宜居度与铁通过；进口副本不可交易；种植园没测 |
+| H6 Gameplay 判开放边界 | A2 | 不通过（只有 UI 有） |
+| H8 `ChangeMovesRemaining`、`GetWorkerCount`、`GetPlotPurchaseCity` | A2 | 通过 |
+| H9 UI 读单位属性 | A2 | 通过 |
+| A1 去掉 +1 射程 | A1 | 不通过 |
+| H7、H10、H11 | — | 没测，不归 Step 0 |
+
+- P1：戈尔贡 `AirSlots=1`，双翼机换防目标含戈尔贡格；落格后随戈尔贡移动（31,15→30,13）；下回合空袭敌方战士伤害 93，之后仍在戈尔贡格；槽满后第二架 `CanStartOperation` 为 false；存读档后仍在；戈尔贡被消灭飞机一并消失。变体乙（Inactive 能力加 `ChangeAbilityCount`）槽位 1→2→1。
+- P2：授予飞行后戈尔贡可造、观测气球不可造，气球升级目标是戈尔贡；授予计算机后无人机对塞西尔仍不可造；换成 AI 读，戈尔贡不可造、无人机可造。百科页取代项仍显示「无人机」，说明文字是旧的。
+- P3：市中心区域、市中心地块、城市级三种加食物都当回合改变 Gameplay 余粮，粮库按新余粮增长，置 0 恢复；产出（PROD）城市产出当回合变，但 `Plot:GetYield` 在 Gameplay 一侧始终读旧值，UI 一侧当回合读新值。B 包的防滚雪球公式不能靠 Gameplay 的 `GetYield` 读已生效的位。
+- P4：丝绸、葡萄酒置 1 后首都宜居度 2→3，当回合生效、过回合不变、置 0 回落；Gameplay `GetResourceAmount` 读 0，UI 读 1；进口副本不在交易列表，铁在交易列表；开两回合铁储量 0→2→4，关掉后停住。对照 COFFEE 挂 AI 同样 +1。变体丁（`ChangeResourceAmount`）能被交易。
+- A1：`ChangeAbilityCount` 去不掉 +1 射程（授予后 nearRange 3，去掉后仍 3），+1 射程按 plan 写成底座常驻。
+- A2：Gameplay 的 PlayerDiplomacy 没有开放边界方法，UI 有；`PlayerResources` 的 Gameplay 只有 `ChangeResourceAmount`、`GetResourceAmount`、`HasResource`。
+- 引擎事实：Gameplay `SetTech` 后 UI 的本地玩家 `HasTech` 到下一回合才更新（`CanProduce` 当回合已更新）；UI 余粮与城市食物滞后一回合，宜居度读数与 UI `GetResourceAmount` 当回合就变。局 1 回合 1 卡死 10 分钟以上（`kRecieveMessage_AIProcessing`），反复切本地玩家后积压命令才一起执行，重开一局无此现象，原因没查清。
