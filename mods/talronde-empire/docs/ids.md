@@ -91,6 +91,7 @@
 | 增长停滞与每人口补粮修正、雪地冻土产出修正（16 条）、对应需求与需求组（仅 #71 内部使用） | `TSOD_TALRONDE_STASIS_*`、`REQ_TSOD_TALRONDE_STASIS_*`、`REQSET_TSOD_TALRONDE_STASIS_*` | #71 |
 | 认领与自动分配的界面文本、特质名「生命静滞」（英文 Life Suspension） | `LOC_TSOD_TALRONDE_STASIS_NAME`、`LOC_TSOD_TALRONDE_EGG_{CLAIM_NAME,CLAIM_DESCRIPTION,STOCK,HATCH,FAIL_EMPTY,PAUSED,AUTO_NAME,AUTO_ON_DESCRIPTION,AUTO_OFF_DESCRIPTION}`；图标占位 `ICON_TSOD_TALRONDE_EGG_CLAIM`、`ICON_TSOD_TALRONDE_EGG_AUTO`（#80，暂借官方图标） | #71 |
 | 龙使与纯血巨龙：形态能力 `ABILITY_TSOD_TALRONDE_DRAGON_FORM_ENVOY/_DRAGON`、时代战力能力 `ABILITY_TSOD_TALRONDE_DRAGON_ERA_{CLASSICAL,MEDIEVAL,RENAISSANCE,INDUSTRIAL,MODERN,INFORMATION}`、修正 `TSOD_TALRONDE_DRAGON_ENVOY_NO_ATTACK/_ENTER_LANDS`、`_DRAGON_FORM_IGNORE_TERRAIN/_MOVE`、`_DRAGON_ERA_<ERA>_STRENGTH`、`_STIM_STRENGTH`、`_STIM_MOVE`（均 #73 内部）；LOC 族 `LOC_ABILITY_TSOD_TALRONDE_DRAGON_FORM_*`、`LOC_TSOD_TALRONDE_DRAGON_*`、`LOC_TSOD_TALRONDE_STIM_*`；图标占位 `ICON_TSOD_TALRONDE_DRAGON_SWITCH`、`_STIM_INJECT`（#80）；新造英文词 Human Form、Dragon Form、Take Dragon Form、Take Human Form、Inject Enhancer | #73 |
+| 分部奢侈品副本：每种奢侈品一个专属资源 `RESOURCE_TSOD_TALRONDE_COPY_<奢侈品名>`（共 28 个，RESOURCECLASS_ARTIFACT，Happiness 4，Frequency 0，不进交易界面又给宜居度；由 `tools/gen_branch_copies.py` 生成 SQL 与文本）、`LOC_TSOD_TALRONDE_COPY_<名>_NAME`；外国拥有但没有副本的奢侈品（CINNAMON、CLOVES、COSMETICS、JEANS、PERFUME、TOYS 与塞西尔 POTION）跳过并写日志 | #72 |
 | 秘银分部：额外命令参数 `CityOwner`（SYNC_LEDGER）、事件 `TSOD_TALRONDE_ADD_BRANCH_UNIT`（运行时追加商人白名单，#73 并入用）、邻接 `TSOD_TALRONDE_VAULT_ENTERTAINMENT_GOLD`、`_VAULT_WATER_PARK_GOLD`、竞技场标记备选 `REQ_/REQSET_TSOD_TALRONDE_ARENA_COVERED`、`TSOD_TALRONDE_ARENA_COVER_AMENITY`（`ARENA_COVER_MODE=false` 时休眠）、历史时刻 `MOMENT_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT`、`MOMENT_BUILDING_TSOD_TALRONDE_EXTREME_ARENA`、界面 `TsoDTL_IG_UI_BranchActions`、`TsoDTL_IG_UI_Ledger`；英文名「Mithril Ledger」（秘银总账，自拟待定） | #72 |
 | 认领龙卵（城市按钮）与自动分配开关 | 命令 `TSOD_TALRONDE_CLAIM_EGG`、`TSOD_TALRONDE_SET_AUTO_CLAIM` | #71 |
 
@@ -229,7 +230,7 @@
 | Player | `TSOD_TALRONDE_LEDGER_TURN` | 保管费统计表最近一次由界面同步的回合；界面监听全部相关变化后经命令 `TSOD_TALRONDE_SYNC_LEDGER` 请求 Gameplay 写入，读档后仍在 | #72 | #72 |
 | Player | `TSOD_TALRONDE_DEBTS` | 债务账本条数；条目 `TSOD_TALRONDE_DEBTS_<i>`，编码见 §7.4 | #75 | #75 #72（账本） |
 | Player | `TSOD_TALRONDE_KEEP_ITEM_PLUS`、`TSOD_TALRONDE_KEEP_CAP_PLUS` | 保管金领袖加成：单件值加成与上限加成（安达尔玩家，取 `ANDAR_ITEM_PLUS`、`ANDAR_CAP_PLUS`）；nil 按 0 | #75 | #72（收入公式只有一份） |
-| Player | `TSOD_TALRONDE_BRANCH_OPEN`、`_BRANCH_NATIONS`、`_BRANCH_VAULTS`、`_BRANCH_REG`、`_BRANCH_SUMMARY`、`_BRANCH_UNITS`、`_BRANCH_COST`、`_KEEP_REMAINDER`、`_KEEP_TURN` | 秘银分部汇总：已开分部数、国家数、宝库数、登记串（`owner:city:x:y:luxuryIndex;…`）、界面汇总串（`owner,city,state,feeThousandths,ww,nw,gw,relic,artifact;…`，state 0 正常 1 交战 2 熄灯暂停）、商人白名单（`;NAME;NAME;`）、开设费用、保管金千分位余数与结算回合 | #72 | #72 |
+| Player | `TSOD_TALRONDE_BRANCH_OPEN`、`_BRANCH_NATIONS`、`_BRANCH_VAULTS`、`_BRANCH_REG`、`_BRANCH_SUMMARY`、`_BRANCH_UNITS`、`_BRANCH_COST`、`_KEEP_REMAINDER`、`_KEEP_TURN` | 秘银分部汇总：已开分部数、国家数、宝库数、登记串（`owner:city:x:y:copyIndex;…`，最后一段是副本资源的索引，不是真实奢侈品的索引，-1 表示没复制）、界面汇总串（`owner,city,state,feeThousandths,ww,nw,gw,relic,artifact;…`，state 0 正常 1 交战 2 熄灯暂停）、商人白名单（`;NAME;NAME;`）、开设费用、保管金千分位余数与结算回合 | #72 | #72 |
 | Player（外国） | `TSOD_TALRONDE_BRANCH_HOSTED` | 该玩家的城里被开设的分部数 | #72 | #72 |
 | Player | `TSOD_TALRONDE_HERAGOR_STACKS` | 人口积累阶数 | #76 | #76 |
 | Player | `TSOD_TALRONDE_MELITA_*` | 梅丽塔记录（英雄、身体、形态、充能、寿命等，键名由 #79 定） | #79 | #79 |
