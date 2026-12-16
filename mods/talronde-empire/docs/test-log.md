@@ -190,3 +190,39 @@
 **T31 账本：通过。** 发射栏第 9 个也是最后一个图标；窗口显示 2 座金库、剩余份额 1、分部 1、费用 100、每回合 4、分部行「伦敦（马普切）收取中 4」，下方卵库存、孵化、自动分配、增效剂、债务；读档后入口还在；本地玩家换成非塔尔隆德时按钮消失。观察：「巨作、遗物、文物统计：尚未同步」整局不变，因为 `LEDGER_TURN` 只在计数与存值不同时写入，全 0 时永远不写。
 
 **新引擎事实**：外国城市格上 `InitUnit` 返回 (-9999,-9999)；宣战把宣战方单位移出对方边界；`MakePeaceWith` 在 `CanMakePeaceWith` 为 false 时无效（战争第 11 回合起，19 回合仍 false，23 回合 true）；`TransferCity`（BY_GIFT）换城市编号并清空自定义属性，送出最后一座城会淘汰玩家；`Cities:Destroy` 在 Gameplay 可用，`CityRemovedFromMap` 稍后触发；`CreateIncompleteBuilding(idx, plot, 100)` 能放奇观，无地块的 `CreateBuilding` 对奇观无效；本规则集 `BUILDING_COLOSSEUM` 是世界奇观，计入保管费；换本地玩家后回合计数会前跳。
+
+### 第 8 轮 · 2026-12-16 · Linux 盒子 · #73 与 #74 集成，#72 AI 龙使追测
+
+构建：做法甲，仓库 HEAD 5dc0fe8（含 2705bfd），scratch modinfo 由 `.civ6proj` 生成，`--also b2076a79-…`；四条静态检查 0 错。盘古小图，槽 0 安达（人类）、槽 1 赫拉戈尔（AI 塔尔隆德）、槽 2 罗斯福、槽 3 维多利亚，玩到第 36 回合，读档一次。两局 Lua.log 无本 mod 运行时错误；Database、Modding 日志无 tsod 报错；UserInterface 只有缺图标 DataError（无美术）。证据（不入库）在盒子 `~/Workspace/acceptance-talronde-integ1/`。
+
+**#73 龙使：通过项**
+- 真按钮切形态：`unit 196608 is now a dragon (unit 262146, TYPE)`，龙→人形→龙均成功；血量保留（17→17）；人形态把 FORM_XP=15、FORM_PROMOS 存进属性；切换扣 1 点移动力；换型必得新编号。
+- 增效剂：真按钮注入，金币 634→594（40 金一条龙），到第 5 回合撤掉；再注入 3 条龙 120 金；生效期间按钮灰并写明截止回合；新造的龙约 3 秒后补挂；AI 在宣战且龙数 9（门槛 6）时自注入。
+- 外国领土：人形龙使在罗斯福领土内，切龙形键灰掉，红字原因；绕过界面直发请求被拒（`FOREIGN`）。宣战后放行沿用第 5 轮结论，未重测。
+- 开分部与白名单：玩家 `BRANCH_UNITS=;UNIT_TSOD_TALRONDE_MITHRIL_ENVOY;`；真按钮开分部，金币 1094→994。
+- 历史时刻：购买龙使触发「除了塔尔隆德谁还能创造出秘银龙使？」，换型 InitUnit 触发「…创造出纯血巨龙？」+4 时代得分；插图是占位图。
+- 生产与购买：给货币科技后 CanProduce 为 true，真 BUILD 与 PURCHASE 买到龙使，造价 220（同骑士）。
+
+**#73 缺陷与没观察到**
+- AI 30 回合内从不排龙使生产（有货币科技，只造开拓者、建造者、市场等）；龙使都是测试者给的。AI 每回合把多余龙使变龙、有份额时留 1 个，这部分正常。
+- AI 赫拉戈尔第 25 回合开分部后，龙使单位消失，日志没有 morph 或失败行；玩家的龙使开分部后单位还在。没追查。
+
+**#74 成年礼：通过项**
+- 解锁项目：无科技 CanProduce 为 false，给 TECH_INDUSTRIALIZATION 后 true；真 BUILD 入队，FinishProgress 完成触发 `CityProjectCompleted`；`player 0 starts the ceremony, sacrificed 30 eggs, monsters belong to player 63 (BARBARIAN)`。
+- 波次：启动后第 16、18、20、21 回合各 2 个共 4 波，第 23 回合 Boss 阶段 1，第 24 回合阶段 2；怪物属蛮族、带 ORDEAL 能力、会走向城；用真 MOVE_TO 攻击打死。
+- T10：时代 0 龙 28、Boss 39、Boss 的 STRENGTH_MODIFIER −1；无增效剂伤害 20 对 44，增效剂（+7）伤害 27 对 34，有效战力 35 对 39。
+- 奖励接线（T12 没验的部分）：结束后 `reward +30…, 8 modifiers`，首都生产 5→6.5、科研 3.5→4.546875，均乘 1.3；AI 献祭 3 枚卵得 +3%（4 个修正）。
+- 历史时刻（开始与结束各一，+4 时代得分）；通知槽 8 悬停文本正确；熄灯期间玩家龙卵来源为 0，结束后恢复。
+- 蛮族单位被使徒转化后收回：真 CONVERT_BARBARIANS，日志 `a converted … was taken back as unit …`，新单位仍属蛮族、坐标不变、伤害继承；原单位留 (-9999,-9999) 残记录。
+- 存读档（AI 熄灯中与人类 state=2）：state、wave、sacrifice、moment 标记、产出读数前后一致，不重刷波次，不二次授奖。
+- AI D14：条件满足后第一回合 `player 1 starts the ceremony, sacrificed 3 eggs`，开局保留 3 枚卵从第 2 回合到启动；Boss 两阶段、结束、奖励走通（用 Kill 代替真打）。
+
+**#74 缺陷与没观察到**
+- 通知槽 9（结束）没在通知栏观察到，Finish 里的 Notify 没报错；直接 SendNotification(USER_DEFINED_9) 能显示。文案固定写「赫拉戈尔答」，玩家是安达尔时也如此。
+- 日志行含 `%` 被当格式符，奖励那行显示成 `reward +300000000140FFA158roduction`。
+- 熄灯中怪物生成的 Boss 出场即 damage 11，没查原因。
+- 没测：恩雅拒绝成年礼、人类熄灯中途存读档、通知槽 9 的真实触发、熄灯期间分部收益与溢出转化暂停。
+
+**#72 AI 龙使移动（2705bfd）**：通过。龙使从 (36,36) 走向 P5 首都领土内格 (33,20)，日志每回合 `ordered from … to …`，没有 `envoy move failed`，即 RequestOperation MOVE_TO 路线可用；第 25 回合 `opened a branch in city 65536 of player 5`，次回合保管金到账。全程约 14 回合，开头每回合只走 1 格；AI 金币须 ≥ 100 且目标城有保管费才会被选，不足时 AiRound 静默返回。账本窗口计数非 0 时显示「第 27 回合同步」；全 0 时的情形没测。
+
+**新引擎事实**：Gameplay 里 `CityBuildQueue:CanProduce` 报 Not Implemented，只能在 UI 读；Gameplay `InitUnit` 造的单位能力补挂约延迟几秒；Lua.log 的 print 含 `%` 会乱码；`GetProperty` 取不到值返回「无值」而不是 nil，`tostring(p:GetProperty(k))` 报错，要加括号；`FinishProgress` 可直接完成队首建造项；进入外国领土时 AI 外交初见与各类弹窗会叠加挡回合。
