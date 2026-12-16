@@ -87,7 +87,9 @@
 | 城名 002–020（首都 001 在 §3.1；共 20 个，英文见 §7.1） | `LOC_CITY_NAME_TSOD_TALRONDE_002` 至 `_020` | #71 |
 | 市民名（只用原著层：纯血巨龙 001–008、圣龙公国龙裔 009–015，见 [names.md](names.md) §6） | `LOC_CITIZEN_NAME_TSOD_TALRONDE_001` 至 `_015` | #71 |
 | 欣喜若狂的需求与需求组（Lua 每回合在市中心地块写属性 `TSOD_TALRONDE_ECSTATIC`，修正读该标记；#78 引用） | `REQ_TSOD_TALRONDE_CITY_ECSTATIC`、`REQSET_TSOD_TALRONDE_CITY_ECSTATIC` | #71 |
-| 备用龙卵资源（`RESOURCECLASS_ARTIFACT`，只在项目需要 `PrereqResource` 门禁时建行；库存真值在玩家属性 `EGGS`） | `RESOURCE_TSOD_TALRONDE_EGG` | #71 |
+| 备用龙卵资源（未建：没有项目需要 `PrereqResource` 门禁；库存真值在玩家属性 `EGGS`，需要时再建） | `RESOURCE_TSOD_TALRONDE_EGG` | #71 |
+| 增长停滞与每人口补粮修正、雪地冻土产出修正（16 条）、对应需求与需求组（仅 #71 内部使用） | `TSOD_TALRONDE_STASIS_*`、`REQ_TSOD_TALRONDE_STASIS_*`、`REQSET_TSOD_TALRONDE_STASIS_*` | #71 |
+| 认领与自动分配的界面文本、特质名「生命静滞」（英文 Life Suspension） | `LOC_TSOD_TALRONDE_STASIS_NAME`、`LOC_TSOD_TALRONDE_EGG_{CLAIM_NAME,CLAIM_DESCRIPTION,STOCK,HATCH,FAIL_EMPTY,PAUSED,AUTO_NAME,AUTO_ON_DESCRIPTION,AUTO_OFF_DESCRIPTION}`；图标占位 `ICON_TSOD_TALRONDE_EGG_CLAIM`、`ICON_TSOD_TALRONDE_EGG_AUTO`（#80，暂借官方图标） | #71 |
 | 认领龙卵（城市按钮）与自动分配开关 | 命令 `TSOD_TALRONDE_CLAIM_EGG`、`TSOD_TALRONDE_SET_AUTO_CLAIM` | #71 |
 
 ### 3.3 秘银宝库、极限竞技场与秘银分部（#72）
@@ -211,6 +213,10 @@
 | Player | `TSOD_TALRONDE_HATCH` | 孵化进度 | #71 | #71 #72（账本） |
 | Player | `TSOD_TALRONDE_FREE_EGG_TURN` | 上次保底产卵回合 | #71 | #71 |
 | Player | `TSOD_TALRONDE_AUTO_CLAIM` | 自动分配开关，0 或 1；开启后回合开始按权重分配库存 | #71 | #71 |
+| Player | `TSOD_TALRONDE_HATCH_FRAC` | 孵化进度的小数部分（百分之一，0–99；整数部分在 `HATCH`） | #71 | #71 |
+| Player | `TSOD_TALRONDE_HATCH_NEED` | H_HATCH 的镜像，供界面与账本读 | #71 | #71 #72（账本） |
+| Player | `TSOD_TALRONDE_OPENING_DONE`、`TSOD_TALRONDE_TURN_DONE` | 开局投放已做、本回合已处理（读档幂等） | #71 | #71 |
+| City | `TSOD_TALRONDE_FOUNDED_TURN`、`TSOD_TALRONDE_FLOOR_TURN` | 城归塔尔隆德的回合（溢出的城龄）、该城上次保底产卵回合 | #71 | #71 |
 | Player | `TSOD_TALRONDE_BRANCH_SHARES` | 剩余秘银分部份额（已建成秘银宝库数减已开分部数） | #72 | #72 |
 | Player | `TSOD_TALRONDE_STIM_UNTIL` | 增效剂到期回合 | #73 | #73 #72（账本） |
 | Player | `TSOD_TALRONDE_STIM_READY` | 增效剂冷却结束回合 | #73 | #73 #72（账本） |
