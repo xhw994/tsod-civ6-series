@@ -1,0 +1,100 @@
+-- Coming-of-Age Ceremony text: the project, the monsters and Boss phases, the Ordeal abilities, the two historic-moment carriers and the two notifications.
+-- Moment and notification wording is docs/dialogue-draft.md sections 5 and 6 (start: Authorization Command; end: Parting Words).
+
+INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
+VALUES
+    -- Project
+    ('zh_Hans_CN', 'LOC_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_NAME',       '成年礼'),
+    ('en_US',      'LOC_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_NAME',       'Coming-of-Age Ceremony'),
+    ('zh_Hans_CN', 'LOC_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_SHORT_NAME', '成年礼'),
+    ('en_US',      'LOC_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_SHORT_NAME', 'Coming-of-Age Ceremony'),
+    ('zh_Hans_CN', 'LOC_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_DESCRIPTION',
+     '塔尔隆德的国家项目，每位玩家限一次。完成时献祭库存的全部龙卵，全境进入熄灯：海外秘银分部收益、龙卵孵化与溢出宜居加成暂停。熄灯期间，失控神卫与元素畸变体分波出现，随后错乱之龙化身降临；它们不会撤退，也不会自行消失，直到被击杀。最后一个阶段被击杀后，熄灯解除，终局回报永久生效：全国城市的 [ICON_Production] 生产力与 [ICON_Science] 科技值随献祭的龙卵数提高，设有上限。'),
+    ('en_US',      'LOC_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_DESCRIPTION',
+     'A Talronde national project, once per player. On completion every Dragon Egg in stock is sacrificed and the nation goes dark: overseas Mithril Vault Branch income, Dragon Egg incubation and the overflow Amenity bonus are suspended. During the Polar Night Blackout the Uncontrolled Divine Guard and Elemental Aberrations arrive in waves, followed by the Avatar of the Dragon of Chaos; they never retreat and never vanish until they are killed. When the last phase falls, the blackout ends and the ceremony''s reward becomes permanent: [ICON_Production] Production and [ICON_Science] Science in every city rise with the number of eggs sacrificed, up to a cap.'),
+
+    -- Monsters
+    ('zh_Hans_CN', 'LOC_UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN_NAME',        '失控神卫'),
+    ('en_US',      'LOC_UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN_NAME',        'Uncontrolled Divine Guard'),
+    ('zh_Hans_CN', 'LOC_UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN_DESCRIPTION',
+     '成年礼熄灯期间分波出现的怪群。战斗力随时代成长，以同时代的基准近战单位为准。不会撤退，也不会自行消失；使徒无法对其进行异教徒转化。'),
+    ('en_US',      'LOC_UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN_DESCRIPTION',
+     'A monster that arrives in waves during the Polar Night Blackout of the Coming-of-Age Ceremony. Its combat strength grows with the eras and follows the benchmark melee unit of the same era. It never retreats and never vanishes, and an Apostle cannot convert it.'),
+    ('zh_Hans_CN', 'LOC_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_NAME',    '元素畸变体'),
+    ('en_US',      'LOC_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_NAME',    'Elemental Aberration'),
+    ('zh_Hans_CN', 'LOC_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_DESCRIPTION',
+     '成年礼熄灯期间分波出现的怪群。战斗力随时代成长，以同时代的基准近战单位为准。不会撤退，也不会自行消失；使徒无法对其进行异教徒转化。'),
+    ('en_US',      'LOC_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_DESCRIPTION',
+     'A monster that arrives in waves during the Polar Night Blackout of the Coming-of-Age Ceremony. Its combat strength grows with the eras and follows the benchmark melee unit of the same era. It never retreats and never vanishes, and an Apostle cannot convert it.'),
+
+    -- Boss phases
+    ('zh_Hans_CN', 'LOC_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1_NAME',       '错乱之龙化身（第一阶段）'),
+    ('en_US',      'LOC_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1_NAME',       'Avatar of the Dragon of Chaos (Phase I)'),
+    ('zh_Hans_CN', 'LOC_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2_NAME',       '错乱之龙化身（第二阶段）'),
+    ('en_US',      'LOC_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2_NAME',       'Avatar of the Dragon of Chaos (Phase II)'),
+    ('zh_Hans_CN', 'LOC_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3_NAME',       '错乱之龙化身（第三阶段）'),
+    ('en_US',      'LOC_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3_NAME',       'Avatar of the Dragon of Chaos (Phase III)'),
+    ('zh_Hans_CN', 'LOC_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1_DESCRIPTION',
+     '成年礼的终极敌人，分阶段降临。当前阶段被击杀后下一阶段出现，最后一个阶段被击杀后熄灯解除。每回合恢复生命，不会撤退，也不会自行消失。战斗力随时代成长，高于同时代的基准近战单位，也高于注入增效剂的纯血巨龙；使徒无法对其进行异教徒转化。'),
+    ('en_US',      'LOC_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1_DESCRIPTION',
+     'The final enemy of the Coming-of-Age Ceremony, arriving in phases. When one phase is killed the next appears, and when the last phase is killed the blackout ends. It recovers health every turn, never retreats and never vanishes. Its combat strength grows with the eras and stands above the benchmark melee unit of the same era and above a Pureblood Dragon under the Enhancer; an Apostle cannot convert it.'),
+    ('zh_Hans_CN', 'LOC_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2_DESCRIPTION',
+     '成年礼的终极敌人，分阶段降临。当前阶段被击杀后下一阶段出现，最后一个阶段被击杀后熄灯解除。每回合恢复生命，不会撤退，也不会自行消失。战斗力随时代成长，高于同时代的基准近战单位，也高于注入增效剂的纯血巨龙；使徒无法对其进行异教徒转化。'),
+    ('en_US',      'LOC_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2_DESCRIPTION',
+     'The final enemy of the Coming-of-Age Ceremony, arriving in phases. When one phase is killed the next appears, and when the last phase is killed the blackout ends. It recovers health every turn, never retreats and never vanishes. Its combat strength grows with the eras and stands above the benchmark melee unit of the same era and above a Pureblood Dragon under the Enhancer; an Apostle cannot convert it.'),
+    ('zh_Hans_CN', 'LOC_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3_DESCRIPTION',
+     '成年礼的终极敌人，分阶段降临。当前阶段被击杀后下一阶段出现，最后一个阶段被击杀后熄灯解除。每回合恢复生命，不会撤退，也不会自行消失。战斗力随时代成长，高于同时代的基准近战单位，也高于注入增效剂的纯血巨龙；使徒无法对其进行异教徒转化。'),
+    ('en_US',      'LOC_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3_DESCRIPTION',
+     'The final enemy of the Coming-of-Age Ceremony, arriving in phases. When one phase is killed the next appears, and when the last phase is killed the blackout ends. It recovers health every turn, never retreats and never vanishes. Its combat strength grows with the eras and stands above the benchmark melee unit of the same era and above a Pureblood Dragon under the Enhancer; an Apostle cannot convert it.'),
+
+    -- Abilities
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_NAME',               '试炼'),
+    ('en_US',      'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_NAME',               'Ordeal'),
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_DESCRIPTION',        '使徒的异教徒转化对其无效，纪律政策卡的反蛮族战斗力加成对其不起作用。不会撤退，也不会自行消失。'),
+    ('en_US',      'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_DESCRIPTION',        'An Apostle''s Heathen Conversion has no effect on it, and the Discipline policy''s combat bonus against barbarians does not help against it. It never retreats and never vanishes.'),
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_DISCIPLINE_NAME',    '抵消纪律加成'),
+    ('en_US',      'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_DISCIPLINE_NAME',    'Discipline Offset'),
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_DISCIPLINE_DESCRIPTION', '抵消纪律政策卡对蛮族单位的战斗力加成。'),
+    ('en_US',      'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_DISCIPLINE_DESCRIPTION', 'Cancels the combat bonus the Discipline policy gives against barbarian units.'),
+
+    -- Start moment carrier: Authorization Command
+    ('zh_Hans_CN', 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_NAME',        '授权指令'),
+    ('en_US',      'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_NAME',        'Authorization Command'),
+    ('zh_Hans_CN', 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_DESCRIPTION',
+     '龙神的视线投向洛伦的一瞬间，议长安达尔下达授权指令，欧米伽获得自由，成年礼开始。'),
+    ('en_US',      'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_DESCRIPTION',
+     'In the instant the Dragon God''s gaze turned toward Loren, Speaker Andar gave the authorization command, Omega was set free, and the Coming-of-Age Ceremony began.'),
+    ('zh_Hans_CN', 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_QUOTE',
+     '一百多万年来，塔尔隆德第一次完全消失在龙神的视线中。心灵王座大厅里，议长安达尔下达了授权指令：成年礼。'),
+    ('en_US',      'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_QUOTE',
+     'For the first time in over one million years, Talronde completely vanished from the Dragon God''s sight. In the hall of the Throne of the Mind, Speaker Andar gave the authorization command: Coming-of-age ceremony.'),
+    ('zh_Hans_CN', 'LOC_TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_NAME', '成年礼历史时刻：授权指令'),
+    ('en_US',      'LOC_TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_NAME', 'Coming-of-Age moment: Authorization Command'),
+
+    -- End moment carrier: Parting Words
+    ('zh_Hans_CN', 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_NAME',          '临别叮嘱'),
+    ('en_US',      'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_NAME',          'Parting Words'),
+    ('zh_Hans_CN', 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_DESCRIPTION',
+     '错乱之龙残骸里的光芒渐渐熄灭，龙神留下最后的叮嘱，赫拉戈尔答：「是，吾主。」'),
+    ('en_US',      'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_DESCRIPTION',
+     'The light in the wreckage of the Dragon of Chaos slowly went out; the Dragon God left a last counsel, and Heragor answered: "Yes, my Lord."'),
+    ('zh_Hans_CN', 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_QUOTE',
+     '赫拉戈尔默默地注视着那团漂浮在宇宙中的残骸，看着它深处的光芒逐渐熄灭。一个模模糊糊的声音在他意识深处响起：「从今往后……你们就要自己走了。」「外面的世界很危险，保护好自己。」「不要忘了偶尔回头看看……」每一句，赫拉戈尔都答：「是，吾主。」'),
+    ('en_US',      'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_QUOTE',
+     'Heragor watched in silence as that cluster of wreckage drifted in the universe, watched as the light deep within it gradually went out. A vague voice sounded in the depths of his consciousness: "From this day forth... you must walk on your own." "The world beyond is dangerous. Guard yourselves well." "Do not forget to glance back, every now and then..." To each, Heragor answered: "Yes, my Lord."'),
+    ('zh_Hans_CN', 'LOC_TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_NAME', '成年礼历史时刻：临别叮嘱'),
+    ('en_US',      'LOC_TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_NAME', 'Coming-of-Age moment: Parting Words'),
+
+    -- Notifications (USER_DEFINED_8 on start, USER_DEFINED_9 on completion)
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_RITE_START_SUMMARY', '授权指令'),
+    ('en_US',      'LOC_TSOD_TALRONDE_RITE_START_SUMMARY', 'Authorization Command'),
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_RITE_START_MESSAGE',
+     '议长下达授权指令，欧米伽获得自由。灯火熄灭，海外分部收益、龙卵孵化与溢出加成暂停。'),
+    ('en_US',      'LOC_TSOD_TALRONDE_RITE_START_MESSAGE',
+     'The Speaker issues the authorization command and Omega is freed. The lights go out; overseas branch income, Dragon Egg incubation and the overflow bonus are suspended.'),
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_RITE_END_SUMMARY',   '临别叮嘱'),
+    ('en_US',      'LOC_TSOD_TALRONDE_RITE_END_SUMMARY',   'Parting Words'),
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_RITE_END_MESSAGE',
+     '残骸深处的光芒熄灭，龙神留下最后的叮嘱，赫拉戈尔答：「是，吾主。」暂停的收益恢复，成礼回报永久生效。'),
+    ('en_US',      'LOC_TSOD_TALRONDE_RITE_END_MESSAGE',
+     'The light deep within the wreckage goes out. The Dragon God leaves a last counsel, and Heragor answers: "Yes, my Lord." Suspended income resumes and the ceremony''s rewards take effect permanently.');
