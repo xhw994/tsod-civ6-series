@@ -44,8 +44,10 @@ local function world(opts)
     print = function(...) if os.getenv('DRAGON_TEST_LOG') then real_print(...) end end
     W.gameEra, W.minors, W.nextUnit, W.blocked, W.addCalls, W.abilityMode = 3, {}, 100, {}, {}, opts.abilityMode == true
     GameInfo.Units = Stub.info_table({
-        { UnitType = ENVOY, Maintenance = 1 }, { UnitType = DRAGON, Maintenance = 4, PromotionClass = 'PROMOTION_CLASS_MELEE' }, { UnitType = 'UNIT_BUILDER' },
+        { UnitType = ENVOY, Maintenance = 1, PrereqTech = 'TECH_CURRENCY' },
+        { UnitType = DRAGON, Maintenance = 4, PromotionClass = 'PROMOTION_CLASS_MELEE', PrereqTech = 'TECH_CURRENCY' }, { UnitType = 'UNIT_BUILDER' },
     }, 'UnitType')
+    GameInfo.Technologies = Stub.info_table({ { TechnologyType = 'TECH_POTTERY' }, { TechnologyType = 'TECH_CURRENCY' } }, 'TechnologyType')
     local eras = {}
     for _, name in ipairs(ERA_NAMES) do table.insert(eras, { EraType = name }) end
     GameInfo.Eras = Stub.info_table(eras, 'EraType')
@@ -129,17 +131,20 @@ local function world(opts)
     return W
 end
 
--- Adds a player with a treasury, diplomacy, units and eras. opts: human, civ, gold, war (set of player ids), era (the player's own era).
+-- Adds a player with a treasury, diplomacy, units, techs and eras. opts: human, civ, gold, war (set of player ids), era (the player's own era), techs (set of tech types).
 local function add_player(W, id, opts)
     opts = opts or {}
     local p = W.player(id, opts.civ or CIV, LEADER, { human = opts.human })
-    p.gold, p.war, p.units, p.era = opts.gold or 0, opts.war or {}, {}, opts.era or 1
+    p.gold, p.war, p.units, p.era, p.techs = opts.gold or 0, opts.war or {}, {}, opts.era or 1, opts.techs or {}
     function p:IsBarbarian() return false end
     function p:GetTreasury()
         return { GetGoldBalance = function() return p.gold end, ChangeGoldBalance = function(_, delta) p.gold = p.gold + delta end }
     end
     function p:GetDiplomacy() return { IsAtWarWith = function(_, other) return p.war[other] == true end } end
     function p:GetEras() return { GetEra = function() return p.era end } end
+    function p:GetTechs()
+        return { HasTech = function(_, index) local row = GameInfo.Technologies[index]; return row ~= nil and p.techs[row.TechnologyType] == true end }
+    end
     function p:GetUnits()
         return {
             Members = function() local list = {}; for i, unit in ipairs(p.units) do list[i] = unit end; return ipairs(list) end,
@@ -623,6 +628,161 @@ test('ai (ability mode): a trained Dragon unit is a dragon form at once, and Env
     check_eq(W.Dragon.AiMorph(1), 0, 'no swap in ability mode')
     W.Dragon.ProcessTurn(1)
     check(not envoy.dead and #ai.units == 2, 'the Envoy stays')
+end)
+
+-- ---------------------------------------------------------------- AI supply
+
+-- An AI with the Currency tech and a capital at (3,3).
+local function supplied_ai(W, opts)
+    opts = opts or {}
+    local ai = add_player(W, opts.id or 1, { techs = opts.techs or { TECH_CURRENCY = true }, human = opts.human, gold = 100 })
+    if not opts.noCapital then W.city(ai, 1, 3, 3) end
+    return ai
+end
+
+local function capture_log()
+    local lines = {}
+    print = function(...) table.insert(lines, table.concat({ ... }, ' ')) end
+    return lines
+end
+
+test('ai supply: an AI that holds the tech is given one Envoy at its capital, free of charge', function()
+    local W = world()
+    W.gameEra = 0
+    local ai = supplied_ai(W)
+    local lines = capture_log()
+    check(W.Dragon.AiSupply(1), 'a unit was given')
+    check_eq(#ai.units, 1, 'one unit')
+    check(ai.units[1].typeName == ENVOY and ai.units[1].x == 3 and ai.units[1].y == 3, 'an Envoy on the capital tile')
+    check_eq(ai.gold, 100, 'no Gold taken')
+    check_eq(ai.props['TSOD_TALRONDE_AI_SUPPLY_TURN'], 5, 'the turn is stamped')
+    check_eq(#lines, 1, 'one log line')
+    check(lines[1]:find('AI player 1 was given unit', 1, true) ~= nil and lines[1]:find('units 1 of 3', 1, true) ~= nil, 'it names the count and the cap')
+end)
+
+test('ai supply: the tech is the one the Envoy unit needs; without it, and for another tech, nothing is given', function()
+    local W = world()
+    W.gameEra = 0
+    local none, other = supplied_ai(W, { id = 1, techs = {} }), supplied_ai(W, { id = 2, techs = { TECH_POTTERY = true } })
+    check(not W.Dragon.AiSupply(1) and not W.Dragon.AiSupply(2), 'no gift')
+    check_eq(#none.units + #other.units, 0, 'no unit')
+    check_eq(none.props['TSOD_TALRONDE_AI_SUPPLY_TURN'], nil, 'no stamp')
+    other.techs.TECH_CURRENCY = true
+    check(W.Dragon.AiSupply(2), 'with the Currency tech the gift comes')
+end)
+
+test('ai supply: one gift per interval of 12 turns, and the interval scales with the game speed', function()
+    local W = world()
+    W.gameEra = 5
+    local ai = supplied_ai(W)
+    check(W.Dragon.AiSupply(1), 'turn 5: the first gift')
+    for t = 6, 16 do
+        W.turn = t
+        check(not W.Dragon.AiSupply(1), 'turn ' .. t .. ': inside the interval')
+    end
+    W.turn = 17
+    check(W.Dragon.AiSupply(1), 'turn 17: twelve turns after the first')
+    check_eq(#ai.units, 2, 'two units in all')
+    local W2 = world({ speed = 150 })
+    W2.gameEra = 5
+    local ai2 = supplied_ai(W2)
+    check(W2.Dragon.AiSupply(1), 'slow speed: the first gift')
+    W2.turn = 22
+    check(not W2.Dragon.AiSupply(1), 'turn 22 is only 17 turns on (the interval is 18 at 150 percent)')
+    W2.turn = 23
+    check(W2.Dragon.AiSupply(1), 'turn 23: eighteen turns on')
+    check_eq(#ai2.units, 2, 'two units')
+end)
+
+test('ai supply: the cap is 3 plus 2 per game era, counts Envoys and Dragons together, and stops the gift', function()
+    local W = world()
+    local ai = supplied_ai(W)
+    for era, cap in pairs({ [0] = 3, [1] = 5, [3] = 9, [7] = 17 }) do
+        W.gameEra = era
+        check_eq(W.Dragon.SupplyCap(1), cap, 'cap in era ' .. era)
+    end
+    W.gameEra = 0
+    build(W, ai, ENVOY, 1, 1); build(W, ai, DRAGON, 2, 1); build(W, ai, DRAGON, 2, 2)
+    check(not W.Dragon.AiSupply(1), 'three units at cap 3: nothing')
+    check_eq(ai.props['TSOD_TALRONDE_AI_SUPPLY_TURN'], nil, 'and no stamp')
+    build(W, ai, 'UNIT_BUILDER', 4, 4)
+    check(not W.Dragon.AiSupply(1), 'other unit types do not count toward the cap, nor reduce it')
+    W.gameEra = 1
+    check(W.Dragon.AiSupply(1), 'the next era raises the cap to 5: a gift')
+    check(not W.Dragon.AiSupply(1), 'a second gift in the same turn is stopped by the interval')
+end)
+
+test('ai supply: a human player is never given a unit, and neither is a player without a capital', function()
+    local W = world()
+    W.gameEra = 0
+    local human = supplied_ai(W, { id = 0, human = true })
+    local homeless = supplied_ai(W, { id = 1, noCapital = true })
+    check(not W.Dragon.AiSupply(0), 'a human player')
+    check(not W.Dragon.AiSupply(1), 'no capital')
+    check_eq(#human.units + #homeless.units, 0, 'no unit')
+    check_eq(homeless.props['TSOD_TALRONDE_AI_SUPPLY_TURN'], nil, 'no stamp without a capital')
+    W.turn = 6
+    W.fire('GameEvents.PlayerTurnStarted', 0)
+    check_eq(#human.units, 0, 'the turn start gives a human player nothing either')
+end)
+
+test('ai supply: a blocked capital tile puts the unit on a free land tile next to it; no room at all is retried next turn', function()
+    local W = world()
+    W.gameEra = 0
+    local ai = supplied_ai(W)
+    W.blocked['3,3'] = true
+    check(W.Dragon.AiSupply(1), 'a gift')
+    local unit = ai.units[1]
+    check(unit ~= nil and math.max(math.abs(unit.x - 3), math.abs(unit.y - 3)) == 1, 'on a tile next to the capital')
+
+    local W2 = world()
+    W2.gameEra = 0
+    local ai2 = supplied_ai(W2)
+    local lines = capture_log()
+    W2.noRoom = true
+    check(not W2.Dragon.AiSupply(1), 'no room')
+    check_eq(ai2.props['TSOD_TALRONDE_AI_SUPPLY_TURN'], nil, 'not stamped, so the next turn retries')
+    check(lines[1] ~= nil and lines[1]:find('could not be given a unit', 1, true) ~= nil, 'the failure is logged')
+    W2.noRoom = false
+    W2.turn = 6
+    check(W2.Dragon.AiSupply(1), 'the retry works')
+end)
+
+test('ai supply: the turn start runs it once a turn, before the morph, and the Envoy given becomes a Dragon unless a branch share is held', function()
+    local W = world()
+    W.gameEra = 0
+    local ai = supplied_ai(W)
+    W.fire('GameEvents.PlayerTurnStarted', 1)
+    check_eq(#ai.units, 1, 'one unit')
+    check_eq(ai.units[1].typeName, DRAGON, 'it became a Dragon in the same turn start')
+    check_eq(ai.props[K.COUNT], 1, 'the dragon count is published')
+    W.fire('GameEvents.PlayerTurnStarted', 1)
+    check_eq(#ai.units, 1, 'the same turn again gives nothing more')
+
+    local W2 = world()
+    W2.gameEra = 0
+    local ai2 = supplied_ai(W2)
+    ai2.props['TSOD_TALRONDE_BRANCH_SHARES'] = 1
+    W2.fire('GameEvents.PlayerTurnStarted', 1)
+    check_eq(ai2.units[1].typeName, ENVOY, 'with a branch share the lowest-numbered Envoy stays human for the branch round')
+end)
+
+test('ai supply: ABILITY mode gives the Dragon unit, which is the one unit type there', function()
+    local W = world({ abilityMode = true })
+    W.gameEra = 0
+    local ai = supplied_ai(W)
+    check(W.Dragon.AiSupply(1), 'a gift')
+    check_eq(ai.units[1].typeName, DRAGON, 'the Dragon unit')
+    check_eq(ai.units[1].props[K.STATE], 1, 'an AI Dragon unit is a dragon form at once')
+end)
+
+test('ai supply: the three numbers sit in one block at the top of the script', function()
+    local source = read('src/Scripts/TsoDTL_Dragon.lua')
+    check(source:find('local AI_SUPPLY_INTERVAL = 12', 1, true) ~= nil, 'interval')
+    check(source:find('local AI_SUPPLY_CAP_BASE = 3', 1, true) ~= nil, 'cap base')
+    check(source:find('local AI_SUPPLY_CAP_PER_ERA = 2', 1, true) ~= nil, 'cap per era')
+    local _, uses = source:gsub('AI_SUPPLY_INTERVAL', '')
+    check_eq(uses, 3, 'the interval is written once and read once (plus its comment)')
 end)
 
 -- ---------------------------------------------------------------- Per turn and load

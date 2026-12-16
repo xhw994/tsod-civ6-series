@@ -59,6 +59,7 @@ local KEY_TURN_DONE = 'TSOD_TALRONDE_RITE_TURN'                -- player: turn o
 local KEY_AWAKENED = 'TSOD_TALRONDE_RITE_AWAKENED'             -- player: reward percent once attached, nil before
 local KEY_MOMENT_START = 'TSOD_TALRONDE_RITE_MOMENT_START'     -- player: 1 once the start moment was recorded
 local KEY_MOMENT_END = 'TSOD_TALRONDE_RITE_MOMENT_END'         -- player: 1 once the end moment was recorded
+local KEY_NOTICE_END = 'TSOD_TALRONDE_RITE_NOTICE_END'         -- player: 1 while the end notification waits for the next turn start
 local KEY_UNIT_RITE = 'TSOD_TALRONDE_RITE_UNIT'                -- unit: the Talronde player whose ceremony it belongs to
 local KEY_FACTION_PLAYER = 'TSOD_TALRONDE_RITE_FACTION'        -- game: player id of the dedicated faction
 
@@ -72,8 +73,9 @@ local m_UnlockTech = nil
 local m_NotifyStart, m_NotifyEnd = nil, nil
 local m_Killed = {}
 
+-- The engine reads the printed line as a format string, so every '%' is doubled.
 local function Log(text)
-    print('[TsoDTL] Rite: ' .. text)
+    print('[TsoDTL] Rite: ' .. (tostring(text):gsub('%%', '%%%%')))
 end
 
 local function GetNum(object, key)
@@ -504,17 +506,38 @@ end
 
 -- ---------------------------------------------------------------- Moments, notifications, reward
 
-local function Notify(playerID, notifyType, messageTag, summaryTag, x, y)
+local function NoticeCount(playerID)
+    local ok, list = pcall(function() return NotificationManager.GetList(playerID) end)
+    return ok and type(list) == 'table' and #list or nil
+end
+
+-- messageArg (optional) fills {1_...} of the message. The list size before and after is logged: a notification the engine swallowed shows as no growth.
+local function Notify(playerID, notifyType, messageTag, summaryTag, x, y, messageArg)
     local player = Players[playerID]
     if player == nil or not player:IsHuman() or notifyType == nil then
         return
     end
+    local before = NoticeCount(playerID)
     local ok, err = pcall(function()
-        NotificationManager.SendNotification(playerID, notifyType, Locale.Lookup(messageTag), Locale.Lookup(summaryTag), x, y)
+        local message = messageArg ~= nil and Locale.Lookup(messageTag, messageArg) or Locale.Lookup(messageTag)
+        NotificationManager.SendNotification(playerID, notifyType, message, Locale.Lookup(summaryTag), x, y)
     end)
     if not ok then
         Log('notification failed: ' .. tostring(err))
+        return
     end
+    Log('notification ' .. messageTag .. ' sent to player ' .. playerID .. ', list ' .. tostring(before) .. ' -> ' .. tostring(NoticeCount(playerID)))
+end
+
+-- The localized name of the player's leader, for the text that names who holds the ceremony.
+local function LeaderName(playerID)
+    local config = PlayerConfigurations[playerID]
+    local typeName = config ~= nil and config:GetLeaderTypeName() or nil
+    local row = typeName ~= nil and GameInfo.Leaders[typeName] or nil
+    if row ~= nil and row.Name ~= nil then
+        return Locale.Lookup(row.Name)
+    end
+    return tostring(typeName)
 end
 
 -- Creating and removing a carrier building in the capital records the official first-unique-building moment.
@@ -572,7 +595,7 @@ function Rite.ApplyAwakening(playerID)
             end
         end
     end
-    Log('player ' .. playerID .. ' reward +' .. percent .. '% production and science, ' .. attached .. ' modifiers')
+    Log('player ' .. playerID .. ' reward +' .. percent .. ' percent production and science, ' .. attached .. ' modifiers')
     return true
 end
 
@@ -646,7 +669,7 @@ function Rite.Start(playerID)
     return true
 end
 
--- The last Boss phase fell: the blackout lifts, the moment and the reward follow, and the stored state keeps them from repeating.
+-- The last Boss phase fell: the blackout lifts, the moment and the reward follow, the notification is queued for the next turn start, and the stored state keeps them from repeating.
 function Rite.Finish(playerID)
     local player = Players[playerID]
     if GetNum(player, KEY_RITE_STATE) ~= 1 then
@@ -655,11 +678,22 @@ function Rite.Finish(playerID)
     player:SetProperty(KEY_RITE_STATE, 2)
     player:SetProperty(KEY_RITE_BOSS, 0)
     WriteIds(player, {})
+    player:SetProperty(KEY_NOTICE_END, 1)
     Log('player ' .. playerID .. ' ends the ceremony')
     Rite.Resume(playerID)
+    return true
+end
+
+-- Runs at a turn start: a slot 9 notification sent from inside the Boss-kill event was not seen in the list (docs/test-log.md round 8).
+function Rite.DeliverEndNotice(playerID)
+    local player = Players[playerID]
+    if GetNum(player, KEY_NOTICE_END) ~= 1 then
+        return false
+    end
+    player:SetProperty(KEY_NOTICE_END, 0)
     local capital = FindCapital(player)
     if capital ~= nil then
-        Notify(playerID, m_NotifyEnd, 'LOC_TSOD_TALRONDE_RITE_END_MESSAGE', 'LOC_TSOD_TALRONDE_RITE_END_SUMMARY', capital:GetX(), capital:GetY())
+        Notify(playerID, m_NotifyEnd, 'LOC_TSOD_TALRONDE_RITE_END_MESSAGE', 'LOC_TSOD_TALRONDE_RITE_END_SUMMARY', capital:GetX(), capital:GetY(), LeaderName(playerID))
     end
     return true
 end
@@ -754,6 +788,7 @@ function Rite.ProcessTurn(playerID)
     end
     Rite.Resume(playerID)
     if state == 2 then
+        Rite.DeliverEndNotice(playerID)
         return
     end
     for _, major in ipairs(PlayerManager.GetAliveMajors()) do
@@ -761,6 +796,7 @@ function Rite.ProcessTurn(playerID)
     end
     Rite.Advance(playerID)
     if GetNum(player, KEY_RITE_STATE) ~= 1 then
+        Rite.DeliverEndNotice(playerID)
         return
     end
     if WaveDue(player, turn) then

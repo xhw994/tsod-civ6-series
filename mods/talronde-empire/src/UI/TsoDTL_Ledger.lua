@@ -54,8 +54,9 @@ local m_Sent = {}             -- "owner:city" -> last request this turn, "turn:g
 local m_StampTurn = -1        -- the turn a request that stamps LEDGER_TURN last went out; a city report stamps it too
 local m_LogCount = {}
 
+-- The engine reads the printed line as a format string, so every '%' is doubled.
 local function Log(text)
-    print('[TsoDTL] Ledger UI: ' .. text)
+    print('[TsoDTL] Ledger UI: ' .. (tostring(text):gsub('%%', '%%%%')))
 end
 
 -- One line per event for the first few firings: Lua.log then shows which events exist and when they fire.

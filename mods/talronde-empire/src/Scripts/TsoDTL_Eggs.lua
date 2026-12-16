@@ -49,8 +49,9 @@ local Eggs = {}
 local m_TalrondeCivs = {}
 local m_EcstaticIndex = nil
 
+-- The engine reads the printed line as a format string, so every '%' is doubled.
 local function Log(text)
-    print('[TsoDTL] Eggs: ' .. text)
+    print('[TsoDTL] Eggs: ' .. (tostring(text):gsub('%%', '%%%%')))
 end
 
 local function GetNum(object, key)

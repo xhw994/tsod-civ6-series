@@ -502,7 +502,7 @@
 | 描述 | 错乱之龙残骸里的光芒渐渐熄灭，龙神留下最后的叮嘱，赫拉戈尔答：「是，吾主。」 | The light in the wreckage of the Dragon of Chaos slowly went out; the Dragon God left a last counsel, and Heragor answered: "Yes, my Lord." |
 | 面板正文 | 赫拉戈尔**默默地注视着那团漂浮在宇宙中的残骸，看着它深处的光芒逐渐熄灭**。一个模模糊糊的声音在他意识深处响起：「**从今往后……你们就要自己走了。**」「**外面的世界很危险，保护好自己。**」「**不要忘了偶尔回头看看……**」每一句，赫拉戈尔都答：「**是，吾主。**」 | Heragor **watched in silence as that cluster of wreckage drifted in the universe, watched as the light deep within it gradually went out**. A vague voice sounded in the depths of his consciousness: "**From this day forth... you must walk on your own.**" "**The world beyond is dangerous. Guard yourselves well.**" "**Do not forget to glance back, every now and then...**" To each, Heragor answered: "**Yes, my Lord.**" |
 | 通知摘要（USER_DEFINED_9） | 临别叮嘱 | Parting Words |
-| 通知正文 | 残骸深处的光芒熄灭，龙神留下最后的叮嘱，赫拉戈尔答：「是，吾主。」暂停的收益恢复，成礼回报永久生效。 | The light deep within the wreckage goes out. The Dragon God leaves a last counsel, and Heragor answers: "Yes, my Lord." Suspended income resumes and the ceremony's rewards take effect permanently. |
+| 通知正文 | 残骸深处的光芒熄灭，龙神留下最后的叮嘱，{1_LeaderName}答：「是，吾主。」暂停的收益恢复，成礼回报永久生效。 | The light deep within the wreckage goes out. The Dragon God leaves a last counsel, and {1_LeaderName} answers: "Yes, my Lord." Suspended income resumes and the ceremony's rewards take effect permanently. |
 | 原句 | M18 M14 M16 M17 M15：「默默地注视着那团漂浮在宇宙中的残骸，看着它深处的光芒逐渐熄灭」（叙述，卷5，第1033章，67行）；「从今往后……你们就要自己走了。」（68行）；「外面的世界很危险，保护好自己。」（70行）；「不要忘了偶尔回头看看……」（72行）；赫拉戈尔「是，吾主。」（69、71、73、75行） |  |
 
 嵌入官方句式的读法：「临别叮嘱」体现出了我们的价值观和先进性，人民十分自豪。 / Our people take pride in Parting Words, which reflects our values and priorities.
@@ -516,7 +516,9 @@
 | 始-A（选定） | USER_DEFINED_8（启动） | 授权指令 | 议长下达授权指令，欧米伽获得自由。灯火熄灭，海外分部收益、龙卵孵化与溢出加成暂停。 | Authorization Command | The Speaker issues the authorization command and Omega is freed. The lights go out; overseas branch income, Dragon Egg incubation and the overflow bonus are suspended. |
 | 始-B（备查） | USER_DEFINED_8（启动） | 准备好了 | 龙神问：「你们准备好了么？」赫拉戈尔答：「是的，吾主。」成年礼开始，海外分部收益、龙卵孵化与溢出加成暂停。 | Ready | The Dragon God asks: "Are you ready?" Heragor answers: "Yes, my Lord." The ceremony begins; overseas branch income, Dragon Egg incubation and the overflow bonus are suspended. |
 | 始-C（备查） | USER_DEFINED_8（启动） | 熄灯 | 灯火熄灭，大护盾消散。成年礼开始：海外秘银分部收益、龙卵孵化与溢出宜居加成暂停。 | Polar Night Blackout | The lights go out and the Great Shield fades. The Coming-of-Age Ceremony begins: overseas Mithril Vault Branch income, Dragon Egg incubation and the overflow-amenity bonus are suspended. |
-| 终 | USER_DEFINED_9（完成） | 临别叮嘱 | 残骸深处的光芒熄灭，龙神留下最后的叮嘱，赫拉戈尔答：「是，吾主。」暂停的收益恢复，成礼回报永久生效。 | Parting Words | The light deep within the wreckage goes out. The Dragon God leaves a last counsel, and Heragor answers: "Yes, my Lord." Suspended income resumes and the ceremony's rewards take effect permanently. |
+| 终 | USER_DEFINED_9（完成） | 临别叮嘱 | 残骸深处的光芒熄灭，龙神留下最后的叮嘱，{1_LeaderName}答：「是，吾主。」暂停的收益恢复，成礼回报永久生效。 | Parting Words | The light deep within the wreckage goes out. The Dragon God leaves a last counsel, and {1_LeaderName} answers: "Yes, my Lord." Suspended income resumes and the ceremony's rewards take effect permanently. |
+
+「终」行的 `{1_LeaderName}` 取举办成年礼的玩家的领袖名（安达尔 / 赫拉戈尔 / 恩雅），脚本用 `Locale.Lookup(tag, 领袖名)` 填入；时刻「临别叮嘱」的描述与面板正文是原著场景，仍写赫拉戈尔。
 
 「暂停的收益」对应 issue #74 的熄灯冻结：海外秘银分部收益、龙卵孵化、溢出宜居加成；具体冻结项以 [balance-analysis](balance-analysis.md) 为准。「成礼回报」对应终局爆发。
 

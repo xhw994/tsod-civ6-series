@@ -20,6 +20,7 @@ local K = {
     EGGS = 'TSOD_TALRONDE_EGGS', DRAGONS = 'TSOD_TALRONDE_DRAGON_COUNT', PHASE = 'TSOD_TALRONDE_RITE_PHASE', WAVE_TURN = 'TSOD_TALRONDE_RITE_WAVE_TURN',
     UNITS = 'TSOD_TALRONDE_RITE_UNITS', AWAKENED = 'TSOD_TALRONDE_RITE_AWAKENED', MOMENT_START = 'TSOD_TALRONDE_RITE_MOMENT_START',
     MOMENT_END = 'TSOD_TALRONDE_RITE_MOMENT_END', UNIT_RITE = 'TSOD_TALRONDE_RITE_UNIT', FACTION = 'TSOD_TALRONDE_RITE_FACTION',
+    NOTICE_END = 'TSOD_TALRONDE_RITE_NOTICE_END',
 }
 local HUMAN, AI, ENYA_ID, FOREIGN, BARB, FREE = 0, 1, 2, 3, 62, 63
 local PROJECT_INDEX, START_INDEX, END_INDEX = 1, 0, 1
@@ -136,8 +137,23 @@ local function world(opts)
     GameConfiguration = { GetGameSpeedType = function() return 0 end }
     Game.GetEras = function() return { GetCurrentEra = function() return W.gameEra end } end
     NotificationTypes = { USER_DEFINED_8 = 108, USER_DEFINED_9 = 109 }
-    NotificationManager = { SendNotification = function(pid, ntype, message, summary, x, y) table.insert(W.notes, { pid = pid, type = ntype, message = message, summary = summary, x = x, y = y }) end }
-    Locale = { Lookup = function(tag) return tag end }
+    NotificationManager = {
+        SendNotification = function(pid, ntype, message, summary, x, y) table.insert(W.notes, { pid = pid, type = ntype, message = message, summary = summary, x = x, y = y }) end,
+        GetList = function(pid) local list = {}; for _, note in ipairs(W.notes) do if note.pid == pid then table.insert(list, note) end end; return list end,
+    }
+    -- A tag looked up with arguments reads "TAG[arg1,arg2]", so a test sees which argument filled the text.
+    Locale = { Lookup = function(tag, ...)
+        local count = select('#', ...)
+        if count == 0 then return tag end
+        local args = {}
+        for i = 1, count do args[i] = tostring((select(i, ...))) end
+        return tag .. '[' .. table.concat(args, ',') .. ']'
+    end }
+    local leaders = {}
+    for _, name in ipairs({ 'ANDAR', 'HERAGOR', 'ENYA' }) do
+        table.insert(leaders, { LeaderType = 'LEADER_TSOD_TALRONDE_' .. name, Name = 'LOC_LEADER_TSOD_TALRONDE_' .. name .. '_NAME' })
+    end
+    GameInfo.Leaders = Stub.info_table(leaders, 'LeaderType')
 
     Map.GetPlotDistance = distance
     Map.GetPlotXYWithRangeCheck = function(x, y, dx, dy, range)
@@ -539,10 +555,14 @@ test('end: the last phase lifts the blackout, records the end moment, notifies s
     local created = 0
     for _, entry in ipairs(W.moments) do if entry == 'create:' .. END_INDEX then created = created + 1 end end
     check_eq(created, 1, 'the end carrier created once')
+    check_eq(#W.notes, 1, 'only the start notification so far: the end one waits for the next turn start')
+    check_eq(p.props[K.NOTICE_END], 1, 'the end notification is queued')
+    next_turn(W)
     check_eq(#W.notes, 2, 'start and end notifications')
     check_eq(W.notes[2].type, NotificationTypes.USER_DEFINED_9, 'slot 9')
-    check_eq(W.notes[2].message, 'LOC_TSOD_TALRONDE_RITE_END_MESSAGE', 'end message tag')
+    check_eq(W.notes[2].message, 'LOC_TSOD_TALRONDE_RITE_END_MESSAGE[LOC_LEADER_TSOD_TALRONDE_ANDAR_NAME]', 'end message tag, filled with the leader name')
     check_eq(W.notes[2].summary, 'LOC_TSOD_TALRONDE_RITE_END_SUMMARY', 'end summary tag')
+    check_eq(p.props[K.NOTICE_END], 0, 'the queue is empty again')
     check_eq(p.props[K.AWAKENED], 13, 'reward 13 percent')
     local set = attached_set(p)
     for _, yield in ipairs({ 'PRODUCTION', 'SCIENCE' }) do
@@ -550,6 +570,127 @@ test('end: the last phase lifts the blackout, records the end moment, notifies s
         for _, bit in ipairs({ 2, 16, 32, 64 }) do check_eq(set['TSOD_TALRONDE_AWAKENING_' .. yield .. '_' .. bit], nil, yield .. ' bit ' .. bit .. ' not attached') end
     end
     check_eq(#p.attached, 6, 'six modifiers in all')
+end)
+
+-- Captures what the script prints for the rest of the test; the next world() silences print again.
+local function capture_log()
+    local lines = {}
+    print = function(...) table.insert(lines, table.concat({ ... }, ' ')) end
+    return lines
+end
+
+local function count_lines(lines, text)
+    local n = 0
+    for _, line in ipairs(lines) do if line:find(text, 1, true) then n = n + 1 end end
+    return n
+end
+
+test('end notice: the text is filled with the name of the leader who holds the ceremony', function()
+    for _, name in ipairs({ 'ANDAR', 'HERAGOR', 'ENYA' }) do
+        local W = world()
+        W.config[HUMAN].GetLeaderTypeName = function() return 'LEADER_TSOD_TALRONDE_' .. name end
+        local p = W.players[HUMAN]
+        p.props[K.STATE] = 1
+        check(W.Rite.Finish(HUMAN), name .. ': the end is reached')
+        check_eq(#W.notes, 0, name .. ': nothing is sent inside the call that ends the ceremony')
+        next_turn(W)
+        check_eq(#W.notes, 1, name .. ': one notification at the next turn start')
+        check_eq(W.notes[1].message, 'LOC_TSOD_TALRONDE_RITE_END_MESSAGE[LOC_LEADER_TSOD_TALRONDE_' .. name .. '_NAME]', name .. ': the leader name fills the one tag')
+        check_eq(W.notes[1].type, NotificationTypes.USER_DEFINED_9, name .. ': slot 9')
+    end
+end)
+
+test('end notice: it is sent once, at the turn start, also when the ceremony ends inside that turn start', function()
+    local W = world()
+    local p = start(W, 3)
+    local boss = to_boss(W)
+    kill(W, boss, true)
+    next_turn(W)
+    check(standing_boss(W) ~= nil and standing_boss(W).typeName == BOSS[2], 'phase 2 stands')
+    check_eq(#W.notes, 1, 'only the start notification')
+    kill(W, standing_boss(W), true)
+    next_turn(W)
+    check_eq(p.props[K.STATE], 2, 'the turn start ended the ceremony')
+    check_eq(#W.notes, 2, 'and sent the end notification in the same turn start')
+    for _ = 1, 3 do next_turn(W) end
+    check_eq(#W.notes, 2, 'never again')
+end)
+
+test('end notice: a reload between the end and the next turn start keeps it queued and it is sent once', function()
+    local W, p = finish(nil, 5)
+    check_eq(#W.notes, 1, 'queued, not sent')
+    W.load()
+    W.fire('Events.LoadScreenClose')
+    check_eq(#W.notes, 1, 'the load in the same turn sends nothing yet')
+    check_eq(p.props[K.NOTICE_END], 1, 'still queued')
+    next_turn(W)
+    check_eq(#W.notes, 2, 'sent at the next turn start')
+    W.load()
+    W.fire('Events.LoadScreenClose')
+    next_turn(W)
+    check_eq(#W.notes, 2, 'not again after another load')
+end)
+
+test('end notice: an AI player empties the queue and nobody is notified', function()
+    local W = world()
+    local ai = add_ai(W, AI)
+    ai.props[K.STATE] = 1
+    check(W.Rite.Finish(AI), 'the AI ceremony ends')
+    check_eq(ai.props[K.NOTICE_END], 1, 'queued')
+    next_turn(W, { AI })
+    check_eq(ai.props[K.NOTICE_END], 0, 'emptied')
+    check_eq(#W.notes, 0, 'no notification for an AI')
+end)
+
+test('end notice: without a capital the queue is emptied and nothing is sent', function()
+    local W = world()
+    local p = W.players[HUMAN]
+    p.props[K.STATE] = 1
+    W.Rite.Finish(HUMAN)
+    p.cities, p.capital = {}, nil
+    next_turn(W)
+    check_eq(p.props[K.NOTICE_END], 0, 'emptied')
+    check_eq(#W.notes, 0, 'nothing to point at')
+end)
+
+test('notify: the log line gives the notification list size before and after, so a swallowed one shows as no growth', function()
+    local W = world()
+    local lines = capture_log()
+    start(W, 0)
+    check_eq(count_lines(lines, 'notification LOC_TSOD_TALRONDE_RITE_START_MESSAGE sent to player 0, list 0 -> 1'), 1, 'the start line')
+    NotificationManager.SendNotification = function() end
+    W.players[HUMAN].props[K.STATE] = 1
+    W.Rite.Finish(HUMAN)
+    next_turn(W)
+    check_eq(count_lines(lines, 'notification LOC_TSOD_TALRONDE_RITE_END_MESSAGE sent to player 0, list 1 -> 1'), 1, 'the end line shows no growth')
+end)
+
+test('notify: a failing send is logged and does not stop the turn; a missing list reads as nil', function()
+    local W = world()
+    local lines = capture_log()
+    NotificationManager.SendNotification = function() error('no list for you') end
+    start(W, 0)
+    check_eq(count_lines(lines, 'notification failed: '), 1, 'the failure is logged')
+    NotificationManager.SendNotification = function() end
+    NotificationManager.GetList = nil
+    W.players[HUMAN].props[K.STATE] = 1
+    W.Rite.Finish(HUMAN)
+    next_turn(W)
+    check_eq(count_lines(lines, 'sent to player 0, list nil -> nil'), 1, 'an unreadable list is logged as nil')
+end)
+
+test('log: the reward line has no percent sign, and a percent sign inside logged text is doubled for the engine', function()
+    local W = world()
+    local lines = capture_log()
+    local p = W.players[HUMAN]
+    p.props[K.SACRIFICE] = 13
+    function p:AttachModifierByID() error('bad 100%d') end
+    W.Rite.ApplyAwakening(HUMAN)
+    check_eq(count_lines(lines, 'reward +13 percent production and science'), 1, 'the reward line is spelled with the word percent')
+    local failed
+    for _, line in ipairs(lines) do if line:find('failed: ', 1, true) then failed = line end end
+    check(failed ~= nil and failed:find('100%%d', 1, true) ~= nil, 'the error text carries the doubled percent sign')
+    check_eq((failed or ''):gsub('%%%%', '%%'):match('100%%d') ~= nil, true, 'the engine reads it back as one percent sign')
 end)
 
 test('end: the reward is the sacrifice times SACRIFICE_YIELD_PER_EGG, capped at SACRIFICE_CAP', function()
@@ -645,6 +786,7 @@ end)
 
 test('load: a reload after the end attaches no second reward and records no second moment', function()
     local W, p = finish(nil, 10)
+    next_turn(W)
     local attached, moments, notes = #p.attached, #W.moments, #W.notes
     W.load()
     W.fire('Events.LoadScreenClose')

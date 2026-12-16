@@ -29,6 +29,7 @@ local STAND_RADIUS = 3               -- plots around a target city scanned for t
 local MAX_TARGET_TRIES = 3           -- target cities one AI envoy tries in one round
 local MAX_STALLS = 3                 -- orders in a row that leave an AI envoy where it was before its target city is dropped
 local AVOID_TURNS = 20               -- turns an AI envoy keeps away from a city it was dropped for
+local GOLD_LOG_INTERVAL = 10         -- turns between two "short of Gold" lines for one AI player
 
 local KEY_SHARES = 'TSOD_TALRONDE_BRANCH_SHARES'
 local KEY_BRANCH_OPEN = 'TSOD_TALRONDE_BRANCH_OPEN'            -- player: branches open
@@ -66,9 +67,12 @@ local m_CopyOf, m_IsCopy = nil, nil
 local m_SkipLogged = {}
 local m_Walk = {}                    -- "player:unit" -> the last walk order { city = "owner:id", x, y, stalls }; lost on load, which only restarts the count
 local m_Avoid = {}                   -- "player:unit" -> { ["owner:id"] = turn until which the city is dropped }
+local m_GoldLogged = {}              -- AI player -> turn of the last "short of Gold" line; lost on load
+local m_Envoys = {}                  -- AI player -> set of branch unit ids at the last round, for the removal log; lost on load
 
+-- The engine reads the printed line as a format string, so every '%' is doubled.
 local function Log(text)
-    print('[TsoDTL] Mithril: ' .. text)
+    print('[TsoDTL] Mithril: ' .. (tostring(text):gsub('%%', '%%%%')))
 end
 
 local function GetNum(object, key)
@@ -535,7 +539,7 @@ function Mithril.OpenBranch(playerID, unitID)
     pcall(function() UnitManager.FinishMoves(unit) end)
     Mithril.Maintain(playerID)
     Log('player ' .. playerID .. ' opened a branch in city ' .. city:GetID() .. ' of player ' .. ownerID .. ', luxury copy ' .. luxury
-        .. ', shares left ' .. GetNum(player, KEY_SHARES))
+        .. ', shares left ' .. GetNum(player, KEY_SHARES) .. ', unit ' .. unitID .. (player:GetUnits():FindID(unitID) ~= nil and ' stands' or ' is gone'))
     return 'OK'
 end
 
@@ -693,13 +697,38 @@ local function RunEnvoy(playerID, unit, turn)
     return 0
 end
 
+-- Remembers the AI's branch units so that the engine's removal of one is logged with its turn.
+local function RememberEnvoys(player)
+    local seen = {}
+    for _, unit in player:GetUnits():Members() do
+        local typeName = UnitTypeName(unit)
+        if typeName ~= nil and Mithril.UnitWhitelist[typeName] == true then
+            seen[unit:GetID()] = true
+        end
+    end
+    m_Envoys[player:GetID()] = seen
+end
+
 -- One round for an AI Talronde player: each branch unit opens a branch where it stands, or walks to the best target.
+-- Short of Gold with a share in hand, it logs one line per GOLD_LOG_INTERVAL turns.
 function Mithril.AiRound(playerID)
     local player = Players[playerID]
-    if player:IsHuman() or GetNum(player, KEY_SHARES) < 1 or player:GetTreasury():GetGoldBalance() < C_BRANCH_OPEN then
+    if player:IsHuman() then
+        return 0
+    end
+    RememberEnvoys(player)
+    if GetNum(player, KEY_SHARES) < 1 then
         return 0
     end
     local opened, turn = 0, Game.GetCurrentGameTurn()
+    local gold = player:GetTreasury():GetGoldBalance()
+    if gold < C_BRANCH_OPEN then
+        if m_GoldLogged[playerID] == nil or turn - m_GoldLogged[playerID] >= GOLD_LOG_INTERVAL then
+            m_GoldLogged[playerID] = turn
+            Log('AI player ' .. playerID .. ' opens no branch: Gold ' .. math.floor(gold) .. ' is below the fee ' .. C_BRANCH_OPEN .. ', shares ' .. GetNum(player, KEY_SHARES))
+        end
+        return 0
+    end
     for _, unit in player:GetUnits():Members() do
         local typeName = UnitTypeName(unit)
         if typeName ~= nil and Mithril.UnitWhitelist[typeName] == true and GetNum(player, KEY_SHARES) >= 1 then
@@ -707,6 +736,14 @@ function Mithril.AiRound(playerID)
         end
     end
     return opened
+end
+
+local function OnUnitRemovedFromMap(playerID, unitID)
+    local seen = m_Envoys[playerID]
+    if seen ~= nil and seen[unitID] then
+        seen[unitID] = nil
+        Log('branch unit ' .. unitID .. ' of player ' .. playerID .. ' left the map in turn ' .. Game.GetCurrentGameTurn())
+    end
 end
 
 -- ---------------------------------------------------------------- Extreme Arena marker (fallback)
@@ -873,6 +910,7 @@ Register(GameEvents, 'OnDistrictConstructed', OnDistrictConstructed)
 Register(GameEvents, 'CityConquered', OnCityChanged)
 Register(Events, 'CityRemovedFromMap', OnCityChanged)
 Register(Events, 'LoadScreenClose', OnLoadScreenClose)
+Register(Events, 'UnitRemovedFromMap', OnUnitRemovedFromMap)
 Register(GameEvents, EVENT_OPEN, OnOpenBranch)
 Register(GameEvents, EVENT_SYNC, OnSyncLedger)
 Register(GameEvents, EVENT_ADD_UNIT, Mithril.AddBranchUnit)

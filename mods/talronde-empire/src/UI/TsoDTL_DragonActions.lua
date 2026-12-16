@@ -44,8 +44,9 @@ local m_Moved = false
 local m_Signature = ''
 local m_SelectedFx = 0
 
+-- The engine reads the printed line as a format string, so every '%' is doubled.
 local function Log(text)
-    print('[TsoDTL] DragonActions: ' .. text)
+    print('[TsoDTL] DragonActions: ' .. (tostring(text):gsub('%%', '%%%%')))
 end
 
 local function PickIcon(names)

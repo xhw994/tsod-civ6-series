@@ -85,7 +85,7 @@ VALUES
     ('zh_Hans_CN', 'LOC_TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_NAME', '成年礼历史时刻：临别叮嘱'),
     ('en_US',      'LOC_TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_NAME', 'Coming-of-Age moment: Parting Words'),
 
-    -- Notifications (USER_DEFINED_8 on start, USER_DEFINED_9 on completion)
+    -- Notifications (USER_DEFINED_8 on start, USER_DEFINED_9 on completion; {1_LeaderName} is the leader who holds the ceremony)
     ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_RITE_START_SUMMARY', '授权指令'),
     ('en_US',      'LOC_TSOD_TALRONDE_RITE_START_SUMMARY', 'Authorization Command'),
     ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_RITE_START_MESSAGE',
@@ -95,6 +95,6 @@ VALUES
     ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_RITE_END_SUMMARY',   '临别叮嘱'),
     ('en_US',      'LOC_TSOD_TALRONDE_RITE_END_SUMMARY',   'Parting Words'),
     ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_RITE_END_MESSAGE',
-     '残骸深处的光芒熄灭，龙神留下最后的叮嘱，赫拉戈尔答：「是，吾主。」暂停的收益恢复，成礼回报永久生效。'),
+     '残骸深处的光芒熄灭，龙神留下最后的叮嘱，{1_LeaderName}答：「是，吾主。」暂停的收益恢复，成礼回报永久生效。'),
     ('en_US',      'LOC_TSOD_TALRONDE_RITE_END_MESSAGE',
-     'The light deep within the wreckage goes out. The Dragon God leaves a last counsel, and Heragor answers: "Yes, my Lord." Suspended income resumes and the ceremony''s rewards take effect permanently.');
+     'The light deep within the wreckage goes out. The Dragon God leaves a last counsel, and {1_LeaderName} answers: "Yes, my Lord." Suspended income resumes and the ceremony''s rewards take effect permanently.');

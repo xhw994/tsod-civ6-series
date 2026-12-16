@@ -1136,6 +1136,80 @@ test('AI round: a human player is never driven, and an AI without share or gold 
     check(u2.moved == nil and u2.ordered == nil, 'AI with no Vault not moved')
 end)
 
+-- ---------------------------------------------------------------- AI log lines
+
+test('AI round: short of Gold with a share in hand logs one line per ten turns, never otherwise', function()
+    local W, ai, host, city, unit = ai_scene()
+    ai.gold = 50
+    local lines = capture_log()
+    local function round(t) W.turn = t; W.fire('GameEvents.PlayerTurnStarted', 1) end
+    round(2)
+    check_eq(count_lines(lines, 'AI player 1 opens no branch: Gold 50 is below the fee 100, shares 1'), 1, 'the first round logs')
+    for t = 3, 11 do round(t) end
+    check_eq(count_lines(lines, 'opens no branch'), 1, 'nine more turns: still one line')
+    round(12)
+    check_eq(count_lines(lines, 'opens no branch'), 2, 'ten turns after the first line: the second')
+    round(13)
+    check_eq(count_lines(lines, 'opens no branch'), 2, 'and quiet again')
+    ai.gold = 99.5
+    round(22)
+    check(lines[#lines]:find('Gold 99 is below', 1, true) ~= nil, 'a fractional balance is shown rounded down')
+    ai.gold = 300
+    local before = count_lines(lines, 'opens no branch')
+    round(40)
+    check_eq(count_lines(lines, 'opens no branch'), before, 'enough Gold: no line')
+    check(unit.ordered ~= nil, 'and the round runs')
+end)
+
+test('AI round: no line without a share, for a human player, or for an AI that is not short', function()
+    local W = world()
+    local lines = capture_log()
+    local human = add_player(W, 0, { human = true, gold = 10 })
+    add_vaults(human, 1)
+    local noshare = add_player(W, 1, { gold = 10 })
+    local rich = add_player(W, 2, { gold = 500 })
+    add_vaults(rich, 1)
+    W.turn = 2
+    for id = 0, 2 do W.fire('GameEvents.PlayerTurnStarted', id) end
+    check_eq(count_lines(lines, 'opens no branch'), 0, 'none of the three logs it')
+    check_eq(noshare.gold, 10, 'scene check')
+end)
+
+test('open: the log line says whether the unit still stands after the branch opened', function()
+    local W, me, host, city, envoy = standard()
+    local lines = capture_log()
+    turn(W, 0, 2)
+    check_eq(W.Mithril.OpenBranch(0, 10), 'OK', 'opened')
+    check_eq(count_lines(lines, 'opened a branch in city 1 of player 5'), 1, 'one line')
+    check_eq(count_lines(lines, ', unit 10 stands'), 1, 'the envoy stands')
+    local W2, me2, host2, city2, envoy2 = standard()
+    local lines2 = capture_log()
+    UnitManager.FinishMoves = function(unit)
+        for i, other in ipairs(me2.units) do if other == unit then table.remove(me2.units, i) break end end
+    end
+    turn(W2, 0, 2)
+    check_eq(W2.Mithril.OpenBranch(0, 10), 'OK', 'opened')
+    check_eq(count_lines(lines2, ', unit 10 is gone'), 1, 'a unit the engine took away is reported as gone')
+end)
+
+test('AI round: an AI branch unit that leaves the map is logged once with its turn; other units and players are not', function()
+    local W, ai, host, city, unit = ai_scene({ x = 9, y = 9 })
+    local human = add_player(W, 0, { human = true })
+    add_unit(human, 40, ENVOY, 1, 1)
+    local lines = capture_log()
+    W.turn = 2
+    W.fire('GameEvents.PlayerTurnStarted', 1)
+    check_eq(count_lines(lines, 'opened a branch in city 1 of player 5'), 1, 'the AI opened a branch')
+    W.fire('Events.UnitRemovedFromMap', 1, 99)
+    W.fire('Events.UnitRemovedFromMap', 0, 40)
+    check_eq(count_lines(lines, 'left the map'), 0, 'an unknown unit and a human unit are not logged')
+    W.turn = 3
+    W.fire('Events.UnitRemovedFromMap', 1, 30)
+    check_eq(count_lines(lines, 'branch unit 30 of player 1 left the map in turn 3'), 1, 'the envoy leaving is logged')
+    W.fire('Events.UnitRemovedFromMap', 1, 30)
+    check_eq(count_lines(lines, 'left the map'), 1, 'only once')
+end)
+
 -- ---------------------------------------------------------------- other civilizations
 
 test('other civilizations: nothing is written for a player without the Talronde trait', function()

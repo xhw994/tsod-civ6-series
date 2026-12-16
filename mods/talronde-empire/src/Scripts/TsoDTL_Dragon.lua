@@ -23,6 +23,11 @@ local STIM_COOLDOWN = 10             -- standard-speed turns from the injection 
 local STIM_COST_PER_DRAGON = 40      -- Gold for each dragon-form unit
 local AI_STIM_MIN_DRAGONS = 6        -- D_min, balance-analysis section 5.2: dragon-form units an AI needs before it injects at war
 local AI_KEEP_ENVOYS = 1             -- 'TYPE' mode: Envoys an AI leaves in human form for opening branches while it holds a branch share
+-- The AI never queues the Envoy (a civilian), so it is given one: every AI_SUPPLY_INTERVAL standard-speed turns, once it holds the unit's tech,
+-- while its Envoys plus Dragons number fewer than AI_SUPPLY_CAP_BASE + AI_SUPPLY_CAP_PER_ERA x the game era index. Free of charge, never for a human player.
+local AI_SUPPLY_INTERVAL = 12
+local AI_SUPPLY_CAP_BASE = 3
+local AI_SUPPLY_CAP_PER_ERA = 2
 local SWITCH_MOVE_COST = 1           -- movement a form switch uses; the rest carries over
 
 local STATE_ENVOY, STATE_DRAGON = 0, 1
@@ -38,6 +43,7 @@ local KEY_DRAGON_COUNT = 'TSOD_TALRONDE_DRAGON_COUNT'      -- player: dragon-for
 local KEY_STIM_UNTIL = 'TSOD_TALRONDE_STIM_UNTIL'          -- player: the Enhancer lasts while the turn is below this
 local KEY_STIM_READY = 'TSOD_TALRONDE_STIM_READY'          -- player: the next injection is allowed from this turn
 local KEY_STIM_COST = 'TSOD_TALRONDE_STIM_COST'            -- player: Gold of the next injection, mirrored for the UI
+local KEY_SUPPLY_TURN = 'TSOD_TALRONDE_AI_SUPPLY_TURN'      -- player: turn of the last Envoy the AI was given
 local KEY_PARAMS = 'TSOD_TALRONDE_DRAGON_PARAMS'           -- player: "switch move cost;Enhancer turns;cooldown turns;Gold per dragon" at the current game speed, for the UI
 
 local EVENT_SWITCH = 'TSOD_TALRONDE_SWITCH_FORM'
@@ -49,8 +55,9 @@ local m_TalrondeCivs = {}
 local m_EraSteps = {}
 local m_Switching = false
 
+-- The engine reads the printed line as a format string, so every '%' is doubled.
 local function Log(text)
-    print('[TsoDTL] Dragon: ' .. text)
+    print('[TsoDTL] Dragon: ' .. (tostring(text):gsub('%%', '%%%%')))
 end
 
 local function GetNum(object, key)
@@ -95,6 +102,17 @@ end
 local function UnitTypeName(unit)
     local row = GameInfo.Units[unit:GetType()]
     return row ~= nil and row.UnitType or nil
+end
+
+local function FindCapital(player)
+    local cities = player:GetCities()
+    local capital = cities:GetCapitalCity()
+    if capital == nil and cities:GetCount() >= 1 then
+        for _, city in cities:Members() do
+            return city
+        end
+    end
+    return capital
 end
 
 -- ---------------------------------------------------------------- Game speed and era
@@ -515,6 +533,51 @@ function Dragon.AiMorph(playerID)
     return made
 end
 
+-- The cap of the supply: units an AI keeps before it is given no more.
+function Dragon.SupplyCap(playerID)
+    return AI_SUPPLY_CAP_BASE + AI_SUPPLY_CAP_PER_ERA * Dragon.EraIndex(playerID)
+end
+
+local function KnowsTech(player, typeName)
+    local row = GameInfo.Units[typeName]
+    local tech = row ~= nil and row.PrereqTech or nil
+    if tech == nil then
+        return false
+    end
+    local ok, has = pcall(function() return player:GetTechs():HasTech(GameInfo.Technologies[tech].Index) end)
+    return ok and has == true
+end
+
+-- An AI Talronde player is given one Envoy at its capital when the interval has passed since the last gift, it holds the tech and it is under the cap.
+-- A failed placement is retried next turn. Returns true when a unit was given.
+function Dragon.AiSupply(playerID)
+    local player = Players[playerID]
+    if player:IsHuman() then
+        return false
+    end
+    local typeName = FORM_MODE == 'TYPE' and ENVOY_TYPE or DRAGON_TYPE
+    if not KnowsTech(player, typeName) then
+        return false
+    end
+    local turn, last = Game.GetCurrentGameTurn(), player:GetProperty(KEY_SUPPLY_TURN)
+    if last ~= nil and turn - last < Dragon.Scale(AI_SUPPLY_INTERVAL) then
+        return false
+    end
+    local have, cap = #OwnForms(player), Dragon.SupplyCap(playerID)
+    local capital = have < cap and FindCapital(player) or nil
+    if capital == nil then
+        return false
+    end
+    local body = CreateBody(playerID, typeName, capital:GetX(), capital:GetY())
+    if body == nil then
+        Log('AI player ' .. playerID .. ' could not be given a unit near its capital')
+        return false
+    end
+    player:SetProperty(KEY_SUPPLY_TURN, turn)
+    Log('AI player ' .. playerID .. ' was given unit ' .. body:GetID() .. ' (' .. typeName .. '), units ' .. (have + 1) .. ' of ' .. cap)
+    return true
+end
+
 -- An AI Talronde player injects when it has enough dragon-form units and is at war.
 function Dragon.AiRound(playerID)
     local player = Players[playerID]
@@ -548,6 +611,7 @@ function Dragon.ProcessTurn(playerID)
         if refund > 0 then
             player:GetTreasury():ChangeGoldBalance(refund)
         end
+        Dragon.AiSupply(playerID)
         Dragon.AiMorph(playerID)
         Dragon.AiRound(playerID)
     end

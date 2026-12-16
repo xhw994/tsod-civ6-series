@@ -29,8 +29,9 @@ local m_Dirty = true
 local m_Moved = false
 local m_Signature = ''
 
+-- The engine reads the printed line as a format string, so every '%' is doubled.
 local function Log(text)
-    print('[TsoDTL] BranchActions: ' .. text)
+    print('[TsoDTL] BranchActions: ' .. (tostring(text):gsub('%%', '%%%%')))
 end
 
 local function PickIcon(names)
