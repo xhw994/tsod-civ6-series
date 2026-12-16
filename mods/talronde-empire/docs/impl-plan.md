@@ -182,7 +182,7 @@ LoadOrder 全部在 18000–18700 之内。LoadOrder 是动作的执行先后，
 | `CLAIM_EGG` | 城市按钮「认领龙卵」 | 城市编号 | #71 |
 | `SET_AUTO_CLAIM` | 自动分配开关 | 0 或 1 | #71 |
 | `OPEN_BRANCH` | 开设秘银分部 | 单位编号（目标城由单位所在格判定） | #72 |
-| `SYNC_LEDGER` | 界面回传保管费统计（`PlayerOperations.EXECUTE_SCRIPT`） | 城市编号与巨作、遗物、文物三个件数 | #72 |
+| `SYNC_LEDGER` | 界面回传保管费统计（`PlayerOperations.EXECUTE_SCRIPT`） | 城市编号与巨作、遗物、文物三个件数；或只带 `Stamp = 1` | #72 |
 | `SWITCH_FORM` | 秘银龙使与纯血巨龙互换 | 单位编号 | #73 |
 | `INJECT_STIMULANT` | 注入增效剂 | 无（玩家级） | #73 |
 | `MELITA_SWITCH_ENVOY`、`MELITA_SWITCH_DRAGON`、`MELITA_CAST_SKILL` | 梅丽塔切换形态与放特技 | 单位编号（特技另带目标坐标） | #79 |
@@ -206,7 +206,7 @@ LoadOrder 全部在 18000–18700 之内。LoadOrder 是动作的执行先后，
 Gameplay 读不到巨作、遗物、文物与旅游，只能在 UI 环境读（§6 P0）。流程：
 
 1. `UI/TsoDTL_Ledger.lua` 监听全部相关变化：巨作的创建与移动、遗物与文物的获得与转移、城市易手与新建；读档与回合开头各做一次全量重算作兜底。哪些事件真实存在、覆盖是否完整由实证项 X4 核实，覆盖不到的类别由全量重算补上并如实报告。
-2. 重算受影响的外国城的三个件数后，`UI.RequestPlayerOperation` → `PlayerOperations.EXECUTE_SCRIPT` 发 `TSOD_TALRONDE_SYNC_LEDGER`，只传城市编号与三个件数。
+2. 重算受影响的外国城的三个件数后，`UI.RequestPlayerOperation` → `PlayerOperations.EXECUTE_SCRIPT` 发 `TSOD_TALRONDE_SYNC_LEDGER`，只传城市编号与三个件数；没有可报的城市时发只带 `Stamp = 1` 的请求，只写 `LEDGER_TURN`。
 3. Gameplay 处理器重新校验（城市存在、不属于本玩家、件数为非负整数），覆盖写城市属性 `LEDGER_GW`、`LEDGER_RELIC`、`LEDGER_ARTIFACT`，并写玩家属性 `LEDGER_TURN`。同值覆盖写，不累加，多个客户端重复上报无害。
 4. 保管金结算只读这张表，不直接读界面；世界奇观与自然奇观的件数在 Gameplay 里直接数（城市建筑与地块特征），不进表。
 5. AI 塔尔隆德同样走这张表。UI 能否读到他国城的槽位、本地玩家不是塔尔隆德时是否仍会上报，属 X4 的判定项；覆盖不到的情形按 §4.5 的规矩出已测选项再请 Dylan 定。

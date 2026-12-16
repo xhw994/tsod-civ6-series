@@ -254,7 +254,7 @@
 | `TSOD_TALRONDE_CLAIM_EGG` | 城市按钮「认领龙卵」 | #71 |
 | `TSOD_TALRONDE_SET_AUTO_CLAIM` | 自动分配开关 | #71 |
 | `TSOD_TALRONDE_OPEN_BRANCH` | 开设秘银分部 | #72 |
-| `TSOD_TALRONDE_SYNC_LEDGER` | 界面把受影响城市的巨作、遗物、文物件数回传给 Gameplay，写入保管费统计表（`PlayerOperations.EXECUTE_SCRIPT`；只传城市编号与三个件数，规则在 Gameplay 里重新校验） | #72 |
+| `TSOD_TALRONDE_SYNC_LEDGER` | 界面把受影响城市的巨作、遗物、文物件数回传给 Gameplay，写入保管费统计表（`PlayerOperations.EXECUTE_SCRIPT`；只传城市编号与三个件数，规则在 Gameplay 里重新校验；一遍重算没有可报的城市时，发只带 `Stamp = 1` 的请求，只写 `LEDGER_TURN`） | #72 |
 | `TSOD_TALRONDE_SWITCH_FORM` | 秘银龙使与纯血巨龙互换 | #73 |
 | `TSOD_TALRONDE_INJECT_STIMULANT` | 注入增效剂 | #73 |
 | `TSOD_TALRONDE_MELITA_SWITCH_ENVOY`、`TSOD_TALRONDE_MELITA_SWITCH_DRAGON`、`TSOD_TALRONDE_MELITA_CAST_SKILL` | 梅丽塔切换形态与放特技 | #79 |
