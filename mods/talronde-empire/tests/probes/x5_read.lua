@@ -6,7 +6,7 @@
 -- Judge: part=bar backing >= stack + 116 (the backing covers the stack with our button in it); in the part=child rows the entry id LedgerButton comes after
 --   ReligionButton and GreatWorksButton (screenX increasing; ids as in the official LaunchBar.xml) and is not hidden. nomethod / noobj in a field means the
 --   tuner context cannot read it: use the probe's own part=place, part=resize and part=layout rows and the screenshot instead.
--- Output: TSODTL_PROBE x5 part=bar stack=.. backing=.. tile=.. shadow=.. children=..   part=child index=.. id=.. hidden=.. sizeX=.. screenX=..
+-- Output: TSODTL_PROBE x5 part=bar stack=.. backing=.. tile=.. shadow=.. children=..   part=child index=.. id=.. found=.. hidden=.. sizeX=.. screenX=..
 -- helpers repeated in every probe: the tuner sends one file at a time
 local TAG = "TSODTL_PROBE"
 local function fmt(v)
@@ -48,11 +48,11 @@ local stack = look("/InGame/LaunchBar/ButtonStack")
 emit("x5", "part", "bar", "stack", call(stack, "GetSizeX"), "backing", call(look("/InGame/LaunchBar/LaunchBacking"), "GetSizeX"),
     "tile", call(look("/InGame/LaunchBar/LaunchBackingTile"), "GetSizeX"), "shadow", call(look("/InGame/LaunchBar/LaunchBarDropShadow"), "GetSizeX"),
     "children", call(stack, "GetNumChildren"), "turn", Game.GetCurrentGameTurn())
-local n = call(stack, "GetNumChildren")
-if type(n) == "number" then
-    for i = 0, n - 1 do
-        local child = call(stack, "GetChildByIndex", i)
-        emit("x5", "part", "child", "index", i, "id", call(child, "GetID"), "hidden", call(child, "IsHidden"), "sizeX", call(child, "GetSizeX"),
-            "screenX", call(child, "GetScreenOffset"))
-    end
+-- the tuner context cannot enumerate the stack children (GetChildByIndex does not exist), so the known ids are looked up one by one;
+-- a button moved with ChangeParent answers under its own Context path (ours) or the LaunchBar paths (official ones)
+local ids = { "ScienceButton", "CultureButton", "GovernmentButton", "ReligionButton", "GreatPeopleButton", "GreatWorksButton", "LedgerButton" }
+for i, id in ipairs(ids) do
+    local child = look("/InGame/LaunchBar/ButtonStack/" .. id) or look("/InGame/LaunchBar/" .. id) or look("/InGame/TsoDTL_MithrilProbe_Launch/" .. id)
+    emit("x5", "part", "child", "index", i, "id", id, "found", child ~= nil, "hidden", call(child, "IsHidden"), "sizeX", call(child, "GetSizeX"),
+        "screenX", call(child, "GetScreenOffset"))
 end

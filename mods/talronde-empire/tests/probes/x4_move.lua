@@ -47,33 +47,43 @@ if cityA == nil or cityB == nil then
 else
     local bA, bB = cityA:GetBuildings(), cityB:GetBuildings()
     local src, dst
+    -- every candidate great work of the wanted kind is tried until city B has a free slot of the same slot type
+    -- (a relic can sit in the palace slot, which city B does not have)
+    local function freeSlotInB(slotType)
+        for info in GameInfo.Buildings() do
+            if bB:HasBuilding(info.Index) then
+                local n = bB:GetNumGreatWorkSlots(info.Index) or 0
+                for s = 0, n - 1 do
+                    if bB:GetGreatWorkSlotType(info.Index, s) == slotType and bB:GetGreatWorkInSlot(info.Index, s) == -1 then
+                        return { building = info.Index, slot = s }
+                    end
+                end
+            end
+        end
+    end
+    local seenAny = false
     for info in GameInfo.Buildings() do
-        if bA:HasBuilding(info.Index) then
+        if dst == nil and bA:HasBuilding(info.Index) then
             local n = bA:GetNumGreatWorkSlots(info.Index) or 0
             for s = 0, n - 1 do
                 local index = bA:GetGreatWorkInSlot(info.Index, s)
-                if src == nil and index ~= nil and index >= 0 then
+                if dst == nil and index ~= nil and index >= 0 then
                     local row = GameInfo.GreatWorks[bA:GetGreatWorkTypeFromIndex(index)]
                     local isRelic = row ~= nil and row.GreatWorkObjectType == "GREATWORKOBJECT_RELIC"
                     if isRelic == wantRelic then
-                        src = { building = info.Index, slot = s, index = index, slotType = bA:GetGreatWorkSlotType(info.Index, s) }
+                        seenAny = true
+                        local slotType = bA:GetGreatWorkSlotType(info.Index, s)
+                        local free = freeSlotInB(slotType)
+                        if free ~= nil then
+                            src = { building = info.Index, slot = s, index = index, slotType = slotType }
+                            dst = free
+                        end
                     end
                 end
             end
         end
     end
-    if src ~= nil then
-        for info in GameInfo.Buildings() do
-            if dst == nil and bB:HasBuilding(info.Index) then
-                local n = bB:GetNumGreatWorkSlots(info.Index) or 0
-                for s = 0, n - 1 do
-                    if dst == nil and bB:GetGreatWorkSlotType(info.Index, s) == src.slotType and bB:GetGreatWorkInSlot(info.Index, s) == -1 then
-                        dst = { building = info.Index, slot = s }
-                    end
-                end
-            end
-        end
-    end
+    if not seenAny then src = nil end
     if src == nil or dst == nil then
         emit("x4", "part", "move", "wantRelic", wantRelic, "err", src == nil and "nothing_in_a" or "no_free_slot_in_b")
     else

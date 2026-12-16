@@ -16,4 +16,7 @@ rows "TSODTL_PROBE x7 part=item"
 rows "TSODTL_PROBE x7 part=stock"
 echo "--- summary (harnessListed=0 and valid=true is the pass of T28)"
 rows "TSODTL_PROBE x7 part=summary"
+echo "--- amenities from luxuries per resource (removes the granted stock; run last)"
+run GameCore_Tuner x7_lux_by_class.lua 30 >/dev/null
+rows "TSODTL_PROBE x7b"
 echo "ui errors:"; uierrors || echo none

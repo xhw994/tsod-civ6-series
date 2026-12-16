@@ -179,6 +179,8 @@ local function Initialize()
     local ok, err = pcall(function() LuaEvents.LaunchBar_Resize.Add(OnLaunchBarResize) end)
     emit('place', 'mode', 'init', 'resizeListener', ok, 'err', ok and 'none' or tostring(err):sub(1, 50))
     pcall(function() Events.LoadGameViewStateDone.Add(function() m.placed, m.tries = false, 0 end) end)
+    -- a mod Context starts hidden and a hidden Context gets no update ticks
+    ContextPtr:SetHide(false)
     ContextPtr:SetUpdate(OnUpdate)
 end
 

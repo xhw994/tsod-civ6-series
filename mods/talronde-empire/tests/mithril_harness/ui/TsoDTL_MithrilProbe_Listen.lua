@@ -179,6 +179,8 @@ local function Initialize()
     pcall(function() LuaEvents.TSODTL_MithrilProbe_Cmd.Add(function(kind)
         Recount('luaevent' .. tostring(kind), kind == 2 and 'all' or (kind == 3 and 'print' or 'changed'))
     end) end)
+    -- a mod Context starts hidden and a hidden Context gets no update ticks
+    ContextPtr:SetHide(false)
     ContextPtr:SetUpdate(OnUpdate)
     emit('ui_listen', 'event', 'loaded', 'ok', true, 'localPlayer', Game.GetLocalPlayer(), 'localIsTalronde', IsTalronde(Game.GetLocalPlayer()))
 end
