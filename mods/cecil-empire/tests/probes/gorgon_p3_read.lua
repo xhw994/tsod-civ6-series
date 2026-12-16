@@ -53,6 +53,7 @@ local target = def.target == "center" and center or worked
 if target == nil then emit("step", "p3", "err", "no_worked_plot_run_setup", "kind", kind) return end
 local function snapshot(label)
     local g = city:GetGrowth()
+    setProp("TSODCE_P3_GP_SURPLUS", call(g, "GetFoodSurplus"))
     emit("step", label, "kind", kind, "turn", Game.GetCurrentGameTurn(), "propValue", target:GetProperty(def.key),
         "cityFood", city:GetYield(YieldTypes.FOOD), "surplus", call(g, "GetFoodSurplus"), "stock", call(g, "GetFood"),
         "centerFood", center:GetYield(YieldTypes.FOOD), "centerProd", center:GetYield(YieldTypes.PRODUCTION),

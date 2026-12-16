@@ -51,6 +51,7 @@ modinfo 与 SQL 改过就要关游戏、重新拷贝、重新启动（游戏只�
   局 B：P3
   局 C：P4
   每做完一项就 log > $E/<项名>.txt 存一份 Lua.log 原文，必要时 scrot -o $E/<名字>.png。
+  弹窗会挡回合：外交初见对话只认真鼠标（mousedown 与 mouseup 间隔 0.5 秒）；尤里卡、鼓舞弹窗点「继续」（993,656）；历史时刻面板按 Escape 关；回合不前进先截图看有没有弹窗。授予科技后界面一侧的 HasTech 要到下一回合才更新，gorgon_p2.lua 头行的 hasFlight 在授予当回合读到 false 是正常的。
 
 3 局 A
 
@@ -76,13 +77,14 @@ modinfo 与 SQL 改过就要关游戏、重新拷贝、重新启动（游戏只�
     sleep 3; $T run InGame $P/gorgon_p1_read.lua                     # 飞机 onGorgon=true 即变体甲成立
     $T run InGame $P/gorgon_p1_move.lua ; sleep 4 ; $T run InGame $P/gorgon_p1_read.lua      # ④ 戈尔贡走 2 格，飞机跟随
     $T run InGame $P/gorgon_turn.lua                                 # 过一回合（等 Lua.log 出现 step=begin 再继续）
-    $T run InGame $P/gorgon_p1_sortie.lua ; sleep 6 ; $T run InGame $P/gorgon_p1_read.lua    # ⑤ 出击并回到戈尔贡格
+    $T run InGame $P/gorgon_p1_sortie.lua ; sleep 12 ; $T run InGame $P/gorgon_p1_read.lua    # ⑤ 出击并回到戈尔贡格
     变体乙（#82 加载机位的做法也靠它，不论甲过不过都跑一次）：
     $T run GameCore_Tuner $P/gorgon_p1_variant_b.lua ; $T run InGame $P/gorgon_p1_read.lua   # 授予：airSlots 1 → 2
     $T run GameCore_Tuner $P/gorgon_p1_variant_b.lua ; $T run InGame $P/gorgon_p1_read.lua   # 收回：回到 1
     变体丙（甲不过时才跑）：$T run GameCore_Tuner $P/gorgon_p1_variant_c.lua ; $T run InGame $P/gorgon_p1_read.lua
     读档后飞机还在吗（只记录）：存档 → 回主菜单 → 读档（§6）后 $T run InGame $P/gorgon_p1_read.lua
     戈尔贡被消灭时飞机下场（只记录，最后做）：$T run GameCore_Tuner $P/gorgon_p1_kill.lua ; $T run InGame $P/gorgon_p1_read.lua
+  空袭动画要十秒以上，读得太早会看到敌人没掉血、飞机还有移动力。
   通过：变体甲全过（gorgonAirSlots=1、REBASE 目标含戈尔贡格、飞机落到戈尔贡格、跟随移动、出击后回到戈尔贡格），底座保持 AirSlots=1。不通过依次看乙、丙；全不通过走 issue §3.2 兜底，把读数原样回报。
 
   3.3 A1（同一局，P1 之后；每个文件跑三次：建场、去掉、还原）
@@ -105,7 +107,7 @@ modinfo 与 SQL 改过就要关游戏、重新拷贝、重新启动（游戏只�
     $T run GameCore_Tuner $P/gorgon_p3_read.lua                      # 下一次调用读
     $T run InGame $P/gorgon_p3_ui.lua                                # 粮库与余粮
     $T run InGame $P/gorgon_turn.lua                                 # 过一回合，Lua.log 出现 step=begin 后：
-    $T run GameCore_Tuner $P/gorgon_p3_read.lua ; $T run InGame $P/gorgon_p3_ui.lua          # 下一回合读；dStock 应等于上次的余粮
+    $T run GameCore_Tuner $P/gorgon_p3_read.lua ; $T run InGame $P/gorgon_p3_ui.lua          # 下一回合读；dStock 应等于 lastGpSurplus（界面一侧的余粮与城市食物要到下一回合才更新，别拿 lastSurplus 比）
     $T run GameCore_Tuner $P/gorgon_p3.lua                           # 置 0
     $T run GameCore_Tuner $P/gorgon_p3_read.lua ; $T run InGame $P/gorgon_p3_ui.lua          # 恢复
   通过：余粮 +4、粮库同幅度增长、置 0 恢复。DIST 通过就用市中心区域产出；不通过依次看 PLOT、CITY；PROD 一定跑，结果（同一段代码、下一次调用还是下一回合才变）写进 B 包契约。

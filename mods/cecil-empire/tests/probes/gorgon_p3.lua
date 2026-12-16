@@ -8,7 +8,8 @@
 -- gorgon_p3.lua again (OFF), gorgon_p3_read.lua.
 -- Output: [TsoDCE-P3] step=before|immediate|switch ... kind=.. propValue=.. cityFood=.. surplus=.. stock=.. centerFood=.. workedProd=..
 -- Pass (food kinds): after ON the surplus and cityFood are 4 higher, and the stock grows by the surplus per turn in gorgon_p3_ui.lua; after OFF they return.
--- Pass (PROD): workedProd is 2 higher; the lines say whether that appeared in the same call (immediate), the next call (read) or only next turn.
+-- Pass (PROD): cityProd is 2 higher and gorgon_p3_ui.lua shows workedProd 2 higher; the lines say whether that appeared in the same call (immediate), the next call (read) or only next turn.
+-- Gameplay Plot:GetYield (workedProd in this file) did not reflect the property modifier in the first live run; the city yield and the UI plot yield did.
 
 -- helpers repeated in every probe: the tuner sends one file at a time
 local TAG = "[TsoDCE-P3]"
@@ -59,6 +60,7 @@ local target = def.target == "center" and center or worked
 if target == nil then emit("step", "p3", "err", "no_worked_plot_run_setup", "kind", kind) return end
 local function snapshot(label)
     local g = city:GetGrowth()
+    setProp("TSODCE_P3_GP_SURPLUS", call(g, "GetFoodSurplus"))
     emit("step", label, "kind", kind, "turn", Game.GetCurrentGameTurn(), "propValue", target:GetProperty(def.key),
         "cityFood", city:GetYield(YieldTypes.FOOD), "surplus", call(g, "GetFoodSurplus"), "stock", call(g, "GetFood"),
         "centerFood", center:GetYield(YieldTypes.FOOD), "centerProd", center:GetYield(YieldTypes.PRODUCTION),
