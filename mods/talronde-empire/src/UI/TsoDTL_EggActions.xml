@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Context>
+  <!-- Two City Panel action buttons. Hidden until a city of a Talronde player is selected, then moved into the City Panel's action row; the stack below holds them only if that row cannot be found. -->
+  <Stack ID="FallbackStack" Anchor="C,B" Offset="0,180" StackGrowth="Right" Padding="2">
+    <Button ID="ClaimEggButton" Anchor="L,T" Size="44,53" Texture="UnitPanel_ActionButton" Hidden="1">
+      <Image ID="ClaimEggIcon" Anchor="C,C" Offset="0,-2" Size="38,38" Texture="UnitActions"/>
+    </Button>
+    <Button ID="AutoClaimButton" Anchor="L,T" Size="44,53" Texture="UnitPanel_ActionButton" Hidden="1">
+      <Image ID="AutoClaimIcon" Anchor="C,C" Offset="0,-2" Size="38,38" Texture="UnitActions"/>
+    </Button>
+  </Stack>
+</Context>
