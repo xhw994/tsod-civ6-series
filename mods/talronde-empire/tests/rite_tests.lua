@@ -833,12 +833,15 @@ end)
 
 -- ---------------------------------------------------------------- AI start (D14)
 
+-- The stock an AI keeps unclaimed, which is also the stock it needs to start (Eggs.lua AI_RESERVE_EGGS, Rite.lua AI_MIN_EGGS).
+local AI_MIN_EGGS = 3
+
 local function ai_world(opts)
     opts = opts or {}
     local W = world()
     local ai = add_ai(W, AI, { techs = opts.noTech and {} or { TECH_INDUSTRIALIZATION = true }, leader = opts.leader })
     ai.props[K.DRAGONS] = opts.dragons or 6
-    ai.props[K.EGGS] = opts.eggs or 0
+    ai.props[K.EGGS] = opts.eggs or AI_MIN_EGGS
     return W, ai
 end
 
@@ -864,9 +867,13 @@ test('AI: starting sends no notification and still records the start moment', fu
 end)
 
 test('AI: the stock threshold counts, a human and Enya never auto-start', function()
-    local W, ai = ai_world({ eggs = 3 })
+    local W, ai = ai_world({ eggs = AI_MIN_EGGS })
     check_eq(W.Rite.AiReady(AI), true, 'ready with the default threshold')
-    local strict = world({ switches = { ['local AI_MIN_EGGS = 0'] = 'local AI_MIN_EGGS = 5' } })
+    local short, shortAi = ai_world({ eggs = AI_MIN_EGGS - 1 })
+    check_eq(short.Rite.AiReady(AI), false, 'one egg short of the default threshold')
+    short.fire('GameEvents.PlayerTurnStarted', AI)
+    check_eq(shortAi.props[K.STATE] or 0, 0, 'the turn start does not begin the ceremony')
+    local strict = world({ switches = { ['local AI_MIN_EGGS = 3'] = 'local AI_MIN_EGGS = 5' } })
     local a = add_ai(strict, AI, { techs = { TECH_INDUSTRIALIZATION = true } })
     a.props[K.DRAGONS], a.props[K.EGGS] = 6, 4
     check_eq(strict.Rite.AiReady(AI), false, 'a stock below the threshold holds it back')
@@ -901,6 +908,14 @@ test('data: every name the script uses is defined in the SQL and every notificat
     end
     local icons = read('src/Icons/TsoDTL_Icons_Notifications.sql')
     check(icons:find("'ICON_NOTIFICATION_USER_DEFINED_8'", 1, true) ~= nil and icons:find("'ICON_NOTIFICATION_USER_DEFINED_9'", 1, true) ~= nil, 'both slot icons are defined')
+end)
+
+test('data: the AI start threshold equals the stock the Eggs script keeps back from auto-claim', function()
+    local rite = tonumber(read('src/Scripts/TsoDTL_Rite.lua'):match('local AI_MIN_EGGS = (%d+)'))
+    local eggs = tonumber(read('src/Scripts/TsoDTL_Eggs.lua'):match('local AI_RESERVE_EGGS = (%d+)'))
+    check(rite ~= nil and eggs ~= nil, 'both constants are found')
+    check_eq(rite, eggs, 'AI_MIN_EGGS in Rite.lua and AI_RESERVE_EGGS in Eggs.lua')
+    check_eq(rite, AI_MIN_EGGS, 'the value this file assumes')
 end)
 
 test('data: the script registers no custom notification type and no UI replacement', function()

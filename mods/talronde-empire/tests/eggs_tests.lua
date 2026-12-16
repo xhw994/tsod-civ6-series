@@ -8,6 +8,7 @@ local Stub = require('stub_engine')
 local real_print = print
 
 local CIV, LEADER = 'CIVILIZATION_TSOD_TALRONDE', 'LEADER_TSOD_TALRONDE_ANDAR'
+local ENYA = 'LEADER_TSOD_TALRONDE_ENYA'
 local ARENA = 'BUILDING_TSOD_TALRONDE_EXTREME_ARENA'
 local K = {
     EGGS = 'TSOD_TALRONDE_EGGS', HATCH = 'TSOD_TALRONDE_HATCH', FRAC = 'TSOD_TALRONDE_HATCH_FRAC',
@@ -40,8 +41,8 @@ local function world(opts)
     return W
 end
 
-local function add_player(W, id, human)
-    local p = W.player(id, CIV, LEADER, { human = human })
+local function add_player(W, id, human, leader)
+    local p = W.player(id, CIV, leader or LEADER, { human = human })
     local base = p.GetCities
     function p:GetCities()
         local c = base(self)
@@ -283,15 +284,85 @@ test('load: loading a saved game changes no stock, progress or timer, and a repe
     check_eq(num(p2, K.EGGS), saved.player[K.EGGS] + 1, 'the next turn goes on normally (national egg on turn 31)')
 end)
 
-test('auto-claim: an AI player claims its whole stock at turn start', function()
+-- The AI reserve, read from the script so that a retune keeps the tests meaningful; Rite.lua must hold the same value (tests/rite_tests.lua).
+local function reserve_of_script()
+    local file = assert(io.open(MOD_ROOT .. '/src/Scripts/TsoDTL_Eggs.lua', 'r'))
+    local text = file:read('*a')
+    file:close()
+    return assert(tonumber(text:match('local AI_RESERVE_EGGS = (%d+)')), 'AI_RESERVE_EGGS not found')
+end
+
+test('auto-claim: an AI keeps AI_RESERVE_EGGS eggs and claims the rest at turn start', function()
+    local reserve = reserve_of_script()
+    check_eq(reserve, 3, 'the D14 default reserve')
     local W = world()
     local ai = add_player(W, 0, false)
     local capital = add_city(W, ai, 1, 3, 3)
     local second = add_city(W, ai, 2, 6, 6)
-    ai:SetProperty(K.EGGS, 5)
+    ai:SetProperty(K.EGGS, reserve + 5)
     run_turns(W, 2, 2, 0)
-    check_eq(num(ai, K.EGGS), 0, 'stock claimed')
-    check_eq(capital.pop + second.pop, 3 + 1 + 5, 'every egg became a population')
+    check_eq(num(ai, K.EGGS), reserve, 'the reserve stays in the stock')
+    check_eq(capital.pop + second.pop, 3 + 1 + 5, 'the eggs above the reserve became population')
+end)
+
+test('auto-claim: an AI with a stock at or below the reserve claims nothing, and the reserve grows back each turn', function()
+    local reserve = reserve_of_script()
+    local W = world()
+    local ai = add_player(W, 0, false)
+    local capital = add_city(W, ai, 1, 3, 3)
+    run_turns(W, 2, 2, 0)
+    check_eq(num(ai, K.EGGS), 1, 'the opening egg is below the reserve and stays')
+    check_eq(capital.pop, 3, 'nothing was claimed')
+    ai:SetProperty(K.EGGS, reserve)
+    run_turns(W, 3, 3, 0)
+    check_eq(num(ai, K.EGGS), reserve, 'a stock equal to the reserve stays whole')
+    ai:SetProperty(K.EGGS, reserve + 1)
+    run_turns(W, 4, 4, 0)
+    check_eq(num(ai, K.EGGS), reserve, 'one egg above the reserve is claimed')
+    check_eq(capital.pop, 4, 'that egg became population')
+end)
+
+test('auto-claim: Enya keeps no reserve, since she never holds the Ceremony', function()
+    local W = world()
+    local enya = add_player(W, 0, false, ENYA)
+    local capital = add_city(W, enya, 1, 3, 3)
+    enya:SetProperty(K.EGGS, 5)
+    run_turns(W, 2, 2, 0)
+    check_eq(num(enya, K.EGGS), 0, 'the whole stock is claimed')
+    check_eq(capital.pop, 3 + 5, 'every egg became population')
+    local other = world()
+    local ai = add_player(other, 0, false, LEADER)
+    add_city(other, ai, 1, 3, 3)
+    ai:SetProperty(K.EGGS, 5)
+    run_turns(other, 2, 2, 0)
+    check(num(ai, K.EGGS) > 0, 'a non-Enya AI under the same setup keeps a reserve')
+end)
+
+test('auto-claim: a running Ceremony (state 1) and a finished one (state 2) release the reserve', function()
+    local reserve = reserve_of_script()
+    for _, state in ipairs({ 1, 2 }) do
+        local W = world()
+        local ai = add_player(W, 0, false)
+        local capital = add_city(W, ai, 1, 3, 3)
+        ai:SetProperty(K.EGGS, reserve + 2)
+        run_turns(W, 2, 2, 0)
+        check_eq(num(ai, K.EGGS), reserve, 'state 0: the reserve stays')
+        ai:SetProperty(K.RITE, state)
+        run_turns(W, 3, 3, 0)
+        check_eq(num(ai, K.EGGS), 0, 'state ' .. state .. ': the reserve is claimed too')
+        check_eq(capital.pop, 3 + reserve + 2, 'state ' .. state .. ': every egg became population')
+    end
+end)
+
+test('auto-claim: a human with the switch on keeps no reserve', function()
+    local W = world()
+    local p = add_player(W, 0, true)
+    local capital = add_city(W, p, 1, 3, 3)
+    W.fire('GameEvents.TSOD_TALRONDE_SET_AUTO_CLAIM', 0, { Value = 1 })
+    p:SetProperty(K.EGGS, 4)
+    run_turns(W, 2, 2, 0)
+    check_eq(num(p, K.EGGS), 0, 'the whole stock is claimed')
+    check_eq(capital.pop, 3 + 4, 'every egg became population')
 end)
 
 test('auto-claim: weights favour the capital, low population and higher Amenities', function()

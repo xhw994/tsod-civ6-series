@@ -39,8 +39,9 @@ local BOSS_PHASES = 2                -- Boss phases, one unit type each (at most
 local BOSS_HEAL = 10                 -- health the Boss recovers each turn
 local SACRIFICE_YIELD_PER_EGG_PCT = 100   -- SACRIFICE_YIELD_PER_EGG 1.0, in hundredths: reward percent for each sacrificed egg
 local SACRIFICE_CAP = 50             -- reward percent ceiling
--- An AI Talronde starts the ceremony when both thresholds hold (D14 default). AI_MIN_EGGS reads the stock after the AI's own auto-claim, which empties it, so 0 is the only value that can hold.
-local AI_MIN_EGGS = 0
+-- An AI Talronde starts the ceremony when both thresholds hold (D14 default). AI_MIN_EGGS equals AI_RESERVE_EGGS in Scripts/TsoDTL_Eggs.lua,
+-- the stock an AI's auto-claim leaves unclaimed until the ceremony starts; a larger value could never hold.
+local AI_MIN_EGGS = 3
 local AI_MIN_DRAGONS = 6             -- D_min, balance-analysis section 5.2: dragon-form units
 -- Where monsters appear: free land this many tiles from a city, widened once if that ring is full.
 local SPAWN_RING_MIN, SPAWN_RING_MAX, SPAWN_RING_WIDE = 2, 4, 7

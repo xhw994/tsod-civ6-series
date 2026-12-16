@@ -4,6 +4,7 @@
 
 local CIV_TRAIT = 'TRAIT_CIVILIZATION_TSOD_TALRONDE'
 local ARENA_BUILDING = 'BUILDING_TSOD_TALRONDE_EXTREME_ARENA'
+local ENYA_LEADER = 'LEADER_TSOD_TALRONDE_ENYA'
 
 -- Parameters, docs/balance-analysis.md section 6. Turn counts are standard-speed values and are scaled by game speed.
 -- GROWTH_STOP_PCT and FOOD_PER_POP are data modifiers in Core/TsoDTL_CivTrait.sql, not script values.
@@ -25,6 +26,8 @@ local AUTO_WEIGHT_LOW_POP = 4
 local AUTO_WEIGHT_AMENITY = 1
 local AUTO_AMENITY_MIN, AUTO_AMENITY_MAX = -4, 8
 local MAX_AUTO_CLAIMS = 200          -- guard against a runaway loop
+-- Eggs an AI keeps unclaimed until its Ceremony starts. Equals AI_MIN_EGGS in Scripts/TsoDTL_Rite.lua (tests/rite_tests.lua checks it).
+local AI_RESERVE_EGGS = 3
 
 local KEY_EGGS = 'TSOD_TALRONDE_EGGS'
 local KEY_HATCH = 'TSOD_TALRONDE_HATCH'                -- whole hatching progress; the hundredths are in KEY_HATCH_FRAC
@@ -92,6 +95,21 @@ end
 
 local function IsPaused(player)
     return GetNum(player, KEY_RITE_STATE) == 1
+end
+
+-- Same test as Rite.lua: the leader type that REQ_TSOD_TALRONDE_NOT_ENYA matches.
+local function IsEnya(playerID)
+    local config = PlayerConfigurations[playerID]
+    return config ~= nil and config:GetLeaderTypeName() == ENYA_LEADER
+end
+
+-- Eggs that auto-assignment leaves in the stock: AI_RESERVE_EGGS for an AI that is not Enya while its Ceremony has not begun.
+-- A human, Enya, a running Ceremony (state 1) and a finished one (state 2) keep nothing back.
+local function ReservedEggs(player)
+    if player:IsHuman() or IsEnya(player:GetID()) or GetNum(player, KEY_RITE_STATE) ~= 0 then
+        return 0
+    end
+    return AI_RESERVE_EGGS
 end
 
 local function AddEggs(player, count)
@@ -200,11 +218,12 @@ local function PickCity(player)
     return best
 end
 
--- Claims the whole stock, one egg at a time, into the best city each time. Returns the number of eggs claimed.
+-- Claims the stock above the reserve, one egg at a time, into the best city each time. Returns the number of eggs claimed.
 function Eggs.AutoClaim(playerID)
     local player = Players[playerID]
+    local reserve = ReservedEggs(player)
     local claimed = 0
-    while GetNum(player, KEY_EGGS) >= 1 and claimed < MAX_AUTO_CLAIMS do
+    while GetNum(player, KEY_EGGS) > reserve and claimed < MAX_AUTO_CLAIMS do
         local city = PickCity(player)
         if city == nil or ClaimInto(player, city) ~= 'OK' then
             break
@@ -379,7 +398,7 @@ function Eggs.ProcessTurn(playerID)
     end
     Eggs.RefreshMarkers(playerID)
     Log('turn ' .. turn .. ' player ' .. playerID .. ': national +' .. floorEgg .. ', cities +' .. cityEggs .. ', hatched +' .. hatched
-        .. ', auto-claimed ' .. claimed .. ', stock ' .. GetNum(player, KEY_EGGS) .. ', hatch ' .. GetNum(player, KEY_HATCH)
+        .. ', auto-claimed ' .. claimed .. ', reserve ' .. ReservedEggs(player) .. ', stock ' .. GetNum(player, KEY_EGGS) .. ', hatch ' .. GetNum(player, KEY_HATCH)
         .. '.' .. GetNum(player, KEY_HATCH_FRAC) .. (IsPaused(player) and ', paused' or ''))
 end
 
