@@ -39,7 +39,7 @@ VALUES
     ('CIVILIZATION_TSOD_TALRONDE', 'TERRAIN_TUNDRA',       1),
     ('CIVILIZATION_TSOD_TALRONDE', 'TERRAIN_TUNDRA_HILLS', 1);
 
--- 5. City names: the capital. Insertion order is the ID order; the game picks names in this order.
-INSERT INTO CityNames (CivilizationType, CityName)
+-- 5. City names: the capital. SortIndex fixes the pick order; names 002-020 are in TsoDTL_Cities.sql.
+INSERT INTO CityNames (CivilizationType, CityName, SortIndex)
 VALUES
-    ('CIVILIZATION_TSOD_TALRONDE', 'LOC_CITY_NAME_TSOD_TALRONDE_001');
+    ('CIVILIZATION_TSOD_TALRONDE', 'LOC_CITY_NAME_TSOD_TALRONDE_001', 1);
