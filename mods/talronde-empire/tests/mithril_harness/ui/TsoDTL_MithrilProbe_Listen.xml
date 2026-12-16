@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Context>
+  <!-- X4 listener: no visible controls; it prints what the engine events report and sends the simplified ledger command. Never shipped. -->
+  <Container ID="Root" Size="1,1" Hidden="0"/>
+</Context>

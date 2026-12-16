@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod id="7541190e-6d25-4203-ae51-b505d8387308" version="1">
+  <Properties>
+    <Name>[测试] 塔尔隆德 · 秘银底座探针</Name>
+    <Teaser>只在跑 X4、X5、X6、X7 探针时启用。</Teaser>
+    <Description>测试用开关，正式游戏不要启用：X4 账本 UI 监听与 EXECUTE_SCRIPT 写属性，X5 顶部菜单按钮，X6 竞技场区域宜居度，X7 资源可交易性。数据只含探针用的建筑、资源与修正，探针脚本按需挂载。</Description>
+    <Authors>Xegnal</Authors>
+    <AffectsSavedGames>1</AffectsSavedGames>
+    <CompatibleVersions>2.0</CompatibleVersions>
+  </Properties>
+  <Dependencies>
+    <Mod id="4873eb62-8ccc-4574-b784-dda455e74e68" title="Expansion: Gathering Storm" />
+  </Dependencies>
+  <ActionCriteria>
+    <Criteria id="TsoDTL_MithrilProbe_Expansion2">
+      <RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse>
+    </Criteria>
+  </ActionCriteria>
+  <InGameActions>
+    <UpdateDatabase id="TsoDTL_MithrilProbe_Data" criteria="TsoDTL_MithrilProbe_Expansion2">
+      <Properties>
+        <LoadOrder>400</LoadOrder>
+      </Properties>
+      <File>TsoDTL_MithrilProbe.sql</File>
+    </UpdateDatabase>
+    <UpdateText id="TsoDTL_MithrilProbe_Text">
+      <Properties>
+        <LoadOrder>410</LoadOrder>
+      </Properties>
+      <File>TsoDTL_MithrilProbe_Text.sql</File>
+    </UpdateText>
+    <AddGameplayScripts id="TsoDTL_MithrilProbe_Scripts" criteria="TsoDTL_MithrilProbe_Expansion2">
+      <Properties>
+        <LoadOrder>420</LoadOrder>
+      </Properties>
+      <File>TsoDTL_MithrilProbe.lua</File>
+    </AddGameplayScripts>
+    <ImportFiles id="TsoDTL_MithrilProbe_ImportUI" criteria="TsoDTL_MithrilProbe_Expansion2">
+      <Properties>
+        <LoadOrder>430</LoadOrder>
+      </Properties>
+      <File>ui/TsoDTL_MithrilProbe_Listen.xml</File>
+      <File>ui/TsoDTL_MithrilProbe_Listen.lua</File>
+      <File>ui/TsoDTL_MithrilProbe_Launch.xml</File>
+      <File>ui/TsoDTL_MithrilProbe_Launch.lua</File>
+    </ImportFiles>
+    <AddUserInterfaces id="TsoDTL_MithrilProbe_UI_Listen" criteria="TsoDTL_MithrilProbe_Expansion2">
+      <Properties>
+        <LoadOrder>430</LoadOrder>
+        <Context>InGame</Context>
+      </Properties>
+      <File>ui/TsoDTL_MithrilProbe_Listen.xml</File>
+    </AddUserInterfaces>
+    <AddUserInterfaces id="TsoDTL_MithrilProbe_UI_Launch" criteria="TsoDTL_MithrilProbe_Expansion2">
+      <Properties>
+        <LoadOrder>430</LoadOrder>
+        <Context>InGame</Context>
+      </Properties>
+      <File>ui/TsoDTL_MithrilProbe_Launch.xml</File>
+    </AddUserInterfaces>
+  </InGameActions>
+  <Files>
+    <File>TsoDTL_MithrilProbe.sql</File>
+    <File>TsoDTL_MithrilProbe_Text.sql</File>
+    <File>TsoDTL_MithrilProbe.lua</File>
+    <File>ui/TsoDTL_MithrilProbe_Listen.xml</File>
+    <File>ui/TsoDTL_MithrilProbe_Listen.lua</File>
+    <File>ui/TsoDTL_MithrilProbe_Launch.xml</File>
+    <File>ui/TsoDTL_MithrilProbe_Launch.lua</File>
+  </Files>
+</Mod>

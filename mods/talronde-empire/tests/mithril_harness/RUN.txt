@@ -1,0 +1,165 @@
+塔尔隆德 · 秘银底座探针 harness：X4 账本监听与持久、X5 顶部菜单按钮、X6 竞技场区域宜居度、X7 资源可交易性（#72，impl-plan §4.4 X4–X7，T6、T7、T8、T28）
+
+名称       [测试] 塔尔隆德 · 秘银底座探针（TSODTalrondeMithrilProbe），永不发布
+GUID       7541190e-6d25-4203-ae51-b505d8387308（uuid4，与 ids.md §1、series-map.md §1 的 GUID 不重复，已在仓库里查过）
+做法       impl-plan §0.4 做法乙：手写 modinfo，风云变幻依赖，criteria TsoDTL_MithrilProbe_Expansion2，AffectsSavedGames = 1
+进游戏的文件  TSODTalrondeMithrilProbe.modinfo、TsoDTL_MithrilProbe.sql、TsoDTL_MithrilProbe_Text.sql、TsoDTL_MithrilProbe.lua、
+           ui/TsoDTL_MithrilProbe_Listen.xml + .lua（X4 监听）、ui/TsoDTL_MithrilProbe_Launch.xml + .lua（X5 按钮），共 7 个内容文件加 modinfo
+探针脚本   ../probes/x4_*.lua、x5_*.lua、x6_*.lua、x7_*.lua（每个文件头写了状态、前置、运行命令、判据与输出行）
+驱动脚本   drive/x4_drive.sh、x5_drive.sh、x6_drive.sh、x7_drive.sh；drive/start_game.sh、common.sh、modgroup_extra.py
+桩干跑     dryrun/x4_x7_dryrun.lua（luajit，从 mod 根目录 mods/talronde-empire 运行，45 项检查）
+数据       所有 ID 含 TALRONDE（TSOD_TALRONDE_MITHRIL_PROBE_*）；harness 不挂到任何特性。修正、建筑、资源都由探针脚本按需挂上，修正挂上后摘不掉，
+           每项实验开新局（X5 与 X7 可同局）。
+
+────────────────────────────────────────────────────────────
+0 前置与变量（仓库根目录下执行，R 是仓库根）
+
+  . ~/.civ6env
+  R=~/Workspace/tsod-civ6-series
+  T="python3 $R/vendor/civ6-modding-suite/scripts/check/tuner_client.py"
+  D="$CIV6_USER_DIR/Mods/TSODTalrondeMithrilProbe"
+  GUID=7541190e-6d25-4203-ae51-b505d8387308
+  H=$R/mods/talronde-empire/tests/mithril_harness
+
+- 开游戏前 ps -eo comm | grep CivilizationVI；有进程在跑就不开。Steam 离线，同一时刻一局，只写 $D 这一个目录。
+- UserOptions.txt 的 TutorialLevel 改 -1（测完改回 1），否则顾问弹窗卡回合，Network.SaveGame 也写不出文件。
+- 调试端口 4318 同时只接受一个客户端：先停掉其它 tuner_client 与后台过回合脚本。
+- 游戏内读档会卡死：X4 的读档在主菜单做（见 X4 持久段）；其它实验不读档。
+- Lua.log 只在游戏关着时才能清空；每个驱动脚本开头记下日志行数，只看之后写的行。测完立刻摘原文行（下次启动游戏就被覆盖）。
+
+1 部署（游戏关着）与 SilverTest 同开
+
+  mkdir -p "$D/ui"
+  cp $H/{TSODTalrondeMithrilProbe.modinfo,TsoDTL_MithrilProbe.sql,TsoDTL_MithrilProbe_Text.sql,TsoDTL_MithrilProbe.lua} "$D/"
+  cp $H/ui/* "$D/ui/"
+  bash $R/tools/devbox_start.sh                              # 到主菜单，游戏扫描 Mods 入库
+  $T run MainMenu -e 'Events.UserConfirmedClose()'           # 关游戏
+  python3 $R/tools/devbox_modgroup.py "$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Mods.sqlite" --also $GUID
+
+  SilverTest 分组：官方内容全开，其余只留白名单（白银、塞西尔、提丰、索林巨树、梦境之城、作弊菜单、Enhanced Mod Manager），--also 再加本 harness。
+  所以 --also $GUID 就是「与 SilverTest 同开」：X5 要的共存条件（同开 mod 的界面与 LaunchBar 并存）用这一条命令满足，不需要把 harness 并进别的 modinfo。
+  --also 一次只收一个 GUID。要同时开本 harness 和别的 harness（例如龙卵探针 b87361d0-ee3c-46d0-8520-b85dc4bdb704）时，保留 SilverTest 分组再追加探针：
+
+  python3 $H/drive/modgroup_extra.py "$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Mods.sqlite" $GUID b87361d0-ee3c-46d0-8520-b85dc4bdb704
+
+  modgroup_extra.py 在临时目录里复制 tools/devbox_modgroup.py，把给定 GUID 并进白名单后运行，仓库里的工具不改；分组名、Mods.sqlite 备份和输出都与原工具一致。
+  modinfo、SQL、UI 文件改过就要关游戏、重新拷贝、重新启动（游戏只在启动时读 .modinfo；UI 文件和 Lua 文件也一样，新文件必须重启）。
+
+2 开局（drive/start_game.sh 先调 tools/devbox_start.sh 到主菜单，再设置配置、开局、在载入画面按 Escape，并给每位玩家建首都）
+
+    bash $H/drive/start_game.sh MAPSIZE_SMALL LEADER_T_ROOSEVELT LEADER_VICTORIA
+
+  两位玩家：本地玩家不是塔尔隆德（T7 的条件），AI 在场（X4 外国城、X7 对方）。地图盘古小图，标准速度。进局后 $T states 应见 InGame 与 GameCore_Tuner。
+  开局后先确认 harness 在跑：grep -c "part=ui_listen" 与 "part=gp_loaded" 在 Lua.log 里各至少 1 行，grep "part=place" 至少 1 行；没有就是 harness 没进分组。
+
+3 X4 账本 UI 监听与持久表（T7）
+
+  脚本：ui/TsoDTL_MithrilProbe_Listen.lua（监听并发命令）、TsoDTL_MithrilProbe.lua（Gameplay 处理器）、probes/x4_*.lua（造局面与读数）。
+  监听范围（impl-plan §2.6）：GreatWorkCreated、GreatWorkMoved（巨作与遗物的创建与移动）、CityAddedToMap、CityRemovedFromMap、CityTransfered、CityInitialized、
+  CityOccupationChanged（城市新建、易手）、UnitArtifactChanged（文物）、CultureChanged、LocalPlayerTurnBegin、LoadGameViewStateDone（回合开头与读档的全量重算）。
+  每次触发后半秒内重算所有主要玩家的所有城（按槽位内容数巨作、遗物、文物），对三个件数有变化的城发
+  PlayerOperations.EXECUTE_SCRIPT（OnStart = TSOD_TALRONDE_MITHRIL_PROBE_SYNC，参数 CityOwner、CityID、GW、Relic、Artifact、Seq）；
+  Gameplay 处理器校验后覆盖写城市属性 TSOD_TALRONDE_MITHRIL_PROBE_LEDGER_GW / _RELIC / _ARTIFACT 与玩家属性 _LEDGER_TURN。这是简化命令，探针自己的名字，不是正式 SYNC_LEDGER。
+  驱动脚本不经 LuaEvents，而经 Game 属性 TSODTL_MP_CMD 触发监听的一次重算（调试端口的 InGame 状态不一定能向 mod 上下文发 LuaEvents）。
+
+  阶段（同一局按顺序）：
+    bash $H/drive/x4_drive.sh build      x4_setup（第二座城、三处装槽位建筑 BUILDING_..._SLOTS_CC：遗物 2、文物 2、文字 2、艺术 2、音乐 1）→ 基线重算 → 授遗物 ×2
+                                         → 授大作家并激活 → 把遗物与巨作从 A 城移到 B 城 → 读数
+    bash $H/drive/x4_drive.sh save       存档 TSODTL_X4（存完 ls 核对）
+    退出游戏回主菜单读档（读档在主菜单做）：
+      $T run InGame -e 'Events.UserConfirmedClose()'；游戏进程退出后 bash $R/tools/devbox_start.sh（到主菜单，harness 仍在分组里）；
+      $T run MainMenu $R/mods/talronde-empire/tests/probes/x4_load.lua；等 Lua.log 出现 OnLoadGameViewStateDone，按 Escape 过载入画面
+    bash $H/drive/x4_drive.sh check      读档后 Gameplay 与 UI 再读一遍
+    bash $H/drive/x4_drive.sh transfer   最后一步，有引擎崩溃风险（见下），必须在 save 之后
+  判据：
+    1 触发：build 输出的「events that fired」里 GreatWorkCreated（遗物与大作家）和 GreatWorkMoved 各至少一次；对应的 part=ui_send 在事件后半秒内出现，relic / gw 增减一件。
+      某类变化没有事件行但重算发现了差异（ui_send 的 reason 是 cmd1 / cmd2 或 LocalPlayerTurnBegin）= 该类事件缺失，回合开头全量重算兜底，报告写明。
+    2 写属性：part=gp_sync ok=true；x4_read_gp 的 gw / relic / artifact 与同一时刻 x4_read_ui 的 ui_read 三个件数相同（驱动脚本输出 ownMatch / own，要求相等）。
+    3 持久：save 之前与 check（读档之后）的 part=gp_read 与 part=ui_read 对每座城相同，noProp=false。
+    4 外国城：ui_summary 的 foreignReadable / foreign；外国首都装了槽位建筑，slots 应是 9，readable=true 才说明 UI 读得到他国城槽位。
+      readable=false：按 impl-plan §4.5 出已测选项（该类别只能走回合开头自己城的全量重算，或不统计他国城）。
+    5 T7：ui_summary 的 localIsTalronde=false 且 ui_send 仍在出现 = 本地玩家不是塔尔隆德时监听照常上报（监听没有塔尔隆德判断）。
+      AI 塔尔隆德本身要主包与塔尔隆德领袖才能测，属 Phase 1 集成轮，本 harness 只证明「监听不依赖本地玩家文明」。
+    6 易手：transfer 阶段 part=transfer ok=true；监听有 ui_event（CityTransfered、CityRemovedFromMap、CityAddedToMap 之一）并在重算后 ui_count 显示该城 owner 变化。
+      CityManager.TransferCity 的 BY_CONQUEST 在套件卡 domains/test/congress-vote-setup.md 里无报错却引擎崩溃；BY_GIFT 未测过，所以只在 save 之后试，
+      游戏崩溃就把它记为「这条路不可用」，改用真实的占领（把 AI 的单位开进去）在下一局测。
+    7 文物：x4_artifact.lua 放古物遗址与考古学家，x4_activate.lua 请求发掘；文物是否能在盒子上造出来，part=artifact 与 part=excavate 的行给答案。
+      造不出来 = 文物这一类只验证订阅（ui_listen event=UnitArtifactChanged ok=true）与全量重算，真正挖一次是手工测试，报告写明。
+  已知不确定：遗物授出后是否落进 SLOTS_CC 的遗物槽（落不进去则重算看不到变化）；MOVE_GREAT_WORK 的建筑参数我按 GreatWorksOverview.lua 传建筑索引。
+
+4 X5 顶部菜单账本入口（T8）
+
+  脚本：ui/TsoDTL_MithrilProbe_Launch.xml + .lua（按钮、轨道点、窗口；LaunchBar 与 HUD 两种放法）、probes/x5_cmd.lua、x5_read.lua。
+  放法（ids.md §5.4）：ContextPtr:LookUpControl("/InGame/LaunchBar/ButtonStack")，按钮与轨道点 ChangeParent 到栈末端；然后与官方 RealizeBacking 一样把
+  LaunchBacking 设为栈宽 +116、LaunchBackingTile 设为栈宽 −20、LaunchBarDropShadow 设为栈宽，再 LuaEvents.LaunchBar_Resize(栈宽)。
+  进局约一秒后上下文自己放置（最多重试 20 秒）；读档或局面载入完成后重新放置。
+  运行（与 SilverTest 同开，第 1 节的 --also）：
+
+    bash $H/drive/x5_drive.sh            LaunchBar 模式
+    MODE=1 bash $H/drive/x5_drive.sh     备选：/InGame/HUD 独立按钮（先在新局里跑 LaunchBar 模式出结论，再决定是否跑）
+
+  驱动脚本依次：读 part=place、x5_read.lua（官方栏的栈宽、三个背景宽度、ButtonStack 子控件按顺序与 screenX）、x5_cmd 命令 1 / 5（探针自己的状态与布局）、
+  命令 2 / 3（点按钮开合面板）、过一个回合（官方 RealizeBacking 会再跑一次）后再读，最后 grep UI 错误。
+  判据：
+    part=place mode=launchbar parent=ButtonStack，backing = stackAfter + 116，tile = stackAfter − 20，shadow = stackAfter。
+    布局：part=layout 的子控件顺序里 LedgerButton 在 ReligionButton 与 GreatWorksButton 之后（screenX 递增，或 index 更大），hidden=false。
+      screenX 在个别控件上读不到（nomethod / ERR）时，以截图佐证（命令：DISPLAY=:0 XAUTHORITY=/run/user/1000/gdm/Xauthority import -window root x5_mode0.png，截顶部菜单一角）。
+    面板可开：命令 2 后 part=click open=true，窗口在屏幕上可见（截图），命令 3 后 open=false。
+    不被挤掉：过回合之后 part=resize 行（官方 RealizeBacking 后的 LuaEvents.LaunchBar_Resize）parent=ButtonStack、hidden=false、backing ≥ stack + 116；
+      过回合前后 x5_read 的 part=bar 同样满足。
+    共存：part=child 里除我们外的子控件（官方的 Culture、Religion、GreatPeople、GreatWorks 与扩展包的治理者、历史学家、气候等）都还在，同开的 mod 没有拿走或覆盖按钮。
+    Lua.log 在本次运行之后没有包含 MithrilProbe 或 TSODTL 的 runtime error / attempt to 行（驱动脚本最后一段 ui errors 为 none）。
+  已知不确定：ContextPtr:LookUpControl 能否从 mod Context 找到 /InGame/LaunchBar/...（Silver 的账本用同样的写法找报告列表，LaunchBar 路径未实测）；
+    栈子控件的 GetChildByIndex / GetScreenOffset 在盒子 Lua 里是否存在（读不到就用截图）。
+    未做：自己的面板打开后「与官方弹窗互斥」的行为；备选 HUD 模式只证明按钮能放出来并可点。
+
+5 X6 RegionalRange 对宜居度（T6）
+
+  脚本：TsoDTL_MithrilProbe.sql 里 BUILDING_TSOD_TALRONDE_MITHRIL_PROBE_ARENA_CC（Entertainment 2、RegionalRange 6、市中心）、_ARENA_R0_CC（对照，RegionalRange 0）、
+  _ARENA_EC（官方位置，娱乐区）；数值抄官方 BUILDING_ZOO（Entertainment 1、RegionalRange 6）与 BUILDING_ARENA（Entertainment 2）；
+  probes/x6_setup.lua、x6_build.lua、x6_read.lua、x6_read_ui.lua、x6_cover.lua、x6_endturn.lua。R_ARENA = 6（balance-analysis §6）。
+  新局：
+
+    bash $H/drive/x6_drive.sh               对照副本（范围 0）→ 测试副本（范围 6）→ 过一个回合
+    FALLBACK=1 bash $H/drive/x6_drive.sh    再跑 ARENA_COVER 备选
+
+  城：A（首都，建竞技场）、B（距 A 4–5 格，范围内）、C（距 A 8 格以上，范围外对照）。每个阶段 Gameplay 与 UI 各读一次（x6_read.lua、x6_read_ui.lua），
+  输出相对「base」读数的 dAmenities 与 dEntertainment。
+  判据：r0 阶段 A 升 2、B 与 C 为 0（范围 0 的对照只抬自己）；r6 或 r6_turn 阶段 B 的 dAmenities > 0 且 C 为 0 = T6 通过（RegionalRange 作用于宜居度）。
+    刚建完的读数可能滞后一回合，所以比较 r6 与 r6_turn。
+  不通过（B 为 0）时跑备选：x6_cover.lua 把地块属性 TSOD_TALRONDE_MITHRIL_PROBE_ARENA_COVER 写在范围内各城的市中心地块（范围内 1，范围外 0），
+    玩家挂 TSOD_TALRONDE_MITHRIL_PROBE_ARENA_COVER_AMENITY（MODIFIER_PLAYER_CITIES_ADJUST_POLICY_AMENITY，Amount 2，城市主体需求集读该属性）。
+    cover 或 cover_turn 阶段 B 升 2 且 C 为 0 = 备选成立；B 仍为 0 = 城市主体修正读不到市中心地块属性，写进回报。
+  已知不确定：娱乐区位置（ec 阶段）的 CreateIncompleteDistrict 参数我先试索引再试哈希，做不出区域不影响 r6 结论；r0 与 r6 两个建筑都在 A 城，r6 阶段 A 的总宜居度含两者。
+
+6 X7 奢侈品副本与份额资源的可交易性（T28）
+
+  脚本：TsoDTL_MithrilProbe.sql 里 5 个资源（Frequency 0，不上地图）：_SHARE（RESOURCECLASS_ARTIFACT，Happiness 0）、_COPY_LUX（LUXURY，4）、_COPY_ART（ARTIFACT，4）、
+  _COPY_BONUS（BONUS，4）、_COPY_STRAT（STRATEGIC，0）。官方 Resources 表没有 Tradeable 列，交易界面列出哪些资源只由类别决定（白银 test-log #58：只列 LUXURY 与 STRATEGIC）。
+  probes/x7_grant.lua、x7_deal_items.lua。新局（可与 X5 同局）：
+
+    bash $H/drive/x7_drive.sh
+
+  x7_grant.lua：让本地玩家与第一位 AI 互相见面，两边各得 2 份每种 harness 资源，再各得 2 份对照资源 RESOURCE_WINE（奢侈品）与 RESOURCE_IRON（战略资源），
+  用 PlayerResources:ChangeResourceAmount（建分部脚本在建分部时会做的事）。x7_deal_items.lua（InGame）按 gorgon_p4_ui.lua 的写法读
+  DealManager.GetPossibleDealItems(from, to, DealItemTypes.RESOURCES, 工作协议)，双向各一次。
+  判据：part=summary valid=true（对照资源在两个方向都列出，否则结果作废）且 harnessListed=0 = T28 通过（份额资源与全部副本在双方都不列出）。
+    某个类别被列出就是结论：那一类不能拿来做副本。预期 COPY_LUX 与 COPY_STRAT 会被列出，SHARE、COPY_ART、COPY_BONUS 不被列出；
+    part=amenity 的 fromLuxuriesBefore / After 还给出「哪一类副本能抬宜居度」（x7_deal_items 再读一次首都的 capitalFromLuxuries）。
+    有副本被列出时：备选方案是不复制资源，按已复制的种类累加宜居度修正（impl-plan §4.3 X7）。
+  已知不确定：GetPossibleDealItems 只列出玩家实际持有的资源，所以先用 x7_grant 给两边发资源；调试端口里直接发的资源不等于建分部时的真实创建路径（真实路径在 #72 的 Scripts/TsoDTL_Mithril.lua）。
+
+7 桩环境干跑与静态检查（不开游戏，仓库根的 mods/talronde-empire 下）
+
+  cd $R/mods/talronde-empire && luajit tests/mithril_harness/dryrun/x4_x7_dryrun.lua       # 期望：45 checks, 0 failed
+  for f in tests/mithril_harness/TsoDTL_MithrilProbe.lua tests/mithril_harness/ui/*.lua tests/mithril_harness/dryrun/*.lua tests/probes/x[4-7]_*.lua; do luajit -bl $f > /dev/null || echo "FAIL $f"; done
+  cd $R && python3 vendor/civ6-modding-suite/scripts/check/validate_mod.py mods/talronde-empire/tests/mithril_harness
+  cd $R && python3 vendor/civ6-modding-suite/scripts/check/db_load_test.py mods/talronde-empire/tests/mithril_harness --prefix TALRONDE --cache <本体规则集 DebugGameplay.sqlite 的副本>
+  干跑与静态检查都不证明引擎行为：事件是否触发、修正是否生效、交易界面是否列出、LaunchBar 的布局，只有真实游戏的 Lua.log 能证明。
+
+8 清理（测完）
+
+  - 摘出 Lua.log 里的 TSODTL_PROBE 行与 UI 错误行，贴进 test-log 的记录。
+  - 关游戏；删 $D（rm -r "$D"）与 Saves/Single/ 里的 TSODTL_X4*.Civ6Save、自己开局产生的存档和自动存档（Saves/Single/auto/）。
+  - python3 $R/tools/devbox_modgroup.py "$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Mods.sqlite"   # 不带 --also，重建分组
+  - UserOptions.txt 的 TutorialLevel 改回 1。
