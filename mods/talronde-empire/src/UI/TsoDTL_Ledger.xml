@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Context>
+  <!-- Entry for the Launch Bar (the top menu row with the Great Works and Religion buttons): same size and textures as the official Great Works button and its pip.
+       Both are hidden here; TsoDTL_Ledger.lua moves them to the end of the bar's button stack and shows them to a Talronde local player. Official textures are placeholders for the art. -->
+  <Button ID="LedgerButton" Anchor="L,C" Size="49,49" Texture="LaunchBar_Hook_GreatWorksButton" Style="ButtonNormalText" TextureOffset="0,2" StateOffsetIncrement="0,49" Hidden="1">
+    <Image ID="LedgerIcon" Texture="LaunchBar_Hook_GreatWorks" Size="35,35" Anchor="C,T" Offset="0,4"/>
+  </Button>
+  <Image ID="LedgerPip" Anchor="L,C" Offset="0,-2" Size="7,7" Texture="LaunchBar_TrackPip" Color="255,255,255,200" Hidden="1"/>
+
+  <!-- The window: official dialog frame (as in EspionageEscape.xml), centered; moved under PartialScreens when first opened. -->
+  <Grid ID="Window" Anchor="C,C" Size="auto,auto" Style="DropShadow2" Color="255,255,255,200" AutoSizePadding="25,25" ConsumeMouse="1" Hidden="1">
+    <Grid Size="640,auto" Anchor="C,C" Style="WindowFrameTitle" AutoSizePadding="0,15">
+      <Container Size="parent,38" Anchor="C,T" Offset="0,4">
+        <Label Style="WindowHeader" Anchor="C,C" String="{LOC_TSOD_TALRONDE_LEDGER_TITLE:upper}"/>
+      </Container>
+      <Button ID="CloseButton" Anchor="R,T" Offset="0,0" Style="CloseButtonSmall"/>
+
+      <Stack Anchor="C,T" Offset="0,50" StackGrowth="Down" Padding="2">
+        <!-- Mithril Vault Branches -->
+        <Grid Style="DivHeader" Size="580,24" Color="85,137,151,220" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="C,C" String="LOC_TSOD_TALRONDE_LEDGER_BRANCH_HEADER"/>
+        </Grid>
+        <Container Size="580,24" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="L,C" String="LOC_TSOD_TALRONDE_LEDGER_VAULTS"/>
+          <Label ID="VaultsValue" Style="BodyTextDark16" Anchor="R,C" String="0"/>
+        </Container>
+        <Container Size="580,24" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="L,C" String="LOC_TSOD_TALRONDE_LEDGER_SHARES"/>
+          <Label ID="SharesValue" Style="BodyTextDark16" Anchor="R,C" String="0"/>
+        </Container>
+        <Container Size="580,24" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="L,C" String="LOC_TSOD_TALRONDE_LEDGER_OPEN_COUNT"/>
+          <Label ID="OpenCountValue" Style="BodyTextDark16" Anchor="R,C" String="0"/>
+        </Container>
+        <Container Size="580,24" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="L,C" String="LOC_TSOD_TALRONDE_LEDGER_OPEN_COST"/>
+          <Label ID="OpenCostValue" Style="BodyTextDark16" Anchor="R,C" String="0"/>
+        </Container>
+        <Container Size="580,24" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="L,C" String="LOC_TSOD_TALRONDE_LEDGER_FEE_TOTAL"/>
+          <Label ID="FeeTotalValue" Style="BodyTextDark16" Anchor="R,C" String="0"/>
+        </Container>
+        <ScrollPanel ID="BranchScroll" Anchor="C,T" Size="580,150" Vertical="1" AutoScrollBar="1">
+          <Stack ID="BranchStack" Anchor="L,T" StackGrowth="Down" Padding="2"/>
+        </ScrollPanel>
+        <Label ID="NoBranchLabel" Style="BodyTextDark16alt" Anchor="C,T" String="LOC_TSOD_TALRONDE_LEDGER_NO_BRANCH" Hidden="1"/>
+        <Label ID="SyncLabel" Style="BodyTextDark16alt" Anchor="C,T" String=""/>
+        <Container Size="5,5"/>
+
+        <!-- Suspension Workshop -->
+        <Grid Style="DivHeader" Size="580,24" Color="85,137,151,220" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="C,C" String="LOC_TSOD_TALRONDE_LEDGER_EGG_HEADER"/>
+        </Grid>
+        <Container Size="580,24" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="L,C" String="LOC_TSOD_TALRONDE_LEDGER_EGG_STOCK"/>
+          <Label ID="EggStockValue" Style="BodyTextDark16" Anchor="R,C" String="0"/>
+        </Container>
+        <Container Size="580,24" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="L,C" String="LOC_TSOD_TALRONDE_LEDGER_EGG_HATCH"/>
+          <Label ID="EggHatchValue" Style="BodyTextDark16" Anchor="R,C" String="0"/>
+        </Container>
+        <Container Size="580,24" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="L,C" String="LOC_TSOD_TALRONDE_LEDGER_EGG_AUTO"/>
+          <Label ID="EggAutoValue" Style="BodyTextDark16" Anchor="R,C" String="0"/>
+        </Container>
+        <Label ID="PausedLabel" Style="BodyTextDark16alt" Anchor="C,T" String="LOC_TSOD_TALRONDE_LEDGER_PAUSED" Hidden="1"/>
+        <Container Size="5,5"/>
+
+        <!-- Enhancer -->
+        <Grid Style="DivHeader" Size="580,24" Color="85,137,151,220" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="C,C" String="LOC_TSOD_TALRONDE_LEDGER_STIM_HEADER"/>
+        </Grid>
+        <Container Size="580,24" Anchor="C,T">
+          <Label ID="StimValue" Style="BodyTextDark16" Anchor="L,C" String=""/>
+        </Container>
+        <Container Size="5,5"/>
+
+        <!-- Debts -->
+        <Grid Style="DivHeader" Size="580,24" Color="85,137,151,220" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="C,C" String="LOC_TSOD_TALRONDE_LEDGER_DEBT_HEADER"/>
+        </Grid>
+        <Container Size="580,24" Anchor="C,T">
+          <Label Style="BodyTextDark16alt" Anchor="L,C" String="LOC_TSOD_TALRONDE_LEDGER_DEBT_COUNT"/>
+          <Label ID="DebtCountValue" Style="BodyTextDark16" Anchor="R,C" String="0"/>
+        </Container>
+      </Stack>
+    </Grid>
+  </Grid>
+
+  <Instance Name="BranchRow">
+    <Container ID="Row" Size="560,24">
+      <Label ID="RowName" Style="BodyTextDark16" Anchor="L,C" String=""/>
+      <Label ID="RowState" Style="BodyTextDark16alt" Anchor="C,C" Offset="90,0" String=""/>
+      <Label ID="RowFee" Style="BodyTextDark16" Anchor="R,C" String=""/>
+    </Container>
+  </Instance>
+</Context>
