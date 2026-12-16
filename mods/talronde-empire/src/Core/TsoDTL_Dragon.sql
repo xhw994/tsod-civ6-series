@@ -1,5 +1,6 @@
 -- Mithril Dragon Envoy and Pureblood Dragon: the two unique units, the dragon class tag, the form, era and Enhancer abilities, the first-built moment illustration.
 -- Rules (form switching, era steps, Enhancer) are in Scripts/TsoDTL_Dragon.lua; every ability below is Inactive and the script grants it.
+-- FORM_MODE 'TYPE' (the default): the Envoy is trained, and the form switch swaps it for the Dragon, which cannot be trained. FORM_MODE 'ABILITY' uses the Dragon unit alone, so its CanTrain must be 1 there.
 -- Parameters (docs/balance-analysis.md section 6), each written once: CS_DRAGON_DELTA 8 (the Dragon's Combat over the Warrior's), STIM_CS 7 and STIM_MOVE 1.
 -- Without a symbol: the Dragon form's +2 movement and the Envoy's upkeep 1; both units cost a Knight, and the Dragon's upkeep is the Knight's.
 -- Era steps take their amounts from the official benchmark rows, so no strength number is copied.
@@ -32,7 +33,8 @@ INSERT INTO CivilizationTraits (CivilizationType, TraitType) VALUES
     ('CIVILIZATION_TSOD_TALRONDE', 'TRAIT_CIVILIZATION_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON');
 
 -- 2. Units. Both unlock with Currency, like the Mithril Vault whose branches the Envoy opens, and cost a Knight.
--- Envoy: civilian, upkeep 1. Dragon: the Warrior's Combat + CS_DRAGON_DELTA, the Knight's upkeep, 3 moves (+2 in Dragon form, see section 3), melee promotions.
+-- Envoy: civilian, upkeep 1, trained. Dragon: not trained (CanTrain 0; it comes from the form switch), the Warrior's Combat + CS_DRAGON_DELTA,
+-- the Knight's upkeep, 3 moves (+2 from the Dragon form ability, see section 3), melee promotions. Each type pays its own upkeep, so a switch needs no refund.
 INSERT INTO Units
     (UnitType, Name, Description, TraitType, Cost, Maintenance, BaseMoves, BaseSightRange, ZoneOfControl, CanCapture,
      Domain, Combat, FormationClass, PromotionClass, AdvisorType, PrereqTech, CanTrain, MustPurchase, PurchaseYield)
@@ -44,7 +46,7 @@ VALUES
      'TRAIT_CIVILIZATION_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON', (SELECT Cost FROM Units WHERE UnitType = 'UNIT_KNIGHT'),
      (SELECT Maintenance FROM Units WHERE UnitType = 'UNIT_KNIGHT'), 3, 3, 1, 1,
      'DOMAIN_LAND', (SELECT Combat FROM Units WHERE UnitType = 'UNIT_WARRIOR') + 8, 'FORMATION_CLASS_LAND_COMBAT', 'PROMOTION_CLASS_MELEE',
-     'ADVISOR_CONQUEST', 'TECH_CURRENCY', 1, 0, 'YIELD_GOLD');
+     'ADVISOR_CONQUEST', 'TECH_CURRENCY', 0, 0, 'YIELD_GOLD');
 
 INSERT INTO Units_XP2 (UnitType, CanEarnExperience, CanFormMilitaryFormation) VALUES
     ('UNIT_TSOD_TALRONDE_MITHRIL_ENVOY',    0, 0),
@@ -74,8 +76,9 @@ INSERT INTO TypeTags (Type, Tag) VALUES
 INSERT INTO MomentIllustrations (MomentIllustrationType, MomentDataType, GameDataType, Texture)
 VALUES ('MOMENT_ILLUSTRATION_UNIQUE_UNIT', 'MOMENT_DATA_UNIT', 'UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON', 'MOMENT_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON');
 
--- 3. Form abilities, one active at a time (the script swaps them). Human form: no attack, foreign land open (the official Archaeologist and religious-unit modifiers).
--- Dragon form: no terrain cost of any kind (the official Ignore-terrain ability) and +2 movement.
+-- 3. Form abilities. FORM_DRAGON is granted to every Dragon unit: no terrain cost of any kind (the official Ignore-terrain ability) and +2 movement.
+-- FORM_ENVOY is for FORM_MODE 'ABILITY' only, where the Dragon unit holds one of the two at a time (the script swaps them): no attack, foreign land open
+-- (the official Archaeologist and religious-unit modifiers). In 'TYPE' mode the Envoy is a civilian unit and needs neither.
 INSERT INTO UnitAbilities (UnitAbilityType, Name, Description, Inactive) VALUES
     ('ABILITY_TSOD_TALRONDE_DRAGON_FORM_ENVOY',  'LOC_ABILITY_TSOD_TALRONDE_DRAGON_FORM_ENVOY_NAME',  'LOC_ABILITY_TSOD_TALRONDE_DRAGON_FORM_ENVOY_DESCRIPTION',  1),
     ('ABILITY_TSOD_TALRONDE_DRAGON_FORM_DRAGON', 'LOC_ABILITY_TSOD_TALRONDE_DRAGON_FORM_DRAGON_NAME', 'LOC_ABILITY_TSOD_TALRONDE_DRAGON_FORM_DRAGON_DESCRIPTION', 1);

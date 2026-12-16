@@ -11,9 +11,9 @@ local ABILITY_STIMULANT = 'ABILITY_TSOD_TALRONDE_STIMULANT'
 local ERA_ABILITY_PREFIX = 'ABILITY_TSOD_TALRONDE_DRAGON_ERA_'
 local ERA_STEPS = { 'CLASSICAL', 'MEDIEVAL', 'RENAISSANCE', 'INDUSTRIAL', 'MODERN', 'INFORMATION' }
 
--- 'ABILITY': one unit type (the Dragon) switches between the two form abilities and keeps its identity.
--- 'TYPE': the Envoy and the Dragon are two unit types, swapped by creating the other and removing the first.
-local FORM_MODE = 'ABILITY'
+-- 'TYPE' (default): the Envoy and the Dragon are two unit types, swapped by creating the other and removing the first. The Dragon is not trained (CanTrain 0 in Core/TsoDTL_Dragon.sql).
+-- 'ABILITY': one unit type (the Dragon) switches between the two form abilities and keeps its identity; its CanTrain must be 1 then.
+local FORM_MODE = 'TYPE'
 -- 'GAME' reads the game era (0 at the start, like Scripts/TsoDTL_Eggs.lua); 'PLAYER' reads the owner's own era, which already reads 1 at turn 1.
 local ERA_SOURCE = 'GAME'
 
@@ -22,6 +22,7 @@ local STIM_TURNS = 3                 -- standard-speed turns the Enhancer lasts
 local STIM_COOLDOWN = 10             -- standard-speed turns from the injection to the next one
 local STIM_COST_PER_DRAGON = 40      -- Gold for each dragon-form unit
 local AI_STIM_MIN_DRAGONS = 6        -- D_min, balance-analysis section 5.2: dragon-form units an AI needs before it injects at war
+local AI_KEEP_ENVOYS = 1             -- 'TYPE' mode: Envoys an AI leaves in human form for opening branches while it holds a branch share
 local SWITCH_MOVE_COST = 1           -- movement a form switch uses; the rest carries over
 
 local STATE_ENVOY, STATE_DRAGON = 0, 1
@@ -31,7 +32,8 @@ local KEY_FORM_XP = 'TSOD_TALRONDE_FORM_XP'                -- unit (TYPE mode, h
 local KEY_FORM_PROMOS = 'TSOD_TALRONDE_FORM_PROMOS'        -- unit (TYPE mode, human form): promotion types of the Dragon, ';' before, between and after
 local KEY_FORM_SELECT = 'TSOD_TALRONDE_FORM_SELECT'        -- player: id of the unit the last switch made, for the UI to select
 local KEY_FORM_MODE = 'TSOD_TALRONDE_FORM_MODE'            -- player: FORM_MODE mirrored for the UI
-local KEY_FORM_TURN = 'TSOD_TALRONDE_FORM_TURN'            -- player: turn of the last upkeep refund and AI round
+local KEY_FORM_TURN = 'TSOD_TALRONDE_FORM_TURN'            -- player: turn of the last upkeep refund ('ABILITY' mode) and AI round
+local KEY_BRANCH_SHARES = 'TSOD_TALRONDE_BRANCH_SHARES'    -- player: branch shares left, written by Scripts/TsoDTL_Mithril.lua
 local KEY_DRAGON_COUNT = 'TSOD_TALRONDE_DRAGON_COUNT'      -- player: dragon-form units
 local KEY_STIM_UNTIL = 'TSOD_TALRONDE_STIM_UNTIL'          -- player: the Enhancer lasts while the turn is below this
 local KEY_STIM_READY = 'TSOD_TALRONDE_STIM_READY'          -- player: the next injection is allowed from this turn
@@ -129,12 +131,14 @@ end
 
 -- ---------------------------------------------------------------- Form of a unit
 
+-- 'ABILITY' mode only: the form a Dragon unit starts in.
 local function DefaultState(playerID)
     local player = Players[playerID]
     return (player ~= nil and not player:IsHuman()) and STATE_DRAGON or STATE_ENVOY
 end
 
--- STATE_ENVOY or STATE_DRAGON for an Envoy or Dragon unit, nil for any other unit. An AI player's new Dragon is a dragon; a human player's starts in human form.
+-- STATE_ENVOY or STATE_DRAGON for an Envoy or Dragon unit, nil for any other unit. In 'TYPE' mode the unit type is the form.
+-- In 'ABILITY' mode an AI player's new Dragon unit is a dragon and a human player's starts in human form.
 function Dragon.FormOf(unit)
     local name = UnitTypeName(unit)
     if name == ENVOY_TYPE then
@@ -217,7 +221,8 @@ function Dragon.CountDragons(player)
     return count
 end
 
--- Gold a human-form Dragon unit would pay over an Envoy: refunded once per turn while it is in human form (ABILITY mode only).
+-- Gold a human-form Dragon unit would pay over an Envoy: refunded once per turn while it is in human form ('ABILITY' mode only;
+-- in 'TYPE' mode each unit type pays its own upkeep).
 local function UpkeepGap()
     local dragon, envoy = GameInfo.Units[DRAGON_TYPE], GameInfo.Units[ENVOY_TYPE]
     if dragon == nil or envoy == nil then
@@ -485,6 +490,31 @@ local function AtWarWithAnyone(playerID)
     return false
 end
 
+-- 'TYPE' mode, AI player: the AI trains Envoys and cannot train the Dragon, so each turn every Envoy becomes a Dragon, except the AI_KEEP_ENVOYS
+-- lowest-numbered ones while a branch share is left (the branch round in Scripts/TsoDTL_Mithril.lua needs a human-form unit).
+-- A refused switch (no movement, peaceful foreign land) is retried next turn. Returns the number of Dragons made.
+function Dragon.AiMorph(playerID)
+    local player = Players[playerID]
+    if FORM_MODE ~= 'TYPE' or player:IsHuman() then
+        return 0
+    end
+    local keep = GetNum(player, KEY_BRANCH_SHARES) >= 1 and AI_KEEP_ENVOYS or 0
+    local envoys = {}
+    for _, unit in ipairs(OwnForms(player)) do
+        if UnitTypeName(unit) == ENVOY_TYPE then
+            table.insert(envoys, unit:GetID())
+        end
+    end
+    table.sort(envoys)
+    local made = 0
+    for index = keep + 1, #envoys do
+        if Dragon.SwitchForm(playerID, envoys[index]) == 'OK' then
+            made = made + 1
+        end
+    end
+    return made
+end
+
 -- An AI Talronde player injects when it has enough dragon-form units and is at war.
 function Dragon.AiRound(playerID)
     local player = Players[playerID]
@@ -518,6 +548,7 @@ function Dragon.ProcessTurn(playerID)
         if refund > 0 then
             player:GetTreasury():ChangeGoldBalance(refund)
         end
+        Dragon.AiMorph(playerID)
         Dragon.AiRound(playerID)
     end
 end
@@ -526,7 +557,7 @@ local function OnPlayerTurnStarted(playerID)
     Dragon.ProcessTurn(playerID)
 end
 
--- The Envoy is on the branch list by default; in ABILITY mode the Dragon unit carries the human form, so it joins too.
+-- The Envoy is on the branch list by default; in 'ABILITY' mode the Dragon unit carries the human form, so it joins too.
 -- The call goes out after every script has loaded, because Mithril.lua loads after this file.
 local function AddBranchUnits()
     local ok, err = pcall(function()

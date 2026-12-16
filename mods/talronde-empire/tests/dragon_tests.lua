@@ -1,4 +1,5 @@
--- Tests for src/Scripts/TsoDTL_Dragon.lua (form switching, era strength, the Enhancer, the AI injection) and src/UI/TsoDTL_DragonActions.lua against the stub engine.
+-- Tests for src/Scripts/TsoDTL_Dragon.lua (form switching, era strength, the Enhancer, the AI path) and src/UI/TsoDTL_DragonActions.lua against the stub engine.
+-- The script's default FORM_MODE 'TYPE' is what most tests run; the 'ABILITY' route is tested by switching the mode in the loaded source (opts.abilityMode).
 -- The stubs extend tests/stub_engine.lua locally: units with abilities, experience and properties, unit creation, treasury, diplomacy, eras.
 -- They prove the script logic only; whether an ability changes a unit, the engine honors the unit command and a swap inherits experience needs Lua.log from a game.
 
@@ -36,12 +37,12 @@ local function replace_once(source, from, to)
     return source:sub(1, start - 1) .. to .. source:sub(stop + 1)
 end
 
--- A fresh world with the Gameplay script loaded. opts: typeMode (FORM_MODE 'TYPE'), playerEra (ERA_SOURCE 'PLAYER'), speed (CostMultiplier).
+-- A fresh world with the Gameplay script loaded. opts: abilityMode (FORM_MODE 'ABILITY'), playerEra (ERA_SOURCE 'PLAYER'), speed (CostMultiplier).
 local function world(opts)
     opts = opts or {}
     local W = Stub.reset({ turn = 5 })
     print = function(...) if os.getenv('DRAGON_TEST_LOG') then real_print(...) end end
-    W.gameEra, W.minors, W.nextUnit, W.blocked, W.addCalls = 3, {}, 100, {}, {}
+    W.gameEra, W.minors, W.nextUnit, W.blocked, W.addCalls, W.abilityMode = 3, {}, 100, {}, {}, opts.abilityMode == true
     GameInfo.Units = Stub.info_table({
         { UnitType = ENVOY, Maintenance = 1 }, { UnitType = DRAGON, Maintenance = 4, PromotionClass = 'PROMOTION_CLASS_MELEE' }, { UnitType = 'UNIT_BUILDER' },
     }, 'UnitType')
@@ -121,7 +122,7 @@ local function world(opts)
     end
 
     local source = read('src/Scripts/TsoDTL_Dragon.lua')
-    if opts.typeMode then source = replace_once(source, "local FORM_MODE = 'ABILITY'", "local FORM_MODE = 'TYPE'") end
+    if opts.abilityMode then source = replace_once(source, "local FORM_MODE = 'TYPE'", "local FORM_MODE = 'ABILITY'") end
     if opts.playerEra then source = replace_once(source, "local ERA_SOURCE = 'GAME'", "local ERA_SOURCE = 'PLAYER'") end
     GameEvents[EV_ADD] = { Call = function(name) table.insert(W.addCalls, name) end }
     W.Dragon = assert(load(source, '=TsoDTL_Dragon.lua'))()
@@ -165,6 +166,11 @@ local function dragon_form(W, unit)
     return unit
 end
 
+-- The unit a switch made, as the script publishes it for the UI.
+local function made_by_switch(player)
+    return player:GetUnits():FindID(player.props[K.SELECT])
+end
+
 -- ---------------------------------------------------------------- Era strength
 
 test('era: the active steps follow the game era, the Atomic era adds none and the Information era completes them', function()
@@ -193,21 +199,28 @@ test('era: ERA_SOURCE PLAYER reads the owner era, not the game era', function()
     check_eq(W.Dragon.EraIndex(0), 4, 'EraIndex reads the owner era')
 end)
 
-test('era: a failing era reading counts as the start, and the human form has no steps', function()
+test('era: a failing era reading counts as the start; the Envoy has no steps and the Dragon unit holds the dragon form and its steps', function()
     local W = world()
     local p = add_player(W, 0, { human = true })
     Game.GetEras = function() error('no eras') end
     check_eq(W.Dragon.EraIndex(0), 0, 'fallback to 0')
     Game.GetEras = function() return { GetCurrentEra = function() return 4 end } end
-    local human = build(W, p)
-    check_eq(human.abilities[era_ability('CLASSICAL')] or 0, 0, 'human form carries no era step')
-    check_eq(human.abilities[AB.ENVOY], 1, 'human form carries the human ability')
+    local envoy, dragon = build(W, p, ENVOY), build(W, p, DRAGON)
+    check_eq(next(envoy.abilities), nil, 'the Envoy carries no ability and no era step')
+    check_eq(dragon.abilities[AB.DRAGON], 1, 'a Dragon unit carries the dragon ability')
+    check_eq(dragon.abilities[AB.ENVOY] or 0, 0, 'and never the human ability')
+    check_eq(dragon.abilities[era_ability('INDUSTRIAL')], 1, 'and the era steps')
+
+    local W2 = world({ abilityMode = true })
+    local human = build(W2, add_player(W2, 0, { human = true }))
+    check_eq(human.abilities[era_ability('CLASSICAL')] or 0, 0, 'ability mode: human form carries no era step')
+    check_eq(human.abilities[AB.ENVOY], 1, 'ability mode: human form carries the human ability')
 end)
 
--- ---------------------------------------------------------------- Form: abilities in one unit
+-- ---------------------------------------------------------------- Form: abilities in one unit (FORM_MODE 'ABILITY', not the default)
 
 test('ability form: a built Dragon starts in human form for a human player and as a dragon for an AI', function()
-    local W = world()
+    local W = world({ abilityMode = true })
     local human, ai = add_player(W, 0, { human = true }), add_player(W, 1)
     local mine, theirs = build(W, human), build(W, ai)
     check_eq(mine.props[K.STATE], 0, 'human player: human form')
@@ -221,7 +234,7 @@ test('ability form: a built Dragon starts in human form for a human player and a
 end)
 
 test('ability form: the switch swaps the two abilities, keeps the unit and spends one movement', function()
-    local W = world()
+    local W = world({ abilityMode = true })
     local p = add_player(W, 0, { human = true })
     local unit = build(W, p)
     unit.damage = 30
@@ -241,7 +254,7 @@ test('ability form: the switch swaps the two abilities, keeps the unit and spend
 end)
 
 test('ability form: refusals change nothing', function()
-    local W = world()
+    local W = world({ abilityMode = true })
     local p, other = add_player(W, 0, { human = true }), add_player(W, 1, { human = true })
     local rome = foreign(W, 2)
     local unit, envoy, theirs = build(W, p), build(W, p, ENVOY), build(W, other)
@@ -259,7 +272,7 @@ test('ability form: refusals change nothing', function()
 end)
 
 test('ability form: dragon form is refused in foreign land at peace, allowed at war, and the way back is always open (T33)', function()
-    local W = world()
+    local W = world({ abilityMode = true })
     local p = add_player(W, 0, { human = true })
     foreign(W, 1)
     Map.GetPlot(5, 5).owner = 1
@@ -279,10 +292,10 @@ test('ability form: dragon form is refused in foreign land at peace, allowed at 
     check_eq(W.Dragon.SwitchForm(0, wild.id), 'OK', 'unowned land')
 end)
 
--- ---------------------------------------------------------------- Form: two unit types
+-- ---------------------------------------------------------------- Form: two unit types (FORM_MODE 'TYPE', the default)
 
 test('type form: the swap creates the other type first, inherits health, movement and state, and removes the old unit', function()
-    local W = world({ typeMode = true })
+    local W = world()
     local p = add_player(W, 0, { human = true })
     local envoy = build(W, p, ENVOY, 4, 4)
     envoy.damage, envoy.moves = 30, 3
@@ -296,11 +309,31 @@ test('type form: the swap creates the other type first, inherits health, movemen
     check_eq(dragon.props[K.STATE], 1, 'state')
     check_eq(dragon.abilities[AB.DRAGON], 1, 'dragon ability')
     check_eq(p.props[K.SELECT], dragon.id, 'the UI is told which unit to select')
+    check(dragon.id ~= envoy.id, 'a switch always makes a new unit number')
     check_eq(W.Dragon.FormOf(dragon), 1, 'a Dragon unit is the dragon form in type mode')
+    check_eq(p.props[K.COUNT], 1, 'the dragon-form count follows the new unit')
+    check_eq(W.Dragon.SwitchForm(0, dragon.id), 'OK', 'Dragon to Envoy')
+    local back = made_by_switch(p)
+    check(back ~= dragon and back.typeName == ENVOY and back.id == p.props[K.SELECT], 'the way back makes another new unit, named for the UI')
+    check_eq(p.props[K.COUNT], 0, 'the count drops with it')
+    check_eq(back.props[K.STATE], 0, 'human form')
 end)
 
-test('type form: experience and promotions go through the human form and come back (X8 route B)', function()
-    local W = world({ typeMode = true })
+test('type form: a built Dragon unit is a dragon form for every player and the Envoy is the human form', function()
+    local W = world()
+    local human, ai = add_player(W, 0, { human = true }), add_player(W, 1)
+    for _, owner in ipairs({ human, ai }) do
+        local dragon, envoy = build(W, owner, DRAGON), build(W, owner, ENVOY)
+        check_eq(dragon.props[K.STATE], 1, 'a Dragon unit is a dragon form')
+        check_eq(dragon.abilities[AB.DRAGON], 1, 'with the dragon ability')
+        check_eq(dragon.abilities[AB.ENVOY] or 0, 0, 'and no human ability')
+        check_eq(envoy.props[K.STATE], 0, 'an Envoy is the human form')
+        check_eq(next(envoy.abilities), nil, 'with no ability at all')
+    end
+end)
+
+test('type form: experience and promotions go through the human form and come back (X8 route A)', function()
+    local W = world()
     local p = add_player(W, 0, { human = true })
     local dragon = build(W, p, DRAGON, 4, 4)
     dragon.xp, dragon.promos[GameInfo.UnitPromotions['PROMOTION_BATTLECRY'].Index] = 25, true
@@ -322,7 +355,7 @@ test('type form: experience and promotions go through the human form and come ba
 end)
 
 test('type form: an engine without experience access still switches, and a switch with no free tile loses nothing', function()
-    local W = world({ typeMode = true })
+    local W = world()
     local p = add_player(W, 0, { human = true })
     local dragon = build(W, p, DRAGON, 4, 4)
     W.xpBroken = true
@@ -340,8 +373,21 @@ test('type form: an engine without experience access still switches, and a switc
     check(moved.typeName == DRAGON and (moved.x ~= 4 or moved.y ~= 4), 'the new Dragon stands beside the old tile')
 end)
 
-test('type form: dragon form is refused in foreign land at peace', function()
-    local W = world({ typeMode = true })
+test('type form: refusals change nothing', function()
+    local W = world()
+    local p, other = add_player(W, 0, { human = true }), add_player(W, 1, { human = true })
+    foreign(W, 2)
+    local envoy, theirs = build(W, p, ENVOY), build(W, other, ENVOY)
+    check_eq(W.Dragon.SwitchForm(0, theirs.id), 'NO_UNIT', "another player's unit")
+    check_eq(W.Dragon.SwitchForm(0, nil), 'NO_UNIT', 'no unit id')
+    check_eq(W.Dragon.SwitchForm(2, envoy.id), 'NOT_TALRONDE', 'not a Talronde player')
+    envoy.moves = 0
+    check_eq(W.Dragon.SwitchForm(0, envoy.id), 'NO_MOVES', 'no movement left')
+    check(not envoy.dead and #p.units == 1 and p.props[K.SELECT] == nil, 'nothing was created, nothing named')
+end)
+
+test('type form: dragon form is refused in foreign land at peace, and the way back is always open (T33)', function()
+    local W = world()
     local p = add_player(W, 0, { human = true })
     foreign(W, 1)
     Map.GetPlot(6, 6).owner = 1
@@ -350,14 +396,19 @@ test('type form: dragon form is refused in foreign land at peace', function()
     check(not envoy.dead and #p.units == 1, 'nothing was created')
     p.war[1] = true
     check_eq(W.Dragon.SwitchForm(0, envoy.id), 'OK', 'allowed at war')
+    local dragon = made_by_switch(p)
+    p.war[1] = nil
+    check_eq(W.Dragon.SwitchForm(0, dragon.id), 'OK', 'leaving dragon form on a peaceful foreign tile')
+    check_eq(made_by_switch(p).typeName, ENVOY, 'the Envoy again')
 end)
 
 -- ---------------------------------------------------------------- Enhancer
 
+-- dragons: dragon-form units; humans: human-form units (Envoys, or Dragon units in human form in ability mode).
 local function with_dragons(W, p, dragons, humans)
     local list = {}
     for i = 1, dragons do list[#list + 1] = dragon_form(W, build(W, p, DRAGON, i, 1)) end
-    for i = 1, humans or 0 do build(W, p, DRAGON, i, 2) end
+    for i = 1, humans or 0 do build(W, p, W.abilityMode and DRAGON or ENVOY, i, 2) end
     return list
 end
 
@@ -366,13 +417,14 @@ test('enhancer: the injection costs Gold per dragon-form unit, marks them, and w
     local p = add_player(W, 0, { human = true, gold = 1000 })
     local dragons = with_dragons(W, p, 3, 1)
     local envoy = build(W, p, ENVOY)
+    check_eq(p.units[4].typeName, ENVOY, 'scene check: the fourth unit is a human form')
     check_eq(W.Dragon.Inject(0), 'OK', 'injected')
     check_eq(p.gold, 1000 - 3 * 40, '40 Gold for each of the 3 dragon-form units')
     check_eq(p.props[K.UNTIL], 5 + 3, 'lasts 3 turns')
     check_eq(p.props[K.READY], 5 + 10, 'next injection after the 10 turn cooldown')
     for _, unit in ipairs(dragons) do check_eq(unit.abilities[AB.STIM], 1, 'dragon-form unit marked') end
-    check_eq(p.units[5].abilities[AB.STIM] or 0, 0, 'the human-form unit is not')
-    check_eq(envoy.abilities[AB.STIM] or 0, 0, 'the Envoy unit is not')
+    check_eq(p.units[4].abilities[AB.STIM] or 0, 0, 'a human-form unit is not')
+    check_eq(envoy.abilities[AB.STIM] or 0, 0, 'the Envoy is not')
     check_eq(p.props[K.COUNT], 3, 'dragon-form count mirrored')
     check_eq(p.props[K.COST], 120, 'next cost mirrored')
 end)
@@ -400,10 +452,12 @@ test('enhancer: it is taken back when it runs out and given to units that arrive
     local p = add_player(W, 0, { human = true, gold = 1000 })
     local dragons = with_dragons(W, p, 2, 1)
     W.Dragon.Inject(0)
-    local late = build(W, p, DRAGON, 5, 5)
-    check_eq(late.abilities[AB.STIM] or 0, 0, 'a new unit in human form has none')
+    local late = build(W, p, ENVOY, 5, 5)
+    check_eq(late.abilities[AB.STIM] or 0, 0, 'a new Envoy has none')
     check_eq(W.Dragon.SwitchForm(0, late.id), 'OK', 'it takes dragon form during the Enhancer')
-    check_eq(late.abilities[AB.STIM], 1, 'and is marked at once')
+    late = made_by_switch(p)
+    check_eq(late.typeName, DRAGON, 'as a new Dragon unit')
+    check_eq(late.abilities[AB.STIM], 1, 'which is marked at once')
     W.turn = 7; W.Dragon.ProcessTurn(0)
     check_eq(dragons[1].abilities[AB.STIM], 1, 'still on at the last turn')
     W.turn = 8; W.Dragon.ProcessTurn(0)
@@ -411,6 +465,19 @@ test('enhancer: it is taken back when it runs out and given to units that arrive
     check_eq(late.abilities[AB.STIM], 0, 'for every unit')
     local after = dragon_form(W, build(W, p, DRAGON, 6, 6))
     check_eq(after.abilities[AB.STIM] or 0, 0, 'a unit arriving after it ran out gets none')
+end)
+
+test('enhancer (ability mode): a unit that takes dragon form during the Enhancer is marked at once, a human-form unit is not', function()
+    local W = world({ abilityMode = true })
+    local p = add_player(W, 0, { human = true, gold = 1000 })
+    with_dragons(W, p, 2, 1)
+    W.Dragon.Inject(0)
+    check_eq(p.units[3].abilities[AB.STIM] or 0, 0, 'scene check: the third unit is in human form')
+    local late = build(W, p, DRAGON, 5, 5)
+    check_eq(late.abilities[AB.STIM] or 0, 0, 'a new unit in human form has none')
+    check_eq(W.Dragon.SwitchForm(0, late.id), 'OK', 'it takes dragon form during the Enhancer')
+    check_eq(late.abilities[AB.STIM], 1, 'and is marked at once')
+    check_eq(p.props[K.COUNT], 3, 'three dragon-form units')
 end)
 
 test('enhancer: a load recovers from the properties and does not mark again or pay again', function()
@@ -486,10 +553,82 @@ test('ai: war with a city-state counts, a human player is never injected for, an
     check_eq(human.props[K.UNTIL], nil, 'a human player decides for itself')
 end)
 
+test('ai (type mode): a trained Envoy becomes a Dragon at the next turn start, with its health, and the count is published', function()
+    local W = world()
+    local ai = add_player(W, 1)
+    local envoy = build(W, ai, ENVOY, 4, 4)
+    envoy.damage = 25
+    W.Dragon.ProcessTurn(1)
+    check(envoy.dead == true and #ai.units == 1, 'the Envoy was replaced')
+    local dragon = ai.units[1]
+    check(dragon.typeName == DRAGON and dragon.x == 4 and dragon.y == 4, 'by a Dragon on the same tile')
+    check_eq(dragon.damage, 25, 'health inherited')
+    check_eq(dragon.abilities[AB.DRAGON], 1, 'dragon ability')
+    check_eq(ai.props[K.COUNT], 1, 'the dragon-form count is published')
+    check_eq(W.Dragon.AiMorph(1), 0, 'nothing left to change')
+end)
+
+test('ai (type mode): with a branch share left the lowest-numbered Envoy stays human, the others become Dragons', function()
+    local W = world()
+    local ai = add_player(W, 1)
+    local first, second, third = build(W, ai, ENVOY, 1, 1), build(W, ai, ENVOY, 2, 1), build(W, ai, ENVOY, 3, 1)
+    ai.props['TSOD_TALRONDE_BRANCH_SHARES'] = 2
+    W.Dragon.ProcessTurn(1)
+    check(not first.dead, 'the first Envoy is kept for the branch round')
+    check(second.dead and third.dead, 'the others were replaced')
+    check_eq(ai.props[K.COUNT], 2, 'two Dragons')
+    W.turn = 6
+    ai.props['TSOD_TALRONDE_BRANCH_SHARES'] = 0
+    W.Dragon.ProcessTurn(1)
+    check(first.dead, 'with no share left the last Envoy becomes a Dragon too')
+    check_eq(ai.props[K.COUNT], 3, 'three Dragons')
+end)
+
+test('ai (type mode): a refused switch is retried the next turn, and a human player keeps its Envoys', function()
+    local W = world()
+    local ai, human = add_player(W, 1), add_player(W, 0, { human = true })
+    foreign(W, 2)
+    Map.GetPlot(7, 7).owner = 2
+    local abroad, spent, mine = build(W, ai, ENVOY, 7, 7), build(W, ai, ENVOY, 1, 1), build(W, human, ENVOY, 2, 2)
+    spent.moves = 0
+    W.Dragon.ProcessTurn(1)
+    W.Dragon.ProcessTurn(0)
+    check(not abroad.dead, 'peaceful foreign land: stays an Envoy')
+    check(not spent.dead, 'no movement: stays an Envoy')
+    check(not mine.dead, 'a human player decides for itself')
+    W.turn = 6
+    spent.moves, ai.war[2] = 3, true
+    W.Dragon.ProcessTurn(1)
+    check(abroad.dead and spent.dead, 'both become Dragons once the way is open')
+    check_eq(ai.props[K.COUNT], 2, 'two Dragons')
+end)
+
+test('ai (type mode): Envoys turn into Dragons before the injection check, so the same turn can inject', function()
+    local W = world()
+    local ai = add_player(W, 1, { gold = 1000, war = { [2] = true } })
+    foreign(W, 2)
+    for i = 1, 6 do build(W, ai, ENVOY, i, 1) end
+    W.Dragon.ProcessTurn(1)
+    check_eq(ai.props[K.COUNT], 6, 'six Dragons')
+    check_eq(ai.props[K.UNTIL], 5 + 3, 'injected in the same turn')
+    check_eq(ai.gold, 1000 - 6 * 40, 'paid for all six')
+end)
+
+test('ai (ability mode): a trained Dragon unit is a dragon form at once, and Envoys are left alone', function()
+    local W = world({ abilityMode = true })
+    local ai = add_player(W, 1)
+    local dragon, envoy = build(W, ai, DRAGON), build(W, ai, ENVOY)
+    check_eq(dragon.props[K.STATE], 1, 'dragon form')
+    check_eq(dragon.abilities[AB.DRAGON], 1, 'dragon ability')
+    check_eq(W.Dragon.AiMorph(1), 0, 'no swap in ability mode')
+    W.Dragon.ProcessTurn(1)
+    check(not envoy.dead and #ai.units == 2, 'the Envoy stays')
+end)
+
 -- ---------------------------------------------------------------- Per turn and load
 
 test('turn: human-form Dragon units cost the Envoy upkeep, refunded once a turn, in ability mode only', function()
-    local W = world()
+    local W = world({ abilityMode = true })
     local p = add_player(W, 0, { human = true, gold = 100 })
     with_dragons(W, p, 1, 2)
     build(W, p, ENVOY)
@@ -502,11 +641,12 @@ test('turn: human-form Dragon units cost the Envoy upkeep, refunded once a turn,
     check_eq(p.gold, 112, 'next turn')
     check_eq(p.props[K.MODE], 'ABILITY', 'the mode is published for the UI')
 
-    local W2 = world({ typeMode = true })
+    local W2 = world()
     local p2 = add_player(W2, 0, { human = true, gold = 100 })
     build(W2, p2, ENVOY)
+    dragon_form(W2, build(W2, p2, DRAGON))
     W2.fire('GameEvents.PlayerTurnStarted', 0)
-    check_eq(p2.gold, 100, 'type mode: the Envoy is a cheap unit by itself, no refund')
+    check_eq(p2.gold, 100, 'type mode: each type pays its own upkeep, no refund')
     check_eq(p2.props[K.MODE], 'TYPE', 'the mode is published for the UI')
 end)
 
@@ -523,16 +663,18 @@ test('load: the branch list gets the Envoy, and the Dragon unit in ability mode;
     local W = world()
     local p = add_player(W, 0, { human = true })
     local unit = W.make_unit(p, DRAGON, 1, 1)
-    unit.props[K.STATE] = 1
     W.fire('Events.LoadScreenClose')
-    check_eq(table.concat(W.addCalls, ','), ENVOY .. ',' .. DRAGON, 'both unit types are added')
-    check_eq(unit.abilities[AB.DRAGON], 1, 'abilities restored from the state property')
+    check_eq(table.concat(W.addCalls, ','), ENVOY, 'type mode: the Envoy only')
+    check_eq(unit.abilities[AB.DRAGON], 1, 'a Dragon unit gets its ability')
     check_eq(p.props[K.COUNT], 1, 'count mirrored')
 
-    local W2 = world({ typeMode = true })
-    add_player(W2, 0, { human = true })
+    local W2 = world({ abilityMode = true })
+    local p2 = add_player(W2, 0, { human = true })
+    local unit2 = W2.make_unit(p2, DRAGON, 1, 1)
+    unit2.props[K.STATE] = 1
     W2.fire('Events.LoadScreenClose')
-    check_eq(table.concat(W2.addCalls, ','), ENVOY, 'type mode: the Envoy only')
+    check_eq(table.concat(W2.addCalls, ','), ENVOY .. ',' .. DRAGON, 'ability mode: both unit types are added')
+    check_eq(unit2.abilities[AB.DRAGON], 1, 'abilities restored from the state property')
 end)
 
 test('load: an unreachable branch list does not stop the script', function()
@@ -549,14 +691,20 @@ end)
 test('commands: both events reach the rules with the unit command signature and the player operation signature', function()
     local W = world()
     local p = add_player(W, 0, { human = true, gold = 500 })
-    local unit = build(W, p)
-    check_eq(W.fire('GameEvents.' .. EV_SWITCH, 0, unit.id, {}), 1, 'one SWITCH_FORM handler')
-    check_eq(unit.props[K.STATE], 1, 'switched')
-    check_eq(W.fire('GameEvents.' .. EV_INJECT, 0, unit.id, {}), 1, 'one INJECT_STIMULANT handler')
+    local envoy = build(W, p, ENVOY)
+    check_eq(W.fire('GameEvents.' .. EV_SWITCH, 0, envoy.id, {}), 1, 'one SWITCH_FORM handler')
+    check(envoy.dead and p.units[1].typeName == DRAGON and p.units[1].props[K.STATE] == 1, 'switched to a new Dragon unit')
+    check_eq(W.fire('GameEvents.' .. EV_INJECT, 0, p.units[1].id, {}), 1, 'one INJECT_STIMULANT handler')
     check_eq(p.props[K.UNTIL], 8, 'injected by the unit command')
     W.turn = 20
     check_eq(W.fire('GameEvents.' .. EV_INJECT, 0, { OnStart = EV_INJECT }), 1, 'the player operation form')
     check_eq(p.props[K.UNTIL], 23, 'injected by the player operation')
+
+    local W2 = world({ abilityMode = true })
+    local p2 = add_player(W2, 0, { human = true, gold = 500 })
+    local unit = build(W2, p2)
+    check_eq(W2.fire('GameEvents.' .. EV_SWITCH, 0, unit.id, {}), 1, 'ability mode: one SWITCH_FORM handler')
+    check_eq(unit.props[K.STATE], 1, 'switched in place')
 end)
 
 -- ---------------------------------------------------------------- Files agree with each other
@@ -584,6 +732,18 @@ test('files: every ability and unit the script names is defined in the SQL, tagg
         check(text:find("'en_US',      '" .. tag .. "'", 1, true), 'en text of ' .. tag)
     end
     check(checked >= 20, 'checked ' .. checked .. ' text tags')
+end)
+
+test('files: the default mode is TYPE, so the Envoy is trained and the Dragon is not', function()
+    local lua, sql = read('src/Scripts/TsoDTL_Dragon.lua'), read('src/Core/TsoDTL_Dragon.sql')
+    check(lua:find("local FORM_MODE = 'TYPE'", 1, true), 'FORM_MODE defaults to TYPE')
+    local envoy = sql:match("%('UNIT_TSOD_TALRONDE_MITHRIL_ENVOY', 'LOC_.-'YIELD_GOLD'%)")
+    local dragon = sql:match("%('UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON', 'LOC_.-'YIELD_GOLD'%)")
+    check(envoy ~= nil and dragon ~= nil, 'both Units rows found')
+    -- Row tail: ..., PrereqTech, CanTrain, MustPurchase, PurchaseYield.
+    check(envoy and envoy:find("'TECH_CURRENCY', 1, 0, 'YIELD_GOLD'", 1, true), 'the Envoy has CanTrain 1')
+    check(dragon and dragon:find("'TECH_CURRENCY', 0, 0, 'YIELD_GOLD'", 1, true), 'the Dragon has CanTrain 0')
+    check(envoy and envoy:find("'FORMATION_CLASS_CIVILIAN'", 1, true), 'the Envoy is a civilian')
 end)
 
 test('files: the strength numbers appear once and the era steps are derived from official rows', function()
@@ -622,10 +782,10 @@ local function control(id)
     end })
 end
 
--- opts: mode (the published FORM_MODE), noStack, playerChannel (INJECT_CHANNEL 'PLAYER'), civ.
+-- opts: mode (the published FORM_MODE, 'TYPE' unless 'ABILITY'), noStack, playerChannel (INJECT_CHANNEL 'PLAYER'), civ.
 local function ui_world(opts)
     opts = opts or {}
-    local W = world()
+    local W = world({ abilityMode = opts.mode == 'ABILITY' })
     W.requests, W.selects, W.paths, W.selected = {}, {}, {}, nil
     if not opts.noStack then
         W.paths['/InGame/UnitPanel/StandardActionsStack'] = control('StandardActionsStack')
@@ -655,7 +815,7 @@ local function ui_world(opts)
     PlayerOperations = { EXECUTE_SCRIPT = 'PLAYEROP' }
     Mouse = { eLClick = 'click' }
     local me = add_player(W, 0, { human = true, gold = 500, civ = opts.civ })
-    me.props[K.MODE] = opts.mode or 'ABILITY'
+    me.props[K.MODE] = opts.mode or 'TYPE'
     me.props[K.PARAMS] = '1;3;10;40'
     W.localPlayer = 0
     local source = read('src/UI/TsoDTL_DragonActions.lua')
@@ -675,24 +835,33 @@ local function select_unit(W, unit)
     return W.refresh()
 end
 
-test('ui: the buttons show for an own Envoy or Dragon unit only, and the switch button needs a second form', function()
+test('ui: the buttons show for an own Envoy or Dragon unit only, and both have the switch in type mode', function()
     local W, me = ui_world()
     W.load_ui()
     check(Controls.SwitchButton:IsHidden() and Controls.InjectButton:IsHidden(), 'nothing selected: both hidden')
-    local dragon, envoy = build(W, me), build(W, me, ENVOY)
+    local dragon, envoy = build(W, me, DRAGON), build(W, me, ENVOY)
     select_unit(W, dragon)
     check(not Controls.SwitchButton:IsHidden() and not Controls.InjectButton:IsHidden(), 'a Dragon unit: both shown')
     select_unit(W, envoy)
-    check(Controls.SwitchButton:IsHidden(), 'an Envoy unit in ability mode has no switch')
-    check(not Controls.InjectButton:IsHidden(), 'but the Enhancer button')
+    check(not Controls.SwitchButton:IsHidden() and not Controls.InjectButton:IsHidden(), 'an Envoy unit: both shown')
     select_unit(W, W.make_unit(add_player(W, 4, { civ = 'CIVILIZATION_ROME' }), DRAGON, 1, 1))
     check(Controls.SwitchButton:IsHidden() and Controls.InjectButton:IsHidden(), "another player's unit: hidden")
     select_unit(W, W.make_unit(me, 'UNIT_BUILDER', 1, 1))
     check(Controls.SwitchButton:IsHidden() and Controls.InjectButton:IsHidden(), 'any other unit: hidden')
 end)
 
+test('ui (ability mode): the Dragon unit has the switch, the Envoy unit has only the Enhancer button', function()
+    local W, me = ui_world({ mode = 'ABILITY' })
+    W.load_ui()
+    select_unit(W, build(W, me, DRAGON))
+    check(not Controls.SwitchButton:IsHidden() and not Controls.InjectButton:IsHidden(), 'a Dragon unit: both shown')
+    select_unit(W, build(W, me, ENVOY))
+    check(Controls.SwitchButton:IsHidden(), 'an Envoy unit in ability mode has no switch')
+    check(not Controls.InjectButton:IsHidden(), 'but the Enhancer button')
+end)
+
 test('ui: in type mode the Envoy unit has the switch; the tooltip names the form it leads to', function()
-    local W, me = ui_world({ mode = 'TYPE' })
+    local W, me = ui_world()
     W.load_ui()
     local envoy, dragon = build(W, me, ENVOY), build(W, me, DRAGON)
     select_unit(W, envoy)
@@ -702,8 +871,34 @@ test('ui: in type mode the Envoy unit has the switch; the tooltip names the form
     check(Controls.SwitchButton.tooltip:find('SWITCH_TO_ENVOY_NAME', 1, true), 'a Dragon unit leads to human form')
 end)
 
-test('ui: the switch is disabled with a reason without movement or in foreign land at peace, and the click sends the unit command', function()
+test('ui: the Envoy switch is disabled with a reason without movement or in foreign land at peace, and the click sends the unit command', function()
     local W, me = ui_world()
+    W.load_ui()
+    foreign(W, 1)
+    local unit = build(W, me, ENVOY)
+    select_unit(W, unit)
+    check(not Controls.SwitchButton.disabled, 'enabled at home')
+    Controls.SwitchButton.callbacks.click()
+    check_eq(#W.requests, 1, 'one request')
+    check_eq(W.requests[1].params.PARAM_NAME, EV_SWITCH, 'the event name travels in PARAM_NAME')
+    check_eq(W.requests[1].unit, unit, 'with the selected unit')
+    unit.moves = 0
+    select_unit(W, unit)
+    check(Controls.SwitchButton.disabled and Controls.SwitchButton.tooltip:find('FAIL_NO_MOVES', 1, true), 'no movement: disabled with the reason')
+    unit.moves, unit.x, unit.y = 3, 5, 5
+    Map.GetPlot(5, 5).owner = 1
+    select_unit(W, unit)
+    check(Controls.SwitchButton.disabled and Controls.SwitchButton.tooltip:find('FAIL_FOREIGN', 1, true), 'peaceful foreign land: disabled with the reason')
+    me.war[1] = true
+    select_unit(W, unit)
+    check(not Controls.SwitchButton.disabled, 'at war: enabled')
+    me.war[1] = nil
+    select_unit(W, build(W, me, DRAGON, 5, 5))
+    check(not Controls.SwitchButton.disabled, 'a Dragon unit may leave dragon form in foreign land at peace')
+end)
+
+test('ui (ability mode): the switch is disabled with a reason without movement or in foreign land at peace, and the click sends the unit command', function()
+    local W, me = ui_world({ mode = 'ABILITY' })
     W.load_ui()
     foreign(W, 1)
     local unit = build(W, me)
@@ -794,7 +989,7 @@ test('ui: a local player that is not Talronde sees nothing; a swap selects the n
     select_unit(W, build(W, me))
     check(Controls.SwitchButton:IsHidden() and Controls.InjectButton:IsHidden(), 'hidden for another civilization')
 
-    local W2, me2 = ui_world({ mode = 'TYPE' })
+    local W2, me2 = ui_world()
     W2.load_ui()
     local body = build(W2, me2, DRAGON)
     me2.props[K.SELECT] = body.id
