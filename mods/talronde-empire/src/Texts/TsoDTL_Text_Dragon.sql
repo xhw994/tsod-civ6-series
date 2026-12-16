@@ -1,0 +1,65 @@
+-- Mithril Dragon Envoy, Pureblood Dragon, the form and Enhancer abilities, and the Dragon action buttons (IG + FE UpdateText: the start screen lists the unique units).
+
+INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
+VALUES
+    -- Units
+    ('zh_Hans_CN', 'LOC_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_NAME',            '秘银龙使'),
+    ('en_US',      'LOC_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_NAME',            'Mithril Dragon Envoy'),
+    ('zh_Hans_CN', 'LOC_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_DESCRIPTION',
+     '塔尔隆德特色单位，纯血巨龙的人形。平民单位，维护费低。可进入他国领土，不被视为入侵，可开设秘银分部。'),
+    ('en_US',      'LOC_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_DESCRIPTION',
+     'A Talronde unique unit, the human form of the Pureblood Dragon. A civilian unit with low upkeep. Can enter foreign land without being treated as an invasion and can open a Mithril Vault Branch.'),
+    ('zh_Hans_CN', 'LOC_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_NAME',         '纯血巨龙'),
+    ('en_US',      'LOC_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_NAME',         'Pureblood Dragon'),
+    ('zh_Hans_CN', 'LOC_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_DESCRIPTION',
+     '塔尔隆德特色单位，近战单位。战斗力随时代成长，始终高于同时代的基准近战单位。龙形无视地形移动代价，移动力高，维护费高。可在人形与龙形之间切换；人形无法攻击，维护费低，可进入他国领土并开设秘银分部。非交战的外国领土内不能切换为龙形。'),
+    ('en_US',      'LOC_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_DESCRIPTION',
+     'A Talronde unique melee unit. Its combat strength grows with the eras and stays above the benchmark melee unit of the same era. In dragon form it ignores terrain movement costs, has high movement and high upkeep. It can switch between human form and dragon form; in human form it cannot attack, has low upkeep, can enter foreign land and can open a Mithril Vault Branch. Dragon form is not allowed in foreign land that is not at war.'),
+
+    -- Abilities
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_TALRONDE_DRAGON_FORM_ENVOY_NAME',        '人形'),
+    ('en_US',      'LOC_ABILITY_TSOD_TALRONDE_DRAGON_FORM_ENVOY_NAME',        'Human Form'),
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_TALRONDE_DRAGON_FORM_ENVOY_DESCRIPTION', '无法攻击，可进入他国领土，维护费低。'),
+    ('en_US',      'LOC_ABILITY_TSOD_TALRONDE_DRAGON_FORM_ENVOY_DESCRIPTION', 'Cannot attack. Can enter foreign land. Low upkeep.'),
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_TALRONDE_DRAGON_FORM_DRAGON_NAME',        '龙形'),
+    ('en_US',      'LOC_ABILITY_TSOD_TALRONDE_DRAGON_FORM_DRAGON_NAME',        'Dragon Form'),
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_TALRONDE_DRAGON_FORM_DRAGON_DESCRIPTION', '无视地形移动代价，移动力提高，维护费高。'),
+    ('en_US',      'LOC_ABILITY_TSOD_TALRONDE_DRAGON_FORM_DRAGON_DESCRIPTION', 'Ignores terrain movement costs. Raised movement. High upkeep.'),
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_TALRONDE_STIMULANT_NAME',                 '增效剂'),
+    ('en_US',      'LOC_ABILITY_TSOD_TALRONDE_STIMULANT_NAME',                 'Enhancer'),
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_TALRONDE_STIMULANT_DESCRIPTION',          '战斗力与移动力提高，到期后消失。'),
+    ('en_US',      'LOC_ABILITY_TSOD_TALRONDE_STIMULANT_DESCRIPTION',          'Combat strength and movement are raised until the Enhancer runs out.'),
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_TALRONDE_STIMULANT_PREVIEW',              '+{1_Amount} 增效剂'),
+    ('en_US',      'LOC_ABILITY_TSOD_TALRONDE_STIMULANT_PREVIEW',              '+{1_Amount} Enhancer'),
+
+    -- Form switch button
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_DRAGON_SWITCH_TO_DRAGON_NAME',        '切换为龙形'),
+    ('en_US',      'LOC_TSOD_TALRONDE_DRAGON_SWITCH_TO_DRAGON_NAME',        'Take Dragon Form'),
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_DRAGON_SWITCH_TO_ENVOY_NAME',         '切换为人形'),
+    ('en_US',      'LOC_TSOD_TALRONDE_DRAGON_SWITCH_TO_ENVOY_NAME',         'Take Human Form'),
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_DRAGON_SWITCH_DESCRIPTION',
+     '消耗 {1_Num} 点移动力，生命值、剩余移动力、经验值与晋升均保留。非交战的外国领土内不能切换为龙形。'),
+    ('en_US',      'LOC_TSOD_TALRONDE_DRAGON_SWITCH_DESCRIPTION',
+     'Costs {1_Num} movement. Health, remaining movement, experience and promotions are kept. Dragon form is not allowed in foreign land that is not at war.'),
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_DRAGON_FAIL_NO_MOVES',                '没有剩余移动力。'),
+    ('en_US',      'LOC_TSOD_TALRONDE_DRAGON_FAIL_NO_MOVES',                'No movement left.'),
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_DRAGON_FAIL_FOREIGN',                 '非交战的外国领土内不能切换为龙形。'),
+    ('en_US',      'LOC_TSOD_TALRONDE_DRAGON_FAIL_FOREIGN',                 'Dragon form is not allowed in foreign land that is not at war.'),
+
+    -- Enhancer button
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_STIM_NAME',                           '注入增效剂'),
+    ('en_US',      'LOC_TSOD_TALRONDE_STIM_NAME',                           'Inject Enhancer'),
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_STIM_DESCRIPTION',
+     '为全国所有龙形态单位注入增效剂：战斗力与移动力提高，持续 {1_Num} 回合，注入后 {2_Num} 回合内不能再次注入。每个龙形态单位消耗 {3_Num} [ICON_Gold] 金币。'),
+    ('en_US',      'LOC_TSOD_TALRONDE_STIM_DESCRIPTION',
+     'Injects the Enhancer into every dragon-form unit: combat strength and movement are raised for {1_Num} turns, and no new injection is possible for {2_Num} turns after it. Costs {3_Num} [ICON_Gold] Gold for each dragon-form unit.'),
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_STIM_STATUS',                         '龙形态单位 {1_Num} 个，本次注入需要 {2_Num} [ICON_Gold] 金币。'),
+    ('en_US',      'LOC_TSOD_TALRONDE_STIM_STATUS',                         'Dragon-form units: {1_Num}. This injection costs {2_Num} [ICON_Gold] Gold.'),
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_STIM_FAIL_NO_DRAGON',                 '没有龙形态单位。'),
+    ('en_US',      'LOC_TSOD_TALRONDE_STIM_FAIL_NO_DRAGON',                 'No dragon-form units.'),
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_STIM_FAIL_NO_GOLD',                   '金币不足。'),
+    ('en_US',      'LOC_TSOD_TALRONDE_STIM_FAIL_NO_GOLD',                   'Not enough Gold.'),
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_STIM_FAIL_ACTIVE',                    '增效剂生效中，持续到第 {1_Num} 回合。'),
+    ('en_US',      'LOC_TSOD_TALRONDE_STIM_FAIL_ACTIVE',                    'The Enhancer is active until turn {1_Num}.'),
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_STIM_FAIL_COOLDOWN',                  '冷却中，第 {1_Num} 回合可再次注入。'),
+    ('en_US',      'LOC_TSOD_TALRONDE_STIM_FAIL_COOLDOWN',                  'Cooling down, ready on turn {1_Num}.');
