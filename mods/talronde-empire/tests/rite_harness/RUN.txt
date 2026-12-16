@@ -1,0 +1,174 @@
+塔尔隆德 · 成年礼探针 harness：X9 怪群阵营、X10 P7（使徒转化与纪律政策卡）、T11 分波节奏与兵力、T12 献祭回报（#74，impl-plan §4.4 X9、X10，§5.2 T11、T12、T37）
+
+名称       [测试] 塔尔隆德 · 成年礼探针（TSODTalrondeRiteProbe），永不发布
+GUID       0b44b365-9e29-4907-9a21-47eb1dd56b0b（uuid4，已在仓库里查过，与 ids.md §1、series-map.md §1 和其它 harness 的 GUID 不重复）
+做法       impl-plan §0.4 做法乙：手写 modinfo，风云变幻依赖，criteria TsoDTL_RiteProbe_Expansion2，AffectsSavedGames = 1
+进游戏的文件  TSODTalrondeRiteProbe.modinfo、TsoDTL_RiteProbe.sql、TsoDTL_RiteProbe_Text.sql、TsoDTL_RiteProbe_Icons.sql（3 个内容文件加 modinfo）
+探针脚本   ../probes/rite_x9_setup.lua、rite_x9_read.lua、rite_x9_ui.lua（X9）；rite_x10_gp.lua、rite_x10_ui.lua（X10）；rite_t11_model.lua、rite_t11_step.lua、rite_t11_attack.lua（T11）；
+           rite_t12_sacrifice.lua（T12）；rite_endturn.lua（过回合）。每个文件头写了状态（GameCore_Tuner 或 InGame）、前置局面、运行命令、判据与输出行。
+驱动脚本   drive/x9_drive.sh、x10_drive.sh、t11_drive.sh、t12_drive.sh；drive/start_game.sh、common.sh、modgroup_extra.py
+桩干跑     dryrun/rite_dryrun.lua（luajit，从 mod 根目录 mods/talronde-empire 运行，145 项检查，含用桩调试端口跑四个驱动脚本）、dryrun/stub_env.lua、dryrun/standin_tuner.sh
+数据       所有 ID 含 TALRONDE（TSOD_TALRONDE_RITE_PROBE_*）；harness 不挂到任何特性。四个测试单位都 CanTrain = 0，只由探针用 UnitManager.InitUnit 创建，都是官方 UNIT_WARRIOR 的副本：
+             UNIT_TSOD_TALRONDE_RITE_PROBE_DRAGON          战力 +8（CS_DRAGON_DELTA），移动力 +1，带标签 CLASS_TSOD_TALRONDE_RITE_PROBE_DRAGON
+             UNIT_TSOD_TALRONDE_RITE_PROBE_MONSTER         战力 +0（MONSTER_CS_DELTA）
+             UNIT_TSOD_TALRONDE_RITE_PROBE_MONSTER_ORDEAL  同怪群，带标签 CLASS_TSOD_TALRONDE_RITE_PROBE_ORDEAL 与能力 ABILITY_..._ORDEAL_OFFSET（+5 战力，数值替身，抵消纪律卡的 +5；它不阻止转化）
+             UNIT_TSOD_TALRONDE_RITE_PROBE_BOSS            战力 +19（BOSS_CS_DELTA）
+           ABILITY_..._STIM：Inactive = 1，战力 +7（STIM_CS），由探针用 Unit:GetAbility():ChangeAbilityCount 开关（白银索尔德林先例）。
+           T12 修正：T12_BASE_PROD / T12_BASE_SCI（单城固定 +200 生产与科研，让 1% = 2 点），T12_PROD_01..50 与 T12_SCI_01..50（玩家全城产出 +1%，各挂一次，共 50 档）。
+           LoadOrder 19100，只用官方表与 CLASS_ 标签，不依赖 #74 的正式文件；与正式 mod 同开时互不冲突（ID 都带 RITE_PROBE）。
+
+────────────────────────────────────────────────────────────
+0 前置与变量（仓库根目录下执行，R 是仓库根）
+
+  . ~/.civ6env
+  R=~/Workspace/tsod-civ6-series
+  T="python3 $R/vendor/civ6-modding-suite/scripts/check/tuner_client.py"
+  D="$CIV6_USER_DIR/Mods/TSODTalrondeRiteProbe"
+  GUID=0b44b365-9e29-4907-9a21-47eb1dd56b0b
+  H=$R/mods/talronde-empire/tests/rite_harness
+
+- 开游戏前 ps -eo comm | grep CivilizationVI；有进程在跑就不开。Steam 离线，同一时刻一局，只写 $D 这一个目录。
+- UserOptions.txt 的 TutorialLevel 改 -1（测完改回 1），否则顾问弹窗卡回合。
+- 调试端口 4318 同时只接受一个客户端：先停掉其它 tuner_client 与后台过回合脚本。
+- 读档会卡死：本 harness 的实验都不读档，出问题就关游戏重开。
+- Lua.log 只在游戏关着时才能清空；驱动脚本开头记下日志行数，只看之后写的行。测完立刻摘原文行（下次启动游戏就被覆盖）。
+- 游戏属性（Game:SetProperty）是探针之间的共享状态：TSODTL_RITE_*（H、O、E、M、F、B 是玩家编号，G_<组>、S_<组>、A_<组> 是单位记录，GROUPS 是组名）。每局先跑一次 rite_x9_setup.lua
+  （x9_drive.sh 的 setup 阶段；x10_drive.sh 发现没有组会自己先跑）；一局里这些属性一直有效。T11、T12 不依赖组。
+- 每个实验都改变这一局（造单位、挂修正、宣战），修正挂上后无法摘除：X9 与 X10 同一局可以连做，T11 与 T12 各用一局更干净（T12 必须新局，见该节）。
+
+1 部署（游戏关着）
+
+  mkdir -p "$D"
+  cp $H/{TSODTalrondeRiteProbe.modinfo,TsoDTL_RiteProbe.sql,TsoDTL_RiteProbe_Text.sql,TsoDTL_RiteProbe_Icons.sql} "$D/"
+  bash $R/tools/devbox_start.sh                              # 到主菜单，游戏扫描 Mods 入库
+  $T run MainMenu -e 'Events.UserConfirmedClose()'           # 关游戏
+  python3 $R/tools/devbox_modgroup.py "$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Mods.sqlite" --also $GUID
+
+  --also 一次只收一个 GUID。要同时开本 harness 和别的 harness 时：
+  python3 $H/drive/modgroup_extra.py "$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Mods.sqlite" $GUID <另一个 GUID>
+  modinfo、SQL 改过就要关游戏、重新拷贝、重新启动（游戏只在启动时读 .modinfo）。
+
+2 开局（drive/start_game.sh 先调 tools/devbox_start.sh 到主菜单，再设置配置、开局、在载入画面按 Escape，并给每位玩家建首都）
+
+    bash $H/drive/start_game.sh MAPSIZE_SMALL LEADER_T_ROOSEVELT LEADER_VICTORIA LEADER_CATHERINE_DE_MEDICI
+
+  X9、X10 要三位主要玩家（槽 0 = 塔尔隆德的替身，槽 1 = 其他文明，槽 2 = 专属阵营的替身）；地图上有城邦时多读一组城邦敌对读数。T11、T12 两位主要玩家即可。地图盘古小图，标准速度。
+  开局后先确认 harness 在跑：$T run GameCore_Tuner -e 'print(GameInfo.Units["UNIT_TSOD_TALRONDE_RITE_PROBE_DRAGON"] ~= nil)' 输出 true；没有就是 harness 没进分组。
+  过回合：drive/common.sh 的 pass_turn 调 rite_endturn.lua 并核对回合数；被顾问弹窗卡住时 DISMISS=1 会在重试之间点一次顾问「确定」（880,288，devbox.md「挂机被弹窗卡住」），
+  默认不点，因为选中单位时点地图是移动命令。其它弹窗（外交初见、尤里卡）按 devbox.md 用鼠标点掉。
+
+3 X9 怪群阵营（impl-plan §4.4 X9，T37）
+
+  bash $H/drive/x9_drive.sh          新局；setup → 读 t0 → 过 2 回合（TURNS=2）→ 读 t2
+  SKIP_SETUP=1 bash $H/drive/x9_drive.sh      只读（这一局 setup 已做）        TURNS=0：不过回合        E_WAR=0：专属阵营替身不宣战（对照读数）
+  四组测试单位，每组一个单位站在人类首都 3 格以外的空地上，周围的空格上各站一个其它玩家的勇士（哨兵，每个玩家一个，含塔尔隆德、其他文明、专属阵营替身、第一个城邦），
+  每组之间相距 3 格以上：
+    FREE   自由城玩家（PlayerManager.GetFreeCitiesPlayerID）的 MONSTER                     候选 1：自由城
+    BARB   蛮族玩家（PlayerManager.GetAliveBarbarianIDs）的 MONSTER                          候选 2：蛮族
+    BARBI  蛮族玩家的 MONSTER_ORDEAL（带免疫替身能力）                                       候选 2 加专属免疫能力
+    HORDE  槽 2 的主要玩家的 MONSTER；setup 让它对其余全部玩家 FORMAL_WAR 并双向 NeverMakePeaceWith（PiratesScenario_StartScript.lua 的永久敌对写法）   候选 3：专属阵营
+  每组对每个其它玩家读：IsAtWarWith 双向（war）、CanMakePeaceWith 双向（peace，false = 无法讲和）、HasMet、对方 CanDeclareWarOn、哨兵攻击是否需要宣战
+  （CombatManager.IsAttackChangeWarState 的条数，change=0 = 不需要）、CanAttackTarget、SimulateAttackVersus 能否读到；UI 状态补读 Player:IsFreeCities / IsMinor / IsBarbarian，
+  人类哨兵的 GetReachableTargets 与 MOVE_TO 的 CanStartOperation（近战攻击就是对敌人格的 MOVE_TO），蛮族部落索引，人类前三座城的忠诚度。
+  判据（x9_drive.sh 打印的每组 verdict 行，t0 与 t2 都读）：hostileAll、noPeaceAll、attackableAll 三个都为 true 且 unknown=0，t2 与 t0 一致，组单位仍存活 = 这种阵营稳定敌对、
+    不被外交接触化解、可被任何文明攻击；attackableAll=false 或 change>0 而 canWar=false = 要先宣战才能打，不满足「可被任何文明攻击」。
+    忠诚度：part=loyalty 的 perTurn 在 setup 前后、t0 与 t2 之间不变 = 这组单位没有引起人类城市的忠诚度变化（T37 的「无自由城忠诚度异常」）；组站在城外 3 格，
+    这一项只证明这个站位下无变化，不能代替正式 mod 里有真实自由城时的观察。
+  专属阵营替身是一个普通 AI 主要玩家被写成永久敌对，不是引擎里的「专属阵营」类型；正式 mod 里怎样产生这个玩家（场景脚本、Lua 创建）是 WP4b 的实现，本探针读的是「这样写的玩家」的接口读数。
+
+4 X10 P7（impl-plan §4.4 X10，T37）
+
+  bash $H/drive/x10_drive.sh        接在 X9 同一局后面（没有组会先自己跑 setup）
+  步骤：prepare（Gameplay：SetCivic 公民法典、UnlockPolicy 纪律、SetCivicCompletedThisTurn；每组旁一个使徒，晋升 PROMOTION_HEATHEN_CONVERSION，注册 UnitCaptured、UnitAddedToMap、
+        UnitRemovedFromMap 监听；读攻击预览 before）→ policy（UI：RequestPolicyChanges 把 POLICY_DISCIPLINE 放进军事槽）→ sim（读预览 after）→ convert（UI：
+        CanStartOperation / RequestOperation UNITOPERATION_CONVERT_BARBARIANS，无目标参数，转化使徒相邻的全部蛮族单位）→ result（读单位换主）。
+  判据（x10_drive.sh 末尾每组一行）：
+    dAttEff = 人类哨兵攻击该组的有效战力（COMBAT_STRENGTH + STRENGTH_MODIFIER）在装上纪律后的变化：5 = 反蛮族 +5 对该组生效；0 = 不生效。
+    netAfter = 装上纪律后攻方减守方有效战力：普通蛮族读 5；MONSTER_ORDEAL 的 +5 数值替身读 0；自由城与专属阵营的普通单位读 0。
+    canStart / converted / ownerAfter：转化操作能否开始、单位是否换到人类名下。非蛮族玩家（自由城、专属阵营）期望 canStart=false、converted=false；蛮族组（含带替身能力的）预计可转化。
+    「免疫使徒转化」在数据层没有已知的开关：BARBI 的替身能力只抵消纪律的数值，不阻止转化。蛮族组 converted=true 时，免疫要在 Lua 里回写（见 part=ev 行：转化触发哪个事件、
+    参数是什么），或改用非蛮族阵营。
+  X9 与 X10 合起来的取舍：取 verdict 三项为 true 的阵营，同时 X10 的 dAttEff=0（或 netAfter ≤ 0）且 converted=false；两者读数都在 Lua.log 里，回报按表列出。
+
+5 T11 分波节奏与兵力（impl-plan §5.2 T11；balance-analysis §5.2、§6）
+
+  目标（balance_model.py fight()，增效剂在 Boss 出现时注入，120 次试验）：龙数 4 → 胜率 0；5 → 0.85（中位 10 回合，平均损失 3.74）；6 → 1.0（9，1.375）；7 → 1.0（9，1.17）；8 → 1.0（8，0.52）。
+  D_min = 6，T11 通过 = 6 条龙胜率不低于 0.9。参数（Game 属性 TSODTL_RITE_T11_*，默认即 balance-analysis 的值）：WAVE_INTERVAL 2、WAVE_COUNT 4、WAVE_SIZE 2、BOSS_PHASES 2、BOSS_HEAL 10、
+  STIM_TURNS 3、STIM_COOLDOWN 10、READY_HP 35、REST_HEAL 15、MAX_TURNS 80；STIM = boss（Boss 出现时注入）| start | none。
+  模式一 model（默认，几秒）：bash $H/drive/t11_drive.sh              RUNS=20 DRAGONS=4,5,6,7,8 STIM=boss
+    引擎只读强度：用真实测试单位读 CombatManager.SimulateAttackVersus 的 COMBAT_STRENGTH + STRENGTH_MODIFIER（龙 28、带增效剂 35、怪群 20、Boss 39，古代档），再按 fight() 的回合顺序逐回合打，
+    伤害 = ⌊(24 + Game.GetRandNum(13)) · exp(0.04 · 差值)⌋，带受伤减值（COMBAT_WOUNDED_DAMAGE_MULTIPLIER，读自 GameInfo.GlobalParameters）。输出龙数 × 次数的胜率表、与目标的对照（inBand = 落在
+    两个标准误内；20 次时胜率以 0.05 为步长）、part=duel 行（预览伤害落在 F7 区间 = inRange）。part=cs 的期望值只对古代档成立。
+  模式二 engine（真实攻击，慢）：MODE=engine RUNS=20 DRAGONS=6 bash $H/drive/t11_drive.sh        短检查：RUNS=3 DRAGONS="5 6" MODE=engine
+    rite_t11_step.lua 是 Gameplay 状态机（start / next / resolve / report / abort）：在人类首都附近找一块开阔的空地作竞技场，造 D 条龙；每个遭遇回合先刷波与 Boss、开关增效剂、恢复移动力，
+    再逐个给出攻击指令：把攻击者 PlaceUnit 到目标旁的空格、写 Game 属性 TSODTL_RITE_T11_ORDER、用 PlayerManager.SetLocalPlayerAndObserver 把本地玩家换成攻击者的主人；InGame 的
+    rite_t11_attack.lua 按官方 UI（Civ6Common.lua RequestMoveOperation）发 MOVE_TO（PARAM_MODIFIERS = ATTACK + MOVE_IGNORE_UNEXPLORED_DESTINATION）；resolve 读双方伤害与死亡并推进遭遇，
+    攻击完的单位回到竞技场空格，让目标周围的格子保持空闲。怪群与 Boss 由槽 1（或 X9 的专属阵营替身）的玩家持有，与人类处于战争。不过游戏回合，所以引擎自己的治疗、移动都不介入；
+    休息治疗（REST_HEAL）与 Boss 回血（BOSS_HEAL）由探针用 SetDamage 做。
+    每次攻击的 part=attack 行有 inRange（观察到的伤害落在预览强度的 F7 区间内）；part=run 行是一局的 won / turns / lost / attacks / errors；errors > 0 的局无效（找不到空格等）。
+    单次耗时估计：每次攻击约 10 秒（gp next、SETTLE 3 秒、UI 请求、ATTACK_WAIT 2 秒、gp resolve，调试端口每次往返约 1 秒），一局 30 到 60 次攻击，约 5 到 10 分钟；20 局 2 到 3.5 小时。
+    先用 RUNS=1 看一局完整走通，再放大次数。
+  判据：model 与 engine 两种模式的 6 条龙胜率都不低于 0.9，4 条龙接近 0，5 条龙落在 0.85 附近的带内；engine 模式 inRange 全为 true、errors 为 0。model 与 engine 差别大 = 回合顺序、
+  站位或引擎治疗与模型不一致，按 part=attack 行逐项查。
+
+6 T12 献祭回报（impl-plan §5.2 T12；balance-analysis §5.5）
+
+  bash $H/drive/t12_drive.sh        新局，只跑一次（修正挂上后无法摘除）      EGGS="0,5,50,60" YIELD=1 CAP=50 AFTER_TURN=1 可调
+  做法：给首都固定 +200 生产与 +200 科研（单城修正 MODIFIER_SINGLE_CITY_ADJUST_YIELD_CHANGE，City:AttachModifierByID），每一档库存龙卵（默认 0、1、10、25、50、51、80）依次：
+    玩家属性 TSOD_TALRONDE_EGGS = 库存 → 正式启动的献祭写法（TSOD_TALRONDE_RITE_SACRIFICE = EGGS；EGGS = 0）→ 奖励 = min(YIELD × 库存, CAP) → 挂梯子上对应的档数
+    （玩家全城产出 +1%，MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER，Player:AttachModifierByID）→ 读首都 City:GetYield 的生产与科研，以及 PlayerTechs:GetScienceYield。
+    期望 = 基础 ×（1 + 奖励 / 100）（同一玩家的百分比相加）。
+  判据：每档 prodOk、sciOk 为 true、stale=false；51 与 80 枚读数与 50 枚相同（封顶成立）；reward = min(eggs × YIELD, CAP)；part=final 的 EGGS 为 0、RITE_SACRIFICE 为最后一档库存。
+    stale=true = 产出要到回合处理时才刷新：AFTER_TURN=1 过一回合后读 part=read（也可以在 InGame 状态读），读到的值与最后一档奖励一致才算数。
+  part=formal 列出 GameInfo.Modifiers 里 TSOD_TALRONDE_AWAKENING_ 开头的正式修正（#74 正式文件进游戏后才有）；harness 的梯子证明「引擎把 1% 档位相加到 50%」，
+    正式的 AWAKENING_ 修正族与 RITE_SACRIFICE 的接线要用正式 mod 的 rite_tests.lua（T36）与这里同样的库存档位再读一次。
+  本探针不验证太空生产力乘数（赫拉戈尔每枚 5%、封顶 100%，#76）。
+
+7 回报项与已知不确定
+
+  - 验证过的接口（query_game_data.py lua 与 lua-api.jsonl 的环境标注）：
+    Gameplay：PlayerManager.GetFreeCitiesPlayerID、GetAliveMajorIDs、GetAliveMinorIDs、GetAliveBarbarianIDs、GetAliveIDs、SetLocalPlayerAndObserver；UnitManager.InitUnit、PlaceUnit、Kill、
+      RestoreMovement、RestoreUnitAttacks；Unit:SetProperty、GetProperty、SetDamage、GetDamage、GetComponentID、GetMovesRemaining、GetReligion（IsConvertsBarbarians、SetConvertsBarbarians、
+      GetSpreadCharges、ChangeSpreadCharges）、GetExperience:SetPromotion；Player:AttachModifierByID、SetProperty、GetProperty；City:AttachModifierByID、GetYield；PlayerTechs:GetScienceYield；
+      PlayerDiplomacy:IsAtWarWith、CanMakePeaceWith、CanDeclareWarOn、DeclareWarOn、NeverMakePeaceWith、SetHasMet、HasMet；PlayerCulture:SetCivic、UnlockPolicy、SetCivicCompletedThisTurn、
+      HasCivic、IsPolicyUnlocked、IsPolicyActive、GetSlotPolicy、GetNumPolicySlots；CombatManager.SimulateAttackVersus、IsAttackChangeWarState、CanAttackTarget；Units.GetUnitsInPlot；
+      Game.GetRandNum、Game:SetProperty、Game:GetProperty；Map.GetPlot、GetPlotByIndex、GetNeighborPlots、GetPlotDistance；GameInfo.GlobalParameters、Policies、Civics、UnitPromotions、
+      UnitOperations、GovernmentSlots。
+    UI（InGame）：Player:IsFreeCities、IsMinor、IsBarbarian；Unit:GetBarbarianTribeIndex、GetBarbarianTargetPlayer；UnitManager.CanStartOperation、RequestOperation、GetReachableTargets；
+      PlayerCulture:GetSlotType、CanSlotPolicy、RequestPolicyChanges、RequestEnactPolicy；City:GetCulturalIdentity 与 CityCulturalIdentity:GetLoyalty、GetLoyaltyPerTurn、GetLoyaltyLevel。
+    套件资料没有、靠已有 harness 或官方文件佐证的：Unit:GetAbility():GetAbilityCount / ChangeAbilityCount（dragon_harness 的探针已用）、PlayersVisibility[pid]:RevealAllPlots / ChangeVisibilityCount
+      （只在 T11 engine 开局时尝试，失败不影响）。
+  - 官方数据：UNITOPERATION_CONVERT_BARBARIANS（无目标参数）、PROMOTION_HEATHEN_CONVERSION → APOSTLE_BARBARIAN_CONVERSION（MODIFIER_PLAYER_UNIT_ADJUST_CONVERTS_BARBARIANS）、
+    POLICY_DISCIPLINE（SLOT_MILITARY，CIVIC_CODE_OF_LAWS，DISCIPLINE_BARBARIANCOMBAT +5）、MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER（需要 PLAYERS 拥有者）、
+    MODIFIER_SINGLE_CITY_ADJUST_YIELD_CHANGE（需要 CITIES 拥有者）；伤害公式 F7 与参数读自 balance-baseline.json 的 engine.combat。
+  - 未实测的假设（实机才能答）：
+    1 InitUnit 能否给自由城玩家与蛮族玩家造单位（单位落在 -9999 就是被拒，part=group 的 err 给出原因）；
+    2 一个普通 AI 主要玩家被 FORMAL_WAR + NeverMakePeaceWith 后，AI 会不会在回合处理里改变状态（t2 读数回答）；
+    3 InitUnit 出来的使徒是否带宗教电荷（part=apostle 的 charges；为 0 时探针补 1 点）、是否需要自己的宗教才能发起转化（canStart 的 reason）；
+    4 转化后单位的归属与编号（result 行按地块上的单位读，不依赖原编号）；
+    5 RequestPolicyChanges 的槽位编号与哈希实参、政策换槽是否受「每回合一次」或费用限制（policy 行的 active，不行时 RequestEnactPolicy 作后备）；
+    6 UI 状态的 Players[p]:GetDiplomacy() 是否带 IsAtWarWith 等（读不到时 flags 行写 nomethod，战争状态以 Gameplay 读数为准）；
+    7 SetLocalPlayerAndObserver 后 UI 状态跟上本地玩家需要的时间（SETTLE，默认 3 秒；attack 行 canStart=false 且 local 与 owner 不同时调大）；
+    8 近战 MOVE_TO 攻击后攻击者是否留在原格或前进（探针每次攻击前都重新安置，不依赖）；
+    9 City:GetYield 在同一次调用里是否已含刚挂上的修正（stale 标志）；
+    10 Events.UnitCaptured 等是否在转化时触发（part=ev 行，没有行 = 没触发）。
+  - 阵营取舍的结论由读数表给出，不由本 harness 预设。免疫能力 ABILITY_TSOD_TALRONDE_ORDEAL 与 CLASS_TSOD_TALRONDE_ORDEAL 的正式写法在取定阵营后做（impl-plan §4.3 WP4 探针 3）。
+
+8 桩环境干跑与静态检查（不开游戏，仓库根的 mods/talronde-empire 下）
+
+  cd $R/mods/talronde-empire && luajit tests/rite_harness/dryrun/rite_dryrun.lua       # 期望：145 checks, 0 failed（约 2 分钟，T11 engine 的整局状态机在里面跑）
+  for f in tests/probes/rite_*.lua tests/rite_harness/dryrun/*.lua; do luajit -bl $f > /dev/null || echo "FAIL $f"; done
+  for f in tests/rite_harness/drive/*.sh tests/rite_harness/dryrun/*.sh; do bash -n $f || echo "FAIL $f"; done
+  cd $R && python3 vendor/civ6-modding-suite/scripts/check/validate_mod.py mods/talronde-empire/tests/rite_harness
+  cd $R && python3 vendor/civ6-modding-suite/scripts/check/db_load_test.py mods/talronde-empire/tests/rite_harness --prefix TALRONDE --cache <本体规则集 DebugGameplay.sqlite 的副本>
+  cd $R && python3 vendor/civ6-modding-suite/scripts/check/loc_audit.py mods/talronde-empire/tests/rite_harness
+  cd $R && python3 vendor/civ6-modding-suite/scripts/check/modifier_lint.py mods/talronde-empire/tests/rite_harness --ruleset xp2
+  干跑与静态检查都不证明引擎行为：阵营的外交读数、转化、纪律卡、攻击请求、战斗预览、伤害、治疗、产出刷新都只有真实游戏的 Lua.log 能证明。
+  桩的 model 模式胜率与 tools/balance_model.py 的 fight() 在 3000 次试验上同量级（5 条龙 0.83 对 0.82，平均损失 3.9 对 3.9），说明 Lua 的移植与模型一致；它不说明引擎。
+
+9 清理（测完）
+
+  - 摘出 Lua.log 里的 TSODTL_PROBE 行与 UI 错误行，贴进 docs/test-log.md 的记录。
+  - 关游戏；删 $D（rm -r "$D"）与自己开局产生的存档和自动存档（Saves/Single/auto/）。
+  - python3 $R/tools/devbox_modgroup.py "$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Mods.sqlite"   # 不带 --also，重建分组
+  - UserOptions.txt 的 TutorialLevel 改回 1。

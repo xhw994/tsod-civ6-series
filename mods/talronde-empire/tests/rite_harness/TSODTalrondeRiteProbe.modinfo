@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod id="0b44b365-9e29-4907-9a21-47eb1dd56b0b" version="1">
+  <Properties>
+    <Name>[测试] 塔尔隆德 · 成年礼探针</Name>
+    <Teaser>只在跑 X9、X10、T11、T12 探针时启用。</Teaser>
+    <Description>测试用开关，正式游戏不要启用：怪群阵营（X9）、使徒转化与纪律政策卡（X10）、分波与兵力的自动对局（T11）、献祭回报的修正阶梯（T12）。数据只含测试单位、能力与修正，不挂到任何特性；探针脚本按需创建单位并挂修正。</Description>
+    <Authors>Xegnal</Authors>
+    <AffectsSavedGames>1</AffectsSavedGames>
+    <CompatibleVersions>2.0</CompatibleVersions>
+  </Properties>
+  <Dependencies>
+    <Mod id="4873eb62-8ccc-4574-b784-dda455e74e68" title="Expansion: Gathering Storm" />
+  </Dependencies>
+  <ActionCriteria>
+    <Criteria id="TsoDTL_RiteProbe_Expansion2">
+      <RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse>
+    </Criteria>
+  </ActionCriteria>
+  <InGameActions>
+    <UpdateDatabase id="TsoDTL_RiteProbe_Data" criteria="TsoDTL_RiteProbe_Expansion2">
+      <Properties>
+        <LoadOrder>19100</LoadOrder>
+      </Properties>
+      <File>TsoDTL_RiteProbe.sql</File>
+    </UpdateDatabase>
+    <UpdateText id="TsoDTL_RiteProbe_Text">
+      <Properties>
+        <LoadOrder>19110</LoadOrder>
+      </Properties>
+      <File>TsoDTL_RiteProbe_Text.sql</File>
+    </UpdateText>
+    <UpdateIcons id="TsoDTL_RiteProbe_Icons">
+      <Properties>
+        <LoadOrder>19120</LoadOrder>
+      </Properties>
+      <File>TsoDTL_RiteProbe_Icons.sql</File>
+    </UpdateIcons>
+  </InGameActions>
+  <Files>
+    <File>TsoDTL_RiteProbe.sql</File>
+    <File>TsoDTL_RiteProbe_Text.sql</File>
+    <File>TsoDTL_RiteProbe_Icons.sql</File>
+  </Files>
+</Mod>
