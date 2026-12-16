@@ -7,6 +7,7 @@ local CIV_TRAIT = 'TRAIT_CIVILIZATION_TSOD_TALRONDE'
 local VAULT_DISTRICT = 'DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT'
 local ARENA_BUILDING = 'BUILDING_TSOD_TALRONDE_EXTREME_ARENA'
 local SHARE_RESOURCE = 'RESOURCE_TSOD_TALRONDE_BRANCH_SHARE'
+local COPY_PREFIX = 'RESOURCE_TSOD_TALRONDE_COPY_'            -- + the luxury's name without RESOURCE_, rows in Core/TsoDTL_MithrilVault.sql
 
 -- Parameters, docs/balance-analysis.md section 6. Gold per item; fixed values, never multiplied.
 local G_WW = 2                       -- World Wonder
@@ -30,7 +31,7 @@ local KEY_BRANCH_OPEN = 'TSOD_TALRONDE_BRANCH_OPEN'            -- player: branch
 local KEY_BRANCH_NATIONS = 'TSOD_TALRONDE_BRANCH_NATIONS'      -- player: foreign players that host at least one branch
 local KEY_BRANCH_HOSTED = 'TSOD_TALRONDE_BRANCH_HOSTED'        -- foreign player: branches in its cities
 local KEY_BRANCH_VAULTS = 'TSOD_TALRONDE_BRANCH_VAULTS'        -- player: completed Mithril Vaults
-local KEY_BRANCH_REG = 'TSOD_TALRONDE_BRANCH_REG'              -- player: registry, entries "owner:city:x:y:luxury" joined by ';'
+local KEY_BRANCH_REG = 'TSOD_TALRONDE_BRANCH_REG'              -- player: registry, entries "owner:city:x:y:copy" (copy = resource index of the luxury copy, -1 for none) joined by ';'
 local KEY_BRANCH_SUMMARY = 'TSOD_TALRONDE_BRANCH_SUMMARY'      -- player: per-branch display line, entries "owner,city,state,fee,ww,nw,gw,relic,artifact" joined by ';'
 local KEY_BRANCH_UNITS = 'TSOD_TALRONDE_BRANCH_UNITS'
 local KEY_BRANCH_COST = 'TSOD_TALRONDE_BRANCH_COST'            -- player: C_BRANCH_OPEN mirrored for the UI
@@ -57,6 +58,8 @@ local Mithril = {}
 Mithril.UnitWhitelist = { UNIT_TSOD_TALRONDE_MITHRIL_ENVOY = true }
 local m_TalrondeCivs = {}
 local m_WonderIndexes = nil
+local m_CopyOf, m_IsCopy = nil, nil
+local m_SkipLogged = {}
 
 local function Log(text)
     print('[TsoDTL] Mithril: ' .. text)
@@ -263,8 +266,26 @@ local function RefreshHosted(extra)
     end
 end
 
+-- Luxury resource index -> index of its copy resource, found by name; a luxury without a copy row is left out. m_IsCopy holds the copy indexes.
+local function CopyMap()
+    if m_CopyOf == nil then
+        m_CopyOf, m_IsCopy = {}, {}
+        for row in GameInfo.Resources() do
+            if row.ResourceClassType == 'RESOURCECLASS_LUXURY' then
+                local copy = GameInfo.Resources[COPY_PREFIX .. row.ResourceType:sub(#'RESOURCE_' + 1)]
+                if copy ~= nil then
+                    m_CopyOf[row.Index], m_IsCopy[copy.Index] = copy.Index, true
+                end
+            end
+        end
+    end
+    return m_CopyOf, m_IsCopy
+end
+
+-- The registered copy resource of an entry; an index that is not a copy resource (never a real luxury) reads as none.
 local function LuxuryIndex(entry)
-    return entry.lux ~= nil and entry.lux >= 0 and entry.lux or nil
+    local _, isCopy = CopyMap()
+    return entry.lux ~= nil and entry.lux >= 0 and isCopy[entry.lux] and entry.lux or nil
 end
 
 -- A closed branch takes back the luxury copy it brought.
@@ -274,6 +295,25 @@ local function ReleaseLuxury(player, entry)
         local resources = player:GetResources()
         if resources:GetResourceAmount(index) >= 1 then
             resources:ChangeResourceAmount(index, -1)
+        end
+    end
+end
+
+-- Each copy stockpile equals the number of registered branches that hold that copy.
+local function RefreshCopies(player, entries)
+    local want = {}
+    for _, entry in ipairs(entries) do
+        local index = LuxuryIndex(entry)
+        if index ~= nil then
+            want[index] = (want[index] or 0) + 1
+        end
+    end
+    local resources = player:GetResources()
+    local _, isCopy = CopyMap()
+    for index in pairs(isCopy) do
+        local have, need = resources:GetResourceAmount(index), want[index] or 0
+        if have ~= need then
+            resources:ChangeResourceAmount(index, need - have)
         end
     end
 end
@@ -372,6 +412,7 @@ function Mithril.Maintain(playerID)
         end
     end
     SaveRegistry(player, kept)
+    RefreshCopies(player, kept)
     local nationCount = 0
     for _ in pairs(nations) do
         nationCount = nationCount + 1
@@ -418,15 +459,25 @@ end
 
 -- ---------------------------------------------------------------- Opening a branch
 
--- Luxury types the foreign player owns, the ones Talronde lacks first; among equals the type Talronde holds least, then the lowest index. -1 when there is none.
+-- The copy resource of a luxury type the foreign player owns, the ones Talronde lacks first (the luxury itself or its copy counts as held);
+-- among equals the type held least, then the lowest index. A luxury without a copy resource is skipped. -1 when there is none.
 local function PickLuxury(player, owner)
     local mine, theirs = player:GetResources(), owner:GetResources()
+    local copyOf = CopyMap()
     local best, bestHeld = -1, nil
     for row in GameInfo.Resources() do
         if row.ResourceClassType == 'RESOURCECLASS_LUXURY' and theirs:GetResourceAmount(row.Index) > 0 then
-            local held = mine:GetResourceAmount(row.Index)
-            if bestHeld == nil or held < bestHeld then
-                best, bestHeld = row.Index, held
+            local copy = copyOf[row.Index]
+            if copy == nil then
+                if not m_SkipLogged[row.ResourceType] then
+                    m_SkipLogged[row.ResourceType] = true
+                    Log('no copy resource for ' .. row.ResourceType .. ', skipped')
+                end
+            else
+                local held = mine:GetResourceAmount(row.Index) + mine:GetResourceAmount(copy)
+                if bestHeld == nil or held < bestHeld then
+                    best, bestHeld = copy, held
+                end
             end
         end
     end
@@ -477,7 +528,7 @@ function Mithril.OpenBranch(playerID, unitID)
     city:SetProperty(KEY_CITY_BRANCH, playerID)
     pcall(function() UnitManager.FinishMoves(unit) end)
     Mithril.Maintain(playerID)
-    Log('player ' .. playerID .. ' opened a branch in city ' .. city:GetID() .. ' of player ' .. ownerID .. ', luxury ' .. luxury
+    Log('player ' .. playerID .. ' opened a branch in city ' .. city:GetID() .. ' of player ' .. ownerID .. ', luxury copy ' .. luxury
         .. ', shares left ' .. GetNum(player, KEY_SHARES))
     return 'OK'
 end

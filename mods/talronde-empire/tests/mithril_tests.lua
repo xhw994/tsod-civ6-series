@@ -18,8 +18,10 @@ local K = {
     LEDGER_TURN = 'TSOD_TALRONDE_LEDGER_TURN', CITY = 'TSOD_TALRONDE_BRANCH', GW = 'TSOD_TALRONDE_LEDGER_GW',
     RELIC = 'TSOD_TALRONDE_LEDGER_RELIC', ARTIFACT = 'TSOD_TALRONDE_LEDGER_ARTIFACT', COVER = 'TSOD_TALRONDE_ARENA_COVER',
 }
--- Resource indexes: 0 and 1 are luxuries, 2 is strategic, 3 is the share resource.
+-- Resource indexes: 0 and 1 are luxuries, 2 is strategic, 3 is the share resource, 4 and 5 are the copies of luxuries 0 and 1,
+-- 6 is a luxury that has no copy resource.
 local LUX_A, LUX_B, SHARE_INDEX = 0, 1, 3
+local COPY_A, COPY_B, LUX_C = 4, 5, 6
 
 local function read(relpath)
     local file = assert(io.open(MOD_ROOT .. '/' .. relpath, 'r'))
@@ -39,6 +41,9 @@ local function world(opts)
         { ResourceType = 'RESOURCE_SILK', ResourceClassType = 'RESOURCECLASS_LUXURY' },
         { ResourceType = 'RESOURCE_IRON', ResourceClassType = 'RESOURCECLASS_STRATEGIC' },
         { ResourceType = SHARE, ResourceClassType = 'RESOURCECLASS_ARTIFACT' },
+        { ResourceType = 'RESOURCE_TSOD_TALRONDE_COPY_JADE', ResourceClassType = 'RESOURCECLASS_ARTIFACT' },
+        { ResourceType = 'RESOURCE_TSOD_TALRONDE_COPY_SILK', ResourceClassType = 'RESOURCECLASS_ARTIFACT' },
+        { ResourceType = 'RESOURCE_TSOD_CE_POTION', ResourceClassType = 'RESOURCECLASS_LUXURY' },
     }, 'ResourceType')
     GameInfo.Districts = Stub.info_table({ { DistrictType = 'DISTRICT_CAMPUS' }, { DistrictType = VAULT } }, 'DistrictType')
     GameInfo.Buildings = Stub.info_table({
@@ -427,19 +432,50 @@ end)
 
 -- ---------------------------------------------------------------- luxury copy
 
-test('luxury: the copy is a type the host has and Talronde lacks; with none lacking, the one Talronde holds least', function()
+local function held(player, index) return player.stock[index] or 0 end
+
+-- Captures what the script prints for the rest of the test; the next world() silences print again.
+local function capture_log()
+    local lines = {}
+    print = function(...) table.insert(lines, table.concat({ ... }, ' ')) end
+    return lines
+end
+
+local function count_lines(lines, pattern)
+    local n = 0
+    for _, line in ipairs(lines) do if line:find(pattern, 1, true) then n = n + 1 end end
+    return n
+end
+
+test('luxury: the copy of a type the host has and Talronde lacks is granted, never the luxury itself', function()
     local W, me, host, city = standard({ vaults = 3 })
     turn(W, 0, 2)
     host.stock[LUX_A], host.stock[LUX_B] = 1, 1
     me.stock[LUX_A] = 2
     check_eq(W.Mithril.OpenBranch(0, 10), 'OK', 'open')
-    check_eq(me.stock[LUX_B], 1, 'LUX_B, which Talronde lacked')
-    check_eq(me.stock[LUX_A], 2, 'LUX_A untouched')
+    check_eq(held(me, COPY_B), 1, 'the copy of B, which Talronde lacked')
+    check_eq(held(me, COPY_A), 0, 'no copy of A')
+    check_eq(me.stock[LUX_B], nil, 'the real B is never granted')
+    check_eq(me.stock[LUX_A], 2, 'the real A untouched')
+    check_eq(me:GetProperty(K.REG), '5:1:3:3:' .. COPY_B, 'the registry holds the copy resource index')
+end)
+
+test('luxury: with every type held, the one Talronde holds least is copied; a held copy counts as held', function()
+    local W, me, host, city = standard({ vaults = 3 })
+    turn(W, 0, 2)
+    host.stock[LUX_A], host.stock[LUX_B] = 1, 1
+    me.stock[LUX_A] = 2
+    check_eq(W.Mithril.OpenBranch(0, 10), 'OK', 'open')
     local second = add_city(W, host, 2, 9, 9)
     add_unit(me, 11, ENVOY, 9, 9)
     check_eq(W.Mithril.OpenBranch(0, 11), 'OK', 'second')
-    check_eq(me.stock[LUX_B], 2, 'both held now (B 1, A 2): the less held one, B, is taken again')
-    check_eq(me.stock[LUX_A], 2, 'LUX_A untouched')
+    check_eq(held(me, COPY_B), 2, 'B (copy 1) is held less than A (real 2): taken again')
+    check_eq(held(me, COPY_A), 0, 'no copy of A')
+    local third = add_city(W, host, 3, 3, 9)
+    add_unit(me, 12, ENVOY, 3, 9)
+    check_eq(W.Mithril.OpenBranch(0, 12), 'OK', 'third')
+    check_eq(held(me, COPY_A), 1, 'with A at 2 and B at 2 the lower index wins')
+    check_eq(held(me, COPY_B), 2, 'B stays')
 end)
 
 test('luxury: a host with no luxury gives none, and strategic resources are never copied', function()
@@ -448,21 +484,93 @@ test('luxury: a host with no luxury gives none, and strategic resources are neve
     host.stock[2] = 4
     check_eq(W.Mithril.OpenBranch(0, 10), 'OK', 'open')
     check(me.stock[0] == nil and me.stock[1] == nil and me.stock[2] == nil, 'nothing copied')
+    check_eq(held(me, COPY_A) + held(me, COPY_B), 0, 'no copy either')
     check_eq(me:GetProperty(K.REG), '5:1:3:3:-1', 'registry marks no luxury')
 end)
 
-test('luxury: closing a branch takes the copy back, and only once', function()
+test('luxury: a luxury with no copy resource is skipped and logged once', function()
+    local W, me, host, city = standard({ vaults = 3 })
+    turn(W, 0, 2)
+    local lines = capture_log()
+    host.stock[LUX_C] = 1
+    check_eq(W.Mithril.OpenBranch(0, 10), 'OK', 'open')
+    check_eq(me:GetProperty(K.REG), '5:1:3:3:-1', 'nothing to copy')
+    check_eq(me.stock[LUX_C], nil, 'the luxury itself is never granted')
+    check_eq(count_lines(lines, 'no copy resource for RESOURCE_TSOD_CE_POTION'), 1, 'logged')
+    add_city(W, host, 2, 9, 9)
+    add_unit(me, 11, ENVOY, 9, 9)
+    host.stock[LUX_B] = 1
+    check_eq(W.Mithril.OpenBranch(0, 11), 'OK', 'second')
+    check_eq(held(me, COPY_B), 1, 'the type that has a copy is taken')
+    check_eq(count_lines(lines, 'no copy resource for RESOURCE_TSOD_CE_POTION'), 1, 'not logged again')
+end)
+
+test('luxury: closing a branch takes the copy back, and only once; real luxuries stay', function()
     local W, me, host, city = standard()
     turn(W, 0, 2)
     host.stock[LUX_A] = 1
+    me.stock[LUX_B] = 1
     check_eq(W.Mithril.OpenBranch(0, 10), 'OK', 'open')
-    check_eq(me.stock[LUX_A], 1, 'copy in')
+    check_eq(held(me, COPY_A), 1, 'copy in')
     destroy(W, city)
     W.fire('Events.CityRemovedFromMap', 5, 1)
-    check_eq(me.stock[LUX_A], 0, 'copy out')
+    check_eq(held(me, COPY_A), 0, 'copy out')
     W.fire('Events.CityRemovedFromMap', 5, 1)
     turn(W, 0, 3)
-    check_eq(me.stock[LUX_A], 0, 'not taken twice')
+    check_eq(held(me, COPY_A), 0, 'not taken twice')
+    check_eq(me.stock[LUX_B], 1, 'the real luxury is untouched')
+    check_eq(me.stock[LUX_A], nil, 'no real luxury of the host appears')
+end)
+
+test('luxury: the copy stockpile is rechecked from the registry every turn', function()
+    local W, me, host, city = standard()
+    turn(W, 0, 2)
+    host.stock[LUX_A] = 1
+    me.stock[LUX_A] = 2
+    check_eq(W.Mithril.OpenBranch(0, 10), 'OK', 'open')
+    me.stock[COPY_A] = 0
+    turn(W, 0, 3)
+    check_eq(me.stock[COPY_A], 1, 'a lost copy comes back')
+    me.stock[COPY_A] = 3
+    turn(W, 0, 4)
+    check_eq(me.stock[COPY_A], 1, 'extra copies are taken away')
+    check_eq(me.stock[LUX_A], 2, 'the real luxury is never changed')
+end)
+
+test('luxury: a registry index that is not a copy resource is never granted or taken', function()
+    local W, me, host, city = standard()
+    city:SetProperty(K.CITY, 0)
+    me:SetProperty(K.REG, '5:1:3:3:' .. LUX_A)
+    me.stock[LUX_A] = 1
+    turn(W, 0, 2)
+    check_eq(num(me, K.OPEN), 1, 'the branch is kept')
+    check_eq(me.stock[LUX_A], 1, 'the real luxury stays through a turn')
+    destroy(W, city)
+    W.fire('Events.CityRemovedFromMap', 5, 1)
+    check_eq(num(me, K.OPEN), 0, 'closed')
+    check_eq(me.stock[LUX_A], 1, 'the real luxury stays through the closing')
+end)
+
+test('luxury: the copy of a luxury is found by name, so the order of the rows does not matter', function()
+    local W = world()
+    local rows = {
+        { ResourceType = 'RESOURCE_TSOD_TALRONDE_COPY_SILK', ResourceClassType = 'RESOURCECLASS_ARTIFACT' },
+        { ResourceType = 'RESOURCE_SILK', ResourceClassType = 'RESOURCECLASS_LUXURY' },
+        { ResourceType = SHARE, ResourceClassType = 'RESOURCECLASS_ARTIFACT' },
+    }
+    GameInfo.Resources = Stub.info_table(rows, 'ResourceType')
+    W.Mithril = W.load()
+    local me = add_player(W, 0, { human = true, gold = 500 })
+    add_vaults(me, 1)
+    local host = foreign(W, 5)
+    add_city(W, host, 1, 3, 3)
+    add_unit(me, 10, ENVOY, 3, 3)
+    turn(W, 0, 2)
+    host.stock[1] = 1
+    check_eq(W.Mithril.OpenBranch(0, 10), 'OK', 'open')
+    check_eq(me.stock[0], 1, 'the copy at index 0')
+    check_eq(me.stock[1], nil, 'the luxury at index 1 untouched')
+    check_eq(me:GetProperty(K.REG), '5:1:3:3:0', 'registry')
 end)
 
 -- ---------------------------------------------------------------- settlement
@@ -654,7 +762,8 @@ test('persistence: a loaded game rebuilds every aggregate from the registry', fu
     check_eq(me.stock[SHARE_INDEX], 1, 'stockpile')
     check_eq(num(host, K.HOSTED), 1, 'host mark')
     check_eq(me:GetProperty(K.SUMMARY), snapshot[K.SUMMARY], 'summary')
-    check_eq(me.stock[LUX_A], 1, 'the luxury copy was not granted again')
+    check_eq(me.stock[COPY_A], 1, 'the luxury copy was not granted again')
+    check_eq(me.stock[LUX_A], nil, 'and the luxury itself never')
 end)
 
 test('persistence: LoadScreenClose and a turn start on the same turn settle once', function()
@@ -917,4 +1026,26 @@ test('single source: the fallback marker modifier reads the building row and the
     check(sql:find(K.COVER, 1, true) ~= nil, 'the SQL reads ' .. K.COVER)
     local W = world()
     check(W.source:find("'" .. K.COVER .. "'", 1, true) ~= nil, 'the script writes ' .. K.COVER)
+end)
+
+test('single source: each luxury copy has a Types row, an artifact-class row without placement, and both names; the script uses the same name rule', function()
+    local core, text = read('src/Core/TsoDTL_MithrilVault.sql'), read('src/Texts/TsoDTL_Text_MithrilVault.sql')
+    local names, count = {}, 0
+    for name in core:gmatch("%('RESOURCE_TSOD_TALRONDE_COPY_([%u_]+)', 'KIND_RESOURCE'%)") do
+        count = count + 1
+        names[name] = true
+    end
+    check_eq(count, 28, 'copy resources, one per officially placed luxury')
+    for name in pairs(names) do
+        local row = "('RESOURCE_TSOD_TALRONDE_COPY_" .. name .. "', 'LOC_TSOD_TALRONDE_COPY_" .. name .. "_NAME', 'RESOURCECLASS_ARTIFACT', "
+        local happiness = core:match(row:gsub('%p', '%%%0') .. '(%d+), 0, 0%)')
+        check(happiness ~= nil and tonumber(happiness) > 0, name .. ': artifact class, Happiness above 0, Frequency 0, Clumped 0')
+        local tag = "'LOC_TSOD_TALRONDE_COPY_" .. name .. "_NAME'"
+        check(text:find("('zh_Hans_CN', " .. tag, 1, true) ~= nil, name .. ': zh_Hans_CN name')
+        check(text:find("('en_US',      " .. tag, 1, true) ~= nil, name .. ': en_US name')
+    end
+    local _, rows = core:gsub("'RESOURCE_TSOD_TALRONDE_COPY_[%u_]+', 'LOC_TSOD_TALRONDE_COPY_", '')
+    check_eq(rows, 28, 'Resources rows')
+    local W = world()
+    check(W.source:find("local COPY_PREFIX = 'RESOURCE_TSOD_TALRONDE_COPY_'", 1, true) ~= nil, 'the script prefix is the SQL prefix')
 end)
