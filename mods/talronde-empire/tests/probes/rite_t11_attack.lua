@@ -1,4 +1,4 @@
--- T11 engine mode, attack request (#74, impl-plan 5.2 T11). State: InGame. Status: probe, not yet run in game.
+-- T11 engine mode, attack request (#74, impl-plan 5.2 T11). State: InGame. Status: probe, run in game 2026-12-16.
 -- Precondition: rite_t11_step.lua next wrote the order into the Game property TSODTL_RITE_T11_ORDER ("owner,unit,x,y") and switched the local player to the attacker's owner
 --   (PlayerManager.SetLocalPlayerAndObserver in the Gameplay state); wait about 3 seconds so the UI state follows.
 -- Run: python3 vendor/civ6-modding-suite/scripts/check/tuner_client.py run InGame mods/talronde-empire/tests/probes/rite_t11_attack.lua --timeout 30

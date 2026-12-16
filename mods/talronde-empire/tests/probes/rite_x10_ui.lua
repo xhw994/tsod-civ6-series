@@ -1,4 +1,4 @@
--- X10 / P7 InGame side, Discipline policy slot and apostle conversion requests (#74, impl-plan 4.4 X10, T37). State: InGame. Status: probe, not yet run in game.
+-- X10 / P7 InGame side, Discipline policy slot and apostle conversion requests (#74, impl-plan 4.4 X10, T37). State: InGame. Status: probe, run in game 2026-12-16.
 -- Precondition: rite_x10_gp.lua prepare ran in this game (apostles next to the group units, Discipline unlocked); the local player is the human stand-in (slot 0).
 -- Run: bash mods/talronde-empire/tests/rite_harness/drive/x10_drive.sh does the whole sequence; one step by hand: set the command in the Gameplay state, then run the file in InGame
 --   $T run GameCore_Tuner -e 'Game:SetProperty("TSODTL_RITE_X10_CMD", "policy")' ; $T run InGame mods/talronde-empire/tests/probes/rite_x10_ui.lua --timeout 30
@@ -158,7 +158,9 @@ elseif cmd == "convert" then
     local opRow = GameInfo.UnitOperations["UNITOPERATION_CONVERT_BARBARIANS"]
     local opHash = opRow and opRow.Hash
     if opHash == nil then emit(ID, "part", "convert", "err", "no_operation_row") return end
+    local only = prop("TSODTL_RITE_X10_ONLY")
     for name in string.gmatch(groupsProp, "[^,]+") do
+      if type(only) ~= "string" or only == "" or string.find("," .. only .. ",", "," .. name .. ",", 1, true) then
         local ap = decode(prop("TSODTL_RITE_A_" .. name))[1]
         local apu = ap and unitOf(ap[1], ap[2])
         if apu == nil then
@@ -177,6 +179,7 @@ elseif cmd == "convert" then
             emit(ID, "part", "convert", "group", name, "apostle", apu:GetID(), "x", apu:GetX(), "y", apu:GetY(), "callOk", okC, "canStart", okC and tostring(can) or "ERR",
                 "reason", okC and why or "ERR", "request", req, "moves", apu:GetMovesRemaining())
         end
+      end
     end
 else
     emit(ID, "part", "policy", "cmd", cmd, "err", "unknown_command")

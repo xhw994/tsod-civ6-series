@@ -1,5 +1,5 @@
 -- X9 read, monster faction (#74, impl-plan 4.4 X9, T37): hostility table of every test group against every other player. State: GameCore_Tuner.
--- Status: probe, not yet run in game.
+-- Status: probe, run in game 2026-12-16.
 -- Precondition: rite_x9_setup.lua ran in this game (Game properties TSODTL_RITE_*). Run it again after some turns to see whether the picture is stable; the label
 --   (Game property TSODTL_RITE_LABEL, default t0) tells the readings apart.
 -- Run: python3 vendor/civ6-modding-suite/scripts/check/tuner_client.py run GameCore_Tuner mods/talronde-empire/tests/probes/rite_x9_read.lua --timeout 60

@@ -4,7 +4,7 @@
 #   bash .../t11_drive.sh                                  MODE=model: strengths read from the engine, the encounter played in Lua; seconds
 #   MODE=engine bash .../t11_drive.sh                      real engine attacks, DRAGONS (default "6"), RUNS (default 20) runs each; about 10 s per attack, 5 to 13 min per run
 #   RUNS=3 DRAGONS="5 6" MODE=engine bash .../t11_drive.sh   a short engine check (sizes separated by spaces for the engine mode, commas for the model)
-# Other parameters: STIM=boss|start|none, ATTACK_POLLS (default 10) polls of 2 s per attack, MAX_ATTACKS (default 400) attacks per run before the run is dropped.
+# Other parameters: STIM=boss|start|none, ATTACK_POLLS (default 10) polls of 2 s per attack, RETRIES (default 2) repeated requests when an attack is not applied, MAX_ATTACKS (default 400) attacks per run before the run is dropped.
 . "$(dirname "$0")/common.sh"
 MODE=${MODE:-model}
 RUNS=${RUNS:-20}
@@ -53,14 +53,21 @@ for d in ${DRAGONS:-6}; do
                 case "$out" in *"part=order done=true"*) break ;; *"part=order err="*) t11 abort >/dev/null; echo "order failed: run dropped"; break ;; esac
                 attacks=$((attacks + 1))
                 sleep "$SETTLE"
-                mark; run InGame rite_t11_attack.lua 30 >/dev/null; sleep 1
-                rows "TSODTL_PROBE rt11ui" | sed 's/^/  /'
-                for _ in $(seq 1 "$POLLS"); do
-                    sleep "${ATTACK_WAIT:-2}"
-                    res=$(t11 resolve)
-                    case "$res" in *"part=attack pending=true"*) continue ;; esac
-                    echo "$res" | sed 's/^/  /'
-                    break
+                # the engine sometimes ignores a request (the attacker keeps its moves): the request is sent again, up to RETRIES more times
+                for try in $(seq 0 "${RETRIES:-2}"); do
+                    [ "$try" -gt 0 ] && echo "  attack request not applied, sending it again ($try)"
+                    mark; run InGame rite_t11_attack.lua 30 >/dev/null; sleep 1
+                    rows "TSODTL_PROBE rt11ui" | sed 's/^/  /'
+                    settled=
+                    for _ in $(seq 1 "$POLLS"); do
+                        sleep "${ATTACK_WAIT:-2}"
+                        res=$(t11 resolve)
+                        case "$res" in *"part=attack pending=true"*) continue ;; esac
+                        echo "$res" | sed 's/^/  /'
+                        settled=1
+                        break
+                    done
+                    [ -n "$settled" ] && break
                 done
             done
             [ "$attacks" -ge "$MAX_ATTACKS" ] && { echo "run dropped after $MAX_ATTACKS attacks"; t11 abort >/dev/null; }

@@ -1,5 +1,5 @@
 -- X10 / P7 Gameplay side, apostle conversion and the Discipline policy card against each monster faction (#74, impl-plan 4.4 X10, T37). State: GameCore_Tuner.
--- Status: probe, not yet run in game.
+-- Status: run in game 2026-12-16.
 -- Precondition: rite_x9_setup.lua ran in this game (the four groups and the Game properties TSODTL_RITE_*); the harness mod is enabled; the human stand-in is slot 0.
 -- Run: bash mods/talronde-empire/tests/rite_harness/drive/x10_drive.sh does the whole sequence; one step by hand: set the command, then run the file
 --   $T run GameCore_Tuner -e 'Game:SetProperty("TSODTL_RITE_X10_CMD", "prepare")' ; $T run GameCore_Tuner mods/talronde-empire/tests/probes/rite_x10_gp.lua --timeout 60
@@ -16,7 +16,8 @@
 --   faction as barbarian is what the part=flags rows of rite_x9_ui.lua say. No data row is known that blocks the conversion of a barbarian owner: a converted barbarian group
 --   needs a Lua answer (the part=ev rows say which event to listen to).
 -- Output: TSODTL_PROBE rx10 part=prep / part=apostle / part=sim / part=delta / part=result / part=ev
---   part=apostle group=.. placed=.. promo=index|hash|none|err convertsBarb=.. charges=.. unit=.. x=.. y=.. adjacent=..
+--   part=apostle group=.. placed=.. promo=index|hash|none|err convertsBarb=.. charges=.. unit=.. x=.. y=.. adjacent=.. cleanSpot=.. (no other faction's unit next to the apostle)
+--   Game property TSODTL_RITE_X10_ONLY (comma list of group names) limits prepare, sim and result to those groups.
 --   part=sim label=before|after group=.. aCS=.. aMod=.. dCS=.. dMod=.. dmgToD=.. dmgToA=.. aEff=.. dEff=..
 --   part=delta group=.. dAttEff=.. dDefEff=.. netBefore=.. netAfter=.. dmgToDChange=..   (net = attacker minus defender effective strength, before and after the card)
 --   part=result group=.. ownerBefore=.. ownerAfter=.. unitsOnPlot=.. charges=.. apostleAlive=.. converted=..
@@ -129,10 +130,27 @@ local H = role("TSODTL_RITE_H")
 local groupsProp = prop("TSODTL_RITE_GROUPS")
 if H == nil or type(groupsProp) ~= "string" or groupsProp == "" then emit(ID, "part", "prep", "cmd", cmd, "err", "run_rite_x9_setup_first") return end
 
+local onlyProp = prop("TSODTL_RITE_X10_ONLY")
 local function groupNames()
     local out = {}
-    for name in string.gmatch(groupsProp, "[^,]+") do out[#out + 1] = name end
+    for name in string.gmatch(groupsProp, "[^,]+") do
+        if type(onlyProp) ~= "string" or onlyProp == "" or string.find("," .. onlyProp .. ",", "," .. name .. ",", 1, true) then out[#out + 1] = name end
+    end
     return out
+end
+-- true when a unit other than the group unit and the human's own units stands on the plot or next to it (the conversion takes every adjacent barbarian)
+local function foreignNear(q, gu)
+    local plots = ring1(q)
+    plots[#plots + 1] = q
+    for _, r in ipairs(plots) do
+        local okL, list = pcall(Units.GetUnitsInPlot, r)
+        if okL and type(list) == "table" then
+            for _, u in ipairs(list) do
+                if u:GetOwner() ~= H and not (u:GetOwner() == gu:GetOwner() and u:GetID() == gu:GetID()) then return true end
+            end
+        end
+    end
+    return false
 end
 local function groupRec(name) return decode(prop("TSODTL_RITE_G_" .. name))[1] end
 local function humanSentinel(name)
@@ -201,7 +219,12 @@ if cmd == "prepare" then
             emit(ID, "part", "apostle", "group", name, "placed", false, "err", "group_unit_gone")
         else
             local spot
-            for _, q in ipairs(freeRing(Map.GetPlot(gu:GetX(), gu:GetY()))) do spot = q break end
+            local clean = false
+            for _, q in ipairs(freeRing(Map.GetPlot(gu:GetX(), gu:GetY()))) do
+                if spot == nil then spot = q end
+                if not foreignNear(q, gu) then spot = q clean = true break end
+            end
+            setProp("TSODTL_RITE_P_" .. name, gu:GetX() .. "," .. gu:GetY())
             local ap, err
             if spot ~= nil then ap, err = makeUnit(H, "UNIT_APOSTLE", spot) else err = "no_free_ring_plot" end
             if ap == nil then
@@ -228,7 +251,7 @@ if cmd == "prepare" then
                 end
                 setProp("TSODTL_RITE_A_" .. name, encode({ { H, ap:GetID(), ap:GetX(), ap:GetY() } }))
                 emit(ID, "part", "apostle", "group", name, "placed", true, "promo", promo, "convertsBarb", conv, "charges", charges, "religion", call(rel, "GetReligionType"),
-                    "unit", ap:GetID(), "x", ap:GetX(), "y", ap:GetY(), "adjacent", Map.GetPlotDistance(ap:GetX(), ap:GetY(), gu:GetX(), gu:GetY()) == 1)
+                    "unit", ap:GetID(), "x", ap:GetX(), "y", ap:GetY(), "adjacent", Map.GetPlotDistance(ap:GetX(), ap:GetY(), gu:GetX(), gu:GetY()) == 1, "cleanSpot", clean, "groupX", gu:GetX(), "groupY", gu:GetY())
             end
         end
     end
@@ -253,7 +276,8 @@ elseif cmd == "result" then
         local rec = groupRec(name)
         local ap = decode(prop("TSODTL_RITE_A_" .. name))[1]
         if rec ~= nil then
-            local plot = Map.GetPlot(rec[3], rec[4])
+            local px, py = string.match(tostring(prop("TSODTL_RITE_P_" .. name)), "^(-?%d+),(-?%d+)$")
+            local plot = px and Map.GetPlot(tonumber(px), tonumber(py)) or Map.GetPlot(rec[3], rec[4])
             local owners, n = {}, 0
             local okL, list = pcall(Units.GetUnitsInPlot, plot)
             if okL and type(list) == "table" then

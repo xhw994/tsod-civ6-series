@@ -1,5 +1,5 @@
 -- Rite harness turn pass (the same steps as x6_endturn.lua, kept apart so the rite harness does not depend on another package's probe). State: InGame.
--- Status: probe, not yet run in game.
+-- Status: probe, run in game 2026-12-16.
 -- Precondition: a running game, advisor popups off (RUN.txt). One call asks for one turn; the turn changes a few seconds later, and a blocker that clears
 --   late needs the call again (the drive scripts repeat it until the turn number moved). Queues a unit in cities with an empty production queue and picks a
 --   civic and a research when none is set, then UI.RequestAction(ACTION_ENDTURN, UserForced).

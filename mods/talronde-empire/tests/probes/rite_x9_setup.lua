@@ -1,5 +1,5 @@
 -- X9 setup, monster faction (#74, impl-plan 4.4 X9, T37): finds the players, puts the exclusive-faction stand-in at permanent war, and builds one test group per
--- faction candidate with a sentinel of every other player next to it. State: GameCore_Tuner. Status: probe, not yet run in game.
+-- faction candidate with a sentinel of every other player next to it. State: GameCore_Tuner. Status: probe, run in game 2026-12-16.
 -- Precondition: fresh game (turn 1-5) with TSODTalrondeRiteProbe enabled, capitals founded (drive/start_game.sh does it), at least three major players
 --   (slot 0 = human stand-in for Talronde, slot 1 = other civilization, slot 2 = the exclusive faction stand-in) and, to read city-state hostility, one city-state.
 -- Run: python3 vendor/civ6-modding-suite/scripts/check/tuner_client.py run GameCore_Tuner mods/talronde-empire/tests/probes/rite_x9_setup.lua --timeout 60

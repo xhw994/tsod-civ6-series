@@ -172,3 +172,13 @@ GUID       0b44b365-9e29-4907-9a21-47eb1dd56b0b（uuid4，已在仓库里查过�
   - 关游戏；删 $D（rm -r "$D"）与自己开局产生的存档和自动存档（Saves/Single/auto/）。
   - python3 $R/tools/devbox_modgroup.py "$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Mods.sqlite"   # 不带 --also，重建分组
   - UserOptions.txt 的 TutorialLevel 改回 1。
+
+10 盒子上跑这套 harness 的要点（2026-12-16 实测）
+
+  - 阻塞 UI 的弹窗会让 InGame 读不到新写的 Game 属性（rite_t11_attack.lua 报 no_order）、请求被丢：自然奇观、尤里卡与鼓舞、研究完成、外交初见都要点掉（devbox.md「挂机被弹窗卡住」）。
+    T11 引擎模式的第一次换本地玩家会触发对手领袖的外交初见，要用鼠标点选项；T12 的 +200 科研之后每隔几次攻击就弹研究完成与鼓舞。
+  - 攻击者每次都要用 UnitManager.PlaceUnit 重新安置（rite_t11_step.lua issue）：已经站在目标旁、只做 RestoreMovement 与 RestoreUnitAttacks 的单位，UI 的 GetReachableTargets 为空，
+    请求返回 true 却不执行；安置过的单位 UI 才认。
+  - 被打死的单位会带 0 血留在单位表里一小会儿，resolve 按血量判死并 Kill。
+  - 人类领袖带本土战力加成时（罗斯福 +5）引擎读数高于名义值（龙 33、怪群 23）；T11 模型模式用 TSODTL_RITE_T11_NOMINAL = 1 换成名义值 28 / 35 / 20 / 39。
+  - X10 用 TSODTL_RITE_X10_ONLY（组名逗号表）限定组；使徒要放在没有别的阵营单位相邻的格子（转化会带走相邻的全部蛮族），part=apostle 的 cleanSpot 说明这一点。

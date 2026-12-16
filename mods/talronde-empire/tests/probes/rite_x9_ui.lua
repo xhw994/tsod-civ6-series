@@ -1,4 +1,4 @@
--- X9 UI reads, monster faction (#74, impl-plan 4.4 X9, T37): what only the InGame state can read. State: InGame. Status: probe, not yet run in game.
+-- X9 UI reads, monster faction (#74, impl-plan 4.4 X9, T37): what only the InGame state can read. State: InGame. Status: probe, run in game 2026-12-16.
 -- Precondition: rite_x9_setup.lua ran in this game (Game properties TSODTL_RITE_*); the local player is the human stand-in (slot 0).
 -- Run: python3 vendor/civ6-modding-suite/scripts/check/tuner_client.py run InGame mods/talronde-empire/tests/probes/rite_x9_ui.lua --timeout 30
 --   Game property TSODTL_RITE_LABEL (default t0) names the reading, as in rite_x9_read.lua.
@@ -157,8 +157,8 @@ if type(groupsProp) == "string" then
                             params[UnitOperationTypes.PARAM_MODIFIERS] = UnitOperationMoveModifiers.ATTACK + UnitOperationMoveModifiers.MOVE_IGNORE_UNEXPLORED_DESTINATION
                         end
                         local okM, can = fcall(UnitManager.CanStartOperation, su, UnitOperationTypes.MOVE_TO, nil, params)
-                        emit(ID, "part", "attack_ui", "label", label, "group", name, "reachableCall", okT, "reachableTargets", okT and count(reach) or "ERR",
-                            "inReachable", okT and inList(reach, plotIndex(gu:GetX(), gu:GetY())) or "ERR", "moveToCall", okM, "moveTo", okM and tostring(can) or "ERR")
+                        emit(ID, "part", "attack_ui", "label", label, "group", name, "reachableCall", okT, "reachableTargets", okT and count(reach or {}) or "ERR",
+                            "inReachable", okT and inList(reach or {}, plotIndex(gu:GetX(), gu:GetY())) or "ERR", "moveToCall", okM, "moveTo", okM and tostring(can) or "ERR")
                     end
                 end
             end

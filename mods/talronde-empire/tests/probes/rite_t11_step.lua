@@ -1,5 +1,5 @@
 -- T11 engine mode, wave pacing and army size (#74, impl-plan 5.2 T11): the encounter of D dragons against the waves and the Boss with real engine attacks, repeated RUNS times.
--- State: GameCore_Tuner (this file, the state machine) and InGame (rite_t11_attack.lua, the attack request). Status: probe, not yet run in game.
+-- State: GameCore_Tuner (this file, the state machine) and InGame (rite_t11_attack.lua, the attack request). Status: probe, run in game 2026-12-16.
 -- Precondition: a running game with the harness mod enabled, capitals founded, two major players alive (slot 0 owns the dragons; the next major, or TSODTL_RITE_E from
 --   rite_x9_setup.lua, owns the monsters and the Boss; the two are put at war). The state lives in the globals TSODTL_RITE_T11_S and TSODTL_RITE_T11_AGG of this game session.
 -- Run: drive/t11_drive.sh MODE=engine does the loop; by hand one step is: set TSODTL_RITE_T11_CMD, then run this file (GameCore_Tuner):
@@ -290,19 +290,23 @@ end
 -- relocates the attacker next to the target, restores its moves and writes the order; false when no plot is free
 local function issue(kind, att, tgt)
     local tp = Map.GetPlot(tgt:GetX(), tgt:GetY())
-    if Map.GetPlotDistance(att:GetX(), att:GetY(), tgt:GetX(), tgt:GetY()) ~= 1 then
-        local moved = false
-        for _, q in ipairs(ring1(tp)) do
-            if landOK(q) then
-                local ok = pcall(UnitManager.PlaceUnit, att, q:GetX(), q:GetY())
-                if ok and att:GetX() == q:GetX() and att:GetY() == q:GetY() then moved = true break end
-            end
+    -- the attacker is always placed again, also when it already stands next to the target: the UI state only follows a unit that a script moved (an
+    -- attacker left where it stood is not seen by the UI as able to attack again, its request is dropped without an error)
+    local adjacent = Map.GetPlotDistance(att:GetX(), att:GetY(), tgt:GetX(), tgt:GetY()) == 1
+    local moved = false
+    for _, q in ipairs(ring1(tp)) do
+        if landOK(q) then
+            local ok = pcall(UnitManager.PlaceUnit, att, q:GetX(), q:GetY())
+            if ok and att:GetX() == q:GetX() and att:GetY() == q:GetY() then moved = true break end
         end
-        if not moved then
-            S.errors = S.errors + 1
-            emit(ID, "part", "order", "kind", kind, "owner", att:GetOwner(), "unit", att:GetID(), "err", "no_free_neighbor")
-            return false
-        end
+    end
+    if not moved and adjacent then
+        moved = pcall(UnitManager.PlaceUnit, att, att:GetX(), att:GetY())
+    end
+    if not moved then
+        S.errors = S.errors + 1
+        emit(ID, "part", "order", "kind", kind, "owner", att:GetOwner(), "unit", att:GetID(), "err", "no_free_neighbor")
+        return false
     end
     restore(att)
     local pv = previewRow(att, tgt)
@@ -446,9 +450,12 @@ elseif cmd == "resolve" then
             return
         end
     end
-    local attackerDead, targetDead = a == nil, t == nil
-    local dmgT = t and (t:GetDamage() - pnd.tgtDmg0) or (HI - pnd.tgtDmg0)
-    local dmgA = a and (a:GetDamage() - pnd.attDmg0) or (HI - pnd.attDmg0)
+    -- a unit killed in combat can stay in the unit list for a moment with 0 HP left: count it dead and remove it
+    local attackerDead, targetDead = a == nil or hp(a) <= 0, t == nil or hp(t) <= 0
+    if a ~= nil and attackerDead then pcall(UnitManager.Kill, a) end
+    if t ~= nil and targetDead then pcall(UnitManager.Kill, t) end
+    local dmgT = (t and not targetDead) and (t:GetDamage() - pnd.tgtDmg0) or (HI - pnd.tgtDmg0)
+    local dmgA = (a and not attackerDead) and (a:GetDamage() - pnd.attDmg0) or (HI - pnd.attDmg0)
     local pv = pnd.pv
     local inRange
     if pv ~= nil and not targetDead and not attackerDead then

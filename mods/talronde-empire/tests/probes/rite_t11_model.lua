@@ -1,5 +1,5 @@
 -- T11 model mode, wave pacing and army size (#74, impl-plan 5.2 T11, balance-analysis 5.2 and 6): the encounter of D dragons against the waves and the Boss, played RUNS times.
--- State: GameCore_Tuner. Status: probe, not yet run in game. Runs in seconds.
+-- State: GameCore_Tuner. Status: probe, run in game 2026-12-16. Runs in seconds.
 -- Strengths are read from the engine (CombatManager.SimulateAttackVersus on real test units of the harness: dragon, monster, Boss, dragon with the stimulant ability);
 -- the encounter itself follows tools/balance_model.py fight() turn by turn with the engine damage formula (COMBAT_BASE_DAMAGE + U{0..COMBAT_MAX_EXTRA_DAMAGE}, times
 -- exp(COMBAT_POWER_SCALING * strength difference), wound penalty COMBAT_WOUNDED_DAMAGE_MULTIPLIER, all read from GameInfo.GlobalParameters) and Game.GetRandNum for the
@@ -227,6 +227,13 @@ cleanup()
 if csDragon == nil or csStim == nil or csMonster == nil or csBoss == nil then
     emit(ID, "part", "verdict", "ok", false, "err", "engine_strengths_unreadable", "dragon", csDragon, "stim", csStim, "monster", csMonster, "boss", csBoss)
     return
+end
+-- TSODTL_RITE_T11_NOMINAL = 1 replaces the engine readings by the nominal ancient-era values, for a game whose human leader adds its own strength bonus
+-- (Roosevelt: +5 on the home continent reads dragon 33 instead of 28)
+local nominal = prop("TSODTL_RITE_T11_NOMINAL")
+if nominal == 1 then
+    emit(ID, "part", "cs", "what", "nominal_override", "engineDragon", csDragon, "engineStim", csStim, "engineMonster", csMonster, "engineBoss", csBoss)
+    csDragon, csStim, csMonster, csBoss = 28, 35, 20, 39
 end
 emit(ID, "part", "cs", "what", "dragon", "eff", csDragon, "expected", 28)
 emit(ID, "part", "cs", "what", "dragon_stim", "eff", csStim, "expected", 35)

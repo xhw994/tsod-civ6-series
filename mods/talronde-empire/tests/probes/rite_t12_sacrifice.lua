@@ -1,5 +1,5 @@
 -- T12 sacrifice reward (#74, impl-plan 5.2 T12, balance-analysis 5.5): a stock of dragon eggs becomes a permanent production and science bonus,
--- 1 percent per egg (SACRIFICE_YIELD_PER_EGG), capped at 50 percent (SACRIFICE_CAP, 50 eggs). State: GameCore_Tuner (reads also work in InGame). Status: probe, not yet run in game.
+-- 1 percent per egg (SACRIFICE_YIELD_PER_EGG), capped at 50 percent (SACRIFICE_CAP, 50 eggs). State: GameCore_Tuner (reads also work in InGame). Status: probe, run in game 2026-12-16.
 -- Precondition: a running game with the harness mod enabled, the human's capital founded (drive/start_game.sh); any turn. The probe changes the capital's yields for the rest of
 --   the game session (modifiers cannot be detached): run it once per game.
 -- Run: python3 vendor/civ6-modding-suite/scripts/check/tuner_client.py run GameCore_Tuner mods/talronde-empire/tests/probes/rite_t12_sacrifice.lua --timeout 60
