@@ -40,6 +40,7 @@ local KEY = "TSOD_TALRONDE_EGGS_PROBE_X2_ECSTATIC"
 function TSODTL_X2_READ(tag)
     local pid = prop("TSODTL_PLAYER") or Game.GetLocalPlayer()
     local city = Players[pid]:GetCities():FindID(prop("TSODTL_CITY_ID") or -1)
+    if city == nil then city = Players[pid]:GetCities():GetCapitalCity() end
     if city == nil then
         emit("x2", "part", tag, "err", "no_city")
         return

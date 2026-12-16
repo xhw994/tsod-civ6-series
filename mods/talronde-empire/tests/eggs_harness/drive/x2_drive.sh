@@ -14,5 +14,5 @@ for _ in $(seq 1 15); do
 done
 echo "--- rows"
 rows "TSODTL_PROBE x2 part=ui "
-echo "--- not matching (needed, marker or effect)"
-rows "TSODTL_PROBE x2 part=ui " | grep -E "neededOk=false|markerOk=false|effectOk=false" || echo none
+echo "--- not matching (needed, marker or effect, or an error row)"
+rows "TSODTL_PROBE x2 part=ui " | grep -E "neededOk=false|markerOk=false|effectOk=false|err=" || echo none

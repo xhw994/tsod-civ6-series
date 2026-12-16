@@ -7,11 +7,13 @@ STAGES=${STAGES:-"A B C D"}
 STUCK_AFTER=${STUCK_AFTER:-45}   # seconds without a new reading before the turn is pushed once more
 LIMIT=${LIMIT:-900}              # seconds per stage
 
-run GameCore_Tuner x1_setup.lua 120 || { echo "x1_setup failed"; exit 1; }
-rows "TSODTL_PROBE x1 part=setup_done"
-sleep 2
+if [ -z "$SKIP_SETUP" ]; then   # SKIP_SETUP=1 resumes a run whose setup is done (e.g. after a popup blocked a stage)
+    run GameCore_Tuner x1_setup.lua 120 || { echo "x1_setup failed"; exit 1; }
+    rows "TSODTL_PROBE x1 part=setup_done"
+    sleep 2
+fi
 for stage in $STAGES; do
-    if [ "$stage" != "A" ]; then
+    if [ "$stage" != "${FIRST_STAGE:-A}" ]; then
         run GameCore_Tuner x1_stage.lua 60 || { echo "x1_stage failed"; exit 1; }
         sleep 2
     fi

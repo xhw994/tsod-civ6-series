@@ -45,7 +45,10 @@ for _ in $(seq 1 10); do
     sleep 4
     xdotool key Escape 2>/dev/null
     sleep 4
-    tuner states | grep -q ' InGame$' && { echo "in game"; exit 0; }
+    tuner states | grep -q ' InGame$' && {
+        # a new game has settlers, not cities: found the capitals so the probes have a city to read
+        tuner run GameCore_Tuner "$ROOT/mods/talronde-empire/tests/probes/x0_found_capitals.lua" | grep -F TSODTL_PROBE
+        echo "in game"; exit 0; }
 done
 echo "InGame state not seen"
 exit 1
