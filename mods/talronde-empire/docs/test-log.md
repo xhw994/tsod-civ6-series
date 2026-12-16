@@ -121,3 +121,17 @@
 - 认领后城市面板的人口数字有一次没立刻刷新（面板 3，Lua 读 4）。
 
 **没测**：慢速、时代序号大于 0 的按城保底周期（K_ERA_STEP）、极限竞技场对溢出的增强（A_ARENA，等 #72 实机）、T23 AI 人口曲线（第 41、81、120、180 回合，属集成轮）、欣喜若狂叠加空中花园与世界议会的整局读数（X1 已测）、真实战斗占领、多人同步（盒子测不了）。
+
+### 第 4 轮 · 2026-12-16 · Linux 盒子 · #72 探针 X4–X7
+
+构建：无 mod 包。探针 mod `TSODTalrondeMithrilProbe`（`tests/mithril_harness/`，GUID 7541190e-6d25-4203-ae51-b505d8387308，手写 modinfo，永不发布），X5 与 SilverTest 全组同开；Proton 版 1.0.12.74，风云变幻规则集。证据（不入库）在盒子 `~/Workspace/acceptance-talronde-72/`。探针缺陷已修并提交：两个 UI 上下文默认隐藏、`SetUpdate` 不走，Initialize 里要 `SetHide(false)`；x4_move 选错源巨作；x5_read 在 tuner 上下文不能枚举子控件。
+
+**X4 保管费统计的监听与持久表（T7）**
+- 遗物授予触发 `GreatWorkCreated`，随后 UI 发送、Gameplay 写属性，件数一致；遗物搬动触发 `GreatWorkMoved`，两城各发一条；存档回主菜单读档后两城件数不变；外国首都槽位可读（`foreignReadable` 4 / 4）；本地玩家不是塔尔隆德时监听照常上报（T7）；`CityManager.TransferCity` 用 BY_GIFT 不崩，`CityRemovedFromMap`、`CityAddedToMap`、`CityTransfered` 都触发，遗物跟着城走，同步按新主人写入。
+- 没测到：大作家的巨作创建（Gameplay 没有创建巨作的接口，授出大作家后 `can=false`）、文物（订阅 `UnitArtifactChanged` 有效，挖掘 `can=false`，补授写作与考古科技后仍是 false）、BY_CONQUEST 易手；这几项要手工测。
+
+**X5 顶部菜单账本入口（T8）**：与 SilverTest 全组同开，按钮放进 `/InGame/LaunchBar/ButtonStack`，`backing = 栈宽 + 116`、`tile = 栈宽 − 20`；过回合栈宽 375→427，官方 RealizeBacking 之后按钮没被挤掉；命令 2 开面板、命令 3 关，`open=true/false`；按钮在宗教、伟人、巨作之后的最右端（巨作按钮出现后位置前移，账本从 423 移到 371）；无 UI 错误；截图 x5_game3_turn3_crop.png、x5_game4_crop.png。HUD 备选没跑（用不着）。
+
+**X6 RegionalRange 对宜居度（T6）：通过，不需要 ARENA_COVER 备选。** 极限竞技场复制行 `RegionalRange` 6：A 城 +4（含建筑本身 2），距 5 的 B 城 +2，距 8 的 C 城 0；范围 0 的对照只有 A 城 +2。UI 读数要过一个回合才反映（刚建完 Gameplay 已 +2，UI 还是 0）。
+
+**X7 奢侈品副本与份额资源的可交易性（T28）：按判据不通过。** 交易界面（真鼠标核对）列出 LUXURY 类与 STRATEGIC 类的副本，不列 ARTIFACT 类与 BONUS 类，份额资源（ARTIFACT、Happiness 0）不列；点副本放进提议后出现在「持续 30 回合」栏。对宜居度：LUXURY、ARTIFACT、BONUS 类、Happiness > 0 的副本各贡献 1，份额（Happiness 0）与 STRATEGIC 类不贡献。结论：副本用 ARTIFACT 或 BONUS 类且 Happiness > 0，既不能卖又能抬宜居度；库存是用 `ChangeResourceAmount` 直接发的，不是正式建分部的创建路径。卖丝绸一项只在真实交易界面用葡萄酒对照核对，没有成交。
