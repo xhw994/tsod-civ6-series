@@ -63,6 +63,19 @@ local function world(opts)
         if plot ~= nil and plot.IsNaturalWonder == nil then
             function plot:IsNaturalWonder() return self.feature ~= nil end
             function plot:GetFeatureType() return self.feature or -1 end
+            function plot:IsWater() return self.water == true end
+            function plot:IsMountain() return self.mountain == true end
+            function plot:IsImpassable() return self.impassable == true end
+            function plot:IsCity() return W.cityAt[self.x .. ',' .. self.y] ~= nil end
+            function plot:GetUnitCount()
+                local count = 0
+                for _, owner in pairs(W.players) do
+                    for _, unit in ipairs(owner.units or {}) do
+                        if unit.x == self.x and unit.y == self.y then count = count + 1 end
+                    end
+                end
+                return count
+            end
         end
         return plot
     end
@@ -71,7 +84,13 @@ local function world(opts)
         return plot ~= nil and W.territory[plot.index] or nil
     end }
     CityManager = { GetCityAt = function(x, y) return W.cityAt[x .. ',' .. y] end }
-    UnitManager = { FinishMoves = function(unit) unit.finished = true end, MoveUnit = function(unit, x, y) unit.moved = { x, y } end }
+    -- RequestOperation is the route the AI envoy tries first; MoveUnit is the fallback.
+    UnitOperationTypes = { MOVE_TO = 'MOVE_TO', PARAM_X = 'X', PARAM_Y = 'Y' }
+    UnitManager = {
+        FinishMoves = function(unit) unit.finished = true end,
+        MoveUnit = function(unit, x, y) unit.moved = { x, y } end,
+        RequestOperation = function(unit, operation, params) unit.ordered = { operation = operation, x = params.X, y = params.Y } end,
+    }
     local source = read('src/Scripts/TsoDTL_Mithril.lua')
     if opts.coverMode then
         local replaced, count = source:gsub('local ARENA_COVER_MODE = false', 'local ARENA_COVER_MODE = true')
@@ -795,6 +814,35 @@ test('sync: a valid report writes the counts and the turn; repeating it changes 
     check_eq(num(city, K.GW) + num(city, K.RELIC) + num(city, K.ARTIFACT), 6, 'not cumulative')
 end)
 
+test('sync: a report that changes no count still stamps the turn, so all-zero counts show as synced', function()
+    local W, me, host, city = standard()
+    local second = add_player(W, 1, {})
+    W.turn = 6
+    check_eq(W.Mithril.SyncLedger(5, { CityOwner = 5, CityID = 1, GW = 0, Relic = 0, Artifact = 0 }), 'OK', 'zero counts')
+    check_eq(num(city, K.GW) + num(city, K.RELIC) + num(city, K.ARTIFACT), 0, 'counts unchanged')
+    check_eq(me:GetProperty(K.LEDGER_TURN), 6, 'turn stamp written with nothing to change')
+    check_eq(second:GetProperty(K.LEDGER_TURN), 6, 'second Talronde player')
+    W.turn = 9
+    W.fire('GameEvents.TSOD_TALRONDE_SYNC_LEDGER', 0, { CityOwner = 5, CityID = 1, GW = 0, Relic = 0, Artifact = 0 })
+    check_eq(me:GetProperty(K.LEDGER_TURN), 9, 'the next sync moves the stamp on')
+end)
+
+test('sync: a request with Stamp = 1 and no city only stamps the turn; a stamp with a city or a missing sender is not one', function()
+    local W, me, host, city = standard()
+    W.turn = 7
+    check_eq(W.Mithril.SyncLedger(0, { Stamp = 1 }), 'OK', 'stamp only')
+    check_eq(me:GetProperty(K.LEDGER_TURN), 7, 'turn written')
+    check(city:GetProperty(K.GW) == nil, 'no city touched')
+    W.turn = 8
+    W.fire('GameEvents.TSOD_TALRONDE_SYNC_LEDGER', 5, { Stamp = 1 })
+    check_eq(me:GetProperty(K.LEDGER_TURN), 8, 'any sender, through the event')
+    W.turn = 9
+    check_eq(W.Mithril.SyncLedger(44, { Stamp = 1 }), 'NO_PARAMS', 'unknown sender refused')
+    check_eq(W.Mithril.SyncLedger(0, { Stamp = 2 }), 'BAD_OWNER', 'other values are not a stamp')
+    check_eq(W.Mithril.SyncLedger(0, { Stamp = 1, CityOwner = 5, CityID = 77, GW = 0, Relic = 0, Artifact = 0 }), 'NO_CITY', 'with a city the city rules apply')
+    check_eq(me:GetProperty(K.LEDGER_TURN), 8, 'refusals leave the stamp alone')
+end)
+
 test('sync: a sender that is not Talronde is accepted, a bad report is refused with its reason and changes nothing', function()
     local W, me, host, city = standard()
     check_eq(W.Mithril.SyncLedger(5, { CityOwner = 5, CityID = 1, GW = 1, Relic = 0, Artifact = 0 }), 'OK', 'sender is the host')
@@ -852,24 +900,223 @@ test('AI target: equal fees go to the nearer city, then the lower ids', function
     check_eq(W.Mithril.AiTarget(1, unit), near, 'nearer first, then the lower city id')
 end)
 
-test('AI round: the envoy walks to the target, and opens a branch when it stands there', function()
+-- Gives the city every plot within the radius (ring 0 is the City Center, already its own); the plots are land, empty and open by default.
+local function territory(W, city, radius)
+    for dx = -radius, radius do
+        for dy = -radius, radius do
+            local plot = Map.GetPlot(city.x + dx, city.y + dy)
+            if plot ~= nil and not (dx == 0 and dy == 0) then give_plot(W, city, plot.x, plot.y) end
+        end
+    end
+end
+
+-- An AI Talronde player 1 with a Vault and 300 Gold; the foreign player 5 owns a city at (8,8) with two Great Works and a territory of radius 2.
+local function ai_scene(opts)
+    opts = opts or {}
     local W = world()
     local ai = add_player(W, 1, { gold = 300 })
     add_vaults(ai, 1)
     local host = foreign(W, 5)
     local city = add_city(W, host, 1, 8, 8)
     city:SetProperty(K.GW, 2)
-    local unit = add_unit(ai, 30, ENVOY, 2, 2)
+    territory(W, city, 2)
+    local unit = add_unit(ai, 30, ENVOY, opts.x or 2, opts.y or 2)
+    return W, ai, host, city, unit
+end
+
+test('AI stand plot: land the city owns next to the city, never the City Center, water, mountains, impassable plots or an occupied plot', function()
+    local W, ai, host, city, unit = ai_scene()
+    Map.GetPlot(7, 7).water = true
+    Map.GetPlot(8, 7).mountain = true
+    Map.GetPlot(9, 7).impassable = true
+    add_unit(host, 50, 'UNIT_BUILDER', 7, 8)
+    local plot = W.Mithril.AiStandPlot(city, unit)
+    check(plot ~= nil and not (plot.x == 8 and plot.y == 8), 'not the City Center')
+    check(plot ~= nil and math.max(math.abs(plot.x - 8), math.abs(plot.y - 8)) == 1, 'next to the city')
+    check(plot ~= nil and plot.x == 9 and plot.y == 8, 'four free adjacent plots tie at distance 7 from the unit; the lowest index is (9,8)')
+    check_eq(Map.GetPlot(7, 8):GetUnitCount(), 1, 'the stub counts the unit')
+end)
+
+test('AI stand plot: adjacent plots come before nearer ones; without a free adjacent plot the nearest owned plot to the unit; none gives nil', function()
+    local W, ai, host, city, unit = ai_scene()
+    for dx = -1, 1 do
+        for dy = -1, 1 do
+            if not (dx == 0 and dy == 0) then Map.GetPlot(8 + dx, 8 + dy).water = true end
+        end
+    end
+    local plot = W.Mithril.AiStandPlot(city, unit)
+    check(plot ~= nil and plot.x == 6 and plot.y == 6, 'ring two, the nearest to the unit: (6,6)')
+    Map.GetPlot(9, 9).water = false
+    plot = W.Mithril.AiStandPlot(city, unit)
+    check(plot ~= nil and plot.x == 9 and plot.y == 9, 'a free adjacent plot beats the nearer ring-two plot')
+    for dx = -2, 2 do
+        for dy = -2, 2 do Map.GetPlot(8 + dx, 8 + dy).water = true end
+    end
+    check_eq(W.Mithril.AiStandPlot(city, unit), nil, 'nothing free')
+end)
+
+test('AI stand plot: a plot owned by the city but whose territory belongs to another city of the same owner is not used', function()
+    local W, ai, host, city, unit = ai_scene()
+    local other = add_city(W, host, 2, 8, 11)
+    give_plot(W, other, 8, 9)
+    give_plot(W, other, 7, 9)
+    local plot = W.Mithril.AiStandPlot(city, unit)
+    check(plot ~= nil and not (plot.x == 8 and plot.y == 9) and not (plot.x == 7 and plot.y == 9), 'plots of the other city skipped')
+end)
+
+test('AI round: the envoy is ordered to a plot of the target\'s territory by RequestOperation MOVE_TO, not onto the City Center', function()
+    local W, ai, host, city, unit = ai_scene()
     W.turn = 2
     W.fire('GameEvents.PlayerTurnStarted', 1)
-    check(unit.moved ~= nil and unit.moved[1] == 8 and unit.moved[2] == 8, 'ordered to the target city')
+    check(unit.ordered ~= nil, 'RequestOperation used')
+    check_eq(unit.ordered and unit.ordered.operation, 'MOVE_TO', 'MOVE_TO')
+    check(unit.ordered ~= nil and Map.GetPlot(unit.ordered.x, unit.ordered.y):GetOwner() == 5, 'a plot owned by the target\'s owner')
+    check(unit.ordered ~= nil and not (unit.ordered.x == 8 and unit.ordered.y == 8), 'not the City Center')
+    check(unit.moved == nil, 'MoveUnit not used when RequestOperation works')
     check_eq(num(ai, K.OPEN), 0, 'no branch yet')
-    unit.x, unit.y = 8, 8
+end)
+
+test('AI round: an envoy standing in the target\'s territory opens the branch there', function()
+    local W, ai, host, city, unit = ai_scene({ x = 9, y = 9 })
     W.turn = 3
     W.fire('GameEvents.PlayerTurnStarted', 1)
     check_eq(num(ai, K.OPEN), 1, 'branch opened')
-    check_eq(ai.gold, 200 + 0, 'cost paid, the first fee comes the turn after')
+    check_eq(ai.gold, 200, 'cost paid, the first fee comes the turn after')
     check_eq(city:GetProperty(K.CITY), 1, 'the city is marked')
+    check(unit.ordered == nil and unit.moved == nil, 'no move order')
+end)
+
+test('AI round: an envoy in the territory of a city that is not the target keeps walking', function()
+    local W, ai, host, city, unit = ai_scene({ x = 10, y = 4 })
+    local near = add_city(W, host, 2, 10, 3)
+    near:SetProperty(K.GW, 1)
+    give_plot(W, near, 10, 4)
+    W.turn = 2
+    W.fire('GameEvents.PlayerTurnStarted', 1)
+    check_eq(num(ai, K.OPEN), 0, 'no branch in the lesser city')
+    check(unit.ordered ~= nil, 'ordered on')
+end)
+
+test('AI round: RequestOperation missing or raising falls back to MoveUnit onto the same plot', function()
+    local W, ai, host, city, unit = ai_scene()
+    UnitManager.RequestOperation = function() error('not in this context') end
+    W.turn = 2
+    W.fire('GameEvents.PlayerTurnStarted', 1)
+    check(unit.moved ~= nil and Map.GetPlot(unit.moved[1], unit.moved[2]):GetOwner() == 5, 'MoveUnit to a plot of the territory')
+    local W2, ai2, host2, city2, unit2 = ai_scene()
+    UnitManager.RequestOperation = nil
+    W2.turn = 2
+    W2.fire('GameEvents.PlayerTurnStarted', 1)
+    check(unit2.moved ~= nil, 'MoveUnit when RequestOperation does not exist')
+end)
+
+test('AI round: a failed move is logged and does not stop the turn', function()
+    local W, ai, host, city, unit = ai_scene()
+    local lines = {}
+    print = function(text) table.insert(lines, text) end
+    UnitManager.RequestOperation = function() error('no path') end
+    UnitManager.MoveUnit = function() error('no path either') end
+    W.turn = 2
+    W.fire('GameEvents.PlayerTurnStarted', 1)
+    check_eq(num(ai, K.KEEP_TURN), 2, 'the turn still finished')
+    local logged = false
+    for _, line in ipairs(lines) do if line:find('envoy move failed', 1, true) then logged = true end end
+    check(logged, 'the failure is logged')
+end)
+
+test('AI round: an envoy that stays put for three orders drops the city for twenty turns, is logged once, and the next city is tried', function()
+    local W, ai, host, city, unit = ai_scene()
+    local lines = {}
+    print = function(text) table.insert(lines, text) end
+    local rich = foreign(W, 6)
+    local second = add_city(W, rich, 1, 3, 9)
+    second:SetProperty(K.GW, 1)
+    territory(W, second, 1)
+    for t = 2, 4 do
+        W.turn = t
+        W.fire('GameEvents.PlayerTurnStarted', 1)
+        check(unit.ordered ~= nil and Map.GetPlot(unit.ordered.x, unit.ordered.y):GetOwner() == 5, 'order ' .. (t - 1) .. ' toward the city of player 5')
+        unit.ordered = nil
+    end
+    W.turn = 5
+    W.fire('GameEvents.PlayerTurnStarted', 1)
+    check(unit.ordered ~= nil and Map.GetPlot(unit.ordered.x, unit.ordered.y):GetOwner() == 6, 'the fourth round goes to the other city')
+    local gave_up = 0
+    for _, line in ipairs(lines) do if line:find('closed borders', 1, true) then gave_up = gave_up + 1 end end
+    check_eq(gave_up, 1, 'one log line for the dropped city')
+    unit.ordered = nil
+    W.turn = 6
+    W.fire('GameEvents.PlayerTurnStarted', 1)
+    check(unit.ordered ~= nil and Map.GetPlot(unit.ordered.x, unit.ordered.y):GetOwner() == 6, 'still avoiding the first city')
+end)
+
+test('AI round: once the twenty turns pass the dropped city is a target again', function()
+    local W, ai, host, city, unit = ai_scene()
+    for t = 2, 5 do
+        W.turn = t
+        W.fire('GameEvents.PlayerTurnStarted', 1)
+    end
+    unit.ordered = nil
+    W.turn = 6
+    W.fire('GameEvents.PlayerTurnStarted', 1)
+    check(unit.ordered == nil, 'the only city is dropped, so nothing is ordered')
+    W.turn = 24
+    W.fire('GameEvents.PlayerTurnStarted', 1)
+    check(unit.ordered == nil, 'still dropped on the last turn of the window')
+    W.turn = 25
+    W.fire('GameEvents.PlayerTurnStarted', 1)
+    check(unit.ordered ~= nil, 'target again after twenty turns')
+end)
+
+test('AI round: an envoy that keeps moving is never dropped', function()
+    local W, ai, host, city, unit = ai_scene()
+    for t = 2, 12 do
+        W.turn = t
+        W.fire('GameEvents.PlayerTurnStarted', 1)
+        check(unit.ordered ~= nil, 'order on round ' .. t)
+        unit.ordered = nil
+        unit.x = unit.x + 1                          -- it made progress every round
+        if unit.x > 6 then unit.x = 2 end
+    end
+end)
+
+test('AI round: a city with no free plot is dropped and the next target is tried in the same round', function()
+    local W, ai, host, city, unit = ai_scene()
+    for dx = -2, 2 do
+        for dy = -2, 2 do Map.GetPlot(8 + dx, 8 + dy).water = true end
+    end
+    local rich = foreign(W, 6)
+    local second = add_city(W, rich, 1, 3, 9)
+    second:SetProperty(K.GW, 1)
+    territory(W, second, 1)
+    W.turn = 2
+    W.fire('GameEvents.PlayerTurnStarted', 1)
+    check(unit.ordered ~= nil and Map.GetPlot(unit.ordered.x, unit.ordered.y):GetOwner() == 6, 'ordered into the second city')
+end)
+
+test('AI round: at most three cities are tried in one round', function()
+    local W, ai, host, city, unit = ai_scene()
+    for dx = -2, 2 do
+        for dy = -2, 2 do Map.GetPlot(8 + dx, 8 + dy).water = true end
+    end
+    local calls = 0
+    local base = W.Mithril.AiStandPlot
+    W.Mithril.AiStandPlot = function(...) calls = calls + 1 return base(...) end
+    local list = {}
+    for id = 6, 9 do
+        local other = foreign(W, id)
+        local c = add_city(W, other, 1, id, 1)
+        c:SetProperty(K.GW, 1)
+        for dx = -1, 1 do
+            for dy = -1, 1 do if Map.GetPlot(id + dx, 1 + dy) then Map.GetPlot(id + dx, 1 + dy).water = true end end
+        end
+        give_plot(W, c, id, 2)
+        Map.GetPlot(id, 2).water = true
+    end
+    W.turn = 2
+    W.fire('GameEvents.PlayerTurnStarted', 1)
+    check_eq(calls, 3, 'three tries, then the round ends')
+    check(unit.ordered == nil, 'no order')
 end)
 
 test('AI round: a human player is never driven, and an AI without share or gold does nothing', function()
@@ -884,22 +1131,9 @@ test('AI round: a human player is never driven, and an AI without share or gold 
     local u0, u1, u2 = add_unit(human, 30, ENVOY, 2, 2), add_unit(ai, 31, ENVOY, 2, 2), add_unit(broke, 32, ENVOY, 2, 2)
     W.turn = 2
     for id = 0, 2 do W.fire('GameEvents.PlayerTurnStarted', id) end
-    check(u0.moved == nil, 'human envoy not moved')
-    check(u1.moved == nil, 'AI with 50 gold not moved')
-    check(u2.moved == nil, 'AI with no Vault not moved')
-end)
-
-test('AI round: a failed move is logged and does not stop the turn', function()
-    local W = world()
-    local ai = add_player(W, 1, { gold = 300 })
-    add_vaults(ai, 1)
-    local host = foreign(W, 5)
-    add_city(W, host, 1, 8, 8):SetProperty(K.GW, 2)
-    add_unit(ai, 30, ENVOY, 2, 2)
-    UnitManager.MoveUnit = function() error('no path') end
-    W.turn = 2
-    W.fire('GameEvents.PlayerTurnStarted', 1)
-    check_eq(num(ai, K.KEEP_TURN), 2, 'the turn still finished')
+    check(u0.moved == nil and u0.ordered == nil, 'human envoy not moved')
+    check(u1.moved == nil and u1.ordered == nil, 'AI with 50 gold not moved')
+    check(u2.moved == nil and u2.ordered == nil, 'AI with no Vault not moved')
 end)
 
 -- ---------------------------------------------------------------- other civilizations

@@ -25,6 +25,10 @@ local ARENA_COVER_MODE = false
 local FEE_SCALE = 1000               -- fees are stored in thousandths of Gold
 local NATURAL_WONDER_RADIUS = 3      -- plots around a city scanned for the Natural Wonders it holds
 local MAX_ITEMS = 200                -- guard on the item list of one city
+local STAND_RADIUS = 3               -- plots around a target city scanned for the plot an AI envoy walks to
+local MAX_TARGET_TRIES = 3           -- target cities one AI envoy tries in one round
+local MAX_STALLS = 3                 -- orders in a row that leave an AI envoy where it was before its target city is dropped
+local AVOID_TURNS = 20               -- turns an AI envoy keeps away from a city it was dropped for
 
 local KEY_SHARES = 'TSOD_TALRONDE_BRANCH_SHARES'
 local KEY_BRANCH_OPEN = 'TSOD_TALRONDE_BRANCH_OPEN'            -- player: branches open
@@ -60,6 +64,8 @@ local m_TalrondeCivs = {}
 local m_WonderIndexes = nil
 local m_CopyOf, m_IsCopy = nil, nil
 local m_SkipLogged = {}
+local m_Walk = {}                    -- "player:unit" -> the last walk order { city = "owner:id", x, y, stalls }; lost on load, which only restarts the count
+local m_Avoid = {}                   -- "player:unit" -> { ["owner:id"] = turn until which the city is dropped }
 
 local function Log(text)
     print('[TsoDTL] Mithril: ' .. text)
@@ -556,7 +562,8 @@ end
 -- ---------------------------------------------------------------- AI
 
 -- The foreign city the AI sends its envoy to: no branch yet, no war, the highest keep fee, then the nearest, then the lowest ids.
-function Mithril.AiTarget(playerID, unit)
+-- avoid (optional) is a set of "owner:city" keys to leave out.
+function Mithril.AiTarget(playerID, unit, avoid)
     local player = Players[playerID]
     local itemPlus, capPlus = GetNum(player, KEY_KEEP_ITEM_PLUS), GetNum(player, KEY_KEEP_CAP_PLUS)
     local best, bestFee, bestDistance = nil, 0, nil
@@ -564,7 +571,7 @@ function Mithril.AiTarget(playerID, unit)
         local otherID = other:GetID()
         if otherID ~= playerID and not IsTalronde(otherID) and not AtWar(playerID, otherID) then
             for _, city in other:GetCities():Members() do
-                if city:GetProperty(KEY_CITY_BRANCH) == nil then
+                if city:GetProperty(KEY_CITY_BRANCH) == nil and not (avoid ~= nil and avoid[otherID .. ':' .. city:GetID()]) then
                     local fee = Mithril.KeepFee(Mithril.CityCounts(city), itemPlus, capPlus)
                     local distance = Map.GetPlotDistance(unit:GetX(), unit:GetY(), city:GetX(), city:GetY())
                     if fee > bestFee or (fee == bestFee and fee > 0 and (distance < bestDistance
@@ -578,30 +585,125 @@ function Mithril.AiTarget(playerID, unit)
     return best
 end
 
+-- A foreign City Center cannot be entered, so an envoy opens a branch from a plot of the city's territory: land, free of units, not a City Center.
+local function IsStandable(plot)
+    return not (plot:IsWater() or plot:IsMountain() or plot:IsImpassable() or plot:IsCity()) and plot:GetUnitCount() == 0
+end
+
+-- The plot an AI envoy walks to for a city: plots next to the city first, then the one nearest the unit, then the lowest index; nil when none is free.
+function Mithril.AiStandPlot(city, unit)
+    local cx, cy, ownerID = city:GetX(), city:GetY(), city:GetOwner()
+    local best, bestA, bestB, bestC = nil, nil, nil, nil
+    for dx = -STAND_RADIUS, STAND_RADIUS do
+        for dy = -STAND_RADIUS, STAND_RADIUS do
+            local plot = Map.GetPlotXYWithRangeCheck(cx, cy, dx, dy, STAND_RADIUS)
+            if plot ~= nil and plot:GetOwner() == ownerID and IsStandable(plot) then
+                local home = CityAtPlot(plot)
+                if home ~= nil and home:GetOwner() == ownerID and home:GetID() == city:GetID() then
+                    local a = Map.GetPlotDistance(cx, cy, plot:GetX(), plot:GetY()) > 1 and 1 or 0
+                    local b = Map.GetPlotDistance(unit:GetX(), unit:GetY(), plot:GetX(), plot:GetY())
+                    local c = plot:GetIndex()
+                    if best == nil or a < bestA or (a == bestA and (b < bestB or (b == bestB and c < bestC))) then
+                        best, bestA, bestB, bestC = plot, a, b, c
+                    end
+                end
+            end
+        end
+    end
+    return best
+end
+
+-- Walks the unit to a plot. RequestOperation MOVE_TO is the route the game's own units use; MoveUnit stays as the fallback when it is missing or raises.
+local function OrderMove(unit, plot)
+    local x, y = plot:GetX(), plot:GetY()
+    local ok, err = pcall(function()
+        UnitManager.RequestOperation(unit, UnitOperationTypes.MOVE_TO, { [UnitOperationTypes.PARAM_X or 'X'] = x, [UnitOperationTypes.PARAM_Y or 'Y'] = y })
+    end)
+    if ok then
+        return true
+    end
+    local okMove, errMove = pcall(function() UnitManager.MoveUnit(unit, x, y) end)
+    if not okMove then
+        Log('envoy move failed: ' .. tostring(err) .. ' / ' .. tostring(errMove))
+    end
+    return okMove
+end
+
+local function AvoidSet(unitKey, turn)
+    local set, kept = {}, m_Avoid[unitKey]
+    for cityKey, untilTurn in pairs(kept or {}) do
+        if untilTurn > turn then
+            set[cityKey] = true
+        else
+            kept[cityKey] = nil
+        end
+    end
+    return set
+end
+
+local function DropCity(unitKey, cityKey, turn, avoid)
+    m_Avoid[unitKey] = m_Avoid[unitKey] or {}
+    m_Avoid[unitKey][cityKey] = turn + AVOID_TURNS
+    m_Walk[unitKey] = nil
+    avoid[cityKey] = true
+end
+
+-- One AI envoy: opens a branch when it stands in the territory of its target city, else walks to a free plot of that territory.
+-- A city is dropped for AVOID_TURNS when it has no free plot, or when MAX_STALLS orders in a row left the envoy where it was (closed borders).
+-- Returns 1 when a branch was opened.
+local function RunEnvoy(playerID, unit, turn)
+    local unitKey = playerID .. ':' .. unit:GetID()
+    local avoid = AvoidSet(unitKey, turn)
+    local standing = Map.GetPlot(unit:GetX(), unit:GetY())
+    local here = standing ~= nil and standing:GetOwner() >= 0 and CityAtPlot(standing) or nil
+    for _ = 1, MAX_TARGET_TRIES do
+        local target = Mithril.AiTarget(playerID, unit, avoid)
+        if target == nil then
+            return 0
+        end
+        local ownerID, cityKey = target:GetOwner(), target:GetOwner() .. ':' .. target:GetID()
+        if here ~= nil and standing:GetOwner() == ownerID and here:GetOwner() == ownerID and here:GetID() == target:GetID() then
+            m_Walk[unitKey] = nil
+            return Mithril.OpenBranch(playerID, unit:GetID()) == 'OK' and 1 or 0
+        end
+        local walk = m_Walk[unitKey]
+        if walk ~= nil and walk.city == cityKey and walk.x == unit:GetX() and walk.y == unit:GetY() then
+            walk.stalls = walk.stalls + 1
+        else
+            walk = { city = cityKey, x = unit:GetX(), y = unit:GetY(), stalls = 0 }
+        end
+        if walk.stalls >= MAX_STALLS then
+            Log('envoy ' .. unit:GetID() .. ' of player ' .. playerID .. ' did not move for ' .. MAX_STALLS .. ' orders toward city ' .. cityKey
+                .. ' (closed borders?), skipping it for ' .. AVOID_TURNS .. ' turns')
+            DropCity(unitKey, cityKey, turn, avoid)
+        else
+            local stand = Mithril.AiStandPlot(target, unit)
+            if stand == nil then
+                Log('envoy ' .. unit:GetID() .. ' of player ' .. playerID .. ': no free plot in the territory of city ' .. cityKey .. ', skipping it for ' .. AVOID_TURNS .. ' turns')
+                DropCity(unitKey, cityKey, turn, avoid)
+            else
+                m_Walk[unitKey] = walk
+                Log('envoy ' .. unit:GetID() .. ' of player ' .. playerID .. ' ordered from (' .. unit:GetX() .. ',' .. unit:GetY() .. ') to ('
+                    .. stand:GetX() .. ',' .. stand:GetY() .. '), territory of city ' .. cityKey)
+                OrderMove(unit, stand)
+                return 0
+            end
+        end
+    end
+    return 0
+end
+
 -- One round for an AI Talronde player: each branch unit opens a branch where it stands, or walks to the best target.
 function Mithril.AiRound(playerID)
     local player = Players[playerID]
     if player:IsHuman() or GetNum(player, KEY_SHARES) < 1 or player:GetTreasury():GetGoldBalance() < C_BRANCH_OPEN then
         return 0
     end
-    local opened = 0
+    local opened, turn = 0, Game.GetCurrentGameTurn()
     for _, unit in player:GetUnits():Members() do
         local typeName = UnitTypeName(unit)
         if typeName ~= nil and Mithril.UnitWhitelist[typeName] == true and GetNum(player, KEY_SHARES) >= 1 then
-            local target = Mithril.AiTarget(playerID, unit)
-            if target ~= nil then
-                local here = CityAtPlot(Map.GetPlot(unit:GetX(), unit:GetY()))
-                if here ~= nil and here:GetOwner() == target:GetOwner() and here:GetID() == target:GetID() then
-                    if Mithril.OpenBranch(playerID, unit:GetID()) == 'OK' then
-                        opened = opened + 1
-                    end
-                else
-                    local ok, err = pcall(function() UnitManager.MoveUnit(unit, target:GetX(), target:GetY()) end)
-                    if not ok then
-                        Log('envoy move failed: ' .. tostring(err))
-                    end
-                end
-            end
+            opened = opened + RunEnvoy(playerID, unit, turn)
         end
     end
     return opened
@@ -656,11 +758,24 @@ local function CleanCount(value)
     return value
 end
 
+-- Every sync, with or without a change in the counts, stamps the turn on all Talronde players.
+local function StampLedger()
+    local turn = Game.GetCurrentGameTurn()
+    for _, id in ipairs(TalrondeIDs()) do
+        SetIfChanged(Players[id], KEY_LEDGER_TURN, turn)
+    end
+end
+
 -- The UI sends one foreign city with its Great Work, Relic and Artifact counts; the same values written twice change nothing.
+-- A request with Stamp = 1 and no city only stamps the turn: the UI sends it when a pass found nothing to change.
 -- Returns 'OK' or the refusal. The sender may be any player, the table is global.
 function Mithril.SyncLedger(senderID, params)
     if params == nil or Players[senderID] == nil then
         return 'NO_PARAMS'
+    end
+    if params.Stamp == 1 and params.CityOwner == nil and params.CityID == nil then
+        StampLedger()
+        return 'OK'
     end
     local ownerID, cityID = params.CityOwner, params.CityID
     local owner = type(ownerID) == 'number' and Players[ownerID] or nil
@@ -678,10 +793,7 @@ function Mithril.SyncLedger(senderID, params)
     SetIfChanged(city, KEY_LEDGER_GW, gw)
     SetIfChanged(city, KEY_LEDGER_RELIC, relic)
     SetIfChanged(city, KEY_LEDGER_ARTIFACT, artifact)
-    local turn = Game.GetCurrentGameTurn()
-    for _, id in ipairs(TalrondeIDs()) do
-        SetIfChanged(Players[id], KEY_LEDGER_TURN, turn)
-    end
+    StampLedger()
     return 'OK'
 end
 

@@ -51,6 +51,7 @@ local m_BarWidth = 0
 local m_Dirty = {}            -- "owner:city" -> { owner, city }: cities whose counts are recomputed on the next update
 local m_FullPending = true
 local m_Sent = {}             -- "owner:city" -> last request this turn, "turn:gw:relic:artifact"
+local m_StampTurn = -1        -- the turn a request that stamps LEDGER_TURN last went out; a city report stamps it too
 local m_LogCount = {}
 
 local function Log(text)
@@ -429,7 +430,13 @@ local function SendCity(city, gw, relic, artifact)
     })
 end
 
+-- A finished pass that sent no city still asks Gameplay to stamp the turn, so a table that never changes (all zero) shows as synced.
+local function SendStamp()
+    UI.RequestPlayerOperation(Game.GetLocalPlayer(), PlayerOperations.EXECUTE_SCRIPT, { OnStart = EVENT_SYNC, Stamp = 1 })
+end
+
 -- Sends the cities whose count differs from the stored table. At most once per turn and value; the request is honored on the sender's active turn only.
+-- When the queue is empty and nothing went out this turn, one stamp request follows.
 local function Flush()
     if m_FullPending then
         EnqueueAll()
@@ -449,10 +456,15 @@ local function Flush()
                 if m_Sent[key] ~= stamp then
                     m_Sent[key] = stamp
                     SendCity(city, gw, relic, artifact)
+                    m_StampTurn = turn
                     sent = sent + 1
                 end
             end
         end
+    end
+    if m_StampTurn ~= turn then
+        m_StampTurn = turn
+        SendStamp()
     end
 end
 
