@@ -308,6 +308,8 @@ local function issue(kind, att, tgt)
         emit(ID, "part", "order", "kind", kind, "owner", att:GetOwner(), "unit", att:GetID(), "err", "no_free_neighbor")
         return false
     end
+    -- the target is placed again on its own plot for the same reason (a unit a script created is not always known to the UI)
+    pcall(UnitManager.PlaceUnit, tgt, tgt:GetX(), tgt:GetY())
     restore(att)
     local pv = previewRow(att, tgt)
     S.pending = { kind = kind, attOwner = att:GetOwner(), attId = att:GetID(), tgtOwner = tgt:GetOwner(), tgtId = tgt:GetID(), attDmg0 = att:GetDamage(), tgtDmg0 = tgt:GetDamage(),
