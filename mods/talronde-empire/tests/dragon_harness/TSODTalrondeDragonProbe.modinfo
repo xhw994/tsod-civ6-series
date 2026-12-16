@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod id="eb4b56ff-3993-48d6-99d4-e31cb8f6db04" version="1">
+  <Properties>
+    <Name>[测试] 塔尔隆德 · 龙使与巨龙探针</Name>
+    <Teaser>只在跑 X8、T33、X9 探针时启用。</Teaser>
+    <Description>测试用开关，正式游戏不要启用：X8 形态切换继承（换单位类型与单单位互斥能力两条路线）、T33 外国领土与形态、X9 龙与增效剂战力读数。数据只含两个测试单位与它们的能力，探针脚本按需创建单位并挂能力。</Description>
+    <Authors>Xegnal</Authors>
+    <AffectsSavedGames>1</AffectsSavedGames>
+    <CompatibleVersions>2.0</CompatibleVersions>
+  </Properties>
+  <Dependencies>
+    <Mod id="4873eb62-8ccc-4574-b784-dda455e74e68" title="Expansion: Gathering Storm" />
+  </Dependencies>
+  <ActionCriteria>
+    <Criteria id="TsoDTL_DragonProbe_Expansion2">
+      <RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse>
+    </Criteria>
+  </ActionCriteria>
+  <InGameActions>
+    <UpdateDatabase id="TsoDTL_DragonProbe_Data" criteria="TsoDTL_DragonProbe_Expansion2">
+      <Properties>
+        <LoadOrder>19000</LoadOrder>
+      </Properties>
+      <File>TsoDTL_DragonProbe.sql</File>
+    </UpdateDatabase>
+    <UpdateText id="TsoDTL_DragonProbe_Text">
+      <Properties>
+        <LoadOrder>19010</LoadOrder>
+      </Properties>
+      <File>TsoDTL_DragonProbe_Text.sql</File>
+    </UpdateText>
+    <UpdateIcons id="TsoDTL_DragonProbe_Icons">
+      <Properties>
+        <LoadOrder>19020</LoadOrder>
+      </Properties>
+      <File>TsoDTL_DragonProbe_Icons.sql</File>
+    </UpdateIcons>
+  </InGameActions>
+  <Files>
+    <File>TsoDTL_DragonProbe.sql</File>
+    <File>TsoDTL_DragonProbe_Text.sql</File>
+    <File>TsoDTL_DragonProbe_Icons.sql</File>
+  </Files>
+</Mod>
