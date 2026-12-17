@@ -78,7 +78,7 @@
 | 领袖能力 | `TRAIT_LEADER_TSOD_TALRONDE_ANDAR`、`TRAIT_LEADER_TSOD_TALRONDE_HERAGOR`、`TRAIT_LEADER_TSOD_TALRONDE_ENYA` | #70 建壳；#75 / #76 / #77 在各自 Core 文件填修正 |
 | 玩家色（每位领袖一组，`PlayerColors` 行以领袖类型为键） | `COLOR_PLAYER_TSOD_TALRONDE_ANDAR_PRIMARY`、`COLOR_PLAYER_TSOD_TALRONDE_ANDAR_SECONDARY`、`COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_PRIMARY`、`COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_SECONDARY`、`COLOR_PLAYER_TSOD_TALRONDE_ENYA_PRIMARY`、`COLOR_PLAYER_TSOD_TALRONDE_ENYA_SECONDARY` | #70；取值在地图上确认后由 #80 定稿 |
 | 首都名（城名序列第 1 个） | `LOC_CITY_NAME_TSOD_TALRONDE_001` | #70 建，#71 接手 |
-| 前端条目（每位领袖一行 `Players`，共 3 行；特色项 `PlayerItems` 共 12 行，见 §5.6） | `Core/TsoDTL_Config.sql` | #70 建；`PlayerItems` 由统筹者写 |
+| 前端条目（每位领袖一行 `Players`，共 3 行；特色项 `PlayerItems` 共 12 行，见 §5.6） | `Core/TsoDTL_Config.sql` | #70 建；`PlayerItems` 12 行由统筹者写在同一文件的第 2 节 |
 
 ### 3.2 生命静滞、城名与欣喜若狂（#71）
 
@@ -148,30 +148,45 @@
 
 | 内容 | ID | 所属包 |
 |---|---|---|
-| 议程（ID 按领袖取，不随议程显示名变化） | `AGENDA_TSOD_TALRONDE_ANDAR` | #75 |
+| 议程（ID 按领袖取，不随议程显示名「还款日」变化） | `AGENDA_TSOD_TALRONDE_ANDAR` | #75 |
 | 议程特性 | `TRAIT_AGENDA_TSOD_TALRONDE_ANDAR` | #75 |
-| 全额追讨能力（违约国战斗力加成） | `ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE` | #75 |
-| 金币买区域（挂领袖特性，作用于建有秘银宝库的城市） | `TSOD_TALRONDE_ANDAR_PURCHASE_DISTRICTS` | #75 |
-| 其余修正（保管金加成、能见度、信用利差、议程态度） | 修正族 `TSOD_TALRONDE_ANDAR_*` | #75 |
-| AI 清单与议程伪产出清单 | `TSOD_TALRONDE_ANDAR_VICTORIES`、`_DISTRICTS`、`_BUILDINGS`、`_UNITS`、`_AGENDA_PSEUDOYIELDS` | #75 |
+| 议程互斥（`ExclusiveAgendas`；官方议程，态度修正照这两条抄，同时抽到会重复计） | 官方 `AGENDA_BILLIONAIRE`、`AGENDA_BACKSTAB_AVERSE` | #75 |
+| 议程态度修正：喜欢与他有商路往来的文明（`MODIFIER_PLAYER_DIPLOMACY_TRADE_RELATIONS`，`BonusPerRoute` 1、`TradeBonus` 3、`NoTradePenalty` 0、`OnlyInboundTrade` 1）；讨厌突袭宣战的文明（`MODIFIER_PLAYER_DIPLOMACY_SIMPLE_MODIFIER`，−10，每 10 回合回 1） | `TSOD_TALRONDE_ANDAR_AGENDA_TRADE`、`TSOD_TALRONDE_ANDAR_AGENDA_SURPRISE_WAR` | #75 |
+| 全额追讨能力（`Inactive = 1`，类型标签是官方 `CLASS_ALL_COMBAT_UNITS`；脚本在有未了结的违约期间给安达尔的每个战斗单位开启，不限定对手） | `ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE` | #75 |
+| 全额追讨的战斗力修正（Amount = ANDAR_DEFAULT_CS） | `TSOD_TALRONDE_ANDAR_FORECLOSURE_STRENGTH` | #75 |
+| 金币买区域：外层修正挂领袖特性（`MODIFIER_PLAYER_CITIES_ATTACH_MODIFIER`，条件是城里有秘银宝库），内层是官方承包商效果 `MODIFIER_CITY_ADJUST_CAN_PURCHASE_DISTRICTS` | `TSOD_TALRONDE_ANDAR_PURCHASE_DISTRICTS`、`TSOD_TALRONDE_ANDAR_PURCHASE_DISTRICTS_IN_CITY`、`REQ_TSOD_TALRONDE_ANDAR_CITY_HAS_VAULT`、`REQSET_TSOD_TALRONDE_ANDAR_CITY_HAS_VAULT` | #75 |
+| 保管金加成、外交能见度、信用利差、违约追讨 | 不建数据库修正，全部在 `Scripts/TsoDTL_Andar.lua`，状态在玩家属性（§3.11） | #75 |
+| AI 清单与议程伪产出清单（策略偏好外交、文化胜利；区域与建筑偏好秘银宝库、极限竞技场；单位偏好秘银龙使与商人） | `TSOD_TALRONDE_ANDAR_VICTORIES`、`_DISTRICTS`、`_BUILDINGS`、`_UNITS`、`_AGENDA_PSEUDOYIELDS` | #75 |
 
 ### 3.7 赫拉戈尔（#76）
 
 | 内容 | ID | 所属包 |
 |---|---|---|
-| 议程 | `AGENDA_TSOD_TALRONDE_HERAGOR`、`TRAIT_AGENDA_TSOD_TALRONDE_HERAGOR` | #76 |
-| 人口积累增益、提前解锁成年礼、成年礼完成即火箭发射、太空项目生产力 | 修正族 `TSOD_TALRONDE_HERAGOR_*`（本人的项目解锁修正也在此族，不占用 `COMING_OF_AGE_` 族） | #76 |
-| AI 清单与议程伪产出清单 | `TSOD_TALRONDE_HERAGOR_VICTORIES`、`_DISTRICTS`、`_BUILDINGS`、`_UNITS`、`_AGENDA_PSEUDOYIELDS` | #76 |
+| 议程（显示名「迈向星空」）、议程特性 | `AGENDA_TSOD_TALRONDE_HERAGOR`、`TRAIT_AGENDA_TSOD_TALRONDE_HERAGOR` | #76 |
+| 议程互斥（`ExclusiveAgendas`，官方） | `AGENDA_TECHNOPHILE`、`AGENDA_FLAT_EARTHER` | #76 |
+| 议程态度修正：科技值高于基准 +8、低于基准 −8（需求组是官方 `PLAYER_HAS_HIGH_SCIENCE` / `PLAYER_HAS_LOW_SCIENCE`） | `TSOD_TALRONDE_HERAGOR_AGENDA_HIGH_SCIENCE`、`TSOD_TALRONDE_HERAGOR_AGENDA_LOW_SCIENCE` | #76 |
+| 人口科研：十档，第 n 档读市中心地块属性 `TSOD_TALRONDE_HERAGOR_SCI_<n>`（§3.11），`MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER`，科技值 +4%，挂领袖特性 | `REQ_TSOD_TALRONDE_HERAGOR_SCI_<1–10>`、`REQSET_TSOD_TALRONDE_HERAGOR_SCI_<1–10>`、`TSOD_TALRONDE_HERAGOR_SCI_<1–10>` | #76 |
+| 提前解锁成年礼（科技 `TECH_PRINTING`；用 #74 的 `MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT`，项目 `PROJECT_TSOD_TALRONDE_COMING_OF_AGE`）；挂领袖特性 | `REQ_TSOD_TALRONDE_HERAGOR_UNLOCK_TECH`、`REQSET_TSOD_TALRONDE_HERAGOR_UNLOCK`、`TSOD_TALRONDE_HERAGOR_COMING_OF_AGE_ALLOW` | #76 |
+| 成年礼完成后由脚本用 `Player:AttachModifierByID` 挂上的修正（不在特性上）：揭开全图（`MODIFIER_PLAYER_EXPLORE_ENTIRE_MAP`，`RunOnce`、`Permanent`）；太空竞赛项目生产力阶梯（`MODIFIER_PLAYER_CITIES_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION`，Amount = 档位 × 5） | `TSOD_TALRONDE_HERAGOR_REVEAL_MAP`、`TSOD_TALRONDE_HERAGOR_SPACE_<1,2,4,8,16>` | #76 |
+| 代理发射项目（路线 `PROXY` 用：造价 1、`SpaceRace = 1`、每位玩家 1 个、`UnlocksFromEffect = 1`；完成效果是官方 `PROJECT_COMPLETION_EXPLORE_ENTIRE_MAP`）与它的解锁修正 | `PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH`、`TSOD_TALRONDE_HERAGOR_LAUNCH_ALLOW` | #76 |
+| AI 清单与议程伪产出清单（策略偏好科技胜利；区域偏好校园、宇航中心；建筑偏好图书馆、大学、研究实验室；项目偏好官方 `PROJECT_LAUNCH_EARTH_SATELLITE`） | `TSOD_TALRONDE_HERAGOR_VICTORIES`、`_DISTRICTS`、`_BUILDINGS`、`_PROJECTS`、`_AGENDA_PSEUDOYIELDS` | #76 |
 
-火箭发射选 ① 代理项目还是 ② 免费宇航中心由 #76 的预研定；新增的项目、建筑 ID 回报后登记。
+火箭发射走哪条路线由 `Scripts/TsoDTL_Heragor.lua` 顶部的 `LAUNCH_ROUTE` 定，当前值 `SPACEPORT`（官方宇航中心加官方卫星项目）；`PROXY` 用上表的代理项目。依据见 §10.1。官方数据 `TECH_ROCKETRY`、`DISTRICT_SPACEPORT`、`PROJECT_LAUNCH_EARTH_SATELLITE` 只被引用，不改。
 
 ### 3.8 恩雅（#77）
 
 | 内容 | ID | 所属包 |
 |---|---|---|
-| 议程 | `AGENDA_TSOD_TALRONDE_ENYA`、`TRAIT_AGENDA_TSOD_TALRONDE_ENYA` | #77 |
-| 永恒大屏障、圣所仰望、分部单向旅游 | 修正族 `TSOD_TALRONDE_ENYA_*`（屏蔽成年礼靠 #74 的需求组 `REQSET_TSOD_TALRONDE_NOT_ENYA`，本包不再建） | #77 |
-| AI 清单与议程伪产出清单 | `TSOD_TALRONDE_ENYA_VICTORIES`、`_DISTRICTS`、`_BUILDINGS`、`_UNITS`、`_AGENDA_PSEUDOYIELDS` | #77 |
+| 议程（显示名「选择和试错」）、议程特性 | `AGENDA_TSOD_TALRONDE_ENYA`、`TRAIT_AGENDA_TSOD_TALRONDE_ENYA` | #77 |
+| 议程互斥（`ExclusiveAgendas`，官方） | `AGENDA_DARWINIST` | #77 |
+| 议程态度修正：不是好战者 +5、好战者 −8（需求组是官方 `PLAYER_NOT_WARMONGER_SUBJECT` / `PLAYER_IS_WARMONGER_SUBJECT`） | `TSOD_TALRONDE_ENYA_AGENDA_NOT_WARMONGER`、`TSOD_TALRONDE_ENYA_AGENDA_WARMONGER` | #77 |
+| 永恒大屏障·寒地产出：雪地、雪丘、冻土、冻土丘四条地形需求并成一个 `ANY` 需求组；文化 +1、生产力 +1（`MODIFIER_PLAYER_ADJUST_PLOT_YIELD`） | `REQ_TSOD_TALRONDE_ENYA_TERRAIN_{SNOW,SNOW_HILLS,TUNDRA,TUNDRA_HILLS}`、`REQSET_TSOD_TALRONDE_ENYA_COLD_TERRAIN`、`TSOD_TALRONDE_ENYA_COLD_CULTURE`、`TSOD_TALRONDE_ENYA_COLD_PRODUCTION` | #77 |
+| 永恒大屏障·魅力：整座城 +2（`MODIFIER_PLAYER_CITIES_ADJUST_CITY_APPEAL`；挑城靠市中心地块属性 `TSOD_TALRONDE_ENYA_COLD`） | `REQ_TSOD_TALRONDE_ENYA_COLD_CITY`、`REQSET_TSOD_TALRONDE_ENYA_COLD_CITY`、`TSOD_TALRONDE_ENYA_COLD_APPEAL` | #77 |
+| 永恒大屏障·本国领土内的己方战斗单位：战斗力 +5（非活动能力，无名称与说明，由 `MODIFIER_PLAYER_UNITS_GRANT_ABILITY` 授予）、每回合额外回血 10（`MODIFIER_PLAYER_UNITS_ADJUST_HEAL_PER_TURN`，`Type = ALL`）；需求组用官方 `UNIT_IN_OWNER_TERRITORY_REQUIREMENT` | `ABILITY_TSOD_TALRONDE_ENYA_GREAT_SHIELD`、`TSOD_TALRONDE_ENYA_GRANT_SHIELD`、`TSOD_TALRONDE_ENYA_SHIELD_STRENGTH`、`TSOD_TALRONDE_ENYA_SHIELD_HEAL`、`REQSET_TSOD_TALRONDE_ENYA_UNIT_IN_OWN_TERRITORY` | #77 |
+| 圣所仰望：溢出宜居度换文化与旅游，七位二进制位账本（Amount 1、2、4 … 64；位由市中心地块属性 `TSOD_TALRONDE_ENYA_SANCT_<0–6>` 开关） | `REQ_TSOD_TALRONDE_ENYA_CITY_CENTER`、`REQ_TSOD_TALRONDE_ENYA_SANCT_BIT_<0–6>`、`REQSET_TSOD_TALRONDE_ENYA_SANCT_CITY_<0–6>`、`REQSET_TSOD_TALRONDE_ENYA_SANCT_DISTRICT_<0–6>`、`TSOD_TALRONDE_ENYA_SANCT_CULTURE_<0–6>`（`MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_CHANGE`）、`TSOD_TALRONDE_ENYA_SANCT_TOURISM_<0–6>`（`MODIFIER_PLAYER_DISTRICTS_ADJUST_TOURISM_CHANGE`） | #77 |
+| 分部单向旅游：五位二进制位账本（Amount 1、2、4、8、16 个百分点；位由首都市中心地块属性 `TSOD_TALRONDE_ENYA_BRANCH_<0–4>` 开关，玩家级需求数「拥有一个带该位的市中心」） | `REQ_TSOD_TALRONDE_ENYA_BRANCH_BIT_<0–4>`、`REQ_TSOD_TALRONDE_ENYA_BRANCH_PLAYER_<0–4>`（`REQUIREMENT_COLLECTION_COUNT_ATLEAST`，`COLLECTION_PLAYER_DISTRICTS`）、`REQSET_TSOD_TALRONDE_ENYA_BRANCH_DISTRICT_<0–4>`、`REQSET_TSOD_TALRONDE_ENYA_BRANCH_PLAYER_<0–4>`、`TSOD_TALRONDE_ENYA_BRANCH_TOURISM_<0–4>`（`MODIFIER_PLAYER_ADJUST_TOURISM`） | #77 |
+| 屏蔽成年礼 | 靠 #74 的 `REQSET_TSOD_TALRONDE_NOT_ENYA`，本包不建 | #77 |
+| AI 清单与议程伪产出清单（策略偏好文化胜利；区域偏好娱乐中心、水上乐园、剧院广场、秘银宝库；建筑偏好极限竞技场、竞技场、动物园、体育场；单位偏好秘银龙使） | `TSOD_TALRONDE_ENYA_VICTORIES`、`_DISTRICTS`、`_BUILDINGS`、`_UNITS`、`_AGENDA_PSEUDOYIELDS` | #77 |
 
 ### 3.9 神圣祭典信条（#78）
 
@@ -235,12 +250,20 @@
 | Player | `TSOD_TALRONDE_RITE_SACRIFICE` | 献祭龙卵数（终局回报与 #76 的太空生产力乘数都按它） | #74 | #74 #76 |
 | Player | `TSOD_TALRONDE_LEDGER_TURN` | 保管费统计表最近一次由界面同步的回合；界面监听全部相关变化后经命令 `TSOD_TALRONDE_SYNC_LEDGER` 请求 Gameplay 写入，读档后仍在 | #72 | #72 |
 | Player | `TSOD_TALRONDE_DEBTS` | 债务账本条数；条目 `TSOD_TALRONDE_DEBTS_<i>`，编码见 §7.4 | #75 | #75 #72（账本） |
+| Player | `TSOD_TALRONDE_ANDAR_SPREAD_REMAINDER`、`_ANDAR_SPREAD_TURN` | 信用利差尚未付出的千分位金币；上次付利差的回合 | #75 | #75 |
+| Player | `TSOD_TALRONDE_ANDAR_WARBY_<玩家编号>`、`_ANDAR_VIS_<玩家编号>` | 安达尔与该玩家当前战争的宣战方编号；安达尔脚本上次对该玩家设置的外交能见度等级（引擎重算后与它不同，就不再收回） | #75 | #75 |
 | Player | `TSOD_TALRONDE_KEEP_ITEM_PLUS`、`TSOD_TALRONDE_KEEP_CAP_PLUS` | 保管金领袖加成：单件值加成与上限加成（安达尔玩家，取 `ANDAR_ITEM_PLUS`、`ANDAR_CAP_PLUS`）；nil 按 0 | #75 | #72（收入公式只有一份） |
-| Player | `TSOD_TALRONDE_BRANCH_OPEN`、`_BRANCH_NATIONS`、`_BRANCH_VAULTS`、`_BRANCH_REG`、`_BRANCH_SUMMARY`、`_BRANCH_UNITS`、`_BRANCH_COST`、`_KEEP_REMAINDER`、`_KEEP_TURN` | 秘银分部汇总：已开分部数、国家数、宝库数、登记串（`owner:city:x:y:copyIndex;…`，最后一段是副本资源的索引，不是真实奢侈品的索引，-1 表示没复制）、界面汇总串（`owner,city,state,feeThousandths,ww,nw,gw,relic,artifact;…`，state 0 正常 1 交战 2 熄灯暂停）、商人白名单（`;NAME;NAME;`）、开设费用、保管金千分位余数与结算回合 | #72 | #72 |
+| Player | `TSOD_TALRONDE_BRANCH_OPEN`、`_BRANCH_NATIONS`、`_BRANCH_VAULTS`、`_BRANCH_REG`、`_BRANCH_SUMMARY`、`_BRANCH_UNITS`、`_BRANCH_COST`、`_KEEP_REMAINDER`、`_KEEP_TURN` | 秘银分部汇总：已开分部数、国家数、宝库数、登记串（`owner:city:x:y:copyIndex;…`，最后一段是副本资源的索引，不是真实奢侈品的索引，-1 表示没复制）、界面汇总串（`owner,city,state,feeThousandths,ww,nw,gw,relic,artifact;…`，state 0 正常 1 交战 2 熄灯暂停）、商人白名单（`;NAME;NAME;`）、开设费用、保管金千分位余数与结算回合 | #72 | #72；#75 读 `BRANCH_REG`，#77 读 `BRANCH_NATIONS` |
 | Player（外国） | `TSOD_TALRONDE_BRANCH_HOSTED` | 该玩家的城里被开设的分部数 | #72 | #72 |
-| Player | `TSOD_TALRONDE_HERAGOR_STACKS` | 人口积累阶数 | #76 | #76 |
+| Player | `TSOD_TALRONDE_HERAGOR_STACKS` | 人口科研已达的阶数（0–10，全国城市人口每 10 点一阶，不计龙卵） | #76 | #76 |
+| Plot（市中心） | `TSOD_TALRONDE_HERAGOR_SCI_<1–10>` | 1 表示该国阶数不低于 n，0 反之；每回合对全部城市重写，第 n 档科研修正读它 | #76 | 对应修正 |
+| Player | `TSOD_TALRONDE_HERAGOR_SPACE` | 已挂上的太空阶梯档位之和（修正不能撤回，读档只补缺的档） | #76 | #76 |
+| Player | `TSOD_TALRONDE_HERAGOR_LAUNCH`、`_HERAGOR_SATELLITE`、`_HERAGOR_LAUNCH_CITY` | 发射状态（0 未开始、1 发射中、2 已发射）；官方卫星项目已完成标记（1）；承担发射项目的城市编号（未定时为 nil） | #76 | #76 |
 | Player | `TSOD_TALRONDE_MELITA_*` | 梅丽塔记录（英雄、身体、形态、充能、寿命等，键名由 #79 定） | #79 | #79 |
-| Player | `TSOD_TALRONDE_ENYA_*` | 恩雅的分部旅游累进等（键名由 #77 定） | #77 | #77 |
+| Plot（市中心） | `TSOD_TALRONDE_ENYA_SANCT_<0–6>` | 城市溢出点数乘每点值（`ENYA_TOURISM_PER_OVERFLOW`）的二进制位，值上限 127，超出时夹住并记日志；文化与旅游修正读它 | #77 | 对应修正 |
+| Plot（市中心） | `TSOD_TALRONDE_ENYA_COLD` | 1 表示市中心在雪地、雪丘、冻土或冻土丘上；魅力修正读它 | #77 | 对应修正 |
+| Plot（首都市中心） | `TSOD_TALRONDE_ENYA_BRANCH_<0–4>` | 分部旅游百分比的二进制位，值上限 31；只写在首都（没有首都取第一座城）一处，换处时先清旧处 | #77 | 对应修正 |
+| Player | `TSOD_TALRONDE_ENYA_BRANCH_PCT`、`_ENYA_ANCHOR` | 当前生效的分部旅游百分比（日志与界面用）；承载 `BRANCH_<0–4>` 的市中心地块索引加 1（0 表示没有） | #77 | #77 |
 | City（外国城） | `TSOD_TALRONDE_BRANCH` | 开设该城分部的玩家编号；nil 表示没有（每外国城限 1 家） | #72 | #72 #75 #77 |
 | City（外国城） | `TSOD_TALRONDE_LEDGER_GW`、`TSOD_TALRONDE_LEDGER_RELIC`、`TSOD_TALRONDE_LEDGER_ARTIFACT` | 该城的巨作、遗物、文物件数（保管费统计表，来自界面同步）；保管金结算只读这几个键 | #72 | #72 |
 | City | `TSOD_TALRONDE_FESTIVAL_*` | 神圣祭典同城冷却等（键名由 #78 定） | #78 | #78 |
@@ -272,7 +295,32 @@
 | 态度说明文本 | `LOC_DIPLO_MODIFIER_TSOD_TALRONDE_<MOD>_<领袖>_TO_<对方>`、`LOC_DIPLO_MODIFIER_TSOD_TALRONDE_<MOD>_<对方>_TO_<领袖>` | 同上 |
 | 联动问候文本（六条已写：安达尔对高文、罗塞塔、贝尔塞提娅；赫拉戈尔对高文；恩雅对高文、罗塞塔） | `LOC_TSOD_TALRONDE_GREETING_<领袖>_<对方>` | 同上 |
 
+| 联动的态度取值（`InitialValue`，两个方向同值；没有 `StatementKey`，AI 不因此褒贬） | 安达尔与高文 +6，安达尔与罗塞塔 +3，安达尔与贝尔塞提娅 +3，赫拉戈尔与高文 +8，恩雅与高文 +8，恩雅与罗塞塔 +3 | #75 / #76 / #77 |
+| 问候登记表（数据库表，非官方；列 `SpeakerLeader`、`OtherLeader`、`TextTag`，主键是前两列；每行 = 说话的领袖、被问候的领袖、台词 tag；各 Compat 文件用 `CREATE TABLE IF NOT EXISTS` 建同一张表并 `INSERT OR REPLACE` 自己的行，加载顺序无关） | `TsoDTL_GreetingPairs`；现有行：恩雅—高文（`Compat_Enya_Cecil`）、恩雅—罗塞塔（`Compat_Enya_Typhon`） | #77 |
+
 联动数据文件只登记有问候依据的六组（见 §5.4 的 Compat 表）；dialogue-draft §4.2 的缺口留空，不登记（Dylan 12-14），该节给出章节索引。
+
+### 3.14 脚本与数据里的参数常量
+
+数值取 [balance-analysis.md](balance-analysis.md) §6 的符号；表外的常量在这里登记。
+
+| 常量 | 值 | 所在文件 | 含义 |
+|---|---|---|---|
+| `ANDAR_ITEM_PLUS`、`ANDAR_CAP_PLUS`、`ANDAR_INTEREST` | 0.5、2、0.1 | `Scripts/TsoDTL_Andar.lua` | balance-analysis §6；保管金单件加成、单分部上限加成、信用利差占计息本金的份额 |
+| `ANDAR_DEFAULT_CS` | 5 | `Core/TsoDTL_Andar.sql`（`TSOD_TALRONDE_ANDAR_FORECLOSURE_STRENGTH` 的 Amount） | balance-analysis §6；全额追讨的战斗力 |
+| `RECOVERY` | 0.5 | `Scripts/TsoDTL_Andar.lua` | 违约时剩余未还款项中变成违约金的份额；§4.7 的模型值，不在 §6 表里 |
+| `REPAY_SHARE` | 0.25 | 同上 | 每回合还款额计入计息本金的上限，占债务国每回合总金币收入的份额；同上 |
+| `PAYOUT_SLICES`、`DISTRICT_SLICES` | 5、2 | 同上 | 违约金分成的份数；劫掠区域或建筑一次取回的份数（改良设施 1 份）；同上 |
+| `FEE_SCALE`、`MAX_DEBTS` | 1000、40 | 同上 | 信用利差按千分位累计；债务账本条数上限 |
+| `HERAGOR_SCI_PER_POP_STEP`、`HERAGOR_SCI_CAP` | 4、40 | `Core/TsoDTL_Heragor.sql`（十档，每档 Amount 4） | balance-analysis §6；每档科技值百分点、总上限 |
+| `HERAGOR_SPACE_PER_EGG`、`HERAGOR_SPACE_CAP` | 5、100 | `Scripts/TsoDTL_Heragor.lua` 与 `Core/TsoDTL_Heragor.sql`（`SPACE_<n>` 的 Amount = 档位 × 5） | balance-analysis §6；每枚献祭龙卵的百分点、总上限（至多 20 枚计入） |
+| `POP_PER_STEP`、`SCI_MAX_STEPS`、`SPACE_BITS` | 10、10、{1, 2, 4, 8, 16} | `Scripts/TsoDTL_Heragor.lua` | 每阶所需人口；阶数上限（等于数据里的档数）；太空阶梯的档位 |
+| `LAUNCH_ROUTE`、`GRANT_ROCKETRY` | `'SPACEPORT'`、`true` | 同上 | 发射路线开关；`SPACEPORT` 路线下是否在成年礼完成时免费给 `TECH_ROCKETRY`（§10.1） |
+| `ENYA_TOURISM_PER_OVERFLOW`、`ENYA_BRANCH_TOURISM_PCT` | 3、25 | `Scripts/TsoDTL_Enya.lua` | balance-analysis §6；每点溢出宜居度换的文化与旅游、分部覆盖全部外国主要文明时的旅游百分点 |
+| `ECSTATIC_MIN_SCORE`、`POP_PER_AMENITY` | 5、2 | 同上 | 与 `Scripts/TsoDTL_Eggs.lua` 的溢出公式相同，`tests/enya_tests.lua` 核对 |
+| `SANCT_DIGITS`、`BRANCH_DIGITS` | 7、5 | 同上 | 数据里二进制位账本的位数（溢出值上限 127、分部百分点上限 31） |
+| `ENYA_COLD_YIELD`、`ENYA_COLD_APPEAL`、`ENYA_SHIELD_CS`、`ENYA_SHIELD_HEAL` | 1、2、5、10 | `Core/TsoDTL_Enya.sql` | 局部取值（无 balance-analysis 行）：寒地地块文化与生产力各 +1；整城魅力 +2；屏障战力 +5；屏障每回合回血 10。先例分别是埃菲尔铁塔 2、哥萨克与掘进者的本土战力 5、生命之水 10 |
+| `AI_SUPPLY_INTERVAL`、`AI_SUPPLY_CAP_BASE`、`AI_SUPPLY_CAP_PER_ERA` | 12、3、2 | `Scripts/TsoDTL_Dragon.lua` | AI 龙使补给：标准速度下的间隔回合（按游戏速度换算）；龙使加龙形态单位的上限 = 3 + 2 × 游戏时代序号 |
 
 ## 4. LOC tag 归属
 
@@ -283,13 +331,13 @@
 | `LOC_CIVILIZATION_TSOD_TALRONDE_NAME` / `_DESCRIPTION` / `_ADJECTIVE`，`LOC_LEADER_TSOD_TALRONDE_<领袖>_NAME`，`LOC_CITY_NAME_TSOD_TALRONDE_001` | `CivLeader`（FE） | #70 建，#71 接手 |
 | `LOC_CITY_NAME_TSOD_TALRONDE_002` 至 `_020`，`LOC_CITIZEN_NAME_TSOD_TALRONDE_001` 至 `_015` | `Cities` | #71 |
 | `LOC_TRAIT_CIVILIZATION_TSOD_TALRONDE_NAME` / `_DESCRIPTION`，`LOC_TSOD_TALRONDE_EGG_*`（认领、自动分配、孵化与库存提示），`LOC_TSOD_TALRONDE_STASIS_*`（生命静滞各修正说明、静滞车间面板文字） | `CivTrait`（FE） | #71 |
-| `LOC_TRAIT_LEADER_TSOD_TALRONDE_ANDAR_NAME` / `_DESCRIPTION`，`_HERAGOR_`、`_ENYA_` 同 | `LeaderTrait`（FE） | 统筹者合并：三个领袖包回报各自的最终名称与说明，统筹者写入 |
+| `LOC_TRAIT_LEADER_TSOD_TALRONDE_ANDAR_NAME` / `_DESCRIPTION`，`_HERAGOR_`、`_ENYA_` 同（能力名「信誉的力量」「最终极的忤逆」「永恒摇篮」） | `LeaderTrait`（FE） | 统筹者 |
 | `LOC_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_*`，`LOC_TSOD_TALRONDE_VAULT_*`、`LOC_TSOD_TALRONDE_BRANCH_*`、`LOC_TSOD_TALRONDE_LEDGER_*`（含账本里别包数据的标签文字） | `MithrilVault`（FE） | #72 |
 | `LOC_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_NAME` / `_DESCRIPTION`，`LOC_TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_NAME`，`LOC_TSOD_TALRONDE_ARENA_*` | `ExtremeArena`（FE） | #72 |
 | `LOC_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_*`，`LOC_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_*`，`LOC_ABILITY_TSOD_TALRONDE_STIMULANT_*`（含 `_FATIGUE`），`LOC_TSOD_TALRONDE_DRAGON_*`、`LOC_TSOD_TALRONDE_STIM_*` | `Dragon`（FE） | #73 |
 | `LOC_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_*`，三类怪物单位与 Boss 的 `LOC_UNIT_TSOD_TALRONDE_*`，`LOC_ABILITY_TSOD_TALRONDE_ORDEAL_*`，`LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_*` 与 `_END_*`，`LOC_TSOD_TALRONDE_RITE_*`、`LOC_TSOD_TALRONDE_AWAKENING_*` | `Rite` | #74 |
 | `LOC_AGENDA_TSOD_TALRONDE_ANDAR_*`，`LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE_*`，`LOC_TSOD_TALRONDE_ANDAR_*`，议程态度 `LOC_DIPLO_MODIFIER_TSOD_TALRONDE_ANDAR_AGENDA_*`，`LOC_DIPLO_KUDO_LEADER_ANY_REASON_AGENDA_TSOD_TALRONDE_ANDAR`、`LOC_DIPLO_WARNING_LEADER_ANY_REASON_AGENDA_TSOD_TALRONDE_ANDAR`，全部 `LOC_DIPLO_*_LEADER_TSOD_TALRONDE_ANDAR_*` 外交台词，`LOC_LOADING_INFO_LEADER_TSOD_TALRONDE_ANDAR` | `Andar` | #75 |
-| 同上，`HERAGOR` | `Heragor` | #76 |
+| 同上，`HERAGOR`；另有代理发射项目 `LOC_PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH_NAME` / `_SHORT_NAME` / `_DESCRIPTION`，议程态度 `LOC_DIPLO_MODIFIER_TSOD_TALRONDE_HERAGOR_AGENDA_{HIGH,LOW}_SCIENCE`（恩雅同理为 `_ENYA_AGENDA_{NOT_WARMONGER,WARMONGER}`，安达尔为 `_ANDAR_AGENDA_{TRADE,SURPRISE_WAR}`） | `Heragor` | #76 |
 | 同上，`ENYA` | `Enya` | #77 |
 | `LOC_DIPLO_MODIFIER_TSOD_TALRONDE_<MOD>_<该领袖>_TO_*`、`LOC_DIPLO_MODIFIER_TSOD_TALRONDE_<MOD>_*_TO_<该领袖>`，`LOC_TSOD_TALRONDE_GREETING_<该领袖>_*` | `Compat_Andar` / `Compat_Heragor` / `Compat_Enya`（不是 gen 认的 `Text_Compat`，随 `IG_Text` 加载；都不带 criteria，对方没装时无人引用，无害） | #75 / #76 / #77 |
 | `LOC_BELIEF_TSOD_TALRONDE_SACRED_FESTIVAL_*`，`LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_*`（含 `_WATER`、`_HOLY_SITE`，各带 `_NAME` / `_SHORT_NAME` / `_DESCRIPTION`），`LOC_TSOD_TALRONDE_FESTIVAL_*` | `Belief` | #78 |
@@ -298,6 +346,7 @@
 
 - `LOC_DIPLO_MODIFIER_TSOD_TALRONDE_<领袖>_AGENDA_*` 与 `LOC_DIPLO_MODIFIER_TSOD_TALRONDE_<MOD>_*` 两个命名空间互不相交（`<领袖>` 只取 `ANDAR` / `HERAGOR` / `ENYA`，`<MOD>` 只取 `CECIL` / `TYPHON` / `SILVER`）。
 - 特色单位、区域、建筑的特性行直接用单位、区域自己的 NAME 与 DESCRIPTION tag，没有单独的特性 tag；特色建筑的特性另有一个 `_NAME` tag（见上表）。
+- 每位领袖的 31 条外交台词是 `LOC_DIPLO_<情境>_LEADER_TSOD_TALRONDE_<领袖>_ANY`，三个领袖的情境相同：`FIRST_MEET`、`FIRST_MEET_NEAR_INITIATOR_POSITIVE`、`FIRST_MEET_NO_MANS_INFO_EXCHANGE`、`FIRST_MEET_VISIT_RECIPIENT`、`GREETING`、`KUDO_EXIT`、`WARNING_EXIT`、`WARNING_TOO_MANY_TROOPS_NEAR_ME`、`ACCEPT_DECLARE_FRIEND_FROM_AI`、`ACCEPT_DECLARE_FRIEND_FROM_HUMAN`、`ACCEPT_DELEGATION_FROM_HUMAN`、`ACCEPT_MAKE_DEAL_FROM_AI`、`ACCEPT_OPEN_BORDERS_FROM_HUMAN`、`DECLARE_FRIEND_FROM_AI`、`DECLARE_WAR_FROM_AI`、`DECLARE_WAR_FROM_HUMAN`、`DEFEAT_FROM_AI`、`DEFEAT_FROM_HUMAN`、`DELEGATION_FROM_AI`、`DENOUNCE_FROM_AI`、`DENOUNCE_FROM_HUMAN`、`MAKE_ALLIANCE_FROM_AI`、`MAKE_PEACE_AI_ACCEPT_DEAL`、`MAKE_PEACE_AI_REFUSE_DEAL`、`MAKE_PEACE_FROM_AI`、`OPEN_BORDERS_FROM_AI`、`REJECT_DECLARE_FRIEND_FROM_AI`、`REJECT_DECLARE_FRIEND_FROM_HUMAN`、`REJECT_DELEGATION_FROM_HUMAN`、`REJECT_MAKE_DEAL_FROM_AI`、`REJECT_OPEN_BORDERS_FROM_HUMAN`。议程的赞许与警告是 `LOC_DIPLO_KUDO_LEADER_ANY_REASON_AGENDA_TSOD_TALRONDE_<领袖>`、`LOC_DIPLO_WARNING_LEADER_ANY_REASON_AGENDA_TSOD_TALRONDE_<领袖>`，载入画面旁白是 `LOC_LOADING_INFO_LEADER_TSOD_TALRONDE_<领袖>`；全部在各领袖自己的文本文件里。
 - 通知文字用 `LOC_TSOD_TALRONDE_RITE_*`，归 `Rite`。
 - Mod 名三个 tag 在 `.civ6proj` 里，不进任何 `Texts/` 文件。
 - 文本一律 `INSERT OR REPLACE INTO LocalizedText`（FE 与 IG 各加载一次的文件必须如此）。
@@ -446,7 +495,7 @@
 | `TSODTalrondeEmpire.Art.xml` | `src/`，`<id>` 同 Mod GUID，第一个 ArtDef 或 XLP 出现时建 | #80 |
 | gen 里的 `COMPAT`、`FE_TEXTS`、`HEROES_FILES`、`TYPES_SHELL` | `tools/gen_civ6proj.py` | 统筹者 |
 
-**`PlayerItems`**：每位领袖对每个特色项一行，`Domain` 为 `Players:Expansion2_Players`，`Type` 列是内容自己的类型 ID，`Name`、`Description`、`Icon` 取 `LOC_<类型 ID>_NAME`、`LOC_<类型 ID>_DESCRIPTION`、`ICON_<类型 ID>`；各包不改 `Config.sql`，只保证对应 LOC tag 与图标名存在、ID 与下表一致，统筹者在 #72、#73 交付后一次写入。
+**`PlayerItems`**：每位领袖对每个特色项一行，`Domain` 为 `Players:Expansion2_Players`，`Type` 列是内容自己的类型 ID，`Name`、`Description`、`Icon` 取 `LOC_<类型 ID>_NAME`、`LOC_<类型 ID>_DESCRIPTION`、`ICON_<类型 ID>`；各包不改 `Config.sql`，只保证对应 LOC tag 与图标名存在、ID 与下表一致；12 行由统筹者写在 `Config.sql` 的第 2 节，领袖顺序是安达尔、赫拉戈尔、恩雅，每位领袖四行。
 
 | SortIndex | `Type` | 包 |
 |---|---|---|
@@ -503,6 +552,14 @@
 | 永恒摇篮 | Eternal Cradle | 官方 | 译本 13 |
 | 永恒风暴 | Eternal Storm | 官方 | 译本 78 |
 | 诺蕾塔 | Nuoletta | 官方 | 译本 219，取多数 |
+| 最终极的忤逆 | The Ultimate Defiance | 官方 | 赫拉戈尔领袖能力名；译本小写 ultimate defiance 2（英文全本 119713、133009 行），取标题式大写 |
+| 塔尔隆德号 | Talronde Ship | 官方 | 译本写法（英文全本 119675 行） |
+| 塔尔隆德号升空 | Ascent of the Talronde | 自拟 | 赫拉戈尔代理发射项目名（`PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH`） |
+| 上层圣殿 | Upper Sanctum | 官方 | 译本 18；赫拉戈尔与高文的联动文本用 |
+| 还款日 | Repayment Day | 自拟 | 安达尔议程名；译本只有 the third day after his debt was due（卷1，第0029章，1541行） |
+| 迈向星空 | Reaching for the Stars | 官方 | 赫拉戈尔议程名；译本原句 Reaching for the stars is the greatest counterattack（英文全本 119741 行；卷5，第1033章，40行） |
+| 选择和试错 | Choices and Trial and Error | 官方 | 恩雅议程名；译本原句片段 opportunities for choices and trial and error（英文全本 112431 行；卷4，第0973章，11334行） |
+| 全额追讨 | Full Recovery | 自拟 | 安达尔违约后的战斗力能力名（`ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE`） |
 
 ## 7. 待登记
 
@@ -539,7 +596,7 @@
 |---|---|
 | 阿贡多尔的英文 | Argondor，Dylan 12-14 确认 |
 | 成年礼开始时刻（D15） | 开始时刻选定 A「授权指令」Authorization Command，启动通知取始-A；结束时刻「临别叮嘱」Parting Words（§6） |
-| 三位领袖的议程显示名（D11） | 草案「还款日」「迈向星空」「选择和试错」，见 dialogue-draft §3.4，待点头；ID 按领袖取（§3.6–§3.8），不随显示名变化 |
+| 三位领袖的议程显示名与联动态度取值（D11） | 「还款日」「迈向星空」「选择和试错」与态度取值已按 dialogue-draft §3.4、§4.3 写进文本与数据文件（§3.6–§3.8、§3.13），待点头；ID 按领袖取，不随显示名变化 |
 | 文明能力与领袖能力的显示名（D10） | 已定：文明「生命静滞」、安达尔「信誉的力量」、赫拉戈尔「最终极的忤逆」、恩雅「永恒摇篮」；账本面板「秘银总账」 |
 | 文明显示名（D1） | 已定「塔尔隆德」 |
 | 《恶龙与骑士》《带炫酷灯环的第三颗辅助心脏》的英文名 | 未定，原著与译本都没有这两个名字；定后补进 §6 |
@@ -553,14 +610,14 @@
 
 | 项 | 涉及包 | 说明 |
 |---|---|---|
-| 分部汇总 | #72 → #75、#77 | #75 的外交能见度与 #77 的单向旅游修正要知道哪些外国文明建有分部、数量多少；#72 在 `TSOD_TALRONDE_BRANCH`（城市属性）之外提供按外国玩家汇总的属性，键名与编码回报后登记 |
-| 债务条目编码 | #75 → #72 | 账本窗口显示债务；`TSOD_TALRONDE_DEBTS_<i>` 的字段与顺序由 #75 回报后登记 |
+| 分部汇总 | #72 → #75、#77 | #75 读 `TSOD_TALRONDE_BRANCH_REG`（登记串每条的第一段是承载分部的外国玩家编号）取得要加外交能见度的文明；#77 读 `TSOD_TALRONDE_BRANCH_NATIONS`（国家数）；键的编码见 §3.11 |
+| 债务条目编码 | #75 → #72 | `TSOD_TALRONDE_DEBTS_<i>`（i 从 1 到 `TSOD_TALRONDE_DEBTS`）是九个数字用逗号连接：债务国玩家编号、协议生效回合、期限（回合）、本金（安达尔给出的一次性金币减去对方给出的）、计息本金、每回合还款额、状态（0 未了结、1 违约）、违约金余额、违约金一份的金额；账本窗口读它 |
 | 极限竞技场辐射 | #72 | `Buildings.RegionalRange` 对宜居度类效果是否生效未验证；不行就用地块属性标记（`TSOD_TALRONDE_ARENA_COVER`）；P0 评估 |
 | 英雄弹窗与停放旗帜 | #79 | 官方 `HeroesPopup.lua` 的肖像表是局部表，缺行时发现、创建、阵亡弹窗报 `HeroesPopup.lua:287`（套件 `domains/ui/screens/hero-portrait-table.md`）；停放英雄的旗帜隐藏只有替换 `UnitFlagManager` 一条路（`hide-unit-flag.md`）。本 mod 不替换，白银已替换这两个上下文。#79 在盒子上实测不替换时的表现，并把结论与形态做法（单单位互斥能力，还是两个单位类型加停放）回报统筹者定 |
 | 联动问候的显示脚本 | #75 建文件，#76、#77 只加数据 | 文件 `UI/TsoDTL_Greeting.xml` + `.lua`（IG AddUserInterfaces `TsoDTL_IG_UI_Greeting` + ImportFiles），范本白银 `UI/TsoDSE_Greeting`；问候文本 tag 见 §3.13，读 `Compat/` 里各联动数据文件登记的对应表 |
 | 顶部菜单入口 | #72 | 评估与风险见 §5.4，P0 验证；状态：测试中，先验证做完再看 |
 | 保管费统计表 | #72 | 界面监听全部相关变化并经 `TSOD_TALRONDE_SYNC_LEDGER` 写入 `TSOD_TALRONDE_LEDGER_*`（§3.11）；事件覆盖由 P0 探针 1 核实，状态：测试中 |
-| 火箭发射选型 | #76 | 代理项目还是免费宇航中心，预研结论写进 `notes.md`，新增 ID 回报后登记 |
+| 火箭发射选型 | #76 | 路线开关 `LAUNCH_ROUTE`，当前 `SPACEPORT`（免费宇航中心加官方卫星项目）；新增 ID 见 §3.7，依据见 §10.1 |
 | 守护者之盾 | #84 | 依赖 #72 的秘银分部。文件名仍要符合 §5.2 的 `_Cecil` 后缀，探针前不进 gen。交付方式见 master §10.1，不登记成遗物类型 |
 
 ## 8. 之后：美术、模型、可选内容
@@ -577,3 +634,72 @@
 | 模型 | 纯血巨龙（普通龙形与 Boss 的缩放、变色变体）；秘银宝库挂 `Landmarks.artdef` 与 `Districts.artdef`；极限竞技场挂 `Buildings.artdef` 与 `Landmarks.artdef` | 不做建筑 3D 光罩 |
 | 国徽与配色 | 国徽参考 `library/徽记与地图/洛伦五常.png`；配色避开塞西尔、提丰、白银 | Dylan 12-13；出图在 Windows 机上做，把关后才导入 |
 | 可选内容 | 梅丽塔彩蛋（§3.10，条件加载）；百科 `Core/TsoDTL_Pedia.sql` 与 `Texts/TsoDTL_Text_Pedia.sql`（后续） | 百科分组与页面 ID 用 `TSOD_TALRONDE_` 前缀 |
+
+## 9. 测试 harness 与测试文件（永不发布）
+
+harness 是手写 `.modinfo` 的机制探针（做法乙，impl-plan §0.4）：`AffectsSavedGames = 1`，依赖风云变幻，**永不发布**，不进 `.civ6proj`，不计入 §1 的 Mod GUID。它们的标识符都含 `TALRONDE`（`TSOD_TALRONDE_<包键>_PROBE_*`），`db_load_test.py --prefix TALRONDE` 清得到；harness 不挂到任何特性，探针用 `Player:AttachModifierByID` 造局面。
+
+| harness 目录（`tests/`） | 名称 | GUID | 包 |
+|---|---|---|---|
+| `probe_harness` | 塔尔隆德 · 数值探针 | `1bf4f888-7b6e-4fc3-9747-9c40bb2a6db2` | #70 |
+| `eggs_harness` | 塔尔隆德 · 龙卵底座探针 | `b87361d0-ee3c-46d0-8520-b85dc4bdb704` | #71 |
+| `mithril_harness` | 塔尔隆德 · 秘银底座探针 | `7541190e-6d25-4203-ae51-b505d8387308` | #72 |
+| `dragon_harness` | 塔尔隆德 · 龙使与巨龙探针 | `eb4b56ff-3993-48d6-99d4-e31cb8f6db04` | #73 |
+| `rite_harness` | 塔尔隆德 · 成年礼探针 | `0b44b365-9e29-4907-9a21-47eb1dd56b0b` | #74 |
+| `andar_harness`（`TSODTalrondeAndarProbe`） | 塔尔隆德 · 安达尔探针 | `99da448c-5353-4f1e-8ada-b40e033b359f` | #75 |
+| `heragor_harness`（`TSODTalrondeHeragorProbe`） | 塔尔隆德 · 赫拉戈尔探针 | `0e680e5c-c9ce-43a2-89ec-6f8b4922861c` | #76 |
+| `enya_harness`（`TSODTalrondeEnyaProbe`） | 塔尔隆德 · 恩雅旅游与领土探针 | `af4aef99-c55b-478f-b4df-67bf76361c76` | #77 |
+
+领袖三包的 harness 数据 ID（`.modinfo`、`TsoDTL_<包键>Probe*.sql` 在各自目录；探针不挂到正式特性）：
+
+| 包 | 内容 | ID |
+|---|---|---|
+| #75 | 战斗力能力（本土与敌境各一）与修正 | `ABILITY_TSOD_TALRONDE_ANDAR_PROBE_CS`、`ABILITY_TSOD_TALRONDE_ANDAR_PROBE_CS_ENEMY`、`TSOD_TALRONDE_ANDAR_PROBE_CS_STRENGTH`、`TSOD_TALRONDE_ANDAR_PROBE_CS_ENEMY_STRENGTH` |
+| #75 | 买区域原型与对照 | `TSOD_TALRONDE_ANDAR_PROBE_PURCHASE`、`_ANDAR_PROBE_PURCHASE_IN_CITY`、`_ANDAR_PROBE_PURCHASE_NEVER` |
+| #75 | 需求与需求组 | `REQ_` / `REQSET_TSOD_TALRONDE_ANDAR_PROBE_{CITY_HAS_CC,CITY_HAS_SPACEPORT,IN_ENEMY_LAND}` |
+| #76 | 代理发射项目与解锁修正 | `PROJECT_TSOD_TALRONDE_HERAGOR_PROBE_LAUNCH`、`MODIFIER_TSOD_TALRONDE_HERAGOR_PROBE_ALLOW_PROJECT`、`TSOD_TALRONDE_HERAGOR_PROBE_ALLOW_LAUNCH` |
+| #76 | 太空测试项目（造价 100000，读乘数用）、揭图、首都固定产出、乘数阶梯 | `PROJECT_TSOD_TALRONDE_HERAGOR_PROBE_SPACE`、`TSOD_TALRONDE_HERAGOR_PROBE_REVEAL`、`_HERAGOR_PROBE_BASE_PROD`、`_HERAGOR_PROBE_BASE_SCI`、`_HERAGOR_PROBE_SPACE_<1,2,4,8,16>` |
+| #77 | 旅游基数、旅游百分比修正、闸门（地块属性位）与宜居度 | `TSOD_TALRONDE_ENYA_PROBE_BASE_TOURISM`、`_ENYA_PROBE_PCT_25`、`_ENYA_PROBE_GATE`、`_ENYA_PROBE_GATE_PCT`、`_ENYA_PROBE_AMENITY_10` |
+| #77 | 需求与需求组 | `REQ_TSOD_TALRONDE_ENYA_PROBE_{CC,GATE_BIT,GATE_PLAYER}`、`REQSET_TSOD_TALRONDE_ENYA_PROBE_{CC,GATE_DISTRICT,GATE_PLAYER}` |
+| #75–#77 | 探针脚本读写的 Game 属性（只在探针里用，名字以 `TSODTL_` 开头，不进正式脚本） | `TSODTL_ANDAR_*`、`TSODTL_HERAGOR_CMD`、`TSODTL_HERAGOR_UICMD` 等 |
+
+测试文件与脚本（`tests/`）：
+
+| 文件 | 内容 | 包 |
+|---|---|---|
+| `andar_tests.lua`、`heragor_tests.lua`、`enya_tests.lua` | LuaJIT 桩测试，由 `run_tests.lua` 按 `*_tests.lua` 收集 | #75、#76、#77 |
+| `andar_harness/`、`heragor_harness/`、`enya_harness/` | 各含 `RUN.txt`（部署与判据）、`drive/`（实机驱动脚本）、手写 `.modinfo` 与探针数据；`heragor_harness/` 与 `enya_harness/` 另有 `dryrun/`（用桩调试端口的干跑） | #75、#76、#77 |
+| `probes/andar_*.lua`、`probes/heragor_*.lua`、`probes/enya_*.lua` | 探针脚本，经 `tuner_client.py run` 在 `GameCore_Tuner` 或 `InGame` 里跑 | #75、#76、#77 |
+
+## 10. 设计解读与出入
+
+每条写文件当前的事实，与 master-plan 不同的地方标明。
+
+### 10.1 赫拉戈尔（#76）
+
+- **发射路线**：`Scripts/TsoDTL_Heragor.lua` 的 `LAUNCH_ROUTE` 默认 `SPACEPORT`。成年礼完成（`TSOD_TALRONDE_RITE_STATE` 为 2）时，已有宇航中心的城作发射城，否则在首都周围三圈内第一个可建的己方格上落地官方宇航中心（先试 `CreateDistrict`，不成再试 `CreateIncompleteDistrict`）；发射城记在 `HERAGOR_LAUNCH_CITY`。用的是官方 `PROJECT_LAUNCH_EARTH_SATELLITE`：官方数据（`ProjectPrereqs`）把登月的前置写成该项目，后续太空项目与科技胜利的计数都接在它后面。`PROXY` 路线用专属项目 `PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH`，它不满足登月的前置。两条路线的实机对比是 X12，harness 在 `tests/heragor_harness/`，实机读数未出。
+- **火箭研究**：`GRANT_ROCKETRY` 默认 `true`。`SPACEPORT` 路线下，成年礼完成时赫拉戈尔没有 `TECH_ROCKETRY`（官方卫星项目的科技前置）就免费给出：成年礼在 `TECH_PRINTING` 就能进行，远早于火箭研究。这是免费赠送科技，待 X12 实机确认；改为 `false` 要同步 `LeaderTrait` 文本。
+- **完成卫星项目**：Gameplay 不能把项目放进建造队列，脚本只在 `PROJECT_LAUNCH_EARTH_SATELLITE` 已是发射城当前生产项目时 `FinishProgress`；脚本不替玩家排队；AI 清单把该项目列为偏好，AI 是否自己排入是 X12 的 AI 一项要读的结果；排入后在下一个回合开头或击杀事件内完成。揭开全图与落地宇航中心、送科技不依赖排队。
+- **提前解锁**：赫拉戈尔的成年礼解锁科技是 `TECH_PRINTING`（印刷术），其他领袖是 `TECH_INDUSTRIALIZATION`；解锁只看科技，与人口无关。
+- **科研台阶只数人口**：全国城市人口之和每 10 点一阶（`POP_PER_STEP` 10），最多 10 阶，每阶科技值 +4%（master-plan §8.2 写「及龙卵投放」，实现不计龙卵）；每回合对全部城市的市中心地块重写 `HERAGOR_SCI_<n>`，人口回落时加成随之回落。
+- **太空阶梯**：献祭龙卵数（`TSOD_TALRONDE_RITE_SACRIFICE`）取 `min(20, 枚数)`，每枚 +5%，拆成 1、2、4、8、16 五档，各档修正用 `AttachModifierByID` 一次挂上，封顶 +100%。
+- **击杀监听挂在 `LoadScreenClose`**：#74 的 Boss 被击杀时在 `Events.UnitKilledInCombat` 里结束成年礼。赫拉戈尔脚本的击杀监听在 `Events.LoadScreenClose` 里才注册，排在 #74 监听的后面，读到的是新状态；回合开头与载入画面关闭时各再检查一次，发射的每一步按 `HERAGOR_LAUNCH` 状态幂等。
+
+### 10.2 恩雅（#77）
+
+- **魅力是整城**：官方没有逐地块的魅力修正，`MODIFIER_PLAYER_CITIES_ADJUST_CITY_APPEAL` 抬高整座城所有地块的魅力。挑城靠市中心地块属性 `TSOD_TALRONDE_ENYA_COLD`（市中心在雪地、雪丘、冻土或冻土丘上），不是逐个雪地与冻土地块；master-plan §8.3 写的是雪地与冻土的魅力。
+- **旅游百分比按分部占比，不能指定国家**：`MODIFIER_PLAYER_ADJUST_TOURISM` 是玩家外出旅游总量的百分比（官方电脑科技、环保主义同形），数据层没有「对某个国家」的需求。脚本取「开设了恩雅分部的外国主要文明数 ÷ 外国主要文明数」乘 `ENYA_BRANCH_TOURISM_PCT`（25），四舍五入，写成五位二进制到首都市中心；全部外国都有分部时是 +25%，没有分部是 0。
+- **分部数滞后一回合**：`TSOD_TALRONDE_BRANCH_NATIONS` 由 `Scripts/TsoDTL_Mithril.lua` 在回合开始写；`TsoDTL_Enya.lua` 的文件名字母序在它前面，同一回合开始时先读，读到的是上一回合写入的值。
+- **溢出点数**：`max(0, 宜居度 − ceil(人口 ÷ 2) − 5)`，与 `Scripts/TsoDTL_Eggs.lua` 的欣喜若狂门槛同一公式；每点换 `ENYA_TOURISM_PER_OVERFLOW`（3）点文化与 3 点旅游，七位账本上限 127。
+- **局部取值**（`Core/TsoDTL_Enya.sql`，无 balance-analysis 行）：寒地地块 +1 文化 +1 生产力、整城魅力 +2、屏障战力 +5、屏障每回合额外回血 10（见 §3.14）。
+- **问候表**：`TsoDTL_GreetingPairs`（§3.13）由 `Compat_Enya_Cecil.sql`、`Compat_Enya_Typhon.sql` 建并填各自的一行；读它的界面脚本是 §7.4 的 `UI/TsoDTL_Greeting`。
+- **屏蔽成年礼**：靠 #74 的 `REQSET_TSOD_TALRONDE_NOT_ENYA`，本包不解锁、不建项目门禁。
+
+### 10.3 安达尔（#75）
+
+- **全额追讨对所有战斗单位开启**：数据层没有「对手是玩家 X」的需求，战斗力加成不能只对违约国生效。`ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE` 是非活动能力，脚本在有未了结的违约期间对安达尔每个战斗单位（`Combat`、`RangedCombat` 或 `Bombard` 大于 0）开启，新单位上图时补开，最后一个违约了结后关闭；加成对任何对手生效（master-plan §8.1 写的是对违约国）。
+- **贷款的识别**：安达尔给一次性金币、不给每回合金币，对方给每回合金币（期限统一且大于 0）、一次性金币少于安达尔给的；本金是两者之差。脚本读 `DealManager.GetPlayerDeals`，`DiplomacyDealEnacted` 与 `DiplomacyDealExpired` 触发重扫。
+- **信用利差**：计息本金取「本金」与「0.25 × 债务国每回合总金币收入 × 期限」（`REPAY_SHARE`）的较小者，取不到收入时用全额；每回合按 `0.1 × 计息本金 ÷ 期限` 累计千分位，满 1000 付 1 金币；协议生效后下一回合起计。
+- **违约与掠夺返金**：债务国在期内宣战即违约。违约金池 = `floor(0.5 × 每回合金币 × 剩余回合)`（`RECOVERY`），分 5 份（`PAYOUT_SLICES`），每份 `ceil(池 ÷ 5)`；安达尔的单位劫掠债务国的改良设施取回 1 份，劫掠区域或建筑取回 2 份（`DISTRICT_SLICES`），不超过余额。与该国和平或该国灭亡时，这条追讨结束，余额作废。
+- **议程互斥**：`AGENDA_TSOD_TALRONDE_ANDAR` 与官方 `AGENDA_BILLIONAIRE`、`AGENDA_BACKSTAB_AVERSE` 写进 `ExclusiveAgendas`，避免同一行为被两条议程重复计。
+- **其余**：保管金加成写玩家属性 `KEEP_ITEM_PLUS`（0.5）与 `KEEP_CAP_PLUS`（2），由 Mithril 脚本读；外交能见度对每个承载安达尔分部的文明用 `SetVisibilityOn` 加 1，用 `ANDAR_VIS_<编号>` 判断那一级是否仍是脚本设置的；常量见 §3.14。
