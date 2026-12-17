@@ -35,3 +35,7 @@ INSERT INTO ModifierStrings (ModifierId, Context, Text) VALUES
 INSERT INTO TraitModifiers (TraitType, ModifierId) VALUES
     ('TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', 'TSOD_TALRONDE_CECIL_HERAGOR_TO_GAWAIN'),
     ('TRAIT_LEADER_TSOD_GAWAIN_CECIL',     'TSOD_TALRONDE_CECIL_GAWAIN_TO_HERAGOR');
+
+-- Greeting this leader says to the other leader at their first meeting; UI/TsoDTL_Greeting.lua reads the registry created in Core/TsoDTL_Greeting.sql.
+INSERT OR REPLACE INTO TSOD_TALRONDE_GreetingPairs (SpeakerLeader, OtherLeader, TextTag)
+VALUES ('LEADER_TSOD_TALRONDE_HERAGOR', 'LEADER_TSOD_GAWAIN_CECIL', 'LOC_TSOD_TALRONDE_GREETING_HERAGOR_GAWAIN');

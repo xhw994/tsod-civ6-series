@@ -45,12 +45,6 @@ VALUES
     ('TRAIT_LEADER_TSOD_TALRONDE_ENYA',   'TSOD_TALRONDE_TYPHON_ENYA_TO_ROSETTA'),
     ('TRAIT_LEADER_TSOD_ROSETTA_AUGUSTUS', 'TSOD_TALRONDE_TYPHON_ROSETTA_TO_ENYA');
 
--- Greeting registry read by the pair-greeting UI script (UI/TsoDTL_Greeting.lua); same table definition in every Compat file.
-CREATE TABLE IF NOT EXISTS TsoDTL_GreetingPairs (
-    SpeakerLeader TEXT NOT NULL,
-    OtherLeader   TEXT NOT NULL,
-    TextTag       TEXT NOT NULL,
-    PRIMARY KEY (SpeakerLeader, OtherLeader));
-
-INSERT OR REPLACE INTO TsoDTL_GreetingPairs (SpeakerLeader, OtherLeader, TextTag)
+-- Greeting this leader says to the other leader at their first meeting; UI/TsoDTL_Greeting.lua reads the registry created in Core/TsoDTL_Greeting.sql.
+INSERT OR REPLACE INTO TSOD_TALRONDE_GreetingPairs (SpeakerLeader, OtherLeader, TextTag)
 VALUES ('LEADER_TSOD_TALRONDE_ENYA', 'LEADER_TSOD_ROSETTA_AUGUSTUS', 'LOC_TSOD_TALRONDE_GREETING_ENYA_ROSETTA');

@@ -514,7 +514,7 @@ test('data: crossover attitudes are +8 with Gawain and +3 with Rosetta in both d
     check(typhon:find("'TRAIT_LEADER_TSOD_ROSETTA_AUGUSTUS', 'TSOD_TALRONDE_TYPHON_ROSETTA_TO_ENYA'", 1, true) ~= nil, 'Rosetta carries her side')
     for _, source in ipairs({ cecil, typhon }) do
         check(source:find("'StatementKey'", 1, true) == nil, 'no agenda statement from a crossover attitude')
-        check(source:find('CREATE TABLE IF NOT EXISTS TsoDTL_GreetingPairs', 1, true) ~= nil, 'the greeting registry is declared')
+        check(source:find('INSERT OR REPLACE INTO TSOD_TALRONDE_GreetingPairs', 1, true) ~= nil, 'the greeting is registered in the pair table')
     end
     local text = read('src/Texts/TsoDTL_Text_Compat_Enya.sql')
     for _, tag in ipairs({ 'LOC_TSOD_TALRONDE_GREETING_ENYA_GAWAIN', 'LOC_TSOD_TALRONDE_GREETING_ENYA_ROSETTA',
