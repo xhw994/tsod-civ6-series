@@ -1,0 +1,109 @@
+塔尔隆德 · 赫拉戈尔探针 harness：X12 火箭发射选型（两条路线）、T44 太空乘数、T14 人口科研、正式脚本整链（#76，impl-plan §4.3 X12，§5.2 T14、T44）
+
+名称       [测试] 塔尔隆德 · 赫拉戈尔探针（TSODTalrondeHeragorProbe），永不发布
+GUID       0e680e5c-c9ce-43a2-89ec-6f8b4922861c（uuid4，已在仓库里查过，与 ids.md §1、series-map.md §1 和其它 harness 的 GUID 不重复）
+做法       impl-plan §0.4 做法乙：手写 modinfo，风云变幻依赖，criteria TsoDTL_HeragorProbe_Expansion2，AffectsSavedGames = 1，LoadOrder 19100 / 19110 / 19120
+进游戏的文件  TSODTalrondeHeragorProbe.modinfo、TsoDTL_HeragorProbe.sql、TsoDTL_HeragorProbe_Text.sql、TsoDTL_HeragorProbe_Icons.sql
+探针脚本   ../probes/heragor_gp.lua（GameCore_Tuner，命令由 Game 属性 TSODTL_HERAGOR_CMD 选）、heragor_ui.lua（InGame，命令由 TSODTL_HERAGOR_UICMD 选）、heragor_endturn.lua（过回合）。
+           每个文件头写了状态、前置局面、运行命令、判据与输出行。输出行以 TSODTL_PROBE hx12（Gameplay）和 hx12ui（UI）开头。
+驱动脚本   drive/x12_drive.sh（X12，路线 1 / 2 / AI）、t44_drive.sh、t14_drive.sh、formal_drive.sh（正式脚本整链）；drive/start_game.sh、common.sh、modgroup_extra.py
+桩干跑     dryrun/heragor_dryrun.lua（luajit，从 mod 根目录 mods/talronde-empire 运行，74 项检查，含用桩调试端口跑四个驱动脚本）、dryrun/stub_env.lua、dryrun/standin_tuner.sh
+数据       所有 ID 含 TALRONDE（TSOD_TALRONDE_HERAGOR_PROBE_*）；harness 不挂到任何特性，不依赖正式文件（与正式 mod 同开互不冲突）。内容是正式形状的副本：
+             PROJECT_TSOD_TALRONDE_HERAGOR_PROBE_LAUNCH   路线 1 的代理项目：造价 1、SpaceRace、每位玩家一次、UnlocksFromEffect，完成揭开全图（官方 PROJECT_COMPLETION_EXPLORE_ENTIRE_MAP）
+             TSOD_TALRONDE_HERAGOR_PROBE_ALLOW_LAUNCH     它的解锁修正（EFFECT_ADD_PLAYER_PROJECT_AVAILABILITY，探针用 Player:AttachModifierByID 挂）
+             PROJECT_TSOD_TALRONDE_HERAGOR_PROBE_SPACE    造价 100000 的太空项目，无前置、不会完成：读太空乘数用
+             TSOD_TALRONDE_HERAGOR_PROBE_REVEAL           MODIFIER_PLAYER_EXPLORE_ENTIRE_MAP（RunOnce、Permanent）
+             TSOD_TALRONDE_HERAGOR_PROBE_BASE_PROD / _BASE_SCI    首都固定 +200 生产 / 科研（一个百分点 = 2 点）
+             TSOD_TALRONDE_HERAGOR_PROBE_SPACE_1 / 2 / 4 / 8 / 16 太空乘数阶梯，Amount = 档位 × 5
+
+────────────────────────────────────────────────────────────
+0 前置与变量（仓库根目录下执行，R 是仓库根）
+
+  . ~/.civ6env
+  R=~/Workspace/tsod-civ6-series
+  T="python3 $R/vendor/civ6-modding-suite/scripts/check/tuner_client.py"
+  D="$CIV6_USER_DIR/Mods/TSODTalrondeHeragorProbe"
+  GUID=0e680e5c-c9ce-43a2-89ec-6f8b4922861c
+  MAIN=b2076a79-a97c-4a10-9bf3-f3249ae961fd          # 正式 mod，只在 T14 与 formal_drive 要开
+  H=$R/mods/talronde-empire/tests/heragor_harness
+
+- 开游戏前 ps -eo comm | grep CivilizationVI；有进程在跑就不开。Steam 离线，同一时刻一局。
+- UserOptions.txt 的 TutorialLevel 改 -1（测完改回 1），否则顾问弹窗卡回合。
+- 调试端口 4318 同时只接受一个客户端：先停掉其它 tuner_client 与后台过回合脚本。
+- 读档会卡死：本 harness 的实验都不读档，出问题就关游戏重开。
+- Lua.log 只在游戏关着时才能清空；驱动脚本记下日志行数，只看之后写的行。测完立刻摘原文行（下次启动游戏就被覆盖）。
+- 每个实验都改变这一局（挂修正、给科技、落区域、完成项目），修正与项目无法撤回：X12 路线 1、路线 2、AI 各用一局；T44 与 T14 各用一局。
+
+1 部署（游戏关着）
+
+  mkdir -p "$D"
+  cp $H/{TSODTalrondeHeragorProbe.modinfo,TsoDTL_HeragorProbe.sql,TsoDTL_HeragorProbe_Text.sql,TsoDTL_HeragorProbe_Icons.sql} "$D/"
+  bash $R/tools/devbox_start.sh                              # 到主菜单，游戏扫描 Mods 入库
+  $T run MainMenu -e 'Events.UserConfirmedClose()'           # 关游戏
+  只开 harness：  python3 $R/tools/devbox_modgroup.py "$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Mods.sqlite" --also $GUID
+  同开正式 mod：  python3 $H/drive/modgroup_extra.py "$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Mods.sqlite" $GUID $MAIN
+  正式 mod 先按 docs/devbox.md 部署（做法乙，在 Mods 下的副本）；modinfo、SQL、正式脚本改过就关游戏、重新拷贝、重新启动（游戏只在启动时读 .modinfo）。
+
+2 开局（drive/start_game.sh 先调 tools/devbox_start.sh 到主菜单，再设置配置、开局、在载入画面按 Escape，并给每位玩家建首都）
+
+  X12、T44（只开 harness）：  bash $H/drive/start_game.sh MAPSIZE_SMALL LEADER_T_ROOSEVELT LEADER_VICTORIA
+  T14、formal_drive（同开）： bash $H/drive/start_game.sh MAPSIZE_SMALL LEADER_TSOD_TALRONDE_HERAGOR LEADER_VICTORIA
+  AI 赫拉戈尔（formal_drive PID=1）：把 LEADER_TSOD_TALRONDE_HERAGOR 放在槽 1。地图盘古小图，标准速度。
+  开局后先确认 harness 在跑：$T run GameCore_Tuner -e 'print(GameInfo.Projects["PROJECT_TSOD_TALRONDE_HERAGOR_PROBE_SPACE"] ~= nil)' 输出 true；没有就是 harness 没进分组。
+  过回合：drive/common.sh 的 pass_turn 调 heragor_endturn.lua 并核对回合数；被顾问弹窗卡住时 DISMISS=1 会在重试之间点一次顾问「确定」，默认不点。
+
+3 X12 火箭发射选型（impl-plan §4.3 X12、T44）
+
+  路线 2（默认，正式文件走这条）：  bash $H/drive/x12_drive.sh          LATER=1 再读后续三个项目
+  路线 1：                          ROUTE=1 bash $H/drive/x12_drive.sh
+  AI 自己排不排卫星：                AI=1 PID=1 AI_TURNS=6 bash $H/drive/x12_drive.sh
+  路线 2 的步骤：prep → tech（TECH_ROCKETRY）→ spaceport（首都周围三圈里 CanHaveDistrict 的格，依次试 CityBuildQueue:CreateDistrict 与 CreateIncompleteDistrict，参数 区域索引、格索引、100，
+        与正式脚本写法一致）→ UI read（基线）→ current 与 addprogress（没排队时 AddProgress 各种参数形式能否推进项目，仅供参考）→ UI enqueue（官方 ProductionPanel 的 BUILD 请求）→ current
+        → finish（FinishProgress，同时注册 CityProjectCompleted 监听）→ UI read（世界排名面板读数）→ UI reveal → 过一回合再读。
+  路线 1 的步骤：prep → allow（挂解锁修正）→ 同上，项目换成 PROJECT_TSOD_TALRONDE_HERAGOR_PROBE_LAUNCH。
+  驱动脚本末尾一行 verdict：canProduce（排队前能否生产）、requested（BUILD 请求成功）、finishOk、stage1（面板第一阶段）、advSatellite（PlayerStats:GetNumProjectsAdvanced）、
+        revealed（已揭开格数/总格数）、canMoon（登月能否生产）。
+  判据（T44）：
+    选路线 2 的条件：spaceport 行 hasDistrict=true 或 plotDistrict 等于宇航中心索引、complete=true；enqueue 行 canProduce=true 且 requested=true，之后 current 行 isName 或 isIndex 或 isHash 为 true；
+        finish 行 ok=true 并有 part=completed 行；verdict 里 stage1=true、advSatellite>=1、revealed 等于总格数、LATER=1 时 canMoon=true（canMars、canExoplanet 在对应科技给后按顺序为 true）。
+    路线 1 的预期结果：官方数据 ProjectPrereqs 把登月的前置写成 PROJECT_LAUNCH_EARTH_SATELLITE，面板第一阶段读的也是卫星项目，所以 advSatellite=0、stage1=false、canMoon=false；
+        verdict 读到这个结果就确认路线 1 不满足「科技胜利计数 100% 正确」。
+    路线 2 的某一步失败时的处理（回报里写清是哪一步，统筹者并入 notes.md）：
+        spaceport 两种形式都失败 → 区域要靠玩家自己建（正式脚本已把无格与失败写日志，不影响揭图和乘数）；
+        enqueue 的 canProduce=false → 没有科技或没有完成的宇航中心（先看 tech、spaceport 两步）；requested=true 但 current 不是项目 → 请求没生效，看 hx12ui 行的 err；
+        Gameplay 的 current 全为 false 而 UI 的 isCurrent=true → CurrentlyBuilding 的返回值形式没被正式脚本的 IsCurrent 识别（看 raw 与 rawType）；
+        没人排队时 FinishProgress 失败、AddProgress 也不能推进 → 玩家必须先把卫星项目放进队列：需要 UI 辅助脚本替本地玩家发 BUILD 请求（见下，正式文件目前没有这个脚本）。
+    AI（AI=1 PID=1）：aiQueues=true = 给了科技与宇航中心后 AI 自己把卫星排进了队列，正式脚本下个回合开头就能完成；false = AI 不排，要么靠 AiFavoredItems 的 PROJECT_LAUNCH_EARTH_SATELLITE 条目
+        （正式文件已挂）再观察，要么脚本侧也需要排队手段。
+  UI 辅助脚本的位置：UI/TsoDTL_HeragorLaunch.lua 这类文件进 .civ6proj 要统筹者改工程与 ids.md，不在 #76 的文件范围内；是否需要由本节的探针结果决定。
+
+4 T44 太空乘数（impl-plan §5.2 T44；balance-analysis §5.6）
+
+  bash $H/drive/t44_drive.sh                                       STEPS="0 1 2 4 8 16" 的累计加成 0 5 15 35 75 155 percent
+  STEPS="0 4,16" bash $H/drive/t44_drive.sh                         新局：20 枚卵的封顶组合（4 加 16 两档，100 percent），期望进度翻倍
+  PREFIX=TSOD_TALRONDE_HERAGOR_SPACE_ bash $H/drive/t44_drive.sh    读正式阶梯（要同开正式 mod）
+  做法：首都 +200 生产，太空测试项目入队（UI enqueue），先过一个热身回合，之后每档挂修正、过一回合、读项目进度的增量，与 基础增量 ×（1 + 累计百分比 / 100）比较（TOL 默认 2 点的取整差）。
+  每行：step percent progress delta expected yield turnsLeft ok。ok 全为 true = 乘数阶梯按 Amount 叠加且作用在太空项目上；
+  yield 列是 CityBuildQueue:GetProductionYield 的读数，turnsLeft 是 GetTurnsLeft：若 yield 一直等于基础产出而 delta 随档上升，说明乘数只在结算时作用，面板上的产出读数不含它（不是错误）。
+  ok 为 false：看 delta 是否随档增长（0 = 乘数没作用在这个项目上，换用别的 SpaceRace 项目再试）。
+
+5 T14 人口科研（impl-plan §5.2 T14）
+
+  bash $H/drive/t14_drive.sh                  MODE=tier：直接写 1 到 10 档的地块属性，立刻读首都科研，一秒后再读一次，与 基础 ×（1 + 4 percent × 档数）比较
+  MODE=pop bash $H/drive/t14_drive.sh         正式路径：把首都人口设成 POPS（默认 5 10 20 40 70 100 130）、过一回合、读正式脚本写出的档数与科研
+  判据：tier 模式 immOk 与 lateOk 全为 true；immOk=false 而 lateOk=true = 产出刷新比属性写入晚，以 pop 模式的结果为准。pop 模式 stepsOk（档数 = min(10, 人口 / 10)）与 sciOk 全为 true，
+  人口 100 以上读到的档数封顶 10（40 percent）。人口设不到目标时（住房限制）以读到的 pop 列为准。
+
+6 正式脚本整链（X12 与 T44 的另一半）
+
+  bash $H/drive/formal_drive.sh               EGGS=5：把首都玩家的 TSOD_TALRONDE_RITE_STATE 设为 2、RITE_SACRIFICE 设为 5（成年礼结束后的状态），过一回合，读正式脚本留下的属性与日志，
+                                              玩家排卫星（UI enqueue）后再过一回合，读面板与阶梯（HERAGOR_SPACE 属性等于 min(20, EGGS)）
+  EGGS=20 ENQUEUE=0 bash ...                  20 枚卵（封顶 100 percent）；不替玩家排队
+  PID=1 bash ...                              AI 赫拉戈尔：TURNS 个回合里每回合读当前生产
+  路线开关在正式脚本顶部（LAUNCH_ROUTE、GRANT_ROCKETRY），改完要重新部署并开新局。击杀事件那一路（晚注册的击杀监听）需要一次真成年礼，本整链走回合开头那一路。
+  判据：script log 里依次有 ends the ceremony and launches、Spaceport at x,y ...: CreateDistrict（或失败原因）、finishes ... in city、completed ...；verdict 的 launch 在玩家排卫星后为 2、satellite 为 1、
+  space 等于 expectedSpace。
+
+7 回报里要摘的原文行
+
+  X12 两条路线与 AI 各一份 verdict 行及 spaceport、enqueue、finish、panel、can 行；T44 与 T14 的表；formal_drive 的 script log；游戏版本、mod 组合、存档；uierrors 的输出。

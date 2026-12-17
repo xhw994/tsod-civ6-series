@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod id="0e680e5c-c9ce-43a2-89ec-6f8b4922861c" version="1">
+  <Properties>
+    <Name>[测试] 塔尔隆德 · 赫拉戈尔探针</Name>
+    <Teaser>只在跑 X12 火箭发射、T14 人口科研、T44 太空乘数探针时启用。</Teaser>
+    <Description>测试用开关，正式游戏不要启用：火箭发射两条路线的代理项目与解锁修正（X12）、固定基础产出与科研的修正（T14）、太空项目乘数的修正阶梯与一个造价极高的太空测试项目（T44）。数据不挂到任何特性；探针脚本按需挂修正。</Description>
+    <Authors>Xegnal</Authors>
+    <AffectsSavedGames>1</AffectsSavedGames>
+    <CompatibleVersions>2.0</CompatibleVersions>
+  </Properties>
+  <Dependencies>
+    <Mod id="4873eb62-8ccc-4574-b784-dda455e74e68" title="Expansion: Gathering Storm" />
+  </Dependencies>
+  <ActionCriteria>
+    <Criteria id="TsoDTL_HeragorProbe_Expansion2">
+      <RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse>
+    </Criteria>
+  </ActionCriteria>
+  <InGameActions>
+    <UpdateDatabase id="TsoDTL_HeragorProbe_Data" criteria="TsoDTL_HeragorProbe_Expansion2">
+      <Properties>
+        <LoadOrder>19100</LoadOrder>
+      </Properties>
+      <File>TsoDTL_HeragorProbe.sql</File>
+    </UpdateDatabase>
+    <UpdateText id="TsoDTL_HeragorProbe_Text">
+      <Properties>
+        <LoadOrder>19110</LoadOrder>
+      </Properties>
+      <File>TsoDTL_HeragorProbe_Text.sql</File>
+    </UpdateText>
+    <UpdateIcons id="TsoDTL_HeragorProbe_Icons">
+      <Properties>
+        <LoadOrder>19120</LoadOrder>
+      </Properties>
+      <File>TsoDTL_HeragorProbe_Icons.sql</File>
+    </UpdateIcons>
+  </InGameActions>
+  <Files>
+    <File>TsoDTL_HeragorProbe.sql</File>
+    <File>TsoDTL_HeragorProbe_Text.sql</File>
+    <File>TsoDTL_HeragorProbe_Icons.sql</File>
+  </Files>
+</Mod>

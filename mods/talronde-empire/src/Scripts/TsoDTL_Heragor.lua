@@ -1,0 +1,363 @@
+-- Talronde Heragor (Gameplay): the leader ability "The Ultimate Defiance" (docs/impl-plan.md section 4.3, package 6).
+-- Population science: each turn the script writes plot properties TSOD_TALRONDE_HERAGOR_SCI_<n> on the City Centers; the ten tier modifiers in Core/TsoDTL_Heragor.sql read them.
+-- Rocket launch and space ladder: once TSOD_TALRONDE_RITE_STATE reads 2 (Scripts/TsoDTL_Rite.lua) the script reveals the map, completes the first space project and attaches the space production modifiers.
+-- LAUNCH_ROUTE is the central switch for the launch.
+
+local HERAGOR_LEADER = 'LEADER_TSOD_TALRONDE_HERAGOR'
+local DISTRICT_SPACEPORT = 'DISTRICT_SPACEPORT'
+local PROJECT_SATELLITE = 'PROJECT_LAUNCH_EARTH_SATELLITE'
+local MODIFIER_REVEAL = 'TSOD_TALRONDE_HERAGOR_REVEAL_MAP'
+local SPACE_PREFIX = 'TSOD_TALRONDE_HERAGOR_SPACE_'
+
+-- The launch route. SPACEPORT: a Spaceport is placed next to the capital and the official Earth Satellite project is finished there, so the science victory counts it.
+-- PROXY: the one-per-player project PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH is unlocked and finished in the capital; no district.
+-- GRANT_ROCKETRY (SPACEPORT only) gives TECH_ROCKETRY, the official prerequisite of the satellite project, when the player lacks it: the ceremony comes long before that tech.
+local LAUNCH_ROUTE = 'SPACEPORT'
+local GRANT_ROCKETRY = true
+local ROUTES = {
+    SPACEPORT = { project = PROJECT_SATELLITE, spaceport = true },
+    PROXY = { project = 'PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH', allow = 'TSOD_TALRONDE_HERAGOR_LAUNCH_ALLOW' },
+}
+
+-- Parameters, docs/balance-analysis.md section 6. The science tiers and their Amount (HERAGOR_SCI_PER_POP_STEP) are in Core/TsoDTL_Heragor.sql;
+-- SCI_MAX_STEPS is HERAGOR_SCI_CAP / HERAGOR_SCI_PER_POP_STEP and must equal the number of tier modifiers there.
+local POP_PER_STEP = 10              -- population per science step
+local SCI_MAX_STEPS = 10
+local SPACE_PER_EGG = 5              -- HERAGOR_SPACE_PER_EGG, percent per sacrificed egg
+local SPACE_CAP = 100                -- HERAGOR_SPACE_CAP, percent
+local SPACE_BITS = { 1, 2, 4, 8, 16 }   -- eggs per ladder rung; the rung modifier adds rung * SPACE_PER_EGG percent
+
+local KEY_RITE_STATE = 'TSOD_TALRONDE_RITE_STATE'
+local KEY_RITE_SACRIFICE = 'TSOD_TALRONDE_RITE_SACRIFICE'
+local KEY_STACKS = 'TSOD_TALRONDE_HERAGOR_STACKS'              -- player: science steps reached
+local KEY_SCI_PREFIX = 'TSOD_TALRONDE_HERAGOR_SCI_'            -- City Center plot: <prefix><n> is 1 when the nation has at least n steps
+local KEY_SPACE = 'TSOD_TALRONDE_HERAGOR_SPACE'                -- player: sum of the ladder rungs already attached
+local KEY_LAUNCH = 'TSOD_TALRONDE_HERAGOR_LAUNCH'             -- player: 0 not started, 1 launching, 2 launched
+local KEY_SATELLITE = 'TSOD_TALRONDE_HERAGOR_SATELLITE'        -- player: 1 once the official Earth Satellite project is complete
+local KEY_LAUNCH_CITY = 'TSOD_TALRONDE_HERAGOR_LAUNCH_CITY'    -- player: id of the city that finishes the launch project, nil before
+
+local Heragor = {}
+local m_ProjectIndex = {}
+local m_KillHooked = false
+
+-- The engine reads the printed line as a format string, so every '%' is doubled.
+local function Log(text)
+    print('[TsoDTL] Heragor: ' .. (tostring(text):gsub('%%', '%%%%')))
+end
+
+local function GetNum(object, key)
+    local value = object:GetProperty(key)
+    if value == nil then
+        return 0
+    end
+    return tonumber(value) or 0
+end
+
+local function IsHeragor(playerID)
+    local player = Players[playerID]
+    local config = PlayerConfigurations[playerID]
+    return player ~= nil and config ~= nil and player:IsAlive() and player:IsMajor() and config:GetLeaderTypeName() == HERAGOR_LEADER
+end
+
+local function HeragorIDs()
+    local ids = {}
+    for _, player in ipairs(PlayerManager.GetAliveMajors()) do
+        if IsHeragor(player:GetID()) then
+            table.insert(ids, player:GetID())
+        end
+    end
+    return ids
+end
+
+local function FindCapital(player)
+    local cities = player:GetCities()
+    local capital = cities:GetCapitalCity()
+    if capital == nil and cities:GetCount() >= 1 then
+        for _, city in cities:Members() do
+            return city
+        end
+    end
+    return capital
+end
+
+local function Guarded(name, fn, ...)
+    local ok, err = pcall(fn, ...)
+    if not ok then
+        Log(name .. ' failed: ' .. tostring(err))
+    end
+end
+
+-- A modifier cannot be detached, so every attach is recorded by the caller.
+local function Attach(player, modifierID)
+    local ok, err = pcall(function() player:AttachModifierByID(modifierID) end)
+    if not ok then
+        Log('attach ' .. modifierID .. ' failed: ' .. tostring(err))
+    end
+    return ok
+end
+
+-- ---------------------------------------------------------------- Science steps
+
+-- One step per POP_PER_STEP population over all cities, at most SCI_MAX_STEPS. Rewritten every turn, so a lower population lowers the bonus.
+function Heragor.SyncScience(playerID)
+    local player = Players[playerID]
+    local population = 0
+    for _, city in player:GetCities():Members() do
+        population = population + city:GetPopulation()
+    end
+    local steps = math.min(SCI_MAX_STEPS, math.floor(population / POP_PER_STEP))
+    for _, city in player:GetCities():Members() do
+        local plot = Map.GetPlot(city:GetX(), city:GetY())
+        if plot ~= nil then
+            for n = 1, SCI_MAX_STEPS do
+                plot:SetProperty(KEY_SCI_PREFIX .. n, steps >= n and 1 or 0)
+            end
+        end
+    end
+    if steps ~= GetNum(player, KEY_STACKS) then
+        Log('player ' .. playerID .. ' science steps ' .. GetNum(player, KEY_STACKS) .. ' -> ' .. steps .. ' (population ' .. population .. ')')
+        player:SetProperty(KEY_STACKS, steps)
+    end
+    return steps
+end
+
+-- ---------------------------------------------------------------- Space production ladder
+
+-- Attaches the rungs that the sacrificed eggs call for; the sacrifice never falls, so no rung is ever detached. KEY_SPACE records what is attached, a load adds only what is missing.
+function Heragor.SyncSpace(playerID)
+    local player = Players[playerID]
+    if GetNum(player, KEY_RITE_STATE) ~= 2 then
+        return 0
+    end
+    local eggs = math.min(math.floor(SPACE_CAP / SPACE_PER_EGG), GetNum(player, KEY_RITE_SACRIFICE))
+    local have = GetNum(player, KEY_SPACE)
+    for _, rung in ipairs(SPACE_BITS) do
+        local wanted = math.floor(eggs / rung) % 2 == 1
+        local attached = math.floor(have / rung) % 2 == 1
+        if wanted and not attached and Attach(player, SPACE_PREFIX .. rung) then
+            have = have + rung
+            player:SetProperty(KEY_SPACE, have)
+        end
+    end
+    return have
+end
+
+-- ---------------------------------------------------------------- Rocket launch
+
+-- A free plot of the city, nearest ring first, where the Spaceport may stand.
+local function SpaceportPlot(playerID, city, districtIndex)
+    for ring = 1, 3 do
+        for dy = -ring, ring do
+            for dx = -ring, ring do
+                if math.max(math.abs(dx), math.abs(dy)) == ring then
+                    local plot = Map.GetPlot(city:GetX() + dx, city:GetY() + dy)
+                    if plot ~= nil and plot:GetOwner() == playerID then
+                        local ok, allowed = pcall(function() return plot:CanHaveDistrict(districtIndex, playerID, city:GetID()) end)
+                        if ok and allowed then
+                            return plot
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return nil
+end
+
+-- CreateDistrict and CreateIncompleteDistrict take the same arguments; the first one that leaves the district on the plot is kept (the second is the form tested in other mods).
+local function PlaceDistrict(city, districtIndex, plot)
+    local queue = city:GetBuildQueue()
+    for _, method in ipairs({ 'CreateDistrict', 'CreateIncompleteDistrict' }) do
+        local ok, err = pcall(function() queue[method](queue, districtIndex, plot:GetIndex(), 100) end)
+        local placed = ok and select(2, pcall(function() return city:GetDistricts():HasDistrict(districtIndex) or plot:GetDistrictType() == districtIndex end)) == true
+        if placed then
+            return method
+        end
+        Log(method .. ' did not place the district: ' .. (ok and 'no error, no district' or tostring(err)))
+    end
+    return nil
+end
+
+-- Records the city that finishes the launch: one that already has a Spaceport, else the capital with a new Spaceport placed next to it.
+local function EnsureSpaceport(playerID)
+    local player = Players[playerID]
+    local district = GameInfo.Districts[DISTRICT_SPACEPORT]
+    if district == nil then
+        Log('no district ' .. DISTRICT_SPACEPORT)
+        return
+    end
+    for _, city in player:GetCities():Members() do
+        if city:GetDistricts():HasDistrict(district.Index) then
+            player:SetProperty(KEY_LAUNCH_CITY, city:GetID())
+            Log('player ' .. playerID .. ' finishes the launch in city ' .. city:GetID() .. ', which has a Spaceport')
+            return
+        end
+    end
+    local capital = FindCapital(player)
+    if capital == nil then
+        return
+    end
+    local plot = SpaceportPlot(playerID, capital, district.Index)
+    if plot == nil then
+        Log('player ' .. playerID .. ': no plot for a Spaceport next to city ' .. capital:GetID())
+        return
+    end
+    local method = PlaceDistrict(capital, district.Index, plot)
+    Log('player ' .. playerID .. ' Spaceport at ' .. plot:GetX() .. ',' .. plot:GetY() .. ' next to city ' .. capital:GetID() .. ': ' .. (method or 'not placed'))
+    if method ~= nil then
+        player:SetProperty(KEY_LAUNCH_CITY, capital:GetID())
+    end
+end
+
+local function LaunchCity(player)
+    local id = player:GetProperty(KEY_LAUNCH_CITY)
+    if id ~= nil then
+        local city = player:GetCities():FindID(tonumber(id))
+        if city ~= nil then
+            return city
+        end
+    end
+    return FindCapital(player)
+end
+
+local function GrantRocketry(playerID)
+    local techs = Players[playerID]:GetTechs()
+    local tech = GameInfo.Technologies['TECH_ROCKETRY']
+    if tech ~= nil and not techs:HasTech(tech.Index) then
+        techs:SetTech(tech.Index, true)
+        Log('player ' .. playerID .. ' receives TECH_ROCKETRY')
+    end
+end
+
+-- Gameplay cannot put a project into a build queue, so the project must already be the city's current production (the AI queues it, a player or a UI step can too).
+-- CurrentlyBuilding is undocumented: the type name, the index and the hash are all accepted.
+local function IsCurrent(queue, project)
+    local ok, current = pcall(function() return queue:CurrentlyBuilding() end)
+    return ok and current ~= nil and (current == project.ProjectType or current == project.Index or current == project.Hash)
+end
+
+local function FinishProject(playerID)
+    local player = Players[playerID]
+    local route = ROUTES[LAUNCH_ROUTE]
+    local project = GameInfo.Projects[route.project]
+    local city = LaunchCity(player)
+    if project == nil or city == nil then
+        return false
+    end
+    local queue = city:GetBuildQueue()
+    if not IsCurrent(queue, project) then
+        return false
+    end
+    local ok, err = pcall(function() queue:FinishProgress() end)
+    Log('player ' .. playerID .. ' finishes ' .. route.project .. ' in city ' .. city:GetID() .. ': ' .. (ok and 'done' or tostring(err)))
+    return ok
+end
+
+-- Idempotent: every step is guarded by KEY_LAUNCH, so the kill event and the turn start can both call it.
+function Heragor.Launch(playerID)
+    local player = Players[playerID]
+    if GetNum(player, KEY_RITE_STATE) ~= 2 then
+        return false
+    end
+    local state = GetNum(player, KEY_LAUNCH)
+    if state >= 2 then
+        return false
+    end
+    local route = ROUTES[LAUNCH_ROUTE]
+    if state == 0 then
+        player:SetProperty(KEY_LAUNCH, 1)
+        if GetNum(player, KEY_SATELLITE) == 1 then
+            player:SetProperty(KEY_LAUNCH, 2)
+            Log('player ' .. playerID .. ' has launched the satellite already; the space ladder carries on')
+            return true
+        end
+        Log('player ' .. playerID .. ' ends the ceremony and launches, route ' .. LAUNCH_ROUTE)
+        Attach(player, MODIFIER_REVEAL)
+        if GRANT_ROCKETRY and route.spaceport then
+            Guarded('rocketry', GrantRocketry, playerID)
+        end
+        if route.allow ~= nil then
+            Attach(player, route.allow)
+        end
+        if route.spaceport then
+            Guarded('spaceport', EnsureSpaceport, playerID)
+        end
+    end
+    FinishProject(playerID)
+    return true
+end
+
+-- ---------------------------------------------------------------- Events
+
+function Heragor.ProcessTurn(playerID)
+    if not IsHeragor(playerID) then
+        return
+    end
+    Guarded('science steps', Heragor.SyncScience, playerID)
+    Guarded('space ladder', Heragor.SyncSpace, playerID)
+    Guarded('launch', Heragor.Launch, playerID)
+end
+
+local function OnPlayerTurnStarted(playerID)
+    Heragor.ProcessTurn(playerID)
+end
+
+-- The launch project's completion ends the launch; the official satellite is also remembered whoever finished it, so a later ceremony does not launch twice.
+local function OnProjectCompleted(playerID, cityID, projectIndex, buildingIndex, x, y, cancelled)
+    if cancelled or not IsHeragor(playerID) then
+        return
+    end
+    local player = Players[playerID]
+    if projectIndex == m_ProjectIndex[PROJECT_SATELLITE] then
+        player:SetProperty(KEY_SATELLITE, 1)
+    end
+    if GetNum(player, KEY_LAUNCH) == 1 and projectIndex == m_ProjectIndex[ROUTES[LAUNCH_ROUTE].project] then
+        player:SetProperty(KEY_LAUNCH, 2)
+        Log('player ' .. playerID .. ' completed ' .. ROUTES[LAUNCH_ROUTE].project .. ' in city ' .. cityID)
+    end
+end
+
+-- A Boss kill ends the ceremony inside this event (Rite.Finish); this handler is added after the Rite one, so it reads the new state. The next turn start repeats the check.
+local function OnUnitKilledInCombat()
+    for _, id in ipairs(HeragorIDs()) do
+        Guarded('kill', Heragor.Launch, id)
+        Guarded('kill ladder', Heragor.SyncSpace, id)
+    end
+end
+
+-- Registered by name so that one unavailable event does not stop the others.
+local function Register(owner, name, handler)
+    local ok, err = pcall(function() owner[name].Add(handler) end)
+    if not ok then
+        Log('event ' .. name .. ' not available: ' .. tostring(err))
+    end
+end
+
+-- Turn 1 starts before gameplay scripts listen, and a loaded game may have missed a turn start: every step is idempotent.
+-- The kill handler is added here, after every script has loaded, which puts it behind the Rite handler of the same event.
+local function OnLoadScreenClose()
+    if not m_KillHooked then
+        m_KillHooked = true
+        Register(Events, 'UnitKilledInCombat', OnUnitKilledInCombat)
+    end
+    for _, id in ipairs(HeragorIDs()) do
+        Heragor.ProcessTurn(id)
+    end
+end
+
+local function CollectData()
+    for _, route in pairs(ROUTES) do
+        local project = GameInfo.Projects[route.project]
+        if project ~= nil then
+            m_ProjectIndex[route.project] = project.Index
+        end
+    end
+end
+
+CollectData()
+Register(GameEvents, 'PlayerTurnStarted', OnPlayerTurnStarted)
+Register(Events, 'CityProjectCompleted', OnProjectCompleted)
+Register(Events, 'LoadScreenClose', OnLoadScreenClose)
+Log('script loaded')
+
+return Heragor
