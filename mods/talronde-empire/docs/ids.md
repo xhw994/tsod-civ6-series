@@ -296,7 +296,7 @@
 | 联动问候文本（六条已写：安达尔对高文、罗塞塔、贝尔塞提娅；赫拉戈尔对高文；恩雅对高文、罗塞塔） | `LOC_TSOD_TALRONDE_GREETING_<领袖>_<对方>` | 同上 |
 
 | 联动的态度取值（`InitialValue`，两个方向同值；没有 `StatementKey`，AI 不因此褒贬） | 安达尔与高文 +6，安达尔与罗塞塔 +3，安达尔与贝尔塞提娅 +3，赫拉戈尔与高文 +8，恩雅与高文 +8，恩雅与罗塞塔 +3 | #75 / #76 / #77 |
-| 问候登记表（数据库表，非官方；列 `SpeakerLeader`、`OtherLeader`、`TextTag`，主键是前两列；每行 = 说话的领袖、被问候的领袖、台词 tag；各 Compat 文件用 `CREATE TABLE IF NOT EXISTS` 建同一张表并 `INSERT OR REPLACE` 自己的行，加载顺序无关） | `TsoDTL_GreetingPairs`；现有行：恩雅—高文（`Compat_Enya_Cecil`）、恩雅—罗塞塔（`Compat_Enya_Typhon`） | #77 |
+| 问候登记表（数据库表，非官方；列 `SpeakerLeader`、`OtherLeader`、`TextTag`，主键是前两列；`Core/TsoDTL_Greeting.sql` 用 `CREATE TABLE IF NOT EXISTS` 建一张 `TSOD_TALRONDE_GreetingPairs`，各 Compat 文件只登记自己的行：安达尔×3（高文、罗塞塔、贝尔塞提娅）、赫拉戈尔×1（高文）、恩雅×2（高文、罗塞塔）；赫拉戈尔对罗塞塔与贝尔塞提娅、恩雅对贝尔塞提娅留空） | `TSOD_TALRONDE_GreetingPairs` | #75 |
 
 联动数据文件只登记有问候依据的六组（见 §5.4 的 Compat 表）；dialogue-draft §4.2 的缺口留空，不登记（Dylan 12-14），该节给出章节索引。
 
@@ -614,7 +614,7 @@
 | 债务条目编码 | #75 → #72 | `TSOD_TALRONDE_DEBTS_<i>`（i 从 1 到 `TSOD_TALRONDE_DEBTS`）是九个数字用逗号连接：债务国玩家编号、协议生效回合、期限（回合）、本金（安达尔给出的一次性金币减去对方给出的）、计息本金、每回合还款额、状态（0 未了结、1 违约）、违约金余额、违约金一份的金额；账本窗口读它 |
 | 极限竞技场辐射 | #72 | `Buildings.RegionalRange` 对宜居度类效果是否生效未验证；不行就用地块属性标记（`TSOD_TALRONDE_ARENA_COVER`）；P0 评估 |
 | 英雄弹窗与停放旗帜 | #79 | 官方 `HeroesPopup.lua` 的肖像表是局部表，缺行时发现、创建、阵亡弹窗报 `HeroesPopup.lua:287`（套件 `domains/ui/screens/hero-portrait-table.md`）；停放英雄的旗帜隐藏只有替换 `UnitFlagManager` 一条路（`hide-unit-flag.md`）。本 mod 不替换，白银已替换这两个上下文。#79 在盒子上实测不替换时的表现，并把结论与形态做法（单单位互斥能力，还是两个单位类型加停放）回报统筹者定 |
-| 联动问候的显示脚本 | #75 建文件，#76、#77 只加数据 | 文件 `UI/TsoDTL_Greeting.xml` + `.lua`（IG AddUserInterfaces `TsoDTL_IG_UI_Greeting` + ImportFiles），范本白银 `UI/TsoDSE_Greeting`；问候文本 tag 见 §3.13，读 `Compat/` 里各联动数据文件登记的对应表 |
+| 联动问候的显示脚本 | #75 | 文件 `UI/TsoDTL_Greeting.xml` + `.lua`（IG AddUserInterfaces `TsoDTL_IG_UI_Greeting`，LoadOrder 18400，InGame），建表 `Core/TsoDTL_Greeting.sql`（`TsoDTL_IG_Core`）；订阅 `Events.DiplomacyStatement`，在官方 `DiplomacyActionView` 写完台词后，把 `/InGame/DiplomacyActionView/LeaderResponseText` 覆盖成配对台词，只在四种初见开场语句（`FIRST_MEET_NEAR_RECIPIENT`、`_VISIT_RECIPIENT`、`_NEAR_INITIATOR`、`FIRST_MEET_NO_MANS`，子类型 NONE）时显示，每对只一次；范本白银 `UI/TsoDSE_Greeting`；日志 `Greeting ready, N pair(s) registered`、`Greeting shown: <tag> to player <id>` |
 | 顶部菜单入口 | #72 | 评估与风险见 §5.4，P0 验证；状态：测试中，先验证做完再看 |
 | 保管费统计表 | #72 | 界面监听全部相关变化并经 `TSOD_TALRONDE_SYNC_LEDGER` 写入 `TSOD_TALRONDE_LEDGER_*`（§3.11）；事件覆盖由 P0 探针 1 核实，状态：测试中 |
 | 火箭发射选型 | #76 | 路线开关 `LAUNCH_ROUTE`，当前 `SPACEPORT`（免费宇航中心加官方卫星项目）；新增 ID 见 §3.7，依据见 §10.1 |
@@ -692,7 +692,7 @@ harness 是手写 `.modinfo` 的机制探针（做法乙，impl-plan §0.4）：
 - **分部数滞后一回合**：`TSOD_TALRONDE_BRANCH_NATIONS` 由 `Scripts/TsoDTL_Mithril.lua` 在回合开始写；`TsoDTL_Enya.lua` 的文件名字母序在它前面，同一回合开始时先读，读到的是上一回合写入的值。
 - **溢出点数**：`max(0, 宜居度 − ceil(人口 ÷ 2) − 5)`，与 `Scripts/TsoDTL_Eggs.lua` 的欣喜若狂门槛同一公式；每点换 `ENYA_TOURISM_PER_OVERFLOW`（3）点文化与 3 点旅游，七位账本上限 127。
 - **局部取值**（`Core/TsoDTL_Enya.sql`，无 balance-analysis 行）：寒地地块 +1 文化 +1 生产力、整城魅力 +2、屏障战力 +5、屏障每回合额外回血 10（见 §3.14）。
-- **问候表**：`TsoDTL_GreetingPairs`（§3.13）由 `Compat_Enya_Cecil.sql`、`Compat_Enya_Typhon.sql` 建并填各自的一行；读它的界面脚本是 §7.4 的 `UI/TsoDTL_Greeting`。
+- **问候表**：`TSOD_TALRONDE_GreetingPairs`（§3.13）由 `Core/TsoDTL_Greeting.sql` 建，各 Compat 文件填自己的行；读它的界面脚本是 §7.4 的 `UI/TsoDTL_Greeting`；只在初见显示，之后进外交界面不再问候。
 - **屏蔽成年礼**：靠 #74 的 `REQSET_TSOD_TALRONDE_NOT_ENYA`，本包不解锁、不建项目门禁。
 
 ### 10.3 安达尔（#75）
