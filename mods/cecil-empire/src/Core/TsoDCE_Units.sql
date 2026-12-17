@@ -181,18 +181,19 @@ VALUES
     ('MOMENT_ILLUSTRATION_UNIQUE_UNIT', 'MOMENT_DATA_UNIT', 'UNIT_TSOD_SCOUT_AMBER', 'MOMENT_UNIT_TSOD_SCOUT_AMBER'),
     ('MOMENT_ILLUSTRATION_UNIQUE_UNIT', 'MOMENT_DATA_UNIT', 'UNIT_TSOD_GORGON_PLATFORM', 'MOMENT_UNIT_TSOD_GORGON_PLATFORM');
 
--- Gorgon Platform rework (#81). Scripts/TsoDCE_Gorgon.lua switches the three module abilities with ChangeAbilityCount and writes the
--- TSOD_CE_GORGON_AURA_M1 / _M2 plot properties that the aura receivers below read. The ledger modifiers are in TsoDCE_GorgonAccounting.sql.
+-- Gorgon Platform rework (#81). Scripts/TsoDCE_Gorgon.lua switches the three module abilities with ChangeAbilityCount, writes the
+-- TSOD_CE_GORGON_AURA_M1 / _M2 plot properties and switches the two module 1 receivers on and off per unit with ChangeAbilityCount.
+-- The module 2 receivers and the published siege bonus read the plot properties. The ledger modifiers are in TsoDCE_GorgonAccounting.sql.
 
 -- 1. Base numbers not in the Units row above: one air slot (a land unit as rebase target) and light anti-air.
 UPDATE Units SET AirSlots = 1 WHERE UnitType = 'UNIT_TSOD_GORGON_PLATFORM';
 UPDATE Units SET AntiAirCombat = 75 WHERE UnitType = 'UNIT_TSOD_GORGON_PLATFORM';
 
--- 2. Module abilities (Inactive, on the platform only) and aura receivers (Inactive, granted to the owner's units by the trait below):
--- M1 land (+5 strength), M1 air (+5 strength, +10 heal), M2 heal after action, M2 defense (+5 strength when defending).
+-- 2. Module abilities (Inactive, on the platform only) and aura receivers (Inactive):
+-- M1 land and M1 air (+5 strength each, no requirement: the script holds the ability on exactly the owner's units within the aura),
+-- M2 heal after action and M2 defense (+5 strength when defending; granted to the owner's units by the trait below, read the plot property).
 -- The receivers have no name or description: the module abilities and the combat preview lines carry the text, and the aircraft pages stay clean.
--- Which units a receiver reaches is decided by its TypeTags (the way the official combat strength abilities pick their unit classes);
--- the requirement sets below only read the plot property and, for the defense receiver, the attacking side.
+-- Which units a receiver reaches is decided by its TypeTags (the way the official combat strength abilities pick their unit classes).
 INSERT INTO Types (Type, Kind) VALUES
     ('ABILITY_TSOD_CE_GORGON_MOD_COMBAT',  'KIND_ABILITY'),
     ('ABILITY_TSOD_CE_GORGON_MOD_SUPPORT', 'KIND_ABILITY'),
@@ -239,6 +240,8 @@ INSERT INTO TypeTags (Type, Tag) VALUES
     ('ABILITY_TSOD_CE_GORGON_AURA_M2_DEFENSE', 'CLASS_ALL_COMBAT_UNITS');
 
 -- 3. Requirements. The aura properties are plot properties (value 1) that the script writes around a platform in the matching module.
+-- A plot requirement in the subject set of a combat strength modifier is read on the defending unit's plot, so the module 1 receivers have no
+-- requirement (the script switches them per unit) and the module 2 defense receiver is the one subject set that reads a property.
 INSERT INTO Requirements (RequirementId, RequirementType, Inverse) VALUES
     ('REQ_TSOD_CE_GORGON_AURA_M1',      'REQUIREMENT_PLOT_PROPERTY_MATCHES', 0),
     ('REQ_TSOD_CE_GORGON_AURA_M2',      'REQUIREMENT_PLOT_PROPERTY_MATCHES', 0),
@@ -251,12 +254,10 @@ INSERT INTO RequirementArguments (RequirementId, Name, Value) VALUES
     ('REQ_TSOD_CE_GORGON_AURA_M2',      'PropertyMinimum', '1');
 
 INSERT INTO RequirementSets (RequirementSetId, RequirementSetType) VALUES
-    ('REQSET_TSOD_CE_GORGON_AURA_M1',         'REQUIREMENTSET_TEST_ALL'),
     ('REQSET_TSOD_CE_GORGON_AURA_M2',         'REQUIREMENTSET_TEST_ALL'),
     ('REQSET_TSOD_CE_GORGON_AURA_M2_DEFENSE', 'REQUIREMENTSET_TEST_ALL');
 
 INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
-    ('REQSET_TSOD_CE_GORGON_AURA_M1', 'REQ_TSOD_CE_GORGON_AURA_M1'),
     ('REQSET_TSOD_CE_GORGON_AURA_M2', 'REQ_TSOD_CE_GORGON_AURA_M2'),
     ('REQSET_TSOD_CE_GORGON_AURA_M2_DEFENSE', 'REQ_TSOD_CE_GORGON_AURA_M2'),
     ('REQSET_TSOD_CE_GORGON_AURA_M2_DEFENSE', 'REQ_TSOD_CE_GORGON_IS_DEFENDING'),
@@ -264,7 +265,7 @@ INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
     ('TSOD_GORGON_PLATFORM_SIEGE_BONUS_REQS', 'REQ_TSOD_CE_GORGON_AURA_M1');
 
 -- 4. Modifiers. Module 1: anti-air. Module 2: anti-air, the medic heal (official MEDIC_INCREASE_HEAL_RATE copied, plus 15), sight and see-hidden.
--- The farm module and the dawn link carry no static modifier. The receivers read the aura properties through their subject requirement sets.
+-- The farm module and the dawn link carry no static modifier. The module 2 receivers read the aura property through their subject requirement sets.
 INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
     ('TSOD_CE_GORGON_MOD_COMBAT_ANTIAIR',          'MODIFIER_SINGLE_UNIT_ADJUST_ANTI_AIR_STRENGTH_MODIFIER', NULL),
     ('TSOD_CE_GORGON_MOD_SUPPORT_ANTIAIR',         'MODIFIER_SINGLE_UNIT_ADJUST_ANTI_AIR_STRENGTH_MODIFIER', NULL),
@@ -272,13 +273,10 @@ INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
     ('TSOD_CE_GORGON_MOD_SUPPORT_MEDIC_HEAL_PLUS', 'MODIFIER_PLAYER_UNITS_ADJUST_HEAL_PER_TURN', 'MEDIC_HEALING_REQUIREMENTS'),
     ('TSOD_CE_GORGON_MOD_SUPPORT_SIGHT',           'MODIFIER_PLAYER_UNIT_ADJUST_SIGHT',      NULL),
     ('TSOD_CE_GORGON_MOD_SUPPORT_SEE_HIDDEN',      'MODIFIER_PLAYER_UNIT_ADJUST_SEE_HIDDEN', NULL),
-    ('TSOD_CE_GORGON_AURA_M1_STRENGTH',            'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',   'REQSET_TSOD_CE_GORGON_AURA_M1'),
-    ('TSOD_CE_GORGON_AURA_M1_AIR_STRENGTH',        'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',   'REQSET_TSOD_CE_GORGON_AURA_M1'),
-    ('TSOD_CE_GORGON_AURA_M1_AIR_HEAL',            'MODIFIER_PLAYER_UNIT_ADJUST_HEAL_PER_TURN', 'REQSET_TSOD_CE_GORGON_AURA_M1'),
+    ('TSOD_CE_GORGON_AURA_M1_STRENGTH',            'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',   NULL),
+    ('TSOD_CE_GORGON_AURA_M1_AIR_STRENGTH',        'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',   NULL),
     ('TSOD_CE_GORGON_AURA_M2_HEAL_AFTER_ACTION',   'MODIFIER_PLAYER_UNIT_GRANT_HEAL_AFTER_ACTION', 'REQSET_TSOD_CE_GORGON_AURA_M2'),
     ('TSOD_CE_GORGON_AURA_M2_DEFENSE_STRENGTH',    'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',   'REQSET_TSOD_CE_GORGON_AURA_M2_DEFENSE'),
-    ('TSOD_CE_GORGON_GRANT_AURA_M1',               'MODIFIER_PLAYER_UNITS_GRANT_ABILITY',    NULL),
-    ('TSOD_CE_GORGON_GRANT_AURA_M1_AIR',           'MODIFIER_PLAYER_UNITS_GRANT_ABILITY',    NULL),
     ('TSOD_CE_GORGON_GRANT_AURA_M2',               'MODIFIER_PLAYER_UNITS_GRANT_ABILITY',    NULL),
     ('TSOD_CE_GORGON_GRANT_AURA_M2_DEFENSE',       'MODIFIER_PLAYER_UNITS_GRANT_ABILITY',    NULL);
 
@@ -293,11 +291,7 @@ INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('TSOD_CE_GORGON_MOD_SUPPORT_SEE_HIDDEN',      'SeeHidden',   '1'),
     ('TSOD_CE_GORGON_AURA_M1_STRENGTH',            'Amount',      '5'),
     ('TSOD_CE_GORGON_AURA_M1_AIR_STRENGTH',        'Amount',      '5'),
-    ('TSOD_CE_GORGON_AURA_M1_AIR_HEAL',            'Amount',      '10'),
-    ('TSOD_CE_GORGON_AURA_M1_AIR_HEAL',            'Type',        'ALL'),
     ('TSOD_CE_GORGON_AURA_M2_DEFENSE_STRENGTH',    'Amount',      '5'),
-    ('TSOD_CE_GORGON_GRANT_AURA_M1',               'AbilityType', 'ABILITY_TSOD_CE_GORGON_AURA_M1'),
-    ('TSOD_CE_GORGON_GRANT_AURA_M1_AIR',           'AbilityType', 'ABILITY_TSOD_CE_GORGON_AURA_M1_AIR'),
     ('TSOD_CE_GORGON_GRANT_AURA_M2',               'AbilityType', 'ABILITY_TSOD_CE_GORGON_AURA_M2'),
     ('TSOD_CE_GORGON_GRANT_AURA_M2_DEFENSE',       'AbilityType', 'ABILITY_TSOD_CE_GORGON_AURA_M2_DEFENSE');
 
@@ -315,13 +309,11 @@ INSERT INTO UnitAbilityModifiers (UnitAbilityType, ModifierId) VALUES
     ('ABILITY_TSOD_CE_GORGON_MOD_SUPPORT', 'TSOD_CE_GORGON_MOD_SUPPORT_SEE_HIDDEN'),
     ('ABILITY_TSOD_CE_GORGON_AURA_M1',     'TSOD_CE_GORGON_AURA_M1_STRENGTH'),
     ('ABILITY_TSOD_CE_GORGON_AURA_M1_AIR', 'TSOD_CE_GORGON_AURA_M1_AIR_STRENGTH'),
-    ('ABILITY_TSOD_CE_GORGON_AURA_M1_AIR', 'TSOD_CE_GORGON_AURA_M1_AIR_HEAL'),
     ('ABILITY_TSOD_CE_GORGON_AURA_M2',     'TSOD_CE_GORGON_AURA_M2_HEAL_AFTER_ACTION'),
     ('ABILITY_TSOD_CE_GORGON_AURA_M2_DEFENSE', 'TSOD_CE_GORGON_AURA_M2_DEFENSE_STRENGTH');
 
--- 5. The Cecil trait grants the four receivers to every unit of its owner, so no other civilization's unit can read the aura plots.
+-- 5. The Cecil trait grants the two module 2 receivers to every unit of its owner, so no other civilization's unit can read the aura plots.
+-- The module 1 receivers are not granted: only the script switches them on, and it only touches the owner's units.
 INSERT INTO TraitModifiers (TraitType, ModifierId) VALUES
-    ('TRAIT_UNIT_TSOD_GORGON_PLATFORM', 'TSOD_CE_GORGON_GRANT_AURA_M1'),
-    ('TRAIT_UNIT_TSOD_GORGON_PLATFORM', 'TSOD_CE_GORGON_GRANT_AURA_M1_AIR'),
     ('TRAIT_UNIT_TSOD_GORGON_PLATFORM', 'TSOD_CE_GORGON_GRANT_AURA_M2'),
     ('TRAIT_UNIT_TSOD_GORGON_PLATFORM', 'TSOD_CE_GORGON_GRANT_AURA_M2_DEFENSE');
