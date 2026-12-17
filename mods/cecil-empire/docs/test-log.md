@@ -496,3 +496,20 @@ F2（载入画面不再多一个高文）已于 11-27 实机通过。
 - A1：`ChangeAbilityCount` 去不掉 +1 射程（授予后 nearRange 3，去掉后仍 3），+1 射程按 plan 写成底座常驻。
 - A2：Gameplay 的 PlayerDiplomacy 没有开放边界方法，UI 有；`PlayerResources` 的 Gameplay 只有 `ChangeResourceAmount`、`GetResourceAmount`、`HasResource`。
 - 引擎事实：Gameplay `SetTech` 后 UI 的本地玩家 `HasTech` 到下一回合才更新（`CanProduce` 当回合已更新）；UI 余粮与城市食物滞后一回合，宜居度读数与 UI `GetResourceAmount` 当回合就变。局 1 回合 1 卡死 10 分钟以上（`kRecieveMessage_AIProcessing`），反复切本地玩家后积压命令才一起执行，重开一局无此现象，原因没查清。
+
+### 戈尔贡 R1 实机（issue #81）· 12-16（Linux 盒子，部分）
+
+构建：做法甲，scratch modinfo 由 `src/TSODCecilEmpire.civ6proj` 生成（63 个文件），神难度，Gawain 对白银 AI，两局。证据（不入库）在盒子 `~/Workspace/acceptance-cecil-81/r1/`。加载通过：Gameplay 外键校验过，`Modding.log` 里 `TsoDCE_IG_GorgonData`、`TsoDCE_IG_GorgonModalUI`、`TsoDCE_Gorgon.lua`、文本都已应用，`Lua.log` 有 "module initialized" 与 "Gorgon UI: ready"；前端 Config 有外键失败、Localization 有 UNIQUE 失败，没能归到戈尔贡。
+
+**H7（接收能力读所在格属性）：部分通过。** 判据用 `SimulateAttackVersus`，在 GameCore_Tuner 里直接写格属性。
+- 通过：空军 M1 +5（aMod 0→5）；友军防御 M2 +5（战士、剑士）；真戈尔贡相邻、脚本写出 AURA_M1 时攻城 +5（投石机 −17→−12）；只给塞西尔（对照组 P1 的双翼机、剑士、投石机、防守战士都不吃加成）。
+- 不通过：M1 的「陆地非攻城单位 +5」没观察到，塞西尔剑士在 M1 光环格上攻守 aMod 都是 0。
+- 没测到：空军 M1 回血 +10，双翼机在首都内损伤 60，M1、M2 各过一回合仍读 60，同期战士回血正常；要先查飞机在城里本来是否回血。
+- 引擎事实：战斗强度修正读的格属性，攻守任一方所在格有标记就触发（光环放在敌方格上，塞西尔防守者也吃 +5）；tuner `InitUnit` 造的戈尔贡不自动触发光环，要等玩家回合开始或手动 `Refresh`；`PlaceUnit` 传送后移动力归 0。
+
+**H10 冒烟：** 按钮 `ChangeParent` 进单位面板通过（扳手图标，提示「模块整备 / 更换戈尔贡平台装配的模块。整备耗尽全部剩余移动力。」，面板宽度正常）。**模态窗打开不通过：** 真鼠标点后 `IsHidden()==false`、父容器 `PartialScreens` 未隐藏、无报错，屏幕上没有变暗也没有窗口；开局第 1 回合、手动挪回自己 Context 都一样；样式名都在官方 `Civ6_Styles.xml`。布局与溢出截图因此没拿到。（试过从 tuner 对 `ContextPtr` SetHide 后游戏无响应，因果不确定，不算戈尔贡缺陷。）
+
+**B 玩法（走 Gameplay 事件，不经模态窗）：**
+- 通过：模块切换耗尽移动力（3→0）；境外冷却 3 回合（2→5），本国领土不设；光环写入随模块切换；在岗 +50% 与代耕账本当回合生效（M1→M3 同一调用内食物 10→11、产能 10.8→12.6，账本 FOOD=1、PRODUCTION=2；重复 Refresh 与过 2 回合不滚雪球）；战略空运每格每回合 +2（占位值）；奢侈品空运（丝绸预览、宜居度 2→3，切回同回合 3→2）；存读档后属性与产出不变。
+- 部分：工程，模块 1 拒绝、模块 2 铁路与堡垒各成功（次数 2→0）、第三四次因次数拒绝，不随切模块或过回合重置；飞机跑道没单独测。信号基站只测到交战时 `M2_CITIES=0`。数值观察：城市级产能增量 1.8 对账本 2，没追查。
+- 没测：种植园、AI 自动切换（盒子只有白银 AI）、信号基站正面项（`MakePeaceWith` 刚宣战不生效）、模块切换走 UI 按钮、H11、科技树卡片、旧版本存档、与 SilverTest 全组的兼容。
