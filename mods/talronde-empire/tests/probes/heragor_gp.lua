@@ -80,6 +80,8 @@ local project = GameInfo.Projects[PROJECT]
 local SPACEPORT = GameInfo.Districts["DISTRICT_SPACEPORT"]
 local function list(s, default)
     local out = {}
+    -- the engine hands a single-number string such as "2" back as a number
+    if type(s) == "number" then s = tostring(math.floor(s)) end
     for item in string.gmatch(type(s) == "string" and s or default, "[^,]+") do out[#out + 1] = item end
     return out
 end

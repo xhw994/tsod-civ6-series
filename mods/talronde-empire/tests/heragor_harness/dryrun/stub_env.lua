@@ -98,7 +98,7 @@ function S.env(W, state)
     local gp = state == "gp"
     E.GameInfo = { Projects = PROJECTS, Technologies = TECHS, Districts = DISTRICTS, Modifiers = {} }
     E.YieldTypes = { PRODUCTION = 1, SCIENCE = 2 }
-    E.CityOperationTypes = { BUILD = 1, PARAM_PROJECT_TYPE = "P", PARAM_INSERT_MODE = "M", VALUE_EXCLUSIVE_INSERT = 1 }
+    E.CityOperationTypes = { BUILD = 1, PARAM_PROJECT_TYPE = "P", PARAM_INSERT_MODE = "M", VALUE_EXCLUSIVE_INSERT = 1, VALUE_REPLACE_AT = 2, PARAM_QUEUE_DESTINATION_LOCATION = "D" }
     E.Game = {}
     function E.Game.GetLocalPlayer() return W.localPlayer end
     function E.Game.GetCurrentGameTurn() return W.turn end

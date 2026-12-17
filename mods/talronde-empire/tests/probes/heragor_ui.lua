@@ -5,7 +5,7 @@
 --   Game property TSODTL_HERAGOR_UICMD (default "read"), written from the Gameplay state (drive/common.sh prop); TSODTL_HERAGOR_PID (default: the local player) and
 --   TSODTL_HERAGOR_PROJECT (default PROJECT_LAUNCH_EARTH_SATELLITE) are the same properties heragor_gp.lua reads. The InGame state reads Game properties set in Gameplay.
 -- Commands (each prints TSODTL_PROBE hx12ui part=<command> ...):
---   enqueue  the official production request for the project in the capital (CityManager.RequestOperation BUILD with PARAM_PROJECT_TYPE and VALUE_EXCLUSIVE_INSERT, as ProductionPanel.lua does),
+--   enqueue  the official production request for the project in the capital (CityManager.RequestOperation BUILD with PARAM_PROJECT_TYPE, VALUE_REPLACE_AT and queue slot 0, the single-slot request of ProductionPanel.lua GetBuildInsertMode),
 --            after reading CanProduce and CanStartOperation; the request applies a moment later: read after the settle time
 --   read     what the science victory panel and the production panel read: PlayerStats:GetNumProjectsAdvanced for the space projects, the panel's stage 1 and 2 flags,
 --            light-years, the Spaceport district, CanProduce of every space project, the capital's current production, cost, progress, turns left and production yield
@@ -100,7 +100,8 @@ if CMD == "enqueue" then
     local q = cap:GetBuildQueue()
     local params = {}
     params[CityOperationTypes.PARAM_PROJECT_TYPE] = project.Hash
-    params[CityOperationTypes.PARAM_INSERT_MODE] = CityOperationTypes.VALUE_EXCLUSIVE_INSERT
+    params[CityOperationTypes.PARAM_INSERT_MODE] = CityOperationTypes.VALUE_REPLACE_AT
+    params[CityOperationTypes.PARAM_QUEUE_DESTINATION_LOCATION] = 0
     local can = canProduce(q, project)
     local canStart = call(CityManager, "CanStartOperation", cap, CityOperationTypes.BUILD, params, true)
     local ok, err = pcall(CityManager.RequestOperation, cap, CityOperationTypes.BUILD, params)

@@ -33,9 +33,10 @@ if [ "$MODE" = "tier" ]; then
 else
     echo "--- warm-up turn"
     pass_turn
-    BASE=$(sci "$(hgp yields)")
-    echo "base science at the start: $BASE"
-    printf '%-7s %-7s %-8s %-9s %-9s %-10s %-8s %-8s\n' target pop stacks tiers science expected stepsOk sciOk
+    echo "base science at the start: $(sci "$(hgp yields)")"
+    # a population change moves the city's own yields and its other percent modifiers (the 4 percent per step adds to them), so every row reads the same city with the tier
+    # properties at 0 and at 1 right after the read; the step is linear when science = sci0 + stacks * (sci1 - sci0)
+    printf '%-7s %-7s %-8s %-9s %-9s %-10s %-10s %-10s %-8s %-8s\n' target pop stacks tiers science sci0 sci1 expected stepsOk sciOk
     for p in ${POPS:-5 10 20 40 70 100 130}; do
         prop TSODTL_HERAGOR_POP "$p"
         hgp pop >/dev/null
@@ -44,12 +45,19 @@ else
         PR=$(hgp props)
         pop=$(printf '%s' "$Y" | field pop)
         stacks=$(printf '%s' "$PR" | field stacks)
+        [ -z "$stacks" ] || [ "$stacks" = "nil" ] && stacks=0
         tiers=$(printf '%s' "$PR" | field tiers)
         science=$(sci "$Y")
+        prop TSODTL_HERAGOR_TIER 0
+        SCI0=$(sci "$(hgp tier)")
+        prop TSODTL_HERAGOR_TIER 1
+        SCI1=$(sci "$(hgp tier)")
+        prop TSODTL_HERAGOR_TIER "$stacks"
+        hgp tier >/dev/null
         expSteps=$(awk -v p="$pop" 'BEGIN{s = int(p / 10); if (s > 10) s = 10; print s}')
-        EXP=$(awk -v b="$BASE" -v n="${stacks:-0}" 'BEGIN{printf "%.2f", b * (1 + 0.04 * n)}')
-        printf '%-7s %-7s %-8s %-9s %-9s %-10s %-8s %-8s\n' "$p" "$pop" "$stacks" "$tiers" "$science" "$EXP" "$([ "$stacks" = "$expSteps" ] && echo true || echo false)" "$(ok "$science" "$EXP")"
+        EXP=$(awk -v b="$SCI0" -v o="$SCI1" -v n="$stacks" 'BEGIN{printf "%.2f", b + n * (o - b)}')
+        printf '%-7s %-7s %-8s %-9s %-9s %-10s %-10s %-10s %-8s %-8s\n' "$p" "$pop" "$stacks" "$tiers" "$science" "$SCI0" "$SCI1" "$EXP" "$([ "$stacks" = "$expSteps" ] && echo true || echo false)" "$(ok "$science" "$EXP")"
     done
-    echo "stepsOk: the script's steps equal min(10, population / 10) of the population read after the turn; sciOk: science equals base * (1 + 4 percent * steps)"
+    echo "stepsOk: the script's steps equal min(10, population / 10) of the population read after the turn; sciOk: science is linear in the steps (sci0 + stacks * (sci1 - sci0))"
 fi
 echo "ui errors:"; uierrors || echo none
