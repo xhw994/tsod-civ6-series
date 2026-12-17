@@ -1,0 +1,160 @@
+塔尔隆德 · 安达尔探针 harness：X11 放贷交易识别与金币买区域原型，T41 区域购买与能见度，T42 / T13 放贷与追讨（#75，impl-plan §4.3 WP5、§4.4 X11，T40–T42、T13）
+
+名称       [测试] 塔尔隆德 · 安达尔探针（TSODTalrondeAndarProbe），永不发布
+GUID       99da448c-5353-4f1e-8ada-b40e033b359f（uuid4，已在仓库里查过，与 ids.md §1、series-map.md §1 和其它 harness 的 GUID 不重复）
+做法       impl-plan §0.4 做法乙：手写 modinfo，风云变幻依赖，criteria TsoDTL_AndarProbe_Expansion2，AffectsSavedGames = 1
+进游戏的文件  TSODTalrondeAndarProbe.modinfo、TsoDTL_AndarProbe.sql、TsoDTL_AndarProbe_Text.sql（2 个内容文件加 modinfo，LoadOrder 19300 / 19310）
+探针脚本   ../probes/andar_x11_listen.lua、andar_x11_deals.lua、andar_x11_propose.lua（X11 步骤 1）；andar_district_buy.lua（X11 步骤 2、T41）；
+           andar_prop_roundtrip.lua、andar_visibility.lua（T41）；andar_foreclosure_cs.lua、andar_ledger_read.lua、andar_war_step.lua、andar_pillage.lua（T42、T13）；
+           andar_endturn.lua（过回合）。每个文件头写了状态（GameCore_Tuner 或 InGame）、前置局面、运行命令、判据与输出行。
+驱动脚本   drive/andar_drive.sh（一步一条命令，文件头列出全部步骤）；drive/start_game.sh、common.sh、modgroup_extra.py（与其它 harness 的同名文件同源）
+桩干跑     没有单独的 dryrun 目录。驱动脚本用桩调试端口（TUNER=true）逐步跑过一遍无语法错；六个简单探针（prop_roundtrip、x11_deals、x11_listen、visibility、war_step、ledger_read）在一个临时桩环境里跑过；luajit -bl 过了全部探针。
+           buy、cs、pillage、propose 四个探针没有桩跑过，第一次实机运行是它们的第一次真实运行，出错先看 Lua.log 里该探针的错误行。
+数据       所有 ID 含 TALRONDE（TSOD_TALRONDE_ANDAR_PROBE_*），harness 不挂到任何特性：
+             TSOD_TALRONDE_ANDAR_PROBE_PURCHASE         包装修正：给玩家每座含市中心的城挂购买区域的内层修正（对应正式的「含秘银宝库的城」，探针里换成市中心，测试城都有）
+             TSOD_TALRONDE_ANDAR_PROBE_PURCHASE_NEVER   对照：同形，条件是航天中心，测试城没有
+             TSOD_TALRONDE_ANDAR_PROBE_PURCHASE_IN_CITY 内层，官方 MODIFIER_CITY_ADJUST_CAN_PURCHASE_DISTRICTS，CanPurchase = 1
+             ABILITY_TSOD_TALRONDE_ANDAR_PROBE_CS       Inactive = 1，战力 +5（与正式 ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE 同形，ANDAR_DEFAULT_CS = 5），标签 CLASS_ALL_COMBAT_UNITS
+             ABILITY_TSOD_TALRONDE_ANDAR_PROBE_CS_ENEMY 同上，另加条件 REQUIREMENT_UNIT_IN_ENEMY_TERRITORY（战力 +5 只在交战国领土上）：不靠脚本、跟着战争走的备选写法
+           两个能力都由探针用 Unit:GetAbility():ChangeAbilityCount 开关。LoadOrder 19300，只用官方表与 CLASS_ 标签，不依赖 #75 的正式文件；与正式 mod 同开时互不冲突。
+
+────────────────────────────────────────────────────────────
+0 前置与变量（仓库根目录下执行，R 是仓库根）
+
+  . ~/.civ6env
+  R=~/Workspace/tsod-civ6-series
+  T="python3 $R/vendor/civ6-modding-suite/scripts/check/tuner_client.py"
+  D="$CIV6_USER_DIR/Mods/TSODTalrondeAndarProbe"
+  GUID=99da448c-5353-4f1e-8ada-b40e033b359f
+  H=$R/mods/talronde-empire/tests/andar_harness
+  A="bash $H/drive/andar_drive.sh"
+
+- 开游戏前 ps -eo comm | grep CivilizationVI；有进程在跑就不开。Steam 离线，同一时刻一局，只写 $D 这一个目录。
+- UserOptions.txt 的 TutorialLevel 改 -1（测完改回 1），否则顾问弹窗卡回合。
+- 调试端口 4318 同时只接受一个客户端：先停掉其它 tuner_client 与后台过回合脚本。
+- 读档会卡死：游戏内读档不做，只在第 6 节第 7 步从主菜单读一次；其余实验都不读档。
+- Lua.log 只在游戏关着时才能清空；驱动脚本每步记下日志行数，只看之后写的行。测完立刻摘原文行（下次启动游戏就被覆盖）。
+- 探针之间的共享状态是 Game 属性 TSODTL_ANDAR_*：A（安达尔替身的玩家号，默认本地玩家）、D（债务国，默认第一个其他主要玩家）、T（第三方，默认第二个其他主要玩家，没有则第一个城邦）、
+  STAGE、LABEL、MODE、WAR、STEP、PRINCIPAL、PERTURN、TURNS、PILLAGE_UNIT。驱动脚本替你设置。
+- 每个实验都改变这一局（修正挂上后摘不掉、单位和交易留下、宣战），一局里按本文顺序做；失败要重来就关游戏开新局。
+
+1 部署（游戏关着）
+
+  mkdir -p "$D"
+  cp $H/{TSODTalrondeAndarProbe.modinfo,TsoDTL_AndarProbe.sql,TsoDTL_AndarProbe_Text.sql} "$D/"
+  bash $R/tools/devbox_start.sh                              # 到主菜单，游戏扫描 Mods 入库
+  $T run MainMenu -e 'Events.UserConfirmedClose()'           # 关游戏
+  python3 $R/tools/devbox_modgroup.py "$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Mods.sqlite" --also $GUID
+
+  --also 一次只收一个 GUID。要同时开本 harness 和别的 harness 时：
+  python3 $H/drive/modgroup_extra.py "$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Mods.sqlite" $GUID <另一个 GUID>
+  第 3 至 5 节只要本 harness（本地玩家随便什么领袖，是安达尔的替身）。第 6 节要正式 mod 已按集成轮部署，并以 LEADER_TSOD_TALRONDE_ANDAR 为 0 号槽（见第 6 节）。
+  modinfo、SQL 改过就要关游戏、重新拷贝、重新启动（游戏只在启动时读 .modinfo）。
+
+2 开局（drive/start_game.sh 先调 tools/devbox_start.sh 到主菜单，再设置配置、开局、在载入画面按 Escape，并给每位玩家建首都）
+
+    bash $H/drive/start_game.sh MAPSIZE_SMALL LEADER_T_ROOSEVELT LEADER_VICTORIA LEADER_CATHERINE_DE_MEDICI      # 第 3 至 5 节
+    bash $H/drive/start_game.sh MAPSIZE_SMALL LEADER_TSOD_TALRONDE_ANDAR LEADER_VICTORIA LEADER_CATHERINE_DE_MEDICI   # 第 6 节
+
+  三位主要玩家（0 号槽本地玩家 = 放贷人 / 安达尔，1 号槽 = 债务国，2 号槽 = 第三方）。地图盘古小图，标准速度。开局后先确认 harness 在跑：
+  $T run GameCore_Tuner -e 'print(GameInfo.Units["UNIT_WARRIOR"] ~= nil and GameInfo.UnitAbilities["ABILITY_TSOD_TALRONDE_ANDAR_PROBE_CS"] ~= nil)'  输出 true；没有就是 harness 没进分组。
+  过回合：$A turn（调 andar_endturn.lua 并核对回合数）；被顾问弹窗卡住时 DISMISS=1 会在重试之间点一次顾问「确定」（880,288，devbox.md「挂机被弹窗卡住」）。
+  其它弹窗（外交初见、尤里卡）按 devbox.md 用鼠标点掉。AI 与本地玩家要先相遇才能外交：开局后让 0 号的单位走向邻国，或
+  $T run GameCore_Tuner -e 'Players[0]:GetDiplomacy():SetHasMet(1)'（再对 2 号同样做；不通就走过去）。
+
+3 X11 步骤 1 放贷交易识别（impl-plan §4.3 先做的最小探针 1，T42 的前提）
+
+  目的：确认引擎在「一次性金币换对方每回合金币」成交时，我们能读到什么：成交那一刻双方交付的一次性金币、每回合金币、期限，到期与中止怎样被察觉。
+  正式脚本（Scripts/TsoDTL_Andar.lua）的做法是：回合开头与每次交易事件后读 DealManager.GetPlayerDeals 的活跃协议清单；本步骤验证这条路成立，并记录哪些事件能到。
+
+  步骤（每步命令都在 $A 后面）：
+    $A listen                                  两个状态各装一遍监听。看 part=bind：哪些事件名存在（exists）并绑上（bound）。Gameplay（ctx=gp）与 UI（ctx=ui）都要有结果。
+    $A deals before                            成交前的基线：part=treasury 两方余额与总收入，part=deal 为空（deals=0）。UI=1 $A deals before 再读一遍 UI 状态。
+    成交，两条路，至少各做一次：
+      (a) 外交界面，真鼠标点（参考路径）：点右上角外交带里 1 号玩家的头像 → 交易（Make Deal）→ 左侧「我方」可给的物品里点「金币」（一次性，默认 100，点一次加 100，
+          再点交易栏里的金币项可改数额，改成 300）→ 右侧对方可给的物品里点「每回合金币」（默认 10，期限固定 30 回合，数额可改成 8）→ AI 自动审议，按钮变「接受」→ 点接受。
+          AI 不愿意（拒绝）就把对方每回合金币调高、我方一次性金币调低，直到 AI 接受；能成交的数字记进报告。
+      (b) 脚本：$A propose 300 8 30（一次性金币、每回合金币、期限）。看 part=step：add_lender、add_borrower、valid、send 都 ok=true；等 4 秒，监听打印 AI 的回复
+          （DiplomacyIncomingDeal，a3 是动作号，part=enum 给出各动作的数值）。回复是 ACCEPTED（或可成交的 PROPOSED）后 $A accept 发送接受。$A status 看工作交易，$A clear 清空。
+          也试短期限：$A propose 100 12 5（引擎是否接受 5 回合的期限，要不要 AI 同意；这决定到期能不能在几回合内测完）。
+    $A deals after                             成交后：part=gold 有两行，from=放贷人 duration=0 amount=一次性金币；from=债务国 duration=期限 amount=每回合金币；enacted 是成交回合；
+                                                part=treasury 放贷人余额少了一次性金币、债务国多了同样的数。监听的 part=event（Events 的 DiplomacyDealEnacted）n= 与 a1.. 是它带的参数，
+                                                part=deals 是事件之后紧跟的活跃协议快照。
+    $A turn 然后 $A deals t1                    过一回合再读：remaining（= duration − (回合 − enacted)）少 1；债务国每回合付的金币到了放贷人手里。
+    期限到了（用 5 回合的短期限，或连过 30 回合）：$A deals 每回合读一次，看 part=deal 在哪一回合消失，part=event 有没有 DiplomacyDealExpired，part=deals 的最后一行是哪个回合。
+    中止：成交后让任一方宣战（第 6 节的 $A war debtor_war 或 andar_war）：part=deal 在战争后是否还在；DiplomacyDeclareWar 的参数（第一个是宣战方，第二个是被宣战方）。
+    和平后也读一次。
+  判据（X11，T42 的识别部分）：
+    1 一次性金币：成交后的 part=gold 里 duration=0 的那一行存在，且 amount 等于交易时填的数。若成交后不再列出（只剩每回合项），正式脚本识别不到本金：
+      报告「放贷人的一次性金币只在成交那一刻可读」，并给两个选项：监听 DiplomacyDealEnacted 的同一回合内读（若事件能到 Gameplay），或用回合开头相邻两回合的放贷人余额差（不可靠，写明）。
+    2 每回合金币与期限：part=gold 里 from=债务国的行 duration 等于填的期限，enacted 是成交回合。
+    3 事件：part=bind 里 DiplomacyDealEnacted 在哪个状态 bound=true；成交后 part=event 在哪个状态出现。只在 UI 状态收到时正式脚本的 Events 注册在 Gameplay 里读不到，
+      回合开头的清单对比是唯一的识别（正式脚本已经这样做）；报告写明。
+    4 到期与中止：到期时 part=deal 消失（deals=0），正式脚本据 remaining <= 0 核销；战争中止时同样消失，正式脚本据「宣战方是债务国」转违约。若中止后协议没消失，写明。
+    5 DiplomacyDealExpired 若存在且有事件行，写明它带的参数；没有也不要紧。
+
+4 X11 步骤 2 金币买区域原型（T41 的区域购买一半）
+
+  目的：确认 MODIFIER_CITY_ADJUST_CAN_PURCHASE_DISTRICTS 包在 MODIFIER_PLAYER_CITIES_ATTACH_MODIFIER 里时，玩家的城真的能用金币买区域；正式数据（Core/TsoDTL_Andar.sql §2）用同一形状，只是条件换成含秘银宝库。
+  顺序（对照在前，修正挂上后摘不掉）：
+    $A buy_attach none                         只给 3000 金币和三种区域的前置科技（校园、商业中心、营地），不挂修正
+    $A buy_read                                基线：part=read 每个区域 offered=false（金币购买不在列表里）。canProduce=true 的才有意义；全 false 就先推进科技或换城
+    $A buy_attach never                        挂对照包装（条件是航天中心，测试城没有）
+    $A buy_read                                对照：仍然 offered=false
+    $A buy_attach probe                        挂探针包装（条件是市中心）
+    $A turn；$A buy_read                       挂上后下一回合（修正有时在回合处理时才起效）：canProduce=true 的区域 offered=true 且 enabled=true；cost 是金币价。
+                                                也在挂上的当回合读一遍，哪个回合起效写进报告。
+    $A buy_do                                  买第一个可购买的区域（TSODTL_ANDAR_DISTRICT 可指定名字）：part=plot 给出放置位置，part=buy request=true，之后 $A buy_read 看 has=true
+                                                （或下一回合 has=true），金币减少了 cost。
+  判据：基线与对照 offered=false，探针 offered=true 且购买成功；金币确实扣了。offered=true 而 enabled=false 时 part=reason 给出原因，写进报告。
+  正式数据的条件（含秘银宝库）在第 6 节用 $A buy_read 在含宝库的城与不含的城各读一遍：含的城 offered=true，不含的 false。
+  无伟人购买：数据里没有任何伟人购买相关修正，由桩测试（tests/andar_tests.lua）扫正式文件保证；游戏里不用另测。
+
+5 T41 的能见度与属性
+
+  $A roundtrip                                 part=prop 全部 match=true（含 0.5、0.1、长字符串、nil）；stage=read 的 UI 读数与 Gameplay 的一致。
+                                                0.5 读回来变成 0 或 1 = 数被取整：报告，保管金加成改写成千分位（500）再由公式除。
+  $A vis set                                   part=level before→after 加 1（已在上限则 capped=true）。
+  $A turn；$A vis read                         一回合后读：级别保持 = 引擎不重算，正式脚本设一次就保持；掉回 before = 引擎回合处理重算，正式脚本每回合按自己的记录再设（脚本已两种都处理）。
+  $A vis undo                                  回到 before。
+  能见度的可见效果（外交界面里能看到对方更多信息）不好截图判定，以级别读数为准。
+
+6 T42 / T13 放贷与追讨（正式 mod 与正式脚本）
+
+  前提：正式 mod（含 Core/TsoDTL_Andar.sql、Scripts/TsoDTL_Andar.lua，以及 #71 至 #74 的内容）已按集成轮部署并进分组，0 号槽用 LEADER_TSOD_TALRONDE_ANDAR 开局（第 2 节第二条命令）。
+  本 harness 一并开着（用它的 cs、war、pillage 探针）。正式脚本用 print 写 Lua.log 的行都以 [TsoDTL] Andar: 开头，$A errors 看引擎错误行。
+  先看数据与脚本进了游戏：$A ledger start 输出 part=head leader=LEADER_TSOD_TALRONDE_ANDAR count=0；part=units abilityKnown=true；part=bonus 在第一个回合开头后 itemPlus=0.5、capPlus=2。
+  步骤：
+    1 放贷：第 3 节成交方法 (a) 或 (b)，推荐 $A propose 300 8 30（债务国是 1 号，收入要够：$A deals 看 part=treasury 的 yield，正式脚本只认债务国总收入 25% × 期限以内的本金）。
+      $A ledger loan：count=1，part=entry state=0 principal=300 perTurn=8 term=30 enacted=成交回合，eligible = min(300, floor(0.25 × 债务国总收入 × 30))。
+    2 信用利差（T13 的正常一半）：$A turn 后 $A ledger t1：金币比成交后多出 floor 的利差（0.1 × eligible / 30，零头记在 remainder）；
+      连过回合累计，期限结束时累计利差 = 0.1 × eligible。正常到期（期限用 5 回合，$A propose 300 8 5 的做法需要引擎接受短期限）：期限那一回合 count=0，part=units abilityOn=0。
+    3 违约（T13 的违约一半，T42）：新开一笔放贷（期限尽量长），过几回合，$A war debtor_war（债务国向安达尔宣战）。$A ledger war：
+      part=entry state=1，pool = floor(0.5 × perTurn × 剩余回合)，slice = ceil(pool / 5)，warBy = 债务国号；part=units combatUnits = abilityOn（全部战斗单位有全额追讨能力）。
+      DiplomacyDeclareWar 的行里第一个参数是债务国（宣战方）。
+      对照：安达尔自己宣战（$A war andar_war）不触发违约：state 仍 0 或条目核销，abilityOn=0；做在另一笔放贷上或新开一局。
+    4 追讨战力：$A cs 1（先对债务国和第三方宣战，之后不可撤销）：part=cs 里 ability=PROBE_CS 与 FORECLOSURE 的 aEff 比 none 高 5，对债务国和第三方都是——
+      正式能力不区分对手，这是数据层的已知限制（报告里的偏差）；ability=PROBE_CS_ENEMY 只在 case=enemy（站在债务国领土上）高 5，是跟着战争走的备选写法。part=verdict 汇总。
+      FORECLOSURE 这一行只在正式 mod 进了游戏时有。
+    5 掠夺返金：$A pillage_setup（把安达尔的战士放到债务国的有改良地块上），监听已装（$A listen），然后 $A ledger before_pillage、$A pillage、$A ledger after_pillage：
+      监听 part=event 有 GameEvents OnPillage（ctx=gp），参数是玩家号、单位号、是否改良、建筑类型；pool 少了 slice（区域或建筑劫掠少 2 × slice），金币多了同样的数；pool 用完后不再付。
+      没有 OnPillage 的行 = 这个事件不在 Gameplay 状态触发：正式脚本没有掠夺触发，报告写明。
+    6 和平：$A war peace（可能因最少战争回合数被拒，canPeace=false，先过回合）。$A ledger peace：count=0，part=units abilityOn=0，战斗力回落（再 $A cs）。
+    7 读档恢复（账本恢复，T13、T40 的实机一半）：在第 3 步之后 $A ledger before_save，然后存档：$T run InGame $R/mods/talronde-empire/tests/probes/x4_save.lua --timeout 30
+      （存成 TSODTL_X4，ls "$CIV6_USER_DIR/Saves/Single/" | grep TSODTL_X4 核对）。读档在主菜单做，游戏内读档会卡死：$T run InGame -e 'Events.UserConfirmedClose()'，等进程退出，
+      bash $R/tools/devbox_start.sh 到主菜单，$T run MainMenu $R/mods/talronde-empire/tests/probes/x4_load.lua --timeout 60，等 Lua.log 出现 OnLoadGameViewStateDone，按 Escape 过载入画面。
+      读档后 $A ledger after_load：count、每条 entry、abilityOn 与存档前相同；再过一回合，利差照常发放（remainder 接着走）。
+  与第 3 节的识别结果对照：若第 3 节判定「一次性金币成交后不可读」，本节第 1 步 eligible 与 principal 读不到，正式脚本不会记账：这时回报并停在第 3 节。
+
+7 要贴给统筹者的东西（逐条）
+
+  X11：part=bind（两个状态）、一次成交前后的 part=treasury、part=gold、part=deal、part=event 原文行；AI 能接受的数字；短期限是否被引擎接受；到期、宣战中止时协议是否消失与何时消失；
+       结论（impl-plan §5.1 X11 栏）：能识别的信息、不能识别的信息、推荐做法。
+  T41：buy 的对照与探针 offered / enabled / 购买成功、金币变化；roundtrip 与 vis 的读数；第 6 节含与不含秘银宝库的城的 offered。
+  T42 / T13：第 6 节每一步的 aled、acs、apl、awar 行；最后一条汇总：违约后追讨战力与违约金是否与上面的公式一致。
+
+8 已知限制（实机之前已知，不是未测项）
+
+  - 追讨战力是「违约未了结时安达尔所有战斗单位 +5」，数据层不能表达「只对债务国」；第 6 节第 4 步的读数给出实际效果，备选 PROBE_CS_ENEMY（敌境内 +5）是否更合适留给 Dylan。
+  - 本 harness 的区域购买用市中心当条件，正式条件是含秘银宝库的城；正式一半在第 6 节验。
+  - 驱动脚本里 propose 与 pillage 等动作是脚本调用，没有鼠标；成交与外交界面的行为以第 3 节 (a) 的真鼠标路径为准。

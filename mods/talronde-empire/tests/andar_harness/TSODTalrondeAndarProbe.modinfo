@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod id="99da448c-5353-4f1e-8ada-b40e033b359f" version="1">
+  <Properties>
+    <Name>[测试] 塔尔隆德 · 安达尔探针</Name>
+    <Teaser>只在跑 X11 与安达尔实机测试时启用。</Teaser>
+    <Description>测试用开关，正式游戏不要启用：放贷交易识别（X11）、金币买区域原型、全额追讨战力对照。数据只含探针用的购买修正与两个战力能力，不挂到任何特性；探针脚本用 AttachModifierByID 与 ChangeAbilityCount 按需启用。</Description>
+    <Authors>Xegnal</Authors>
+    <AffectsSavedGames>1</AffectsSavedGames>
+    <CompatibleVersions>2.0</CompatibleVersions>
+  </Properties>
+  <Dependencies>
+    <Mod id="4873eb62-8ccc-4574-b784-dda455e74e68" title="Expansion: Gathering Storm" />
+  </Dependencies>
+  <ActionCriteria>
+    <Criteria id="TsoDTL_AndarProbe_Expansion2">
+      <RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse>
+    </Criteria>
+  </ActionCriteria>
+  <InGameActions>
+    <UpdateDatabase id="TsoDTL_AndarProbe_Data" criteria="TsoDTL_AndarProbe_Expansion2">
+      <Properties>
+        <LoadOrder>19300</LoadOrder>
+      </Properties>
+      <File>TsoDTL_AndarProbe.sql</File>
+    </UpdateDatabase>
+    <UpdateText id="TsoDTL_AndarProbe_Text">
+      <Properties>
+        <LoadOrder>19310</LoadOrder>
+      </Properties>
+      <File>TsoDTL_AndarProbe_Text.sql</File>
+    </UpdateText>
+  </InGameActions>
+  <Files>
+    <File>TsoDTL_AndarProbe.sql</File>
+    <File>TsoDTL_AndarProbe_Text.sql</File>
+  </Files>
+</Mod>
