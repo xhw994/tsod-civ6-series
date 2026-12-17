@@ -29,19 +29,4 @@ VALUES
     ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_EGG_AUTO_ON_DESCRIPTION',        '已开启。每个回合开始，库存龙卵按首都、低人口城、宜居度较高的城的权重逐枚认领。点击关闭。'),
     ('en_US',      'LOC_TSOD_TALRONDE_EGG_AUTO_ON_DESCRIPTION',        'On. At the start of each turn, stocked eggs are claimed one by one, favoring the capital, low-population cities, and cities with more Amenities. Click to turn off.'),
     ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_EGG_AUTO_OFF_DESCRIPTION',       '已关闭。龙卵只在城市面板手动认领。点击开启自动分配。'),
-    ('en_US',      'LOC_TSOD_TALRONDE_EGG_AUTO_OFF_DESCRIPTION',       'Off. Eggs are claimed by hand from the City Panel. Click to turn on automatic assignment.'),
-
-    ('zh_Hans_CN', 'LOC_TRAIT_LEADER_TSOD_TALRONDE_ANDAR_NAME',          '安达尔'),
-    ('en_US',      'LOC_TRAIT_LEADER_TSOD_TALRONDE_ANDAR_NAME',          'Speaker Andar'),
-    ('zh_Hans_CN', 'LOC_TRAIT_LEADER_TSOD_TALRONDE_ANDAR_DESCRIPTION',   '安达尔的领袖能力。'),
-    ('en_US',      'LOC_TRAIT_LEADER_TSOD_TALRONDE_ANDAR_DESCRIPTION',   'Leader ability of Speaker Andar.'),
-
-    ('zh_Hans_CN', 'LOC_TRAIT_LEADER_TSOD_TALRONDE_HERAGOR_NAME',        '赫拉戈尔'),
-    ('en_US',      'LOC_TRAIT_LEADER_TSOD_TALRONDE_HERAGOR_NAME',        'Heragor'),
-    ('zh_Hans_CN', 'LOC_TRAIT_LEADER_TSOD_TALRONDE_HERAGOR_DESCRIPTION', '赫拉戈尔的领袖能力。'),
-    ('en_US',      'LOC_TRAIT_LEADER_TSOD_TALRONDE_HERAGOR_DESCRIPTION', 'Leader ability of Heragor.'),
-
-    ('zh_Hans_CN', 'LOC_TRAIT_LEADER_TSOD_TALRONDE_ENYA_NAME',           '恩雅'),
-    ('en_US',      'LOC_TRAIT_LEADER_TSOD_TALRONDE_ENYA_NAME',           'Enya'),
-    ('zh_Hans_CN', 'LOC_TRAIT_LEADER_TSOD_TALRONDE_ENYA_DESCRIPTION',    '恩雅的领袖能力。'),
-    ('en_US',      'LOC_TRAIT_LEADER_TSOD_TALRONDE_ENYA_DESCRIPTION',    'Leader ability of Enya.');
+    ('en_US',      'LOC_TSOD_TALRONDE_EGG_AUTO_OFF_DESCRIPTION',       'Off. Eggs are claimed by hand from the City Panel. Click to turn on automatic assignment.');

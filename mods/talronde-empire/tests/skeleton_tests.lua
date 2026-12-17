@@ -105,8 +105,14 @@ test('every identifier that names TSOD content carries TALRONDE', function()
         if path:match('%.sql$') then
             for literal in read(path):gmatch("'([%u%d_]+)'") do
                 if literal:find('TSOD', 1, true) then
-                    checked = checked + 1
-                    check(literal:find('TALRONDE', 1, true), path .. ': ' .. literal)
+                    -- Compat files name other series mods' own leaders and traits.
+                    local foreign = path:find('/Compat/', 1, true)
+                        and (literal:find('GAWAIN_CECIL', 1, true) or literal:find('ROSETTA_AUGUSTUS', 1, true)
+                            or literal:find('BELSETIA_MORNINGSTAR', 1, true))
+                    if not foreign then
+                        checked = checked + 1
+                        check(literal:find('TALRONDE', 1, true), path .. ': ' .. literal)
+                    end
                 end
             end
         end
