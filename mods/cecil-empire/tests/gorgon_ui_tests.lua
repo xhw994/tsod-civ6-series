@@ -43,7 +43,7 @@ local function InfoTable(aRows, sKey)
 end
 
 local function NewControl(sName)
-    local c = { name = sName, hidden = false, disabled = false, text = '', tip = nil, callbacks = {}, children = {}, moves = 0, sizeX = 0, calcs = 0 }
+    local c = { name = sName, hidden = false, disabled = false, text = '', tip = nil, callbacks = {}, children = {}, moves = 0, sizeX = 0, calcs = 0, sized = 0 }
     function c:GetID() return self.name end
     function c:SetHide(b) self.hidden = b end
     function c:IsHidden() return self.hidden end
@@ -55,6 +55,11 @@ local function NewControl(sName)
     function c:CalculateSize() self.calcs = self.calcs + 1 end
     function c:GetSizeX() return self.sizeX end
     function c:SetSizeX(x) self.sizeX = x end
+    function c:GetSizeY() return self.sizeY or 0 end
+    function c:SetSizeVal(x, y) self.sizeX, self.sizeY = x, y; self.sized = self.sized + 1 end
+    function c:GetOffsetX() return 0 end
+    function c:GetOffsetY() return 0 end
+    function c:GetParent() return self.parent end
     return c
 end
 
@@ -113,13 +118,15 @@ local function Setup(tOpts)
     World = { handlers = {}, luaHandlers = {}, raised = {}, sent = {}, pending = {}, printed = {}, sounds = {}, lookup = {}, units = {},
         turn = 10, turnActive = true, selected = nil, owners = {}, ctxHidden = true, input = nil, localPlayer = 0, errors = {} }
     Controls = setmetatable({}, { __index = function(t, k) local c = NewControl(k); rawset(t, k, c); return c end })
-    for _, sName in ipairs({ 'TsoDCE_GorgonGrid', 'TsoDCE_GorgonModal' }) do Controls[sName].hidden = true end
+    for _, sName in ipairs({ 'TsoDCE_GorgonGrid', 'Window', 'Dim' }) do Controls[sName].hidden = true end
     Controls.DawnBar.hidden = true
     ContextPtr = {
         LookUpControl = function(_, sPath) return World.lookup[sPath] end,
         SetHide = function(_, b) World.ctxHidden = b end,
         SetInputHandler = function(_, f) World.input = f end,
+        SetUpdate = function(_, f) World.update = f end,
     }
+    UIManager = { GetScreenSizeVal = function() return World.screenW or 1440, World.screenH or 900 end }
     Events = EventSet(World.handlers)
     LuaEvents = EventSet(World.luaHandlers)
     Mouse = { eLClick = 'click' }
@@ -250,6 +257,14 @@ local function Printed(sText)
     return false
 end
 
+local function CountPrinted(sText)
+    local n = 0
+    for _, s in ipairs(World.printed) do
+        if string.find(s, sText, 1, true) then n = n + 1 end
+    end
+    return n
+end
+
 local function LoadWithGorgon(tOpts)
     Setup(tOpts)
     Load()
@@ -314,8 +329,12 @@ check(Controls.TsoDCE_GorgonGrid.hidden == false, 'button: another player\'s sel
 
 -- Window: opening --------------------------------------------------------------------
 Click(Controls.TsoDCE_GorgonButton)
-check(Controls.TsoDCE_GorgonModal.hidden == false, 'open: the button opens the window')
-check(Controls.TsoDCE_GorgonModal.parent == World.screens, 'open: the window moves under PartialScreens')
+check(Controls.Window.hidden == false, 'open: the button opens the window')
+check(Controls.Window.parent == World.screens, 'open: the window moves under PartialScreens')
+check(Controls.Dim.hidden == false and Controls.Dim.parent == World.screens, 'open: the dim layer shows and moves under PartialScreens too')
+check(World.screens.children[#World.screens.children - 1] == Controls.Dim and World.screens.children[#World.screens.children] == Controls.Window,
+    'open: the dim layer moves first, so it is drawn behind the window')
+check(Controls.Dim.sizeX == 1440 and Controls.Dim.sizeY == 900, 'open: the dim layer gets the screen size as an explicit size')
 check(#World.sent == 0, 'open: opening sends nothing')
 check(Controls.Card1Name.text == 'LOC_ABILITY_TSOD_CE_GORGON_MOD_COMBAT_NAME' and Controls.Card3Desc.text == 'LOC_ABILITY_TSOD_CE_GORGON_MOD_FARM_DESC',
     'open: the cards carry the ability names and descriptions')
@@ -335,46 +354,106 @@ check(Controls.EngRailroad.disabled and Controls.EngReason.text == 'LOC_TSOD_CE_
     'open: engineering is closed with the reason while module 1 is fitted')
 check(World.sounds[#World.sounds] == 'CityStates_Panel_Open', 'open: the open sound plays')
 Click(Controls.TsoDCE_GorgonButton)
-check(Controls.TsoDCE_GorgonModal.moves == 1, 'open: the window is moved only the first time')
+check(Controls.Window.moves == 1 and Controls.Dim.moves == 1, 'open: the window and the dim layer are moved only the first time')
+
+-- Layout dump (Lua.log) ----------------------------------------------------------------
+check(Printed('layout first open, before the move Dim +0 id=Dim hidden=true'), 'layout: the first open dumps the dim layer before the move')
+check(Printed('layout open screen 1440x900 open=true'), 'layout: the open dump names the screen size')
+check(Printed('layout open Dim +0 id=Dim hidden=false size=1440x900 offset=0,0') and Printed('layout open Dim +1 id=PartialScreens'),
+    'layout: the dump lists the dim layer and its parent')
+check(Printed('layout open Window +0 id=Window hidden=false') and Printed('layout open Window +1 id=PartialScreens'), 'layout: the dump lists the window and its parent')
+for _, sName in ipairs({ 'Frame', 'CardStack', 'Card1', 'Card2', 'Card3', 'RuleLabel' }) do
+    check(Printed('layout open ' .. sName .. ' id=' .. sName .. ' hidden='), 'layout: the dump lists ' .. sName)
+end
+do
+    local nSettled = CountPrinted('layout settled screen')
+    World.update()
+    World.update()
+    check(CountPrinted('layout settled screen') == nSettled, 'layout: the settled dump waits for the third frame')
+    World.update()
+    check(CountPrinted('layout settled screen') == nSettled + 1, 'layout: the settled dump comes on the third frame')
+    World.update()
+    World.update()
+    check(CountPrinted('layout settled screen') == nSettled + 1, 'layout: the settled dump comes once per open')
+end
 
 -- Window: closing --------------------------------------------------------------------
 local function OpenAgain()
     Click(Controls.TsoDCE_GorgonButton)
-    return Controls.TsoDCE_GorgonModal.hidden == false
+    return Controls.Window.hidden == false
 end
 Click(Controls.CloseButton)
-check(Controls.TsoDCE_GorgonModal.hidden, 'close: the close button closes')
+check(Controls.Window.hidden, 'close: the close button closes')
 check(World.sounds[#World.sounds] == 'CityStates_Panel_Close', 'close: the close sound plays')
+check(Controls.Dim.hidden, 'close: the dim layer closes with the window')
+do
+    local nSettled = CountPrinted('layout settled screen')
+    OpenAgain()
+    World.update()
+    Click(Controls.CloseButton)
+    World.update()
+    World.update()
+    World.update()
+    check(CountPrinted('layout settled screen') == nSettled, 'layout: a window closed before the third frame logs no settled dump')
+end
+World.screenW, World.screenH = 1920, 1080
+OpenAgain()
+check(Controls.Dim.sizeX == 1920 and Controls.Dim.sizeY == 1080, 'open: the dim layer follows a changed screen size')
+Click(Controls.CloseButton)
+World.screenW, World.screenH = nil, nil
+do
+    local iSized = Controls.Dim.sized
+    local fSize = UIManager.GetScreenSizeVal
+    UIManager.GetScreenSizeVal = function() end
+    OpenAgain()
+    check(Controls.Dim.hidden == false and Controls.Dim.sized == iSized, 'open: without a screen size the dim layer keeps the size from the layout file')
+    Click(Controls.CloseButton)
+    UIManager.GetScreenSizeVal = fSize
+end
+do
+    local fOffset, fSizeY, fParent = Controls.Dim.GetOffsetX, Controls.Dim.GetSizeY, Controls.Window.GetParent
+    Controls.Dim.GetOffsetX = nil
+    Controls.Dim.GetSizeY = function() error('no height') end
+    Controls.Window.GetParent = function() error('no parent') end
+    local nWindow, nFrame = CountPrinted('layout open Window +'), CountPrinted('layout open Frame')
+    local bOk, bOpen = pcall(OpenAgain)
+    check(bOk and bOpen, 'layout: an unreadable control does not stop the window opening')
+    check(Printed('layout open Dim +0 id=Dim hidden=false size=1440x? offset=?,0'), 'layout: an unreadable value is dumped as a question mark')
+    check(CountPrinted('layout open Window +') == nWindow + 1, 'layout: an unreadable parent ends the chain')
+    check(CountPrinted('layout open Frame') == nFrame + 1, 'layout: the dump goes on after an unreadable control')
+    Click(Controls.CloseButton)
+    Controls.Dim.GetOffsetX, Controls.Dim.GetSizeY, Controls.Window.GetParent = fOffset, fSizeY, fParent
+end
 check(Escape() == false, 'close: Escape with the window shut is left to the game')
 OpenAgain()
-check(Escape() == true and Controls.TsoDCE_GorgonModal.hidden, 'close: Escape closes and is consumed')
+check(Escape() == true and Controls.Window.hidden, 'close: Escape closes and is consumed')
 OpenAgain()
-check(World.input({ GetMessageType = function() return 'down' end, GetKey = function() return 27 end }) == false and Controls.TsoDCE_GorgonModal.hidden == false,
+check(World.input({ GetMessageType = function() return 'down' end, GetKey = function() return 27 end }) == false and Controls.Window.hidden == false,
     'close: only the key-up of Escape counts')
-check(World.input({ GetMessageType = function() return 'up' end, GetKey = function() return 65 end }) == false and Controls.TsoDCE_GorgonModal.hidden == false,
+check(World.input({ GetMessageType = function() return 'up' end, GetKey = function() return 65 end }) == false and Controls.Window.hidden == false,
     'close: other keys pass through')
 Click(Controls.CloseButton)
 for _, sEvent in ipairs({ 'DiplomacyActionView_HideIngameUI', 'EndGameMenu_Shown', 'FullscreenMap_Shown', 'NaturalWonderPopup_Shown',
     'ProjectBuiltPopup_Shown', 'WonderBuiltPopup_Shown', 'PartialScreenHooks_OpenReportsList', 'PartialScreenHooks_OpenCityStates' }) do
     OpenAgain()
     FireLua(sEvent)
-    check(Controls.TsoDCE_GorgonModal.hidden, 'close: ' .. sEvent .. ' closes the window')
+    check(Controls.Window.hidden, 'close: ' .. sEvent .. ' closes the window')
 end
 OpenAgain()
 FireLua('PartialScreenHooks_CloseAllExcept', 'TsoDCE_GorgonModal')
-check(Controls.TsoDCE_GorgonModal.hidden == false, 'close: CloseAllExcept naming this window keeps it')
+check(Controls.Window.hidden == false, 'close: CloseAllExcept naming this window keeps it')
 FireLua('PartialScreenHooks_CloseAllExcept', 'Other')
-check(Controls.TsoDCE_GorgonModal.hidden, 'close: CloseAllExcept naming another screen closes it')
+check(Controls.Window.hidden, 'close: CloseAllExcept naming another screen closes it')
 OpenAgain()
 Fire('LocalPlayerTurnEnd')
-check(Controls.TsoDCE_GorgonModal.hidden, 'close: the end of the local turn closes it')
+check(Controls.Window.hidden, 'close: the end of the local turn closes it')
 OpenAgain()
 Fire('LocalPlayerChanged')
-check(Controls.TsoDCE_GorgonModal.hidden, 'close: a change of local player closes it')
+check(Controls.Window.hidden, 'close: a change of local player closes it')
 OpenAgain()
 uG.dead = true
 Fire('UnitRemovedFromMap', 0, 100)
-check(Controls.TsoDCE_GorgonModal.hidden, 'close: the unit being gone closes it')
+check(Controls.Window.hidden, 'close: the unit being gone closes it')
 uG.dead = nil
 
 -- Opening with another screen up asks the others to close ------------------------------
@@ -384,23 +463,41 @@ local iRaised = #World.raised
 OpenAgain()
 local bAsked = false
 for i = iRaised + 1, #World.raised do if World.raised[i] == 'PartialScreenHooks_CloseAllExcept' then bAsked = true end end
-check(bAsked and Controls.TsoDCE_GorgonModal.hidden == false, 'open: an open partial screen is asked to close, the window stays')
+check(bAsked and Controls.Window.hidden == false, 'open: an open partial screen is asked to close, the window stays')
 Click(Controls.CloseButton)
 World.lookup['/InGame/ReportsList'] = nil
 
 -- Opening needs a Gorgon selected -------------------------------------------------------
 Select(uWarrior)
 Click(Controls.TsoDCE_GorgonButton)
-check(Controls.TsoDCE_GorgonModal.hidden, 'open: with no Gorgon selected a click opens nothing')
+check(Controls.Window.hidden, 'open: with no Gorgon selected a click opens nothing')
 Select(uG)
 
 -- No PartialScreens container ------------------------------------------------------------
 do
     local u = LoadWithGorgon({ noScreens = true })
     Click(Controls.TsoDCE_GorgonButton)
-    check(Controls.TsoDCE_GorgonModal.hidden == false and Controls.TsoDCE_GorgonModal.moves == 0 and Printed('PartialScreens container not found'),
+    check(Controls.Window.hidden == false and Controls.Window.moves == 0 and Printed('PartialScreens container not found'),
         'no PartialScreens: the window opens in its own context and logs it')
+    check(Controls.Dim.hidden == false and Controls.Dim.moves == 0, 'no PartialScreens: the dim layer stays with the window')
     check(u ~= nil, 'no PartialScreens: setup')
+end
+
+-- Layout dump switched off ------------------------------------------------------------
+do
+    local f = assert(io.open(SCRIPT, 'rb'))
+    local sSource = f:read('*a')
+    f:close()
+    local iAt, iTo = sSource:find('local DEBUG_LAYOUT = true', 1, true)
+    check(iAt ~= nil, 'layout off: the switch is in the script')
+    Setup()
+    assert((loadstring or load)(sSource:sub(1, iAt - 1) .. 'local DEBUG_LAYOUT = false' .. sSource:sub(iTo + 1), '@' .. SCRIPT))()
+    Ready()
+    Select(NewUnit(0, 100, GORGON, 31, 15))
+    World.owners['31,15'] = 0
+    Click(Controls.TsoDCE_GorgonButton)
+    check(Controls.Window.hidden == false and Controls.Dim.hidden == false, 'layout off: the window still opens')
+    check(CountPrinted('layout') == 0 and World.update == nil, 'layout off: nothing is dumped and no update handler is registered')
 end
 
 -- Switching ---------------------------------------------------------------------------
@@ -639,7 +736,7 @@ uG = LoadWithGorgon()
 Click(Controls.TsoDCE_GorgonButton)
 World.localPlayer = 1
 Fire('LocalPlayerChanged')
-check(Controls.TsoDCE_GorgonModal.hidden and Controls.TsoDCE_GorgonGrid.hidden, 'hotseat: the other player sees neither the window nor the button')
+check(Controls.Window.hidden and Controls.TsoDCE_GorgonGrid.hidden, 'hotseat: the other player sees neither the window nor the button')
 
 io.write(string.format('%d passed, %d failed\n', passes, failures))
 os.exit(failures == 0 and 0 or 1)

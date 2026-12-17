@@ -11,6 +11,9 @@ local BASE_PANEL_PATH = '/InGame/UnitPanel/UnitPanelBaseContainer'
 local PANEL_PADDING = 18                -- the unit panel's own padding around its action row
 local PARTIAL_SCREENS_PATH = '/InGame/PartialScreens'
 local SCREEN_NAME = 'TsoDCE_GorgonModal'    -- the name given to PartialScreenHooks_CloseAllExcept
+local DEBUG_LAYOUT = true                -- dump the window layout into Lua.log at every open (set false to silence it)
+local LAYOUT_SETTLE_FRAMES = 3          -- the second dump comes this many frames after the open
+local LAYOUT_CHAIN_DEPTH = 8            -- parents listed above the dim layer and the window
 local FLEET_CAP = 12
 local DEFAULT_MODULE = 1
 
@@ -49,6 +52,7 @@ local m_iGorgonType = -1
 local m_iBoundUnit = nil                -- the unit the open window shows
 local m_bOpen = false
 local m_bWindowMoved = false
+local m_iLayoutFrames = 0               -- frames left until the settled layout dump
 local m_bButtonMoved = false
 local m_bShown = false                  -- the unit panel button as last laid out
 local m_bPending = false                -- a request is on its way; the buttons wait for the next change
@@ -355,6 +359,65 @@ local function RefreshDawnBar()
     end
 end
 
+-- The dim layer and the window show and hide together.
+local function SetWindowHidden(bHide)
+    Controls.Dim:SetHide(bHide)
+    Controls.Window:SetHide(bHide)
+end
+
+-- The dim layer covers the screen by an explicit size, not by the size of whichever container it sits in.
+local function FitDim()
+    local iWidth, iHeight = UIManager:GetScreenSizeVal()
+    if iWidth ~= nil and iHeight ~= nil and iWidth > 0 and iHeight > 0 then
+        Controls.Dim:SetSizeVal(iWidth, iHeight)
+    end
+end
+
+-- Layout dump: size, offset and hidden flag of the dim layer, the window and its main parts, and of the parents above the
+-- first two. Every read is guarded, so the dump can never break the window.
+local function Probe(pControl, sMethod)
+    local bFound, fMethod = pcall(function() return pControl[sMethod] end)
+    if not bFound or fMethod == nil then
+        return '?'
+    end
+    local bOk, vValue = pcall(fMethod, pControl)
+    return bOk and tostring(vValue) or '?'
+end
+
+local function Describe(pControl)
+    return 'id=' .. Probe(pControl, 'GetID') .. ' hidden=' .. Probe(pControl, 'IsHidden')
+        .. ' size=' .. Probe(pControl, 'GetSizeX') .. 'x' .. Probe(pControl, 'GetSizeY')
+        .. ' offset=' .. Probe(pControl, 'GetOffsetX') .. ',' .. Probe(pControl, 'GetOffsetY')
+end
+
+local function LogChain(sStage, sName, pControl)
+    local pCurrent = pControl
+    for iLevel = 0, LAYOUT_CHAIN_DEPTH do
+        if pCurrent == nil then
+            return
+        end
+        Log('layout ' .. sStage .. ' ' .. sName .. ' +' .. iLevel .. ' ' .. Describe(pCurrent))
+        local pChild = pCurrent
+        local bOk, pParent = pcall(function() return pChild:GetParent() end)
+        pCurrent = bOk and pParent or nil
+    end
+end
+
+local function LogLayout(sStage)
+    if not DEBUG_LAYOUT then
+        return
+    end
+    pcall(function()
+        local iWidth, iHeight = UIManager:GetScreenSizeVal()
+        Log('layout ' .. sStage .. ' screen ' .. tostring(iWidth) .. 'x' .. tostring(iHeight) .. ' open=' .. tostring(m_bOpen))
+        LogChain(sStage, 'Dim', Controls.Dim)
+        LogChain(sStage, 'Window', Controls.Window)
+        for _, sName in ipairs({ 'Frame', 'CardStack', 'Card1', 'Card2', 'Card3', 'RuleLabel' }) do
+            Log('layout ' .. sStage .. ' ' .. sName .. ' ' .. Describe(Controls[sName]))
+        end
+    end)
+end
+
 local function CloseWindow()
     if not m_bOpen then
         return
@@ -362,7 +425,7 @@ local function CloseWindow()
     m_bOpen = false
     m_iBoundUnit = nil
     m_bPending = false
-    Controls.TsoDCE_GorgonModal:SetHide(true)
+    SetWindowHidden(true)
     UI.PlaySound('CityStates_Panel_Close')
 end
 
@@ -403,10 +466,13 @@ local function OpenWindow()
         return
     end
     -- Under PartialScreens the window is hidden with the HUD during diplomacy and popups, as the official partial screens are.
+    -- The dim layer moves first, so that it is drawn behind the window.
     if not m_bWindowMoved then
         local pScreens = ContextPtr:LookUpControl(PARTIAL_SCREENS_PATH)
         if pScreens ~= nil then
-            Controls.TsoDCE_GorgonModal:ChangeParent(pScreens)
+            LogLayout('first open, before the move')
+            Controls.Dim:ChangeParent(pScreens)
+            Controls.Window:ChangeParent(pScreens)
             m_bWindowMoved = true
         else
             Log('PartialScreens container not found, the window stays in its own context')
@@ -418,9 +484,21 @@ local function OpenWindow()
     m_iBoundUnit = pUnit:GetID()
     m_bPending = false
     m_bOpen = true
-    Controls.TsoDCE_GorgonModal:SetHide(false)
-    UI.PlaySound('CityStates_Panel_Open')
+    FitDim()
     RefreshWindow()
+    SetWindowHidden(false)
+    UI.PlaySound('CityStates_Panel_Open')
+    LogLayout('open')
+    m_iLayoutFrames = DEBUG_LAYOUT and LAYOUT_SETTLE_FRAMES or 0
+end
+
+local function OnUpdate()
+    if m_iLayoutFrames > 0 then
+        m_iLayoutFrames = m_iLayoutFrames - 1
+        if m_iLayoutFrames == 0 and m_bOpen then
+            LogLayout('settled')
+        end
+    end
 end
 
 local function OnRefitClicked(iModule)
@@ -546,6 +624,9 @@ local function Initialize()
     m_iGorgonType = tUnit.Index
 
     ContextPtr:SetInputHandler(OnInput, true)
+    if DEBUG_LAYOUT then
+        ContextPtr:SetUpdate(OnUpdate)
+    end
     Controls.TsoDCE_GorgonButton:RegisterCallback(Mouse.eLClick, OpenWindow)
     Controls.CloseButton:RegisterCallback(Mouse.eLClick, CloseWindow)
     for iModule = 1, #MODULES do
