@@ -55,7 +55,24 @@ local function MakeGameInfo(tOpts)
             { UnitType = 'UNIT_BUILDER', Domain = 'DOMAIN_LAND' },
             { UnitType = 'UNIT_FIGHTER', Domain = 'DOMAIN_AIR', Combat = 50 },
             { UnitType = 'UNIT_TSOD_GORGON_PLATFORM', Domain = 'DOMAIN_LAND' },
+            { UnitType = 'UNIT_CATAPULT', Domain = 'DOMAIN_LAND', Combat = 25, Bombard = 40 },
+            { UnitType = 'UNIT_BIPLANE', Domain = 'DOMAIN_AIR', Combat = 60 },
         }, 'UnitType'),
+        TypeTags = InfoTable({
+            { Type = 'ABILITY_TSOD_CE_GORGON_MOD_COMBAT', Tag = 'CLASS_TSOD_GORGON_PLATFORM' },
+            { Type = 'ABILITY_TSOD_CE_GORGON_AURA_M1', Tag = 'CLASS_MELEE' },
+            { Type = 'ABILITY_TSOD_CE_GORGON_AURA_M1', Tag = 'CLASS_RANGED' },
+            { Type = 'ABILITY_TSOD_CE_GORGON_AURA_M1_AIR', Tag = 'CLASS_AIRCRAFT' },
+            { Type = 'ABILITY_TSOD_CE_GORGON_AURA_M2', Tag = 'CLASS_ALL_UNITS' },
+            { Type = 'UNIT_WARRIOR', Tag = 'CLASS_MELEE' },
+            { Type = 'UNIT_ARCHER', Tag = 'CLASS_RANGED' },
+            { Type = 'UNIT_FIGHTER', Tag = 'CLASS_AIRCRAFT' },
+            { Type = 'UNIT_BIPLANE', Tag = 'CLASS_AIRCRAFT' },
+            { Type = 'UNIT_CATAPULT', Tag = 'CLASS_SIEGE' },
+            { Type = 'UNIT_SETTLER', Tag = 'CLASS_CIVILIAN' },
+            { Type = 'UNIT_BUILDER', Tag = 'CLASS_CIVILIAN' },
+            { Type = 'UNIT_TSOD_GORGON_PLATFORM', Tag = 'CLASS_TSOD_GORGON_PLATFORM' },
+        }),
         Resources = InfoTable({
             { ResourceType = 'RESOURCE_IRON', ResourceClassType = 'RESOURCECLASS_STRATEGIC', PrereqTech = 'TECH_BRONZE_WORKING', Frequency = 10, SeaFrequency = 0 },
             { ResourceType = 'RESOURCE_COAL', ResourceClassType = 'RESOURCECLASS_STRATEGIC', PrereqTech = 'TECH_INDUSTRIALIZATION', Frequency = 10, SeaFrequency = 0 },
@@ -72,6 +89,7 @@ local function MakeGameInfo(tOpts)
         UnitAbilities = InfoTable({
             { UnitAbilityType = 'ABILITY_TSOD_CE_GORGON_MOD_COMBAT' }, { UnitAbilityType = 'ABILITY_TSOD_CE_GORGON_MOD_SUPPORT' },
             { UnitAbilityType = 'ABILITY_TSOD_CE_GORGON_MOD_FARM' }, { UnitAbilityType = 'ABILITY_TSOD_CE_GORGON_DAWN_LINKED' },
+            { UnitAbilityType = 'ABILITY_TSOD_CE_GORGON_AURA_M1' }, { UnitAbilityType = 'ABILITY_TSOD_CE_GORGON_AURA_M1_AIR' },
         }, 'UnitAbilityType'),
         Yields = InfoTable({ { YieldType = 'YIELD_FOOD' }, { YieldType = 'YIELD_PRODUCTION' } }, 'YieldType'),
         RequirementArguments = (not tOpts.noRequirementTable) and InfoTable(aReq) or nil,
@@ -269,7 +287,7 @@ local function AddCity(P, iID, x, y, iRadius)
 end
 
 local function NewUnit(P, sType, x, y, tProps)
-    local rec = { id = W.nextUnit, owner = P.id, type = GameInfo.Units[sType].Index, x = x, y = y, moves = 3, props = tProps or {}, abilities = {} }
+    local rec = { id = W.nextUnit, owner = P.id, type = GameInfo.Units[sType].Index, x = x, y = y, moves = 3, props = tProps or {}, abilities = {}, damage = 0, abilityCalls = 0 }
     W.nextUnit = W.nextUnit + 1
     local u = {}
     function u:GetID() return rec.id end
@@ -281,10 +299,15 @@ local function NewUnit(P, sType, x, y, tProps)
     function u:ChangeMovesRemaining(d) rec.moves = math.max(0, rec.moves + d) end
     function u:GetProperty(sKey) local v = rec.props[sKey]; if v == nil then return end; return v end
     function u:SetProperty(sKey, vValue) rec.props[sKey] = vValue end
+    function u:GetDamage() return rec.damage end
+    function u:ChangeDamage(d) rec.damage = rec.damage + d end
     function u:GetAbility()
         return {
             GetAbilityCount = function(_, sAbility) return rec.abilities[sAbility] or 0 end,
-            ChangeAbilityCount = function(_, sAbility, d) rec.abilities[sAbility] = (rec.abilities[sAbility] or 0) + d end,
+            ChangeAbilityCount = function(_, sAbility, d)
+                rec.abilities[sAbility] = (rec.abilities[sAbility] or 0) + d
+                rec.abilityCalls = rec.abilityCalls + 1
+            end,
         }
     end
     rec.obj = u
@@ -1092,6 +1115,236 @@ do
     Refresh(S)
     local t = ParsePreview(u:GetProperty('TSOD_CE_GORGON_PREVIEW'))
     check(t.M3_RATE == '100' and t.M3_FOOD == '3', 'preview: at dawn the rate is 100 and the credit is whole')
+end
+
+-- ================================================================ module 1 receivers and the aircraft heal
+local function AbilityOf(u, sAbility) return W.units[u:GetID()].abilities[sAbility] or 0 end
+local function BuffOf(u) return u:GetProperty('TSOD_CE_GORGON_M1_BUFF') end
+local function Land(u) return AbilityOf(u, 'ABILITY_TSOD_CE_GORGON_AURA_M1') end
+local function Air(u) return AbilityOf(u, 'ABILITY_TSOD_CE_GORGON_AURA_M1_AIR') end
+local function MoveTo(u, x, y)
+    W.units[u:GetID()].x, W.units[u:GetID()].y = x, y
+    Fire('Events.UnitMoveComplete', W.units[u:GetID()].owner, u:GetID(), x, y)
+end
+do
+    local S = Scene({})
+    local g = AddGorgon(S.P0, 7, 6, 1)
+    local inW = NewUnit(S.P0, 'UNIT_WARRIOR', 7, 5)
+    local inA = NewUnit(S.P0, 'UNIT_ARCHER', 8, 6)
+    local inF = NewUnit(S.P0, 'UNIT_FIGHTER', 7, 7)
+    local inC = NewUnit(S.P0, 'UNIT_CATAPULT', 6, 6)
+    local inB = NewUnit(S.P0, 'UNIT_BUILDER', 6, 5)
+    local out = NewUnit(S.P0, 'UNIT_WARRIOR', 12, 6)
+    local foreign = NewUnit(S.P1, 'UNIT_WARRIOR', 6, 7)
+    Refresh(S)
+    check(Land(inW) == 1 and Land(inA) == 1 and BuffOf(inW) == 1 and BuffOf(inA) == 1, 'receivers: melee and ranged units inside the module 1 aura get the land ability and M1_BUFF=1')
+    check(Air(inF) == 1 and Land(inF) == 0 and BuffOf(inF) == 1, 'receivers: an aircraft gets the air ability only')
+    check(Land(inC) == 0 and Air(inC) == 0 and BuffOf(inC) == nil, 'receivers: a siege unit (no receiver tag) gets nothing')
+    check(Land(inB) == 0 and BuffOf(inB) == nil, 'receivers: a civilian gets nothing')
+    check(Land(out) == 0 and BuffOf(out) == nil, 'receivers: a unit outside the aura gets nothing')
+    check(Land(foreign) == 0 and BuffOf(foreign) == nil, 'receivers: a unit of another player in the aura gets nothing')
+    check(Land(g) == 0 and Air(g) == 0, 'receivers: the platform itself carries none of the receiver tags')
+    check(S.api.GetBreakdown(0).buffs == 3, 'receivers: the breakdown counts the units with the buff on (' .. tostring(S.api.GetBreakdown(0).buffs) .. ')')
+
+    -- repeating a pass adds and removes nothing
+    local iCalls = W.units[inW:GetID()].abilityCalls
+    for i = 1, 3 do Refresh(S) end
+    Publish()
+    check(Land(inW) == 1 and W.units[inW:GetID()].abilityCalls == iCalls, 'receivers: repeated passes never add the ability twice')
+
+    -- moves go through the light path: no full pass, applied at publish-complete
+    local iPasses = W.passes[0]
+    MoveTo(inW, 12, 7)
+    check(Land(inW) == 1, 'receivers: nothing changes before the publish-complete flush')
+    Publish()
+    check(Land(inW) == 0 and BuffOf(inW) == 0, 'receivers: a unit that left the aura loses the ability at the flush and M1_BUFF reads 0')
+    check(W.passes[0] == iPasses, 'receivers: a unit move runs no full pass')
+    MoveTo(out, 8, 5)
+    MoveTo(out, 7, 5)
+    Publish()
+    check(Land(out) == 1 and BuffOf(out) == 1 and W.passes[0] == iPasses, 'receivers: a unit that walked into the aura gets the ability, one flush for two moves')
+    local iAdded = W.units[out:GetID()].abilityCalls
+    MoveTo(out, 6, 5)
+    Publish()
+    check(Land(out) == 1 and W.units[out:GetID()].abilityCalls == iAdded, 'receivers: moving inside the aura changes nothing')
+
+    -- a new unit built inside the aura
+    local fresh = NewUnit(S.P0, 'UNIT_ARCHER', 6, 7)
+    Fire('GameEvents.UnitAddedToMap', 0, fresh:GetID())
+    Publish()
+    check(Land(fresh) == 1 and BuffOf(fresh) == 1 and W.passes[0] == iPasses, 'receivers: a unit that appears inside the aura gets the ability at the flush')
+
+    -- a move by a unit of a player with no platform does nothing
+    local iLists = W.listCalls[1] or 0
+    MoveTo(foreign, 12, 12)
+    Publish()
+    check((W.listCalls[1] or 0) == iLists, 'receivers: a move by a player without a platform costs nothing')
+
+    -- the platform switches module: everything goes off, and back on
+    check(S.api.TrySwitch(0, g:GetID(), 2), 'receivers: setup, switching to module 2')
+    check(Land(inA) == 0 and Air(inF) == 0 and BuffOf(inA) == 0 and BuffOf(inF) == 0 and Land(fresh) == 0, 'receivers: switching away from module 1 turns every receiver off in the same call')
+    W.units[g:GetID()].moves = 3
+    check(S.api.TrySwitch(0, g:GetID(), 1), 'receivers: setup, switching back to module 1')
+    check(Land(inA) == 1 and Air(inF) == 1 and BuffOf(inA) == 1, 'receivers: switching back turns them on')
+
+    -- the platform moves: the aura follows
+    W.units[g:GetID()].x, W.units[g:GetID()].y = 12, 6
+    Fire('Events.UnitMoveComplete', 0, g:GetID(), 12, 6)
+    Publish()
+    check(Land(inA) == 0 and Land(out) == 0 and Land(inW) == 1, 'receivers: when the platform moves the receivers follow it (the unit at 12,7 is inside now)')
+    W.units[g:GetID()].x, W.units[g:GetID()].y = 7, 6
+
+    -- the platform is destroyed
+    Refresh(S)
+    check(Land(inA) == 1, 'receivers: setup, back in the old place')
+    W.units[g:GetID()] = nil
+    Fire('Events.UnitRemovedFromMap', 0, g:GetID())
+    Publish()
+    check(Land(inA) == 0 and Air(inF) == 0 and BuffOf(inA) == 0 and BuffOf(inF) == 0 and Land(fresh) == 0, 'receivers: when the last platform is destroyed every receiver goes off')
+    local iBefore = W.units[inA:GetID()].abilityCalls
+    MoveTo(inA, 7, 5)
+    Publish()
+    check(Land(inA) == 0 and W.units[inA:GetID()].abilityCalls == iBefore, 'receivers: afterwards moves cost nothing and change nothing')
+    check(not LogHas('failed'), 'receivers: no failure on the way')
+end
+do
+    -- two platforms: a unit stays buffed while any module 1 platform covers it; module 2 platforms do not count
+    local S = Scene({})
+    local g1 = AddGorgon(S.P0, 7, 6, 1)
+    local g2 = AddGorgon(S.P0, 12, 6, 1)
+    local g3 = AddGorgon(S.P0, 9, 9, 2)
+    local u1 = NewUnit(S.P0, 'UNIT_WARRIOR', 12, 7)
+    local u3 = NewUnit(S.P0, 'UNIT_WARRIOR', 9, 8)
+    Refresh(S)
+    check(Land(u1) == 1 and Land(u3) == 0, 'receivers: any module 1 platform covers a unit, a module 2 platform does not')
+    W.units[g1:GetID()].x = 3
+    Fire('Events.UnitMoveComplete', 0, g1:GetID(), 3, 6)
+    Publish()
+    check(Land(u1) == 1, 'receivers: a unit still covered by the other platform keeps its ability')
+    W.units[g2:GetID()] = nil
+    Fire('Events.UnitRemovedFromMap', 0, g2:GetID())
+    Publish()
+    check(Land(u1) == 0 and BuffOf(u1) == 0, 'receivers: when the second platform goes too, the unit loses it')
+end
+do
+    -- the reach follows the dawn radius
+    local S = Scene({})
+    AddGorgon(S.P0, 7, 6, 1)
+    local near = NewUnit(S.P0, 'UNIT_WARRIOR', 8, 6)
+    local far = NewUnit(S.P0, 'UNIT_WARRIOR', 9, 6)
+    Refresh(S)
+    check(Land(near) == 1 and Land(far) == 0, 'receivers: without dawn the reach is one plot')
+    S.P0.props.TSOD_CE_GORGON_DAWN = 1
+    Refresh(S)
+    check(Land(far) == 1, 'receivers: at dawn the reach is two plots')
+    S.P0.props.TSOD_CE_GORGON_DAWN = 0
+    Refresh(S)
+    check(Land(far) == 0 and Land(near) == 1 and BuffOf(far) == 0, 'receivers: and back to one plot')
+end
+do
+    -- the AI owner gets the same
+    local S = Scene({})
+    AddGorgon(S.P1, 17, 6, 1)
+    local u = NewUnit(S.P1, 'UNIT_WARRIOR', 17, 7)
+    local mine = NewUnit(S.P0, 'UNIT_WARRIOR', 17, 5)
+    Fire('GameEvents.UnitAddedToMap', 1, 100)
+    Publish()
+    Fire('GameEvents.PlayerTurnStarted', 1)
+    check(Land(u) == 1 and Land(mine) == 0, 'receivers: an AI platform buffs its own units and nobody else\'s')
+end
+do
+    -- a saved game: the state in the engine and in the properties is picked up again after loading
+    local S = Scene({})
+    local g = AddGorgon(S.P0, 7, 6, 1)
+    local w = NewUnit(S.P0, 'UNIT_WARRIOR', 7, 5)
+    local f = NewUnit(S.P0, 'UNIT_FIGHTER', 7, 7)
+    local stay = NewUnit(S.P0, 'UNIT_WARRIOR', 8, 6)
+    local gone = NewUnit(S.P0, 'UNIT_WARRIOR', 12, 6)
+    Refresh(S)
+    local function Reload()
+        W.handlers = {}
+        ExposedMembers = {}
+        dofile(SCRIPT)
+        S.api = ExposedMembers.TsoDCE_Gorgon
+    end
+    -- 1. everything was saved as it stands
+    local iCalls = W.units[w:GetID()].abilityCalls
+    Reload()
+    Publish()
+    check(Land(w) == 1 and Air(f) == 1 and W.units[w:GetID()].abilityCalls == iCalls, 'load: a saved state is accepted as it is, nothing added twice')
+    -- 2. the abilities were not saved with the properties
+    W.units[w:GetID()].abilities, W.units[f:GetID()].abilities = {}, {}
+    Reload()
+    Publish()
+    check(Land(w) == 1 and Air(f) == 1, 'load: abilities missing from the save are restored from the position')
+    -- 3. the platform was in another module in the save, the units still hold the ability
+    W.units[g:GetID()].props.TSOD_CE_GORGON_MOD = 2
+    Reload()
+    Publish()
+    check(Land(w) == 0 and Air(f) == 0 and BuffOf(w) == 0, 'load: a platform in module 2 turns the receivers off after loading')
+    -- 4. the platform is gone from the save, the units still hold the ability
+    W.units[g:GetID()].props.TSOD_CE_GORGON_MOD = 1
+    Refresh(S)
+    check(Land(w) == 1, 'load: setup, receivers on again')
+    W.units[g:GetID()] = nil
+    Reload()
+    Publish()
+    check(Land(w) == 0 and Land(stay) == 0 and Air(f) == 0, 'load: no platform left and every receiver off after loading')
+end
+
+-- aircraft heal
+do
+    local S = Scene({})
+    local g = AddGorgon(S.P0, 7, 6, 1)
+    local hurt = NewUnit(S.P0, 'UNIT_FIGHTER', 7, 7); W.units[hurt:GetID()].damage = 60
+    local scratch = NewUnit(S.P0, 'UNIT_BIPLANE', 8, 6); W.units[scratch:GetID()].damage = 4
+    local whole = NewUnit(S.P0, 'UNIT_FIGHTER', 7, 5)
+    local outside = NewUnit(S.P0, 'UNIT_FIGHTER', 12, 6); W.units[outside:GetID()].damage = 60
+    local walker = NewUnit(S.P0, 'UNIT_WARRIOR', 6, 5); W.units[walker:GetID()].damage = 50
+    local enemy = NewUnit(S.P1, 'UNIT_FIGHTER', 6, 7); W.units[enemy:GetID()].damage = 60
+    local onGorgon = NewUnit(S.P0, 'UNIT_FIGHTER', 7, 6); W.units[onGorgon:GetID()].damage = 30
+    Refresh(S)
+    check(W.units[hurt:GetID()].damage == 60, 'heal: a pass alone does not heal')
+    Fire('GameEvents.PlayerTurnStarted', 1)
+    check(W.units[hurt:GetID()].damage == 60, 'heal: another player\'s turn start heals nothing of mine')
+    Fire('GameEvents.PlayerTurnStarted', 0)
+    check(W.units[hurt:GetID()].damage == 50, 'heal: a damaged aircraft in the aura regains 10 at its owner\'s turn start')
+    check(W.units[scratch:GetID()].damage == 0, 'heal: the damage never goes below 0 (4 -> 0)')
+    check(W.units[whole:GetID()].damage == 0, 'heal: an undamaged aircraft is left alone')
+    check(W.units[outside:GetID()].damage == 60, 'heal: an aircraft outside the aura is not healed')
+    check(W.units[walker:GetID()].damage == 50, 'heal: a land unit is not healed')
+    check(W.units[enemy:GetID()].damage == 60, 'heal: another player\'s aircraft in the aura is not healed')
+    check(W.units[onGorgon:GetID()].damage == 20, 'heal: an aircraft based on the platform\'s own plot is healed')
+    check(LogHas('3 aircraft inside a module 1 aura healed 24 damage'), 'heal: the log line carries the count and the total')
+    local iLines = 0
+    for _, sLine in ipairs(W.log) do if sLine:find('aircraft inside a module 1 aura healed', 1, true) then iLines = iLines + 1 end end
+    check(iLines == 1, 'heal: exactly one line per turn start (' .. iLines .. ')')
+    for i = 1, 6 do Fire('GameEvents.PlayerTurnStarted', 0) end
+    check(W.units[hurt:GetID()].damage == 0 and W.units[onGorgon:GetID()].damage == 0, 'heal: repeated turns heal to 0 and stop there')
+    -- module 2 heals no aircraft
+    W.units[hurt:GetID()].damage = 40
+    S.api.TrySwitch(0, g:GetID(), 2)
+    Fire('GameEvents.PlayerTurnStarted', 0)
+    check(W.units[hurt:GetID()].damage == 40, 'heal: a module 2 platform gives no aircraft heal')
+    W.units[g:GetID()].moves = 3
+    S.api.TrySwitch(0, g:GetID(), 1)
+    W.units[g:GetID()].moves = 3
+    -- dawn: the aura reaches two plots
+    W.units[outside:GetID()].x, W.units[outside:GetID()].y = 9, 6
+    W.units[outside:GetID()].damage = 20
+    Fire('GameEvents.PlayerTurnStarted', 0)
+    check(W.units[outside:GetID()].damage == 20, 'heal: two plots away is outside the aura without dawn')
+    S.P0.props.TSOD_CE_GORGON_DAWN = 1
+    Fire('GameEvents.PlayerTurnStarted', 0)
+    check(W.units[outside:GetID()].damage == 10, 'heal: at dawn two plots away is inside')
+    check(not LogHas('failed'), 'heal: no failure on the way')
+end
+do
+    -- no platform at all: the turn start touches no unit
+    local S = Scene({})
+    local f = NewUnit(S.P0, 'UNIT_FIGHTER', 7, 7); W.units[f:GetID()].damage = 60
+    Fire('GameEvents.PlayerTurnStarted', 0)
+    check(W.units[f:GetID()].damage == 60 and BuffOf(f) == nil and Air(f) == 0, 'heal: without a platform nothing is healed or buffed')
 end
 
 -- ================================================================ turn start path
