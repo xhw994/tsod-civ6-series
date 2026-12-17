@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod id="af4aef99-c55b-478f-b4df-67bf76361c76" version="1">
+  <Properties>
+    <Name>[测试] 塔尔隆德 · 恩雅旅游与领土探针</Name>
+    <Teaser>只在跑恩雅（#77）探针时与塔尔隆德主包一起启用。</Teaser>
+    <Description>测试用开关，正式游戏不要启用：只定义基础旅游、旅游百分比、按地块属性开关的旅游百分比与宜居度的测试修正，不挂到任何特性；探针脚本用 AttachModifierByID 按需挂载。</Description>
+    <Authors>Xegnal</Authors>
+    <AffectsSavedGames>1</AffectsSavedGames>
+    <CompatibleVersions>2.0</CompatibleVersions>
+  </Properties>
+  <Dependencies>
+    <Mod id="4873eb62-8ccc-4574-b784-dda455e74e68" title="Expansion: Gathering Storm" />
+  </Dependencies>
+  <ActionCriteria>
+    <Criteria id="TsoDTL_EnyaProbe_Expansion2">
+      <RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse>
+    </Criteria>
+  </ActionCriteria>
+  <InGameActions>
+    <UpdateDatabase id="TsoDTL_EnyaProbe_Data" criteria="TsoDTL_EnyaProbe_Expansion2">
+      <Properties>
+        <LoadOrder>19200</LoadOrder>
+      </Properties>
+      <File>TsoDTL_EnyaProbe.sql</File>
+    </UpdateDatabase>
+  </InGameActions>
+  <Files>
+    <File>TsoDTL_EnyaProbe.sql</File>
+  </Files>
+</Mod>

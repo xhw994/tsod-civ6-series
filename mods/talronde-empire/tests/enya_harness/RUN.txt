@@ -1,0 +1,156 @@
+塔尔隆德 · 恩雅探针 harness：旅游修正作用对象、圣所仰望账本、永恒大屏障、雪地冻土与魅力、成年礼屏蔽（#77，impl-plan §4.3 WP7，T15、T20、T45、T46）
+
+名称       [测试] 塔尔隆德 · 恩雅旅游与领土探针（TSODTalrondeEnyaProbe），永不发布
+GUID       af4aef99-c55b-478f-b4df-67bf76361c76（uuid4，已在仓库里查过，与 ids.md §1、series-map.md §1 和其它 harness 的 GUID 不重复）
+做法       impl-plan §0.4：主包走做法甲（临时 modinfo，读真正的恩雅特性），harness 走做法乙（手写 modinfo，风云变幻依赖，criteria TsoDTL_EnyaProbe_Expansion2，AffectsSavedGames = 1）；
+           两者同开：modgroup_extra.py 一次收两个 GUID（devbox_modgroup.py 的 --also 只收一个）。
+进游戏的文件  TSODTalrondeEnyaProbe.modinfo、TsoDTL_EnyaProbe.sql（一个内容文件加 modinfo）
+探针脚本   ../probes/enya_setup.lua（Gameplay：造局面与开关）、enya_read.lua（InGame：旅游、游客、城市文化与旅游、账本位）、enya_cold.lua（雪地冻土产出与魅力）、
+           enya_shield.lua（Gameplay：战力预览与回血）、enya_projects.lua（InGame：项目列表）、enya_endturn.lua（过回合，rite_endturn.lua 的副本）。
+           每个文件头写了状态、前置、运行命令、判据与输出行。开局造首都复用 ../probes/x0_found_capitals.lua（start_game.sh 调用）。
+驱动脚本   drive/enya_drive.sh（阶段：world、projects、tourism、sanct、cold、shield、sample、all）；drive/start_game.sh、common.sh、modgroup_extra.py
+桩干跑     dryrun/enya_dryrun.lua（luajit，从 mod 根目录 mods/talronde-empire 运行，75 项检查，含用桩调试端口跑全部阶段和两个负对照）、dryrun/stub_env.lua、dryrun/standin_tuner.sh
+数据       所有 ID 含 TALRONDE（TSOD_TALRONDE_ENYA_PROBE_*、REQ_/REQSET_TSOD_TALRONDE_ENYA_PROBE_*）；harness 不挂到任何特性，修正由探针用 AttachModifierByID 挂，挂上后摘不掉：
+             PROBE_BASE_TOURISM  每座城市中心 +40 旅游（MODIFIER_PLAYER_DISTRICTS_ADJUST_TOURISM_CHANGE，条件：区域是市中心）：给每位玩家同一个可量的底数
+             PROBE_PCT_25        玩家自己外出旅游 +25%（MODIFIER_PLAYER_ADJUST_TOURISM，无条件）：单向问题的无门控对照，只挂给一位外国玩家
+             PROBE_GATE_PCT      同样 +25%，用 COUNT_ATLEAST 数玩家的区域，区域条件 = 市中心上的地块属性 TSOD_TALRONDE_ENYA_PROBE_GATE >= 1（正式分部账本的写法，挂在玩家上而不是领袖特性上）
+             PROBE_AMENITY_10    城市 +10 宜居度（一次性），作圣所仰望的溢出来源
+           LoadOrder 19200，只用官方表，与主包同开时互不冲突。
+
+────────────────────────────────────────────────────────────
+0 前置与变量（仓库根目录下执行，R 是仓库根）
+
+  . ~/.civ6env
+  R=~/Workspace/tsod-civ6-series
+  T="python3 $R/vendor/civ6-modding-suite/scripts/check/tuner_client.py"
+  D="$CIV6_USER_DIR/Mods/TSODTalrondeEnyaProbe"
+  GUID=af4aef99-c55b-478f-b4df-67bf76361c76
+  MAIN=b2076a79-a97c-4a10-9bf3-f3249ae961fd              # 塔尔隆德主包（TSODTalrondeEmpire）
+  H=$R/mods/talronde-empire/tests/enya_harness
+
+- 开游戏前 ps -eo comm | grep CivilizationVI；有进程在跑就不开。Steam 离线，同一时刻一局。
+- UserOptions.txt 的 TutorialLevel 改 -1（测完改回 1），否则顾问弹窗卡回合。
+- 调试端口 4318 同时只接受一个客户端：先停掉其它 tuner_client 与后台过回合脚本。
+- 读档会卡死：本 harness 的实验都不读档，出问题就关游戏重开。
+- Lua.log 只在游戏关着时才能清空；驱动脚本开头记下日志行数，只看之后写的行。测完立刻摘原文行（下次启动游戏就被覆盖）。
+- 游戏属性（Game:SetProperty）是探针之间的共享状态：TSODTL_ENYA_P（恩雅的玩家号）、_F（外国大国号，逗号分隔）、_CMD、_A1、_A2（setup 的命令与参数）、_LABEL（读数标签）、
+  _SH（shield 的命令）、_U_in / _U_out / _U_foreign（shield 的单位号）、_COLDCITY、_SAMPLES（cold 的城市与样本地块）、_BASE_<玩家>、_PCT_<玩家>、_GATE_<玩家>、_AMEN_<城>（挂载防重复）。
+  每局先跑一次 world 阶段（别的阶段会自己跑）。每个实验都改变这一局（挂修正、造城、造单位、宣战），修正挂上后无法摘除：五个阶段同一局可以连做，顺序见 §2。
+- 默认槽位：0 = 恩雅（人类）、1 = 安达尔（成年礼对照：同一文明的另一位领袖）、2 = 维多利亚、3 = 罗斯福（外国）。槽 0 是人类，其余是 AI；回合由 enya_endturn.lua 推进，其余全由探针驱动。
+
+1 部署（游戏关着）
+
+  主包（做法甲，impl-plan §0.4）：在新建临时目录 W 里放 tools/gen_civ6proj.py 的副本和 src/ 的副本，只在副本里生成 .civ6proj，再
+    python3 $R/tools/scratch_modinfo.py $W/src/TSODTalrondeEmpire.civ6proj --out $X       # $X 新建空目录，不在 Mods/ 里
+    mkdir -p "$CIV6_USER_DIR/Mods/TSODTalrondeEmpire" && cp -r $X/. "$CIV6_USER_DIR/Mods/TSODTalrondeEmpire/"
+  harness：
+    mkdir -p "$D" && cp $H/{TSODTalrondeEnyaProbe.modinfo,TsoDTL_EnyaProbe.sql} "$D/"
+  bash $R/tools/devbox_start.sh                              # 到主菜单，游戏扫描 Mods 入库
+  $T run MainMenu -e 'Events.UserConfirmedClose()'           # 关游戏
+  python3 $H/drive/modgroup_extra.py "$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Mods.sqlite" $MAIN $GUID
+  modinfo、SQL 改过就要关游戏、重新拷贝、重新启动（游戏只在启动时读 .modinfo）。
+
+2 开局与顺序
+
+    bash $H/drive/start_game.sh MAPSIZE_SMALL LEADER_TSOD_TALRONDE_ENYA LEADER_TSOD_TALRONDE_ANDAR LEADER_VICTORIA LEADER_T_ROOSEVELT
+
+  盘古小图，标准速度，四位主要玩家；start_game.sh 在载入画面按 Escape 并给每位玩家建首都。
+  开局后先确认两个包都在：
+    $T run GameCore_Tuner -e 'print(GameInfo.Modifiers["TSOD_TALRONDE_ENYA_PROBE_BASE_TOURISM"] ~= nil, GameInfo.Modifiers["TSOD_TALRONDE_ENYA_SANCT_TOURISM_0"] ~= nil)'    # 期望 true true
+  任何一个是 false：false 在前 = harness 没进分组；false 在后 = 主包没进分组或不含 #77 的文件。
+  推荐顺序（同一局）：bash $H/drive/enya_drive.sh all，等于 projects → tourism → sanct → cold → shield（shield 会宣战，所以放最后）。每个阶段也可以单独跑：
+    bash $H/drive/enya_drive.sh projects|tourism|sanct|cold|shield|sample
+  过回合：drive/common.sh 的 pass_turn 调 enya_endturn.lua 并核对回合数；被顾问弹窗卡住时 DISMISS=1 会在重试之间点一次顾问「确定」（880,288，devbox.md「挂机被弹窗卡住」），默认不点。
+  其它弹窗（外交初见、尤里卡）按 devbox.md 用鼠标点掉。
+  每个阶段结束打印 verdict 行：ok=true 读到了期望值；ok=false 没读到（读数写进报告，不要改判据）；unknown=true 读数本身失败（nomethod、ERR、没有行），这一行什么也没证明。
+  阶段脚本退出码 0 = 没有 ok=false。
+
+3 旅游修正作用对象（WP7 先做的最小探针，T15）
+
+  问题：EFFECT_ADJUST_PLAYER_TOURISM（正式文件里的 MODIFIER_PLAYER_ADJUST_TOURISM）是否只让「所有者外出的旅游」按百分比变化，不影响别国对所有者的旅游；
+  它能否「按有分部的外国」选对象；配合分部数量的位账本（Core/TsoDTL_Enya.sql 的 BRANCH_0..4）挂在领袖特性上是否按地块属性生效、开关两个方向都对。
+  bash $H/drive/enya_drive.sh tourism
+    a   基线：给每位玩家挂 PROBE_BASE_TOURISM（每城 +40），读 a0（立即）、过 1 回合读 a1。期望每人 tourism = 40 × 城数，a0 = a1。
+    b   无门控对照：只给外国玩家 1 挂 PROBE_PCT_25，读 b0（立即）、过 1 回合读 b1。
+        判据：玩家 1 的 tourism 比 a1 高 25%（verdict b_pct_acts_on_owner_player_1），其余玩家（含恩雅）不变（b_pct_leaves_player_*）。
+        游客表（tourists 行）：每一对 (visiting a, from b) 的每回合新增游客，withPct 与 base 之比：from = 1 的所有 a 为 1.25，其余为 1.00 =
+          这个修正放大该玩家对所有国家的外出旅游（它选不了对象），别国对它的旅游不变（visiting=1 from=其他 为 1.00）。
+        两种结果都要如实报告：比值只对 from=1 变 = 单向（外出方向）成立；visiting=1 from=其他 也变 = 修正不是单向，设计要改。
+    c   分部账本（领袖特性挂的正式修正）：bits 25 把 BRANCH_0..4 直接写在恩雅首都的市中心地块，读 c0（立即）；bits 0 读 c1（回到基线，开关的反方向）；
+        再用脚本链：nations N 把 TSOD_TALRONDE_BRANCH_NATIONS 设为外国数（Mithril.lua 平时写它），过 1 回合，Enya.lua 在回合开始写位，读 c2（期望恩雅 +25%）；
+        nations 1 过 1 回合读 c3（期望 +round(25 / 外国数) %，三个外国时 +8%）；nations 0 读 c4（回到基线）。
+        判据：c_digits_on_enya_percent、c_digits_off_back_to_base、c_digits_leave_foreign_player_*、c_script_*。
+        c0 读到 0 而 c2 读到 25 = 修正在写入后要等到回合开始才重算（立即读数无效），不是设计错误；c2 也读 0 = 领袖特性挂的 COUNT_ATLEAST 位账本不生效，转看 d。
+    d   对照：给外国玩家 2 挂 PROBE_GATE_PCT（挂在玩家上，同款门控），gate 写地块属性 1 / 0，读 d0、d1、d2。
+        c 失败而 d 通过 = 门控写法可用、领袖特性挂载不行（备选：由 Enya.lua 在 PlayerTurnStarted 里用 Player:AttachModifierByID 挂，Gameplay 只挂修正，T15 允许）；
+        c、d 都失败 = COUNT_ATLEAST 加地块属性在玩家级修正上不可用，位账本要换（备选：每城用 DISTRICTS_ADJUST_TOURISM_CHANGE 的固定值账本，量级由脚本按模型估，读数仍在 UI 校对）。
+        只有读数能定，不要凭判断先改正式文件。
+    e   不需要开放边境和商路（T46）：part=pair 的 openBorders 为 false 且 routes 为 0 时，foreign visiting from=enya 的 touristsFrom 仍大于 0（verdict e_*）。
+        openBorders 在 Gameplay 对象上没有，UI 里 nomethod 时这一项写「读不到」，并另用 Lua.log 的外交屏幕或截图补证。
+  量级对照（T15，balance-analysis.md §5.8）：bash $H/drive/enya_drive.sh sample（TURNS=20 SAMPLES=9 之类，另开一局挂机）每隔 TURNS 回合打印一行 T15：
+    恩雅旅游、其余大国旅游的中位数、两者之比（§5.8 的「对中位数」列：第 81 回合 12%，第 120 回合 39%，第 180 回合 83%）、有溢出的城数（§5.8 的欣喜若狂城列：1/3/7 座）、圣所数值总和。
+    这个比较要靠游戏自己长出来的局面，本 harness 的小场景只验证算术：每溢出点 3，分部覆盖线性、满覆盖 25%。比较结果写进 test-log，不改参数（参数由 #77 之外的人定）。
+
+4 圣所仰望（T45 的实机一半）
+
+  bash $H/drive/enya_drive.sh sanct
+    首都 +10 宜居度（PROBE_AMENITY_10）；过 1 回合，Enya.lua 把 3 × 溢出点写成 SANCT_0..6；读 s1。
+    判据：sanct_value_is_3_per_overflow_point（读回的账本值 = 3 × max(0, 宜居度 − ceil(人口/2) − 5)；期望式是 Eggs.lua 的公式，引擎的宜居度需求若不同，这一行 ok=false 并给出 needed）、
+    sanct_culture_gain（城市文化产出比 s0 高这个值）、sanct_tourism_gain（城市旅游比 s0 高这个值）。
+    城市旅游读 CityCulture:GetTourism，UI 才有；读不到时只有玩家合计的 tourism 行可用。
+
+5 雪地冻土与魅力（T46）
+
+  bash $H/drive/enya_drive.sh cold
+    cold_city 在雪地或冻土平地上给恩雅建一座城（地图上没有就在首都外 4–8 格的空地用 TerrainBuilder 改成冻土，note=terrain_set）；samples 把恩雅首都和第一个外国首都各四块无特征、无资源、无改良的自有地块
+    依次改成雪地、雪丘、冻土、冻土丘；过 1 回合（Enya.lua 在回合开始写冷标记）。
+    产出：part=pair 每种地形恩雅的块与外国的块逐项相减，期望文化 +1、生产力 +1，其余 0（verdict cold_yield_*；数值是 Core/TsoDTL_Enya.sql 里 TUNING 注释标的本包初值）。
+      samples 读不出地块时（TerrainBuilder 不可用）看 part=scan：自然雪地冻土的恩雅块与外国块的最小最大值。
+    魅力：part=appeal 读新城的冷标记（Gameplay 读数，k0gp）与各地块魅力均值；cold_flag 0 / 1 在同一城上来回写，均值之差期望 2（verdict cold_city_appeal_plus_2）。魅力修正是整城的
+      （MODIFIER_PLAYER_CITIES_ADJUST_CITY_APPEAL），不是逐地块的：impl-plan WP7 写的是「雪地冻土魅力」，引擎没有逐地块的魅力修正（只有整城 +N，官方埃菲尔铁塔 +2、国家公园 +1），本包的做法是：冷城（市中心在雪地或冻土）整城 +2。
+    判据读不出（魅力均值 nomethod）时看 Lua.log，不靠截图。
+
+6 永恒大屏障（T45 的实机一半）
+
+  bash $H/drive/enya_drive.sh shield
+    make：三个恩雅的勇士站在同一种平地上，伤害 60：in = 恩雅领土内，out = 无主地，foreign = 外国领土内；part=unit 的 ability 是能力 ABILITY_TSOD_TALRONDE_ENYA_GREAT_SHIELD 的计数（期望 1，由领袖特性授予）。
+    sim：每个单位旁边临时放一个外国勇士，读 SimulateAttackVersus 的两个方向（def = 恩雅的单位防守，att = 进攻）：eMod 是战力修正。期望 in 比 out 高 5（verdict shield_strength_in_own_territory_*），
+      foreign 与 out 相同（shield_no_strength_in_foreign_territory_*）。预览读不出时驱动脚本先宣战再读一次。
+    过 1 回合（单位不动、不战斗），read：healed = 60 − 伤害。官方回血率：自有领土 15、中立 10、敌方 5（GlobalParameters COMBAT_HEAL_LAND_*），所以期望 in = 25、out = 10、foreign = 5，
+      in − out = 15（verdict shield_heal_gap_own_vs_neutral、shield_heal_in_own_territory）；差只有 5 = 本包的 +10 没生效。
+    战力 +5、回血 +10 是本包的初值（Core/TsoDTL_Enya.sql 的 TUNING 注释），不在 balance-analysis.md 里。
+
+7 成年礼屏蔽（T46）
+
+  bash $H/drive/enya_drive.sh projects
+    给恩雅和安达尔各授予 TECH_INDUSTRIALIZATION（成年礼的解锁科技，Core/TsoDTL_Rite.sql）；读两位首都的 BuildQueue:CanProduce(PROJECT_TSOD_TALRONDE_COMING_OF_AGE)。
+    期望：恩雅 hasTech=true、canProduce=false、listed=0（verdict enya_no_ceremony）；安达尔 canProduce=true（verdict andar_control_has_ceremony，对照：不为 true 时恩雅那行什么也没证明）。
+    Rite.lua 的 CanStart 也先挡恩雅，这由桩测试 tests/enya_tests.lua 覆盖，实机只看项目列表。
+
+8 回报项与已知不确定
+
+  - 验证过的接口（query_game_data.py 与套件资料）：Player:AttachModifierByID、City:AttachModifierByID（Gameplay）；PlayerDiplomacy:SetHasMet、HasMet、IsAtWarWith、DeclareWarOn；PlayerTechs:SetTech（Gameplay）、HasTech；
+    Plot:SetProperty（Gameplay）、GetProperty、GetYield、GetAppeal（Gameplay/UI）；TerrainBuilder.SetTerrainType（Gameplay）；UnitManager.InitUnit、Kill；Unit:SetDamage、GetDamage、GetCombat、GetAbility；
+    CombatManager.SimulateAttackVersus；Map.GetCityPlots():GetPurchasedPlots（UI 官方用法）。UI 才有：PlayerStats:GetTourism、PlayerCulture:GetTourismAt、GetTouristsFrom、GetTouristsTo、GetStaycationers、
+    CityCulture:GetTourism、PlayerTrade:GetNumOutgoingRoutes、BuildQueue:CanProduce。
+  - 未实测的假设（实机才能答）：领袖特性挂的 COUNT_ATLEAST 加地块属性位账本是否按属性开关两个方向都生效（Silver 的旅游位账本是用 GameModifiers 挂的，TraitModifiers 挂载没有实测）；
+    写地块属性后修正是立即重算还是回合开始才重算；DISTRICTS_ADJUST_TOURISM_CHANGE 用市中心区域门控的圣所旅游是否计入城市旅游读数；MODIFIER_PLAYER_UNITS_GRANT_ABILITY 是否把能力授予之后新建的单位；
+    MODIFIER_PLAYER_UNITS_ADJUST_HEAL_PER_TURN 配「领土内」单位集是否按位置判断；整城魅力修正是否被地块魅力读数计入；AI 恩雅玩家与人类恩雅的区别（本 harness 的恩雅是人类槽）。
+  - 旅游修正「选不了对象」是已知的设计近似：按分部覆盖比例缩放百分比，覆盖到没有分部的国家的部分是多出来的（balance-analysis.md §5.8 的线性写法同样如此）。读数若显示它对所有对象等比放大，
+    属于预期；若显示别国对恩雅的旅游也变，才算不是单向。
+
+9 桩环境干跑与静态检查（不开游戏，仓库根的 mods/talronde-empire 下）
+
+  cd $R/mods/talronde-empire && luajit tests/enya_harness/dryrun/enya_dryrun.lua       # 期望：75 checks, 0 failed
+  for f in tests/probes/enya_*.lua tests/enya_harness/dryrun/*.lua; do luajit -bl $f > /dev/null || echo "FAIL $f"; done
+  for f in tests/enya_harness/drive/*.sh tests/enya_harness/dryrun/*.sh; do bash -n $f || echo "FAIL $f"; done
+  cd $R && python3 vendor/civ6-modding-suite/scripts/check/validate_mod.py mods/talronde-empire/tests/enya_harness
+  cd $R && python3 vendor/civ6-modding-suite/scripts/check/db_load_test.py mods/talronde-empire/tests/enya_harness --prefix TALRONDE --cache <本体规则集 DebugGameplay.sqlite 的副本>
+  干跑与静态检查都不证明引擎行为：修正是否生效、旅游是否单向、战力与回血、魅力、项目可见性都只有真实游戏的 Lua.log 能证明。
+
+10 清理（测完）
+
+  - 摘出 Lua.log 里的 TSODTL_PROBE 行与 UI 错误行，贴进 test-log 的记录。
+  - 关游戏；删 $D（rm -r "$D"）、"$CIV6_USER_DIR/Mods/TSODTalrondeEmpire"、$W、$X 与自己开局产生的存档和自动存档（Saves/Single/auto/）。
+  - python3 $R/tools/devbox_modgroup.py "$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Mods.sqlite"   # 不带 --also，重建分组
+  - UserOptions.txt 的 TutorialLevel 改回 1。
