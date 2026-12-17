@@ -191,6 +191,8 @@ UPDATE Units SET AntiAirCombat = 75 WHERE UnitType = 'UNIT_TSOD_GORGON_PLATFORM'
 -- 2. Module abilities (Inactive, on the platform only) and aura receivers (Inactive, granted to the owner's units by the trait below):
 -- M1 land (+5 strength), M1 air (+5 strength, +10 heal), M2 heal after action, M2 defense (+5 strength when defending).
 -- The receivers have no name or description: the module abilities and the combat preview lines carry the text, and the aircraft pages stay clean.
+-- Which units a receiver reaches is decided by its TypeTags (the way the official combat strength abilities pick their unit classes);
+-- the requirement sets below only read the plot property and, for the defense receiver, the attacking side.
 INSERT INTO Types (Type, Kind) VALUES
     ('ABILITY_TSOD_CE_GORGON_MOD_COMBAT',  'KIND_ABILITY'),
     ('ABILITY_TSOD_CE_GORGON_MOD_SUPPORT', 'KIND_ABILITY'),
@@ -219,39 +221,42 @@ INSERT INTO TypeTags (Type, Tag) VALUES
     ('ABILITY_TSOD_CE_GORGON_MOD_SUPPORT', 'CLASS_TSOD_GORGON_PLATFORM'),
     ('ABILITY_TSOD_CE_GORGON_MOD_FARM',    'CLASS_TSOD_GORGON_PLATFORM'),
     ('ABILITY_TSOD_CE_GORGON_DAWN_LINKED', 'CLASS_TSOD_GORGON_PLATFORM'),
-    ('ABILITY_TSOD_CE_GORGON_AURA_M1',     'CLASS_ALL_COMBAT_UNITS'),
+    -- M1 land: every land combat class except CLASS_SIEGE (siege units get the published bonus below). Each land unit with a combat strength carries
+    -- at least one of these tags and no siege unit carries any of them; CLASS_WARRIOR_MONK and CLASS_GIANT_DEATH_ROBOT are the classes of units that have no other class tag.
+    ('ABILITY_TSOD_CE_GORGON_AURA_M1',     'CLASS_MELEE'),
+    ('ABILITY_TSOD_CE_GORGON_AURA_M1',     'CLASS_RANGED'),
+    ('ABILITY_TSOD_CE_GORGON_AURA_M1',     'CLASS_ANTI_CAVALRY'),
+    ('ABILITY_TSOD_CE_GORGON_AURA_M1',     'CLASS_LIGHT_CAVALRY'),
+    ('ABILITY_TSOD_CE_GORGON_AURA_M1',     'CLASS_HEAVY_CAVALRY'),
+    ('ABILITY_TSOD_CE_GORGON_AURA_M1',     'CLASS_RANGED_CAVALRY'),
+    ('ABILITY_TSOD_CE_GORGON_AURA_M1',     'CLASS_LIGHT_CHARIOT'),
+    ('ABILITY_TSOD_CE_GORGON_AURA_M1',     'CLASS_HEAVY_CHARIOT'),
+    ('ABILITY_TSOD_CE_GORGON_AURA_M1',     'CLASS_RECON'),
+    ('ABILITY_TSOD_CE_GORGON_AURA_M1',     'CLASS_WARRIOR_MONK'),
+    ('ABILITY_TSOD_CE_GORGON_AURA_M1',     'CLASS_GIANT_DEATH_ROBOT'),
     ('ABILITY_TSOD_CE_GORGON_AURA_M1_AIR', 'CLASS_AIRCRAFT'),
     ('ABILITY_TSOD_CE_GORGON_AURA_M2',     'CLASS_ALL_UNITS'),
     ('ABILITY_TSOD_CE_GORGON_AURA_M2_DEFENSE', 'CLASS_ALL_COMBAT_UNITS');
 
 -- 3. Requirements. The aura properties are plot properties (value 1) that the script writes around a platform in the matching module.
--- The module 1 land receiver covers land combat units except siege (siege units get the published bonus below).
 INSERT INTO Requirements (RequirementId, RequirementType, Inverse) VALUES
     ('REQ_TSOD_CE_GORGON_AURA_M1',      'REQUIREMENT_PLOT_PROPERTY_MATCHES', 0),
     ('REQ_TSOD_CE_GORGON_AURA_M2',      'REQUIREMENT_PLOT_PROPERTY_MATCHES', 0),
-    ('REQ_TSOD_CE_GORGON_UNIT_IS_LAND', 'REQUIREMENT_UNIT_DOMAIN_MATCHES',   0),
-    ('REQ_TSOD_CE_GORGON_NOT_SIEGE',    'REQUIREMENT_UNIT_TAG_MATCHES',      1),
     ('REQ_TSOD_CE_GORGON_IS_DEFENDING', 'REQUIREMENT_PLAYER_IS_ATTACKING',   1);
 
 INSERT INTO RequirementArguments (RequirementId, Name, Value) VALUES
     ('REQ_TSOD_CE_GORGON_AURA_M1',      'PropertyName',    'TSOD_CE_GORGON_AURA_M1'),
     ('REQ_TSOD_CE_GORGON_AURA_M1',      'PropertyMinimum', '1'),
     ('REQ_TSOD_CE_GORGON_AURA_M2',      'PropertyName',    'TSOD_CE_GORGON_AURA_M2'),
-    ('REQ_TSOD_CE_GORGON_AURA_M2',      'PropertyMinimum', '1'),
-    ('REQ_TSOD_CE_GORGON_UNIT_IS_LAND', 'UnitDomain',      'DOMAIN_LAND'),
-    ('REQ_TSOD_CE_GORGON_NOT_SIEGE',    'Tag',             'CLASS_SIEGE');
+    ('REQ_TSOD_CE_GORGON_AURA_M2',      'PropertyMinimum', '1');
 
 INSERT INTO RequirementSets (RequirementSetId, RequirementSetType) VALUES
     ('REQSET_TSOD_CE_GORGON_AURA_M1',         'REQUIREMENTSET_TEST_ALL'),
-    ('REQSET_TSOD_CE_GORGON_AURA_M1_AIR',     'REQUIREMENTSET_TEST_ALL'),
     ('REQSET_TSOD_CE_GORGON_AURA_M2',         'REQUIREMENTSET_TEST_ALL'),
     ('REQSET_TSOD_CE_GORGON_AURA_M2_DEFENSE', 'REQUIREMENTSET_TEST_ALL');
 
 INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
     ('REQSET_TSOD_CE_GORGON_AURA_M1', 'REQ_TSOD_CE_GORGON_AURA_M1'),
-    ('REQSET_TSOD_CE_GORGON_AURA_M1', 'REQ_TSOD_CE_GORGON_UNIT_IS_LAND'),
-    ('REQSET_TSOD_CE_GORGON_AURA_M1', 'REQ_TSOD_CE_GORGON_NOT_SIEGE'),
-    ('REQSET_TSOD_CE_GORGON_AURA_M1_AIR', 'REQ_TSOD_CE_GORGON_AURA_M1'),
     ('REQSET_TSOD_CE_GORGON_AURA_M2', 'REQ_TSOD_CE_GORGON_AURA_M2'),
     ('REQSET_TSOD_CE_GORGON_AURA_M2_DEFENSE', 'REQ_TSOD_CE_GORGON_AURA_M2'),
     ('REQSET_TSOD_CE_GORGON_AURA_M2_DEFENSE', 'REQ_TSOD_CE_GORGON_IS_DEFENDING'),
@@ -268,8 +273,8 @@ INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
     ('TSOD_CE_GORGON_MOD_SUPPORT_SIGHT',           'MODIFIER_PLAYER_UNIT_ADJUST_SIGHT',      NULL),
     ('TSOD_CE_GORGON_MOD_SUPPORT_SEE_HIDDEN',      'MODIFIER_PLAYER_UNIT_ADJUST_SEE_HIDDEN', NULL),
     ('TSOD_CE_GORGON_AURA_M1_STRENGTH',            'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',   'REQSET_TSOD_CE_GORGON_AURA_M1'),
-    ('TSOD_CE_GORGON_AURA_M1_AIR_STRENGTH',        'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',   'REQSET_TSOD_CE_GORGON_AURA_M1_AIR'),
-    ('TSOD_CE_GORGON_AURA_M1_AIR_HEAL',            'MODIFIER_PLAYER_UNIT_ADJUST_HEAL_PER_TURN', 'REQSET_TSOD_CE_GORGON_AURA_M1_AIR'),
+    ('TSOD_CE_GORGON_AURA_M1_AIR_STRENGTH',        'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',   'REQSET_TSOD_CE_GORGON_AURA_M1'),
+    ('TSOD_CE_GORGON_AURA_M1_AIR_HEAL',            'MODIFIER_PLAYER_UNIT_ADJUST_HEAL_PER_TURN', 'REQSET_TSOD_CE_GORGON_AURA_M1'),
     ('TSOD_CE_GORGON_AURA_M2_HEAL_AFTER_ACTION',   'MODIFIER_PLAYER_UNIT_GRANT_HEAL_AFTER_ACTION', 'REQSET_TSOD_CE_GORGON_AURA_M2'),
     ('TSOD_CE_GORGON_AURA_M2_DEFENSE_STRENGTH',    'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',   'REQSET_TSOD_CE_GORGON_AURA_M2_DEFENSE'),
     ('TSOD_CE_GORGON_GRANT_AURA_M1',               'MODIFIER_PLAYER_UNITS_GRANT_ABILITY',    NULL),
