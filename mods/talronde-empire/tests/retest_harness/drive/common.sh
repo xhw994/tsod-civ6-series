@@ -111,16 +111,40 @@ must() {
 # ---------------------------------------------------------------- turns
 turn_now() { $TUNER run InGame -e 'print("TSODTL_TURN " .. Game.GetCurrentGameTurn())' --timeout 20 2>/dev/null | grep -o 'TSODTL_TURN [0-9]*' | tail -n 1 | cut -d' ' -f2; }
 # pass_turn [true = end open diplomacy sessions first]: asks until the turn number moved; TURN0 holds the ended turn, TURN the new one
+# clear_popups [talk]: closes whatever holds the event queue (wonder built, historic moment, boost, advisor, options menu); with "talk"
+# the diplomacy screen too. The screen is read first: Escape on a bare map opens the options menu.
+press_escape() {
+    if [ -n "$MANUAL" ]; then say "press Escape in the game window, then press Enter"; read -r _ </dev/tty; return; fi
+    xdotool search --name "Civilization VI" windowactivate >/dev/null 2>&1
+    xdotool key Escape
+}
+clear_popups() {
+    local i names
+    for i in 1 2 3 4 5 6 7 8; do
+        names=$($TUNER run InGame "$PROBES/retest_popups.lua" --timeout 30 2>/dev/null | sed -n 's/.*TSODTL_PROBE rtpop visible=\([^ ]*\).*/\1/p' | head -n 1)
+        [ "$1" = talk ] || names=$(tr , '\n' <<<"$names" | grep -v '^Diplomacy' | paste -sd, -)
+        [ -n "$names" ] && [ "$names" != none ] || return 0
+        say "popup: $names"
+        case "$names" in
+            *ProjectBuiltPopup*) $TUNER run ProjectBuiltPopup -e 'Close()' >/dev/null 2>&1 ;;
+            *DiplomacyActionView*) $TUNER run DiplomacyActionView -e 'Close()' >/dev/null 2>&1 ;;
+            *) press_escape ;;
+        esac
+        nap 2
+    done
+    say "popups still visible: $names"
+}
 pass_turn() {
     local t0 t1 i f="$TMP/endturn.lua"
     t0=$(turn_now); TURN0=$t0
     [ -n "$t0" ] || { say "no turn number from the InGame state (game or tuner gone)"; return 1; }
     { echo "local RT = { close=${1:-false} }"; cat "$PROBES/retest_endturn.lua"; } > "$f"
     for i in 1 2 3 4 5 6 7 8; do
+        if [ "${1:-false}" = true ]; then clear_popups talk; else clear_popups; fi
         $TUNER run InGame "$f" --timeout 30 >/dev/null 2>&1
         nap "${PASS_WAIT:-6}"
         t1=$(turn_now)
-        if [ -n "$t1" ] && [ "$t1" != "$t0" ]; then nap 2; TURN=$t1; say "turn $t0 -> $t1"; return 0; fi
+        if [ -n "$t1" ] && [ "$t1" != "$t0" ]; then nap 2; clear_popups; TURN=$t1; say "turn $t0 -> $t1"; return 0; fi
         [ "$i" = 4 ] && shot "stuck-turn-$t0"
     done
     say "turn $t0 did not end after 8 requests: see the screenshot stuck-turn-$t0"
@@ -218,6 +242,7 @@ open_game() {
 rt_save() {
     local i f="$TMP/save.lua"
     rm -f "$SAVE_DIR/$1.Civ6Save"
+    clear_popups talk
     { echo "local RT = { name='$1' }"; cat "$PROBES/retest_save.lua"; } > "$f"
     $TUNER run InGame "$f" --timeout 60 >/dev/null 2>&1
     for i in 1 2 3 4 5 6 7 8 9 10; do nap 2; [ -f "$SAVE_DIR/$1.Civ6Save" ] && return 0; done
@@ -263,6 +288,8 @@ greet() {
     for i in 1 2 3 4 5 6; do
         ui diplo tag="$tag" >/dev/null
         [ "$(val diplo open)" = true ] && break
+        # A popup (founding the capital raises a Historic Moment) can sit on top of the talk.
+        [ "$(val diplo sessions)" != none ] && clear_popups
         nap 2
     done
     if [ "$(val diplo open)" != true ]; then
