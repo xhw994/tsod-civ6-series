@@ -709,8 +709,8 @@ local function RememberEnvoys(player)
     m_Envoys[player:GetID()] = seen
 end
 
--- One round for an AI Talronde player: each branch unit opens a branch where it stands, or walks to the best target.
--- Short of Gold with a share in hand, it logs one line per GOLD_LOG_INTERVAL turns.
+-- One round for an AI Talronde player: each branch unit opens a branch once it stands in the territory of its target city (AiTarget), else walks there;
+-- in the territory of any other city it opens none. Short of Gold with a share in hand, the round logs one line per GOLD_LOG_INTERVAL turns.
 function Mithril.AiRound(playerID)
     local player = Players[playerID]
     if player:IsHuman() then
