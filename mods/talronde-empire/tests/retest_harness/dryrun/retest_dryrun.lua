@@ -1,0 +1,222 @@
+-- Dry run of the retest probes and drive scripts against the stand-in world (stub_env.lua). Run from the mod root:
+--   cd mods/talronde-empire && luajit tests/retest_harness/dryrun/retest_dryrun.lua
+-- Expected: "N checks, 0 failed". The stand-in proves the driver and probe logic and their verdicts, never an engine behaviour (impl-plan 0.4).
+-- Isolation: HOME holds a .civ6env that points into the temporary folder; TUNER, DEVBOX_START and MODGROUP are stand-ins; ps, xdotool, scrot,
+-- steam, setsid and python3 resolve to standin.sh first, which records and refuses anything that could reach the game or port 4318.
+
+local DRY = "tests/retest_harness/dryrun"
+local DRIVE = "tests/retest_harness/drive/"
+local checks, failed = 0, 0
+local function check(name, cond, detail)
+    checks = checks + 1
+    if not cond then
+        failed = failed + 1
+        print("FAIL " .. name .. (detail and (" : " .. tostring(detail)) or ""))
+    end
+end
+local function sh(cmd)
+    local p = io.popen(cmd .. " 2>&1")
+    local out = p:read("*a")
+    p:close()
+    return out
+end
+local function read(path)
+    local f = io.open(path, "r")
+    if f == nil then return "" end
+    local text = f:read("*a")
+    f:close()
+    return text
+end
+local function run(cmd) return os.execute(cmd) == 0 end
+
+local MOD = sh("pwd"):gsub("%s+$", "")
+local TMP = sh("mktemp -d"):gsub("%s+$", "")
+local REAL_PYTHON3 = sh("command -v python3"):gsub("%s+$", "")
+local LUAJIT = sh("command -v luajit"):gsub("%s+$", "")
+
+assert(run("mkdir -p " .. TMP .. "/bin " .. TMP .. "/stub"))
+assert(run("cp " .. DRY .. "/stub_env.lua " .. DRY .. "/standin.sh " .. TMP .. "/stub/ && chmod +x " .. TMP .. "/stub/standin.sh"))
+for _, name in ipairs({ "ps", "xdotool", "scrot", "python3", "steam", "setsid" }) do
+    assert(run("ln -s " .. TMP .. "/stub/standin.sh " .. TMP .. "/bin/" .. name))
+end
+
+-- ---------------------------------------------------------------- static checks
+local luas = { "tests/probes/retest_gp.lua", "tests/probes/retest_ui.lua", "tests/probes/retest_endturn.lua", "tests/probes/retest_save.lua",
+    "tests/probes/retest_load.lua", DRY .. "/stub_env.lua", DRY .. "/retest_dryrun.lua" }
+for _, f in ipairs(luas) do
+    check("luajit -bl " .. f, run("luajit -bl " .. f .. " > /dev/null"))
+    if f:find("probes/") then
+        local head = read(f):sub(1, 900)
+        check(f .. " header states State and Output", head:find("State:", 1, true) and head:find("Output:", 1, true) ~= nil)
+    end
+end
+for _, f in ipairs({ "common.sh", "g1_ai.sh", "g23_greeting.sh", "g4_human.sh", "deploy.sh", "stop.sh", "run_all.sh", "../dryrun/standin.sh" }) do
+    check("bash -n " .. f, run("bash -n " .. DRIVE .. f))
+end
+
+-- ---------------------------------------------------------------- the log shapes the drivers search for exist in the sources
+local SHAPES = {
+    ["src/Scripts/TsoDTL_Dragon.lua"] = { "[TsoDTL] Dragon: ", "'AI player ' .. playerID .. ' was given unit '", "'), units ' .. (have + 1) .. ' of ' .. cap",
+        "' unit ' .. unitID .. ' is now ' .. (target == STATE_DRAGON and 'a dragon' or 'human')", "switch form by player ", "'script loaded'" },
+    ["src/Scripts/TsoDTL_Mithril.lua"] = { "[TsoDTL] Mithril: ", "' opens no branch: Gold '", "' is below the fee ' .. C_BRANCH_OPEN .. ', shares '",
+        "' opened a branch in city '", "' of player ' .. ownerID", "' of player ' .. playerID .. ' ordered from ('", "' stands' or ' is gone'", "open branch by player ", "' left the map in turn '",
+        "'turn ' .. turn .. ' player ' .. player:GetID() .. ': '", "' branches, fees ' .. milli .. '/' .. FEE_SCALE .. ', paid '", "Log('script loaded')" },
+    ["src/Scripts/TsoDTL_Rite.lua"] = { "[TsoDTL] Rite: ", "' starts the ceremony, sacrificed '", "' wave ' .. (wave + 1) .. ': ' .. made .. ' monsters'",
+        "' Boss phase ' .. phase .. ' arrives as unit '", "' ends the ceremony'", "' percent production and science, ' .. attached .. ' modifiers'",
+        "'notification ' .. messageTag .. ' sent to player ' .. playerID .. ', list '", "'LOC_TSOD_TALRONDE_RITE_END_MESSAGE'", "USER_DEFINED_9" },
+    ["src/Scripts/TsoDTL_Eggs.lua"] = { "[TsoDTL] Eggs: ", "'turn ' .. turn .. ' player ' .. playerID .. ': national +'", "', hatch ' .. GetNum(player, KEY_HATCH)", "', paused'" },
+    ["src/UI/TsoDTL_Greeting.lua"] = { "'[TsoDTL] Greeting shown: ' .. sTag .. ' to player '", "'[TsoDTL] Greeting ready, ' .. m_LineCount .. ' pair(s) registered'",
+        "/InGame/DiplomacyActionView/LeaderResponseText" },
+    ["src/UI/TsoDTL_Ledger.lua"] = { "Controls.SyncLabel:SetText", "LOC_TSOD_TALRONDE_LEDGER_SYNC_TURN", "LOC_TSOD_TALRONDE_LEDGER_SYNC_NONE" },
+}
+for file, shapes in pairs(SHAPES) do
+    local text = read(file)
+    for _, shape in ipairs(shapes) do
+        check("source shape " .. file .. " " .. shape, text:find(shape, 1, true) ~= nil)
+    end
+end
+for _, id in ipairs({ { "src/UI/TsoDTL_DragonActions.xml", 'ID="SwitchButton"' }, { "src/UI/TsoDTL_Ledger.xml", 'ID="LedgerButton"' },
+    { "src/UI/TsoDTL_Ledger.xml", 'ID="SyncLabel"' }, { "src/UI/TsoDTL_Ledger.xml", 'ID="Window"' } }) do
+    check("control " .. id[1] .. " " .. id[2], read(id[1]):find(id[2], 1, true) ~= nil)
+end
+
+-- ---------------------------------------------------------------- the drivers against the stand-in
+local serial = 0
+local function scene(cfg)
+    serial = serial + 1
+    local d = TMP .. "/s" .. serial
+    local userdir = d .. "/pfx/AppData/Local/Firaxis Games/Sid Meier's Civilization VI"
+    assert(run("mkdir -p \"" .. userdir .. "\" " .. d .. "/home " .. d .. "/user/Mods/TSODTalrondeEmpire " .. d .. "/user/Saves/Single " .. d .. "/logs"))
+    assert(run("echo old-build > " .. d .. "/user/Mods/TSODTalrondeEmpire/marker.txt"))
+    assert(run("printf 'TutorialLevel 2\\n' > \"" .. userdir .. "/UserOptions.txt\""))
+    local env = assert(io.open(d .. "/home/.civ6env", "w"))
+    env:write("export CIV6_LOGS_DIR='" .. d .. "/logs'\nexport CIV6_USER_DIR='" .. d .. "/user'\nexport CIV6_PFX='" .. d .. "/pfx'\nexport CIV6_GAME_DIR='" .. d .. "/game'\n")
+    env:close()
+    local S = { dir = d, state = d .. "/world", log = d .. "/logs/Lua.log", rt = d .. "/rt", userdir = userdir }
+    function S.run(command, extra)
+        local vars = table.concat({
+            "env -i", "HOME=" .. d .. "/home", "PATH=" .. TMP .. "/bin:" .. LUAJIT:gsub("/[^/]+$", "") .. ":/usr/bin:/bin", "LANG=C.UTF-8",
+            "STANDIN_HOME=" .. TMP .. "/stub", "STANDIN_STATE=" .. S.state, "REAL_PYTHON3=" .. REAL_PYTHON3, "PROBES=" .. MOD .. "/tests/probes",
+            "STANDIN_CFG='" .. (cfg or "{}") .. "'", "LUALOG=" .. S.log, "SAVE_DIR=" .. d .. "/user/Saves/Single", "RT_STATE=" .. S.rt, "RT_DRY=1",
+            "TUNER='" .. TMP .. "/stub/standin.sh'", "DEVBOX_START='" .. TMP .. "/stub/standin.sh devbox'", "MODGROUP='" .. TMP .. "/stub/standin.sh modgroup'",
+            extra or "",
+        }, " ")
+        local out = sh(vars .. " bash " .. command)
+        return out
+    end
+    function S.results() return read(S.rt .. "/results.tsv") end
+    -- status of one item: the last line of that item
+    function S.status(game, item)
+        local status, text
+        for line in S.results():gmatch("[^\n]+") do
+            local g, i, s, t = line:match("^%S+\t([^\t]+)\t([^\t]+)\t([^\t]+)\t(.*)$")
+            if g == game and i == item then status, text = s, t end
+        end
+        return status, text
+    end
+    function S.calls() return read(S.state .. ".calls") end
+    return S
+end
+local function expectStatus(S, game, item, wanted, label)
+    local status, text = S.status(game, item)
+    check((label or "") .. game .. " " .. item .. " = " .. wanted, status == wanted, tostring(status) .. " " .. tostring(text))
+end
+
+-- the stand-ins are in front of the real commands, and a call of the real tuner client is refused before it runs
+do
+    local S = scene()
+    local out = S.run("-c 'command -v ps xdotool scrot python3 steam setsid; python3 vendor/civ6-modding-suite/scripts/check/tuner_client.py states; echo rc=$?'")
+    check("isolation: every outside command resolves to a stand-in", select(2, out:gsub(TMP:gsub("%p", "%%%0") .. "/bin/", "")) == 6, out)
+    check("isolation: the real tuner client is refused", out:find("rc=99", 1, true) and read(S.state .. ".trip"):find("tuner_client.py", 1, true) ~= nil, out)
+end
+
+-- the whole run: deploy, four games, stop
+do
+    local S = scene()
+    local out = S.run(DRIVE .. "run_all.sh")
+    local tail = out:sub(-3000)
+    check("run_all reaches the summary", out:find("==== all results of this run", 1, true) ~= nil, tail)
+    local results = S.results()
+    check("run_all: no FAIL and no SKIP", not results:find("\tFAIL\t") and not results:find("\tSKIP\t"),
+        table.concat((function()
+            local t = {}
+            for line in results:gmatch("[^\n]+") do
+                if line:find("\tFAIL\t") or line:find("\tSKIP\t") then t[#t + 1] = line end
+            end
+            return t
+        end)(), "\n") .. "\n" .. tail)
+    for _, item in ipairs({ "start", "greet-ready", "greet-andar-gawain", "greet-andar-gawain-once", "greet-heragor-gawain", "greet-enya-gawain",
+        "73-ai-no-currency", "72-ai-branch", "72-ai-walk", "72-ai-envoy-kept", "73-supply-p1", "73-supply-p2", "73-supply-p3", "73-morph-p3", "73-morph-p2",
+        "73-no-human-supply", "72-ai-gold-line", "greet-ready-after-load", "greet-not-again", "errors" }) do
+        expectStatus(S, "g1", item, "PASS")
+    end
+    for _, item in ipairs({ "greet-andar-rosetta", "greet-control-heragor-rosetta", "greet-enya-rosetta" }) do expectStatus(S, "g2", item, "PASS") end
+    for _, item in ipairs({ "greet-andar-belsetia", "greet-control-heragor-belsetia", "greet-control-enya-belsetia" }) do expectStatus(S, "g3", item, "PASS") end
+    for _, item in ipairs({ "73-no-envoy-without-currency", "73-envoy-with-currency", "72-ledger-sync-line", "72-branch-human", "73-peace-switch-refused",
+        "73-war-switch", "74-before", "74-start", "74-pause", "74-pause-hatch", "74-midsave", "74-finish-combat", "74-notice-waits", "74-reward-log",
+        "74-notice-sent", "74-notice-name", "74-resume", "errors" }) do
+        expectStatus(S, "g4", item, "PASS")
+    end
+    expectStatus(S, "g4", "74-boss-damage", "INFO")
+    local _, boss = S.status("g4", "74-boss-damage")
+    check("g4 boss damage line carries the three readings", boss and boss:find("phase 1 0, phase 2 0; a turn later beside dragons 11", 1, true), boss)
+    local _, supply = S.status("g1", "73-supply-p3")
+    check("g1 supplies of the shareless player: three, six turns apart, then capped", supply and supply:find(":1/3 .*:2/3 .*:3/3 ; gaps 6 6 ") ~= nil, supply)
+    expectStatus(S, "deploy", "deploy", "PASS")
+    local _, built = S.status("deploy", "deploy")
+    check("deploy takes the committed sources", built and built:find("deployed from commit " .. sh("git rev-parse --short HEAD"):gsub("%s+$", ""), 1, true), built)
+    expectStatus(S, "stop", "stop", "PASS")
+    check("stop puts the old Mods folder back", read(S.dir .. "/user/Mods/TSODTalrondeEmpire/marker.txt"):find("old-build", 1, true) ~= nil)
+    check("stop puts TutorialLevel back", read(S.userdir .. "/UserOptions.txt"):find("TutorialLevel 2", 1, true) ~= nil)
+    check("stop removes the owner marker and the test saves", read(S.rt .. "/owner") == "" and sh("ls " .. S.dir .. "/user/Saves/Single") == "")
+    local calls = S.calls()
+    check("the mod group is built with the mod and rebuilt without it", calls:find("--also b2076a79%-a97c%-4a10%-9bf3%-f3249ae961fd") ~= nil
+        and select(2, calls:gsub("modgroup ", "")) == 2, calls:match("modgroup[^\n]*"))
+    check("the stand-in served the run", select(2, calls:gsub("\nrun ", "")) > 200)
+    check("real mouse events reached the stand-in: eight talks and the ledger button", select(2, calls:gsub("\nclick ", "")) >= 11, select(2, calls:gsub("\nclick ", "")))
+    check("nothing tried to reach the real client or Steam", read(S.state .. ".trip") == "", read(S.state .. ".trip"))
+    check("screenshots asked for", read(S.state .. ".shots"):find("g1%-greet%-andar%-gawain%.png") ~= nil and read(S.state .. ".shots"):find("g4%-end%-notification%.png") ~= nil)
+end
+
+-- a running game that is not ours: nothing is sent to it
+for _, case in ipairs({ { "{ foreignGame = true }", "foreign game" }, { "{ otherTuner = true }", "tuner in use" } }) do
+    local S = scene(case[1])
+    local out = S.run(DRIVE .. "run_all.sh")
+    check(case[2] .. ": the run stops at the guard", out:find("STOP:", 1, true) ~= nil and out:find("run stopped", 1, true) ~= nil, out:sub(-600))
+    check(case[2] .. ": no tuner call, no click, no mod group", S.calls() == "", S.calls())
+    check(case[2] .. ": Mods folder untouched", read(S.dir .. "/user/Mods/TSODTalrondeEmpire/marker.txt"):find("old-build", 1, true) ~= nil)
+    local out2 = S.run(DRIVE .. "stop.sh")
+    check(case[2] .. ": stop.sh leaves it alone", out2:find("STOP:", 1, true) ~= nil and S.calls() == "", out2)
+end
+
+-- each fault shows as the item it belongs to, and the script goes on
+local function fault(cfg, script, game, item, wanted, later, extra)
+    local S = scene(cfg)
+    local out = S.run(DRIVE .. script, extra)
+    expectStatus(S, game, item, wanted or "FAIL", cfg .. ": ")
+    if later then
+        check(cfg .. ": the script goes on to " .. later, S.status(game, later) ~= nil, out:sub(-1500))
+    end
+    check(cfg .. ": nothing tried to reach the real client", read(S.state .. ".trip") == "", read(S.state .. ".trip"))
+    return S, out
+end
+fault("{ noHook = true }", "g23_greeting.sh Rosetta", "g2", "greet-andar-rosetta", "FAIL", "greet-enya-rosetta")
+fault("{ clickIgnored = true }", "g23_greeting.sh Belsetia", "g3", "greet-andar-belsetia-close", "INFO", "greet-control-enya-belsetia")
+fault("{ aiEnvoyVanishes = true }", "g1_ai.sh", "g1", "72-ai-envoy-kept", "FAIL", "72-ai-gold-line", "G1_PASSES=4")
+fault("{ noWalk = true }", "g1_ai.sh", "g1", "72-ai-walk", "INFO", "72-ai-envoy-kept", "G1_PASSES=8")
+fault("{ aiMorphLate = true }", "g1_ai.sh", "g1", "73-morph-p3", "FAIL", "greet-not-again", "G1_PASSES=8")
+fault("{ aiGap = 3 }", "g1_ai.sh", "g1", "73-supply-p3", "FAIL", "72-ai-gold-line", "G1_PASSES=8")
+fault("{ modMissing = true }", "g1_ai.sh", "g1", "start", "FAIL")
+fault("{ seatMissing = true }", "g4_human.sh", "g4", "start", "FAIL")
+fault("{ noEndNotice = true }", "g4_human.sh", "g4", "74-notice-sent", "FAIL", "74-resume")
+fault("{ waveDupOnLoad = true }", "g4_human.sh", "g4", "74-midsave", "FAIL", "74-notice-name")
+fault("{ saveFails = true }", "g4_human.sh", "g4", "74-midsave", "FAIL", "74-notice-name")
+do
+    local S = fault("{ attackFails = true }", "g4_human.sh", "g4", "74-finish-combat", "INFO", "74-notice-sent")
+    expectStatus(S, "g4", "74-notice-sent", "PASS", "{ attackFails = true }: ")
+    fault("{ bossArrivesHurt = 11 }", "g4_human.sh", "g4", "74-boss-damage", "INFO")
+end
+
+print(checks .. " checks, " .. failed .. " failed")
+if os.getenv("KEEP") then print("kept: " .. TMP) else os.execute("rm -rf " .. TMP) end
+os.exit(failed == 0 and 0 or 1)

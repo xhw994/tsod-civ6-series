@@ -1,0 +1,112 @@
+塔尔隆德 · 复测 harness：#72（龙使、账本、金币日志）、#73（AI 补给与变龙、宣战放行、货币科技）、#74（结束通知、奖励日志、熄灯存读档与暂停、Boss 伤害）、
+联动初见问候（#75）
+
+做法       impl-plan §0.4 做法甲部署正式 mod（来源是一个提交，默认 HEAD），不带 harness mod；调试端口造局面，脚本判定，结果写进 results.tsv
+探针脚本   ../probes/retest_gp.lua（GameCore_Tuner：造局面与读数）、retest_ui.lua（InGame：玩家指令、屏幕读数、事件监听）、retest_endturn.lua、retest_save.lua、
+           retest_load.lua（MainMenu）。参数由驱动在文件前面写一行 local RT = { ... }。输出行以 TSODTL_PROBE rt（Gameplay）、rtu（UI）、rtend、rts 开头
+驱动脚本   drive/run_all.sh（全部）、deploy.sh、g1_ai.sh、g23_greeting.sh、g4_human.sh、stop.sh、common.sh
+桩干跑     cd mods/talronde-empire && luajit tests/retest_harness/dryrun/retest_dryrun.lua（约 40 秒，结尾 N checks, 0 failed）
+结果目录   RT_STATE，默认 ~/Workspace/acceptance-talronde-retest/：results.tsv（时间、局、项、PASS|FAIL|INFO|SKIP、说明）、g1_segments.log、g1..g4_Lua.log、shots/、build.txt
+
+────────────────────────────────────────────────────────────
+0 开跑前（盒子的游戏和工作树是几个代理共用的）
+
+- 先看看板（gh project item-list 2 --owner xhw994）和 ps -eo pid,comm | grep CivilizationVI，确认游戏没人在用。
+- 护栏：脚本见到不是本 harness 启动的游戏进程（RT_STATE/owner 记的进程号对不上），或有 python 进程正在跑 tuner_client.py，就打印 STOP 并以状态 2 退出，
+  不向游戏发任何东西；run_all.sh 随之整个停下，也不做收尾。FORCE=1 只跳过进程归属检查，仅在确认无人使用时给。
+  护栏查不到「别人关着游戏正在部署」，这一点只能看板上确认。
+- Steam 离线，同一时刻一局。TutorialLevel 由 deploy.sh 改成 -1、stop.sh 改回。
+- 驱动脚本期间不要手动连 4318。
+
+1 一次跑完
+
+  bash mods/talronde-empire/tests/retest_harness/drive/run_all.sh             部署、G1 到 G4、收尾
+  bash .../run_all.sh g4                                                       只跑某几局（仍含部署与收尾）
+  DEPLOY=0 KEEP=1 bash .../run_all.sh g1                                       已部署且要保留现场
+  单局脚本可直接运行：bash .../g1_ai.sh、g23_greeting.sh Rosetta|Belsetia、g4_human.sh（要求已部署；每次开一个新局）
+
+  环境变量：REV=<提交> 或 worktree（deploy.sh 的来源，默认 HEAD，工作树里未提交的改动不进游戏）；MANUAL=1（点击由人做）；WIN_X、WIN_Y（窗口原点）；
+  PASS_WAIT（过回合后的等待，默认 6 秒）；G1_PASSES（默认 20，少于 19 看不到 AI 补给到上限后停止）。
+
+  占用窗口的估计（按调用次数与脚本里的等待推算，每次调试端口调用约 3 秒，未在实机量过）：部署 3 分钟，G1 16 分钟，G2 4 分钟，G3 4 分钟，G4 13 分钟，合计约 40 分钟。
+
+2 分局与座位（在线速度、盘古；槽 0 是人类）
+
+  局   地图  座位表（LEADER_…，按槽）                                                                          内容
+  G1   SMALL TSOD_GAWAIN_CECIL、TSOD_TALRONDE_ANDAR、_HERAGOR、_ENYA、T_ROOSEVELT、VICTORIA                   三对问候、存读档后不再问候、#72 AI 分部与金币日志、#73 AI 补给
+  G2   TINY  TSOD_ROSETTA_AUGUSTUS、TSOD_TALRONDE_ANDAR、_HERAGOR、_ENYA                                      问候两对（安达尔、恩雅），对照赫拉戈尔
+  G3   TINY  TSOD_BELSETIA_MORNINGSTAR、TSOD_TALRONDE_ANDAR、_HERAGOR、_ENYA                                  问候一对（安达尔），对照赫拉戈尔、恩雅
+  G4   TINY  TSOD_TALRONDE_ANDAR、T_ROOSEVELT（分部所在）、VICTORIA（宣战对象）                                货币科技、账本、人类分部、成年礼全程、宣战后切龙形
+
+  每局开头校验座位（不符 = 模组分组缺系列 mod）和 Lua.log 的 [TsoDTL] Mithril: script loaded（没有 = 正式 mod 没部署或没启用），任一不符该局记 start FAIL 并跳过。
+
+3 各项判据与要摘的 Lua.log 行（项名与 results.tsv 一致；步骤失败打印原因、记 FAIL，继续下一项）
+
+G1（回合号指结束掉的那一回合；g1_segments.log 是逐回合的 Dragon、Mithril 行）
+  greet-ready、greet-ready-after-load     有 [TsoDTL] Greeting ready, 6 pair(s) registered
+  greet-<领袖>-gawain                     初见画面应答区的文字等于 Locale.Lookup(配对标签)，没有字幕框，恰有一条 [TsoDTL] Greeting shown: <标签> to player 0
+  greet-…-once                            对话结束后同一标签仍只有那一条
+  73-ai-no-currency                       没给货币科技的那一回合没有 Dragon: AI player N was given unit 行
+  72-ai-branch                            Mithril: player 1 opened a branch in city C of player 0, …, unit U stands（高文首都有两座奇观，是 AI 的首选目标）
+  72-ai-walk                              U 放在高文首都边界外 2 到 3 格，由正式脚本下移动令走进去开分部 = PASS（带 envoy U of player 1 ordered from 行）；
+                                          到第 6 次过回合还没开分部就直接放进领土，记 INFO
+  72-ai-envoy-kept                        过一回合后 U 仍在单位表里 = PASS；不在但日志有 unit U is now a dragon 或 branch unit U of player 1 left the map in turn T = INFO；
+                                          不在且没有这两种行 = FAIL
+  72-ai-gold-line                         Mithril: AI player 2 opens no branch: Gold G is below the fee 100, shares S，G < 100，相邻两条间隔 >= 10 回合（P2 每回合前金币设为 50）
+  73-supply-p1/p2/p3                      Dragon: AI player N was given unit X (UNIT_TSOD_TALRONDE_MITHRIL_ENVOY), units H of C：至少两条，间隔 >= 6 回合，H <= C
+  73-cap-p1/p2/p3（INFO）                 到上限的回合与其后打过的回合数
+  73-morph-p3                             P3 没有金库（份额 0）：每次补给的同一回合有 Dragon: player 3 unit X is now a dragon
+  73-morph-p2                             P2 有 1 份额：第一个龙使保留，之后的同回合变龙
+  73-no-human-supply                      没有 AI player 0 的行
+  greet-not-again                         存档 TSODTL_RT_g1、回主菜单、读档、再过一回合：没有 Greeting shown 行，外交画面没打开
+
+G2、G3
+  greet-andar-rosetta、greet-enya-rosetta、greet-andar-belsetia      同 G1 的配对判据
+  greet-control-…                                                    应答区有文字、不等于任何配对句，没有 Greeting shown 行
+
+G4
+  73-no-envoy-without-currency / 73-envoy-with-currency   首都 CityBuildQueue:CanProduce(龙使, true) 给货币科技前 false、给后 true
+  72-ledger-sync-line                     点账本按钮后 SyncLabel 等于 LOC_TSOD_TALRONDE_LEDGER_SYNC_TURN(回合)，不是 …_SYNC_NONE；说明里带他国城市的统计总数（此局应为 0）
+  72-branch-human                         Mithril: open branch by player 0 unit A: OK 与 opened a branch … unit A stands
+  74-before                               仪式前：Eggs 行无 paused、龙卵进度在走，Mithril 结算 fees M/1000 的 M > 0
+  74-start                                Rite: player 0 starts the ceremony, sacrificed E eggs, … 与 Rite: player 0 wave 1: M monsters；74-start-notice 记槽 8 通知
+  74-pause、74-pause-hatch                熄灯中：Eggs 行以 , paused 结尾且 hatch 与仪式前相同；Mithril: turn T player 0: … fees 0/1000, paid 0
+  74-midsave                              熄灯中存档 TSODTL_RT_g4、读档，不过回合：成年礼属性、龙卵、怪物（编号、坐标、伤害）与存档前一字不差，读档后没有新的 wave 行
+  74-boss1-arrives/next、74-boss2-arrives/next、74-boss-damage（INFO）
+                                          第一阶段 Boss 旁不放单位，第二阶段在旁边放两条纯血巨龙。记出场时、一回合后的 damage 与 UnitDamageChanged、Combat 事件
+                                          （part=listen_*）。出场即 >0 = 生成侧；带 listen_combat 行的伤害 = Boss 出手后吃到反击，回合开头回 10
+  74-finish-combat                        末阶段 Boss 设伤害 99，相邻巨龙走 MOVE_TO+ATTACK，当回合出现 ends the ceremony。三次打不成改用 UnitManager.Kill（记 INFO：击杀事件那一路没测到）
+  74-notice-waits                         击杀当回合没有结束通知行
+  74-reward-log                           Rite: player 0 reward +P percent production and science, M modifiers（整行可读）
+  74-notice-sent                          下一回合开头 Rite: notification LOC_TSOD_TALRONDE_RITE_END_MESSAGE sent to player 0, list a -> b，b > a
+  74-notice-name                          NotificationManager 里槽 9 通知的正文含本地领袖名（安达尔）
+  74-resume                               结束后：Eggs 行无 paused、龙卵进度继续，fees M > 0
+  73-peace-switch-refused                 和平时维多利亚领土内：切换按钮灰掉，直接发命令得 Dragon: switch form by player 0 unit B: FOREIGN
+  73-war-switch                           宣战、把龙使放回其领土（宣战会把它移出）：按钮可用，switch form … unit B: OK 与 player 0 unit B is now a dragon
+各局 errors                               Lua.log 里没有带 TSOD 的脚本运行时错误
+
+4 需要真鼠标的地方：初见对话的回应按钮、账本按钮
+
+  坐标来源    控件位置由 InGame 状态读 GetScreenOffset() 加半个尺寸（游戏窗口内像素，界面缩放 100%）：对话按钮是
+              /InGame/DiplomacyActionView/ConversationSelectionStack 下可见的按钮（探针行 part=choice i= x= y= disabled= text=），账本按钮是 LedgerButton（part=button x= y=）。
+              窗口原点取 xdotool search --name "Civilization VI" getwindowgeometry --shell（WIDTH=1440 才用），否则 +273,120（docs/devbox.md）。
+  点法        点最后一个可用按钮（结束对话的那个）：mousemove、mousedown 1、停 0.5 秒、mouseup 1，最多四次。
+  点不动      记 <项>-close INFO 并用 DiplomacyManager.CloseSession 关掉，流程继续。MANUAL=1 时脚本打印坐标等人点完按回车。
+  截图判据    shots/g1-greet-<领袖>-gawain.png、g2-…、g3-…：该领袖的初见画面，应答区是配对句（原文见 src/Texts/TsoDTL_Text_Compat_*.sql 对应标签），没有电影式字幕框；
+              对照对是官方问候。g1-greet-after-load.png：没有外交画面。g4-ledger.png：账本窗口里是「第 N 回合同步」。g4-end-notification.png：通知栏有结束通知图标。
+              g4-switch-peace.png / g4-switch-war.png：单位面板的切换按钮灰 / 亮。
+
+5 卡住与收尾
+
+- 回合过不去：shots/<局>-stuck-turn-T.png。弹窗挡住时点掉后重跑该局脚本（每次开新局，重跑无副作用；同一项以 results.tsv 里最后一行为准）。
+- bash .../drive/stop.sh：关掉本 harness 启动的游戏，还原 Mods/TSODTalrondeEmpire（部署前的副本在 RT_STATE/mods-backup）、TutorialLevel、模组分组，删 TSODTL_RT_ 存档。
+  自动存档不动。游戏崩溃后进程还在时，只结束 RT_STATE/owner 记的那个进程号，再跑 stop.sh。
+- Lua.log 在下次启动游戏时清空；各局脚本结束时已拷到 RT_STATE。
+
+6 回报要摘的原文
+
+  results.tsv 全文（每行的说明栏就是判定用的日志行）、build.txt、游戏版本；74-boss-damage 与四条 74-boss* 行原样带上；FAIL 项附对应局的 Lua.log 片段与截图。
+
+7 脚本不覆盖
+
+  恩雅拒绝成年礼；AI 龙使从首都起的整段长途行走（脚本从边界外两三格起步）；账本计数大于 0 时的数字核对；问候语气与立绘观感（看截图）。
