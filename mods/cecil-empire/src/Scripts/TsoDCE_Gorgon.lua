@@ -1295,18 +1295,30 @@ local function OnPlayerTurnStarted(iPlayer)
         tOwners[iPlayer] = true
     end
     if tOwners[iPlayer] then
-        if not pPlayer:IsHuman() then
-            local bOk, sErr = pcall(AutoSwitch, pPlayer, iPlayer)
-            if not bOk then
-                Log('auto switch failed for player ' .. iPlayer .. ': ' .. tostring(sErr))
-            end
-        end
         tDirty[iPlayer] = nil
         tBuffDirty[iPlayer] = nil
         Reconcile(iPlayer)
         local bOk, sErr = pcall(HealAircraft, pPlayer, iPlayer)
         if not bOk then
             Log('aircraft heal failed for player ' .. iPlayer .. ': ' .. tostring(sErr))
+        end
+    end
+    Flush()
+end
+
+-- Unit moves are still 0 during PlayerTurnStarted; PlayerTurnStartComplete fires once moves are restored and before AI units move.
+local function OnPlayerTurnStartComplete(iPlayer)
+    local pPlayer = Players[iPlayer]
+    if pPlayer == nil or pPlayer:GetUnits() == nil or pPlayer:IsHuman() then
+        return
+    end
+    if #ListGorgons(pPlayer) > 0 then
+        tOwners[iPlayer] = true
+    end
+    if tOwners[iPlayer] then
+        local bOk, sErr = pcall(AutoSwitch, pPlayer, iPlayer)
+        if not bOk then
+            Log('auto switch failed for player ' .. iPlayer .. ': ' .. tostring(sErr))
         end
     end
     Flush()
@@ -1436,6 +1448,7 @@ local function Initialize()
     MarkDirty(nil, true)
 
     Register('game', 'PlayerTurnStarted', OnPlayerTurnStarted)
+    Register('game', 'PlayerTurnStartComplete', OnPlayerTurnStartComplete)
     Register('game', 'UnitAddedToMap', OnGorgonAdded)
     Register('game', 'TsoDCE_GorgonSwitch', OnSwitchRequest)
     Register('game', 'TsoDCE_GorgonEngineer', OnEngineerRequest)

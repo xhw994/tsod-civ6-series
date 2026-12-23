@@ -546,3 +546,32 @@ F2（载入画面不再多一个高文）已于 11-27 实机通过。
 **空军回血：通过。** 光环内双翼机损伤 60→50→40→30（读档后 20），日志每回合 `1 aircraft inside a module 1 aura healed 10 damage`；光环外同条件一直 60；每回合恰好减 10，没有叠加原生回血。没测：战士在光环内是否只回原生值、城里新造飞机。
 
 **AI 自动切换与 H11：部分。** 局 2 在 tuner 里把 `PlayerConfigurations[1]` 设成塞西尔领袖凑成 AI 塞西尔，给 P1 加 FLIGHT 等科技，用 tuner 生成 2 台 P1 戈尔贡（AI 自己不会造），挂机回合 1→24：无错误、光环与接收账日志每回合正常、模块 1 保持，但 AI 始终没有触发模块切换（没有 `switched to module`、没有 `auto switch failed`）；搬进自己领土后 worked 0、unworked 0，farm 分数为 0，按阈值合理。AI 真切换的那一支没走到，要有足够产出、友军或外国城市的位置才能触发，没凑出来。
+
+### 戈尔贡 R1d 实机收尾与 AI 切换修复（issue #81）· 12-22（Linux 盒子，[agy]）
+
+构建：做法甲，`r1c/deployed-scratch`（随后只同步修复后的 `Scripts/TsoDCE_Gorgon.lua`），神难度，全组 `SilverTest`（含官方 DLC 与全部系列 mod，含 `TSODTalrondeEmpire` 及其 3 个探针），两局（Gawain 对 Victoria、Victoria 对 AI Gawain）。证据（不入库）在盒子 `~/Workspace/acceptance-cecil-81/r1d/`。
+
+**静态与桩测试：全绿。** `run_tests.lua` 84/84、`gorgon_tests.lua` 908/908（修复后加回归断言 **909/909**）、`gorgon_ui_tests.lua` 155/155、`obelisk_ui_tests.lua` 80/80、`dawn_speech_tests.lua` 60/60；`validate_mod.py`、`loc_audit.py`、`modifier_lint.py`、`lua_lint.py` 均 0 错误。
+
+**SilverTest 全组兼容：通过。** 全组同时加载无 Runtime Error、无 Syntax Error、无 Gameplay 外键错误；`Database.log` 除已知 `UNIQUE constraint failed: LocalizedText` 外无其他错误。
+
+**真开放边界 UI 回传：通过。** 与 Victoria 真实发起并成交 30 回合开放边界交易（`DealManager.SendWorkingDeal` + `SetDuration(30)`，真鼠标点「成交」「再见」），无需手写属性：`hasOB=true`，UI `ReportBorders()` 自动回传写入 `TSOD_CE_GORGON_OB_1=1`，首都外交支持 0→**2**、金币 5→**13**（+8）。随后发起突袭宣战，`station cities` 立即归 0，外交支持 2→**0**，Gameplay 金币 13→**5**（UI 侧金币缓存未当场刷新，待下一帧/回合更新）。
+
+**跑道 `REBASE`：通过。** 戈尔贡模块 2 在无主平地 `(39,7)` 真实建造 `IMPROVEMENT_AIRSTRIP`（工程次数 2→1）后移开戈尔贡，首都 `UNIT_BIPLANE`（移动力 6）经 `UNITOPERATION_REBASE` 成功转场至空跑道 `(39,7)`（`can=true`，落位后移动力 0），同步触发模块 1 接收能力重算。
+
+**战士回血基线：通过。** 光环内己方领土受伤战士 60→45（回 15，原生值，未叠加 `AIR_HEAL` +10），光环外中立领土受伤战士 60→50（回 10，原生值）。
+
+**科技树卡片（`TECH_FLIGHT` / `TECH_COMPUTERS`）：已截屏核对。**
+- `TECH_COMPUTERS`（电脑）：干净，仅剩防洪堤与星标，无无人机/戈尔贡残留。
+- `TECH_FLIGHT`（飞行）：城市队列 `CanProduce` 为 `balloon=false, gorgon=true, drone=false`；卡片上「戈尔贡平台」tooltip 完整正确（取代无人机、移动力 3、飞机容量 1、花费 280、维护费 2）。
+- **视觉待办（交 `[Win] #83`）**：scratch 包无 `Platforms/Windows/BLPs/`，导致卡片上一个单位图标渲染为空绿圆；另卡片上仍同时出现 `UNIT_OBSERVATION_BALLOON`（观测气球）与四旋翼图标，Windows 烘焙包合入后需复核科技树图标。
+
+**AI 自动切换真实 bug 定位与修复（已合入并实机全分支通过）：**
+- **根因**：探针实测 `GameEvents.PlayerTurnStarted(1)` 触发时，AI 戈尔贡的 `GetMovesRemaining()` 仍为 **0**（`UnitMovementPointsRestored` 尚未执行）；随后 `GameEvents.PlayerTurnStartComplete(1)` 触发时移动力已恢复为 **3** 且 AI 尚未行动。因此原挂在 `PlayerTurnStarted` 上的 `AutoSwitch` 永远被 `SwitchBlock` 的 `'moves'` 拦住，真实对局里 AI 永远不会切换模块。
+- **修复**：将 AI `AutoSwitch` 移至 `GameEvents.PlayerTurnStartComplete`（`Reconcile` 与 `HealAircraft` 仍留在 `PlayerTurnStarted`），并在 `gorgon_tests.lua` 补回归测试（`PlayerTurnStarted` 移动力 0 不切、`PlayerTurnStartComplete` 恢复为 3 后切换）。
+- **实机复测（全 3 条切换分支通过，零报错）**：
+  - **1 → 3**：固定在 P1 首都（4 格已改良在岗），回合 1→2 触发 `switched to module 3`，`worked 4`，本国领土 `COOLDOWN_UNTIL=0`。
+  - **3 → 2**：固定在 P0 领土内 `(36,7)`（距首都 1 格、和平已见面），回合 2→3 触发 `switched to module 2`，`station cities 1, gold 8`，境外冷却 `COOLDOWN_UNTIL=5`。
+  - **2 → 1**：固定在无主空地 `(9,3)`（旁有 1 名 P1 战士，M1 分数 3 领先 0），回合 3→4 触发 `switched to module 1`，`module 1 receivers on 1 units, 1 changed`，境外冷却 `COOLDOWN_UNTIL=6`。
+
+测完已关闭 Civ6 并从 `~/Workspace/mods-cooked/TSODCecilEmpire` 原样还原 `$CIV6_USER_DIR/Mods/TSODCecilEmpire`（`diff -rq` 一致），未改动 `TSODTalronde*` 与 `Mods.sqlite`。

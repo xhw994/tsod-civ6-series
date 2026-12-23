@@ -388,7 +388,7 @@ do
     check(S.api ~= nil and ExposedMembers.TsoDCE_Gorgon == S.api, 'load: ExposedMembers.TsoDCE_Gorgon is published')
     check(#(W.handlers['GameEvents.TsoDCE_GorgonSwitch'] or {}) == 1 and #(W.handlers['GameEvents.TsoDCE_GorgonEngineer'] or {}) == 1
         and #(W.handlers['GameEvents.TsoDCE_GorgonBorders'] or {}) == 1, 'load: the three commands are registered once')
-    check(#(W.handlers['GameEvents.PlayerTurnStarted'] or {}) == 1 and #(W.handlers['Events.GameCoreEventPublishComplete'] or {}) == 1, 'load: turn start and publish-complete hooks')
+    check(#(W.handlers['GameEvents.PlayerTurnStarted'] or {}) == 1 and #(W.handlers['GameEvents.PlayerTurnStartComplete'] or {}) == 1 and #(W.handlers['Events.GameCoreEventPublishComplete'] or {}) == 1, 'load: turn start, turn start complete, and publish-complete hooks')
 end
 
 -- ================================================================ unused player slot, empty player
@@ -1011,7 +1011,11 @@ do
     local S = AiScene()
     local u = AddGorgon(S.P0, 7, 6, 1)
     Farm(8, 6, true, 3, 1); Farm(7, 7, false, 3, 1)
+    W.units[u:GetID()].moves = 0
     Fire('GameEvents.PlayerTurnStarted', 0)
+    check(Prop(u, 'MOD') == 1, 'AI: PlayerTurnStarted (moves=0 before restore) does not switch')
+    W.units[u:GetID()].moves = 3
+    Fire('GameEvents.PlayerTurnStartComplete', 0)
     check(Prop(u, 'MOD') == 3, 'AI: a lone platform with farm plots around switches to the farm module')
     check(u:GetMovesRemaining() == 0, 'AI: the switch spends its moves')
 end
@@ -1019,14 +1023,14 @@ do
     local S = AiScene()
     local u = AddGorgon(S.P0, 7, 6, 3)
     NewUnit(S.P0, 'UNIT_WARRIOR', 8, 6); NewUnit(S.P0, 'UNIT_ARCHER', 7, 7)
-    Fire('GameEvents.PlayerTurnStarted', 0)
+    Fire('GameEvents.PlayerTurnStartComplete', 0)
     check(Prop(u, 'MOD') == 1, 'AI: with an army next to it the platform goes back to the combat module')
 end
 do
     local S = AiScene()
     local u = AddGorgon(S.P0, 16, 6, 1)
     PlotAt(16, 6).owner = 1
-    Fire('GameEvents.PlayerTurnStarted', 0)
+    Fire('GameEvents.PlayerTurnStartComplete', 0)
     check(Prop(u, 'MOD') == 2, 'AI: next to a foreign city, inside its land, the platform takes the station module')
 end
 do
@@ -1034,17 +1038,17 @@ do
     local u = AddGorgon(S.P0, 7, 6, 1)
     Farm(8, 6, true, 3, 1)
     W.units[u:GetID()].moves = 0
-    Fire('GameEvents.PlayerTurnStarted', 0)
+    Fire('GameEvents.PlayerTurnStartComplete', 0)
     check(Prop(u, 'MOD') == 1 or Prop(u, 'MOD') == nil, 'AI: no moves left, no switch')
     local S2 = AiScene()
     local u2 = AddGorgon(S2.P0, 12, 6, 1, { TSOD_CE_GORGON_COOLDOWN_UNTIL = W.turn + 2 })
     Resource(12, 6, 'RESOURCE_IRON')
-    Fire('GameEvents.PlayerTurnStarted', 0)
+    Fire('GameEvents.PlayerTurnStartComplete', 0)
     check(Prop(u2, 'MOD') == 1, 'AI: outside own land a running cooldown blocks the switch')
     local S3 = AiScene()
     local u3 = AddGorgon(S3.P0, 7, 6, 1, { TSOD_CE_GORGON_COOLDOWN_UNTIL = W.turn + 2 })
     Farm(8, 6, true, 3, 1)
-    Fire('GameEvents.PlayerTurnStarted', 0)
+    Fire('GameEvents.PlayerTurnStartComplete', 0)
     check(Prop(u3, 'MOD') == 3, 'AI: on own land the cooldown does not matter')
 end
 do
@@ -1052,12 +1056,12 @@ do
     local u = AddGorgon(S.P0, 7, 6, 3)
     Farm(8, 6, true, 3, 1)                            -- farm score 2
     NewUnit(S.P0, 'UNIT_WARRIOR', 8, 7)               -- army score 3: lead of 1 is below the margin of 2
-    Fire('GameEvents.PlayerTurnStarted', 0)
+    Fire('GameEvents.PlayerTurnStartComplete', 0)
     check(Prop(u, 'MOD') == 3, 'AI: a lead smaller than the margin does not switch')
     local S2 = Scene({})
     local h = AddGorgon(S2.P0, 7, 6, 1)
     Farm(8, 6, true, 3, 1)
-    Fire('GameEvents.PlayerTurnStarted', 0)
+    Fire('GameEvents.PlayerTurnStartComplete', 0)
     check(Prop(h, 'MOD') == 1, 'AI: a human player\'s platform never switches by itself')
 end
 
