@@ -11,13 +11,16 @@ local SPACE = { [SATELLITE] = { cost = 900 }, PROJECT_LAUNCH_MOON_LANDING = { co
     PROJECT_LAUNCH_EXOPLANET_EXPEDITION = { cost = 2000, after = "PROJECT_LAUNCH_MARS_BASE" },
     PROJECT_ORBITAL_LASER = { cost = 1500, after = "PROJECT_LAUNCH_EXOPLANET_EXPEDITION", repeatable = true } }
 local BOSS = "DERANGED_DRAGON"
+local ORDEAL = "TSOD_TALRONDE_"   -- barbarian units of these types are the ceremony's monsters and Boss
+local WARD, OFFSET = "ABILITY_TSOD_TALRONDE_ORDEAL_WARD", "ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET"
+local CONVERSION = "PROMOTION_HEATHEN_CONVERSION"
 
 return function(E, K)
     local CFG = K.cfg
     local function W() return K.world() end
     local function g5()
         local w = W()
-        w.g5 = w.g5 or { terrain = {}, relic = {}, advanced = {}, moments = {}, points = 0, lasers = 0 }
+        w.g5 = w.g5 or { terrain = {}, relic = {}, advanced = {}, moments = {}, points = 0, lasers = 0, plots = {} }
         return w.g5
     end
     local function leader(pid) return W().players[pid].leader end
@@ -27,6 +30,38 @@ return function(E, K)
     end
     local function moment(kind) g5().moments[#g5().moments + 1] = { kind = kind, turn = W().turn } end
     local function key(x, y) return x .. "," .. y end
+    local function plotProps(x, y)
+        g5().plots[key(x, y)] = g5().plots[key(x, y)] or {}
+        return g5().plots[key(x, y)]
+    end
+    local function isEnya(pid) return leader(pid):find("ENYA", 1, true) ~= nil end
+
+    -- ---------------------------------------------------------------- the Discipline card and the apostle ward
+    local function holds(pid)
+        local p = W().players[pid]
+        return p ~= nil and ((p.policies or {}).active == true or p.card == true)
+    end
+    local function hasOffset(u)
+        if CFG.g5NoOffset then return false end
+        if CFG.g5OffsetSticky and (W().players[u.owner] or {}).everHeld then return true end
+        return holds(u.owner)
+    end
+    local function ordealBeside(u)
+        for _, b in ipairs(K.monsters()) do
+            if b.type:find(ORDEAL, 1, true) and K.dist(u.x, u.y, b.x, b.y) <= 1 then return true end
+        end
+        return false
+    end
+    local function syncWards()
+        for pid = 0, W().majors - 1 do
+            for _, u in ipairs(K.unitsOf(pid)) do
+                if u.type == "UNIT_APOSTLE" and (u.promotions or {})[CONVERSION] then
+                    u.abilities = u.abilities or {}
+                    if ordealBeside(u) then u.abilities[WARD] = 1 elseif not CFG.g5WardStuck then u.abilities[WARD] = 0 end
+                end
+            end
+        end
+    end
 
     -- ---------------------------------------------------------------- GameInfo
     local function table_(rows, keyName, base)
@@ -48,7 +83,8 @@ return function(E, K)
         for _, r in ipairs(extra) do rows[#rows + 1] = r end
         E.GameInfo[src] = table_(rows, keyName, base)
     end
-    copy("Units", "UnitType", { { UnitType = "UNIT_APOSTLE" } }, 1000)
+    copy("Units", "UnitType", { { UnitType = "UNIT_APOSTLE", PromotionClass = "PROMOTION_CLASS_APOSTLE" } }, 1000)
+    E.GameInfo.UnitPromotions = table_({ { UnitPromotionType = CONVERSION, PromotionClass = "PROMOTION_CLASS_APOSTLE" } }, "UnitPromotionType", 8900)
     copy("Technologies", "TechnologyType", { { TechnologyType = "TECH_ROCKETRY" }, { TechnologyType = "TECH_SATELLITES" },
         { TechnologyType = "TECH_NANOTECHNOLOGY" }, { TechnologyType = "TECH_SMART_MATERIALS" }, { TechnologyType = "TECH_OFFWORLD_MISSION" } }, 2000)
     copy("Districts", "DistrictType", { { DistrictType = "DISTRICT_COMMERCIAL_HUB" }, { DistrictType = "DISTRICT_ENTERTAINMENT_COMPLEX" },
@@ -213,6 +249,11 @@ return function(E, K)
                 end
             end
             function set:IsValidFoundLocation() return true end
+            function set:GetCount()
+                local n = 0
+                for _ in set:Members() do n = n + 1 end
+                return n
+            end
             return set
         end
         local diplomacy = o.GetDiplomacy
@@ -230,10 +271,19 @@ return function(E, K)
         end
         function o:AttachModifierByID(id)
             if id == "GOODY_CULTURE_GRANT_ONE_RELIC" and not CFG.g5NoRelicSlot then g5().relic[pid] = 1 end
+            if id == "TSOD_TALRONDE_DISCIPLINE_GRANT_OFFSET" then p.card, p.everHeld = true, true end
         end
         function o:GetStats()
             local s = {}
-            function s:GetTourism() return g5().branchTurn and not CFG.g5NoTourism and 10 + (W().turn - g5().branchTurn) or 0 end
+            function s:GetTourism()
+                local base = g5().branchTurn and not CFG.g5NoTourism and 10 + (W().turn - g5().branchTurn) or 0
+                local anchor, pct = K.prop(pid, "ENYA_ANCHOR") or 0, 0
+                if anchor > 0 and not CFG.g5NoBranchPct then
+                    local props = plotProps((anchor - 1) % W_, math.floor((anchor - 1) / W_))
+                    for i = 0, 4 do pct = pct + (props["TSOD_TALRONDE_ENYA_BRANCH_" .. i] or 0) * 2 ^ i end
+                end
+                return base * (1 + pct / 100)
+            end
             function s:GetNumProjectsAdvanced(index) return g5().advanced[E.GameInfo.Projects[index].ProjectType] or 0 end
             function s:GetScienceVictoryPoints() return g5().points end
             function s:GetScienceVictoryPointsTotalNeeded() return 50 end
@@ -252,7 +302,14 @@ return function(E, K)
             function c:IsPolicyUnlocked() return p.policies.unlocked == true end
             function c:GetNumPolicySlots() return 2 end
             function c:GetSlotType() return 0 end
-            function c:RequestPolicyChanges() if p.policies.unlocked then p.policies.active = true end end
+            function c:GetSlotPolicy(i) return i == 0 and p.policies.active and E.GameInfo.Policies.POLICY_DISCIPLINE.Index or -1 end
+            function c:ClearPolicySlot(i) if i == 0 then p.policies.active = false end end
+            function c:RequestPolicyChanges(clear, add)
+                for _, i in ipairs(clear) do
+                    if i == 0 then p.policies.active = false end
+                end
+                if next(add) ~= nil and p.policies.unlocked and not (CFG.g5NoAIPolicy and pid ~= 0) then p.policies.active, p.everHeld = true, true end
+            end
             function c:RequestEnactPolicy() end
             function c:IsPolicyActive() return p.policies.active == true end
             function c:GetTouristsFrom(other) return g5().branchTurn and other == 3 and math.floor((W().turn - g5().branchTurn) / 2) or 0 end
@@ -270,6 +327,8 @@ return function(E, K)
             if o:GetTerrainType() == 1 then return o:IsCity() and 2 or 0 end
             return 2
         end
+        function o:GetProperty(k) return plotProps(x, y)[k] end
+        function o:SetProperty(k, v) plotProps(x, y)[k] = v end
     end
     E.Map.GetPlotCount = function() return W_ * H end
     E.Map.GetPlotByIndex = function(i) return plotAt(i % W_, math.floor(i / W_)) end
@@ -278,35 +337,57 @@ return function(E, K)
 
     -- ---------------------------------------------------------------- units
     G5_UNIT = function(o, u)
-        u.abilities = u.abilities or {}
+        u.abilities, u.promotions = u.abilities or {}, u.promotions or {}
         function o:GetAbility()
-            return { GetAbilityCount = function(_, n) return u.abilities[n] or 0 end,
+            return { GetAbilityCount = function(_, n)
+                    if n == OFFSET then return hasOffset(u) and 1 or 0 end
+                    return u.abilities[n] or 0
+                end,
                 ChangeAbilityCount = function(_, n, d) u.abilities[n] = (u.abilities[n] or 0) + d end }
         end
         function o:GetComponentID() return { player = u.owner, id = u.id } end
+        function o:GetExperience()
+            return { HasPromotion = function(_, index) return u.promotions[E.GameInfo.UnitPromotions[index].UnitPromotionType] == true end,
+                SetPromotion = function(_, index)
+                    u.promotions[E.GameInfo.UnitPromotions[index].UnitPromotionType] = true
+                    u.converts, u.charges = true, u.charges or 3
+                end }
+        end
+        -- the ward hides the flag while it is on the unit
         function o:GetReligion()
-            return { SetConvertsBarbarians = function(_, v) u.converts = v end, IsConvertsBarbarians = function() return u.converts == true end,
+            return { SetConvertsBarbarians = function(_, v) u.converts = v end,
+                IsConvertsBarbarians = function() return u.converts == true and (CFG.g5NoWard or (u.abilities[WARD] or 0) == 0) end,
                 GetSpreadCharges = function() return u.charges or 0 end, ChangeSpreadCharges = function(_, d) u.charges = (u.charges or 0) + d end }
         end
     end
     local convertHash = E.GameInfo.UnitOperations.UNITOPERATION_CONVERT_BARBARIANS.Hash
-    local function adjacentBoss(u)
+    local function adjacentBarbarian(u)
+        local found
         for _, b in ipairs(K.monsters()) do
-            if b.type:find(BOSS, 1, true) and K.dist(u.x, u.y, b.x, b.y) == 1 then return b end
+            if K.dist(u.x, u.y, b.x, b.y) == 1 and (found == nil or b.type:find(BOSS, 1, true)) then found = b end
         end
+        return found
     end
     local canStart, request, command = E.UnitManager.CanStartOperation, E.UnitManager.RequestOperation, E.UnitManager.RequestCommand
+    local function canConvert(u)
+        return not CFG.g5CannotConvert and u.moves > 0 and (u.charges or 0) > 0 and u.converts == true
+            and (CFG.g5NoWard or ((u.abilities or {})[WARD] or 0) == 0) and adjacentBarbarian(u) ~= nil
+    end
     E.UnitManager.CanStartOperation = function(o, hash, ...)
         if hash ~= convertHash then return canStart(o, hash, ...) end
-        local u = W().units[o:GetID()]
-        return not CFG.g5CannotConvert and u.converts == true and adjacentBoss(u) ~= nil
+        return canConvert(W().units[o:GetID()])
     end
     E.UnitManager.RequestOperation = function(o, hash, params)
-        if hash ~= convertHash then return request(o, hash, params) end
         local u = W().units[o:GetID()]
-        local boss = adjacentBoss(u)
-        if boss == nil then return end
-        u.moves = 0
+        if hash == E.UnitOperationTypes.MOVE_TO and params[E.UnitOperationTypes.PARAM_MODIFIERS] == nil then
+            u.x, u.y, u.moves = params[E.UnitOperationTypes.PARAM_X], params[E.UnitOperationTypes.PARAM_Y], u.moves - 1
+            syncWards()
+            return
+        end
+        if hash ~= convertHash then return request(o, hash, params) end
+        if not canConvert(u) then return end
+        local boss = adjacentBarbarian(u)
+        u.moves, u.charges = 0, u.charges - 1
         if CFG.g5NoTakeBack then
             boss.owner = u.owner
             return
@@ -314,8 +395,12 @@ return function(E, K)
         local fresh = K.newUnit(K.BARB, boss.type, boss.x, boss.y)
         fresh.damage = boss.damage
         W().units[boss.id] = nil
-        K.setp(u.owner, "RITE_BOSS", fresh.id)
-        K.mod("Rite", "player " .. u.owner .. ": a converted " .. boss.type .. " was taken back as unit " .. fresh.id)
+        K.setp(0, "RITE_BOSS", fresh.id)
+        if not CFG.g5NoRefund then
+            u.charges = u.charges + 1
+            K.mod("Rite", "player " .. u.owner .. ": spread charge returned to unit " .. u.id .. ", charges " .. (u.charges - 1) .. " -> " .. u.charges)
+        end
+        K.mod("Rite", "player 0: a converted " .. boss.type .. " was taken back as unit " .. fresh.id)
     end
     E.UnitManager.RequestCommand = function(o, kind, params)
         if params.name ~= "TSOD_TALRONDE_INJECT_STIMULANT" then return command(o, kind, params) end
@@ -331,21 +416,66 @@ return function(E, K)
         K.mod("Dragon", "player " .. pid .. " injected the Enhancer into " .. n .. " dragons, until turn " .. (W().turn + 10))
     end
     E.CombatManager = { SimulateAttackVersus = function(a, d)
-        local attacker, boss = W().units[a.id], W().units[d.id]
+        local attacker, target = W().units[a.id], W().units[d.id]
         local P = E.CombatResultParameters
-        local aLines, dLines, am, dm = {}, {}, 0, 0
+        local aLines, am = {}, 0
         if (attacker.abilities or {}).ABILITY_TSOD_TALRONDE_STIMULANT then
             am, aLines[#aLines + 1] = am + 10, "LOC_ABILITY_TSOD_TALRONDE_STIMULANT_NAME"
         end
-        if (W().players[attacker.owner].policies or {}).active then
+        if holds(attacker.owner) and target.owner == K.BARB then
             am, aLines[#aLines + 1] = am + 5, "LOC_POLICY_DISCIPLINE_NAME"
         end
-        if ((boss.abilities or {}).ABILITY_TSOD_TALRONDE_ORDEAL_DISCIPLINE or 0) > 0 then
-            dm, dLines[#dLines + 1] = dm + 5, "LOC_ABILITY_TSOD_TALRONDE_ORDEAL_DISCIPLINE_NAME"
+        local offset = hasOffset(attacker)
+        if CFG.g5OffsetAll then offset = holds(0) or holds(1) end
+        if offset and target.owner == K.BARB and (CFG.g5OffsetEverywhere or target.type:find(ORDEAL, 1, true)) then
+            am, aLines[#aLines + 1] = am - 5, "LOC_ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET_NAME"
         end
         return { [P.ATTACKER] = { [P.COMBAT_STRENGTH] = 60, [P.STRENGTH_MODIFIER] = am, [P.PREVIEW_TEXT_MODIFIER] = aLines },
-            [P.DEFENDER] = { [P.COMBAT_STRENGTH] = 70, [P.STRENGTH_MODIFIER] = dm, [P.PREVIEW_TEXT_MODIFIER] = dLines } }
+            [P.DEFENDER] = { [P.COMBAT_STRENGTH] = 70, [P.STRENGTH_MODIFIER] = 0, [P.PREVIEW_TEXT_MODIFIER] = {} } }
     end }
+
+    -- ---------------------------------------------------------------- the local player and cities changing hands
+    E.PlayerManager.SetLocalPlayerAndObserver = function(pid) W().localPlayer = pid end
+    E.Game.GetLocalPlayer = function() return W().localPlayer or 0 end
+    E.CityTransferTypes = { BY_GIFT = 1 }
+    E.CityManager.GetCityAt = function(x, y)
+        for _, c in ipairs(W().cities) do
+            if c.x == x and c.y == y then return E.Players[c.owner]:GetCities():FindID(c.id) end
+        end
+    end
+    local function writeEnya()
+        for _, c in ipairs(W().cities) do
+            if isEnya(c.owner) then
+                local props = plotProps(c.x, c.y)
+                for i = 0, 6 do props["TSOD_TALRONDE_ENYA_SANCT_" .. i] = math.floor(9 / 2 ^ i) % 2 end
+                props.TSOD_TALRONDE_ENYA_COLD = g5().terrain[key(c.x, c.y)] == 1 and 1 or 0
+            end
+        end
+    end
+    E.CityManager.TransferCity = function(o, to)
+        for _, c in ipairs(W().cities) do
+            if c.id == o:GetID() then
+                local from, oldID = c.owner, c.id
+                W().nextCity = (W().nextCity or 200000) + 1
+                c.owner, c.id, c.props = to, W().nextCity, {}
+                local cleared = 0
+                if isEnya(from) and not isEnya(to) and not CFG.g5NoPlotClear then
+                    local props = plotProps(c.x, c.y)
+                    for i = 0, 6 do props["TSOD_TALRONDE_ENYA_SANCT_" .. i] = 0 end
+                    props.TSOD_TALRONDE_ENYA_COLD = 0
+                    cleared = 1
+                end
+                writeEnya()
+                K.mod("Enya", "city change via CityTransfered: turn " .. W().turn .. ", plots cleared " .. cleared)
+                if c.branch ~= nil and K.isTalronde(to) and not CFG.g5NoBranchClose then
+                    K.setp(c.branch, "BRANCH_OPEN", (K.prop(c.branch, "BRANCH_OPEN") or 1) - 1)
+                    K.mod("Mithril", "branch in city " .. oldID .. " of player " .. from .. " closed: city taken by Talronde")
+                    c.branch = nil
+                end
+                return
+            end
+        end
+    end
 
     -- ---------------------------------------------------------------- UI requests and screens
     E.PlayerOperations.EXECUTE_SCRIPT = "script"
@@ -450,6 +580,8 @@ return function(E, K)
             c.props.TSOD_TALRONDE_LEDGER_GW, c.props.TSOD_TALRONDE_LEDGER_ARTIFACT = 0, 0
             c.props.TSOD_TALRONDE_LEDGER_RELIC = g.relic[c.owner] or 0
         end
+        syncWards()
+        writeEnya()
         local branches = K.prop(0, "BRANCH_OPEN") or 0
         if branches > 0 then
             local relics = 0
@@ -460,13 +592,11 @@ return function(E, K)
             K.mod("Mithril", "turn " .. turn .. " player 0: " .. branches .. " branches, fees " .. milli .. "/1000, paid " .. (milli / 1000))
             if leader(0):find("ENYA", 1, true) then
                 g.branchTurn = g.branchTurn or turn
-                K.setp(0, "ENYA_BRANCH_PCT", CFG.g5NoTourism and 0 or 25)
+                local pct, c = CFG.g5NoTourism and 0 or 25, K.cityOf(0)
+                K.setp(0, "ENYA_BRANCH_PCT", pct)
+                K.setp(0, "ENYA_ANCHOR", c.y * W_ + c.x + 1)
+                for i = 0, 4 do plotProps(c.x, c.y)["TSOD_TALRONDE_ENYA_BRANCH_" .. i] = math.floor(pct / 2 ^ i) % 2 end
             end
-        end
-        local boss = w.units[K.prop(0, "RITE_BOSS") or 0]
-        if boss and (w.players[0].policies or {}).active and not CFG.g5NoOffset then
-            boss.abilities = boss.abilities or {}
-            boss.abilities.ABILITY_TSOD_TALRONDE_ORDEAL_DISCIPLINE = 1
         end
         if g.launch ~= nil then
             local c = K.cityOf(g.launch)

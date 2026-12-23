@@ -1,5 +1,6 @@
 -- Coming-of-Age Ceremony: the national project and its unlock, the monsters and the Boss phases, the Ordeal abilities, the end-game burst, the two historic-moment carriers.
--- Rules (start, blackout, waves, Boss phases, end) are in Scripts/TsoDTL_Rite.lua; every ability below is Inactive and the script grants it.
+-- Rules (start, blackout, waves, Boss phases, end) are in Scripts/TsoDTL_Rite.lua; every ability below is Inactive.
+-- The script grants them, except the Discipline offset, which the policy grants.
 -- Parameters (docs/balance-analysis.md section 6): MONSTER_CS_DELTA 0 and BOSS_CS_DELTA 19 over the Warrior's Combat, both in section 3; the unlock tech is in section 2; the rest are in the script.
 -- Era steps take their amounts from the official benchmark rows, so no strength number is copied.
 
@@ -13,7 +14,8 @@ INSERT INTO Types (Type, Kind) VALUES
     ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2',                                       'KIND_UNIT'),
     ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3',                                       'KIND_UNIT'),
     ('ABILITY_TSOD_TALRONDE_ORDEAL',                                               'KIND_ABILITY'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_DISCIPLINE',                                    'KIND_ABILITY'),
+    ('ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET',                                    'KIND_ABILITY'),
+    ('ABILITY_TSOD_TALRONDE_ORDEAL_WARD',                                          'KIND_ABILITY'),
     ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_CLASSICAL',                                 'KIND_ABILITY'),
     ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_MEDIEVAL',                                  'KIND_ABILITY'),
     ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_RENAISSANCE',                               'KIND_ABILITY'),
@@ -129,7 +131,8 @@ INSERT INTO TypeTags (Type, Tag) VALUES
     ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3',    'CLASS_MELEE'),
     ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3',    'CLASS_TSOD_TALRONDE_ORDEAL'),
     ('ABILITY_TSOD_TALRONDE_ORDEAL',                 'CLASS_TSOD_TALRONDE_ORDEAL'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_DISCIPLINE',      'CLASS_TSOD_TALRONDE_ORDEAL'),
+    ('ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET',      'CLASS_ALL_COMBAT_UNITS'),
+    ('ABILITY_TSOD_TALRONDE_ORDEAL_WARD',            'CLASS_RELIGIOUS_SPREAD'),
     ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_CLASSICAL',   'CLASS_TSOD_TALRONDE_ORDEAL'),
     ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_MEDIEVAL',    'CLASS_TSOD_TALRONDE_ORDEAL'),
     ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_RENAISSANCE', 'CLASS_TSOD_TALRONDE_ORDEAL'),
@@ -139,20 +142,50 @@ INSERT INTO TypeTags (Type, Tag) VALUES
 
 -- 4. Abilities.
 -- ORDEAL marks a unit as a monster or a Boss phase: the script reads it to recognise a unit another player took over, and its text lists the immunities.
--- ORDEAL_DISCIPLINE offsets the Discipline policy's bonus against barbarians by its own amount (read from the official row); the script grants it only while the nation has that policy active.
+-- ORDEAL_WARD stops Heathen Conversion; the script grants it to an apostle while one stands beside a monster of a running ceremony.
 INSERT INTO UnitAbilities (UnitAbilityType, Name, Description, Inactive) VALUES
     ('ABILITY_TSOD_TALRONDE_ORDEAL',            'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_NAME',            'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_DESCRIPTION',            1),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_DISCIPLINE', 'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_DISCIPLINE_NAME', 'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_DISCIPLINE_DESCRIPTION', 1);
+    ('ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET', 'LOC_ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET_NAME', 'LOC_ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET_DESCRIPTION', 1),
+    ('ABILITY_TSOD_TALRONDE_ORDEAL_WARD',       'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_WARD_NAME',       'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_WARD_DESCRIPTION',       1);
 
-INSERT INTO Modifiers (ModifierId, ModifierType) VALUES
-    ('TSOD_TALRONDE_ORDEAL_DISCIPLINE_OFFSET', 'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH');
+-- Immunity to the Discipline policy sits on the holder's side: the policy grants its combat units an ability that takes back the policy's own bonus
+-- (the official amount, negated) against a barbarian Ordeal unit only.
+INSERT INTO Requirements (RequirementId, RequirementType) VALUES
+    ('REQ_TSOD_TALRONDE_OPPONENT_IS_ORDEAL',    'REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES'),
+    ('REQ_TSOD_TALRONDE_OPPONENT_IS_BARBARIAN', 'REQUIREMENT_OPPONENT_IS_BARBARIAN');
+
+INSERT INTO RequirementArguments (RequirementId, Name, Value) VALUES
+    ('REQ_TSOD_TALRONDE_OPPONENT_IS_ORDEAL', 'Tag', 'CLASS_TSOD_TALRONDE_ORDEAL');
+
+INSERT INTO RequirementSets (RequirementSetId, RequirementSetType) VALUES
+    ('REQSET_TSOD_TALRONDE_BARBARIAN_ORDEAL_OPPONENT', 'REQUIREMENTSET_TEST_ALL');
+
+INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
+    ('REQSET_TSOD_TALRONDE_BARBARIAN_ORDEAL_OPPONENT', 'REQ_TSOD_TALRONDE_OPPONENT_IS_ORDEAL'),
+    ('REQSET_TSOD_TALRONDE_BARBARIAN_ORDEAL_OPPONENT', 'REQ_TSOD_TALRONDE_OPPONENT_IS_BARBARIAN');
+
+INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
+    ('TSOD_TALRONDE_DISCIPLINE_GRANT_OFFSET',    'MODIFIER_PLAYER_UNITS_GRANT_ABILITY',              NULL),
+    ('TSOD_TALRONDE_DISCIPLINE_OFFSET_STRENGTH', 'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',             'REQSET_TSOD_TALRONDE_BARBARIAN_ORDEAL_OPPONENT'),
+    ('TSOD_TALRONDE_ORDEAL_WARD_NO_CONVERSION',  'MODIFIER_PLAYER_UNIT_ADJUST_CONVERTS_BARBARIANS',  NULL);
+
+INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('TSOD_TALRONDE_DISCIPLINE_GRANT_OFFSET',   'AbilityType', 'ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET'),
+    ('TSOD_TALRONDE_ORDEAL_WARD_NO_CONVERSION', 'Converts',    '0');
 
 INSERT INTO ModifierArguments (ModifierId, Name, Value)
-SELECT 'TSOD_TALRONDE_ORDEAL_DISCIPLINE_OFFSET', 'Amount', Value
+SELECT 'TSOD_TALRONDE_DISCIPLINE_OFFSET_STRENGTH', 'Amount', -Value
 FROM ModifierArguments WHERE ModifierId = 'DISCIPLINE_BARBARIANCOMBAT' AND Name = 'Amount';
 
+INSERT INTO PolicyModifiers (PolicyType, ModifierId) VALUES
+    ('POLICY_DISCIPLINE', 'TSOD_TALRONDE_DISCIPLINE_GRANT_OFFSET');
+
 INSERT INTO UnitAbilityModifiers (UnitAbilityType, ModifierId) VALUES
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_DISCIPLINE', 'TSOD_TALRONDE_ORDEAL_DISCIPLINE_OFFSET');
+    ('ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET', 'TSOD_TALRONDE_DISCIPLINE_OFFSET_STRENGTH'),
+    ('ABILITY_TSOD_TALRONDE_ORDEAL_WARD',       'TSOD_TALRONDE_ORDEAL_WARD_NO_CONVERSION');
+
+INSERT INTO ModifierStrings (ModifierId, Context, Text) VALUES
+    ('TSOD_TALRONDE_DISCIPLINE_OFFSET_STRENGTH', 'Preview', 'LOC_ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET_PREVIEW');
 
 -- Era steps (docs/impl-plan.md section 2.7): strength = the benchmark melee unit's Combat + the delta. Each step adds the gap between two benchmark rows,
 -- so the active steps sum to benchmark(era) - Warrior. Atomic and Future have no benchmark and add no step.

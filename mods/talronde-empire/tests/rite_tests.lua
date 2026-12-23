@@ -12,7 +12,8 @@ local GUARDIAN, ABERRATION = 'UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN', 'UNIT_TSOD_T
 local BOSS = { 'UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1', 'UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2', 'UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3' }
 local PROJECT, OTHER_PROJECT = 'PROJECT_TSOD_TALRONDE_COMING_OF_AGE', 'PROJECT_MANHATTAN_PROJECT'
 local MOMENT = { START = 'BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START', END = 'BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END' }
-local AB = { ORDEAL = 'ABILITY_TSOD_TALRONDE_ORDEAL', DISCIPLINE = 'ABILITY_TSOD_TALRONDE_ORDEAL_DISCIPLINE' }
+local AB = { ORDEAL = 'ABILITY_TSOD_TALRONDE_ORDEAL', WARD = 'ABILITY_TSOD_TALRONDE_ORDEAL_WARD', OFFSET = 'ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET' }
+local APOSTLE, MISSIONARY, CONVERSION = 'UNIT_APOSTLE', 'UNIT_MISSIONARY', 'PROMOTION_HEATHEN_CONVERSION'
 local ERA_STEPS = { 'CLASSICAL', 'MEDIEVAL', 'RENAISSANCE', 'INDUSTRIAL', 'MODERN', 'INFORMATION' }
 local ERA_NAMES = { 'ERA_ANCIENT', 'ERA_CLASSICAL', 'ERA_MEDIEVAL', 'ERA_RENAISSANCE', 'ERA_INDUSTRIAL', 'ERA_MODERN', 'ERA_ATOMIC', 'ERA_INFORMATION', 'ERA_FUTURE' }
 local K = {
@@ -20,7 +21,7 @@ local K = {
     EGGS = 'TSOD_TALRONDE_EGGS', DRAGONS = 'TSOD_TALRONDE_DRAGON_COUNT', PHASE = 'TSOD_TALRONDE_RITE_PHASE', WAVE_TURN = 'TSOD_TALRONDE_RITE_WAVE_TURN',
     UNITS = 'TSOD_TALRONDE_RITE_UNITS', AWAKENED = 'TSOD_TALRONDE_RITE_AWAKENED', MOMENT_START = 'TSOD_TALRONDE_RITE_MOMENT_START',
     MOMENT_END = 'TSOD_TALRONDE_RITE_MOMENT_END', UNIT_RITE = 'TSOD_TALRONDE_RITE_UNIT', FACTION = 'TSOD_TALRONDE_RITE_FACTION',
-    NOTICE_END = 'TSOD_TALRONDE_RITE_NOTICE_END',
+    NOTICE_END = 'TSOD_TALRONDE_RITE_NOTICE_END', UNIT_WARD = 'TSOD_TALRONDE_RITE_WARD', UNIT_REFUND = 'TSOD_TALRONDE_RITE_REFUND_TURN',
 }
 local HUMAN, AI, ENYA_ID, FOREIGN, BARB, FREE = 0, 1, 2, 3, 62, 63
 local PROJECT_INDEX, START_INDEX, END_INDEX = 1, 0, 1
@@ -43,17 +44,15 @@ local function distance(x1, y1, x2, y2)
     return math.max(math.abs(x1 - x2), math.abs(y1 - y2))
 end
 
--- Adds a player with units, techs, a culture and modifier recording. opts: human, civ, leader, major, barbarian, techs, policies.
+-- Adds a player with units, techs and modifier recording. opts: human, civ, leader, major, techs.
 local function add_player(W, id, opts)
     opts = opts or {}
     local p = W.player(id, opts.civ or CIV, opts.leader or ANDAR, { human = opts.human, major = opts.major })
-    p.units, p.techs, p.policies, p.attached, p.barbarian = {}, opts.techs or {}, opts.policies or {}, {}, opts.barbarian == true
-    function p:IsBarbarian() return self.barbarian end
+    p.units, p.techs, p.attached = {}, opts.techs or {}, {}
     function p:GetEras() return { GetEra = function() return W.playerEra or 1 end } end
     function p:GetTechs()
         return { HasTech = function(_, index) local row = GameInfo.Technologies[index]; return row ~= nil and p.techs[row.TechnologyType] == true end }
     end
-    function p:GetCulture() return { IsPolicyActive = function(_, index) return p.policies[index] == true end } end
     function p:AttachModifierByID(name)
         if W.attachFails then error('attach failed') end
         table.insert(self.attached, name)
@@ -112,7 +111,8 @@ local function unit_at(W, x, y)
 end
 
 -- A fresh world: a human Andar (capital at 5,5 and a city at 8,8), the barbarian player, a foreign major and the Free Cities player; the script loaded.
--- opts: speed (CostMultiplier), switches (source replacements), noBarbarian, gameEra.
+-- opts: speed (CostMultiplier), switches (source replacements), noBarbarian, gameEra,
+-- detachLeavesOff (taking the ward off leaves the conversion flag off).
 local function world(opts)
     opts = opts or {}
     local W = Stub.reset({ turn = 10 })
@@ -124,9 +124,11 @@ local function world(opts)
     GameInfo.Eras = Stub.info_table(eras, 'EraType')
     local units = {}
     for name in pairs(MONSTER_TYPES) do table.insert(units, { UnitType = name }) end
+    table.insert(units, { UnitType = APOSTLE, PromotionClass = 'PROMOTION_CLASS_APOSTLE' })
+    table.insert(units, { UnitType = MISSIONARY })
     table.sort(units, function(a, b) return a.UnitType < b.UnitType end)
     GameInfo.Units = Stub.info_table(units, 'UnitType')
-    GameInfo.Policies = Stub.info_table({ { PolicyType = 'POLICY_DISCIPLINE' } }, 'PolicyType')
+    GameInfo.UnitPromotions = Stub.info_table({ { UnitPromotionType = CONVERSION, PromotionClass = 'PROMOTION_CLASS_APOSTLE' } }, 'UnitPromotionType')
     GameInfo.Projects = Stub.info_table({ { ProjectType = 'PROJECT_FIRST' }, { ProjectType = PROJECT }, { ProjectType = OTHER_PROJECT } }, 'ProjectType')
     GameInfo.Buildings = Stub.info_table({ { BuildingType = MOMENT.START }, { BuildingType = MOMENT.END } }, 'BuildingType')
     GameInfo.Technologies = Stub.info_table({ { TechnologyType = 'TECH_INDUSTRIALIZATION' } }, 'TechnologyType')
@@ -189,7 +191,8 @@ local function world(opts)
     }
     W.make_unit = function(owner, typeName, x, y)
         W.nextUnit = W.nextUnit + 1
-        local unit = { id = W.nextUnit, owner = owner, typeName = typeName, x = x, y = y, damage = 0, abilities = {}, props = {} }
+        local unit = { id = W.nextUnit, owner = owner, typeName = typeName, x = x, y = y, damage = 0, abilities = {}, props = {},
+            promotions = {}, converts = false, charges = 0 }
         function unit:GetID() return self.id end
         function unit:GetType() return GameInfo.Units[self.typeName].Index end
         function unit:GetOwner() return self.owner.id end
@@ -203,7 +206,27 @@ local function world(opts)
             local me = self
             return {
                 GetAbilityCount = function(_, name) return me.abilities[name] or 0 end,
-                ChangeAbilityCount = function(_, name, delta) me.abilities[name] = (me.abilities[name] or 0) + delta end,
+                ChangeAbilityCount = function(_, name, delta)
+                    me.abilities[name] = (me.abilities[name] or 0) + delta
+                    if name == AB.WARD and delta > 0 and opts.detachLeavesOff then me.converts = false end
+                end,
+            }
+        end
+        function unit:GetExperience()
+            local me = self
+            return { HasPromotion = function(_, index) return me.promotions[index] == true end }
+        end
+        -- The ward ability hides the conversion flag while it is on the unit.
+        function unit:GetReligion()
+            local me = self
+            return {
+                IsConvertsBarbarians = function() return me.converts and (me.abilities[AB.WARD] or 0) == 0 end,
+                SetConvertsBarbarians = function(_, value) me.converts = value end,
+                GetSpreadCharges = function() return me.charges end,
+                ChangeSpreadCharges = function(_, delta)
+                    if W.chargesFail then error('no charges') end
+                    me.charges = me.charges + delta
+                end,
             }
         end
         table.insert(owner.units, unit)
@@ -995,20 +1018,198 @@ test('abilities: ERA_SOURCE PLAYER reads the ceremony owner era', function()
     check_eq(abilities(monsters(W)[1]), '110000', 'the owner era 2 holds two steps')
 end)
 
-test('abilities: the Discipline offset follows the policy of the nation, for barbarian-owned monsters only', function()
+test('abilities: a monster carries no ability against the Discipline policy, and no policy is read', function()
     local W = world()
     start(W, 0)
-    check_eq(monsters(W)[1].abilities[AB.DISCIPLINE] or 0, 0, 'no policy, no offset')
-    W.players[HUMAN].policies[0] = true
     next_turn(W)
-    check_eq(monsters(W)[1].abilities[AB.DISCIPLINE], 1, 'policy active: offset granted')
-    W.players[HUMAN].policies[0] = false
+    for _, unit in ipairs(monsters(W)) do
+        for name, count in pairs(unit.abilities) do check(count == 0 or not name:find('DISCIPLINE', 1, true), name .. ' is not on a monster') end
+    end
+    local source = read('src/Scripts/TsoDTL_Rite.lua')
+    check(source:find('POLICY_DISCIPLINE', 1, true) == nil and source:find('IsPolicyActive', 1, true) == nil, 'the script reads no policy')
+end)
+
+-- ---------------------------------------------------------------- Apostles
+
+-- An apostle of the player with Heathen Conversion, its flag on as the promotion leaves it.
+local function apostle(W, ownerID, x, y, charges)
+    local unit = W.make_unit(W.players[ownerID], APOSTLE, x, y)
+    unit.promotions[0], unit.converts, unit.charges = true, true, charges or 3
+    return unit
+end
+
+local function move(W, unit, x, y)
+    unit.x, unit.y = x, y
+    W.fire('Events.UnitMoved', unit.owner.id, unit.id, x, y)
+end
+
+local function ward(unit) return unit.abilities[AB.WARD] or 0 end
+local function converts(unit) return unit:GetReligion():IsConvertsBarbarians() end
+
+-- Heathen Conversion: the engine hands the monster to the apostle's owner on the same tile and uses one charge.
+local function convert(W, by, targets)
+    by.charges = by.charges - 1
+    for _, monster in ipairs(targets) do
+        for i, unit in ipairs(W.players[BARB].units) do if unit == monster then table.remove(W.players[BARB].units, i) break end end
+        monster.owner = by.owner
+        table.insert(by.owner.units, monster)
+        W.fire('Events.UnitAddedToMap', by.owner.id, monster.id, monster.x, monster.y)
+    end
+end
+
+-- A monster of the running ceremony moved to the given tile.
+local function place_monster(W, index, x, y)
+    local monster = monsters(W)[index]
+    monster.x, monster.y = x, y
+    return monster
+end
+
+local function park_monsters(W)
+    for i, monster in ipairs(monsters(W)) do monster.x, monster.y = 40 + 3 * i, 40 end
+end
+
+test('ward: on exactly while an apostle stands beside a monster of a running ceremony, the conversion comes back when it leaves', function()
+    local W = world()
+    start(W, 0)
+    park_monsters(W)
+    local monster = place_monster(W, 1, 12, 12)
+    local a = apostle(W, FOREIGN, 20, 20)
+    move(W, a, 14, 12)
+    check_eq(ward(a), 0, 'two tiles away: no ward')
+    move(W, a, 13, 12)
+    check_eq(ward(a), 1, 'adjacent: warded')
+    check_eq(converts(a), false, 'it cannot convert')
+    check_eq(a.props[K.UNIT_WARD], 1, 'marked')
+    move(W, a, 16, 12)
+    check_eq(ward(a), 0, 'left: ward off')
+    check_eq(converts(a), true, 'the conversion is back')
+    check_eq(a.props[K.UNIT_WARD], 0, 'mark cleared')
+    move(W, monster, 17, 12)
+    check_eq(ward(a), 1, 'a monster that moves beside it wards it too')
+end)
+
+test('ward: turn starts, a load and a new apostle set it; a monster death and the end of the ceremony take it off', function()
+    local W = world()
+    start(W, 0)
+    park_monsters(W)
+    local monster = place_monster(W, 1, 12, 12)
+    local a = apostle(W, FOREIGN, 13, 12)
+    W.fire('GameEvents.PlayerTurnStarted', FOREIGN)
+    check_eq(ward(a), 1, 'a turn start of any player')
+    a.abilities[AB.WARD] = 0
+    W.fire('Events.LoadScreenClose')
+    check_eq(ward(a), 1, 'a load')
+    local b = apostle(W, FOREIGN, 11, 12)
+    W.fire('Events.UnitAddedToMap', FOREIGN, b.id, 11, 12)
+    check_eq(ward(b), 1, 'an apostle that appears')
+    kill(W, monster)
+    check_eq(ward(a) + ward(b), 0, 'the monster beside them died')
+    local boss = to_boss(W)
+    boss.x, boss.y = 12, 12
+    W.fire('GameEvents.PlayerTurnStarted', FOREIGN)
+    check_eq(ward(a), 1, 'beside the Boss')
+    kill(W, boss)
+    local second = standing_boss(W)
+    second.x, second.y = 30, 30
+    kill(W, second)
+    check_eq(W.players[HUMAN].props[K.STATE], 2, 'the ceremony ended')
+    check_eq(ward(a), 0, 'no ward after the ceremony')
+    check_eq(converts(a), true, 'the conversion is back')
+end)
+
+test('ward: none outside a ceremony, none for an apostle without the promotion or for a missionary', function()
+    local W = world()
+    local idle = apostle(W, FOREIGN, 13, 12)
+    local stray = W.make_unit(W.players[BARB], GUARDIAN, 12, 12)
+    W.fire('GameEvents.PlayerTurnStarted', FOREIGN)
+    move(W, idle, 13, 12)
+    check_eq(ward(idle), 0, 'no ceremony')
+    W.players[BARB].units = {}
+    start(W, 0)
+    park_monsters(W)
+    place_monster(W, 1, 12, 12)
+    local plain = apostle(W, FOREIGN, 13, 12)
+    plain.promotions[0] = nil
+    local missionary = W.make_unit(W.players[FOREIGN], MISSIONARY, 11, 12)
+    W.fire('GameEvents.PlayerTurnStarted', FOREIGN)
+    check_eq(ward(plain), 0, 'no promotion')
+    check_eq(ward(missionary), 0, 'a missionary')
+    check_eq(ward(idle), 1, 'the apostle with the promotion')
+    check(stray ~= nil, 'the idle case used a monster unit')
+end)
+
+test('ward: a detach that leaves the conversion off is restored by hand', function()
+    local W = world({ detachLeavesOff = true })
+    start(W, 0)
+    park_monsters(W)
+    place_monster(W, 1, 12, 12)
+    local a = apostle(W, FOREIGN, 20, 20)
+    local lines = capture_log()
+    move(W, a, 13, 12)
+    move(W, a, 16, 12)
+    check_eq(converts(a), true, 'restored')
+    check_eq(count_lines(lines, 'can convert barbarians again'), 1, 'logged')
+    W.fire('GameEvents.PlayerTurnStarted', FOREIGN)
+    check_eq(a.props[K.UNIT_WARD], 0, 'the mark is cleared once the flag reads on')
+    W.fire('GameEvents.PlayerTurnStarted', FOREIGN)
+    check_eq(count_lines(lines, 'can convert barbarians again'), 1, 'not set again')
+end)
+
+test('refund: a taken-back conversion returns one charge to the apostle beside the plot, once a turn however many monsters it took', function()
+    local W = world()
+    start(W, 0)
+    park_monsters(W)
+    local first, second = place_monster(W, 1, 12, 12), place_monster(W, 2, 14, 12)
+    local a = apostle(W, FOREIGN, 13, 12, 3)
+    local lines = capture_log()
+    convert(W, a, { first, second })
+    check_eq(#monsters(W), 2, 'both are taken back')
+    check_eq(a.charges, 3, 'one charge used, one returned')
+    check_eq(count_lines(lines, 'spread charge returned to unit ' .. a.id .. ', charges 2 -> 3'), 1, 'logged once')
+    check_eq(a.props[K.UNIT_REFUND], W.turn, 'stamped with the turn')
     next_turn(W)
-    check_eq(monsters(W)[1].abilities[AB.DISCIPLINE], 0, 'policy removed: offset withdrawn')
-    local free = world({ switches = { ["local FACTION = 'BARBARIAN'"] = "local FACTION = 'FREE_CITY'" } })
-    free.players[HUMAN].policies[0] = true
-    start(free, 0)
-    check_eq(free.players[FREE].units[1].abilities[AB.DISCIPLINE] or 0, 0, 'Free Cities units need no offset')
+    park_monsters(W)
+    convert(W, a, { place_monster(W, 1, 12, 12) })
+    check_eq(a.charges, 3, 'a later turn returns it again')
+end)
+
+test('refund: the apostle with the fewest charges beside the plot gets it, never one out of reach or without the promotion', function()
+    local W = world()
+    start(W, 0)
+    park_monsters(W)
+    local monster = place_monster(W, 1, 12, 12)
+    local far = apostle(W, FOREIGN, 18, 12, 1)
+    local plain = apostle(W, FOREIGN, 12, 13, 0)
+    plain.promotions[0] = nil
+    local fresh = apostle(W, FOREIGN, 11, 12, 3)
+    local used = apostle(W, FOREIGN, 13, 12, 2)
+    convert(W, used, { monster })
+    check_eq(used.charges, 2, 'the apostle that paid')
+    check_eq(fresh.charges + far.charges + plain.charges, 4, 'nobody else')
+end)
+
+test('refund: with no apostle beside the plot, or with a failing call, it is logged and the take-back still happens', function()
+    local W = world()
+    start(W, 0)
+    park_monsters(W)
+    local monster = place_monster(W, 1, 12, 12)
+    local lines = capture_log()
+    local a = apostle(W, FOREIGN, 13, 12, 1)
+    a.charges = 1
+    -- The last charge removes the apostle before the unit appears.
+    for i, unit in ipairs(W.players[FOREIGN].units) do if unit == a then table.remove(W.players[FOREIGN].units, i) break end end
+    convert(W, a, { monster })
+    check_eq(#monsters(W), 2, 'taken back')
+    check_eq(count_lines(lines, 'no apostle beside 12,12'), 1, 'logged')
+    park_monsters(W)
+    W.chargesFail = true
+    local b = apostle(W, FOREIGN, 13, 12, 3)
+    next_turn(W)
+    park_monsters(W)
+    convert(W, b, { place_monster(W, 1, 12, 12) })
+    check_eq(#monsters(W), 2, 'taken back although the refund failed')
+    check_eq(count_lines(lines, 'returning a spread charge to unit ' .. b.id .. ' failed'), 1, 'logged')
+    check_eq(b.props[K.UNIT_REFUND], nil, 'not stamped')
 end)
 
 -- ---------------------------------------------------------------- AI start (D14)
@@ -1075,7 +1276,7 @@ end)
 
 test('data: every name the script uses is defined in the SQL and every notification tag in the texts', function()
     local sql, text = read('src/Core/TsoDTL_Rite.sql'), read('src/Texts/TsoDTL_Text_Rite.sql')
-    local names = { PROJECT, MOMENT.START, MOMENT.END, AB.ORDEAL, AB.DISCIPLINE, GUARDIAN, ABERRATION, BOSS[1], BOSS[2], BOSS[3],
+    local names = { PROJECT, MOMENT.START, MOMENT.END, AB.ORDEAL, AB.WARD, AB.OFFSET, GUARDIAN, ABERRATION, BOSS[1], BOSS[2], BOSS[3],
         'REQ_TSOD_TALRONDE_COMING_OF_AGE_TECH', 'CLASS_TSOD_TALRONDE_ORDEAL', 'MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT',
         'REQSET_TSOD_TALRONDE_NOT_ENYA', 'TSOD_TALRONDE_COMING_OF_AGE_ALLOW', 'LEADER_TSOD_TALRONDE_ENYA' }
     for _, step in ipairs(ERA_STEPS) do table.insert(names, 'ABILITY_TSOD_TALRONDE_ORDEAL_ERA_' .. step) end
@@ -1088,6 +1289,31 @@ test('data: every name the script uses is defined in the SQL and every notificat
     end
     local icons = read('src/Icons/TsoDTL_Icons_Notifications.sql')
     check(icons:find("'ICON_NOTIFICATION_USER_DEFINED_8'", 1, true) ~= nil and icons:find("'ICON_NOTIFICATION_USER_DEFINED_9'", 1, true) ~= nil, 'both slot icons are defined')
+end)
+
+test('data: the Discipline offset sits on the policy holder: the policy grants combat units the official amount negated against barbarian Ordeal units', function()
+    local sql = read('src/Core/TsoDTL_Rite.sql'):gsub('%s+', ' ')
+    local function has(text, what) check(sql:find(text, 1, true) ~= nil, what) end
+    has("('POLICY_DISCIPLINE', 'TSOD_TALRONDE_DISCIPLINE_GRANT_OFFSET')", 'the policy carries the grant')
+    has("('TSOD_TALRONDE_DISCIPLINE_GRANT_OFFSET', 'MODIFIER_PLAYER_UNITS_GRANT_ABILITY', NULL)", 'a player-wide grant')
+    has("('ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET', 'CLASS_ALL_COMBAT_UNITS')", 'for combat units')
+    has("'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH', 'REQSET_TSOD_TALRONDE_BARBARIAN_ORDEAL_OPPONENT')", 'strength behind the set')
+    has("('REQSET_TSOD_TALRONDE_BARBARIAN_ORDEAL_OPPONENT', 'REQUIREMENTSET_TEST_ALL')", 'both must hold')
+    has("('REQ_TSOD_TALRONDE_OPPONENT_IS_ORDEAL', 'REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES')", 'opponent tag')
+    has("('REQ_TSOD_TALRONDE_OPPONENT_IS_ORDEAL', 'Tag', 'CLASS_TSOD_TALRONDE_ORDEAL')", 'the Ordeal tag')
+    has("('REQ_TSOD_TALRONDE_OPPONENT_IS_BARBARIAN', 'REQUIREMENT_OPPONENT_IS_BARBARIAN')", 'and barbarian')
+    has("SELECT 'TSOD_TALRONDE_DISCIPLINE_OFFSET_STRENGTH', 'Amount', -Value FROM ModifierArguments WHERE ModifierId = 'DISCIPLINE_BARBARIANCOMBAT'", 'the official amount, negated')
+    has("('TSOD_TALRONDE_DISCIPLINE_OFFSET_STRENGTH', 'Preview', 'LOC_ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET_PREVIEW')", 'preview line')
+end)
+
+test('data: the apostle ward turns conversion off, is inactive and goes to religious spread units only', function()
+    local sql = read('src/Core/TsoDTL_Rite.sql'):gsub('%s+', ' ')
+    local function has(text, what) check(sql:find(text, 1, true) ~= nil, what) end
+    has("('TSOD_TALRONDE_ORDEAL_WARD_NO_CONVERSION', 'MODIFIER_PLAYER_UNIT_ADJUST_CONVERTS_BARBARIANS', NULL)", 'the conversion effect')
+    has("('TSOD_TALRONDE_ORDEAL_WARD_NO_CONVERSION', 'Converts', '0')", 'off, stored as the official booleans are')
+    has("('ABILITY_TSOD_TALRONDE_ORDEAL_WARD', 'CLASS_RELIGIOUS_SPREAD')", 'class')
+    has("('ABILITY_TSOD_TALRONDE_ORDEAL_WARD', 'TSOD_TALRONDE_ORDEAL_WARD_NO_CONVERSION')", 'attached')
+    check(sql:match("%('ABILITY_TSOD_TALRONDE_ORDEAL_WARD', 'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_WARD_NAME',[^)]-, 1%)") ~= nil, 'inactive')
 end)
 
 test('data: the AI start threshold equals the stock the Eggs script keeps back from auto-claim', function()

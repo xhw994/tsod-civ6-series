@@ -171,7 +171,7 @@ function CMD.policy()
     for i = 0, culture:GetNumPolicySlots() - 1 do
         local slotType = GameInfo.GovernmentSlots[culture:GetSlotType(i)]
         if slotType ~= nil and slotType.GovernmentSlotType == "SLOT_MILITARY" then
-            culture:RequestPolicyChanges({}, { [i] = policy.Hash })
+            culture:RequestPolicyChanges({ i }, { [i] = policy.Hash })
             if not culture:IsPolicyActive(policy.Index) then pcall(function() culture:RequestEnactPolicy(policy.Hash, i) end) end
             emit("policy", "slot", i, "active", culture:IsPolicyActive(policy.Index))
             return true
@@ -200,11 +200,20 @@ local function barbarianBoss()
     end
 end
 
--- The combat preview of unit id against the Boss: both strengths and the modifier lines the preview lists.
+local function barbarianUnit(id)
+    for _, v in ipairs(PlayerManager.GetAliveBarbarianIDs()) do
+        local pid = type(v) == "number" and v or v:GetID()
+        local u = Players[pid]:GetUnits():FindID(id)
+        if u ~= nil then return u end
+    end
+end
+
+-- The combat preview of unit id of player p (else the local one) against barbarian unit t (else the Boss): both strengths and the modifier lines the preview lists.
 function CMD.sim()
-    local attacker, boss = me():GetUnits():FindID(P.id), barbarianBoss()
-    if attacker == nil or boss == nil then return false, attacker == nil and "the UI does not list the unit" or "no Boss in the UI" end
-    local result = CombatManager.SimulateAttackVersus(attacker:GetComponentID(), boss:GetComponentID())
+    local attacker = Players[P.p or lp()]:GetUnits():FindID(P.id)
+    local target = P.t == nil and barbarianBoss() or barbarianUnit(P.t)
+    if attacker == nil or target == nil then return false, attacker == nil and "the UI does not list the unit" or "no target in the UI" end
+    local result = CombatManager.SimulateAttackVersus(attacker:GetComponentID(), target:GetComponentID())
     local function side(key)
         local s = result[key]
         local lines = {}
@@ -220,20 +229,54 @@ function CMD.sim()
     local a, aText = side(CombatResultParameters.ATTACKER)
     local d, dText = side(CombatResultParameters.DEFENDER)
     local function has(text, tag) return text:find(Locale.Lookup(tag), 1, true) ~= nil end
-    emit("sim", "attacker", P.id, "boss", boss:GetID(), "a", a, "d", d, "net", a - d,
+    emit("sim", "attacker", P.id, "target", target:GetID(), "a", a, "d", d, "net", a - d,
         "stimulant", has(aText, "LOC_ABILITY_TSOD_TALRONDE_STIMULANT_NAME"), "discipline", has(aText, "LOC_POLICY_DISCIPLINE_NAME"),
-        "offsetLine", has(dText, "LOC_ABILITY_TSOD_TALRONDE_ORDEAL_DISCIPLINE_NAME"), "aLines", aText:sub(1, 160), "dLines", dText:sub(1, 160))
+        "offsetLine", has(aText, "LOC_ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET_NAME"), "aLines", aText:sub(1, 160), "dLines", dText:sub(1, 160))
 end
 
--- Apostle id converts the barbarians beside it, as the unit panel button does.
-function CMD.convert()
+-- Whether apostle id can convert the barbarians beside it, as the unit panel button asks.
+local function convertOperation()
     local u = me():GetUnits():FindID(P.id)
-    if u == nil then return false, "the UI does not list the apostle" end
+    if u == nil then return nil end
     UI.SelectUnit(u)
     local hash = GameInfo.UnitOperations["UNITOPERATION_CONVERT_BARBARIANS"].Hash
-    local can = UnitManager.CanStartOperation(u, hash, nil, {}) == true
+    return u, hash, UnitManager.CanStartOperation(u, hash, nil, {}) == true
+end
+
+function CMD.canconvert()
+    local u, _, can = convertOperation()
+    if u == nil then return false, "the UI does not list the apostle" end
+    emit("canconvert", "apostle", P.id, "can", can)
+end
+
+-- Apostle id converts, as the unit panel button does.
+function CMD.convert()
+    local u, hash, can = convertOperation()
+    if u == nil then return false, "the UI does not list the apostle" end
     if can then UnitManager.RequestOperation(u, hash, {}) end
     emit("convert", "apostle", P.id, "canStart", can)
+end
+
+-- A move order for unit id to (x, y), as a right click sends it.
+function CMD.move()
+    local u = me():GetUnits():FindID(P.id)
+    if u == nil then return false, "the UI does not list unit " .. tostring(P.id) end
+    UI.SelectUnit(u)
+    local params = {}
+    params[UnitOperationTypes.PARAM_X], params[UnitOperationTypes.PARAM_Y] = P.x, P.y
+    local ok, can = pcall(UnitManager.CanStartOperation, u, UnitOperationTypes.MOVE_TO, nil, params)
+    if ok and can then UnitManager.RequestOperation(u, UnitOperationTypes.MOVE_TO, params) end
+    emit("move", "id", P.id, "x", P.x, "y", P.y, "can", ok and can)
+    return ok and can, "the move cannot start"
+end
+
+-- Takes Discipline out of the slots of the local player through the government screen's request.
+function CMD.unpolicy()
+    local culture, policy = me():GetCulture(), GameInfo.Policies["POLICY_DISCIPLINE"]
+    for i = 0, culture:GetNumPolicySlots() - 1 do
+        if culture:GetSlotPolicy(i) == policy.Index then culture:RequestPolicyChanges({ i }, {}) end
+    end
+    emit("unpolicy", "active", culture:IsPolicyActive(policy.Index))
 end
 
 function CMD.space()

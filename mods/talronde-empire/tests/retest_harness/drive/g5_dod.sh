@@ -1,9 +1,10 @@
 #!/bin/bash
 # G5, the live items of #71 #73 #74 #75 #76 #77 and #72 that no other harness covers. Three games, one per seat leader:
 #   a  human Andar     #71 claims in a snow city and in a grass city, #72 Vault and Extreme Arena through the queue, relic fee, #75 visibility and patronage
-#   b  human Enya      #77 no ceremony, tourism and the culture screen with no open borders or routes, #71 AI Talronde population over autoplay
-#   c  human Heragor   #73 #74 Enhancer preview, Discipline offset, Conversion on the Boss, #76 launch on the Boss kill, space projects, science victory,
-#                      and last the two Spaceport-under-construction cases, which may crash the game
+#   b  human Enya      #77 no ceremony, tourism and the culture screen with no open borders or routes, the branch percent read with and without it,
+#                      a city sent away and taken back, #72 a branch city taken by Talronde, #71 AI Talronde population over autoplay
+#   c  human Heragor   #73 Enhancer preview, #74 the Discipline card on both sides of the Boss and Heathen Conversion beside it and away from it,
+#                      #76 launch on the Boss kill, space projects, science victory, and last the two Spaceport-under-construction cases, which may crash the game
 #   bash g5_dod.sh [a] [b] [c]     default all three, in this order (c last)
 #   HOLD=8  turns the two cities are watched.  SAMPLES="31 61"  turns at which the AI populations are read.  RISK="a b"  risk cases of game c ('' = none).
 . "$(dirname "$0")/common.sh"
@@ -168,6 +169,71 @@ scenario_a() {
 
 # ---------------------------------------------------------------- game b: Enya and the AI populations
 pop_of() { dgp pops a="$1" >/dev/null; val pops total; }
+# #77: the branch percent against the same turn with its plot digits cleared, then written back
+branch_tourism() {
+    local pct with cleared back gain want
+    dgp bits a=0; pct=$(val bits pct)
+    dui tourism a=3 b=4; with=$(val tourism perTurn)
+    dgp bits a=0 n=0
+    dui tourism a=3 b=4; cleared=$(val tourism perTurn)
+    dgp bits a=0 n="${pct:-0}"
+    dui tourism a=3 b=4; back=$(val tourism perTurn)
+    gain=$(awk -v a="${with:-0}" -v b="${cleared:-0}" 'BEGIN { print a - b }')
+    want=$(awk -v p="${pct:-0}" -v b="${cleared:-0}" 'BEGIN { printf "%.2f", p * b / 100 }')
+    expect 77-branch-tourism $(num "${pct:-0}" gt 0 && num "$gain" gt 0 && num "$gain" near "$want" 1.5 && num "${back:-0}" near "${with:-0}" 0.5 && echo 1 || echo 0) \
+        "tourism per turn $with with the branch digits, $cleared with them cleared, $back written back; gain $gain, expected $pct percent of $cleared = $want (no gain at all: GetTourism did not refresh within the turn, or the percent modifier does nothing)"
+}
+# plot_read <x> <y>: owner and the ledger digits of the plot as "owner sanct cold turn"
+plot_read() { dgp plot x="$1" y="$2" >/dev/null; echo "$(val plot owner) $(val plot sanct) $(val plot cold) $(val plot turn)"; }
+# #77: a second city of Enya on snow is sent to Victoria and taken back within the turn
+city_round_trip() {
+    local cid x y from turn o s c t s0 k0 s1 k1 o1 s2 k2 o2 t2 s3 k3 s4 k4
+    dgp settle a=0 s=snow; cid=$(val settled id) x=$(val settled x) y=$(val settled y)
+    if [ -z "$cid" ]; then res 77-city-transfer SKIP "no second city for Enya: $(val done why)"; return; fi
+    pass_turn true
+    read -r o s0 k0 turn <<<"$(plot_read "$x" "$y")"
+    from=$(loglines)
+    must 77-city-transfer dgp give a=0 b=4 x="$x" y="$y" || return
+    nap 3
+    read -r o1 s1 k1 t <<<"$(plot_read "$x" "$y")"
+    if num "${s0:-0}" gt 0 && [ "$k0" = 1 ]; then
+        expect 77-city-sent $([ "$o1" = 4 ] && [ "$s1" = 0 ] && [ "$k1" = 0 ] && echo 1 || echo 0) \
+            "city $cid SANCT $s0 COLD $k0 before, owner $o1 SANCT $s1 COLD $k1 after it was sent; $(line 'Enya: city change via CityTransfered' "$from")"
+    else
+        res 77-city-sent SKIP "no overflow digits or cold flag on the city before the transfer (SANCT $s0, COLD $k0): nothing to clear"
+    fi
+    must 77-city-transfer dgp give a=4 b=0 x="$x" y="$y" || return
+    nap 3
+    read -r o2 s2 k2 t2 <<<"$(plot_read "$x" "$y")"
+    expect 77-city-back $([ "$o2" = 0 ] && [ "$k2" = 1 ] && [ "$t2" = "$turn" ] && echo 1 || echo 0) \
+        "taken back in turn $t2 (sent in turn $turn): owner $o2 SANCT $s2 COLD $k2; $(line 'Enya: city change via CityTransfered' "$from")"
+    pass_turn true
+    read -r o s3 k3 t <<<"$(plot_read "$x" "$y")"
+    if rt_save TSODTL_RT_g5b_city && rt_load TSODTL_RT_g5b_city; then
+        ui listen
+        read -r o s4 k4 t <<<"$(plot_read "$x" "$y")"
+        expect 77-city-reload $(num "${s3:-0}" gt 0 && [ "$k3" = 1 ] && [ "$s4" = "$s3" ] && [ "$k4" = "$k3" ] && echo 1 || echo 0) \
+            "SANCT $s3 COLD $k3 a turn after it came back, SANCT $s4 COLD $k4 after save and load"
+    else
+        res 77-city-reload FAIL "save or load failed"
+    fi
+}
+# #72: the city that hosts Enya's branch goes to Heragor, another Talronde player
+branch_taken() {
+    local opened cid x y from closed open
+    opened=$(line 'Mithril: player 0 opened a branch in city' "$1")
+    cid=$(grep -o 'opened a branch in city [0-9]*' <<<"$opened" | grep -o '[0-9]*$')
+    if [ -z "$cid" ]; then res 72-branch-taken SKIP "no branch line to read the city from"; return; fi
+    dgp city a=3 id="$cid"; x=$(val city x) y=$(val city y)
+    must 72-branch-taken dgp settle a=3 s=grass || return      # Roosevelt keeps a city and is not eliminated
+    from=$(loglines)
+    must 72-branch-taken dgp give a=3 b=1 x="${x:-0}" y="${y:-0}" || return
+    nap 3
+    dgp pprop a=0 s=TSOD_TALRONDE_BRANCH_OPEN; open=$(val pprop value)
+    closed=$(line 'Mithril: branch in city [0-9]+ of player 3 closed: city taken by Talronde' "$from")
+    expect 72-branch-taken $([ -n "$closed" ] && [ "$open" = 0 ] && echo 1 || echo 0) "branches open $open; ${closed:-no close line}"
+    dgp give a=1 b=3 x="${x:-0}" y="${y:-0}"      # given back, so the populations below are the seats' own
+}
 scenario_b() {
     GAME_ID=g5b
     open_game MAPSIZE_SMALL $ENYA $HERAGOR $ANDAR LEADER_T_ROOSEVELT LEADER_VICTORIA
@@ -219,6 +285,9 @@ scenario_b() {
     expect 77-culture-progress $([ $ok = 1 ] && echo 1 || echo 0) "tourism per turn: $series; branch percent $pct; open borders seen: $(grep -q true <<<"$open" && echo yes || echo no); routes: $routes; tourists from the branch nation $from0 -> $from1; culture tooltip changed=$([ "$tip1" != "$tip0" ] && echo yes || echo no)"
     res 77-culture-tooltip INFO "branch nation: $tip1 | nation without branch: $tipb"
     screen culture
+    branch_tourism
+    city_round_trip
+    branch_taken "$from"
 
     # #71: AI Talronde populations over autoplay; seats 1 Heragor, 2 Andar, 0 Enya (informational, the AI plays it)
     local t0; t0=$(turn_now)
@@ -250,6 +319,127 @@ scenario_b() {
 }
 
 # ---------------------------------------------------------------- game c: Heragor
+# net <sim arguments>: attacker strength minus defender strength of the preview
+net() { dui sim "$@" >/dev/null; val sim net; }
+# #74: discipline_checks <Dragon> <ordinary barbarian> <Roosevelt's Warrior> <Victoria's Warrior>: the same previews before and after the card, all in one turn.
+# Victoria never takes the card; Roosevelt takes it as the local player, the way the government screen slots it.
+discipline_checks() {
+    local D=$1 W=$2 R=$3 V=$4 p
+    local offset=ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET
+    dgp bring a=1 id="$R"; dgp bring a=2 id="$V"
+    for p in 0 1 2; do dgp unpolicy a=$p; done
+    dgp heal a=0
+    local h0 hb0 r0 rb0 v0 h1 hb1 v1 h2 hb2 v2 r1 rb1 on0 on1 on2 lines0 lines1 line1 count1 count2
+    dui sim id="$D"; h0=$(val sim net) lines0=$(val sim aLines)
+    hb0=$(net id="$D" t="$W") r0=$(net id="$R" p=1) rb0=$(net id="$R" p=1 t="$W") v0=$(net id="$V" p=2)
+    dgp discipline a=0
+    dui policy; on0=$(val policy active)
+    dui sim id="$D"; h1=$(val sim net) lines1=$(val sim aLines) line1=$(val sim offsetLine)
+    hb1=$(net id="$D" t="$W") v1=$(net id="$V" p=2)
+    dgp abil a=0 id="$D" s=$offset; count1=$(val abil count)
+    expect 74-discipline-offset $([ "$on0" = true ] && [ -n "$h0" ] && num "$h1" near "$h0" 0.5 && [ "$line1" = true ] && echo 1 || echo 0) \
+        "card active=$on0; Dragon against the Boss $h0 -> $h1, offset line shown=$line1, ability count $count1; attacker lines: $lines1"
+    expect 74-discipline-barbarian $([ -n "$hb0" ] && num "$hb1" near "$(awk -v a="${hb0:-0}" 'BEGIN { print a + 5 }')" 0.5 && echo 1 || echo 0) \
+        "Dragon against an ordinary barbarian $hb0 -> $hb1 with the card (+5 expected)"
+    dgp observe a=1; nap 3
+    dgp discipline a=1
+    dui policy
+    dgp observe a=0; nap 3
+    local how="slotted by the government request"
+    dgp abil a=1 id="$R" s=$offset; on1=$(val abil active)
+    if [ "$on1" != true ]; then
+        dgp card a=1; nap 2
+        how="the request slotted nothing, the card's two modifiers attached instead"
+    fi
+    r1=$(net id="$R" p=1) rb1=$(net id="$R" p=1 t="$W")
+    expect 74-discipline-second-holder $(num "$r1" near "$r0" 0.5 && num "$rb1" near "$(awk -v a="${rb0:-0}" 'BEGIN { print a + 5 }')" 0.5 && echo 1 || echo 0) \
+        "Roosevelt holding the card ($how): against the Boss $r0 -> $r1, against an ordinary barbarian $rb0 -> $rb1 (+5 shows the card works)"
+    v2=$(net id="$V" p=2)
+    dgp abil a=2 id="$V" s=$offset; on2=$(val abil active)
+    expect 74-discipline-non-holder $([ "$on2" = false ] && [ -n "$v0" ] && num "$v1" near "$v0" 0.5 && num "$v2" near "$v0" 0.5 && echo 1 || echo 0) \
+        "Victoria without the card (active=$on2) against the Boss: $v0, after the card of player 0 $v1, after that of player 1 $v2"
+    dgp unpolicy a=0
+    if [ "$(val unpolicy active)" = true ]; then dgp discipline a=0; dui unpolicy; fi
+    nap 2
+    h2=$(net id="$D") hb2=$(net id="$D" t="$W")
+    dgp abil a=0 id="$D" s=$offset; count2=$(val abil count); on2=$(val abil active)
+    expect 74-discipline-removed $([ "$on2" = false ] && [ "$count2" = 0 ] && num "$h2" near "$h0" 0.5 && num "$hb2" near "$hb0" 0.5 && echo 1 || echo 0) \
+        "card active=$on2 after removal, ability count $count2, Dragon against the Boss $h0 -> $h2, against an ordinary barbarian $hb0 -> $hb2 (attacker lines before the card: $lines0)"
+    dgp unpolicy a=1
+}
+# canconvert <apostle>: whether the unit panel would let it convert
+canconvert() { dui canconvert id="$1" >/dev/null; val canconvert can; }
+# walk <apostle> <barbarian unit id, 0 = the Boss> [Boss damage]: two tiles from the target, then a move order to the tile beside it
+walk() {
+    local x y
+    dgp approach a=0 id="$1" t="$2" n="${3:-0}"
+    x=$(val approach sx) y=$(val approach sy)
+    [ -n "$x" ] || return 1
+    dui move id="$1" x="$x" y="$y"
+    nap 4
+    good
+}
+# apostle_read <apostle>: "ward converts charges distance-to-the-nearest-monster"
+apostle_read() { dgp ward a=0 id="$1" >/dev/null; echo "$(val ward ward) $(val ward converts) $(val ward charges) $(val ward ordeal)"; }
+# #74: conversion_checks <apostle> <barbarian away from the monsters>: blocked beside the Boss (also after save and load), taken back and refunded when
+# the conversion goes through anyway, and back beside an ordinary barbarian (also after save and load)
+conversion_checks() {
+    local AP=$1 W=$2 from ward conv charges0 charges1 dist can canstart b0 b1 owner dmg stolen took back b
+    dgp boss; b0=$(val boss id)
+    if ! walk "$AP" 0 40; then
+        res 74-conversion-blocked FAIL "the apostle could not be walked beside the Boss: $(val done why)"
+        return
+    fi
+    read -r ward conv b dist <<<"$(apostle_read "$AP")"
+    can=$(canconvert "$AP")
+    shot apostle-before
+    expect 74-conversion-blocked $([ "$dist" = 1 ] && [ "$ward" = 1 ] && [ "$can" = false ] && echo 1 || echo 0) \
+        "apostle beside the Boss (distance $dist): ward $ward, converts $conv, CanStartOperation $can"
+    if rt_save TSODTL_RT_g5c_ward && rt_load TSODTL_RT_g5c_ward; then
+        ui listen; dui listen
+        read -r ward conv b dist <<<"$(apostle_read "$AP")"
+        can=$(canconvert "$AP")
+        expect 74-conversion-blocked-reload $([ "$ward" = 1 ] && [ "$can" = false ] && echo 1 || echo 0) "after save and load: ward $ward, converts $conv, CanStartOperation $can"
+    else
+        res 74-conversion-blocked-reload FAIL "save or load failed"
+    fi
+    # the take-back and the refund have to work by themselves, so a ward that holds is taken off for them
+    [ "$can" = false ] && dgp unward a=0 id="$AP"
+    read -r ward conv charges0 dist <<<"$(apostle_read "$AP")"
+    from=$(loglines)
+    dui convert id="$AP"; canstart=$(val convert canStart)
+    nap 5
+    dgp boss; b1=$(val boss id) dmg=$(val boss damage) stolen=$(val boss stolen) owner=$(val boss owner)
+    took=$(line 'a converted .*DERANGED_DRAGON.* was taken back' "$from")
+    expect 74-boss-conversion $([ "$stolen" = 0 ] && [ "${b1:-0}" != 0 ] && [ "$owner" != 0 ] && [ "$dmg" = 40 ] && { { [ "$canstart" = false ] && [ "$b1" = "$b0" ]; } || [ -n "$took" ]; } && echo 1 || echo 0) \
+        "conversion forced, available=$canstart; Boss $b0 -> $b1 owner $owner damage $dmg, Boss-type units held by a major=$stolen; ${took:-no take-back line}"
+    if [ "$canstart" = true ]; then
+        read -r ward conv charges1 dist <<<"$(apostle_read "$AP")"
+        back=$(line "spread charge returned to unit $AP, " "$from")
+        expect 74-conversion-refund $([ -n "$charges0" ] && [ "$charges1" = "$charges0" ] && [ -n "$back" ] && echo 1 || echo 0) \
+            "spread charges of apostle $AP: $charges0 before the conversion, $charges1 after; ${back:-no refund line}"
+    else
+        res 74-conversion-refund INFO "the conversion could not start with the ward off either: the refund was not exercised"
+    fi
+    shot apostle-after
+    pass_turn true
+    if ! walk "$AP" "$W"; then
+        res 74-conversion-restored FAIL "the apostle could not be walked beside an ordinary barbarian: $(val done why)"
+        return
+    fi
+    read -r ward conv b dist <<<"$(apostle_read "$AP")"
+    can=$(canconvert "$AP")
+    expect 74-conversion-restored $([ "$ward" = 0 ] && [ "$conv" = true ] && [ "$can" = true ] && num "${dist:-0}" ge 2 && echo 1 || echo 0) \
+        "apostle beside an ordinary barbarian (nearest monster at $dist): ward $ward, converts $conv, CanStartOperation $can"
+    if rt_save TSODTL_RT_g5c_free && rt_load TSODTL_RT_g5c_free; then
+        ui listen; dui listen
+        read -r ward conv b dist <<<"$(apostle_read "$AP")"
+        can=$(canconvert "$AP")
+        expect 74-conversion-restored-reload $([ "$ward" = 0 ] && [ "$can" = true ] && echo 1 || echo 0) "after save and load: ward $ward, converts $conv, CanStartOperation $can"
+    else
+        res 74-conversion-restored-reload FAIL "save or load failed"
+    fi
+}
 # the Boss falls to an attack (the kill event), else to UnitManager.Kill and the turn start; DONE_BY = attack|kill|none, K = log line before
 kill_boss() {
     local try bx by
@@ -353,31 +543,18 @@ scenario_c() {
     if [ "${BOSS:-0}" = 0 ]; then res 74-boss FAIL "no Boss after 12 turns"; return; fi
     dui loyalty; local L1 m1; L1="$(val loyalty all)" m1=$(val loyalty minPerTurn)
     gp dragons a=0 n=2
+    # #74: the units of the Discipline and Conversion checks, made now so that the UI lists them after the turn
+    local W1 W2 R1 V1 AP
+    dgp barbarian a=0; W1=$(val barbarian id)
+    dgp barbarian a=0; W2=$(val barbarian id)
+    dgp foreign a=1; R1=$(val foreign id)
+    dgp foreign a=2; V1=$(val foreign id)
+    dgp apostle a=0; AP=$(val apostle id)
     pass_turn true
 
-    # #74: the Discipline offset on the Boss. The same Dragon and Boss on the same plots at full health: the net strength of the preview without the card,
-    # with the card (the script grants the offset at the turn start) and with the offset taken off again
-    local D n0 n1 n2 off count at bx by
+    local D
     D=$(first_unit PUREBLOOD_DRAGON)
-    gp units a=0 >/dev/null
-    local at; at=$(grep -F " id=$D " <<<"$OUT" | head -n 1)
-    local dx dy; dx=$(grep -o ' x=[0-9]*' <<<"$at" | cut -d= -f2) dy=$(grep -o ' y=[0-9]*' <<<"$at" | cut -d= -f2)
-    dgp boss; bx=$(val boss x) by=$(val boss y)
-    dgp heal a=0
-    dui sim id="${D:-0}"; n0=$(val sim net)
-    dgp discipline a=0
-    dui policy; local active; active=$(val policy active)
-    pass_turn true
-    dgp restore a=0 id="${D:-0}" x="${dx:-0}" y="${dy:-0}" bx="${bx:-0}" by="${by:-0}"; local same; same=$(val restore same)
-    dgp boss; count=$(val boss offset)
-    dgp heal a=0
-    dui sim id="${D:-0}"; n1=$(val sim net); local lines_on; lines_on="attacker: $(val sim aLines) | Boss: $(val sim dLines)"
-    dgp offset n=0
-    dui sim id="${D:-0}"; n2=$(val sim net)
-    dgp offset n=1
-    off=$(awk -v a="${n2:-0}" -v b="${n1:-0}" 'BEGIN { print a - b }')
-    expect 74-discipline-offset $([ "$count" = 1 ] && [ "$same" = true ] && [ -n "$n0" ] && num "$n1" near "$n0" 0.5 && num "$off" near 5 && echo 1 || echo 0) \
-        "card active=$active, offset ability on the Boss=$count, same plots=$same; preview net without card $n0, with card and offset $n1, offset removed $n2 (difference $off); $lines_on"
+    discipline_checks "${D:-0}" "${W1:-0}" "${R1:-0}" "${V1:-0}"
 
     # #73: the Enhancer in the preview and on the unit panel
     gp gold a=0 n=3000
@@ -393,23 +570,13 @@ scenario_c() {
         "$(line 'injected the Enhancer' "$from"); preview lists the Enhancer: $stim; attacker lines: $alines"
     ui select id="${D:-0}"; nap 2; shot panel-enhancer
 
-    # #74: Heathen Conversion against the Boss; the apostle is made a turn before, so the UI lists it and the waves had no time to kill it
-    local b0 b1 dmg stolen canstart took AP
-    dgp apostle a=0; AP=$(val apostle id)
-    pass_turn true
-    dgp boss; b0=$(val boss id)
-    from=$(loglines)
-    if [ -n "$AP" ] && must 74-boss-conversion dgp nextboss a=0 id="$AP" n=40; then
-        shot apostle-before
-        dui convert id="$AP"; canstart=$(val convert canStart)
-        nap 5
-        dgp boss; b1=$(val boss id) dmg=$(val boss damage) stolen=$(val boss stolen)
-        local owner; owner=$(val boss owner)
-        took=$(line 'a converted .*DERANGED_DRAGON.* was taken back' "$from")
-        expect 74-boss-conversion $([ "$stolen" = 0 ] && [ "${b1:-0}" != 0 ] && [ "$owner" != 0 ] && [ "$dmg" = 40 ] && { { [ "$canstart" = false ] && [ "$b1" = "$b0" ]; } || [ -n "$took" ]; } && echo 1 || echo 0) \
-            "conversion available=$canstart; Boss $b0 -> $b1 owner $owner damage $dmg, Boss-type units held by a major=$stolen; ${took:-no take-back line}"
-        shot apostle-after
-    fi
+    # #74: Heathen Conversion beside the Boss and away from the monsters
+    conversion_checks "${AP:-0}" "${W2:-0}"
+    dgp remove a=0 id="${AP:-0}"
+    dgp remove a=1 id="${R1:-0}"
+    dgp remove a=2 id="${V1:-0}"
+    dgp remove a=barbarian id="${W1:-0}"
+    dgp remove a=barbarian id="${W2:-0}"
     dui loyalty; local L2 m2; L2="$(val loyalty all)" m2=$(val loyalty minPerTurn)
     expect 74-no-free-city $([ -n "$m0" ] && [ -n "$m1" ] && [ -n "$m2" ] && num "$m0" ge 0 && num "$m1" ge 0 && num "$m2" ge 0 && echo 1 || echo 0) \
         "loyalty/per turn of the human cities: before $L0; Boss phase 1 $L1; after $L2"

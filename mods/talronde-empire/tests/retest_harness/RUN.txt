@@ -121,14 +121,16 @@ G4
   局   地图   座位表（槽 0 是人类）                                        内容
   a    TINY   TSOD_TALRONDE_ANDAR、T_ROOSEVELT、VICTORIA                   #71 纯雪地城与草原城超量认领；#72 秘银宝库与极限竞技场走生产队列、遗物抬保管费；
                                                                            #75 开局伟人购买价格、真实分部后的外交能见度；#73 龙使留在和平邻国境内
-  b    SMALL  TSOD_TALRONDE_ENYA、_HERAGOR、_ANDAR、T_ROOSEVELT、VICTORIA  #77 恩雅没有成年礼项目、无开放边界无商路时旅游业绩与游客；#71 AI 塔尔隆德自动对局人口
-  c    TINY   TSOD_TALRONDE_HERAGOR、T_ROOSEVELT、VICTORIA                 #74 纪律卡抵消、使徒招降 Boss、忠诚度、成年礼时刻；#73 增效剂预览与单位面板；
-                                                                           #76 击杀事件触发发射、揭图、太空项目乘数、科技胜利；最后两个在建宇航中心场景
+  b    SMALL  TSOD_TALRONDE_ENYA、_HERAGOR、_ANDAR、T_ROOSEVELT、VICTORIA  #77 恩雅没有成年礼项目、无开放边界无商路时旅游业绩与游客、分部百分比读数、城市易手；
+                                                                           #72 他族塔尔隆德占下分部城；#71 AI 塔尔隆德自动对局人口
+  c    TINY   TSOD_TALRONDE_HERAGOR、T_ROOSEVELT、VICTORIA                 #74 纪律卡（持卡方、第二持卡方、不持卡方）、使徒招降、忠诚度、成年礼时刻；
+                                                                           #73 增效剂预览与单位面板；#76 击杀事件触发发射、揭图、太空项目乘数、科技胜利；
+                                                                           最后两个在建宇航中心场景
 
   环境变量：HOLD=8（a 局观察的回合数）；SAMPLES="31 61"（b 局读 AI 人口的回合）；RISK="a b"（c 局的风险场景，RISK='' 不跑）；G5_GAMES（run_all.sh 传给本脚本的局）。
   占用窗口的估计（未在实机量过）：脚本里的等待秒数 + 调试端口调用次数 × 2 秒 + 每局启动 150 秒 + 每次读档 60 秒 + 自动对局每回合 4 秒。
-  桩干跑计得的等待与调用：a 269 秒、89 次；b 274 秒、69 次、自动对局 52 回合；c 752 秒、189 次、读档 3 次。得 a 约 10 分钟，b 约 13 分钟，c 约 24 分钟，
-  合计约 47 分钟；c 局里每多一次崩溃后重开约加 4 分钟。
+  桩干跑计得的等待与调用：a 269 秒、89 次；b 368 秒、97 次、读档 1 次、自动对局 50 回合；c 956 秒、236 次、读档 5 次。得 a 约 10 分钟，b 约 16 分钟，
+  c 约 31 分钟，合计约 57 分钟；c 局里每多一次崩溃后重开约加 4 分钟。
 
   项名与判据（results.tsv 的局号 g5a、g5b、g5c）
   a  71-snow-claim          雪地城人口 = 认领前 + 6；说明带 3 格内有粮地块数（应为 0）与城心粮。有粮地块数不为 0 时另记 71-snow-ground SKIP
@@ -142,11 +144,27 @@ G4
      73-envoy-not-expelled  开分部后的龙使过若干回合仍在和平邻国境内
   b  77-no-ceremony         恩雅持有工业化时 CanProduce 成年礼 false，项目没有前置科技与市政（即不在任何树上）
      77-culture-progress    7 次读数里末三次旅游业绩 > 0；无开放边界、出发商路 0；分部加成百分比 > 0；分部所在国的游客数或提示文字有变化。77-culture-tooltip（INFO）
+     77-branch-tourism      同一回合读 GetTourism：清掉首都分部位后少了约「百分比 × 清掉后的读数」（±1.5），写回后与原读数相同。
+                            读数没变 = 引擎当回合不重算旅游业绩，或百分比修正不起作用（两者由这一项分不开）
+     77-city-sent           恩雅第二城（雪地）赠给维多利亚后，城心格 SANCT_0..6 与 COLD 读数为 0（赠出前 SANCT > 0、COLD = 1；达不到记 SKIP）
+     77-city-back           同一回合收回后 COLD 重写为 1、城归恩雅（SANCT 读数记在说明里，宜居度分配可能要到下一回合）
+     77-city-reload         下一回合读数 SANCT > 0、COLD = 1，存读档后不变
+     72-branch-taken        分部所在城赠给赫拉戈尔：Mithril: branch in city C of player 3 closed: city taken by Talronde，恩雅分部数 0；读完赠回
      71-ai-growth-heragor/andar       两个 AI 塔尔隆德总人口比首次高、相邻样本不下降；71-ai-growth-enya（INFO）是自动对局里的恩雅
   c  74-start               成年礼开始行
-     74-discipline-offset   打出纪律卡后 Boss 带 1 层抵消能力；同格同血预览：打卡前后净值相同（±0.5），拿掉抵消后差 5
+     74-discipline-offset       人类持纪律卡：巨龙打 Boss 的预览净值与打卡前相同（±0.5），攻方修正行列出抵消纪律加成
+     74-discipline-barbarian    同一只巨龙打普通蛮族，净值比打卡前高 5（±0.5）
+     74-discipline-second-holder  罗斯福也持卡（换本地玩家由政府画面请求装卡；请求没装上时改挂卡的两条修正，说明里写明）：打 Boss 不变，打普通蛮族 +5
+     74-discipline-non-holder   不持卡的维多利亚打 Boss，在人类打卡前后、罗斯福打卡后三次读数相同
+     74-discipline-removed      撤卡后卡不生效、巨龙上抵消能力计数 0，两个预览回到打卡前
+     以上预览都用 CombatManager.SimulateAttackVersus，在同一回合读，单位不移动
      73-stimulant-national / preview  注入后本国巨龙全部带增效剂；预览修正行列出增效剂，有 injected the Enhancer 日志行
-     74-boss-conversion     Boss 旁的使徒施展招降：Boss 仍属蛮族、伤害 40 不变、主要文明手里没有 Boss 单位；招降不可用，或出现 was taken back 行
+     74-conversion-blocked      带异教徒转化的使徒经移动指令走到 Boss 旁：试炼当前能力计数 1、CanStartOperation(招降) false
+     74-conversion-blocked-reload  存读档后同上
+     74-boss-conversion     撤掉该能力（预防没挡住时本来就可用）后施展招降：Boss 仍属蛮族、伤害 40 不变、主要文明手里没有 Boss 单位，出现 was taken back 行
+     74-conversion-refund   同一次招降：使徒传教次数与施展前相同，有 spread charge returned to unit 行（招降发不出时记 INFO）
+     74-conversion-restored     下一回合使徒走到普通蛮族旁（离怪群与 Boss 至少 2 格）：能力计数 0、CanStartOperation true
+     74-conversion-restored-reload  存读档后仍为 true
      74-no-free-city        成年礼前、Boss 一阶段、招降后人类各城忠诚度每回合增量 >= 0
      76-kill-launch         末次击杀由攻击触发（UnitKilledInCombat 路径），有 ends the ceremony and launches 与 completed PROJECT_LAUNCH_EARTH_SATELLITE 行
      76-science-stage       科技胜利面板计数的卫星项目数 >= 1（面板第一阶段按它点亮）
@@ -176,5 +194,5 @@ G4
   g5c-timeline             时间轴里有成年礼开始与结束两条时刻
   g5c-panel-enhancer       巨龙单位面板的能力图标里有增效剂
   g5c-rankings             世界排名总览：本方科技胜利一栏有进度（第一阶段的灯要点进「科技」页看）
-  g5c-apostle-before/after 招降前后 Boss 仍是蛮族单位
+  g5c-apostle-before/after 使徒在 Boss 旁时招降按钮不可用；强行招降后 Boss 仍是蛮族单位
   g5c-victory              科技胜利画面

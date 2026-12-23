@@ -6,11 +6,11 @@ local CIV_TRAIT = 'TRAIT_CIVILIZATION_TSOD_TALRONDE'
 local ENYA_LEADER = 'LEADER_TSOD_TALRONDE_ENYA'
 local PROJECT_TYPE = 'PROJECT_TSOD_TALRONDE_COMING_OF_AGE'
 local UNLOCK_REQUIREMENT = 'REQ_TSOD_TALRONDE_COMING_OF_AGE_TECH'
-local POLICY_DISCIPLINE = 'POLICY_DISCIPLINE'
+local PROMOTION_CONVERSION = 'PROMOTION_HEATHEN_CONVERSION'
 local MONSTER_TYPES = { 'UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN', 'UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION' }
 local BOSS_TYPES = { 'UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1', 'UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2', 'UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3' }
 local ABILITY_ORDEAL = 'ABILITY_TSOD_TALRONDE_ORDEAL'
-local ABILITY_DISCIPLINE = 'ABILITY_TSOD_TALRONDE_ORDEAL_DISCIPLINE'
+local ABILITY_WARD = 'ABILITY_TSOD_TALRONDE_ORDEAL_WARD'
 local ERA_ABILITY_PREFIX = 'ABILITY_TSOD_TALRONDE_ORDEAL_ERA_'
 local ERA_STEPS = { 'CLASSICAL', 'MEDIEVAL', 'RENAISSANCE', 'INDUSTRIAL', 'MODERN', 'INFORMATION' }
 local MOMENT_START = 'BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START'
@@ -61,6 +61,8 @@ local KEY_MOMENT_START = 'TSOD_TALRONDE_RITE_MOMENT_START'     -- player: 1 once
 local KEY_MOMENT_END = 'TSOD_TALRONDE_RITE_MOMENT_END'         -- player: 1 once the end moment was recorded
 local KEY_NOTICE_END = 'TSOD_TALRONDE_RITE_NOTICE_END'         -- player: 1 until the end notification is sent at a turn start
 local KEY_UNIT_RITE = 'TSOD_TALRONDE_RITE_UNIT'                -- unit: the Talronde player whose ceremony it belongs to
+local KEY_UNIT_WARD = 'TSOD_TALRONDE_RITE_WARD'                -- unit: 1 on an apostle whose conversion the script stopped, until it is seen back on
+local KEY_UNIT_REFUND = 'TSOD_TALRONDE_RITE_REFUND_TURN'       -- unit: turn an apostle was last given a spread charge back
 local KEY_FACTION_PLAYER = 'TSOD_TALRONDE_RITE_FACTION'        -- game: player id of the dedicated faction
 
 local Rite = {}
@@ -247,25 +249,13 @@ end
 
 -- ---------------------------------------------------------------- Unit abilities
 
-local function HasDiscipline(playerID)
-    local row = GameInfo.Policies[POLICY_DISCIPLINE]
-    if row == nil then
-        return false
-    end
-    local ok, active = pcall(function() return Players[playerID]:GetCulture():IsPolicyActive(row.Index) end)
-    return ok and active == true
-end
-
--- Ordeal flag, the era steps up to the current era, and the Discipline offset while a barbarian-owned monster faces a nation that has the policy.
+-- Ordeal flag and the era steps up to the current era.
 function Rite.SyncUnit(unit, riteID)
     SetAbility(unit, ABILITY_ORDEAL, 1)
     local era = Rite.EraIndex(riteID)
     for _, step in ipairs(m_EraSteps) do
         SetAbility(unit, step.ability, era >= step.index and 1 or 0)
     end
-    local owner = Players[unit:GetOwner()]
-    local offset = owner ~= nil and owner:IsBarbarian() == true and HasDiscipline(riteID)
-    SetAbility(unit, ABILITY_DISCIPLINE, offset and 1 or 0)
 end
 
 local function SafeSync(unit, riteID)
@@ -433,11 +423,135 @@ function Rite.SpawnBoss(playerID, phase)
     return true
 end
 
+-- ---------------------------------------------------------------- Apostles
+
+local function AnyRiteActive()
+    for _, id in ipairs(TalrondeIDs()) do
+        if GetNum(Players[id], KEY_RITE_STATE) == 1 then
+            return true
+        end
+    end
+    return false
+end
+
+local function CanConvert(unit)
+    local promotion = GameInfo.UnitPromotions[PROMOTION_CONVERSION]
+    local row = GameInfo.Units[unit:GetType()]
+    if promotion == nil or row == nil or row.PromotionClass ~= promotion.PromotionClass then
+        return false
+    end
+    local ok, has = pcall(function() return unit:GetExperience():HasPromotion(promotion.Index) end)
+    return ok and has == true
+end
+
+local function SpreadCharges(unit)
+    local ok, charges = pcall(function() return unit:GetReligion():GetSpreadCharges() end)
+    return ok and tonumber(charges) or 0
+end
+
+-- One conversion can take several monsters, so nothing more is returned while a candidate already carries this turn's stamp.
+-- Among the apostles beside the converted plot, the one with the fewest charges is taken as the one that paid.
+function Rite.RefundCharge(converterID, x, y)
+    local player = Players[converterID]
+    if player == nil then
+        return false
+    end
+    local turn = Game.GetCurrentGameTurn()
+    local pick, charges = nil, nil
+    for _, unit in player:GetUnits():Members() do
+        if CanConvert(unit) and Map.GetPlotDistance(x, y, unit:GetX(), unit:GetY()) <= 1 then
+            if unit:GetProperty(KEY_UNIT_REFUND) == turn then
+                return false
+            end
+            local have = SpreadCharges(unit)
+            if pick == nil or have < charges then
+                pick, charges = unit, have
+            end
+        end
+    end
+    if pick == nil then
+        Log('player ' .. converterID .. ': no apostle beside ' .. x .. ',' .. y .. ', no spread charge returned')
+        return false
+    end
+    local ok, err = pcall(function() pick:GetReligion():ChangeSpreadCharges(1) end)
+    if not ok then
+        Log('player ' .. converterID .. ': returning a spread charge to unit ' .. pick:GetID() .. ' failed: ' .. tostring(err))
+        return false
+    end
+    pick:SetProperty(KEY_UNIT_REFUND, turn)
+    Log('player ' .. converterID .. ': spread charge returned to unit ' .. pick:GetID() .. ', charges ' .. charges .. ' -> ' .. SpreadCharges(pick))
+    return true
+end
+
+-- Detaching the ability may leave the conversion flag off, so it is set back and the unit is checked again at later syncs until it reads on.
+local function RestoreConversion(unit)
+    local ok, err = pcall(function()
+        local religion = unit:GetReligion()
+        if religion:IsConvertsBarbarians() then
+            unit:SetProperty(KEY_UNIT_WARD, 0)
+        else
+            religion:SetConvertsBarbarians(true)
+            Log('apostle ' .. unit:GetID() .. ' of player ' .. unit:GetOwner() .. ' can convert barbarians again')
+        end
+    end)
+    if not ok then
+        Log('restoring conversion of unit ' .. unit:GetID() .. ' failed: ' .. tostring(err))
+    end
+end
+
+local function SetWard(unit, on)
+    SetAbility(unit, ABILITY_WARD, on and 1 or 0)
+    if on then
+        if unit:GetProperty(KEY_UNIT_WARD) ~= 1 then
+            unit:SetProperty(KEY_UNIT_WARD, 1)
+        end
+    elseif unit:GetProperty(KEY_UNIT_WARD) == 1 then
+        RestoreConversion(unit)
+    end
+end
+
+-- The plots of the monsters and Boss phases still standing; none once no ceremony runs.
+local function MonsterPlots()
+    local plots = {}
+    local ownerID = Rite.MonsterOwner()
+    if ownerID == nil or not AnyRiteActive() then
+        return plots
+    end
+    for _, unit in Players[ownerID]:GetUnits():Members() do
+        if m_MonsterNames[UnitTypeName(unit)] and not m_Killed[unit:GetID()] then
+            table.insert(plots, { x = unit:GetX(), y = unit:GetY() })
+        end
+    end
+    return plots
+end
+
+local function Beside(unit, plots)
+    for _, plot in ipairs(plots) do
+        if Map.GetPlotDistance(unit:GetX(), unit:GetY(), plot.x, plot.y) <= 1 then
+            return true
+        end
+    end
+    return false
+end
+
+-- Target state only, so it can run after any event: every apostle carries the ward exactly while it stands beside a monster.
+function Rite.SyncWards()
+    local plots = MonsterPlots()
+    for _, player in ipairs(PlayerManager.GetAliveMajors()) do
+        for _, unit in player:GetUnits():Members() do
+            if CanConvert(unit) then
+                SetWard(unit, Beside(unit, plots))
+            end
+        end
+    end
+end
+
 -- ---------------------------------------------------------------- Taking back converted units
 
 -- A monster or Boss owned by anyone but the monster owner was converted: it is replaced on the monster side with the same health.
 function Rite.TakeBack(unit, ownerID)
     local typeName, x, y, damage = UnitTypeName(unit), unit:GetX(), unit:GetY(), unit:GetDamage()
+    local converterID = unit:GetOwner()
     local riteID = unit:GetProperty(KEY_UNIT_RITE)
     if riteID == nil then
         for _, id in ipairs(TalrondeIDs()) do
@@ -452,6 +566,7 @@ function Rite.TakeBack(unit, ownerID)
     end
     local player = Players[riteID]
     UnitManager.Kill(unit)
+    Rite.RefundCharge(converterID, x, y)
     local fresh = CreateAt(ownerID, typeName, x, y)
     if fresh == nil then
         fresh = PlaceNear(ownerID, riteID, typeName, FindCapital(player))
@@ -494,15 +609,6 @@ function Rite.Reclaim(scanID)
         Rite.TakeBack(unit, ownerID)
     end
     return #found
-end
-
-local function AnyRiteActive()
-    for _, id in ipairs(TalrondeIDs()) do
-        if GetNum(Players[id], KEY_RITE_STATE) == 1 then
-            return true
-        end
-    end
-    return false
 end
 
 -- ---------------------------------------------------------------- Moments, notifications, reward
@@ -691,6 +797,7 @@ function Rite.Finish(playerID)
     player:SetProperty(KEY_NOTICE_END, 1)
     Log('player ' .. playerID .. ' ends the ceremony')
     Rite.Resume(playerID)
+    Rite.SyncWards()
     return true
 end
 
@@ -831,6 +938,7 @@ end
 
 local function OnPlayerTurnStarted(playerID)
     Guarded('turn start', Rite.ProcessTurn, playerID)
+    Guarded('ward', Rite.SyncWards)
 end
 
 local function OnProjectCompleted(playerID, cityID, projectIndex, buildingIndex, x, y, cancelled)
@@ -856,6 +964,7 @@ local function OnUnitKilledInCombat(killedPlayerID, killedUnitID)
             if known then
                 m_Killed[killedUnitID] = true
                 Guarded('kill', Rite.Advance, id)
+                Guarded('ward', Rite.SyncWards)
             end
         end
     end
@@ -863,13 +972,32 @@ end
 
 local function OnUnitAddedToMap(playerID, unitID)
     local ownerID = Rite.MonsterOwner()
-    if ownerID == nil or playerID == ownerID or not AnyRiteActive() then
+    if ownerID == nil or not AnyRiteActive() then
         return
     end
     local player = Players[playerID]
     local unit = player ~= nil and player:GetUnits():FindID(unitID) or nil
-    if unit ~= nil and m_MonsterNames[UnitTypeName(unit)] then
+    if unit == nil then
+        return
+    end
+    local monster = m_MonsterNames[UnitTypeName(unit)]        -- read before a take-back removes the unit
+    if monster and playerID ~= ownerID then
         Guarded('take back', Rite.TakeBack, unit, ownerID)
+    end
+    if monster or CanConvert(unit) then
+        Guarded('ward', Rite.SyncWards)
+    end
+end
+
+-- Only a monster or an apostle can change which apostles stand beside a monster.
+local function OnUnitMoved(playerID, unitID)
+    if not AnyRiteActive() then
+        return
+    end
+    local player = Players[playerID]
+    local unit = player ~= nil and player:GetUnits():FindID(unitID) or nil
+    if unit ~= nil and (m_MonsterNames[UnitTypeName(unit)] or CanConvert(unit)) then
+        Guarded('ward', Rite.SyncWards)
     end
 end
 
@@ -878,6 +1006,7 @@ local function OnLoadScreenClose()
     for _, id in ipairs(TalrondeIDs()) do
         Guarded('load', Rite.ProcessTurn, id)
     end
+    Guarded('ward', Rite.SyncWards)
 end
 
 local function CollectData()
@@ -927,6 +1056,7 @@ Register(GameEvents, 'PlayerTurnStarted', OnPlayerTurnStarted)
 Register(Events, 'CityProjectCompleted', OnProjectCompleted)
 Register(Events, 'UnitKilledInCombat', OnUnitKilledInCombat)
 Register(Events, 'UnitAddedToMap', OnUnitAddedToMap)
+Register(Events, 'UnitMoved', OnUnitMoved)
 Register(Events, 'LoadScreenClose', OnLoadScreenClose)
 Log('script loaded')
 

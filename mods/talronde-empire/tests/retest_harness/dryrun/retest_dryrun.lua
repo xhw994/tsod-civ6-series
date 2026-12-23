@@ -77,9 +77,13 @@ local G5_SHAPES = {
         "' completed ' .. ROUTES[LAUNCH_ROUTE].project .. ' in city '", "'TSOD_TALRONDE_HERAGOR_SPACE'" },
     ["src/Scripts/TsoDTL_Eggs.lua"] = { "'claim by player ' .. tostring(playerID) .. ' city '", "TSOD_TALRONDE_CLAIM_EGG" },
     ["src/Scripts/TsoDTL_Dragon.lua"] = { "' injected the Enhancer into '", "TSOD_TALRONDE_INJECT_STIMULANT", "'ABILITY_TSOD_TALRONDE_STIMULANT'" },
-    ["src/Scripts/TsoDTL_Rite.lua"] = { "': a converted '", "' was taken back as unit '", "'ABILITY_TSOD_TALRONDE_ORDEAL_DISCIPLINE'" },
-    ["src/Scripts/TsoDTL_Enya.lua"] = { "'TSOD_TALRONDE_ENYA_BRANCH_PCT'" },
-    ["src/Scripts/TsoDTL_Mithril.lua"] = { "TSOD_TALRONDE_LEDGER_" },
+    ["src/Scripts/TsoDTL_Rite.lua"] = { "': a converted '", "' was taken back as unit '", "': spread charge returned to unit '", "'ABILITY_TSOD_TALRONDE_ORDEAL_WARD'",
+        "'PROMOTION_HEATHEN_CONVERSION'", "Register(Events, 'UnitMoved'" },
+    ["src/Core/TsoDTL_Rite.sql"] = { "'ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET'", "'TSOD_TALRONDE_DISCIPLINE_GRANT_OFFSET'", "'DISCIPLINE_BARBARIANCOMBAT'" },
+    ["src/Texts/TsoDTL_Text_Rite.sql"] = { "'LOC_ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET_NAME'" },
+    ["src/Scripts/TsoDTL_Enya.lua"] = { "'TSOD_TALRONDE_ENYA_BRANCH_PCT'", "'TSOD_TALRONDE_ENYA_ANCHOR'", "'TSOD_TALRONDE_ENYA_SANCT_'", "'TSOD_TALRONDE_ENYA_BRANCH_'",
+        "'TSOD_TALRONDE_ENYA_COLD'", "'city change via '", "'CityTransfered'" },
+    ["src/Scripts/TsoDTL_Mithril.lua"] = { "TSOD_TALRONDE_LEDGER_", "' closed: ' .. reason", "'city taken by Talronde'", "'TSOD_TALRONDE_BRANCH_OPEN'" },
 }
 for file, shapes in pairs(G5_SHAPES) do
     local text = read(file)
@@ -254,10 +258,13 @@ do
         "72-arena-built", "75-visibility", "72-relic-fee", "71-snow-hold", "71-grass-no-growth", "73-envoy-not-expelled", "errors" }) do
         expectStatus(S, "g5a", item, "PASS")
     end
-    for _, item in ipairs({ "start", "77-no-ceremony", "77-culture-progress", "71-ai-growth-heragor", "71-ai-growth-andar", "errors" }) do
+    for _, item in ipairs({ "start", "77-no-ceremony", "77-culture-progress", "77-branch-tourism", "77-city-sent", "77-city-back", "77-city-reload", "72-branch-taken",
+        "71-ai-growth-heragor", "71-ai-growth-andar", "errors" }) do
         expectStatus(S, "g5b", item, "PASS")
     end
-    for _, item in ipairs({ "start", "74-start", "74-discipline-offset", "73-stimulant-national", "73-stimulant-preview", "74-boss-conversion", "74-no-free-city",
+    for _, item in ipairs({ "start", "74-start", "74-discipline-offset", "74-discipline-barbarian", "74-discipline-second-holder", "74-discipline-non-holder",
+        "74-discipline-removed", "73-stimulant-national", "73-stimulant-preview", "74-conversion-blocked", "74-conversion-blocked-reload", "74-boss-conversion",
+        "74-conversion-refund", "74-conversion-restored", "74-conversion-restored-reload", "74-no-free-city",
         "76-kill-launch", "76-science-stage", "76-map-revealed", "74-moments", "76-moon-multiplier", "76-later-projects", "76-science-victory", "errors-main", "76-spaceport-current",
         "76-spaceport-other", "errors" }) do
         expectStatus(S, "g5c", item, "PASS")
@@ -284,11 +291,22 @@ faults("{ g5NoRelicSlot = true }", "a", { { "g5a", "72-relic-fee", "INFO" } })
 faults("{ g5NoAIGrowth = true, g5EnyaCeremony = true, g5NoTourism = true }", "b", {
     { "g5b", "71-ai-growth-heragor", "FAIL" }, { "g5b", "71-ai-growth-andar", "FAIL" }, { "g5b", "77-no-ceremony", "FAIL" },
     { "g5b", "77-culture-progress", "FAIL" }, { "g5b", "errors", "PASS" } })
+faults("{ g5NoBranchPct = true, g5NoPlotClear = true, g5NoBranchClose = true }", "b", {
+    { "g5b", "77-branch-tourism", "FAIL" }, { "g5b", "77-city-sent", "FAIL" }, { "g5b", "72-branch-taken", "FAIL" }, { "g5b", "77-city-back", "PASS" },
+    { "g5b", "errors", "PASS" } })
 faults("{ g5NoOffset = true, g5NoLadder = true, g5NoVictory = true, g5NoSpaceportBuild = true, g5CannotConvert = true }", "c", {
-    { "g5c", "74-discipline-offset", "FAIL" }, { "g5c", "74-boss-conversion", "PASS" }, { "g5c", "76-moon-multiplier", "FAIL" },
+    { "g5c", "74-discipline-offset", "FAIL" }, { "g5c", "74-discipline-second-holder", "FAIL" }, { "g5c", "74-conversion-blocked", "PASS" },
+    { "g5c", "74-boss-conversion", "PASS" }, { "g5c", "74-conversion-refund", "INFO" }, { "g5c", "74-conversion-restored", "FAIL" }, { "g5c", "76-moon-multiplier", "FAIL" },
     { "g5c", "76-science-victory", "FAIL" }, { "g5c", "76-spaceport-setup", "SKIP" }, { "g5c", "errors-main", "PASS" } })
 faults("{ g5NoTakeBack = true, g5StimOne = true }", "c", {
     { "g5c", "73-stimulant-national", "FAIL" }, { "g5c", "74-boss-conversion", "FAIL" } })
+faults("{ g5NoWard = true, g5NoRefund = true, g5OffsetEverywhere = true, g5OffsetSticky = true }", "c", {
+    { "g5c", "74-discipline-barbarian", "FAIL" }, { "g5c", "74-discipline-removed", "FAIL" }, { "g5c", "74-conversion-blocked", "FAIL" },
+    { "g5c", "74-conversion-blocked-reload", "FAIL" }, { "g5c", "74-boss-conversion", "PASS" }, { "g5c", "74-conversion-refund", "FAIL" },
+    { "g5c", "74-conversion-restored", "PASS" } })
+faults("{ g5WardStuck = true, g5OffsetAll = true, g5NoAIPolicy = true }", "c", {
+    { "g5c", "74-discipline-non-holder", "FAIL" }, { "g5c", "74-discipline-second-holder", "PASS" }, { "g5c", "74-conversion-restored", "FAIL" },
+    { "g5c", "74-conversion-restored-reload", "FAIL" } })
 do
     local S = faults("{ g5Crash = true }", "c", { { "g5c", "76-spaceport-other", "FAIL" }, { "g5c", "76-spaceport-current", "PASS" } }, "RISK='b a'")
     local _, crash = S.status("g5c", "76-spaceport-other")
