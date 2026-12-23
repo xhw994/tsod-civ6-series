@@ -86,8 +86,8 @@ GUID       0b44b365-9e29-4907-9a21-47eb1dd56b0b（uuid4，已在仓库里查过�
     dAttEff = 人类哨兵攻击该组的有效战力（COMBAT_STRENGTH + STRENGTH_MODIFIER）在装上纪律后的变化：5 = 反蛮族 +5 对该组生效；0 = 不生效。
     netAfter = 装上纪律后攻方减守方有效战力：普通蛮族读 5；MONSTER_ORDEAL 的 +5 数值替身读 0；自由城与专属阵营的普通单位读 0。
     canStart / converted / ownerAfter：转化操作能否开始、单位是否换到人类名下。非蛮族玩家（自由城、专属阵营）期望 canStart=false、converted=false；蛮族组（含带替身能力的）预计可转化。
-    「免疫使徒转化」在数据层没有已知的开关：BARBI 的替身能力只抵消纪律的数值，不阻止转化。蛮族组 converted=true 时，免疫要在 Lua 里回写（见 part=ev 行：转化触发哪个事件、
-    参数是什么），或改用非蛮族阵营。
+    BARBI 的替身能力只抵消纪律的数值，不阻止转化。正式数据用试炼当前能力（`MODIFIER_PLAYER_UNIT_ADJUST_CONVERTS_BARBARIANS`，Converts=0）挡招降：脚本在使徒挨着
+    仪式怪时挂上；越过它转化的单位由脚本收回并返还传教次数。
   X9 与 X10 合起来的取舍：取 verdict 三项为 true 的阵营，同时 X10 的 dAttEff=0（或 netAfter ≤ 0）且 converted=false；两者读数都在 Lua.log 里，回报按表列出。
 
 5 T11 分波节奏与兵力（impl-plan §5.2 T11；balance-analysis §5.2、§6）
