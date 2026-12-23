@@ -623,7 +623,15 @@ scenario_c() {
         "one turn of the moon landing added $p1 -> $p2 with $prod production: $ratio of it, expected $expected (ladder rungs $rungs x 5 percent)"
     local name chain=1
     for name in $moon PROJECT_LAUNCH_MARS_BASE PROJECT_LAUNCH_EXOPLANET_EXPEDITION; do
-        [ "$name" = $moon ] || dui queue kind=project s=$name
+        # the request can be dropped right after a turn: ask until the project is the current production
+        local try
+        for try in 1 2 3; do
+            [ "$name" = $moon ] && break
+            dui queue kind=project s=$name
+            dui space s=$name
+            [ "$(val space building)" = "$name" ] && break
+            nap 3
+        done
         dgp complete a=0
         pass_turn true              # a city finishes one item a turn: the next completion is counted only after it
         dui space s=$name
