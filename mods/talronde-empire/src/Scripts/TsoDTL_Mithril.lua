@@ -393,7 +393,7 @@ function Mithril.Maintain(playerID)
         local reason = nil
         if city == nil then
             reason = 'city gone'
-        elseif city:GetOwner() == playerID then
+        elseif IsTalronde(city:GetOwner()) then
             reason = 'city taken by Talronde'
         end
         if reason ~= nil then

@@ -762,21 +762,26 @@ test('close: the second event of a turn changes nothing: shares, copies, gold, r
         for key, value in pairs(before) do check_eq(tbl[key], value, message .. ' ' .. tostring(key)) end
         for key in pairs(tbl) do check(before[key] ~= nil, message .. ' gained ' .. tostring(key)) end
     end
-    for _, case in ipairs({ { by = 'talronde' }, { by = 'third' }, { by = 'third', wiped = true }, { by = 'talronde', wiped = true } }) do
+    -- by: the branch owner itself, a second Talronde player (rival) or a third nation (third)
+    for _, case in ipairs({ { by = 'talronde' }, { by = 'rival' }, { by = 'third' }, { by = 'third', wiped = true }, { by = 'talronde', wiped = true },
+        { by = 'rival', wiped = true } }) do
         for _, order in ipairs(orders) do
             local label = case.by .. (case.wiped and ', properties wiped, ' or ', ') .. order[1] .. ' first'
             local W, me, host, city = standard()
-            local third = foreign(W, 6)
+            local third, rival = foreign(W, 6), add_player(W, 1)
             host.stock[LUX_A] = 1
             turn(W, 0, 2)
             W.Mithril.OpenBranch(0, 10)
             check_eq(me.stock[COPY_A], 1, label .. ': the branch brought a copy')
-            transfer(W, city, case.by == 'talronde' and me or third, 33)
+            transfer(W, city, ({ talronde = me, rival = rival, third = third })[case.by], 33)
             if case.wiped then city.props = {} end
             W.fire(order[1], 0, 33)
-            check_eq(num(me, K.OPEN), case.by == 'talronde' and 0 or 1, label .. ': branches')
-            check_eq(me.stock[COPY_A], case.by == 'talronde' and 0 or 1, label .. ': copies')
+            local kept = case.by == 'third' and 1 or 0
+            check_eq(num(me, K.OPEN), kept, label .. ': branches')
+            check_eq(me.stock[COPY_A], kept, label .. ': copies')
+            check_eq(num(me, K.SHARES), 2 - kept, label .. ': shares')
             local props, stock, gold, cityProps, hostProps, thirdProps = copy(me.props), copy(me.stock), me.gold, copy(city.props), copy(host.props), copy(third.props)
+            local rivalProps = copy(rival.props)
             W.fire(order[2], 0, 33)
             same(me.props, props, label .. ': player')
             same(me.stock, stock, label .. ': resources')
@@ -784,8 +789,34 @@ test('close: the second event of a turn changes nothing: shares, copies, gold, r
             same(city.props, cityProps, label .. ': city')
             same(host.props, hostProps, label .. ': former host')
             same(third.props, thirdProps, label .. ': new host')
+            same(rival.props, rivalProps, label .. ': second Talronde player')
         end
     end
+end)
+
+test('close: a second Talronde player taking a branch city closes that branch and keeps its own', function()
+    local W, me, host, city = standard()
+    local rival = add_player(W, 1, { gold = 500 })
+    add_vaults(rival, 1)
+    add_city(W, host, 2, 8, 8)
+    add_unit(rival, 20, ENVOY, 8, 8)
+    host.stock[LUX_A] = 1
+    turn(W, 0, 2)
+    check_eq(W.Mithril.OpenBranch(0, 10), 'OK', 'branch of player 0')
+    check_eq(W.Mithril.OpenBranch(1, 20), 'OK', 'branch of player 1')
+    check_eq(num(host, K.HOSTED), 2, 'the host has both')
+    transfer(W, city, rival, 33)
+    local gold = me.gold
+    turn(W, 0, 3)                                               -- no city event: the turn start closes it too
+    check_eq(num(me, K.OPEN), 0, 'closed')
+    check_eq(me:GetProperty(K.REG), '', 'registry empty')
+    check_eq(num(me, K.SHARES), 2, 'share returned')
+    check_eq(me.stock[COPY_A], 0, 'copy taken back')
+    check_eq(me.gold, gold, 'no fee from the closed branch')
+    check_eq(city:GetProperty(K.CITY), nil, 'city mark cleared')
+    check_eq(num(rival, K.OPEN), 1, 'the other branch stays')
+    check_eq(rival.stock[COPY_A], 1, 'with its copy')
+    check_eq(num(host, K.HOSTED), 1, 'the host has one branch left')
 end)
 
 test('close: each city change handler logs the event that brought it', function()
