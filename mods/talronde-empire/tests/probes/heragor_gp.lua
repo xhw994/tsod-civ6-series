@@ -1,11 +1,11 @@
 -- Heragor Gameplay probe: X12 rocket launch (both routes), T14 population science, T44 space ladder (#76, impl-plan 4.3 X12, 5.2 T14, T44). State: GameCore_Tuner.
--- Status: probe, not yet run in game. Written to the engine facts of test-log round 8 (a real BUILD enqueue, then CityBuildQueue:FinishProgress, fires CityProjectCompleted).
+-- Status: probe, run in game (test-log round 9). CityBuildQueue:CreateDistrict crashes the game (access violation, pcall cannot catch it): no command calls it.
 -- Precondition: a running game with the harness mod TSODTalrondeHeragorProbe enabled and the capital of the player founded (drive/start_game.sh). One command per call:
 --   Game property TSODTL_HERAGOR_CMD (default "prep"); the other parameters are Game properties as well, all optional:
 --     TSODTL_HERAGOR_PID      player id (default: the local player)
 --     TSODTL_HERAGOR_PROJECT  project type for current / finish / addprogress (default PROJECT_LAUNCH_EARTH_SATELLITE)
 --     TSODTL_HERAGOR_TECHS    comma list for tech (default TECH_ROCKETRY)
---     TSODTL_HERAGOR_FORM     spaceport: both (default) | CreateDistrict | CreateIncompleteDistrict | none (only list the sites)
+--     TSODTL_HERAGOR_FORM     spaceport: CreateIncompleteDistrict (default) | none (only list the sites); any other value places nothing
 --     TSODTL_HERAGOR_ALLOW    modifier for allow (default TSOD_TALRONDE_HERAGOR_PROBE_ALLOW_LAUNCH; the shipped one is TSOD_TALRONDE_HERAGOR_LAUNCH_ALLOW)
 --     TSODTL_HERAGOR_RUNGS    comma list of ladder rungs for rung (default 1); TSODTL_HERAGOR_PREFIX the modifier prefix (default TSOD_TALRONDE_HERAGOR_PROBE_SPACE_,
 --                             the shipped one is TSOD_TALRONDE_HERAGOR_SPACE_)
@@ -16,11 +16,11 @@
 --   tech        SetTech for the listed techs (default Rocketry, the prerequisite of the Earth Satellite project)
 --   allow       attaches the unlock modifier of the proxy project (route 1)
 --   reveal      attaches the map reveal modifier and counts the revealed plots before and after, at once
---   spaceport   route 2 placement: sites by ring from the capital (CanHaveDistrict), then CreateDistrict and CreateIncompleteDistrict with (district index, plot index, 100)
---               exactly as Scripts/TsoDTL_Heragor.lua calls them; reports HasDistrict, the plot's district type and whether the district counts as complete
+--   spaceport   route 2 placement: sites by ring from the capital (CanHaveDistrict), then CreateIncompleteDistrict with (district index, plot index, 100)
+--               exactly as Scripts/TsoDTL_Heragor.lua calls it; reports HasDistrict, the plot's district type and whether the district counts as complete
 --   current     for every city: CurrentlyBuilding raw value and type, whether it equals the project's type name, index and hash, GetTurnsLeft
 --   finish      CityBuildQueue:FinishProgress in the city whose current production is the project (else the capital); registers a CityProjectCompleted listener once
---   addprogress CityBuildQueue:AddProgress with several argument forms (informational: whether a project that is not queued can be advanced)
+--   addprogress CityBuildQueue:AddProgress with several argument forms (informational). It leaves production stored in the city, which spoils later progress readings: no drive script runs it
 --   basebuff    flat +200 production and +200 science in the capital (one percent is then 2 points); once per game
 --   rung        attaches the listed ladder rungs to the player; reads what the game then reports for the capital
 --   pop         sets the capital's population (ChangePopulation) and reads science and production
@@ -154,7 +154,7 @@ elseif cmd == "reveal" then
     local after = revealed()
     emit(ID, "part", "reveal", "modifier", id, "ok", ok, "err", ok and "none" or short(err), "before", before, "after", after, "total", total, "changed", after > before)
 elseif cmd == "spaceport" then
-    local form = prop(P .. "FORM") or "both"
+    local form = prop(P .. "FORM") or "CreateIncompleteDistrict"
     local sites = {}
     for ring = 1, 3 do
         for dy = -ring, ring do
@@ -171,19 +171,15 @@ elseif cmd == "spaceport" then
     end
     emit(ID, "part", "sites", "city", cap:GetID(), "count", #sites, "first", #sites > 0 and (sites[1].plot:GetX() .. "," .. sites[1].plot:GetY()) or "none",
         "ring", #sites > 0 and sites[1].ring or "none", "hasBefore", call(cap:GetDistricts(), "HasDistrict", SPACEPORT.Index))
-    if form ~= "none" and #sites > 0 then
+    if form == "CreateIncompleteDistrict" and #sites > 0 then
         local site = sites[1].plot
         local q = cap:GetBuildQueue()
-        local methods = form == "both" and { "CreateDistrict", "CreateIncompleteDistrict" } or { form }
-        for _, method in ipairs(methods) do
-            local ok, err = pcall(function() q[method](q, SPACEPORT.Index, site:GetIndex(), 100) end)
-            local has = call(cap:GetDistricts(), "HasDistrict", SPACEPORT.Index)
-            local onPlot = call(site, "GetDistrictType")
-            local complete, count = completeDistrict(SPACEPORT.Index)
-            emit(ID, "part", "spaceport", "form", method, "ok", ok, "err", ok and "none" or short(err), "x", site:GetX(), "y", site:GetY(), "hasDistrict", has,
-                "plotDistrict", onPlot, "expected", SPACEPORT.Index, "districts", count, "complete", complete)
-            if has == true or onPlot == SPACEPORT.Index then break end
-        end
+        local ok, err = pcall(function() q:CreateIncompleteDistrict(SPACEPORT.Index, site:GetIndex(), 100) end)
+        local has = call(cap:GetDistricts(), "HasDistrict", SPACEPORT.Index)
+        local onPlot = call(site, "GetDistrictType")
+        local complete, count = completeDistrict(SPACEPORT.Index)
+        emit(ID, "part", "spaceport", "form", form, "ok", ok, "err", ok and "none" or short(err), "x", site:GetX(), "y", site:GetY(), "hasDistrict", has,
+            "plotDistrict", onPlot, "expected", SPACEPORT.Index, "districts", count, "complete", complete)
     end
 elseif cmd == "current" then
     if project == nil then emit(ID, "part", "current", "err", "unknown_project") return end

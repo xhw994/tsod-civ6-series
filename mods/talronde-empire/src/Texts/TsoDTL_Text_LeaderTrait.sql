@@ -15,9 +15,9 @@ VALUES
     ('zh_Hans_CN', 'LOC_TRAIT_LEADER_TSOD_TALRONDE_HERAGOR_NAME',        '最终极的忤逆'),
     ('en_US',      'LOC_TRAIT_LEADER_TSOD_TALRONDE_HERAGOR_NAME',        'The Ultimate Defiance'),
     ('zh_Hans_CN', 'LOC_TRAIT_LEADER_TSOD_TALRONDE_HERAGOR_DESCRIPTION',
-     '全国每 10 点人口，所有城市的 [ICON_Science] 科技值 +4%，最多 +40%。研究“印刷术”后即可举行成年礼。成年礼完成时揭开全图，获得“火箭研究”，并在首都旁免费落地宇航中心；“发射地球卫星”项目排入该城的生产队列后立即完成。献祭的每枚龙卵使太空竞赛项目的 [ICON_Production] 生产力 +5%，最多 +100%。'),
+     '全国每 10 点人口，所有城市的 [ICON_Science] 科技值 +4%，最多 +40%。研究“印刷术”后即可举行成年礼。成年礼完成时揭开全图，获得“火箭研究”；全国没有宇航中心时，在首都旁免费落地一座。“发射地球卫星”项目自动排到宇航中心所在城市生产队列的首位并立即完成。献祭的每枚龙卵使太空竞赛项目的 [ICON_Production] 生产力 +5%，最多 +100%。'),
     ('en_US',      'LOC_TRAIT_LEADER_TSOD_TALRONDE_HERAGOR_DESCRIPTION',
-     'Every 10 population across the nation gives +4% [ICON_Science] Science in all cities, up to +40%. The Coming-of-Age Ceremony can be held after researching Printing. When the ceremony is completed, the entire map is revealed, Rocketry is granted and a Spaceport is placed free beside the capital; the Launch Earth Satellite project is completed as soon as it is in that city''s production queue. Each Dragon Egg sacrificed gives +5% [ICON_Production] Production to Space Race projects, up to +100%.'),
+     'Every 10 population across the nation gives +4% [ICON_Science] Science in all cities, up to +40%. The Coming-of-Age Ceremony can be held after researching Printing. When the ceremony is completed, the entire map is revealed and Rocketry is granted; a Spaceport is placed free beside the capital if there is none, and the Launch Earth Satellite project moves to the head of the Spaceport city''s production queue and is completed at once. Each Dragon Egg sacrificed gives +5% [ICON_Production] Production to Space Race projects, up to +100%.'),
 
     -- Enya: Eternal Cradle (Core/TsoDTL_Enya.sql, Scripts/TsoDTL_Enya.lua)
     ('zh_Hans_CN', 'LOC_TRAIT_LEADER_TSOD_TALRONDE_ENYA_NAME',        '永恒摇篮'),

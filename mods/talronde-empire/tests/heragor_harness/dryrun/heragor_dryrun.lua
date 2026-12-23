@@ -63,9 +63,9 @@ do
     check("tech sets Rocketry", find(rows, "tech").after == "true")
     rows = gp(W, "spaceport")
     check("sites found by ring", find(rows, "sites").count ~= "0" and find(rows, "sites").ring == "1", find(rows, "sites")._raw)
-    check("CreateDistrict places the Spaceport as a complete district", find(rows, "spaceport").form == "CreateDistrict" and find(rows, "spaceport").complete == "true"
+    check("CreateIncompleteDistrict places the Spaceport as a complete district", find(rows, "spaceport").form == "CreateIncompleteDistrict" and find(rows, "spaceport").complete == "true"
         and find(rows, "spaceport").hasDistrict == "true", find(rows, "spaceport") and find(rows, "spaceport")._raw)
-    check("the first working form stops the loop", #parse(S.run(W, PROBES .. "heragor_gp.lua", "gp"), "hx12") >= 1)
+    check("CreateDistrict is not called", W.crashingCalls == 0)
     local base = ui(W, "read")
     check("baseline panel: stage 1 off, Spaceport on, Moon not producible", find(base, "panel").stage1 == "false" and find(base, "panel").spaceport == "true" and find(base, "can").canMoon == "false", find(base, "panel")._raw)
     check("baseline can: Satellite producible", find(base, "can").canSatellite == "true")
@@ -88,21 +88,25 @@ do
     check("Moon producible with the tech after the satellite", find(ui(W, "read"), "can").canMoon == "true")
 end
 
--- the engine refuses CreateDistrict: the incomplete form is the next one; both refused: reported
+-- a refused placement is reported; no parameter value reaches CreateDistrict
 do
-    local W = S.new({ createDistrictWorks = false })
-    gp(W, "tech")
+    local W = S.new({ createIncompleteWorks = false })
     local rows = gp(W, "spaceport")
-    local forms = {}
-    for _, r in ipairs(rows) do if r.part == "spaceport" then forms[#forms + 1] = r.form .. ":" .. r.ok end end
-    check("falls back to CreateIncompleteDistrict", table.concat(forms, ",") == "CreateDistrict:false,CreateIncompleteDistrict:true", table.concat(forms, ","))
-    local W2 = S.new({ createDistrictWorks = false, createIncompleteWorks = false })
-    local rows2 = gp(W2, "spaceport")
-    check("both forms refused: two rows, no district", #rows2 == 3 and find(rows2, "spaceport", "form", "CreateIncompleteDistrict").hasDistrict == "false")
+    check("refused placement: two rows, no district", #rows == 2 and find(rows, "spaceport").ok == "false" and find(rows, "spaceport").hasDistrict == "false")
     local W3 = S.new({ noSites = true })
     check("no site: only the sites row", #gp(W3, "spaceport") == 1 and find(gp(W3, "spaceport"), "sites").count == "0")
     local W4 = S.new({})
     check("FORM=none lists the sites only", #gp(W4, "spaceport", { FORM = "none" }) == 1)
+    for _, form in ipairs({ "CreateDistrict", "both" }) do
+        local W5 = S.new({})
+        check("FORM=" .. form .. " places nothing and calls no CreateDistrict", #gp(W5, "spaceport", { FORM = form }) == 1 and W5.crashingCalls == 0)
+    end
+    for _, f in ipairs({ PROBES .. "heragor_gp.lua", PROBES .. "heragor_ui.lua", PROBES .. "heragor_endturn.lua" }) do
+        local fh = assert(io.open(f, "r"))
+        local source = fh:read("*a")
+        fh:close()
+        check(f .. " has no CreateDistrict call", source:find("CreateDistrict%s*%(") == nil and source:find('"CreateDistrict"', 1, true) == nil)
+    end
 end
 
 -- finish without a current production is reported as an error; a hash-valued CurrentlyBuilding is recognised
@@ -168,10 +172,19 @@ local function sh(cmd)
 end
 local tmp = sh("mktemp -d"):gsub("%s+$", "")
 sh("mkdir -p " .. tmp .. "/home; printf 'CIV6_LOGS_DIR=%s\\nCIV6_USER_DIR=%s\\n' " .. tmp .. " " .. tmp .. " > " .. tmp .. "/home/.civ6env")
+local lastState
+-- CreateDistrict calls of the world the last drive left behind
+local function crashingCalls()
+    local fh = assert(io.open(lastState, "r"))
+    local W = loadstring("return " .. fh:read("*a"))()
+    fh:close()
+    return W.crashingCalls
+end
 local function drive(script, extraEnv, cfg)
     local state = tmp .. "/state_" .. script .. ".lua"
     local log = tmp .. "/Lua_" .. script .. ".log"
     sh("rm -f " .. state .. " " .. log .. "; touch " .. log)
+    lastState = state
     local env = string.format("HOME=%s/home STANDIN_STATE=%s LUALOG=%s STANDIN_CFG='%s' TUNER='bash tests/heragor_harness/dryrun/standin_tuner.sh' SETTLE=0 GP_WAIT=0 PASS_WAIT=0 %s",
         tmp, state, log, cfg or "{}", extraEnv or "")
     return sh(env .. " bash tests/heragor_harness/drive/" .. script .. ".sh")
@@ -185,6 +198,7 @@ do
     check("x12 route 2: verdict line", out:find("verdict route=2 canProduce=true requested=true finishOk=true stage1=true advSatellite=1", 1, true), out:sub(-700))
     check("x12 route 2: reveal and Moon after LATER", out:find("revealed=%d+/%d+") ~= nil)
     check("x12 route 2: completed event printed", out:find("part=completed", 1, true) ~= nil)
+    check("x12 route 2: CreateDistrict is not called and no AddProgress runs before the finish", crashingCalls() == 0 and out:find("part=addprogress", 1, true) == nil)
     check("x12 route 2: no ui errors", out:find("ui errors:\nnone", 1, true) ~= nil)
     local later = drive("x12_drive", "ROUTE=2 LATER=1")
     check("x12 route 2 LATER: Moon producible after its tech", later:find("canMoon=true", 1, true) ~= nil, later:sub(-400))

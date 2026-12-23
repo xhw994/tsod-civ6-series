@@ -7,7 +7,7 @@ GUID       0e680e5c-c9ce-43a2-89ec-6f8b4922861c（uuid4，已在仓库里查过�
 探针脚本   ../probes/heragor_gp.lua（GameCore_Tuner，命令由 Game 属性 TSODTL_HERAGOR_CMD 选）、heragor_ui.lua（InGame，命令由 TSODTL_HERAGOR_UICMD 选）、heragor_endturn.lua（过回合）。
            每个文件头写了状态、前置局面、运行命令、判据与输出行。输出行以 TSODTL_PROBE hx12（Gameplay）和 hx12ui（UI）开头。
 驱动脚本   drive/x12_drive.sh（X12，路线 1 / 2 / AI）、t44_drive.sh、t14_drive.sh、formal_drive.sh（正式脚本整链）；drive/start_game.sh、common.sh、modgroup_extra.py
-桩干跑     dryrun/heragor_dryrun.lua（luajit，从 mod 根目录 mods/talronde-empire 运行，74 项检查，含用桩调试端口跑四个驱动脚本）、dryrun/stub_env.lua、dryrun/standin_tuner.sh
+桩干跑     dryrun/heragor_dryrun.lua（luajit，从 mod 根目录 mods/talronde-empire 运行，79 项检查，含用桩调试端口跑四个驱动脚本）、dryrun/stub_env.lua、dryrun/standin_tuner.sh
 数据       所有 ID 含 TALRONDE（TSOD_TALRONDE_HERAGOR_PROBE_*）；harness 不挂到任何特性，不依赖正式文件（与正式 mod 同开互不冲突）。内容是正式形状的副本：
              PROJECT_TSOD_TALRONDE_HERAGOR_PROBE_LAUNCH   路线 1 的代理项目：造价 1、SpaceRace、每位玩家一次、UnlocksFromEffect，完成揭开全图（官方 PROJECT_COMPLETION_EXPLORE_ENTIRE_MAP）
              TSOD_TALRONDE_HERAGOR_PROBE_ALLOW_LAUNCH     它的解锁修正（EFFECT_ADD_PLAYER_PROJECT_AVAILABILITY，探针用 Player:AttachModifierByID 挂）
@@ -57,9 +57,10 @@ GUID       0e680e5c-c9ce-43a2-89ec-6f8b4922861c（uuid4，已在仓库里查过�
   路线 2（默认，正式文件走这条）：  bash $H/drive/x12_drive.sh          LATER=1 再读后续三个项目
   路线 1：                          ROUTE=1 bash $H/drive/x12_drive.sh
   AI 自己排不排卫星：                AI=1 PID=1 AI_TURNS=6 bash $H/drive/x12_drive.sh
-  路线 2 的步骤：prep → tech（TECH_ROCKETRY）→ spaceport（首都周围三圈里 CanHaveDistrict 的格，依次试 CityBuildQueue:CreateDistrict 与 CreateIncompleteDistrict，参数 区域索引、格索引、100，
-        与正式脚本写法一致）→ UI read（基线）→ current 与 addprogress（没排队时 AddProgress 各种参数形式能否推进项目，仅供参考）→ UI enqueue（官方 ProductionPanel 的 BUILD 请求）→ current
-        → finish（FinishProgress，同时注册 CityProjectCompleted 监听）→ UI read（世界排名面板读数）→ UI reveal → 过一回合再读。
+  路线 2 的步骤：prep → tech（TECH_ROCKETRY）→ spaceport（首都周围三圈里 CanHaveDistrict 的格，CityBuildQueue:CreateIncompleteDistrict，参数 区域索引、格索引、100，与正式脚本写法一致）
+        → UI read（基线）→ current → UI enqueue（官方 ProductionPanel 的 BUILD 请求）→ current → finish（FinishProgress，同时注册 CityProjectCompleted 监听）→ UI read（世界排名面板读数）→ UI reveal → 过一回合再读。
+  CityBuildQueue:CreateDistrict 让游戏崩溃（EXCEPTION_ACCESS_VIOLATION，pcall 接不住，test-log 第 9 轮），任何脚本和探针都不调用它。
+  addprogress 命令（heragor_gp.lua）把产能存进城市，之后排的项目进度读数不可信；驱动脚本不跑它，要用时单开一局。
   路线 1 的步骤：prep → allow（挂解锁修正）→ 同上，项目换成 PROJECT_TSOD_TALRONDE_HERAGOR_PROBE_LAUNCH。
   驱动脚本末尾一行 verdict：canProduce（排队前能否生产）、requested（BUILD 请求成功）、finishOk、stage1（面板第一阶段）、advSatellite（PlayerStats:GetNumProjectsAdvanced）、
         revealed（已揭开格数/总格数）、canMoon（登月能否生产）。
@@ -69,13 +70,12 @@ GUID       0e680e5c-c9ce-43a2-89ec-6f8b4922861c（uuid4，已在仓库里查过�
     路线 1 的预期结果：官方数据 ProjectPrereqs 把登月的前置写成 PROJECT_LAUNCH_EARTH_SATELLITE，面板第一阶段读的也是卫星项目，所以 advSatellite=0、stage1=false、canMoon=false；
         verdict 读到这个结果就确认路线 1 不满足「科技胜利计数 100% 正确」。
     路线 2 的某一步失败时的处理（回报里写清是哪一步，统筹者并入 notes.md）：
-        spaceport 两种形式都失败 → 区域要靠玩家自己建（正式脚本已把无格与失败写日志，不影响揭图和乘数）；
+        spaceport 放置失败 → 区域要靠玩家自己建（正式脚本已把无格与失败写日志，不影响揭图和乘数）；
         enqueue 的 canProduce=false → 没有科技或没有完成的宇航中心（先看 tech、spaceport 两步）；requested=true 但 current 不是项目 → 请求没生效，看 hx12ui 行的 err；
         Gameplay 的 current 全为 false 而 UI 的 isCurrent=true → CurrentlyBuilding 的返回值形式没被正式脚本的 IsCurrent 识别（看 raw 与 rawType）；
-        没人排队时 FinishProgress 失败、AddProgress 也不能推进 → 玩家必须先把卫星项目放进队列：需要 UI 辅助脚本替本地玩家发 BUILD 请求（见下，正式文件目前没有这个脚本）。
-    AI（AI=1 PID=1）：aiQueues=true = 给了科技与宇航中心后 AI 自己把卫星排进了队列，正式脚本下个回合开头就能完成；false = AI 不排，要么靠 AiFavoredItems 的 PROJECT_LAUNCH_EARTH_SATELLITE 条目
-        （正式文件已挂）再观察，要么脚本侧也需要排队手段。
-  UI 辅助脚本的位置：UI/TsoDTL_HeragorLaunch.lua 这类文件进 .civ6proj 要统筹者改工程与 ids.md，不在 #76 的文件范围内；是否需要由本节的探针结果决定。
+        finish 行 ok=true 但 current 仍是项目 → 正式脚本下一次检查用 AddProgress 补该项目的造价（按游戏速度换算）。
+    AI（AI=1 PID=1）：aiQueues=true = 给了科技与宇航中心后 AI 自己把卫星排进了队列，正式脚本下个回合开头就能完成；false = 限定回合内 AI 没排（AiFavoredItems 的 PROJECT_LAUNCH_EARTH_SATELLITE 条目只在正式 mod 里挂），加长 AI_TURNS 再看。
+  人类玩家由正式 mod 的 UI/TsoDTL_HeragorLaunch.lua 排队（替本地赫拉戈尔玩家发 BUILD 请求，项目排到发射城队首后请求 Gameplay 完成）。
 
 4 T44 太空乘数（impl-plan §5.2 T44；balance-analysis §5.6）
 
@@ -97,12 +97,13 @@ GUID       0e680e5c-c9ce-43a2-89ec-6f8b4922861c（uuid4，已在仓库里查过�
 6 正式脚本整链（X12 与 T44 的另一半）
 
   bash $H/drive/formal_drive.sh               EGGS=5：把首都玩家的 TSOD_TALRONDE_RITE_STATE 设为 2、RITE_SACRIFICE 设为 5（成年礼结束后的状态），过一回合，读正式脚本留下的属性与日志，
-                                              玩家排卫星（UI enqueue）后再过一回合，读面板与阶梯（HERAGOR_SPACE 属性等于 min(20, EGGS)）
-  EGGS=20 ENQUEUE=0 bash ...                  20 枚卵（封顶 100 percent）；不替玩家排队
+                                              正式 UI 脚本替玩家排卫星；再过 TURNS（默认 4）个回合，每回合读当前生产，读面板与阶梯（HERAGOR_SPACE 属性等于 min(20, EGGS)）
+  EGGS=20 bash ...                            20 枚卵（封顶 100 percent）
+  ENQUEUE=1 bash ...                          探针替玩家发一次 BUILD 请求（正式 mod 里没有 UI/TsoDTL_HeragorLaunch 时用）
   PID=1 bash ...                              AI 赫拉戈尔：TURNS 个回合里每回合读当前生产
   路线开关在正式脚本顶部（LAUNCH_ROUTE、GRANT_ROCKETRY），改完要重新部署并开新局。击杀事件那一路（晚注册的击杀监听）需要一次真成年礼，本整链走回合开头那一路。
-  判据：script log 里依次有 ends the ceremony and launches、Spaceport at x,y ...: CreateDistrict（或失败原因）、finishes ... in city、completed ...；verdict 的 launch 在玩家排卫星后为 2、satellite 为 1、
-  space 等于 expectedSpace。
+  判据：script log 里依次有 ends the ceremony and launches、Spaceport at x,y next to city N: placed（或失败原因）、HeragorLaunch: queued PROJECT_LAUNCH_EARTH_SATELLITE、（队列原有项目时）HeragorLaunch: moving ... from slot、
+  HeragorLaunch: asked Gameplay to finish、finishes ... in city N: done、completed ...；verdict 的 launch 为 2、satellite 为 1、space 等于 expectedSpace；项目完成后队首回到原来的生产项目，其余顺序不变。
 
 7 回报里要摘的原文行
 

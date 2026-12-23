@@ -1,6 +1,7 @@
--- Tests for src/Scripts/TsoDTL_Heragor.lua (population science steps, the rocket launch after the ceremony, the space production ladder) against the stub engine.
--- The stubs extend tests/stub_engine.lua locally: city population, districts and build queues, techs, modifier attachment, plot placement.
--- They prove the script logic and its agreement with Core/TsoDTL_Heragor.sql only; whether a project finishes, a district is placed or a modifier applies needs Lua.log from a game.
+-- Tests for src/Scripts/TsoDTL_Heragor.lua (population science steps, the rocket launch after the ceremony, the space production ladder)
+-- and src/UI/TsoDTL_HeragorLaunch.lua (queueing the launch project for a human player) against the stub engine.
+-- The stubs extend tests/stub_engine.lua locally: city population, districts and build queues, techs, modifier attachment, plot placement, build requests.
+-- They prove the script logic and its agreement with Core/TsoDTL_Heragor.sql only; whether a request is applied, a project finishes, a district is placed or a modifier applies needs Lua.log from a game.
 
 local Stub = require('stub_engine')
 
@@ -61,10 +62,42 @@ local function add_city(W, player, id, x, y, population)
     local city = W.city(player, id, x, y)
     city.population, city.districts = population or 0, {}
     function city:GetPopulation() return self.population end
-    function city:GetDistricts() return { HasDistrict = function(_, index) return city.districts[index] == true end } end
-    city.queue = { current = nil, finished = 0, created = {} }
-    function city.queue:CurrentlyBuilding() return self.current end
-    function city.queue:FinishProgress() self.finished = self.finished + 1 end
+    -- districts[index]: true for a finished district, 'building' for one under construction.
+    function city:GetDistricts()
+        return { HasDistrict = function(_, index, built)
+            local state = city.districts[index]
+            return state == true or (state == 'building' and not built)
+        end }
+    end
+    -- items[1] is the current production: the type name of a project or of anything else.
+    city.queue = { items = {}, finished = 0, added = {}, created = {} }
+    function city.queue:CurrentlyBuilding()
+        local head = self.items[1]
+        if head == nil then return 'NONE' end
+        local project = GameInfo.Projects[head]
+        if W.currentForm ~= nil and project ~= nil then return project[W.currentForm] end
+        return head
+    end
+    function city.queue:FinishProgress()
+        self.finished = self.finished + 1
+        if not W.finishStuck then table.remove(self.items, 1) end
+    end
+    function city.queue:AddProgress(amount)
+        table.insert(self.added, amount)
+        if not W.addStuck then table.remove(self.items, 1) end
+    end
+    function city.queue:GetSize() return #self.items end
+    function city.queue:GetCurrentProductionTypeHash()
+        local project = self.items[1] ~= nil and GameInfo.Projects[self.items[1]] or nil
+        return self.items[1] == nil and 0 or project ~= nil and project.Hash or 1
+    end
+    function city.queue:GetAt(slot)
+        local name = self.items[slot + 1]
+        if name == nil then return nil end
+        local project = GameInfo.Projects[name]
+        if project ~= nil then return { Directive = 'PROJECT', ProjectType = project.Index } end
+        return { Directive = 'TRAIN' }
+    end
     -- CreateDistrict crashes the real game, so the stub only counts the calls.
     function city.queue:CreateDistrict() W.crashingCalls = (W.crashingCalls or 0) + 1 end
     function city.queue:CreateIncompleteDistrict(index, plotIndex, percent)
@@ -102,7 +135,13 @@ local function world(opts)
     print = function(...) if os.getenv('HERAGOR_TEST_LOG') then real_print(...) end end
     GameInfo.Districts = Stub.info_table({ { DistrictType = 'DISTRICT_SPACEPORT' } }, 'DistrictType')
     GameInfo.Technologies = Stub.info_table({ { TechnologyType = 'TECH_ROCKETRY' } }, 'TechnologyType')
-    GameInfo.Projects = Stub.info_table({ { ProjectType = CEREMONY }, { ProjectType = SATELLITE }, { ProjectType = PROXY } }, 'ProjectType')
+    GameInfo.Projects = Stub.info_table({
+        { ProjectType = CEREMONY },
+        { ProjectType = SATELLITE, Cost = 900, PrereqTech = 'TECH_ROCKETRY', PrereqDistrict = 'DISTRICT_SPACEPORT' },
+        { ProjectType = PROXY, Cost = 1 },
+    }, 'ProjectType')
+    GameInfo.GameSpeeds = Stub.info_table({ { GameSpeedType = 'GAMESPEED_STANDARD', CostMultiplier = 100 }, { GameSpeedType = 'GAMESPEED_EPIC', CostMultiplier = 150 } }, 'GameSpeedType')
+    GameConfiguration = { GetGameSpeedType = function() return W.speed or 0 end }
 
     -- The plots around the capital belong to Heragor; only the ones in W.placeable accept a district.
     W.placeable = {}
@@ -258,17 +297,152 @@ test('launch: the project is finished when it is the current production, and not
     local W = world()
     W.placeable['6,5'] = true
     local player = finish_ceremony(W)
+    local queue = player.cities[1].queue
     turn_start(W)
-    check_eq(player.cities[1].queue.finished, 0, 'not current: nothing finished')
-    player.cities[1].queue.current = SATELLITE
+    check_eq(queue.finished, 0, 'not current: nothing finished')
+    queue.items = { 'UNIT_BUILDER', SATELLITE }
     turn_start(W)
-    check_eq(player.cities[1].queue.finished, 1, 'current by type name: finished')
-    player.cities[1].queue.current = GameInfo.Projects[SATELLITE].Index
+    check_eq(queue.finished, 0, 'behind another build: nothing finished')
+    queue.items = { SATELLITE, 'UNIT_BUILDER' }
     turn_start(W)
-    check_eq(player.cities[1].queue.finished, 2, 'current by index: finished again until the completion event arrives')
-    player.cities[1].queue.current = 'PROJECT_OTHER'
+    check_eq(queue.finished, 1, 'current by type name: finished')
+    check_eq(queue.items[1], 'UNIT_BUILDER', 'the next entry takes over')
+    check_eq(#queue.added, 0, 'no AddProgress when FinishProgress worked')
     turn_start(W)
-    check_eq(player.cities[1].queue.finished, 2, 'another current project is left alone')
+    check_eq(queue.finished, 1, 'another current build is left alone')
+end)
+
+test('launch: CurrentlyBuilding as index or hash is recognised', function()
+    for _, form in ipairs({ 'Index', 'Hash' }) do
+        local W = world()
+        W.placeable['6,5'], W.currentForm = true, form
+        local player = finish_ceremony(W)
+        player.cities[1].queue.items = { SATELLITE }
+        turn_start(W)
+        check_eq(player.cities[1].queue.finished, 1, 'current by ' .. form)
+    end
+end)
+
+test('launch: a project still queued after FinishProgress gets its cost by AddProgress at the next check, not in the same one', function()
+    for _, case in ipairs({ { speed = nil, amount = 900 }, { speed = 1, amount = 1350 } }) do
+        local W = world()
+        W.placeable['6,5'], W.finishStuck, W.speed = true, true, case.speed
+        local player = finish_ceremony(W)
+        local queue = player.cities[1].queue
+        queue.items = { SATELLITE, 'UNIT_BUILDER' }
+        turn_start(W)
+        check_eq(queue.finished, 1, 'FinishProgress first')
+        check_eq(#queue.added, 0, 'nothing added in the same check')
+        turn_start(W)
+        check_eq(queue.finished, 1, 'no second FinishProgress')
+        check_eq(#queue.added, 1, 'one AddProgress')
+        check_eq(queue.added[1], case.amount, 'the cost at the game speed')
+        check_eq(queue.items[1], 'UNIT_BUILDER', 'the project left the queue')
+        turn_start(W)
+        check_eq(#queue.added, 1, 'nothing further')
+    end
+end)
+
+test('launch: AddProgress is repeated while the project stays, and the retry starts over once it left the queue', function()
+    local W = world()
+    W.placeable['6,5'], W.finishStuck, W.addStuck = true, true, true
+    local player = finish_ceremony(W)
+    local queue = player.cities[1].queue
+    queue.items = { SATELLITE }
+    turn_start(W)
+    turn_start(W)
+    turn_start(W)
+    check_eq(queue.finished, 1, 'one FinishProgress')
+    check_eq(#queue.added, 2, 'AddProgress at every later check')
+    queue.items = {}
+    turn_start(W)
+    check_eq(player.props['TSOD_TALRONDE_HERAGOR_LAUNCH_TRIED'], 0, 'the flag is cleared when the project is gone')
+    queue.items = { SATELLITE }
+    turn_start(W)
+    check_eq(queue.finished, 2, 'FinishProgress again after it was queued again')
+end)
+
+test('launch: a Spaceport under construction publishes nothing until it is built, and a finished one elsewhere wins', function()
+    local KEY = 'TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT'
+    local W = world()
+    W.players[HERAGOR].cities[1].districts[SPACEPORT_INDEX] = 'building'
+    local player = finish_ceremony(W)
+    turn_start(W)
+    check_eq(#player.cities[1].queue.created, 0, 'no second Spaceport placed')
+    check_eq(player.props[KEY], '', 'nothing to queue ahead of the district')
+    player.cities[1].districts[SPACEPORT_INDEX] = true
+    turn_start(W)
+    check_eq(player.props[KEY], SATELLITE, 'built: published')
+    check_eq(player.props[K.LAUNCH_CITY], 1, 'in that city')
+
+    local W2 = world()
+    W2.players[HERAGOR].cities[1].districts[SPACEPORT_INDEX] = 'building'
+    local player2 = finish_ceremony(W2)
+    turn_start(W2)
+    player2.cities[2].districts[SPACEPORT_INDEX] = true
+    turn_start(W2)
+    check_eq(player2.props[K.LAUNCH_CITY], 2, 'the city with the finished one')
+    check_eq(player2.props[KEY], SATELLITE, 'published for it')
+end)
+
+test('launch: the queued project is published only when the city can take it', function()
+    local KEY = 'TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT'
+    local W = world()
+    check_eq(W.players[HERAGOR].props[KEY], nil, 'nothing before the ceremony')
+    W.placeable['6,5'] = true
+    local player = finish_ceremony(W)
+    turn_start(W)
+    check_eq(player.props[KEY], SATELLITE, 'Spaceport placed and Rocketry granted: publishable at once')
+    check_eq(player.props[K.LAUNCH_CITY], 1, 'in the capital')
+
+    local W2 = world()
+    local player2 = finish_ceremony(W2)
+    turn_start(W2)
+    check_eq(player2.props[KEY], '', 'no plot for a Spaceport: nothing to queue')
+    player2.cities[2].districts[SPACEPORT_INDEX] = true
+    turn_start(W2)
+    check_eq(player2.props[KEY], SATELLITE, 'a Spaceport built later counts')
+    check_eq(player2.props[K.LAUNCH_CITY], 2, 'the city that has it')
+    player2.cities[2].queue.items = { SATELLITE }
+    turn_start(W2)
+    check_eq(player2.cities[2].queue.finished, 1, 'finished there')
+
+    local W3 = world({ switches = { ['local GRANT_ROCKETRY = true'] = 'local GRANT_ROCKETRY = false' } })
+    W3.placeable['6,5'] = true
+    local player3 = finish_ceremony(W3)
+    turn_start(W3)
+    check_eq(player3.props[KEY], '', 'no Rocketry: nothing to queue')
+    player3.techs[ROCKETRY_INDEX] = true
+    turn_start(W3)
+    check_eq(player3.props[KEY], SATELLITE, 'once researched')
+
+    local W4 = world({ switches = { ["local LAUNCH_ROUTE = 'SPACEPORT'"] = "local LAUNCH_ROUTE = 'PROXY'" } })
+    local player4 = finish_ceremony(W4)
+    turn_start(W4)
+    check_eq(player4.props[KEY], PROXY, 'the proxy project needs neither district nor tech')
+    check_eq(player4.props[K.LAUNCH_CITY], 1, 'in the capital')
+end)
+
+test('launch: the request of the UI finishes the queued project for Heragor only and only while launching', function()
+    local EVENT = 'GameEvents.TSOD_TALRONDE_HERAGOR_FINISH_LAUNCH'
+    local W = world()
+    W.placeable['6,5'] = true
+    local player = W.players[HERAGOR]
+    local queue = player.cities[1].queue
+    queue.items = { SATELLITE }
+    check_eq(W.fire(EVENT, HERAGOR, {}), 1, 'one handler')
+    check_eq(queue.finished, 0, 'before the ceremony is done')
+    finish_ceremony(W)
+    W.players[ANDAR].props[K.STATE] = 2
+    W.players[ANDAR].cities[1].queue.items = { SATELLITE }
+    W.fire(EVENT, ANDAR, {})
+    check_eq(W.players[ANDAR].cities[1].queue.finished, 0, 'another leader')
+    W.fire(EVENT, HERAGOR, {})
+    check_eq(queue.finished, 1, 'finished inside the turn')
+    queue.items = { SATELLITE }
+    W.fire('Events.CityProjectCompleted', HERAGOR, 1, GameInfo.Projects[SATELLITE].Index, -1, 6, 5, false)
+    W.fire(EVENT, HERAGOR, {})
+    check_eq(queue.finished, 1, 'nothing once launched')
 end)
 
 test('launch: the completion event ends the launch and later turns do nothing', function()
@@ -279,7 +453,7 @@ test('launch: the completion event ends the launch and later turns do nothing', 
     W.fire('Events.CityProjectCompleted', HERAGOR, 1, GameInfo.Projects[SATELLITE].Index, -1, 6, 5, false)
     check_eq(player.props[K.LAUNCH], 2, 'launched')
     check_eq(player.props[K.SATELLITE], 1, 'the satellite is remembered')
-    player.cities[1].queue.current = SATELLITE
+    player.cities[1].queue.items = { SATELLITE }
     turn_start(W)
     turn_start(W)
     check_eq(player.cities[1].queue.finished, 0, 'no further finishing')
@@ -403,7 +577,7 @@ test('launch: no placeable plot is logged and the capital still finishes the pro
     local player = finish_ceremony(W)
     turn_start(W)
     check_eq(#player.cities[1].queue.created, 0, 'nothing placed')
-    player.cities[1].queue.current = SATELLITE
+    player.cities[1].queue.items = { SATELLITE }
     turn_start(W)
     check_eq(player.cities[1].queue.finished, 1, 'the capital finishes it when it is current')
 end)
@@ -444,7 +618,7 @@ test('launch: the PROXY route unlocks the proxy project and places no district',
     check_eq(count_attached(player, 'TSOD_TALRONDE_HERAGOR_REVEAL_MAP'), 1, 'map reveal attached')
     check_eq(count_attached(player, 'TSOD_TALRONDE_HERAGOR_LAUNCH_ALLOW'), 1, 'the proxy project is unlocked')
     check_eq(#player.cities[1].queue.created, 0, 'no Spaceport')
-    player.cities[1].queue.current = PROXY
+    player.cities[1].queue.items = { PROXY }
     turn_start(W)
     check_eq(player.cities[1].queue.finished, 1, 'the proxy project is finished in the capital')
     W.fire('Events.CityProjectCompleted', HERAGOR, 1, GameInfo.Projects[PROXY].Index, -1, 5, 5, false)
@@ -613,3 +787,227 @@ test('log: the helper doubles a percent sign and is the only print in the script
     local _, calls = source:gsub('[^%w_]print%(', '')
     check_eq(calls, 1, 'print is called in one place only')
 end)
+
+-- ---------------------------------------------------------------- UI: queueing the launch project
+
+local APPEND, REPLACE_AT, SWAP = 'APPEND', 'REPLACE_AT', 'SWAP'
+local KEY_PROJECT = 'TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT'
+
+-- Build requests are recorded and only take effect in W.apply(), the way the engine applies them after the call; W.deliver() hands the script operations to Gameplay.
+local function load_ui(W)
+    W.requests, W.operations, W.logs = {}, {}, {}
+    W.localPlayer = HERAGOR
+    print = function(text) table.insert(W.logs, text) end
+    CityOperationTypes = {
+        BUILD = 'BUILD', PARAM_PROJECT_TYPE = 'PROJECT', PARAM_INSERT_MODE = 'MODE', PARAM_QUEUE_SOURCE_LOCATION = 'SOURCE',
+        PARAM_QUEUE_DESTINATION_LOCATION = 'DEST', VALUE_APPEND = APPEND, VALUE_REPLACE_AT = REPLACE_AT, VALUE_SWAP = SWAP,
+    }
+    CityProductionDirectives = { PROJECT = 'PROJECT', TRAIN = 'TRAIN' }
+    PlayerOperations = { EXECUTE_SCRIPT = 'EXECUTE_SCRIPT' }
+    CityManager = { RequestOperation = function(city, operation, parameters)
+        assert(operation == 'BUILD')
+        table.insert(W.requests, { city = city, mode = parameters.MODE, project = parameters.PROJECT, source = parameters.SOURCE, dest = parameters.DEST })
+    end }
+    UI = { RequestPlayerOperation = function(playerID, operation, parameters)
+        table.insert(W.operations, { player = playerID, operation = operation, name = parameters.OnStart })
+    end }
+    for _, id in ipairs({ HERAGOR, ANDAR }) do
+        local player = W.players[id]
+        player.advanced = {}
+        function player:GetStats() return { GetNumProjectsAdvanced = function(_, index) return player.advanced[index] or 0 end } end
+    end
+    W.sent = 0
+    function W.apply()
+        local pending = W.requests
+        W.requests = {}
+        for _, r in ipairs(pending) do
+            W.sent = W.sent + 1
+            if not W.ignoreRequests then
+                local items, name = r.city.queue.items, nil
+                for row in GameInfo.Projects() do if row.Hash == r.project then name = row.ProjectType end end
+                if r.mode == APPEND then
+                    table.insert(items, name)
+                elseif r.mode == REPLACE_AT then
+                    items[r.dest + 1] = name
+                elseif r.mode == SWAP then
+                    items[r.source + 1], items[r.dest + 1] = items[r.dest + 1], items[r.source + 1]
+                end
+                W.fire('Events.CityProductionQueueChanged', r.city:GetOwner(), r.city:GetID())
+            end
+            W.fire('Events.GameCoreEventPublishComplete')
+        end
+    end
+    function W.settle() for _ = 1, 20 do if #W.requests == 0 then break end W.apply() end end
+    function W.deliver()
+        local pending = W.operations
+        W.operations = {}
+        for _, o in ipairs(pending) do W.fire('GameEvents.' .. o.name, o.player, {}) end
+    end
+    assert(loadstring(read('src/UI/TsoDTL_HeragorLaunch.lua'), '=TsoDTL_HeragorLaunch.lua'))()
+end
+
+-- The UI alone: a launching Heragor with the properties Gameplay publishes; items is the capital's queue.
+local function launching(items)
+    local W = world()
+    W.handlers = {}
+    load_ui(W)
+    local player = W.players[HERAGOR]
+    player.props[K.STATE], player.props[K.LAUNCH], player.props[K.LAUNCH_CITY], player.props[KEY_PROJECT] = 2, 1, 1, SATELLITE
+    player.cities[1].queue.items = items
+    return W, player.cities[1].queue
+end
+
+local function turn_begin(W) W.fire('Events.LocalPlayerTurnBegin') end
+
+test('ui: the project is appended, moved to the head one swap at a time and finished; the other entries keep their order', function()
+    local W, queue = launching({ 'UNIT_BUILDER', 'BUILDING_MONUMENT', 'UNIT_SETTLER' })
+    turn_begin(W)
+    local modes = {}
+    for _ = 1, 10 do
+        for _, r in ipairs(W.requests) do table.insert(modes, r.mode .. (r.source and (':' .. r.source .. '>' .. r.dest) or '')) end
+        if #W.requests == 0 then break end
+        W.apply()
+    end
+    check_eq(table.concat(modes, ' '), 'APPEND SWAP:3>2 SWAP:2>1 SWAP:1>0', 'the requests')
+    check_eq(table.concat(queue.items, ' '), SATELLITE .. ' UNIT_BUILDER BUILDING_MONUMENT UNIT_SETTLER', 'the queue afterwards')
+    check_eq(#W.operations, 1, 'one finish request')
+    check_eq(W.operations[1].name, 'TSOD_TALRONDE_HERAGOR_FINISH_LAUNCH', 'the command')
+    check_eq(W.operations[1].operation, 'EXECUTE_SCRIPT', 'as a player operation')
+    check_eq(W.operations[1].player, HERAGOR, 'for the local player')
+    for _ = 1, 3 do W.fire('Events.GameCoreEventPublishComplete') end
+    check_eq(#W.requests + #W.operations, 1, 'later events send nothing new')
+end)
+
+test('ui: an empty queue takes the single-slot request and a full queue gives up its last entry', function()
+    local W, queue = launching({})
+    turn_begin(W)
+    check_eq(W.requests[1].mode, REPLACE_AT, 'empty: REPLACE_AT')
+    check_eq(W.requests[1].dest, 0, 'slot 0')
+    W.settle()
+    check_eq(queue.items[1], SATELLITE, 'the project is current')
+    check_eq(#W.operations, 1, 'and finished')
+
+    local items = {}
+    for i = 1, 8 do items[i] = 'UNIT_' .. i end
+    local W2, queue2 = launching(items)
+    turn_begin(W2)
+    check_eq(W2.requests[1].mode, REPLACE_AT, 'full: REPLACE_AT')
+    check_eq(W2.requests[1].dest, 7, 'the last slot')
+    W2.settle()
+    check_eq(table.concat(queue2.items, ' '), SATELLITE .. ' UNIT_1 UNIT_2 UNIT_3 UNIT_4 UNIT_5 UNIT_6 UNIT_7', 'seven entries stay in order')
+
+    local items7 = {}
+    for i = 1, 7 do items7[i] = 'UNIT_' .. i end
+    local W3 = launching(items7)
+    turn_begin(W3)
+    check_eq(W3.requests[1].mode, APPEND, 'one free slot: appended')
+end)
+
+test('ui: events before a request takes effect send nothing twice, and a request without effect is sent again next turn', function()
+    local W, queue = launching({ 'UNIT_BUILDER' })
+    turn_begin(W)
+    for _ = 1, 4 do W.fire('Events.GameCoreEventPublishComplete') end
+    check_eq(#W.requests, 1, 'one append while it is pending')
+    W.ignoreRequests = true
+    W.apply()
+    check_eq(#W.requests, 0, 'no retry inside the turn')
+    W.ignoreRequests = false
+    turn_begin(W)
+    check_eq(#W.requests, 1, 'the next turn sends it again')
+    W.apply()
+    for _ = 1, 3 do W.fire('Events.GameCoreEventPublishComplete') end
+    check_eq(#W.requests, 1, 'one swap while it is pending')
+    W.ignoreRequests = true
+    W.apply()
+    check_eq(#W.requests, 0, 'a swap without effect is not repeated inside the turn')
+    W.ignoreRequests = false
+    turn_begin(W)
+    check_eq(W.requests[1].mode, SWAP, 'and is repeated next turn, with no second append')
+    W.settle()
+    check_eq(table.concat(queue.items, ' '), SATELLITE .. ' UNIT_BUILDER', 'the queue')
+end)
+
+test('ui: a project that is already queued is only moved, or only finished', function()
+    local W, queue = launching({ 'UNIT_BUILDER', SATELLITE, 'UNIT_SETTLER' })
+    W.fire('Events.LoadScreenClose')
+    check_eq(#W.requests, 1, 'one request after a load')
+    check_eq(W.requests[1].mode, SWAP, 'a swap, no append')
+    W.settle()
+    check_eq(table.concat(queue.items, ' '), SATELLITE .. ' UNIT_BUILDER UNIT_SETTLER', 'the order behind it')
+
+    local W2 = launching({ SATELLITE })
+    W2.fire('Events.LoadScreenClose')
+    check_eq(#W2.requests, 0, 'at the head: no build request')
+    check_eq(#W2.operations, 1, 'only the finish request')
+    W2.deliver()
+    W2.fire('Events.GameCoreEventPublishComplete')
+    check_eq(#W2.operations, 0, 'once per turn')
+    check_eq(#W2.requests, 0, 'the finished project is not queued again in the same turn')
+    W2.players[HERAGOR].cities[1].queue.items = { SATELLITE }
+    turn_begin(W2)
+    check_eq(#W2.operations, 1, 'still at the head next turn: asked again')
+end)
+
+test('ui: nothing for another leader, an AI Heragor, before or after the launch, or while the city cannot take the project', function()
+    local cases = {
+        andar_is_local = function(W) W.localPlayer = ANDAR end,
+        no_local_player = function(W) W.localPlayer = -1 end,
+        not_started = function(W) W.players[HERAGOR].props[K.LAUNCH] = nil end,
+        launched = function(W) W.players[HERAGOR].props[K.LAUNCH] = 2 end,
+        not_ready = function(W) W.players[HERAGOR].props[KEY_PROJECT] = '' end,
+        no_city = function(W) W.players[HERAGOR].props[K.LAUNCH_CITY] = 99 end,
+        completed_already = function(W) W.players[HERAGOR].advanced[GameInfo.Projects[SATELLITE].Index] = 1 end,
+    }
+    for name, setup in pairs(cases) do
+        local W = launching({ 'UNIT_BUILDER' })
+        setup(W)
+        turn_begin(W)
+        W.fire('Events.LoadScreenClose')
+        W.fire('Events.GameCoreEventPublishComplete')
+        check_eq(#W.requests + #W.operations, 0, name)
+    end
+end)
+
+test('ui: a failing check is logged once per turn and does not raise', function()
+    local W, queue = launching({ 'UNIT_BUILDER' })
+    queue.GetCurrentProductionTypeHash = function() error('boom') end
+    local function failures()
+        local n = 0
+        for _, line in ipairs(W.logs) do if line:find('HeragorLaunch: failed', 1, true) then n = n + 1 end end
+        return n
+    end
+    turn_begin(W)
+    for _ = 1, 3 do W.fire('Events.GameCoreEventPublishComplete') end
+    check_eq(failures(), 1, 'once in the turn')
+    turn_begin(W)
+    check_eq(failures(), 2, 'again in the next')
+end)
+
+test('ui: a ceremony that ends in the middle of a turn is launched in the same turn, and the queue is as before', function()
+    local W = world()
+    load_ui(W)
+    W.placeable['6,5'] = true
+    local queue = W.players[HERAGOR].cities[1].queue
+    queue.items = { 'UNIT_BUILDER', 'BUILDING_MONUMENT' }
+    -- A stand-in for the Rite handler, registered first.
+    Events.UnitKilledInCombat.Add(function() W.players[HERAGOR].props[K.STATE] = 2 end)
+    W.fire('Events.LoadScreenClose')
+    turn_begin(W)
+    check_eq(#W.requests, 0, 'nothing before the ceremony is done')
+    W.fire('Events.UnitKilledInCombat', 62, 500, HERAGOR, 9)
+    W.fire('Events.GameCoreEventPublishComplete')
+    W.settle()
+    check_eq(queue.items[1], SATELLITE, 'queued at the head')
+    W.deliver()
+    check_eq(queue.finished, 1, 'finished by the request')
+    check_eq(table.concat(queue.items, ' '), 'UNIT_BUILDER BUILDING_MONUMENT', 'the queue is as before')
+    W.players[HERAGOR].advanced[GameInfo.Projects[SATELLITE].Index] = 1
+    W.fire('Events.CityProjectCompleted', HERAGOR, 1, GameInfo.Projects[SATELLITE].Index, -1, 6, 5, false)
+    W.fire('Events.GameCoreEventPublishComplete')
+    turn_start(W)
+    turn_begin(W)
+    check_eq(W.players[HERAGOR].props[K.LAUNCH], 2, 'launched')
+    check_eq(#W.requests + #W.operations, 0, 'nothing further')
+    check_eq(W.sent, 3, 'one append and two swaps in all')
+end)
+

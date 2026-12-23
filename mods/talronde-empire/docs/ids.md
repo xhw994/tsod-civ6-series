@@ -170,6 +170,7 @@
 | 成年礼完成后由脚本用 `Player:AttachModifierByID` 挂上的修正（不在特性上）：揭开全图（`MODIFIER_PLAYER_EXPLORE_ENTIRE_MAP`，`RunOnce`、`Permanent`）；太空竞赛项目生产力阶梯（`MODIFIER_PLAYER_CITIES_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION`，Amount = 档位 × 5） | `TSOD_TALRONDE_HERAGOR_REVEAL_MAP`、`TSOD_TALRONDE_HERAGOR_SPACE_<1,2,4,8,16>` | #76 |
 | 代理发射项目（路线 `PROXY` 用：造价 1、`SpaceRace = 1`、每位玩家 1 个、`UnlocksFromEffect = 1`；完成效果是官方 `PROJECT_COMPLETION_EXPLORE_ENTIRE_MAP`）与它的解锁修正 | `PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH`、`TSOD_TALRONDE_HERAGOR_LAUNCH_ALLOW` | #76 |
 | AI 清单与议程伪产出清单（策略偏好科技胜利；区域偏好校园、宇航中心；建筑偏好图书馆、大学、研究实验室；项目偏好官方 `PROJECT_LAUNCH_EARTH_SATELLITE`） | `TSOD_TALRONDE_HERAGOR_VICTORIES`、`_DISTRICTS`、`_BUILDINGS`、`_PROJECTS`、`_AGENDA_PSEUDOYIELDS` | #76 |
+| 人类玩家的发射排队与完成请求（无数据行）：界面脚本、命令（§3.12）、属性（§3.11） | `UI/TsoDTL_HeragorLaunch`、`TSOD_TALRONDE_HERAGOR_FINISH_LAUNCH`、`TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT` | #76 |
 
 火箭发射走哪条路线由 `Scripts/TsoDTL_Heragor.lua` 顶部的 `LAUNCH_ROUTE` 定，当前值 `SPACEPORT`（官方宇航中心加官方卫星项目）；`PROXY` 用上表的代理项目。依据见 §10.1。官方数据 `TECH_ROCKETRY`、`DISTRICT_SPACEPORT`、`PROJECT_LAUNCH_EARTH_SATELLITE` 只被引用，不改。
 
@@ -258,7 +259,9 @@
 | Player | `TSOD_TALRONDE_HERAGOR_STACKS` | 人口科研已达的阶数（0–10，全国城市人口每 10 点一阶，不计龙卵） | #76 | #76 |
 | Plot（市中心） | `TSOD_TALRONDE_HERAGOR_SCI_<1–10>` | 1 表示该国阶数不低于 n，0 反之；每回合对全部城市重写，第 n 档科研修正读它 | #76 | 对应修正 |
 | Player | `TSOD_TALRONDE_HERAGOR_SPACE` | 已挂上的太空阶梯档位之和（修正不能撤回，读档只补缺的档） | #76 | #76 |
-| Player | `TSOD_TALRONDE_HERAGOR_LAUNCH`、`_HERAGOR_SATELLITE`、`_HERAGOR_LAUNCH_CITY` | 发射状态（0 未开始、1 发射中、2 已发射）；官方卫星项目已完成标记（1）；承担发射项目的城市编号（未定时为 nil） | #76 | #76 |
+| Player | `TSOD_TALRONDE_HERAGOR_LAUNCH`、`_HERAGOR_SATELLITE`、`_HERAGOR_LAUNCH_CITY` | 发射状态（0 未开始、1 发射中、2 已发射）；官方卫星项目已完成标记（1）；承担发射项目的城市编号（未定时为 nil；发射中每次检查时，记录的城没有建成的宇航中心而别的城有，就改记那座城） | #76 | #76（含 `UI/TsoDTL_HeragorLaunch`） |
+| Player | `TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT` | 界面现在可以排进发射城的项目类型名；发射城没有建成的所需区域或玩家没有前置科技时为空串（发射中每次检查时重写） | #76 | `UI/TsoDTL_HeragorLaunch` |
+| Player | `TSOD_TALRONDE_HERAGOR_LAUNCH_TRIED` | 1 表示对队首的发射项目已经 `FinishProgress` 过一次，项目仍在队首时下一次检查改用 `AddProgress`；项目不在队首时清 0 | #76 | #76 |
 | Player | `TSOD_TALRONDE_MELITA_*` | 梅丽塔记录（英雄、身体、形态、充能、寿命等，键名由 #79 定） | #79 | #79 |
 | Plot（市中心） | `TSOD_TALRONDE_ENYA_SANCT_<0–6>` | 城市溢出点数乘每点值（`ENYA_TOURISM_PER_OVERFLOW`）的二进制位，值上限 127，超出时夹住并记日志；文化与旅游修正读它 | #77 | 对应修正 |
 | Plot（市中心） | `TSOD_TALRONDE_ENYA_COLD` | 1 表示市中心在雪地、雪丘、冻土或冻土丘上；魅力修正读它 | #77 | 对应修正 |
@@ -282,6 +285,7 @@
 | `TSOD_TALRONDE_SYNC_LEDGER` | 界面把受影响城市的巨作、遗物、文物件数回传给 Gameplay，写入保管费统计表（`PlayerOperations.EXECUTE_SCRIPT`；只传城市编号与三个件数，规则在 Gameplay 里重新校验；一遍重算没有可报的城市时，发只带 `Stamp = 1` 的请求，只写 `LEDGER_TURN`） | #72 |
 | `TSOD_TALRONDE_SWITCH_FORM` | 秘银龙使与纯血巨龙互换 | #73 |
 | `TSOD_TALRONDE_INJECT_STIMULANT` | 注入增效剂 | #73 |
+| `TSOD_TALRONDE_HERAGOR_FINISH_LAUNCH` | 发射项目已排到发射城队首，请 Gameplay 立即完成（`PlayerOperations.EXECUTE_SCRIPT`，不带参数；`UI/TsoDTL_HeragorLaunch` 发出） | #76 |
 | `TSOD_TALRONDE_MELITA_SWITCH_ENVOY`、`TSOD_TALRONDE_MELITA_SWITCH_DRAGON`、`TSOD_TALRONDE_MELITA_CAST_SKILL` | 梅丽塔切换形态与放特技 | #79 |
 
 界面只传单位或城市编号与目标坐标，规则在 Gameplay 里重新校验。
@@ -316,6 +320,7 @@
 | `HERAGOR_SPACE_PER_EGG`、`HERAGOR_SPACE_CAP` | 5、100 | `Scripts/TsoDTL_Heragor.lua` 与 `Core/TsoDTL_Heragor.sql`（`SPACE_<n>` 的 Amount = 档位 × 5） | balance-analysis §6；每枚献祭龙卵的百分点、总上限（至多 20 枚计入） |
 | `POP_PER_STEP`、`SCI_MAX_STEPS`、`SPACE_BITS` | 10、10、{1, 2, 4, 8, 16} | `Scripts/TsoDTL_Heragor.lua` | 每阶所需人口；阶数上限（等于数据里的档数）；太空阶梯的档位 |
 | `LAUNCH_ROUTE`、`GRANT_ROCKETRY` | `'SPACEPORT'`、`true` | 同上 | 发射路线开关；`SPACEPORT` 路线下是否在成年礼完成时免费给 `TECH_ROCKETRY`（§10.1） |
+| `QUEUE_LIMIT` | 7 | `UI/TsoDTL_HeragorLaunch.lua` | 生产队列里现行项目之后的格数（官方 `ProductionHelper.lua` 的 `MAX_QUEUE_SIZE`） |
 | `ENYA_TOURISM_PER_OVERFLOW`、`ENYA_BRANCH_TOURISM_PCT` | 3、25 | `Scripts/TsoDTL_Enya.lua` | balance-analysis §6；每点溢出宜居度换的文化与旅游、分部覆盖全部外国主要文明时的旅游百分点 |
 | `ECSTATIC_MIN_SCORE`、`POP_PER_AMENITY` | 5、2 | 同上 | 与 `Scripts/TsoDTL_Eggs.lua` 的溢出公式相同，`tests/enya_tests.lua` 核对 |
 | `SANCT_DIGITS`、`BRANCH_DIGITS` | 7、5 | 同上 | 数据里二进制位账本的位数（溢出值上限 127、分部百分点上限 31） |
@@ -423,6 +428,8 @@
 | `UI/TsoDTL_BranchActions.xml` + `.lua` | #72 | `TsoDTL_IG_UI_BranchActions` |
 | `UI/TsoDTL_Ledger.xml` + `.lua` | #72 | `TsoDTL_IG_UI_Ledger` |
 | `UI/TsoDTL_DragonActions.xml` + `.lua` | #73 | `TsoDTL_IG_UI_DragonActions` |
+| `UI/TsoDTL_Greeting.xml` + `.lua` | #75 | `TsoDTL_IG_UI_Greeting` |
+| `UI/TsoDTL_HeragorLaunch.xml` + `.lua` | #76 | `TsoDTL_IG_UI_HeragorLaunch` |
 
 脚本之间不跨文件调函数（没有 `ExposedMembers` 接口）：别包的状态一律读 §3.11 的属性，写入只在自己的文件里。
 
@@ -433,6 +440,7 @@
 | `EggActions` | 认领龙卵按钮、自动分配开关 | 城市面板；`ContextPtr:LookUpControl` + `ChangeParent`，范本 `mods/silver-empire/src/UI/TsoDSE_Actions.lua`、套件 `domains/ui/unit-panel-button.md` |
 | `BranchActions` | 开设秘银分部按钮 | 单位面板，同上 |
 | `DragonActions` | 人龙切换、注入增效剂 | 单位面板，同上 |
+| `HeragorLaunch` | 无控件：替本地赫拉戈尔玩家排发射项目并请 Gameplay 完成 | 空 Context；`Events.GameCoreEventPublishComplete`、`LocalPlayerTurnBegin`、`CityProductionQueueChanged`、`LoadScreenClose` |
 | `Ledger` | 主界面顶部菜单入口按钮 + 「秘银总账 / 静滞车间」窗口，只读，不放操作按钮 | 顶部菜单 `LaunchBar` 的 `ButtonStack`（评估见下） |
 
 自动分配开关与注入增效剂的最终位置（城市面板、单位面板或账本窗口里）由 #71、#73 在盒子上评估；所属 UI 文件不变，账本窗口只显示它们写的属性。
@@ -463,8 +471,8 @@
 | 18300 | `TsoDTL_IG_Icons`、`TsoDTL_FE_Icons` | UpdateIcons | 无 | `Icons_Civilization`、`Icons_Content`、`Icons_Notifications` |
 | 18300 | `TsoDTL_IG_Art`、`TsoDTL_FE_Art` | UpdateArt | 无 | `(Mod Art Dependency File)`，第一个 ArtDef 或 XLP 出现后才写 |
 | 18400 | `TsoDTL_IG_Scripts` | AddGameplayScripts | `TsoDTL_Expansion2` | 5.4 表里的 8 个 `Scripts/` 文件 |
-| 18400 | `TsoDTL_IG_ImportUI` | ImportFiles | `TsoDTL_Expansion2` | 4 对 `UI/` 的 `.xml` 与 `.lua` |
-| 18400 | `TsoDTL_IG_UI_EggActions`、`_BranchActions`、`_Ledger`、`_DragonActions` | AddUserInterfaces（Context `InGame`） | `TsoDTL_Expansion2` | 各自的 `.xml` |
+| 18400 | `TsoDTL_IG_ImportUI` | ImportFiles | `TsoDTL_Expansion2` | 6 对 `UI/` 的 `.xml` 与 `.lua` |
+| 18400 | `TsoDTL_IG_UI_EggActions`、`_BranchActions`、`_Ledger`、`_DragonActions`、`_Greeting`、`_HeragorLaunch` | AddUserInterfaces（Context `InGame`） | `TsoDTL_Expansion2` | 各自的 `.xml` |
 | 18700 | `TsoDTL_IG_Compat_Cecil`、`_Typhon`、`_Silver`、`_Heroes` | UpdateDatabase | `TsoDTL_ModCecil`、`_ModTyphon`、`_ModSilver`、`_HeroesMode` | 5.2 表 |
 | 18700 | `TsoDTL_IG_CompatScripts_Heroes` | AddGameplayScripts | `TsoDTL_HeroesMode` | `Compat/TsoDTL_Compat_Heroes.lua` |
 | 18700 | `TsoDTL_IG_Text_Heroes` | UpdateText | `TsoDTL_HeroesMode` | `Text_Heroes` |
@@ -677,9 +685,10 @@ harness 是手写 `.modinfo` 的机制探针（做法乙，impl-plan §0.4）：
 
 ### 10.1 赫拉戈尔（#76）
 
-- **发射路线**：`Scripts/TsoDTL_Heragor.lua` 的 `LAUNCH_ROUTE` 默认 `SPACEPORT`。成年礼完成（`TSOD_TALRONDE_RITE_STATE` 为 2）时，已有宇航中心的城作发射城，否则在首都周围三圈内第一个可建的己方格上落地官方宇航中心（先试 `CreateDistrict`，不成再试 `CreateIncompleteDistrict`）；发射城记在 `HERAGOR_LAUNCH_CITY`。用的是官方 `PROJECT_LAUNCH_EARTH_SATELLITE`：官方数据（`ProjectPrereqs`）把登月的前置写成该项目，后续太空项目与科技胜利的计数都接在它后面。`PROXY` 路线用专属项目 `PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH`，它不满足登月的前置。两条路线的实机对比是 X12，harness 在 `tests/heragor_harness/`，实机读数未出。
-- **火箭研究**：`GRANT_ROCKETRY` 默认 `true`。`SPACEPORT` 路线下，成年礼完成时赫拉戈尔没有 `TECH_ROCKETRY`（官方卫星项目的科技前置）就免费给出：成年礼在 `TECH_PRINTING` 就能进行，远早于火箭研究。这是免费赠送科技，待 X12 实机确认；改为 `false` 要同步 `LeaderTrait` 文本。
-- **完成卫星项目**：Gameplay 不能把项目放进建造队列，脚本只在 `PROJECT_LAUNCH_EARTH_SATELLITE` 已是发射城当前生产项目时 `FinishProgress`；脚本不替玩家排队；AI 清单把该项目列为偏好，AI 是否自己排入是 X12 的 AI 一项要读的结果；排入后在下一个回合开头或击杀事件内完成。揭开全图与落地宇航中心、送科技不依赖排队。
+- **发射路线**：`Scripts/TsoDTL_Heragor.lua` 的 `LAUNCH_ROUTE` 默认 `SPACEPORT`。成年礼完成（`TSOD_TALRONDE_RITE_STATE` 为 2）时，已有宇航中心的城作发射城，否则在首都周围三圈内第一个可建的己方格上用 `CityBuildQueue:CreateIncompleteDistrict`（进度 100）落地官方宇航中心；发射城记在 `HERAGOR_LAUNCH_CITY`。`CityBuildQueue:CreateDistrict` 让游戏崩溃（test-log 第 9 轮），任何脚本和探针都不调用它。用的是官方 `PROJECT_LAUNCH_EARTH_SATELLITE`：官方数据（`ProjectPrereqs`）把登月的前置写成该项目，后续太空项目与科技胜利的计数都接在它后面。`PROXY` 路线用专属项目 `PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH`，实机读数是面板第一阶段不点亮（第 9 轮 X12），所以取 `SPACEPORT`。
+- **火箭研究**：`GRANT_ROCKETRY` 默认 `true`。`SPACEPORT` 路线下，成年礼完成时赫拉戈尔没有 `TECH_ROCKETRY`（官方卫星项目的科技前置）就免费给出：成年礼在 `TECH_PRINTING` 就能进行，远早于火箭研究。改为 `false` 要同步 `LeaderTrait` 文本。
+- **排队**：Gameplay 不能把项目放进建造队列。本地的赫拉戈尔玩家由 `UI/TsoDTL_HeragorLaunch` 排：Gameplay 在发射中写 `HERAGOR_LAUNCH_PROJECT`（就绪判断放在 Gameplay：界面读到新给的科技要晚一回合），界面在队列空时发 `VALUE_REPLACE_AT` 槽 0 的请求（`ProductionPanel.lua` 的单槽请求），否则 `VALUE_APPEND` 到队尾，再用相邻的 `VALUE_SWAP`（`ProductionHelper.lua` 的 `SwapQueueItem`）逐格挪到队首，原有项目顺序不变；队列已满（现行项目加 7 项）时替换末位，与官方面板一致。同一种请求每回合只发一次，没生效的下回合重发。AI 不走界面脚本：AI 清单把该项目列为偏好，由 AI 自己排入。揭开全图、落地宇航中心、送科技不依赖排队。
+- **完成卫星项目**：脚本只在项目已是发射城当前生产项目时完成它：界面发 `TSOD_TALRONDE_HERAGOR_FINISH_LAUNCH` 当场完成，回合开头、载入画面关闭、击杀事件各再检查一次。先用 `FinishProgress`；之后项目仍在队首就记日志，下一次检查改用 `AddProgress`，量是项目造价乘游戏速度的 `CostMultiplier`（第 9 轮在 `GameCore_Tuner` 里 `AddProgress(900)` 完成过卫星项目；其他速度没有实机读数）。
 - **提前解锁**：赫拉戈尔的成年礼解锁科技是 `TECH_PRINTING`（印刷术），其他领袖是 `TECH_INDUSTRIALIZATION`；解锁只看科技，与人口无关。
 - **科研台阶只数人口**：全国城市人口之和每 10 点一阶（`POP_PER_STEP` 10），最多 10 阶，每阶科技值 +4%（master-plan §8.2 写「及龙卵投放」，实现不计龙卵）；每回合对全部城市的市中心地块重写 `HERAGOR_SCI_<n>`，人口回落时加成随之回落。
 - **太空阶梯**：献祭龙卵数（`TSOD_TALRONDE_RITE_SACRIFICE`）取 `min(20, 枚数)`，每枚 +5%，拆成 1、2、4、8、16 五档，各档修正用 `AttachModifierByID` 一次挂上，封顶 +100%。

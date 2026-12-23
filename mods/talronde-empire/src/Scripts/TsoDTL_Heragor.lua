@@ -1,7 +1,7 @@
 -- Talronde Heragor (Gameplay): the leader ability "The Ultimate Defiance" (docs/impl-plan.md section 4.3, package 6).
 -- Population science: each turn the script writes plot properties TSOD_TALRONDE_HERAGOR_SCI_<n> on the City Centers; the ten tier modifiers in Core/TsoDTL_Heragor.sql read them.
 -- Rocket launch and space ladder: once TSOD_TALRONDE_RITE_STATE reads 2 (Scripts/TsoDTL_Rite.lua) the script reveals the map, completes the first space project and attaches the space production modifiers.
--- LAUNCH_ROUTE is the central switch for the launch.
+-- The project has to be the current production; for the local human player UI/TsoDTL_HeragorLaunch.lua queues it. LAUNCH_ROUTE is the central switch for the launch.
 
 local HERAGOR_LEADER = 'LEADER_TSOD_TALRONDE_HERAGOR'
 local DISTRICT_SPACEPORT = 'DISTRICT_SPACEPORT'
@@ -35,6 +35,9 @@ local KEY_SPACE = 'TSOD_TALRONDE_HERAGOR_SPACE'                -- player: sum of
 local KEY_LAUNCH = 'TSOD_TALRONDE_HERAGOR_LAUNCH'             -- player: 0 not started, 1 launching, 2 launched
 local KEY_SATELLITE = 'TSOD_TALRONDE_HERAGOR_SATELLITE'        -- player: 1 once the official Earth Satellite project is complete
 local KEY_LAUNCH_CITY = 'TSOD_TALRONDE_HERAGOR_LAUNCH_CITY'    -- player: id of the city that finishes the launch project, nil before
+local KEY_LAUNCH_PROJECT = 'TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT' -- player: the project the UI may queue in that city, '' while the city cannot take it
+local KEY_LAUNCH_TRIED = 'TSOD_TALRONDE_HERAGOR_LAUNCH_TRIED'  -- player: 1 once FinishProgress ran on the queued project
+local EVENT_FINISH = 'TSOD_TALRONDE_HERAGOR_FINISH_LAUNCH'     -- EXECUTE_SCRIPT request of the UI: the project is at the head of the queue
 
 local Heragor = {}
 local m_ProjectIndex = {}
@@ -207,15 +210,51 @@ local function EnsureSpaceport(playerID)
     end
 end
 
+-- The second argument asks for a finished district (official CitySupport.lua).
+local function HasBuiltDistrict(city, districtType)
+    local district = GameInfo.Districts[districtType]
+    return district ~= nil and city:GetDistricts():HasDistrict(district.Index, true)
+end
+
+-- The recorded city while it can still finish the launch, else (SPACEPORT route) any city with a finished Spaceport, else the recorded city or the capital.
 local function LaunchCity(player)
     local id = player:GetProperty(KEY_LAUNCH_CITY)
+    local recorded = nil
     if id ~= nil then
-        local city = player:GetCities():FindID(tonumber(id))
-        if city ~= nil then
-            return city
+        recorded = player:GetCities():FindID(tonumber(id))
+    end
+    if ROUTES[LAUNCH_ROUTE].spaceport then
+        if recorded ~= nil and HasBuiltDistrict(recorded, DISTRICT_SPACEPORT) then
+            return recorded
+        end
+        for _, city in player:GetCities():Members() do
+            if HasBuiltDistrict(city, DISTRICT_SPACEPORT) then
+                return city
+            end
         end
     end
-    return FindCapital(player)
+    return recorded or FindCapital(player)
+end
+
+-- Tells the UI which city and project to queue. Gameplay sees the Rocketry and the Spaceport it has just granted at once; the UI's tech read lags a turn.
+local function Publish(playerID)
+    local player = Players[playerID]
+    local project = GameInfo.Projects[ROUTES[LAUNCH_ROUTE].project]
+    local city = LaunchCity(player)
+    local ready = project ~= nil and city ~= nil
+        and (project.PrereqDistrict == nil or HasBuiltDistrict(city, project.PrereqDistrict))
+    if ready and project.PrereqTech ~= nil then
+        local tech = GameInfo.Technologies[project.PrereqTech]
+        ready = tech ~= nil and player:GetTechs():HasTech(tech.Index)
+    end
+    if ready then
+        player:SetProperty(KEY_LAUNCH_CITY, city:GetID())
+    end
+    local published = ready and project.ProjectType or ''
+    if player:GetProperty(KEY_LAUNCH_PROJECT) ~= published then
+        Log('player ' .. playerID .. (ready and ': ' .. published .. ' can be queued in city ' .. city:GetID() or ': no city can take the launch project yet'))
+        player:SetProperty(KEY_LAUNCH_PROJECT, published)
+    end
 end
 
 local function GrantRocketry(playerID)
@@ -227,13 +266,24 @@ local function GrantRocketry(playerID)
     end
 end
 
--- Gameplay cannot put a project into a build queue, so the project must already be the city's current production (the AI queues it, a player or a UI step can too).
+-- Gameplay cannot put a project into a build queue, so the project must already be the city's current production (the AI queues it, the UI script does it for a human).
 -- CurrentlyBuilding is undocumented: the type name, the index and the hash are all accepted.
 local function IsCurrent(queue, project)
     local ok, current = pcall(function() return queue:CurrentlyBuilding() end)
     return ok and current ~= nil and (current == project.ProjectType or current == project.Index or current == project.Hash)
 end
 
+-- The project's cost at the game speed (the Earth Satellite has no cost progression).
+local function SpeedCost(project)
+    local ok, percent = pcall(function() return GameInfo.GameSpeeds[GameConfiguration.GetGameSpeedType()].CostMultiplier end)
+    if not ok or percent == nil or percent <= 0 then
+        percent = 100
+    end
+    return math.ceil(project.Cost * percent / 100)
+end
+
+-- FinishProgress can report no error and leave the project queued, while AddProgress with its cost completes it (test-log round 9).
+-- The queue changes at once: a project still current at the next check (turn start, load, kill, UI request, each a separate engine command) gets AddProgress.
 local function FinishProject(playerID)
     local player = Players[playerID]
     local route = ROUTES[LAUNCH_ROUTE]
@@ -244,10 +294,22 @@ local function FinishProject(playerID)
     end
     local queue = city:GetBuildQueue()
     if not IsCurrent(queue, project) then
+        if GetNum(player, KEY_LAUNCH_TRIED) ~= 0 then
+            player:SetProperty(KEY_LAUNCH_TRIED, 0)
+        end
         return false
     end
-    local ok, err = pcall(function() queue:FinishProgress() end)
-    Log('player ' .. playerID .. ' finishes ' .. route.project .. ' in city ' .. city:GetID() .. ': ' .. (ok and 'done' or tostring(err)))
+    local form, step = 'done', function() queue:FinishProgress() end
+    if GetNum(player, KEY_LAUNCH_TRIED) == 1 then
+        local amount = SpeedCost(project)
+        form, step = 'AddProgress ' .. amount, function() queue:AddProgress(amount) end
+    end
+    player:SetProperty(KEY_LAUNCH_TRIED, 1)
+    local ok, err = pcall(step)
+    Log('player ' .. playerID .. ' finishes ' .. route.project .. ' in city ' .. city:GetID() .. ': ' .. (ok and form or tostring(err)))
+    if IsCurrent(queue, project) then
+        Log('player ' .. playerID .. ': ' .. route.project .. ' is still the current production; AddProgress at the next check')
+    end
     return ok
 end
 
@@ -281,6 +343,7 @@ function Heragor.Launch(playerID)
             Guarded('spaceport', EnsureSpaceport, playerID)
         end
     end
+    Guarded('publish', Publish, playerID)
     FinishProject(playerID)
     return true
 end
@@ -312,6 +375,13 @@ local function OnProjectCompleted(playerID, cityID, projectIndex, buildingIndex,
     if GetNum(player, KEY_LAUNCH) == 1 and projectIndex == m_ProjectIndex[ROUTES[LAUNCH_ROUTE].project] then
         player:SetProperty(KEY_LAUNCH, 2)
         Log('player ' .. playerID .. ' completed ' .. ROUTES[LAUNCH_ROUTE].project .. ' in city ' .. cityID)
+    end
+end
+
+-- Sent by UI/TsoDTL_HeragorLaunch.lua once the project is at the head of the queue; Launch() checks the rest.
+local function OnFinishRequest(playerID)
+    if IsHeragor(playerID) then
+        Guarded('finish request', Heragor.Launch, playerID)
     end
 end
 
@@ -356,6 +426,7 @@ CollectData()
 Register(GameEvents, 'PlayerTurnStarted', OnPlayerTurnStarted)
 Register(Events, 'CityProjectCompleted', OnProjectCompleted)
 Register(Events, 'LoadScreenClose', OnLoadScreenClose)
+Register(GameEvents, EVENT_FINISH, OnFinishRequest)
 Log('script loaded')
 
 return Heragor

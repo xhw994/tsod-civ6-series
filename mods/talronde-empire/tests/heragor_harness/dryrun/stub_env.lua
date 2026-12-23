@@ -9,7 +9,7 @@ local S = {}
 local GRID = 16
 local CAPITALS = { [0] = { 5, 5 }, [1] = { 11, 11 } }
 local DEFAULT_CFG = {
-    createDistrictWorks = true, createIncompleteWorks = true, finishNeedsCurrent = true, enqueueWorks = true, revealWorks = true,
+    createIncompleteWorks = true, finishNeedsCurrent = true, enqueueWorks = true, revealWorks = true,
     satelliteCounts = true, aiQueues = false, currentReturns = "name", noSites = false,
 }
 
@@ -36,7 +36,7 @@ local DISTRICTS = byName({ { DistrictType = "DISTRICT_CITY_CENTER" }, { District
 local SPACEPORT = DISTRICTS["DISTRICT_SPACEPORT"].Index
 
 function S.new(cfg)
-    local W = { turn = 1, props = {}, localPlayer = 0, cfg = {}, players = {}, plots = {}, listening = false }
+    local W = { turn = 1, props = {}, localPlayer = 0, cfg = {}, players = {}, plots = {}, listening = false, crashingCalls = 0 }
     for k, v in pairs(DEFAULT_CFG) do W.cfg[k] = v end
     for k, v in pairs(cfg or {}) do W.cfg[k] = v end
     for pid, c in pairs(CAPITALS) do
@@ -176,17 +176,14 @@ function S.env(W, state)
             if city.queue.current == nil and W.cfg.finishNeedsCurrent then error("nothing is being built") end
             complete(city, PROJECTS[city.queue.current])
         end
-        local function create(complete_flag)
-            return function(_, index, plotIndex, percent)
-                local x, y = plotIndex % GRID, math.floor(plotIndex / GRID)
-                if complete_flag == "full" and not W.cfg.createDistrictWorks then error("CreateDistrict is not available") end
-                if complete_flag == "incomplete" and not W.cfg.createIncompleteWorks then error("CreateIncompleteDistrict is not available") end
-                plotOf(W, x, y).district = index
-                table.insert(player.districts, { type = index, complete = true, x = x, y = y, city = city.id })
-            end
+        function q:CreateIncompleteDistrict(index, plotIndex)
+            if not W.cfg.createIncompleteWorks then error("CreateIncompleteDistrict is not available") end
+            local x, y = plotIndex % GRID, math.floor(plotIndex / GRID)
+            plotOf(W, x, y).district = index
+            table.insert(player.districts, { type = index, complete = true, x = x, y = y, city = city.id })
         end
-        q.CreateDistrict = create("full")
-        q.CreateIncompleteDistrict = create("incomplete")
+        -- CreateDistrict crashes the real game: the stub only counts the calls, which the dry run requires to stay zero.
+        function q:CreateDistrict() W.crashingCalls = W.crashingCalls + 1 end
         function q:AddProgress(a, b) if W.cfg.addProgressWorks ~= true then error("AddProgress needs a queued item") end end
         function q:GetTurnsLeft() return city.queue.current and 10 or -1 end
         if not gp then

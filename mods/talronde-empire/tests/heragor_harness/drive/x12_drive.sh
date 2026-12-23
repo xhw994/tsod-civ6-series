@@ -50,9 +50,8 @@ fi
 echo "--- baseline (UI): panel, CanProduce, current production"
 BASE=$(hui read)
 echo "$BASE" | grep -E "part=(panel|can|stats) "
-echo "--- not queued yet: current, AddProgress forms"
+echo "--- not queued yet: current"
 hgp current
-hgp addprogress
 
 echo "--- enqueue (UI request), then read"
 ENQ=$(hui enqueue)
