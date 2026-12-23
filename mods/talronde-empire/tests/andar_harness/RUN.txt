@@ -8,7 +8,9 @@ GUID       99da448c-5353-4f1e-8ada-b40e033b359f（uuid4，已在仓库里查过�
            andar_prop_roundtrip.lua、andar_visibility.lua（T41）；andar_foreclosure_cs.lua、andar_ledger_read.lua、andar_war_step.lua、andar_pillage.lua（T42、T13）；
            andar_endturn.lua（过回合）。每个文件头写了状态（GameCore_Tuner 或 InGame）、前置局面、运行命令、判据与输出行。
 驱动脚本   drive/andar_drive.sh（一步一条命令，文件头列出全部步骤）；drive/start_game.sh、common.sh、modgroup_extra.py（与其它 harness 的同名文件同源）
-桩干跑     没有单独的 dryrun 目录。驱动脚本用桩调试端口（TUNER=true）逐步跑过一遍无语法错；六个简单探针（prop_roundtrip、x11_deals、x11_listen、visibility、war_step、ledger_read）在一个临时桩环境里跑过；luajit -bl 过了全部探针。
+           drive/loan_drive.sh（放贷整链的单局实机：识别记账、利差、读档、到期核销、宣战违约与掠夺返金；探针 ../probes/andar_loan_gp.lua，护栏是 retest_harness 的）
+桩干跑     loan_drive.sh：cd mods/talronde-empire && luajit tests/andar_harness/dryrun/loan_dryrun.lua（桩世界里跑正式脚本与真探针）。
+           andar_drive.sh 没有 dryrun 目录：驱动脚本用桩调试端口（TUNER=true）逐步跑过一遍无语法错；六个简单探针（prop_roundtrip、x11_deals、x11_listen、visibility、war_step、ledger_read）在一个临时桩环境里跑过；luajit -bl 过了全部探针。
            buy、cs、pillage、propose 四个探针没有桩跑过，第一次实机运行是它们的第一次真实运行，出错先看 Lua.log 里该探针的错误行。
 数据       所有 ID 含 TALRONDE（TSOD_TALRONDE_ANDAR_PROBE_*），harness 不挂到任何特性：
              TSOD_TALRONDE_ANDAR_PROBE_PURCHASE         包装修正：给玩家每座含市中心的城挂购买区域的内层修正（对应正式的「含秘银宝库的城」，探针里换成市中心，测试城都有）
@@ -64,8 +66,9 @@ GUID       99da448c-5353-4f1e-8ada-b40e033b359f（uuid4，已在仓库里查过�
 
 3 X11 步骤 1 放贷交易识别（impl-plan §4.3 先做的最小探针 1，T42 的前提）
 
-  目的：确认引擎在「一次性金币换对方每回合金币」成交时，我们能读到什么：成交那一刻双方交付的一次性金币、每回合金币、期限，到期与中止怎样被察觉。
-  正式脚本（Scripts/TsoDTL_Andar.lua）的做法是：回合开头与每次交易事件后读 DealManager.GetPlayerDeals 的活跃协议清单；本步骤验证这条路成立，并记录哪些事件能到。
+  目的：读引擎在「一次性金币换对方每回合金币」成交时给出什么：事件、工作交易、活跃协议，到期与中止怎样被察觉。
+  活跃协议（DealManager.GetPlayerDeals）只含债务方的每回合金币项，一次性金币项不在。正式脚本（Scripts/TsoDTL_Andar.lua）在 DiplomacyDealEnacted 时读 Gameplay 状态的
+  DealManager.GetWorkingDeal 取本金与每回合金额记账；之后只以每回合项仍在活跃协议里为条目存续依据。
 
   步骤（每步命令都在 $A 后面）：
     $A listen                                  两个状态各装一遍监听。看 part=bind：哪些事件名存在（exists）并绑上（bound）。Gameplay（ctx=gp）与 UI（ctx=ui）都要有结果。
@@ -77,7 +80,7 @@ GUID       99da448c-5353-4f1e-8ada-b40e033b359f（uuid4，已在仓库里查过�
       (b) 脚本：$A propose 300 8 30（一次性金币、每回合金币、期限）。看 part=step：add_lender、add_borrower、valid、send 都 ok=true；等 4 秒，监听打印 AI 的回复
           （DiplomacyIncomingDeal，a3 是动作号，part=enum 给出各动作的数值）。回复是 ACCEPTED（或可成交的 PROPOSED）后 $A accept 发送接受。$A status 看工作交易，$A clear 清空。
           也试短期限：$A propose 100 12 5（引擎是否接受 5 回合的期限，要不要 AI 同意；这决定到期能不能在几回合内测完）。
-    $A deals after                             成交后：part=gold 有两行，from=放贷人 duration=0 amount=一次性金币；from=债务国 duration=期限 amount=每回合金币；enacted 是成交回合；
+    $A deals after                             成交后：part=gold 只有 from=债务国 duration=期限 amount=每回合金币 的一行，enacted 是成交回合；
                                                 part=treasury 放贷人余额少了一次性金币、债务国多了同样的数。监听的 part=event（Events 的 DiplomacyDealEnacted）n= 与 a1.. 是它带的参数，
                                                 part=deals 是事件之后紧跟的活跃协议快照。
     $A turn 然后 $A deals t1                    过一回合再读：remaining（= duration − (回合 − enacted)）少 1；债务国每回合付的金币到了放贷人手里。
@@ -85,12 +88,12 @@ GUID       99da448c-5353-4f1e-8ada-b40e033b359f（uuid4，已在仓库里查过�
     中止：成交后让任一方宣战（第 6 节的 $A war debtor_war 或 andar_war）：part=deal 在战争后是否还在；DiplomacyDeclareWar 的参数（第一个是宣战方，第二个是被宣战方）。
     和平后也读一次。
   判据（X11，T42 的识别部分）：
-    1 一次性金币：成交后的 part=gold 里 duration=0 的那一行存在，且 amount 等于交易时填的数。若成交后不再列出（只剩每回合项），正式脚本识别不到本金：
-      报告「放贷人的一次性金币只在成交那一刻可读」，并给两个选项：监听 DiplomacyDealEnacted 的同一回合内读（若事件能到 Gameplay），或用回合开头相邻两回合的放贷人余额差（不可靠，写明）。
+    1 本金：成交时 Lua.log 有 [TsoDTL] Andar: deal enacted with player N 一行，列出各工作交易槽里双方的金币；随后是 new loan 一行，principal 与 per turn 等于交易里的数。
+      没有 new loan 时，把这一行原文贴进报告。
     2 每回合金币与期限：part=gold 里 from=债务国的行 duration 等于填的期限，enacted 是成交回合。
-    3 事件：part=bind 里 DiplomacyDealEnacted 在哪个状态 bound=true；成交后 part=event 在哪个状态出现。只在 UI 状态收到时正式脚本的 Events 注册在 Gameplay 里读不到，
-      回合开头的清单对比是唯一的识别（正式脚本已经这样做）；报告写明。
-    4 到期与中止：到期时 part=deal 消失（deals=0），正式脚本据 remaining <= 0 核销；战争中止时同样消失，正式脚本据「宣战方是债务国」转违约。若中止后协议没消失，写明。
+    3 事件：part=bind 里 DiplomacyDealEnacted 在 Gameplay 状态 bound=true，参数是双方玩家号。AI 之间的交易是否触发事件、有无工作交易，看上一条那行日志。
+    4 到期与中止：到期时每回合项消失，正式脚本在回合开头据 remaining <= 0 核销；宣战当回合项仍在，下一回合处理时消失，宣战方是债务国的条目在宣战时已转违约。
+      到期时项在哪一回合消失要记下来：早于期限满时正式脚本写 ended before its term。
     5 DiplomacyDealExpired 若存在且有事件行，写明它带的参数；没有也不要紧。
 
 4 X11 步骤 2 金币买区域原型（T41 的区域购买一半）
@@ -124,6 +127,7 @@ GUID       99da448c-5353-4f1e-8ada-b40e033b359f（uuid4，已在仓库里查过�
   前提：正式 mod（含 Core/TsoDTL_Andar.sql、Scripts/TsoDTL_Andar.lua，以及 #71 至 #74 的内容）已按集成轮部署并进分组，0 号槽用 LEADER_TSOD_TALRONDE_ANDAR 开局（第 2 节第二条命令）。
   本 harness 一并开着（用它的 cs、war、pillage 探针）。正式脚本用 print 写 Lua.log 的行都以 [TsoDTL] Andar: 开头，$A errors 看引擎错误行。
   先看数据与脚本进了游戏：$A ledger start 输出 part=head leader=LEADER_TSOD_TALRONDE_ANDAR count=0；part=units abilityKnown=true；part=bonus 在第一个回合开头后 itemPlus=0.5、capPlus=2。
+  drive/loan_drive.sh 一次跑完下面第 1、2、3、5、7 步（游戏关着，先跑 retest_harness/drive/deploy.sh，不需要本 harness），手工步骤如下。
   步骤：
     1 放贷：第 3 节成交方法 (a) 或 (b)，推荐 $A propose 300 8 30（债务国是 1 号，收入要够：$A deals 看 part=treasury 的 yield，正式脚本只认债务国总收入 25% × 期限以内的本金）。
       $A ledger loan：count=1，part=entry state=0 principal=300 perTurn=8 term=30 enacted=成交回合，eligible = min(300, floor(0.25 × 债务国总收入 × 30))。
@@ -144,7 +148,7 @@ GUID       99da448c-5353-4f1e-8ada-b40e033b359f（uuid4，已在仓库里查过�
       （存成 TSODTL_X4，ls "$CIV6_USER_DIR/Saves/Single/" | grep TSODTL_X4 核对）。读档在主菜单做，游戏内读档会卡死：$T run InGame -e 'Events.UserConfirmedClose()'，等进程退出，
       bash $R/tools/devbox_start.sh 到主菜单，$T run MainMenu $R/mods/talronde-empire/tests/probes/x4_load.lua --timeout 60，等 Lua.log 出现 OnLoadGameViewStateDone，按 Escape 过载入画面。
       读档后 $A ledger after_load：count、每条 entry、abilityOn 与存档前相同；再过一回合，利差照常发放（remainder 接着走）。
-  与第 3 节的识别结果对照：若第 3 节判定「一次性金币成交后不可读」，本节第 1 步 eligible 与 principal 读不到，正式脚本不会记账：这时回报并停在第 3 节。
+  本节第 1 步的条目来自成交事件。成交后没有条目时，按第 3 节判据 1 回报并停在这里。
 
 7 要贴给统筹者的东西（逐条）
 

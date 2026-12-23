@@ -8,7 +8,7 @@
 -- Judge: part=bind lists which names exist and could be bound in this context (bound=true). After a deal is enacted (andar_x11_propose.lua or the diplomacy screen), the
 --   part=event line with name=DiplomacyDealEnacted (ctx=gp and/or ctx=ui) shows what the event carries: n= is the parameter count, a1.. the values. A name that never
 --   appears after its action in a context where it was bound = that context does not receive it. A deal that ended by expiry (a short test deal) shows DiplomacyDealExpired
---   or nothing: then the turn-start comparison of GetPlayerDeals is the only way (the shipped script already does it). part=deals lines are the snapshot after the event.
+--   or nothing (the shipped script closes a loan from the turn-start comparison of GetPlayerDeals either way). part=deals lines are the snapshot after the event.
 -- Output: TSODTL_PROBE ax11 part=bind ctx=.. kind=Events|GameEvents name=.. exists=.. bound=..
 --         TSODTL_PROBE ax11 part=event ctx=.. kind=.. name=.. turn=.. n=.. a1=.. a2=.. ...
 --         TSODTL_PROBE ax11 part=deals ctx=.. after=.. with=.. deal=.. from=.. amount=.. duration=.. enacted=.. remaining=..
