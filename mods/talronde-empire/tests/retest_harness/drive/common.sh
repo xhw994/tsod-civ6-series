@@ -118,8 +118,8 @@ press_escape() {
     xdotool search --name "Civilization VI" windowactivate >/dev/null 2>&1
     xdotool key Escape
 }
-# A name still reported after its own Escape is a context that only claims to be visible: it gets no second press until it has gone
-# away (the menu is the exception: an Escape that reached the map opens it, and the next one closes it).
+# HistoricMoments can claim to be visible when it is not, and a second Escape would then open the menu: it gets one press until it has
+# gone away. Any other name still reported is a second popup of the same kind queued behind the first.
 POPUP_TRIED=" "
 clear_popups() {
     local i names n one kept
@@ -133,7 +133,7 @@ clear_popups() {
         for n in $names; do
             [ "$n" = none ] && continue
             [ "$1" != talk ] && [[ "$n" == Diplomacy* ]] && continue
-            [ "$n" != TopOptionsMenu ] && [[ "$POPUP_TRIED" == *" $n "* ]] && continue
+            [ "$n" = HistoricMoments ] && [[ "$POPUP_TRIED" == *" $n "* ]] && continue
             one=$n
             [ "$n" = TopOptionsMenu ] && break
         done
