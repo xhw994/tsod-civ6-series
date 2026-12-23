@@ -266,6 +266,7 @@ function CMD.place()
             if ownerAt(unit) == P.b then break end
         end
     end
+    UnitManager.RestoreMovement(unit)   -- a unit built or moved this turn has no movement, which would refuse the switch for that reason
     emit("placed", "id", unit:GetID(), "x", unit:GetX(), "y", unit:GetY(), "owner", ownerAt(unit), "moves", unit:GetMovesRemaining())
     return ownerAt(unit) == P.b, "no free plot took the unit"
 end

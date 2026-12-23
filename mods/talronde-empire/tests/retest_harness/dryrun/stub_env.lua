@@ -631,6 +631,7 @@ local function buildEnv(state)
             u.x, u.y = x, y
         end,
         Kill = function(o) W.units[o:GetID()] = nil end,
+        RestoreMovement = function(o) W.units[o:GetID()].moves = 2 end,
         CanStartOperation = function(o) return W.units[o:GetID()].moves > 0 end,
         RequestOperation = function(o, _, params)
             if CFG.attackFails then return end
