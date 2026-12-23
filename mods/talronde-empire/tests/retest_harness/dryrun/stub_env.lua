@@ -12,6 +12,8 @@ local ORIGIN = { 273, 120 }
 local ENVOY, DRAGON = "UNIT_TSOD_TALRONDE_MITHRIL_ENVOY", "UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON"
 local CAPITALS = { { 8, 8 }, { 20, 8 }, { 32, 8 }, { 8, 24 }, { 20, 24 }, { 32, 24 } }
 local BARB = 63
+local SIGHT = 3                                                       -- distance from a city at which a unit meets its owner
+local WALKERS = { UNIT_SCOUT = true, UNIT_WARRIOR = true }
 local PAIRS = {
     { "ANDAR", "LEADER_TSOD_GAWAIN_CECIL", "ANDAR_GAWAIN" }, { "ANDAR", "LEADER_TSOD_BELSETIA_MORNINGSTAR", "ANDAR_BELSETIA" },
     { "ANDAR", "LEADER_TSOD_ROSETTA_AUGUSTUS", "ANDAR_ROSETTA" }, { "ENYA", "LEADER_TSOD_GAWAIN_CECIL", "ENYA_GAWAIN" },
@@ -343,12 +345,18 @@ local function endTurn()
     if G5_TURN then G5_TURN() end
 end
 
--- ---------------------------------------------------------------- contact and the first-meet screen
-local function contact(a, b)
+-- ---------------------------------------------------------------- contact, the first-meet screen and movement
+-- As in the live game: a contact a unit makes by walking raises the leader screen; a scout a script builds within sight sets HasMet and opens a
+-- session whose screen never shows (silent). A Scout or Warrior a script places within sight is taken to do the same (not observed in the game).
+local function contact(a, b, silent)
     local key = math.min(a, b) .. ":" .. math.max(a, b)
     if W.met[key] then return end
     W.met[key] = true
     if a ~= 0 then return end
+    if silent then
+        W.sessions[b] = { silent = true }
+        return
+    end
     local text, tag = "官方问候 of " .. W.players[b].leader, nil
     for _, p in ipairs(PAIRS) do
         if W.players[b].leader == "LEADER_TSOD_TALRONDE_" .. p[1] and W.players[0].leader == p[2] then tag = "LOC_TSOD_TALRONDE_GREETING_" .. p[3] end
@@ -358,6 +366,31 @@ local function contact(a, b)
         log("[TsoDTL] Greeting shown: " .. tag .. " to player 0")
     end
     W.sessions[b] = { text = text }
+end
+local function look(u, silent, range)
+    for _, c in ipairs(W.cities) do
+        if c.owner ~= u.owner and dist(c.x, c.y, u.x, u.y) <= (range or SIGHT) then contact(u.owner, c.owner, silent) end
+    end
+end
+local function onScreen()   -- the player whose talk the leader screen shows, and that session
+    for other, s in pairs(W.sessions or {}) do
+        if not s.silent then return other, s end
+    end
+end
+local function hills(x, y) return CFG.meetNoPlot or (x + 2 * y) % 7 == 0 end
+local function cost(x, y) return hills(x, y) and 2 or 1 end
+-- turns the path finder gives: one for a neighbour whose cost the unit's movement covers
+local function turnsTo(u, x, y)
+    return dist(u.x, u.y, x, y) == 1 and u.moves >= cost(x, y) and 1 or 2
+end
+-- a move request: dropped without a word for a plot two turns away, and held while a popup is up
+local function walk(u, x, y)
+    if CFG.moveIgnored or #(W.popups or {}) > 0 or turnsTo(u, x, y) ~= 1 then return end
+    u.x, u.y, u.moves = x, y, u.moves - cost(x, y)
+    if u.owner == 0 then
+        if CFG.meetThird then contact(0, CFG.meetThird) end
+        look(u)
+    end
 end
 
 -- ---------------------------------------------------------------- the engine API seen by the probes
@@ -507,6 +540,8 @@ local function buildEnv(state)
                 end
             end
             function set:Create(x, y)
+                -- founding the human's capital raises popups that hold the event queue
+                if pid == 0 and cityOf(0) == nil then W.popups = { "HistoricMoments", "BoostUnlockedPopup" } end
                 local c = { id = 65536 + #W.cities, owner = pid, x = x, y = y, props = {}, buildings = {} }
                 W.cities[#W.cities + 1] = c
                 return cityProxy(c)
@@ -601,6 +636,7 @@ local function buildEnv(state)
         function o:GetResourceType() return -1 end
         function o:GetTerrainType() return 0 end
         function o:GetFeatureType() return -1 end
+        function o:IsHills() return hills(x, y) end
         if G5_PLOT then G5_PLOT(o, x, y) end
         return o
     end
@@ -619,23 +655,25 @@ local function buildEnv(state)
         InitUnit = function(pid, typeName, x, y)
             if unitsAt(x, y) > 0 then return nil end
             local u = newUnit(pid, typeName, x, y)
-            if typeName == "UNIT_SCOUT" then
-                for _, c in ipairs(W.cities) do
-                    if c.owner ~= pid and dist(c.x, c.y, x, y) <= 3 then contact(pid, c.owner) end
-                end
-            end
+            if typeName == "UNIT_SCOUT" then look(u, true) end
             return unitProxy(u)
         end,
         PlaceUnit = function(o, x, y)
             local u = W.units[o:GetID()]
             u.x, u.y = x, y
+            if WALKERS[u.type] then look(u, true, CFG.scriptSight) end
+        end,
+        GetMoveToPath = function(o, index)
+            local u = W.units[o:GetID()]
+            return { u.y * 100 + u.x, index }, { 0, turnsTo(u, index % 100, math.floor(index / 100)) }
         end,
         Kill = function(o) W.units[o:GetID()] = nil end,
         RestoreMovement = function(o) W.units[o:GetID()].moves = 2 end,
         CanStartOperation = function(o) return W.units[o:GetID()].moves > 0 end,
         RequestOperation = function(o, _, params)
-            if CFG.attackFails then return end
             local u = W.units[o:GetID()]
+            if params.m == nil then return walk(u, params.x, params.y) end
+            if CFG.attackFails then return end
             u.moves = 0
             for _, b in ipairs(monsters()) do
                 if b.x == params.x and b.y == params.y then
@@ -684,12 +722,11 @@ local function buildEnv(state)
         for _, child in ipairs(fields.children or {}) do child.parent = o end
         return o
     end
-    local function sessionOther()
-        local other = next(W.sessions or {})
-        return other, other and W.sessions[other]
-    end
     E.ContextPtr = { LookUpControl = function(_, path)
-        local _, s = sessionOther()
+        local _, s = onScreen()
+        for _, name in ipairs(W.popups or {}) do
+            if path == "/InGame/" .. name then return control(name) end
+        end
         if path:find("DiplomacyActionView", 1, true) then
             if path == "/InGame/DiplomacyActionView" then return control("DiplomacyActionView", { hidden = s == nil }) end
             if path:find("LeaderResponseText", 1, true) then return control("LeaderResponseText", { text = s and s.text or "" }) end
@@ -787,11 +824,14 @@ local function buildEnv(state)
             W.turn, W.players, W.units, W.cities, W.districts = 1, {}, {}, {}, {}
             W.war, W.met, W.sessions, W.notes, W.events, W.nextUnit = {}, {}, {}, {}, {}, 100
             W.majors, W.listening, W.ledgerOpen, W.selected = #leaders, false, false, nil
+            W.popups = {}
             for i, leader in ipairs(leaders) do
                 local pid = i - 1
                 if CFG.seatMissing and pid == 1 then leader = "LEADER_VICTORIA" end
                 W.players[pid] = { leader = leader, human = pid == 0, props = {}, techs = {}, res = {}, gold = 10 }
-                newUnit(pid, "UNIT_SETTLER", CAPITALS[i][1], CAPITALS[i][2])
+                -- the units the game starts with are listed by the UI at once
+                newUnit(pid, "UNIT_SETTLER", CAPITALS[i][1], CAPITALS[i][2]).born = 0
+                newUnit(pid, "UNIT_WARRIOR", CAPITALS[i][1] - 1, CAPITALS[i][2]).born = 0
             end
             W.players[BARB] = { leader = "LEADER_BARBARIAN", human = false, props = {}, techs = {}, res = {}, gold = 0 }
             W.screen = "loading"
@@ -896,12 +936,16 @@ elseif mode == "ps" then
     end
 elseif mode == "key" then
     note("key " .. tostring(arg[2]))
-    if W.screen == "loading" and arg[2] == "Escape" then W.screen = "InGame" end
+    if W.screen == "loading" and arg[2] == "Escape" then
+        W.screen = "InGame"
+    elseif arg[2] == "Escape" and W.popups and #W.popups > 0 then
+        table.remove(W.popups, 1)
+    end
 elseif mode == "click" then
     local x, y = tonumber(arg[2]) - ORIGIN[1], tonumber(arg[3]) - ORIGIN[2]
     note("click " .. x .. " " .. y)
     if not CFG.clickIgnored and W.screen == "InGame" then
-        local other = next(W.sessions)
+        local other = onScreen()
         if other and x >= 600 and x <= 840 and y >= 640 and y <= 710 then
             if y >= 680 then W.sessions[other] = nil else W.sessions[other].text = "follow-up" end
         elseif x >= 1300 and x <= 1340 and y >= 10 and y <= 50 then

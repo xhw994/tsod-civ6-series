@@ -135,6 +135,34 @@ function CMD.attack()
     return n > 0, "no Dragon next to the target can attack"
 end
 
+-- One step of unit id towards (x, y): the neighbouring plot nearest to it that the walk has not asked for yet (s, "x,y;") and that the path finder
+-- reaches in one turn. The engine drops a move request for a plot two turns away without a word.
+function CMD.walk()
+    local u = unit(P.id)
+    if u == nil then return false, "the UI does not list unit " .. tostring(P.id) end
+    local used = {}
+    for key in tostring(P.s or ""):gmatch("%d+,%d+") do used[key] = true end
+    local best, bestDist, bestParams
+    for d = 0, 5 do
+        local plot = Map.GetAdjacentPlot(u:GetX(), u:GetY(), d)
+        if plot ~= nil and not plot:IsWater() and not plot:IsImpassable() and not used[plot:GetX() .. "," .. plot:GetY()] then
+            local params = {}
+            params[UnitOperationTypes.PARAM_X], params[UnitOperationTypes.PARAM_Y] = plot:GetX(), plot:GetY()
+            local dist = Map.GetPlotDistance(plot:GetX(), plot:GetY(), P.x, P.y)
+            local _, turns = UnitManager.GetMoveToPath(u, plot:GetIndex())
+            if (best == nil or dist < bestDist) and turns ~= nil and turns[#turns] == 1
+                and UnitManager.CanStartOperation(u, UnitOperationTypes.MOVE_TO, nil, params) then
+                best, bestDist, bestParams = plot, dist, params
+            end
+        end
+    end
+    if best == nil then return false, "no one-turn step from " .. u:GetX() .. "," .. u:GetY() end
+    local fromX, fromY = u:GetX(), u:GetY()
+    UI.SelectUnit(u)
+    UnitManager.RequestOperation(u, UnitOperationTypes.MOVE_TO, bestParams)
+    emit("walk", "id", P.id, "fromx", fromX, "fromy", fromY, "x", best:GetX(), "y", best:GetY(), "dist", bestDist)
+end
+
 function CMD.ledger_button()
     local b = find("/InGame/LaunchBar", "LedgerButton") or find("/InGame", "LedgerButton")
     if b == nil or b:IsHidden() then return false, "LedgerButton not shown" end

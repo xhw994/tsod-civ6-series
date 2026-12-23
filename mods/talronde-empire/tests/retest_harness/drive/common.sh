@@ -293,21 +293,71 @@ close_dialog() {
         nap 2
     fi
 }
-# greet <other slot> <pair text tag | none> <item>: a scout makes the contact; the screen is read, shot and closed
+# other_talk <slot>: the screen "ui diplo" just read is a talk with somebody else than that player
+other_talk() {
+    local who
+    who=$(val diplo sessions)
+    [ "$(val diplo open)" = true ] && [ "$who" != none ] && [[ ",$who," != *",$1,"* ]]
+}
+# close_other <slot> <item>: closes such a talk, raised on the way to that player; MEET_MARK (greeting lines count from that log line) moves past it
+close_other() {
+    other_talk "$1" || return 1
+    say "met player $(val diplo sessions) on the way to player $1: closing that screen"
+    close_dialog "$2"
+    MEET_MARK=$(loglines)
+}
+# walk_to_meet <slot> <item>: the first-meet screen comes up for a contact made on foot. A Scout or Warrior of player 0 starts out of sight
+# of that player's capital and walks towards it one plot at a time until the two have met; a walk that gets nowhere starts again elsewhere
+# (MEET_STARTS walks of MEET_STEPS steps). Sets MEET_MARK and MEET_HOW (how the contact came about, for the result text).
+walk_to_meet() {
+    local p=$1 item=$2 start step id cx cy at seen met starts="" trail="" why="no walk"
+    clear_popups
+    MEET_MARK=$(loglines)
+    for start in $(seq 1 "${MEET_STARTS:-3}"); do
+        gp meetstart a=0 b="$p" s="$starts"
+        if [ "$(val met before)" = true ]; then
+            if [ "$start" != 1 ]; then MEET_HOW="after the walk:$trail"; return 0; fi
+            res "$item" INFO "player $p was met before the walk: the first-meet screen cannot be read in this game"
+            return 1
+        fi
+        if ! good; then why=$(val done why); break; fi
+        id=$(val start id); cx=$(val start cx); cy=$(val start cy); at="$(val start x),$(val start y)"
+        starts+="$at;"; seen="$at;"; trail+=" [start $at, distance $(val start dist)]"
+        if [ "$(val start met)" = true ]; then MEET_HOW="made by placing the unit at $at, not by a step"; return 0; fi
+        why="no contact after ${MEET_STEPS:-6} steps"
+        for step in $(seq 1 "${MEET_STEPS:-6}"); do
+            ui walk id="$id" x="$cx" y="$cy" s="$seen"
+            if ! good; then why=$(val done why); break; fi
+            at="$(val walk x),$(val walk y)"
+            seen+="$at;"
+            gp meetrest a=0 b="$p" id="$id"
+            if ! good; then why=$(val done why); break; fi
+            trail+=" >$at (unit at $(val step x),$(val step y))"
+            met=$(val step met)
+            [ "$met" = true ] || clear_popups   # after the contact no Escape goes out while the leader screen may be up
+            ui diplo tag=none >/dev/null
+            close_other "$p" "$item"
+            if [ "$met" = true ]; then MEET_HOW="on foot:$trail"; return 0; fi
+        done
+    done
+    res "$item" FAIL "no contact with player $p on foot:$trail; stopped: $why"
+    return 1
+}
+# greet <other slot> <pair text tag | none> <item>: a unit of player 0 walks into contact; the screen is read, shot and closed
 greet() {
     local p=$1 tag=$2 item=$3 i before text expected pair voice shown mine ok=0
-    before=$(loglines)
-    gp scout a=0 b="$p"
-    if [ "$(val met before)" = true ]; then res "$item" INFO "player $p was met before the scout: the first-meet screen cannot be read in this game"; return 1; fi
+    walk_to_meet "$p" "$item" || return 1
     for i in 1 2 3 4 5 6; do
         ui diplo tag="$tag" >/dev/null
+        close_other "$p" "$item" && continue
         [ "$(val diplo open)" = true ] && break
         # A popup (founding the capital raises a Historic Moment) can sit on top of the talk.
         [ "$(val diplo sessions)" != none ] && clear_popups
         nap 2
     done
+    before=$MEET_MARK
     if [ "$(val diplo open)" != true ]; then
-        res "$item" FAIL "no first-meet screen after the scout reached player $p (Greeting shown lines: $(count '[TsoDTL] Greeting shown: ' "$before"))"
+        res "$item" FAIL "no first-meet screen although player $p was met (Greeting shown lines: $(count '[TsoDTL] Greeting shown: ' "$before")); contact $MEET_HOW"
         return 1
     fi
     shot "$item"

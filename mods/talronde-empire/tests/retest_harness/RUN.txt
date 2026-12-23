@@ -6,7 +6,7 @@
            retest_load.lua（MainMenu）、retest_dod_gp.lua 与 retest_dod_ui.lua（G5 用）。参数由驱动在文件前面写一行 local RT = { ... }。输出行以
            TSODTL_PROBE rt（Gameplay）、rtu（UI）、rtend、rts、rtd、rtdu 开头
 驱动脚本   drive/run_all.sh（全部）、deploy.sh、g1_ai.sh、g23_greeting.sh、g4_human.sh、g5_dod.sh、stop.sh、common.sh
-桩干跑     cd mods/talronde-empire && luajit tests/retest_harness/dryrun/retest_dryrun.lua（约 1 到 2 分钟，结尾 N checks, 0 failed；G5 的桩在 dryrun/stub_g5.lua，
+桩干跑     cd mods/talronde-empire && luajit tests/retest_harness/dryrun/retest_dryrun.lua（约 2 到 3 分钟，结尾 N checks, 0 failed；G5 的桩在 dryrun/stub_g5.lua，
            环境变量 STANDIN_G5 打开）
 结果目录   RT_STATE，默认 ~/Workspace/acceptance-talronde-retest/：results.tsv（时间、局、项、PASS|FAIL|INFO|SKIP、说明）、g1_segments.log、g1..g4_Lua.log、shots/、build.txt
 
@@ -29,9 +29,10 @@
   单局脚本可直接运行：bash .../g1_ai.sh、g23_greeting.sh Rosetta|Belsetia、g4_human.sh、g5_dod.sh [a] [b] [c]（要求已部署；每次开一个新局）
 
   环境变量：REV=<提交> 或 worktree（deploy.sh 的来源，默认 HEAD，工作树里未提交的改动不进游戏）；MANUAL=1（点击由人做）；WIN_X、WIN_Y（窗口原点）；
-  PASS_WAIT（过回合后的等待，默认 6 秒）；G1_PASSES（默认 20，少于 19 看不到 AI 补给到上限后停止）。
+  PASS_WAIT（过回合后的等待，默认 6 秒）；G1_PASSES（默认 20，少于 19 看不到 AI 补给到上限后停止）；MEET_STARTS、MEET_STEPS（初见走位的起点数与
+  每个起点的步数，默认 3 与 6）。
 
-  占用窗口的估计（按调用次数与脚本里的等待推算，每次调试端口调用约 3 秒，未在实机量过）：部署 3 分钟，G1 16 分钟，G2 4 分钟，G3 4 分钟，G4 13 分钟，合计约 40 分钟。
+  占用窗口的估计（按调用次数与脚本里的等待推算，每次调试端口调用约 3 秒，未在实机量过）：部署 3 分钟，G1 19 分钟，G2 7 分钟，G3 7 分钟，G4 13 分钟，合计约 50 分钟。
 
 2 分局与座位（在线速度、盘古；槽 0 是人类）
 
@@ -44,6 +45,14 @@
   每局开头校验座位（不符 = 模组分组缺系列 mod）和 Lua.log 的 [TsoDTL] Mithril: script loaded（没有 = 正式 mod 没部署或没启用），任一不符该局记 start FAIL 并跳过。
 
 3 各项判据与要摘的 Lua.log 行（项名与 results.tsv 一致；步骤失败打印原因、记 FAIL，继续下一项）
+
+初见接触（G1 至 G3 的问候项）
+  单位自己走进视野时弹出初见画面；脚本直接造在对方首都旁的侦察兵只让 HasMet 变 true、开出外交会话，不弹画面。所以每个问候项先清弹窗，再把人类开局的侦察兵或
+  勇士放到对方首都 5 格（没有就 6、4）的无主空平地上（非水、非不可通行、非丘陵、无地貌、无单位），确认尚未接触后朝首都一次走一格：InGame 的
+  UnitManager.RequestOperation(MOVE_TO)，只走 GetMoveToPath 回合数为 1 的相邻格（两回合的请求引擎直接丢掉），走过的格子不再走。每步后在 Gameplay 里
+  RestoreMovement 并读 HasMet，直到接触且画面出现。走不通换起点（默认 3 个起点、每个 6 步）。路上先撞见别的文明，关掉它的画面继续，它的问候行不计入本项。
+  结果行：开走前就已接触 = INFO；走不到 = FAIL，说明里带起点、每步请求的格子与单位实际位置、停下的原因；接触了但没有画面 = FAIL，说明里带接触是怎么发生的。
+  Lua.log 里对应 part=start、walk、step 三种探针行。
 
 G1（回合号指结束掉的那一回合；g1_segments.log 是逐回合的 Dragon、Mithril 行）
   greet-ready、greet-ready-after-load     有 [TsoDTL] Greeting ready, 6 pair(s) registered

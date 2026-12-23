@@ -292,20 +292,57 @@ function CMD.war()
     return d:IsAtWarWith(P.b), "war not declared"
 end
 
--- A scout of player a next to the capital of player b, so the game itself makes the contact.
-function CMD.scout()
+-- The first meeting. The leader screen comes up for a contact a unit makes by walking; a scout a script builds next to a capital sets HasMet
+-- without that screen. So a unit is put out of sight (meetstart), walks in (retest_ui.lua walk) and is rested after every step (meetrest).
+
+-- Start of a walk towards player b: the Scout or Warrior of player a goes to flat, empty, unowned land 5 (else 6, 4) plots from the capital of b
+-- with such a plot one nearer beside it. s lists the starts of earlier walks ("x,y;"): a plot 4 or more away from them is taken first.
+function CMD.meetstart()
+    local diplo = Players[P.a]:GetDiplomacy()
+    if diplo:HasMet(P.b) then
+        emit("met", "a", P.a, "b", P.b, "before", true)
+        return
+    end
+    local u = unitsOf(P.a, function(n) return n == "UNIT_SCOUT" or n == "UNIT_WARRIOR" end)[1]
+    if u == nil then return false, "no Scout or Warrior of player " .. P.a end
     local c = capital(P.b)
-    local met = Players[P.a]:GetDiplomacy():HasMet(P.b)
-    if not met then
-        for _, plot in ipairs(landAround(c:GetX(), c:GetY(), 3, function(pl) return Map.GetPlotDistance(c:GetX(), c:GetY(), pl:GetX(), pl:GetY()) >= 2 end)) do
-            local u = UnitManager.InitUnit(P.a, "UNIT_SCOUT", plot:GetX(), plot:GetY())
-            if u ~= nil and u:GetX() == plot:GetX() and u:GetY() == plot:GetY() then
-                emit("scout", "a", P.a, "b", P.b, "id", u:GetID(), "x", u:GetX(), "y", u:GetY())
-                break
+    local cx, cy = c:GetX(), c:GetY()
+    local function dist(plot) return Map.GetPlotDistance(cx, cy, plot:GetX(), plot:GetY()) end
+    local function flat(plot) return freeLand(plot) and not plot:IsHills() and plot:GetFeatureType() == -1 and plot:GetOwner() == -1 end
+    local function apart(plot, gap)
+        for x, y in tostring(P.s or ""):gmatch("(%d+),(%d+)") do
+            if Map.GetPlotDistance(tonumber(x), tonumber(y), plot:GetX(), plot:GetY()) < gap then return false end
+        end
+        return true
+    end
+    local function leadsIn(plot)
+        for _, n in ipairs(adjacent(plot:GetX(), plot:GetY())) do
+            if flat(n) and dist(n) == dist(plot) - 1 then return true end
+        end
+        return false
+    end
+    for _, gap in ipairs({ 4, 1 }) do
+        for _, want in ipairs({ 5, 6, 4 }) do
+            for _, plot in ipairs(landAround(cx, cy, want, function(pl) return dist(pl) == want and flat(pl) end)) do
+                if apart(plot, gap) and leadsIn(plot) then
+                    UnitManager.PlaceUnit(u, plot:GetX(), plot:GetY())
+                    if u:GetX() ~= plot:GetX() or u:GetY() ~= plot:GetY() then return false, "the unit was not moved to the start" end
+                    UnitManager.RestoreMovement(u)
+                    emit("start", "id", u:GetID(), "x", u:GetX(), "y", u:GetY(), "dist", want, "cx", cx, "cy", cy, "met", diplo:HasMet(P.b))
+                    return
+                end
             end
         end
     end
-    emit("met", "a", P.a, "b", P.b, "before", met, "now", Players[P.a]:GetDiplomacy():HasMet(P.b))
+    return false, "no flat free plot 4 to 6 plots from the capital"
+end
+
+-- After a step: unit id of player a gets its movement back (with too little left the next plot is two turns away) and the contact with b is read.
+function CMD.meetrest()
+    local u = Players[P.a]:GetUnits():FindID(P.id)
+    if u == nil then return false, "the walking unit is gone" end
+    UnitManager.RestoreMovement(u)
+    emit("step", "id", P.id, "x", u:GetX(), "y", u:GetY(), "met", Players[P.a]:GetDiplomacy():HasMet(P.b))
 end
 
 -- Counts every city of player a as founded long ago, so overflow Amenities turn into hatching progress at once.

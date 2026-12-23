@@ -152,6 +152,35 @@ do
     check("isolation: the real tuner client is refused", out:find("rc=99", 1, true) and read(S.state .. ".trip"):find("tuner_client.py", 1, true) ~= nil, out)
 end
 
+-- the stand-in's contact and movement rules, on which the walk of greet() rests: a scout a script builds within sight meets without a leader
+-- screen, and a move request for a plot two turns away is dropped
+do
+    local S = scene()
+    local script = assert(io.open(S.dir .. "/rules.sh", "w"))
+    script:write([=[
+. tests/retest_harness/drive/common.sh
+GAME_ID=rules
+open_game MAPSIZE_TINY LEADER_TSOD_ROSETTA_AUGUSTUS LEADER_TSOD_TALRONDE_ANDAR >/dev/null
+clear_popups >/dev/null
+move() {   # move <plots to the west>: a raw move request of the starting Warrior, then where it stands
+    $TUNER run InGame -e "for _, u in Players[0]:GetUnits():Members() do if GameInfo.Units[u:GetType()].UnitType == 'UNIT_WARRIOR' then
+        local p = {} p[UnitOperationTypes.PARAM_X], p[UnitOperationTypes.PARAM_Y] = u:GetX() - $1, u:GetY()
+        UnitManager.RequestOperation(u, UnitOperationTypes.MOVE_TO, p)
+        print('RULES warrior after $1: ' .. u:GetX() .. ',' .. u:GetY()) end end"
+}
+move 3
+move 1
+$TUNER run GameCore_Tuner -e 'UnitManager.InitUnit(0, "UNIT_SCOUT", 23, 8) print("RULES scripted met=" .. tostring(Players[0]:GetDiplomacy():HasMet(1)))'
+ui diplo tag=none
+]=])
+    script:close()
+    local out = S.run(S.dir .. "/rules.sh")
+    check("stand-in: a two-turn move request is dropped", out:find("RULES warrior after 3: 7,8", 1, true) ~= nil, out)
+    check("stand-in: a one-turn move request is carried out", out:find("RULES warrior after 1: 6,8", 1, true) ~= nil, out)
+    check("stand-in: a scripted scout within sight meets the player", out:find("RULES scripted met=true", 1, true) ~= nil, out)
+    check("stand-in: its session is open and no leader screen shows", out:find("part=diplo open=false sessions=1 ", 1, true) ~= nil, out)
+end
+
 -- the whole run: deploy, four games, stop
 do
     local S = scene()
@@ -231,6 +260,28 @@ local function fault(cfg, script, game, item, wanted, later, extra)
     return S, out
 end
 fault("{ noHook = true }", "g23_greeting.sh Rosetta", "g2", "greet-andar-rosetta", "FAIL", "greet-enya-rosetta")
+-- the walk of greet(): a third player met on the way, requests that move nothing, no plot to start from, a contact made by the placement
+do
+    local S, out = fault("{ meetThird = 3 }", "g23_greeting.sh Rosetta", "g2", "greet-andar-rosetta", "PASS")
+    check("meetThird: the third player's screen is closed on the way", out:find("met player 3 on the way to player 1", 1, true) ~= nil, out:sub(-1500))
+    expectStatus(S, "g2", "greet-control-heragor-rosetta", "PASS", "meetThird: ")
+    expectStatus(S, "g2", "greet-enya-rosetta", "INFO", "meetThird: ")
+end
+do
+    local S = fault("{ moveIgnored = true }", "g23_greeting.sh Belsetia", "g3", "greet-andar-belsetia", "FAIL", "greet-control-enya-belsetia",
+        "MEET_STEPS=2")
+    local _, text = S.status("g3", "greet-andar-belsetia")
+    check("moveIgnored: three walks from three starts, the unit never leaving them", text and select(2, text:gsub("%[start ", "")) == 3
+        and text:find("(unit at ", 1, true) ~= nil and text:find("stopped: no contact after 2 steps", 1, true) ~= nil, text)
+end
+do
+    local S = fault("{ meetNoPlot = true }", "g23_greeting.sh Belsetia", "g3", "greet-andar-belsetia", "FAIL", "greet-control-enya-belsetia")
+    local _, text = S.status("g3", "greet-andar-belsetia")
+    check("meetNoPlot: the reason is in the result", text and text:find("no_flat_free_plot", 1, true) ~= nil, text)
+    S = fault("{ scriptSight = 6 }", "g23_greeting.sh Belsetia", "g3", "greet-andar-belsetia", "FAIL", "greet-control-enya-belsetia")
+    _, text = S.status("g3", "greet-andar-belsetia")
+    check("scriptSight: the result says the placement made the contact", text and text:find("made by placing the unit at", 1, true) ~= nil, text)
+end
 fault("{ clickIgnored = true }", "g23_greeting.sh Belsetia", "g3", "greet-andar-belsetia-close", "INFO", "greet-control-enya-belsetia")
 fault("{ aiEnvoyVanishes = true }", "g1_ai.sh", "g1", "72-ai-envoy-kept", "FAIL", "72-ai-gold-line", "G1_PASSES=4")
 fault("{ noWalk = true }", "g1_ai.sh", "g1", "72-ai-walk", "INFO", "72-ai-envoy-kept", "G1_PASSES=8")
