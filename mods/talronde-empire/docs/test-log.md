@@ -264,3 +264,67 @@
 **探针现状**：`drive/x12_drive.sh` 在排队前跑 `addprogress`，寄存的产能污染随后的 `finish` 读数；`probes/heragor_gp.lua` 的 `spaceport` 默认 `TSODTL_HERAGOR_FORM=both`，先调 `CreateDistrict`，照跑会崩游戏，跑 X12 前要把该属性设成 `CreateIncompleteDistrict`。
 
 **新引擎事实**：`CityBuildQueue:AddProgress` 只把第一个参数当产能量（带太空加成的卫星项目上，`AddProgress(10)` 进度 10→22，`AddProgress(1,10)` 进度 22→24）；队列为空时加的量寄存在城市里，给之后排的项目；数值是 32 位 24.8 定点，传项目哈希会回绕成很大的正数或负数；`GameCore_Tuner` 里的 `FinishProgress` 给队首项目加的正好是造价（两处读数逐位吻合）；Gameplay `SetTech` 之后 UI 的 `HasTech` 过一回合才为 true。
+
+### 第 10 轮 · 2026-12-22 · Linux 盒子 · #76 赫拉戈尔修复复验、#75 安达尔实机、#77 恩雅探针
+
+构建：正式 mod 按做法甲从提交的内容部署到 `Mods/TSODTalrondeEmpire`。赫拉戈尔局 1、2 用源码 71f943d，局 3、4 用 f13987e；安达尔各局用 f13987e（违约追讨 +5 不区分对手，早于 54d04fe）；恩雅局用 f198e1b（源码与 54d04fe 相同）。恩雅与安达尔同开各自的 harness。证据（不入库）在盒子 `~/Workspace/acceptance-talronde-p3/`。
+
+**赫拉戈尔（#76，仓库版正式脚本）**
+- EGGS=20 全新局：通过。`player 0 Spaceport at 25,29 next to city 65536: placed`，不崩；`receives TECH_ROCKETRY`；`HeragorLaunch: queued … (appended)`、`moving … from slot 1 to 0`、`asked Gameplay to finish`、`finishes … done`、`completed …`。弹窗关掉后 `advSatellite=1 stage1=true`，揭开 3404/3404，`launch=2 satellite=1 space=20`（heragor/formal_eggs20_game1.txt、g1_lua_after_popups.log、g1_hist.png）。
+- 登月可造：授予 `TECH_SATELLITES` 后 `canMoon=true`；该科技未授予时为 false（heragor/g1_moon.txt）。
+- 弹窗挡住事件队列时重复排队：缺陷。揭图带出的自然奇观等弹窗未关、同时反复请求结束回合 24 次时，日志有 24 行 `HeragorLaunch: queued … (appended)`，首都队列长 24（建造者加 23 个卫星）。队首项目完成后队列清空，读档后不再出现。原因推断为 `LocalPlayerTurnBegin` 重置 `m_Added`，未验证（heragor/g1_dup.txt）。
+- 读档幂等：通过。读 EGGS=20 局的存档后没有发射、宇航中心、排队行，`launch=2 satellite=1 space=20`，宇航中心 1 座（heragor/g1_after_load.txt、g2_lua_loaded.log）。
+- 原队列非空、回合中途由击杀事件触发：通过。队列 [建造者、勇士、纪念碑、投石手]，回合 1 中途触发，同回合完成发射；项目只排一次，`moving` 4→3→2→1→0；完成后队列仍是原四项原顺序（heragor/g3_after.txt、g3_lua.log）。
+- AI 赫拉戈尔（PID=1）首都没有可放宇航中心的地块：缺陷。`player 1: no plot for a Spaceport next to city 65536`、`no city can take the launch project yet`，首都 6 格全部 `CanHaveDistrict` 为 false，`HasDistrict` false；脚本不再尝试放置，`launch=1`（heragor/g4_nosite.txt、g4_lua.log）。
+- AI 赫拉戈尔有宇航中心后：通过。测试里平整一格并放置宇航中心、完成 AI 在造项目后，AI 自己排入卫星，下一回合 `finishes … done`、`completed …`，`advSatellite=1 launch=2 satellite=1`，没有 `HeragorLaunch` 的排队行（heragor/formal_ai_game4.txt、g4_ai_log.txt）。
+- 没测：非标准速度；已有宇航中心的城；bad957c 的未建成宇航中心补完。
+
+**安达尔（#75，`LEADER_TSOD_TALRONDE_ANDAR` 0 号槽，盘古小图）**
+- X11 放贷识别：不通过。成交时刻和之后，`DealManager.GetPlayerDeals` 里只有债务方的每回合金币项，安达尔的一次性金币项不在（`R10F gp at-enact 0-4 deal=1 items=from4:5@30e3`），`Andar.LoanOf` 读到本金 0。真鼠标成交 2 笔（300 换 6/30 回合、100 换 1/30 回合）、脚本 propose 4 笔（含 5 回合短期限）后 `TSOD_TALRONDE_DEBTS` 一直是 0，没有 `Andar: new loan` 行（andar/deals_after_mouse.txt、items_at_enact.txt、ledger_turn3.txt）。
+- 成交瞬间的工作交易：可读。Gameplay 状态里 `DealManager.GetWorkingDeal(方向, 甲, 乙)` 在 `DiplomacyDealEnacted` 时含双方两项（`g0=200@0 g3=5@30`），之后仍保留，直到同一对玩家的下一份工作交易覆盖（andar/enact_options.txt、working_later.txt）。
+- propose 路径：成交（AI 直接接受）。accept 步骤没有走到。
+- 由识别失败挡住、没测：账本记账、信用利差、正常到期核销。
+- 以下违约链读数用手写账本条目（测试手段，条目按脚本编码）：
+  - 债务国宣战（事件路径）：通过。`player 2 declared war inside the term … default, pool 87`，slice 18，战斗单位能力全开。
+  - 回合内交易扫描路径：通过。`loan to player 1 ended by war inside the term: default, pool 87`。
+  - 追讨战力（f13987e 判据）：能力使进攻值 20→25，对债务国和第三方、本土和敌境都是（andar/cs.txt）。
+  - 掠夺返金：通过（改良）。`GameEvents.OnPillage` 只在 Gameplay 存在；`recovery paid 18, pool left 69`，金币 +18（andar/pillage.txt）。掠夺区域（两份）没测。
+  - 新造单位补能力：通过。
+  - 读档恢复：通过。条目、pool 69、5 个单位的能力、能见度读档后一致（andar/ledger_after_load.txt）。
+  - 和平终止：通过。回合 14 逐个议和，`peace with player 1/2: the recovery … ends`，条目 2→1→0，能力在最后一笔结束时全关（andar/peace_turn14.txt）。回合 4 时 `MakePeaceWith` 调用返回成功但仍在交战。
+- 金币买区域原型：通过。不挂修正与对照条件时 `offered=false`，挂探针后当回合 `offered=true enabled=true`，买校园扣 330 金（andar/buy.txt）。
+- T41 正式条件：通过。含秘银宝库的首都 `offered=true`（人口不足时 `enabled=false`，需要 4），无宝库的第二城 `offered=false`；人口 6 时买下校园，扣 330 金（andar/turns.txt、buy.txt）。
+- T41 属性往返与能见度：通过。8 类值 Gameplay 写、两状态读全部一致；`vis set` 0→1 过回合保持。正式脚本对分部所在国 `visibility on player 2 0 -> 1`，宣战重置后由脚本补回（andar/roundtrip_vis.txt）。
+- T13 外交态度：没有可验对象，数据里只有议程的两个外交修正，没有挂在违约上的修正。
+- 没测：协议到期时的引擎行为与 `DiplomacyDealExpired`。
+
+**恩雅（#77，`LEADER_TSOD_TALRONDE_ENYA` 0 号槽，盘古小图）**
+- 成年礼屏蔽（T46）：通过。授予解锁科技过一回合后，恩雅 `hasTech=true canProduce=false listed=0`，同文明的安达尔 `canProduce=true listed=1`（enya/projects2.txt）。
+- 旅游修正单向：通过。只给 1 号玩家挂 +25%，1 号旅游 +25.0%，其余玩家（含恩雅）0%；对目标国的累积旅游只有 1 号这一侧按 50 一回合涨，别国对 1 号的累积不变（enya/tourism.txt）。
+- 分部位账本（挂 `TraitModifiers`）：通过，回合开始时生效。5 个外国时 `branchPct=25`、旅游 40→50，1 国时 5（40→42），0 国回到 40（enya/tourism.txt、all_rows.txt）。直接写地块位后当回合读数仍是 40。
+- 玩家级门控对照（`PROBE_GATE_PCT`）：通过。过回合后 40→50，撤掉再过回合回到 40（enya/dstage_rows.txt）。
+- 不需要开放边境和商路（T46）：通过。`openBorders=false`、`routes=0` 时恩雅从 1 号玩家拿到 1 名游客（测试里给恩雅多挂 30 份底数旅游，随后触发文化胜利；enya/culture_victory.png、tourists_victory.txt）。
+- 圣所仰望（T45、T15）：账本值 15 = 3 × 溢出 5，通过；首都旅游 +15，通过；文化合计 +19.58（1.90→21.48），提示里有「+15 来自修正值」和「+20% 来自宜居度」，账本值随欣喜若狂倍率放大（enya/sanct.txt、coldscan_t16.txt）。探针的「文化增幅等于 15」没计倍率，读 ok=false。
+- 雪地冻土产出（T46）：通过（自然地块，UI 读数）。恩雅雪丘 `prod=3 culture=1`，同文明安达尔的雪丘 `prod=2 culture=0`，无主雪丘 `prod=1 culture=0`，即恩雅 +1 文化 +1 生产力（enya/coldscan_t16.txt、coldscan_others.txt）。冻土平地、雪地平地没有自然样本可比。探针用 `TerrainBuilder` 中途改出来的样本地块不刷新产出，verdict 读 ok=false。
+- 冷城魅力 +2（T46）：通过。新建冻土城，建城当回合中心魅力 -1，过回合后 1，周围各格都 +2（enya/appeal.txt）。探针在同一回合里开关冷标记读均值，verdict 读 ok=false。
+- 永恒大屏障战力（T45）：防守通过，领土内单位防守 +5、领土外无。进攻按守方所在格判定：恩雅单位站在本土打本土上的敌军 +5，打中立格上的敌军 0；这一判定保持现状（enya/shield.txt、shield_attack.txt）。
+- 永恒大屏障回血 +10（T45）：不通过。受伤的勇士过回合后，领土内每回合回 15、中立回 10，期望 25 与 10。`TSOD_TALRONDE_ENYA_SHIELD_HEAL` `active=true subjects=0`，单位的能力计数为 1（enya/heal.txt）。
+- T15 量级对照（balance-analysis.md §5.8 的长局采样）：没测。
+
+**新引擎事实**
+- 全图揭开带出自然奇观弹窗和 AI 初见会晤；弹窗占住 UI 事件队列，未关的会晤挡住回合结束。卫星项目完成有 `ProjectBuiltPopup` 影片（Proton 下黑屏，在其状态里 `Close()` 关闭）。
+- 一次性金币项在成交后不进活跃协议；活跃协议只留每回合项。
+- `DiplomacyDealEnacted` 在 Gameplay 与 UI 状态都能收到，参数是双方玩家号，顺序随发起方。
+- 宣战后每回合金币协议在下一回合处理时从活跃协议消失（宣战当回合仍在）。引擎接受 5 回合期限的每回合金币项。
+- 回合内交易事件会让账本扫描先于下一回合开头发生。
+- 宣战会把对该国的能见度重置。
+- `PROJECT_LAUNCH_MOON_LANDING` 需要 `TECH_SATELLITES`。
+- `GameCore_Tuner` 里 `Plot:GetYield` 不含玩家级地块产出修正，InGame 里含。
+- `TerrainBuilder.SetTerrainType` 中途改的地块不套用已挂的地块产出修正。
+- 地块属性门控的修正（位账本、门控对照、城市魅力）在下一回合开头才重算。
+- 进攻时战力能力的「单位在本方领土」条件按守方所在格判定。
+- `UNIT_IN_OWNER_TERRITORY_REQUIREMENT` 作回血修正的对象条件时匹配不到任何单位（`subjects=0`）。
+- 新生成的单位第一个回合开头不回血。
+- `MakePeaceWith` 在开战不足最短回合数时返回成功但不议和。
+
+**测试脚本**：`enya_drive.sh` 的玩家级门控对照过回合后再读（9b2b658）。
