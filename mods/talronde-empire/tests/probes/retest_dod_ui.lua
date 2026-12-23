@@ -90,8 +90,10 @@ function CMD.gp()
         if entry.Individual ~= nil then
             local mine = people:GetPatronizeCost(lp(), entry.Individual, YieldTypes.GOLD)
             local other = people:GetPatronizeCost(P.a, entry.Individual, YieldTypes.GOLD)
-            n = n + 1
-            if mine == other then
+            -- INT_MAX = the engine quotes no price to that player (nothing to compare)
+            if mine < 2147483647 and other < 2147483647 then n = n + 1 end
+            if mine == 2147483647 or other == 2147483647 then
+            elseif mine == other then
                 same = same + 1
             else
                 differ[#differ + 1] = entry.Individual .. ":" .. mine .. "/" .. other
