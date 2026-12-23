@@ -322,40 +322,35 @@ scenario_b() {
 
 # ---------------------------------------------------------------- game c: Heragor
 # net <sim arguments>: attacker strength minus defender strength of the preview
-net() { dui sim "$@" >/dev/null; val sim net; }
+# the attacker's strength with every bonus: the difference of the two sides also moves with the damage of the defender
+net() { dui sim "$@" >/dev/null; val sim a; }
 # #74: discipline_checks <Dragon> <ordinary barbarian> <Roosevelt's Warrior> <Victoria's Warrior>: the same previews before and after the card, all in one turn.
-# Victoria never takes the card; Roosevelt takes it as the local player, the way the government screen slots it.
+# Victoria holds no card (one its AI slotted is cleared first); Roosevelt gets the card's two modifiers. The local player is never switched: after a
+# switch the human's turn is not live and its later commands are refused.
 discipline_checks() {
     local D=$1 W=$2 R=$3 V=$4 p
     local offset=ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET
-    dgp bring a=1 id="$R"; dgp bring a=2 id="$V"
+    # a unit the monsters took during the turn is made again
+    dgp bring a=1 id="$R"; good || { dgp foreign a=1; R=$(val foreign id); R1=$R; }
+    dgp bring a=2 id="$V"; good || { dgp foreign a=2; V=$(val foreign id); V1=$V; }
     for p in 0 1 2; do dgp unpolicy a=$p; done
     dgp heal a=0
     local h0 hb0 r0 rb0 v0 h1 hb1 v1 h2 hb2 v2 r1 rb1 on0 on1 on2 lines0 lines1 line1 count1 count2
-    dui sim id="$D"; h0=$(val sim net) lines0=$(val sim aLines)
+    dui sim id="$D"; h0=$(val sim a) lines0=$(val sim aLines)
     hb0=$(net id="$D" t="$W") r0=$(net id="$R" p=1) rb0=$(net id="$R" p=1 t="$W") v0=$(net id="$V" p=2)
     dgp discipline a=0
-    dui policy; on0=$(val policy active)
-    dui sim id="$D"; h1=$(val sim net) lines1=$(val sim aLines) line1=$(val sim offsetLine)
+    dui policy; nap 3; dui policy; on0=$(val policy active)   # the card is slotted a moment after the request
+    dui sim id="$D"; h1=$(val sim a) lines1=$(val sim aLines) line1=$(val sim offsetLine)
     hb1=$(net id="$D" t="$W") v1=$(net id="$V" p=2)
     dgp abil a=0 id="$D" s=$offset; count1=$(val abil count)
     expect 74-discipline-offset $([ "$on0" = true ] && [ -n "$h0" ] && num "$h1" near "$h0" 0.5 && [ "$line1" = true ] && echo 1 || echo 0) \
         "card active=$on0; Dragon against the Boss $h0 -> $h1, offset line shown=$line1, ability count $count1; attacker lines: $lines1"
     expect 74-discipline-barbarian $([ -n "$hb0" ] && num "$hb1" near "$(awk -v a="${hb0:-0}" 'BEGIN { print a + 5 }')" 0.5 && echo 1 || echo 0) \
         "Dragon against an ordinary barbarian $hb0 -> $hb1 with the card (+5 expected)"
-    dgp observe a=1; nap 3
-    dgp discipline a=1
-    dui policy
-    dgp observe a=0; nap 3
-    local how="slotted by the government request"
-    dgp abil a=1 id="$R" s=$offset; on1=$(val abil active)
-    if [ "$on1" != true ]; then
-        dgp card a=1; nap 2
-        how="the request slotted nothing, the card's two modifiers attached instead"
-    fi
+    dgp card a=1; nap 2
     r1=$(net id="$R" p=1) rb1=$(net id="$R" p=1 t="$W")
     expect 74-discipline-second-holder $(num "$r1" near "$r0" 0.5 && num "$rb1" near "$(awk -v a="${rb0:-0}" 'BEGIN { print a + 5 }')" 0.5 && echo 1 || echo 0) \
-        "Roosevelt holding the card ($how): against the Boss $r0 -> $r1, against an ordinary barbarian $rb0 -> $rb1 (+5 shows the card works)"
+        "Roosevelt holding the card (its two modifiers attached): against the Boss $r0 -> $r1, against an ordinary barbarian $rb0 -> $rb1 (+5 shows the card works)"
     v2=$(net id="$V" p=2)
     dgp abil a=2 id="$V" s=$offset; on2=$(val abil active)
     expect 74-discipline-non-holder $([ "$on2" = false ] && [ -n "$v0" ] && num "$v1" near "$v0" 0.5 && num "$v2" near "$v0" 0.5 && echo 1 || echo 0) \
