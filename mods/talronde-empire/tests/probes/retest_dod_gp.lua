@@ -321,6 +321,7 @@ function CMD.approach()
             if from ~= nil then
                 UnitManager.PlaceUnit(apostle, from:GetX(), from:GetY())
                 if apostle:GetX() == from:GetX() and apostle:GetY() == from:GetY() then
+                    UnitManager.RestoreMovement(apostle)    -- a placed unit has no moves left: the move order would wait a turn
                     if P.t == 0 and P.n ~= nil then target:SetDamage(P.n) end
                     emit("approach", "apostle", apostle:GetID(), "target", target:GetID(), "sx", step:GetX(), "sy", step:GetY(), "fx", from:GetX(), "fy", from:GetY(),
                         "damage", target:GetDamage())
