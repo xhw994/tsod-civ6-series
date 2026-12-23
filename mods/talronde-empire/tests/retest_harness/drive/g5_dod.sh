@@ -192,7 +192,8 @@ city_round_trip() {
     local cid x y from turn o s c t s0 k0 s1 k1 o1 s2 k2 o2 t2 s3 k3 s4 k4
     dgp settle a=0 s=snow; cid=$(val settled id) x=$(val settled x) y=$(val settled y)
     if [ -z "$cid" ]; then res 77-city-transfer SKIP "no second city for Enya: $(val done why)"; return; fi
-    pass_turn true
+    # the overflow digits of a new or newly taken city come a turn after its amenities: two turns before they are read
+    pass_turn true; pass_turn true
     read -r o s0 k0 turn <<<"$(plot_read "$x" "$y")"
     from=$(loglines)
     must 77-city-transfer dgp give a=0 b=4 x="$x" y="$y" || return
@@ -209,7 +210,7 @@ city_round_trip() {
     read -r o2 s2 k2 t2 <<<"$(plot_read "$x" "$y")"
     expect 77-city-back $([ "$o2" = 0 ] && [ "$k2" = 1 ] && [ "$t2" = "$turn" ] && echo 1 || echo 0) \
         "taken back in turn $t2 (sent in turn $turn): owner $o2 SANCT $s2 COLD $k2; $(line 'Enya: city change via CityTransfered' "$from")"
-    pass_turn true
+    pass_turn true; pass_turn true
     read -r o s3 k3 t <<<"$(plot_read "$x" "$y")"
     if rt_save TSODTL_RT_g5b_city && rt_load TSODTL_RT_g5b_city; then
         ui listen
@@ -314,7 +315,7 @@ scenario_b() {
         h1=${n1:-0} h2=${n2:-0}
         shot autoplay-$now
     done
-    expect 71-ai-growth-heragor $(num "$h1" gt "${s1:-0}" && [ $mono1 = 1 ] && echo 1 || echo 0) "AI Heragor total population: $series1 (never lower between samples: $mono1)"
+    [ "$series1" = "t$t0:$s1" ] && res 71-ai-growth-heragor SKIP "no sample turn left to autoplay to (SAMPLES=$SAMPLES)" || expect 71-ai-growth-heragor $(num "$h1" gt "${s1:-0}" && [ $mono1 = 1 ] && echo 1 || echo 0) "AI Heragor total population: $series1 (never lower between samples: $mono1)"
     expect 71-ai-growth-andar $(num "$h2" gt "${s2:-0}" && [ $mono2 = 1 ] && echo 1 || echo 0) "AI Andar total population: $series2 (never lower between samples: $mono2)"
     res 71-ai-growth-enya INFO "Enya seat (autoplayed): $series0"
     errors_item
