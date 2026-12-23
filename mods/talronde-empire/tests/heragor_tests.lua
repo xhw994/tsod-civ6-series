@@ -65,14 +65,11 @@ local function add_city(W, player, id, x, y, population)
     city.queue = { current = nil, finished = 0, created = {} }
     function city.queue:CurrentlyBuilding() return self.current end
     function city.queue:FinishProgress() self.finished = self.finished + 1 end
-    function city.queue:CreateDistrict(index, plotIndex, percent)
-        if W.districtFails or W.districtFailsAll then error('cannot create') end
-        if W.districtSilent then return end
-        table.insert(self.created, { index = index, plot = plotIndex, percent = percent, form = 'CreateDistrict' })
-        city.districts[index] = true
-    end
+    -- CreateDistrict crashes the real game, so the stub only counts the calls.
+    function city.queue:CreateDistrict() W.crashingCalls = (W.crashingCalls or 0) + 1 end
     function city.queue:CreateIncompleteDistrict(index, plotIndex, percent)
-        if W.districtFailsAll then error('cannot create') end
+        if W.districtFails then error('cannot create') end
+        if W.districtSilent then return end
         table.insert(self.created, { index = index, plot = plotIndex, percent = percent, form = 'CreateIncompleteDistrict' })
         city.districts[index] = true
     end
@@ -372,38 +369,33 @@ test('launch: a missed event is made up at the next turn start', function()
     check_eq(player.props[K.LAUNCH], 1, 'the turn start launches')
 end)
 
-test('launch: when CreateDistrict throws or leaves nothing, CreateIncompleteDistrict places the Spaceport', function()
-    for _, flag in ipairs({ 'districtFails', 'districtSilent' }) do
+test('launch: the Spaceport is placed by CreateIncompleteDistrict at 100 percent, never by CreateDistrict', function()
+    for _, flag in ipairs({ 'none', 'districtFails', 'districtSilent' }) do
         local W = world()
         W.placeable['6,5'] = true
         W[flag] = true
         local player = finish_ceremony(W)
         turn_start(W)
-        check_eq(#player.cities[1].queue.created, 1, flag .. ': one district')
-        check_eq(player.cities[1].queue.created[1].form, 'CreateIncompleteDistrict', flag .. ': the second form')
-        check_eq(player.props[K.LAUNCH_CITY], 1, flag .. ': the capital finishes the launch')
+        check_eq(W.crashingCalls, nil, flag .. ': CreateDistrict is not called')
+        if flag == 'none' then
+            check_eq(player.cities[1].queue.created[1].form, 'CreateIncompleteDistrict', 'the form')
+            check_eq(player.cities[1].queue.created[1].percent, 100, 'complete')
+        end
     end
 end)
 
-test('launch: CreateDistrict is the first form tried and is kept when it works', function()
-    local W = world()
-    W.placeable['6,5'] = true
-    local player = finish_ceremony(W)
-    turn_start(W)
-    check_eq(player.cities[1].queue.created[1].form, 'CreateDistrict', 'first form')
-    check_eq(player.cities[1].queue.created[1].percent, 100, 'complete')
-end)
-
 test('launch: a failing Spaceport placement is logged and does not stop the rest', function()
-    local W = world()
-    W.placeable['6,5'] = true
-    W.districtFailsAll = true
-    local player = finish_ceremony(W, 3)
-    turn_start(W)
-    check_eq(count_attached(player, 'TSOD_TALRONDE_HERAGOR_REVEAL_MAP'), 1, 'the reveal is attached')
-    check_eq(player.props[K.LAUNCH_CITY], nil, 'no city recorded')
-    check_eq(ladder_percent(player), 15, 'the ladder is attached')
-    check_eq(player.props[K.LAUNCH], 1, 'still launching')
+    for _, flag in ipairs({ 'districtFails', 'districtSilent' }) do
+        local W = world()
+        W.placeable['6,5'] = true
+        W[flag] = true
+        local player = finish_ceremony(W, 3)
+        turn_start(W)
+        check_eq(count_attached(player, 'TSOD_TALRONDE_HERAGOR_REVEAL_MAP'), 1, flag .. ': the reveal is attached')
+        check_eq(player.props[K.LAUNCH_CITY], nil, flag .. ': no city recorded')
+        check_eq(ladder_percent(player), 15, flag .. ': the ladder is attached')
+        check_eq(player.props[K.LAUNCH], 1, flag .. ': still launching')
+    end
 end)
 
 test('launch: no placeable plot is logged and the capital still finishes the project later', function()

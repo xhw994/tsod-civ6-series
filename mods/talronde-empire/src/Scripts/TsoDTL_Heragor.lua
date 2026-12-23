@@ -164,18 +164,16 @@ local function SpaceportPlot(playerID, city, districtIndex)
     return nil
 end
 
--- CreateDistrict and CreateIncompleteDistrict take the same arguments; the first one that leaves the district on the plot is kept (the second is the form tested in other mods).
+-- Never call CityBuildQueue:CreateDistrict here: it crashes the game (access violation, which pcall cannot catch).
+-- CreateIncompleteDistrict at 100 percent places a complete district.
 local function PlaceDistrict(city, districtIndex, plot)
     local queue = city:GetBuildQueue()
-    for _, method in ipairs({ 'CreateDistrict', 'CreateIncompleteDistrict' }) do
-        local ok, err = pcall(function() queue[method](queue, districtIndex, plot:GetIndex(), 100) end)
-        local placed = ok and select(2, pcall(function() return city:GetDistricts():HasDistrict(districtIndex) or plot:GetDistrictType() == districtIndex end)) == true
-        if placed then
-            return method
-        end
-        Log(method .. ' did not place the district: ' .. (ok and 'no error, no district' or tostring(err)))
+    local ok, err = pcall(function() queue:CreateIncompleteDistrict(districtIndex, plot:GetIndex(), 100) end)
+    local placed = ok and select(2, pcall(function() return city:GetDistricts():HasDistrict(districtIndex) or plot:GetDistrictType() == districtIndex end)) == true
+    if not placed then
+        Log('CreateIncompleteDistrict did not place the district: ' .. (ok and 'no error, no district' or tostring(err)))
     end
-    return nil
+    return placed
 end
 
 -- Records the city that finishes the launch: one that already has a Spaceport, else the capital with a new Spaceport placed next to it.
@@ -202,9 +200,9 @@ local function EnsureSpaceport(playerID)
         Log('player ' .. playerID .. ': no plot for a Spaceport next to city ' .. capital:GetID())
         return
     end
-    local method = PlaceDistrict(capital, district.Index, plot)
-    Log('player ' .. playerID .. ' Spaceport at ' .. plot:GetX() .. ',' .. plot:GetY() .. ' next to city ' .. capital:GetID() .. ': ' .. (method or 'not placed'))
-    if method ~= nil then
+    local placed = PlaceDistrict(capital, district.Index, plot)
+    Log('player ' .. playerID .. ' Spaceport at ' .. plot:GetX() .. ',' .. plot:GetY() .. ' next to city ' .. capital:GetID() .. ': ' .. (placed and 'placed' or 'not placed'))
+    if placed then
         player:SetProperty(KEY_LAUNCH_CITY, capital:GetID())
     end
 end

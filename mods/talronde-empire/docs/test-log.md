@@ -226,3 +226,41 @@
 **#72 AI 龙使移动（2705bfd）**：通过。龙使从 (36,36) 走向 P5 首都领土内格 (33,20)，日志每回合 `ordered from … to …`，没有 `envoy move failed`，即 RequestOperation MOVE_TO 路线可用；第 25 回合 `opened a branch in city 65536 of player 5`，次回合保管金到账。全程约 14 回合，开头每回合只走 1 格；AI 金币须 ≥ 100 且目标城有保管费才会被选，不足时 AiRound 静默返回。账本窗口计数非 0 时显示「第 27 回合同步」；全 0 时的情形没测。
 
 **新引擎事实**：Gameplay 里 `CityBuildQueue:CanProduce` 报 Not Implemented，只能在 UI 读；Gameplay `InitUnit` 造的单位能力补挂约延迟几秒；Lua.log 的 print 含 `%` 会乱码；`GetProperty` 取不到值返回「无值」而不是 nil，`tostring(p:GetProperty(k))` 报错，要加括号；`FinishProgress` 可直接完成队首建造项；进入外国领土时 AI 外交初见与各类弹窗会叠加挡回合。
+
+### 第 9 轮 · 2026-12-17 · Linux 盒子 · #76 赫拉戈尔探针（X12、T44、T14、正式脚本整链）
+
+构建：探针 mod `TSODTalrondeHeragorProbe`（`tests/heragor_harness/`，GUID 0e680e5c-c9ce-43a2-89ec-6f8b4922861c，手写 modinfo，永不发布），T14 与整链同开正式 mod（`Mods/TSODTalrondeEmpire`）。盘古小图，标准速度；X12 与 harness 阶梯用罗斯福替身。证据（不入库）在盒子 `~/Workspace/acceptance-talronde-p2/`。`lua_*.log` 里没有 Lua 运行时错误。探针缺陷已修并提交（732fc4b）：单个档位读回是数字导致每步都挂第 1 档；`enqueue` 排在现有项目后面；T14 pop 模式的期望公式。
+
+**引擎崩溃：`CityBuildQueue:CreateDistrict`**
+- 两次都崩：`EXCEPTION_ACCESS_VIOLATION, Error reading address 0x0`（shot1.png、shot_formal_crash.png），不是 Lua 报错，`pcall` 接不住。harness 局日志末行 `part=sites city=65536 count=4 first=56,17 ring=1`（lua_x12_route2_try1_crash.log），下一步是 `CreateDistrict`；正式脚本局末行 `[TsoDTL] Heragor: player 0 receives TECH_ROCKETRY`（lua_formal_eggs5_crash.log），下一步是放宇航中心。崩溃时部署的脚本与提交 d3409e4 逐字节相同（Heragor.lua.deployed_original）。
+- 只调 `CreateIncompleteDistrict` 的 7 局放置全部成功、不崩（探针行 `ok=true … hasDistrict=true … complete=true`，正式脚本行 `Spaceport at … CreateIncompleteDistrict`）。
+- `Scripts/TsoDTL_Heragor.lua` 只调 `CreateIncompleteDistrict`。
+
+**X12 发射选型：路线 2（`LAUNCH_ROUTE = 'SPACEPORT'`）**
+- 路线 2 落地与排队：通过。`part=enqueue … canProduce=true … requested=true`，`part=current raw=PROJECT_LAUNCH_EARTH_SATELLITE … isName=true`（`CurrentlyBuilding` 返回类型名字符串）。
+- 路线 2 面板计数：通过。卫星项目完成后 `advSatellite=1`、`stage1=true`、`canSatellite=false canMoon=true`，事件行 `part=completed player=0 city=65536 project=1 cancelled=false`；该局没挂揭图修正，揭开格数 23→745→3404/3404，官方项目完成自带揭图（x12_route2_rows.txt、lua_x12_route2_game2.log）。
+- 路线 2 harness 里的 `FinishProgress`：没有干净读数。`part=finish … ok=true after=PROJECT_LAUNCH_EARTH_SATELLITE`，进度读成 -6594493；探针排队前的 `AddProgress(project.Hash)` 在城市里寄存了 -6595393，加造价 900 正是这个数。项目是第二遍 `AddProgress` 回绕后完成的。
+- 路线 1（代理项目）：不通过。`advProbeLaunch=1` 但 `advSatellite=0`、`stage1=false`，揭开 3404/3404（x12_route1_final_read.txt）。日志里没有 `part=completed` 行。
+- AI 路径：harness 局的维多利亚（给了火箭研究与宇航中心）6 回合没排，`verdict aiQueues=false`（x12_ai.txt）；正式 mod 的 AI 赫拉戈尔第 9 回合自己排入卫星，下一回合开头 `finishes … done`、`completed …`，`launch=2 satellite=1`（formal_ai.txt，部署副本打过补丁）。AI 一侧的面板没读。
+- 没测：登月完成、火星、系外行星的接续。
+
+**T44 太空乘数**
+- harness 阶梯（累计 0/5/15/35/75/155%）：增量 204/213/234/274/355/518，期望 204/214/235/275/357/520，全部 ok（t44_ladder_run2.txt）。通过。t44_ladder.txt 是探针缺陷那次，作废。
+- 20 枚卵封顶（harness 的 4+16 档，100%）：增量 411，期望 412（t44_cap.txt）。通过。
+- 正式阶梯 `TSOD_TALRONDE_HERAGOR_SPACE_`：增量 210/219/241/282/366/533，期望 210/221/241/284/368/536；0 至 75% 各行通过，累计 155% 一行超出容差 2（`delta=533 expected=536 ok=false`，t44_formal_prefix.txt）。游戏内上限 100%。正式阶梯 20 枚卵只读到属性 `space=20`（formal_eggs20.txt），没读增量。
+
+**T14 人口科研：通过**
+- tier 模式：0/1/2/3/5/10 档首都科研 203.5000/211.6367/219.7773/227.9180/244.1992/284.8984，即刻与一秒后都等于期望（t14_tier.txt）。
+- pop 模式（正式脚本）：人口 5/10/20/40/70/100/130 对应档数 0/1/2/4/7/10/10（t14_pop_run2.txt）；人口 10/20/40/100/130 科研对档数线性（t14_pop_run3.txt，例 `science=255 sci0=153 sci1=163.2031`），4% 与其它百分比修正相加。
+
+**正式脚本整链**
+- d3409e4 原版脚本：不通过，放宇航中心时崩溃。
+- 其余读数来自部署副本打过补丁的局。这些局只有 `CreateIncompleteDistrict` 行、没有 `CreateDistrict did not place` 行，即没走到 `CreateDistrict`；完成项目那一步改没改、怎么改，日志里读不出。
+- 揭图：通过，卫星未完成时已 `revealed=3404 total=3404`（formal_eggs5_patched.txt）。火箭研究与宇航中心：通过（`receives TECH_ROCKETRY`、`hasRocketry=true`、`spaceport=true`）。阶梯属性：5 枚卵 `space=5`，20 枚卵 `space=20`。
+- 不排队：`launch=1`，城市继续造建造者，卫星不发射（formal_eggs20.txt）。
+- 排队后的下一回合开头：第 1 次 UI 请求没生效；第 2 次打了 `finishes … done` 但项目没完成（`progress=10`、`advSatellite=0`），随后在 `GameCore_Tuner` 执行 `q:AddProgress(900)`，出现 `completed`、`advSatellite=1`、`stage1=true`（lua_formal_eggs5_patched_run2.log）；第 3 次与 AI 局 `finishes … done` 后有 `completed`、`launch=2 satellite=1`（formal_eggs5_patched3.txt、formal_ai.txt）。
+- 没测：现行仓库脚本的整链、击杀事件那一路、已有宇航中心的城、非标准速度。
+
+**探针现状**：`drive/x12_drive.sh` 在排队前跑 `addprogress`，寄存的产能污染随后的 `finish` 读数；`probes/heragor_gp.lua` 的 `spaceport` 默认 `TSODTL_HERAGOR_FORM=both`，先调 `CreateDistrict`，照跑会崩游戏，跑 X12 前要把该属性设成 `CreateIncompleteDistrict`。
+
+**新引擎事实**：`CityBuildQueue:AddProgress` 只把第一个参数当产能量（带太空加成的卫星项目上，`AddProgress(10)` 进度 10→22，`AddProgress(1,10)` 进度 22→24）；队列为空时加的量寄存在城市里，给之后排的项目；数值是 32 位 24.8 定点，传项目哈希会回绕成很大的正数或负数；`GameCore_Tuner` 里的 `FinishProgress` 给队首项目加的正好是造价（两处读数逐位吻合）；Gameplay `SetTech` 之后 UI 的 `HasTech` 过一回合才为 true。
