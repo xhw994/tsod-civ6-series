@@ -2,7 +2,7 @@
 -- Output: TSODTL_PROBE rtpop visible=<name,name,...|none>
 local names = { "NaturalWonderPopup", "NaturalDisasterPopup", "WonderBuiltPopup", "BoostUnlockedPopup", "TechCivicCompletedPopup", "HistoricMoments",
     "HistoricMomentsPopup", "EraCompletePopup", "NaturalWonderMoment", "ProjectBuiltPopup", "GreatWorkShowcase", "AdvisorPopup", "InGamePopup",
-    "ScreenshotPopup", "InGameTopOptionsMenu", "DiplomacyActionView", "DiplomacyDealView" }
+    "ScreenshotPopup", "TopOptionsMenu", "DiplomacyActionView", "DiplomacyDealView" }
 local out = {}
 for _, n in ipairs(names) do
     local c = ContextPtr:LookUpControl("/InGame/" .. n) or ContextPtr:LookUpControl("/InGame/AdditionalUserInterfaces/" .. n)
