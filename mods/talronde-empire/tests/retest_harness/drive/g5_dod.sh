@@ -316,7 +316,7 @@ scenario_b() {
         shot autoplay-$now
     done
     [ "$series1" = "t$t0:$s1" ] && res 71-ai-growth-heragor SKIP "no sample turn left to autoplay to (SAMPLES=$SAMPLES)" || expect 71-ai-growth-heragor $(num "$h1" gt "${s1:-0}" && [ $mono1 = 1 ] && echo 1 || echo 0) "AI Heragor total population: $series1 (never lower between samples: $mono1)"
-    expect 71-ai-growth-andar $(num "$h2" gt "${s2:-0}" && [ $mono2 = 1 ] && echo 1 || echo 0) "AI Andar total population: $series2 (never lower between samples: $mono2)"
+    [ "$series2" = "t$t0:$s2" ] && res 71-ai-growth-andar SKIP "no sample turn left to autoplay to (SAMPLES=$SAMPLES)" || expect 71-ai-growth-andar $(num "$h2" gt "${s2:-0}" && [ $mono2 = 1 ] && echo 1 || echo 0) "AI Andar total population: $series2 (never lower between samples: $mono2)"
     res 71-ai-growth-enya INFO "Enya seat (autoplayed): $series0"
     errors_item
 }
