@@ -119,6 +119,8 @@ GUID       af4aef99-c55b-478f-b4df-67bf76361c76（uuid4，已在仓库里查过�
     过 1 回合（单位不动、不战斗），read：healed = 60 − 伤害。官方回血率：自有领土 15、中立 10、敌方 5（GlobalParameters COMBAT_HEAL_LAND_*），所以期望 in = 25、out = 10、foreign = 5，
       in − out = 15（verdict shield_heal_gap_own_vs_neutral、shield_heal_in_own_territory）；差只有 5 = 本包的 +10 没生效。
     战力 +5、回血 +10 是本包的初值（Core/TsoDTL_Enya.sql 的 TUNING 注释），不在 balance-analysis.md 里。
+    回血修正按自身的 Type = FRIENDLY 选领土，不挂对象条件（UNIT_IN_OWNER_TERRITORY_REQUIREMENT 作回血修正的对象条件时实机匹配不到单位）。
+    回血与赫拉戈尔两处修复的单独复验：bash $H/drive/recheck_drive.sh（只要正式 mod，见脚本文件头）。
 
 7 成年礼屏蔽（T46）
 
@@ -135,7 +137,7 @@ GUID       af4aef99-c55b-478f-b4df-67bf76361c76（uuid4，已在仓库里查过�
     CityCulture:GetTourism、PlayerTrade:GetNumOutgoingRoutes、BuildQueue:CanProduce。
   - 未实测的假设（实机才能答）：领袖特性挂的 COUNT_ATLEAST 加地块属性位账本是否按属性开关两个方向都生效（Silver 的旅游位账本是用 GameModifiers 挂的，TraitModifiers 挂载没有实测）；
     写地块属性后修正是立即重算还是回合开始才重算；DISTRICTS_ADJUST_TOURISM_CHANGE 用市中心区域门控的圣所旅游是否计入城市旅游读数；MODIFIER_PLAYER_UNITS_GRANT_ABILITY 是否把能力授予之后新建的单位；
-    MODIFIER_PLAYER_UNITS_ADJUST_HEAL_PER_TURN 配「领土内」单位集是否按位置判断；整城魅力修正是否被地块魅力读数计入；AI 恩雅玩家与人类恩雅的区别（本 harness 的恩雅是人类槽）。
+    回血修正的 Type = FRIENDLY（官方 COTHON_HEALFRIENDLY 的写法）是否只加本方领土、盟友与开放边境领土算不算、市中心与区域里算不算；整城魅力修正是否被地块魅力读数计入；AI 恩雅玩家与人类恩雅的区别（本 harness 的恩雅是人类槽）。
   - 旅游修正「选不了对象」是已知的设计近似：按分部覆盖比例缩放百分比，覆盖到没有分部的国家的部分是多出来的（balance-analysis.md §5.8 的线性写法同样如此）。读数若显示它对所有对象等比放大，
     属于预期；若显示别国对恩雅的旅游也变，才算不是单向。
 

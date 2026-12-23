@@ -60,9 +60,9 @@ VALUES
     ('TSOD_TALRONDE_ENYA_COLD_PRODUCTION', 'Amount',    '1'),
     ('TSOD_TALRONDE_ENYA_COLD_APPEAL',     'Amount',    '2');
 
--- 3. Eternal Great Shield: own units inside own borders. Strength comes from an ability (the Trieu pattern, official ABILITY_TRIEU_FEATURES);
--- healing is one player-wide modifier whose requirement set is tested per unit (the official MEDIC_INCREASE_HEAL_RATE shape).
--- TUNING: ENYA_SHIELD_CS = 5 (official Cossack and Digger local bonuses), ENYA_SHIELD_HEAL = 10 (official Water of Life value), Type ALL.
+-- 3. Eternal Great Shield: own units inside own borders. Strength comes from an ability (the Trieu pattern, official ABILITY_TRIEU_FEATURES).
+-- Healing is player-wide and picks the territory with its Type argument, as official COTHON_HEALFRIENDLY does; an in-owner-territory requirement heals nothing.
+-- TUNING: ENYA_SHIELD_CS = 5 (official Cossack and Digger local bonuses), ENYA_SHIELD_HEAL = 10 (official Water of Life value), Type FRIENDLY.
 INSERT INTO RequirementSets (RequirementSetId, RequirementSetType)
 VALUES
     ('REQSET_TSOD_TALRONDE_ENYA_UNIT_IN_OWN_TERRITORY', 'REQUIREMENTSET_TEST_ALL');
@@ -84,14 +84,14 @@ INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
 VALUES
     ('TSOD_TALRONDE_ENYA_GRANT_SHIELD',    'MODIFIER_PLAYER_UNITS_GRANT_ABILITY',        NULL),
     ('TSOD_TALRONDE_ENYA_SHIELD_STRENGTH', 'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',       'REQSET_TSOD_TALRONDE_ENYA_UNIT_IN_OWN_TERRITORY'),
-    ('TSOD_TALRONDE_ENYA_SHIELD_HEAL',     'MODIFIER_PLAYER_UNITS_ADJUST_HEAL_PER_TURN', 'REQSET_TSOD_TALRONDE_ENYA_UNIT_IN_OWN_TERRITORY');
+    ('TSOD_TALRONDE_ENYA_SHIELD_HEAL',     'MODIFIER_PLAYER_UNITS_ADJUST_HEAL_PER_TURN', NULL);
 
 INSERT INTO ModifierArguments (ModifierId, Name, Value)
 VALUES
     ('TSOD_TALRONDE_ENYA_GRANT_SHIELD',    'AbilityType', 'ABILITY_TSOD_TALRONDE_ENYA_GREAT_SHIELD'),
     ('TSOD_TALRONDE_ENYA_SHIELD_STRENGTH', 'Amount',      '5'),
     ('TSOD_TALRONDE_ENYA_SHIELD_HEAL',     'Amount',      '10'),
-    ('TSOD_TALRONDE_ENYA_SHIELD_HEAL',     'Type',        'ALL');
+    ('TSOD_TALRONDE_ENYA_SHIELD_HEAL',     'Type',        'FRIENDLY');
 
 INSERT INTO UnitAbilityModifiers (UnitAbilityType, ModifierId)
 VALUES

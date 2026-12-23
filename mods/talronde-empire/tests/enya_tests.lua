@@ -532,9 +532,10 @@ test('data: the territory rules: strength 5 and healing 10 only inside own borde
     local own = 'REQSET_TSOD_TALRONDE_ENYA_UNIT_IN_OWN_TERRITORY'
     local heal_type, heal_set = modifier_type(sql, 'TSOD_TALRONDE_ENYA_SHIELD_HEAL')
     check_eq(heal_type, 'MODIFIER_PLAYER_UNITS_ADJUST_HEAL_PER_TURN', 'heal modifier type')
-    check_eq(heal_set, own, 'heal is gated by own territory')
+    -- The official territory selector of a heal is the Type argument (COTHON_HEALFRIENDLY); the requirement set matched no unit in game.
+    check_eq(heal_set, nil, 'heal carries no requirement set')
     check_eq(argument(sql, 'TSOD_TALRONDE_ENYA_SHIELD_HEAL', 'Amount'), '10', 'heal amount')
-    check_eq(argument(sql, 'TSOD_TALRONDE_ENYA_SHIELD_HEAL', 'Type'), 'ALL', 'heal type')
+    check_eq(argument(sql, 'TSOD_TALRONDE_ENYA_SHIELD_HEAL', 'Type'), 'FRIENDLY', 'heal in friendly territory only')
     local cs_type, cs_set = modifier_type(sql, 'TSOD_TALRONDE_ENYA_SHIELD_STRENGTH')
     check_eq(cs_type, 'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH', 'strength modifier type')
     check_eq(cs_set, own, 'strength is gated by own territory')
