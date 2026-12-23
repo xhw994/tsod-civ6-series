@@ -172,7 +172,10 @@ else
             gp weaken
             bx=$(val weaken x) by=$(val weaken y)
             ui attack x="${bx:-0}" y="${by:-0}"
-            nap 4
+            for _ in 1 2 3 4 5; do   # the attack resolves when its animation has run
+                nap 4
+                [ -n "$(line 'Rite: player 0 ends the ceremony' "$K")" ] && break
+            done
             if [ -n "$(line 'Rite: player 0 ends the ceremony' "$K")" ]; then done_by=attack; break; fi
             say "attack $try did not end the ceremony ($(val done why)); next turn"
             pass_turn true
@@ -185,10 +188,12 @@ else
         fi
         ended=$(line 'Rite: player 0 ends the ceremony' "$K")
         reward=$(line 'Rite: player 0 reward ' "$K")
-        sent=$(count '[TsoDTL] Rite: notification LOC_TSOD_TALRONDE_RITE_END_MESSAGE sent' "$K")
+        # end notification lines that follow the end of the ceremony with no turn start in between
+        sent=$(rows '[TsoDTL] ' "$K" | awk '/Rite: player 0 ends the ceremony/ { on = 1 } /Eggs: turn [0-9]+ player 0:/ { on = 0 }
+            on && /notification LOC_TSOD_TALRONDE_RITE_END_MESSAGE sent/ { n++ } END { print n + 0 }')
         case $done_by in
             attack) res 74-finish-combat PASS "the last Boss fell to an attack: $ended"
-                    expect 74-notice-waits $([ "$sent" = 0 ] && echo 1 || echo 0) "end notification lines in the turn of the kill: $sent (expected 0)"
+                    expect 74-notice-waits $([ "$sent" = 0 ] && echo 1 || echo 0) "end notification lines before the next turn start: $sent (expected 0)"
                     from=$K; pass_turn true ;;
             kill)   res 74-finish-combat INFO "attack did not work three times; ended through UnitManager.Kill and the turn-start check: the kill-event path is not verified"
                     from=$K ;;
