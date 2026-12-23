@@ -15,6 +15,7 @@ local DEBUG_LAYOUT = true                -- dump the window layout into Lua.log 
 local LAYOUT_SETTLE_FRAMES = 3          -- the second dump comes this many frames after the open
 local LAYOUT_CHAIN_DEPTH = 8            -- parents listed above the dim layer and the window
 local FLEET_CAP = 12
+local FLEET_SPACE_PER_SHIP = 5
 local DEFAULT_MODULE = 1
 
 -- Module number = index. The names and texts come from the ability rows.
@@ -355,7 +356,23 @@ local function RefreshDawnBar()
     local bDawn = pPlayer ~= nil and Num(pPlayer:GetProperty(PROP .. 'DAWN')) == 1
     Controls.DawnBar:SetHide(not bDawn)
     if bDawn then
-        Controls.DawnBar:SetText(Locale.Lookup('LOC_TSOD_CE_GORGON_FLEET_LABEL') .. string.format(' %d / %d', Num(pPlayer:GetProperty(PROP .. 'ACTIVE_COUNT')), FLEET_CAP))
+        local iActive = Num(pPlayer:GetProperty(PROP .. 'ACTIVE_COUNT'))
+        local iLinked = math.min(iActive, FLEET_CAP)
+        local iSpacePct = iLinked * FLEET_SPACE_PER_SHIP
+        local iCombat = math.floor(iLinked / 2)
+        if Controls.DawnBarText ~= nil then
+            Controls.DawnBarText:SetText(Locale.Lookup('LOC_TSOD_CE_GORGON_DAWN_STATUS', iLinked, FLEET_CAP, iSpacePct, iCombat))
+        else
+            Controls.DawnBar:SetText(Locale.Lookup('LOC_TSOD_CE_GORGON_FLEET_LABEL') .. string.format(' %d / %d', iLinked, FLEET_CAP))
+        end
+        if Controls.DawnFleetList ~= nil then
+            local sList = pPlayer:GetProperty(PROP .. 'FLEET_LIST')
+            local bShowList = type(sList) == 'string' and sList ~= ''
+            Controls.DawnFleetList:SetHide(not bShowList)
+            if bShowList then
+                Controls.DawnFleetList:SetText(Locale.Lookup('LOC_TSOD_CE_GORGON_DAWN_FLEET_LIST', (sList:gsub(' +', ' · '))))
+            end
+        end
     end
 end
 

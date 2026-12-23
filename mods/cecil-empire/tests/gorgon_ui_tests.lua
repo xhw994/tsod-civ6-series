@@ -651,10 +651,16 @@ Fire('GameCoreEventPublishComplete')
 check(Controls.DawnBar.hidden, 'bar: a fleet count alone does not show it')
 Players[0].props[P .. 'DAWN'] = 1
 Fire('GameCoreEventPublishComplete')
-check(Controls.DawnBar.hidden == false and Controls.DawnBar.text == 'LOC_TSOD_CE_GORGON_FLEET_LABEL 5 / 12', 'bar: shown with the count over 12 once DAWN is 1')
+check(Controls.DawnBar.hidden == false and Controls.DawnBarText.text == 'LOC_TSOD_CE_GORGON_DAWN_STATUS(5,12,25,2)', 'bar: shown with linked count, space race % and combat strength once DAWN is 1')
+check(Controls.DawnFleetList.hidden, 'bar: fleet list hidden when empty')
 Players[0].props[P .. 'ACTIVE_COUNT'] = 12
+Players[0].props[P .. 'FLEET_LIST'] = 'M1(10,12) M3(14,18)'
 Fire('GameCoreEventPublishComplete')
-check(Controls.DawnBar.text == 'LOC_TSOD_CE_GORGON_FLEET_LABEL 12 / 12', 'bar: follows the count')
+check(Controls.DawnBarText.text == 'LOC_TSOD_CE_GORGON_DAWN_STATUS(12,12,60,6)', 'bar: follows the count up to 12')
+check(Controls.DawnFleetList.hidden == false and Controls.DawnFleetList.text == 'LOC_TSOD_CE_GORGON_DAWN_FLEET_LIST(M1(10,12) · M3(14,18))', 'bar: renders active fleet list')
+Players[0].props[P .. 'ACTIVE_COUNT'] = 15
+Fire('GameCoreEventPublishComplete')
+check(Controls.DawnBarText.text == 'LOC_TSOD_CE_GORGON_DAWN_STATUS(12,12,60,6)', 'bar: clamps linked count to 12')
 Players[0].props[P .. 'DAWN'] = 0
 Fire('GameCoreEventPublishComplete')
 check(Controls.DawnBar.hidden, 'bar: hidden again when DAWN is not 1')

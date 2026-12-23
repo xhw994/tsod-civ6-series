@@ -83,7 +83,45 @@ VALUES
     ('LOC_TSOD_CE_GORGON_REASON_NO_CHARGES', 'zh_Hans_CN', '建造次数已用完。'),
     ('LOC_TSOD_CE_GORGON_REASON_NOT_SUPPORT', 'zh_Hans_CN', '需要先装配防守基建型。'),
     ('LOC_TSOD_CE_GORGON_REASON_BAD_PLOT', 'zh_Hans_CN', '此单元格无法建造。'),
-    ('LOC_TSOD_CE_GORGON_FLEET_LABEL', 'zh_Hans_CN', '115号工程 · 空天链路');
+    ('LOC_TSOD_CE_GORGON_FLEET_LABEL', 'zh_Hans_CN', '115号工程 · 空天链路'),
+    ('LOC_PROJECT_TSOD_CE_DAWN_115_NAME', 'zh_Hans_CN', '115号工程：尘世黎明号'),
+    ('LOC_PROJECT_TSOD_CE_DAWN_115_SHORT_NAME', 'zh_Hans_CN', '115号工程'),
+    (
+        'LOC_PROJECT_TSOD_CE_DAWN_115_DESCRIPTION',
+        'zh_Hans_CN',
+        '一次性帝国终局项目（需先研究“火箭技术”）。[NEWLINE]完成后获得+4时代分与+30 [ICON_Favor] 外交支持，并激活全帝国戈尔贡平台的空天链路：[NEWLINE][ICON_Bullet]所有现役与新造戈尔贡平台+1飞机容量（1→2）。[NEWLINE][ICON_Bullet]三模块光环与云底货运扫描半径扩展至2个单元格，无人改良地块代耕率提升至100%。[NEWLINE][ICON_Bullet]编队联动（上限12座）：每座在役戈尔贡平台使所有城市太空竞赛项目+5% [ICON_Production] 生产力（最高+60%），每2座使己方空中与攻城单位+1 [ICON_Strength] 战斗力（最高+6）。'
+    ),
+    ('LOC_ABILITY_TSOD_CE_GORGON_DAWN_LINKED_NAME', 'zh_Hans_CN', '尘世黎明链路'),
+    (
+        'LOC_ABILITY_TSOD_CE_GORGON_DAWN_LINKED_DESCRIPTION',
+        'zh_Hans_CN',
+        '已接入115号工程空天链路：+1飞机容量，扫描半径扩展至2个单元格，无人改良地块代耕率提升至100%。'
+    ),
+    (
+        'LOC_TSOD_CE_GORGON_FLEET_STR_MODIFIER',
+        'zh_Hans_CN',
+        '来自115号工程空天编队的+{1_Amount} [ICON_Strength] 战斗力'
+    ),
+    (
+        'LOC_NOTIFICATION_TSOD_CE_DAWN_115_MESSAGE',
+        'zh_Hans_CN',
+        '115号工程完成'
+    ),
+    (
+        'LOC_NOTIFICATION_TSOD_CE_DAWN_115_SUMMARY',
+        'zh_Hans_CN',
+        '“尘世黎明号”已升空，全帝国戈尔贡平台已接入空天链路（+4时代分，+30外交支持）。'
+    ),
+    (
+        'LOC_TSOD_CE_GORGON_DAWN_STATUS',
+        'zh_Hans_CN',
+        '115号工程 · 空天链路（{1_Num} / {2_Num}） | 半径 R=2 · 代耕 100% · 载机槽 2 | 太空项目 +{3_Num}% · 空军与攻城 +{4_Num} 战斗力'
+    ),
+    (
+        'LOC_TSOD_CE_GORGON_DAWN_FLEET_LIST',
+        'zh_Hans_CN',
+        '在役编队：{1_Text}'
+    );
 
 INSERT
 OR REPLACE INTO BaseGameText (Tag, Text)
@@ -160,4 +198,35 @@ VALUES
     ('LOC_TSOD_CE_GORGON_REASON_NO_CHARGES', 'No construction charges left.'),
     ('LOC_TSOD_CE_GORGON_REASON_NOT_SUPPORT', 'Requires the Defense and Infrastructure module.'),
     ('LOC_TSOD_CE_GORGON_REASON_BAD_PLOT', 'Cannot build on this tile.'),
-    ('LOC_TSOD_CE_GORGON_FLEET_LABEL', 'Project 115: Sky Link');
+    ('LOC_TSOD_CE_GORGON_FLEET_LABEL', 'Project 115: Sky Link'),
+    ('LOC_PROJECT_TSOD_CE_DAWN_115_NAME', 'Project 115: Dawn of the Mortal World'),
+    ('LOC_PROJECT_TSOD_CE_DAWN_115_SHORT_NAME', 'Project 115'),
+    (
+        'LOC_PROJECT_TSOD_CE_DAWN_115_DESCRIPTION',
+        'One-time empire capstone project (requires Rocketry).[NEWLINE]On completion, grants +4 Era Score and +30 [ICON_Favor] Diplomatic Favor, and activates the Sky Link across all Gorgon Platforms:[NEWLINE][ICON_Bullet]All active and future Gorgon Platforms gain +1 air slot (1 to 2).[NEWLINE][ICON_Bullet]Module aura and Cloudbase Farming scan radius expands to 2 tiles; unworked tile farming rises to 100%.[NEWLINE][ICON_Bullet]Fleet link (up to 12 active): +5% [ICON_Production] Production toward Space Race projects in all cities per active Gorgon (up to +60%), and +1 [ICON_Strength] Combat Strength to Air and Siege units per 2 active Gorgons (up to +6).'
+    ),
+    ('LOC_ABILITY_TSOD_CE_GORGON_DAWN_LINKED_NAME', 'Dawn Sky Link'),
+    (
+        'LOC_ABILITY_TSOD_CE_GORGON_DAWN_LINKED_DESCRIPTION',
+        'Linked to Project 115: +1 air slot, scan radius expanded to 2 tiles, and 100% yield credit from unworked improved tiles.'
+    ),
+    (
+        'LOC_TSOD_CE_GORGON_FLEET_STR_MODIFIER',
+        '+{1_Amount} [ICON_Strength] Combat Strength from the Project 115 Sky Fleet'
+    ),
+    (
+        'LOC_NOTIFICATION_TSOD_CE_DAWN_115_MESSAGE',
+        'Project 115 Complete'
+    ),
+    (
+        'LOC_NOTIFICATION_TSOD_CE_DAWN_115_SUMMARY',
+        'Dawn of the Mortal World has launched. All Gorgon Platforms are now linked to the Sky Fleet (+4 Era Score, +30 Diplomatic Favor).'
+    ),
+    (
+        'LOC_TSOD_CE_GORGON_DAWN_STATUS',
+        'Project 115: Sky Link ({1_Num} / {2_Num}) | Radius R=2, Farming 100%, Air Slots 2 | Space Race +{3_Num}%, Air & Siege +{4_Num} Strength'
+    ),
+    (
+        'LOC_TSOD_CE_GORGON_DAWN_FLEET_LIST',
+        'Active fleet: {1_Text}'
+    );

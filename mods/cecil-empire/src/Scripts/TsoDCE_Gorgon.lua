@@ -31,7 +31,9 @@ local STATION_GOLD = 8
 local LUX_FOLD_GOLD = 6                      -- per luxury the empire already owns
 local STRAT_PER_PLOT = 2                     -- strategic extraction per air-lifted plot per turn
 local FLEET_MAX = 12                         -- DAWN fleet size written for the Project 115 modifiers
-local AIR_HEAL = 10                         -- damage an aircraft inside a module 1 aura regains at the start of its owner's turn
+local DAWN_PROJECT = 'PROJECT_TSOD_CE_DAWN_115'
+local DAWN_ERA_SCORE = 4                     -- era score granted once when Project 115 completes
+local AIR_HEAL = 10                          -- damage an aircraft inside a module 1 aura regains at the start of its owner's turn
 local AI_SWITCH_MARGIN = 2                   -- an AI platform switches only when the best module leads by this much
 local AI_FRIEND, AI_STATION, AI_PY, AI_CC, AI_RES = 3, 6, 2, 2, 3
 
@@ -45,10 +47,11 @@ local MODULE_ABILITY = {
 }
 local DAWN_ABILITY = 'ABILITY_TSOD_CE_GORGON_DAWN_LINKED'
 local BUFF_ABILITY = { 'ABILITY_TSOD_CE_GORGON_AURA_M1', 'ABILITY_TSOD_CE_GORGON_AURA_M1_AIR' }   -- land classes, aircraft
+local FLEET_STR_ABILITY = { 'ABILITY_TSOD_CE_GORGON_FLEET_STR_0', 'ABILITY_TSOD_CE_GORGON_FLEET_STR_1', 'ABILITY_TSOD_CE_GORGON_FLEET_STR_2' } -- +1/+2/+4 for Air & Siege
 local ENGINEER_KINDS = { RAILROAD = 'ROUTE_RAILROAD', FORT = 'IMPROVEMENT_FORT', AIRSTRIP = 'IMPROVEMENT_AIRSTRIP' }
 
 local K_MOD, K_COOLDOWN, K_CHARGES, K_PREVIEW = KEY .. 'MOD', KEY .. 'COOLDOWN_UNTIL', KEY .. 'ENG_CHARGES', KEY .. 'PREVIEW'
-local K_MARKS, K_DAWN, K_ACTIVE = KEY .. 'MARKS', KEY .. 'DAWN', KEY .. 'ACTIVE_COUNT'
+local K_MARKS, K_DAWN, K_ACTIVE, K_FLEET_LIST = KEY .. 'MARKS', KEY .. 'DAWN', KEY .. 'ACTIVE_COUNT', KEY .. 'FLEET_LIST'
 local K_AURA = { KEY .. 'AURA_M1', KEY .. 'AURA_M2' }
 local K_BUFF = KEY .. 'M1_BUFF'
 
@@ -56,6 +59,7 @@ local NO_TEAM = -1
 
 local Gorgon = {}
 local iGorgonType = nil
+local iDawnProject = nil
 local tResByIndex = {}      -- [resource index] = { index, type, key, kind = 'STRAT' | 'LUX', tech }
 local tKeysPy, tKeysLedger = {}, {}
 local tKnownProps = nil     -- property names some requirement reads; nil means every carrier is assumed to exist
@@ -63,8 +67,10 @@ local tOwners = {}          -- [playerID] = true once the player has had a Gorgo
 local tDirty = {}
 local tBuffDirty = {}       -- [playerID] = true: only the module 1 receiver abilities need a look (a unit moved or appeared)
 local tBuffTags = { {}, {} }  -- [1 land | 2 air] = set of tags the receiver ability is attached to
+local tFleetTags = {}       -- set of tags FLEET_STR_ABILITY is attached to (CLASS_AIRCRAFT, CLASS_SIEGE)
 local tUnitTags = {}        -- [UnitType] = set of those tags the unit carries
 local tBuffKinds = {}       -- [unit type index] = { land receiver applies, air receiver applies }
+local tFleetEligible = {}   -- [unit type index] = true when the fleet combat strength bonus applies
 local bAnyDirty = false
 local bBusy = false
 local tInvalidPlots = {}    -- [plot index] = true: base yield may have changed, re-snapshot
@@ -320,7 +326,7 @@ end
 
 -- The unit classes each module 1 receiver ability is attached to, read from its TypeTags rows, and the receiver kinds of each unit type.
 local function BuildBuffTables()
-    tBuffTags, tUnitTags, tBuffKinds = { {}, {} }, {}, {}
+    tBuffTags, tFleetTags, tUnitTags, tBuffKinds, tFleetEligible = { {}, {} }, {}, {}, {}, {}
     local bOk, sErr = pcall(function()
         local tWanted = {}
         for tRow in GameInfo.TypeTags() do
@@ -329,6 +335,10 @@ local function BuildBuffTables()
                     tBuffTags[iKind][tRow.Tag] = true
                     tWanted[tRow.Tag] = true
                 end
+            end
+            if tRow.Type == FLEET_STR_ABILITY[1] then
+                tFleetTags[tRow.Tag] = true
+                tWanted[tRow.Tag] = true
             end
         end
         for tRow in GameInfo.TypeTags() do
@@ -724,10 +734,16 @@ local function BuildWants(pPlayer, iPlayer, tPlan, iDawn, iActive)
         end
     end
     if iDawn == 1 and iActive > 0 then
-        local tCapital = Capital()
-        if tCapital ~= nil then
-            tCapital.fleet = ClampValue('FLEET', math.min(iActive, FLEET_MAX), 'player ' .. iPlayer)
-            tInfo.fleet = tCapital.fleet
+        local iFleet = ClampValue('FLEET', math.min(iActive, FLEET_MAX), 'player ' .. iPlayer)
+        tInfo.fleet = iFleet
+        local pCities = pPlayer:GetCities()
+        if pCities ~= nil then
+            for _, pCity in pCities:Members() do
+                local pCenter = CenterPlot(pCity)
+                if pCenter ~= nil then
+                    NewWant(tWants, pCenter).fleet = iFleet
+                end
+            end
         end
     end
     return tWants, tInfo
@@ -1097,6 +1113,70 @@ local function BuffKinds(pUnit)
     return tKinds
 end
 
+local function IsFleetEligible(pUnit)
+    local iType = pUnit:GetType()
+    local bEligible = tFleetEligible[iType]
+    if bEligible == nil then
+        bEligible = false
+        local tRow = GameInfo.Units[iType]
+        local tTags = tRow ~= nil and tUnitTags[tRow.UnitType] or nil
+        if tTags ~= nil then
+            for sTag in pairs(tFleetTags) do
+                if tTags[sTag] then
+                    bEligible = true
+                    break
+                end
+            end
+        end
+        tFleetEligible[iType] = bEligible
+    end
+    return bEligible
+end
+
+-- Project 115 fleet combat strength bits (+1/+2/+4 for Air & Siege = floor(min(active, 12) / 2), max +6).
+local function SyncFleetBuffs(pPlayer, iPlayer, iDawn, iActive)
+    local pUnits = pPlayer:GetUnits()
+    if pUnits == nil then
+        return 0
+    end
+    local iBonus = (iDawn == 1 and iActive > 0) and math.floor(math.min(iActive, FLEET_MAX) / 2) or 0
+    local iChanged = 0
+    for _, pUnit in pUnits:Members() do
+        if IsFleetEligible(pUnit) then
+            local bOk, bUnitChanged = pcall(function()
+                local bAny = false
+                for iBit = 0, #FLEET_STR_ABILITY - 1 do
+                    local iWant = math.floor(iBonus / 2 ^ iBit) % 2
+                    if SetAbility(pUnit, FLEET_STR_ABILITY[iBit + 1], iWant) then
+                        bAny = true
+                    end
+                end
+                return bAny
+            end)
+            if not bOk then
+                Log('fleet buff sync failed for unit ' .. pUnit:GetID() .. ': ' .. tostring(bUnitChanged))
+            elseif bUnitChanged then
+                iChanged = iChanged + 1
+            end
+        end
+    end
+    if iChanged > 0 then
+        Log('player ' .. iPlayer .. ': fleet combat strength +' .. iBonus .. ' updated on ' .. iChanged .. ' units')
+    end
+    return iBonus
+end
+
+local function FormatFleetList(tScans)
+    local tEntries = {}
+    for iIndex, tScan in ipairs(tScans) do
+        if iIndex > FLEET_MAX then
+            break
+        end
+        table.insert(tEntries, 'M' .. tScan.module .. '(' .. tScan.plot:GetX() .. ',' .. tScan.plot:GetY() .. ')')
+    end
+    return table.concat(tEntries, ' ')
+end
+
 -- Sets the receiver abilities of every unit of the player from the aura set, so a pass can be repeated, a game loaded or a unit lost without
 -- leaving a count behind: the engine's own count is read and brought to 0 or 1. Returns the number of units with the buff on and the number changed.
 local function SyncBuffs(pPlayer, iPlayer, tAura)
@@ -1196,8 +1276,13 @@ local function ReconcilePlayer(iPlayer)
     local tWants, tInfo = BuildWants(pPlayer, iPlayer, tPlan, iDawn, #tGorgons)
     local iChanges = WriteWants(pPlayer, tWants)
     tInfo.buffs = SyncBuffs(pPlayer, iPlayer, tPlan.aura1)
+    tInfo.fleetStr = SyncFleetBuffs(pPlayer, iPlayer, iDawn, #tGorgons)
     if (pPlayer:GetProperty(K_ACTIVE) or 0) ~= #tGorgons then
         pPlayer:SetProperty(K_ACTIVE, #tGorgons)
+    end
+    local sFleetList = iDawn == 1 and FormatFleetList(tScans) or ''
+    if (pPlayer:GetProperty(K_FLEET_LIST) or '') ~= sFleetList then
+        pPlayer:SetProperty(K_FLEET_LIST, sFleetList)
     end
     for _, tScan in ipairs(tScans) do
         local sPreview = BuildPreview(pPlayer, iPlayer, tScan, iDawn)
@@ -1246,8 +1331,10 @@ local function SyncBuffsOnly(iPlayer)
     bBusy = true
     local bOk, vResult = pcall(function()
         local iOn = SyncBuffs(pPlayer, iPlayer, Aura1Set(pPlayer))
+        local iFleetStr = SyncFleetBuffs(pPlayer, iPlayer, DawnIndex(pPlayer), #ListGorgons(pPlayer))
         if tBreakdown[iPlayer] ~= nil then
             tBreakdown[iPlayer].buffs = iOn
+            tBreakdown[iPlayer].fleetStr = iFleetStr
         end
     end)
     bBusy = false
@@ -1280,7 +1367,7 @@ end
 local function ScanOwners()
     for _, iPlayer in ipairs(PlayerManager.GetWasEverAliveIDs()) do
         local pPlayer = Players[iPlayer]
-        if pPlayer ~= nil and (#ListGorgons(pPlayer) > 0 or (pPlayer:GetProperty(K_MARKS) or '') ~= '') then
+        if pPlayer ~= nil and (#ListGorgons(pPlayer) > 0 or (pPlayer:GetProperty(K_MARKS) or '') ~= '' or IsDawn(pPlayer)) then
             tOwners[iPlayer] = true
         end
     end
@@ -1402,6 +1489,49 @@ local function InvalidatePlot(iX, iY)
     MarkDirty(nil, true)
 end
 
+local function NotifyDawnHuman(iPlayer, iX, iY)
+    local pPlayer = Players[iPlayer]
+    if pPlayer == nil or not pPlayer:IsHuman() or NotificationTypes == nil then
+        return
+    end
+    local iNotify = NotificationTypes.USER_DEFINED_5
+    if iNotify == nil then
+        return
+    end
+    local bOk, sErr = pcall(function()
+        NotificationManager.SendNotification(iPlayer, iNotify,
+            Locale.Lookup('LOC_NOTIFICATION_TSOD_CE_DAWN_115_MESSAGE'),
+            Locale.Lookup('LOC_NOTIFICATION_TSOD_CE_DAWN_115_SUMMARY'), iX, iY)
+    end)
+    if not bOk then
+        Log('Project 115 notification failed: ' .. tostring(sErr))
+    end
+end
+
+local function OnCityProjectCompleted(iPlayer, iCity, iProject, iBuilding, iX, iY, bCancelled)
+    if iDawnProject == nil or iProject ~= iDawnProject or bCancelled then
+        return
+    end
+    local pPlayer = Players[iPlayer]
+    if pPlayer == nil or IsDawn(pPlayer) then
+        return
+    end
+    pPlayer:SetProperty(K_DAWN, 1)
+    if Game ~= nil and Game.GetEras ~= nil then
+        local bOk, sErr = pcall(function()
+            Game.GetEras():ChangePlayerEraScore(iPlayer, DAWN_ERA_SCORE)
+        end)
+        if not bOk then
+            Log('Project 115 era score failed for player ' .. tostring(iPlayer) .. ': ' .. tostring(sErr))
+        end
+    end
+    NotifyDawnHuman(iPlayer, iX, iY)
+    tOwners[iPlayer] = true
+    MarkDirty(iPlayer)
+    Reconcile(iPlayer)
+    Log('player ' .. tostring(iPlayer) .. ' completed Project 115: Sky Link active (+' .. DAWN_ERA_SCORE .. ' era score)')
+end
+
 local function OnTechOrCivic(iPlayer)
     if tOwners[iPlayer] then
         tInvalidAll[iPlayer] = true
@@ -1441,6 +1571,8 @@ local function Initialize()
         return
     end
     iGorgonType = tUnit.Index
+    local tDawnProject = GameInfo.Projects ~= nil and GameInfo.Projects[DAWN_PROJECT] or nil
+    iDawnProject = tDawnProject ~= nil and tDawnProject.Index or nil
     CollectKnownProps()
     BuildTables()
     BuildBuffTables()
@@ -1475,6 +1607,7 @@ local function Initialize()
     Register('events', 'DiplomacyDeclareWar', OnMapEvent)
     Register('events', 'DiplomacyMakePeace', OnMapEvent)
     Register('events', 'PlayerDefeat', OnPlayerDefeat)
+    Register('events', 'CityProjectCompleted', OnCityProjectCompleted)
     Register('events', 'GameCoreEventPublishComplete', Flush)
 
     ExposedMembers = ExposedMembers or {}

@@ -19,7 +19,10 @@
 
       <Stack Anchor="C,T" Offset="0,50" StackGrowth="Down" Padding="8">
         <!-- Project 115 status bar: shown only while the project is complete. -->
-        <Label ID="DawnBar" Style="BodyTextDark16alt" Anchor="C,T" Hidden="1"/>
+        <Stack ID="DawnBar" Anchor="C,T" StackGrowth="Down" Padding="2" Hidden="1">
+          <Label ID="DawnBarText" Style="BodyTextDark16alt" Anchor="C,T" WrapWidth="860" Align="Center"/>
+          <Label ID="DawnFleetList" Style="BodyTextDark14" Anchor="C,T" WrapWidth="860" Align="Center" Hidden="1"/>
+        </Stack>
         <Stack ID="CardStack" Anchor="C,T" StackGrowth="Right" Padding="12">
           <Container ID="Card1" Size="280,580">
             <Box Size="parent,parent" Color="0,0,0,28"/>
