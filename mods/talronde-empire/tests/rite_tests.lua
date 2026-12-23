@@ -642,15 +642,53 @@ test('end notice: an AI player empties the queue and nobody is notified', functi
     check_eq(#W.notes, 0, 'no notification for an AI')
 end)
 
-test('end notice: without a capital the queue is emptied and nothing is sent', function()
+test('end notice: without a capital it stays queued, and goes out once there is one', function()
     local W = world()
     local p = W.players[HUMAN]
     p.props[K.STATE] = 1
     W.Rite.Finish(HUMAN)
+    local cities, capital = p.cities, p.capital
     p.cities, p.capital = {}, nil
-    next_turn(W)
-    check_eq(p.props[K.NOTICE_END], 0, 'emptied')
+    for _ = 1, 3 do next_turn(W) end
+    check_eq(p.props[K.NOTICE_END], 1, 'still queued')
     check_eq(#W.notes, 0, 'nothing to point at')
+    p.cities, p.capital = cities, capital
+    for _ = 1, 3 do next_turn(W) end
+    check_eq(#W.notes, 1, 'sent once')
+    check_eq(W.notes[1].x, capital.x, 'at the capital')
+    check_eq(p.props[K.NOTICE_END], 0, 'emptied')
+end)
+
+test('end notice: a failed send stays queued over turns and a reload, is logged once, and goes out once when sending works', function()
+    local W = world()
+    local lines = capture_log()
+    local p = W.players[HUMAN]
+    p.props[K.STATE] = 1
+    W.Rite.Finish(HUMAN)
+    local send = NotificationManager.SendNotification
+    NotificationManager.SendNotification = function() error('not now') end
+    for _ = 1, 3 do next_turn(W) end
+    check_eq(p.props[K.NOTICE_END], 1, 'still queued')
+    check_eq(count_lines(lines, 'notification failed: LOC_TSOD_TALRONDE_RITE_END_MESSAGE to player 0'), 1, 'one line for the repeated failure')
+    W.load()
+    next_turn(W)
+    check_eq(p.props[K.NOTICE_END], 1, 'queued after the reload')
+    NotificationManager.SendNotification = send
+    for _ = 1, 3 do next_turn(W) end
+    check_eq(#W.notes, 1, 'sent once')
+    check_eq(p.props[K.NOTICE_END], 0, 'emptied')
+end)
+
+test('end notice: without a notification slot it stays queued and the turn goes on', function()
+    local W = world()
+    NotificationTypes = nil
+    W.load()
+    local p = W.players[HUMAN]
+    p.props[K.STATE] = 1
+    W.Rite.Finish(HUMAN)
+    next_turn(W)
+    check_eq(p.props[K.NOTICE_END], 1, 'queued')
+    check_eq(#W.notes, 0, 'nothing sent')
 end)
 
 test('notify: the log line gives the notification list size before and after, so a swallowed one shows as no growth', function()

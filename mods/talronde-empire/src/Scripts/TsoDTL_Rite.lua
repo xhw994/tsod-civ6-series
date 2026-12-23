@@ -59,7 +59,7 @@ local KEY_TURN_DONE = 'TSOD_TALRONDE_RITE_TURN'                -- player: turn o
 local KEY_AWAKENED = 'TSOD_TALRONDE_RITE_AWAKENED'             -- player: reward percent once attached, nil before
 local KEY_MOMENT_START = 'TSOD_TALRONDE_RITE_MOMENT_START'     -- player: 1 once the start moment was recorded
 local KEY_MOMENT_END = 'TSOD_TALRONDE_RITE_MOMENT_END'         -- player: 1 once the end moment was recorded
-local KEY_NOTICE_END = 'TSOD_TALRONDE_RITE_NOTICE_END'         -- player: 1 while the end notification waits for the next turn start
+local KEY_NOTICE_END = 'TSOD_TALRONDE_RITE_NOTICE_END'         -- player: 1 until the end notification is sent at a turn start
 local KEY_UNIT_RITE = 'TSOD_TALRONDE_RITE_UNIT'                -- unit: the Talronde player whose ceremony it belongs to
 local KEY_FACTION_PLAYER = 'TSOD_TALRONDE_RITE_FACTION'        -- game: player id of the dedicated faction
 
@@ -72,6 +72,7 @@ local m_ProjectIndex = nil
 local m_UnlockTech = nil
 local m_NotifyStart, m_NotifyEnd = nil, nil
 local m_Killed = {}
+local m_NotifyFailed = {}             -- player and message tag whose failed send has been logged
 
 -- The engine reads the printed line as a format string, so every '%' is doubled.
 local function Log(text)
@@ -512,10 +513,14 @@ local function NoticeCount(playerID)
 end
 
 -- messageArg (optional) fills {1_...} of the message. The list size before and after is logged: a notification the engine swallowed shows as no growth.
+-- False when a human player did not get it (no slot, or the send raised); true otherwise. A send that keeps raising is logged once.
 local function Notify(playerID, notifyType, messageTag, summaryTag, x, y, messageArg)
     local player = Players[playerID]
-    if player == nil or not player:IsHuman() or notifyType == nil then
-        return
+    if player == nil or not player:IsHuman() then
+        return true
+    end
+    if notifyType == nil then
+        return false
     end
     local before = NoticeCount(playerID)
     local ok, err = pcall(function()
@@ -523,10 +528,15 @@ local function Notify(playerID, notifyType, messageTag, summaryTag, x, y, messag
         NotificationManager.SendNotification(playerID, notifyType, message, Locale.Lookup(summaryTag), x, y)
     end)
     if not ok then
-        Log('notification failed: ' .. tostring(err))
-        return
+        local key = playerID .. ':' .. messageTag
+        if not m_NotifyFailed[key] then
+            m_NotifyFailed[key] = true
+            Log('notification failed: ' .. messageTag .. ' to player ' .. playerID .. ': ' .. tostring(err))
+        end
+        return false
     end
     Log('notification ' .. messageTag .. ' sent to player ' .. playerID .. ', list ' .. tostring(before) .. ' -> ' .. tostring(NoticeCount(playerID)))
+    return true
 end
 
 -- The localized name of the player's leader, for the text that names who holds the ceremony.
@@ -685,16 +695,18 @@ function Rite.Finish(playerID)
 end
 
 -- Runs at a turn start: a slot 9 notification sent from inside the Boss-kill event was not seen in the list (docs/test-log.md round 8).
+-- The flag stays until the send goes through, so without a capital or after a failed send the next turn start tries again.
 function Rite.DeliverEndNotice(playerID)
     local player = Players[playerID]
     if GetNum(player, KEY_NOTICE_END) ~= 1 then
         return false
     end
-    player:SetProperty(KEY_NOTICE_END, 0)
     local capital = FindCapital(player)
-    if capital ~= nil then
-        Notify(playerID, m_NotifyEnd, 'LOC_TSOD_TALRONDE_RITE_END_MESSAGE', 'LOC_TSOD_TALRONDE_RITE_END_SUMMARY', capital:GetX(), capital:GetY(), LeaderName(playerID))
+    if capital == nil or not Notify(playerID, m_NotifyEnd, 'LOC_TSOD_TALRONDE_RITE_END_MESSAGE', 'LOC_TSOD_TALRONDE_RITE_END_SUMMARY',
+            capital:GetX(), capital:GetY(), LeaderName(playerID)) then
+        return false
     end
+    player:SetProperty(KEY_NOTICE_END, 0)
     return true
 end
 
