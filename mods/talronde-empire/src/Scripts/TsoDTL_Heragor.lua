@@ -2,6 +2,7 @@
 -- Population science: each turn the script writes plot properties TSOD_TALRONDE_HERAGOR_SCI_<n> on the City Centers; the ten tier modifiers in Core/TsoDTL_Heragor.sql read them.
 -- Rocket launch and space ladder: once TSOD_TALRONDE_RITE_STATE reads 2 (Scripts/TsoDTL_Rite.lua) the script reveals the map, completes the first space project and attaches the space production modifiers.
 -- The project has to be the current production; for the local human player UI/TsoDTL_HeragorLaunch.lua queues it. LAUNCH_ROUTE is the central switch for the launch.
+-- A Spaceport the ceremony finds under construction is completed by the script (CompleteSpaceport), without waiting for the city to build it.
 
 local HERAGOR_LEADER = 'LEADER_TSOD_TALRONDE_HERAGOR'
 local DISTRICT_SPACEPORT = 'DISTRICT_SPACEPORT'
@@ -37,6 +38,9 @@ local KEY_SATELLITE = 'TSOD_TALRONDE_HERAGOR_SATELLITE'        -- player: 1 once
 local KEY_LAUNCH_CITY = 'TSOD_TALRONDE_HERAGOR_LAUNCH_CITY'    -- player: id of the city that finishes the launch project, nil before
 local KEY_LAUNCH_PROJECT = 'TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT' -- player: the project the UI may queue in that city, '' while the city cannot take it
 local KEY_LAUNCH_TRIED = 'TSOD_TALRONDE_HERAGOR_LAUNCH_TRIED'  -- player: 1 once FinishProgress ran on the queued project
+local KEY_SPACEPORT_CITY = 'TSOD_TALRONDE_HERAGOR_SPACEPORT_CITY'   -- player: id of the city whose unfinished Spaceport is being completed, -1 once settled
+local KEY_SPACEPORT_STEP = 'TSOD_TALRONDE_HERAGOR_SPACEPORT_STEP'   -- player: completion steps already tried on it
+local SPACEPORT_STEPS = 2
 local EVENT_FINISH = 'TSOD_TALRONDE_HERAGOR_FINISH_LAUNCH'     -- EXECUTE_SCRIPT request of the UI: the project is at the head of the queue
 
 local Heragor = {}
@@ -179,7 +183,28 @@ local function PlaceDistrict(city, districtIndex, plot)
     return placed
 end
 
--- Records the city that finishes the launch: one that already has a Spaceport, else the capital with a new Spaceport placed next to it.
+-- The second argument asks for a finished district (official CitySupport.lua).
+local function HasBuiltDistrict(city, districtType)
+    local district = GameInfo.Districts[districtType]
+    return district ~= nil and city:GetDistricts():HasDistrict(district.Index, true)
+end
+
+-- The capital when it holds the district, finished or not, else the first city that does.
+local function CityWithDistrict(player, districtIndex)
+    local capital = FindCapital(player)
+    if capital ~= nil and capital:GetDistricts():HasDistrict(districtIndex) then
+        return capital
+    end
+    for _, city in player:GetCities():Members() do
+        if city:GetDistricts():HasDistrict(districtIndex) then
+            return city
+        end
+    end
+    return nil
+end
+
+-- Records the city that finishes the launch: one with a finished Spaceport, else one with a Spaceport under construction, which CompleteSpaceport finishes,
+-- else the capital with a new Spaceport placed next to it.
 local function EnsureSpaceport(playerID)
     local player = Players[playerID]
     local district = GameInfo.Districts[DISTRICT_SPACEPORT]
@@ -188,11 +213,19 @@ local function EnsureSpaceport(playerID)
         return
     end
     for _, city in player:GetCities():Members() do
-        if city:GetDistricts():HasDistrict(district.Index) then
+        if HasBuiltDistrict(city, DISTRICT_SPACEPORT) then
             player:SetProperty(KEY_LAUNCH_CITY, city:GetID())
             Log('player ' .. playerID .. ' finishes the launch in city ' .. city:GetID() .. ', which has a Spaceport')
             return
         end
+    end
+    local unfinished = CityWithDistrict(player, district.Index)
+    if unfinished ~= nil then
+        player:SetProperty(KEY_LAUNCH_CITY, unfinished:GetID())
+        player:SetProperty(KEY_SPACEPORT_CITY, unfinished:GetID())
+        player:SetProperty(KEY_SPACEPORT_STEP, 0)
+        Log('player ' .. playerID .. ' finishes the launch in city ' .. unfinished:GetID() .. ', whose Spaceport is under construction')
+        return
     end
     local capital = FindCapital(player)
     if capital == nil then
@@ -208,12 +241,6 @@ local function EnsureSpaceport(playerID)
     if placed then
         player:SetProperty(KEY_LAUNCH_CITY, capital:GetID())
     end
-end
-
--- The second argument asks for a finished district (official CitySupport.lua).
-local function HasBuiltDistrict(city, districtType)
-    local district = GameInfo.Districts[districtType]
-    return district ~= nil and city:GetDistricts():HasDistrict(district.Index, true)
 end
 
 -- The recorded city while it can still finish the launch, else (SPACEPORT route) any city with a finished Spaceport, else the recorded city or the capital.
@@ -266,11 +293,84 @@ local function GrantRocketry(playerID)
     end
 end
 
--- Gameplay cannot put a project into a build queue, so the project must already be the city's current production (the AI queues it, the UI script does it for a human).
--- CurrentlyBuilding is undocumented: the type name, the index and the hash are all accepted.
-local function IsCurrent(queue, project)
+-- CurrentlyBuilding is undocumented: the type name, the index and the hash of the GameInfo row are all accepted.
+local function IsCurrent(queue, row, typeName)
     local ok, current = pcall(function() return queue:CurrentlyBuilding() end)
-    return ok and current ~= nil and (current == project.ProjectType or current == project.Index or current == project.Hash)
+    return ok and current ~= nil and (current == typeName or current == row.Index or current == row.Hash)
+end
+
+-- ---------------------------------------------------------------- Completing a Spaceport under construction
+
+-- The plot the city's district stands on, nil unless the player owns it and it carries that district (GetDistrictLocation as in the official BlackDeathScenario.lua).
+local function DistrictPlot(playerID, city, district)
+    local ok, x, y = pcall(function() return city:GetDistricts():GetDistrictLocation(district.Index) end)
+    local plot = ok and x ~= nil and y ~= nil and Map.GetPlot(x, y) or nil
+    if plot ~= nil and plot:GetOwner() == playerID and plot:GetDistrictType() == district.Index then
+        return plot
+    end
+    Log('player ' .. playerID .. ': no plot for the district of city ' .. city:GetID() .. ', location ' .. tostring(x) .. ',' .. tostring(y)
+        .. ', plot district ' .. tostring(plot ~= nil and plot:GetDistrictType() or nil))
+    return nil
+end
+
+-- Step 1 is FinishProgress on the current production (official Tutorial.lua). Step 2 is CreateIncompleteDistrict at 100 on the district's own plot
+-- (official TunerCityPanel.lua; not seen in game on a placed district). Never CreateDistrict. False when the step does not apply.
+local function SpaceportStep(playerID, city, district, step)
+    local queue = city:GetBuildQueue()
+    local what, run
+    if step == 1 then
+        if not IsCurrent(queue, district, district.DistrictType) then
+            return false
+        end
+        what, run = 'FinishProgress on the current production', function() queue:FinishProgress() end
+    else
+        local plot = DistrictPlot(playerID, city, district)
+        if plot == nil then
+            return false
+        end
+        what = 'CreateIncompleteDistrict at 100 on plot ' .. plot:GetX() .. ',' .. plot:GetY()
+        run = function() queue:CreateIncompleteDistrict(district.Index, plot:GetIndex(), 100) end
+    end
+    -- Logged before the call: a crash inside it leaves this as the last line of Lua.log.
+    Log('player ' .. playerID .. ' Spaceport step ' .. step .. ' in city ' .. city:GetID() .. ': ' .. what)
+    local ok, err = pcall(run)
+    Log('player ' .. playerID .. ' Spaceport step ' .. step .. ' returned ' .. (ok and 'without error' or tostring(err))
+        .. ', complete ' .. tostring(HasBuiltDistrict(city, DISTRICT_SPACEPORT)))
+    return true
+end
+
+-- One step per check, so a completion the engine applies late is read before the next step runs. After the last step the launch waits for the city to build it.
+local function CompleteSpaceport(playerID)
+    local player = Players[playerID]
+    local id = tonumber(player:GetProperty(KEY_SPACEPORT_CITY) or -1)
+    if id < 0 then
+        return
+    end
+    local district = GameInfo.Districts[DISTRICT_SPACEPORT]
+    local city = player:GetCities():FindID(id)
+    local launch = LaunchCity(player)
+    if launch ~= nil and HasBuiltDistrict(launch, DISTRICT_SPACEPORT) then
+        Log('player ' .. playerID .. ': city ' .. launch:GetID() .. ' has a finished Spaceport')
+        player:SetProperty(KEY_SPACEPORT_CITY, -1)
+        return
+    end
+    if district == nil or city == nil or not city:GetDistricts():HasDistrict(district.Index) then
+        Log('player ' .. playerID .. ': the unfinished Spaceport of city ' .. id .. ' is gone')
+        player:SetProperty(KEY_SPACEPORT_CITY, -1)
+        return
+    end
+    local step = GetNum(player, KEY_SPACEPORT_STEP)
+    while step < SPACEPORT_STEPS do
+        step = step + 1
+        player:SetProperty(KEY_SPACEPORT_STEP, step)
+        if SpaceportStep(playerID, city, district, step) then
+            return
+        end
+    end
+    if step == SPACEPORT_STEPS then
+        player:SetProperty(KEY_SPACEPORT_STEP, step + 1)
+        Log('player ' .. playerID .. ': the Spaceport of city ' .. id .. ' stays unfinished, the launch waits for the city to build it')
+    end
 end
 
 -- The project's cost at the game speed (the Earth Satellite has no cost progression).
@@ -282,8 +382,8 @@ local function SpeedCost(project)
     return math.ceil(project.Cost * percent / 100)
 end
 
--- FinishProgress can report no error and leave the project queued, while AddProgress with its cost completes it (test-log round 9).
--- The queue changes at once: a project still current at the next check (turn start, load, kill, UI request, each a separate engine command) gets AddProgress.
+-- Gameplay cannot queue a project, so it must already be the current production (the AI queues it, the UI script does it for a human).
+-- FinishProgress can report no error and leave it queued, AddProgress with its cost completes it (test-log round 9): still current at the next check gets AddProgress.
 local function FinishProject(playerID)
     local player = Players[playerID]
     local route = ROUTES[LAUNCH_ROUTE]
@@ -293,7 +393,7 @@ local function FinishProject(playerID)
         return false
     end
     local queue = city:GetBuildQueue()
-    if not IsCurrent(queue, project) then
+    if not IsCurrent(queue, project, project.ProjectType) then
         if GetNum(player, KEY_LAUNCH_TRIED) ~= 0 then
             player:SetProperty(KEY_LAUNCH_TRIED, 0)
         end
@@ -307,7 +407,7 @@ local function FinishProject(playerID)
     player:SetProperty(KEY_LAUNCH_TRIED, 1)
     local ok, err = pcall(step)
     Log('player ' .. playerID .. ' finishes ' .. route.project .. ' in city ' .. city:GetID() .. ': ' .. (ok and form or tostring(err)))
-    if IsCurrent(queue, project) then
+    if IsCurrent(queue, project, project.ProjectType) then
         Log('player ' .. playerID .. ': ' .. route.project .. ' is still the current production; AddProgress at the next check')
     end
     return ok
@@ -342,6 +442,9 @@ function Heragor.Launch(playerID)
         if route.spaceport then
             Guarded('spaceport', EnsureSpaceport, playerID)
         end
+    end
+    if route.spaceport then
+        Guarded('complete spaceport', CompleteSpaceport, playerID)
     end
     Guarded('publish', Publish, playerID)
     FinishProject(playerID)

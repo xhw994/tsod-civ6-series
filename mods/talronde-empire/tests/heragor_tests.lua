@@ -62,12 +62,19 @@ local function add_city(W, player, id, x, y, population)
     local city = W.city(player, id, x, y)
     city.population, city.districts = population or 0, {}
     function city:GetPopulation() return self.population end
-    -- districts[index]: true for a finished district, 'building' for one under construction.
+    -- districts[index]: true for a finished district, 'building' for one under construction. districtAt[index]: {x, y} of the plot it stands on.
+    city.districtAt = {}
     function city:GetDistricts()
-        return { HasDistrict = function(_, index, built)
-            local state = city.districts[index]
-            return state == true or (state == 'building' and not built)
-        end }
+        return {
+            HasDistrict = function(_, index, built)
+                local state = city.districts[index]
+                return state == true or (state == 'building' and not built)
+            end,
+            GetDistrictLocation = function(_, index)
+                local at = city.districtAt[index]
+                if at ~= nil then return at[1], at[2] end
+            end,
+        }
     end
     -- items[1] is the current production: the type name of a project or of anything else.
     city.queue = { items = {}, finished = 0, added = {}, created = {} }
@@ -80,7 +87,9 @@ local function add_city(W, player, id, x, y, population)
     end
     function city.queue:FinishProgress()
         self.finished = self.finished + 1
-        if not W.finishStuck then table.remove(self.items, 1) end
+        if not W.finishStuck then
+            if table.remove(self.items, 1) == 'DISTRICT_SPACEPORT' then city.districts[SPACEPORT_INDEX] = true end
+        end
     end
     function city.queue:AddProgress(amount)
         table.insert(self.added, amount)
@@ -102,6 +111,7 @@ local function add_city(W, player, id, x, y, population)
     function city.queue:CreateDistrict() W.crashingCalls = (W.crashingCalls or 0) + 1 end
     function city.queue:CreateIncompleteDistrict(index, plotIndex, percent)
         if W.districtFails then error('cannot create') end
+        if W.onCreate then W.onCreate() end
         if W.districtSilent then return end
         table.insert(self.created, { index = index, plot = plotIndex, percent = percent, form = 'CreateIncompleteDistrict' })
         city.districts[index] = true
@@ -151,6 +161,7 @@ local function world(opts)
         if plot ~= nil and plot.CanHaveDistrict == nil then
             plot.owner = (math.max(math.abs(x - 5), math.abs(y - 5)) <= 3) and HERAGOR or -1
             function plot:CanHaveDistrict(index) return index == SPACEPORT_INDEX and W.placeable[self.x .. ',' .. self.y] == true end
+            function plot:GetDistrictType() return self.district or -1 end
         end
         return plot
     end
@@ -293,6 +304,181 @@ test('launch: an existing Spaceport is used and no second one is placed', functi
     check_eq(player.props[K.LAUNCH_CITY], 2, 'the city with the Spaceport finishes the launch')
 end)
 
+-- A Spaceport under construction on the plot (x, y) of the city.
+local function start_spaceport(city, x, y)
+    city.districts[SPACEPORT_INDEX] = 'building'
+    city.districtAt[SPACEPORT_INDEX] = { x, y }
+    local plot = Map.GetPlot(x, y)
+    plot.owner, plot.district = HERAGOR, SPACEPORT_INDEX
+end
+
+local SPACEPORT_CITY = 'TSOD_TALRONDE_HERAGOR_SPACEPORT_CITY'
+local SPACEPORT = 'DISTRICT_SPACEPORT'
+
+local function captured()
+    local lines = {}
+    print = function(text) table.insert(lines, text) end
+    return lines
+end
+
+local function count_of(lines, text)
+    local n = 0
+    for _, line in ipairs(lines) do if line:find(text, 1, true) then n = n + 1 end end
+    return n
+end
+
+test('spaceport: an unfinished one that is the current production is completed by FinishProgress and the satellite is published at once', function()
+    local W = world()
+    W.placeable['6,5'] = true
+    local player = finish_ceremony(W)
+    local queue = player.cities[1].queue
+    start_spaceport(player.cities[1], 6, 5)
+    queue.items = { SPACEPORT, 'UNIT_BUILDER' }
+    turn_start(W)
+    check_eq(queue.finished, 1, 'FinishProgress once')
+    check_eq(#queue.created, 0, 'no district created')
+    check_eq(player.cities[1].districts[SPACEPORT_INDEX], true, 'finished')
+    check_eq(queue.items[1], 'UNIT_BUILDER', 'the next entry takes over')
+    check_eq(player.props['TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT'], SATELLITE, 'published in the same check')
+    check_eq(player.props[K.LAUNCH_CITY], 1, 'in that city')
+    turn_start(W)
+    check_eq(player.props[SPACEPORT_CITY], -1, 'settled')
+    check_eq(queue.finished, 1, 'nothing further')
+end)
+
+test('spaceport: an unfinished one that is not the current production is completed on its own plot, and no second one is placed', function()
+    local W = world()
+    W.placeable['6,5'] = true
+    local player = finish_ceremony(W)
+    local city = player.cities[2]
+    start_spaceport(city, 9, 8)
+    city.queue.items = { 'UNIT_BUILDER', SPACEPORT }
+    turn_start(W)
+    check_eq(city.queue.finished, 0, 'FinishProgress would complete the builder, so it is not called')
+    check_eq(#city.queue.created, 1, 'one call')
+    check_eq(city.queue.created[1].index, SPACEPORT_INDEX, 'the Spaceport')
+    check_eq(city.queue.created[1].plot, Map.GetPlot(9, 8):GetIndex(), 'on the plot it stands on')
+    check_eq(city.queue.created[1].percent, 100, 'complete')
+    check_eq(#player.cities[1].queue.created, 0, 'nothing placed next to the capital')
+    check_eq(W.crashingCalls, nil, 'CreateDistrict is not called')
+    check_eq(player.props[K.LAUNCH_CITY], 2, 'the launch is in that city')
+    check_eq(player.props['TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT'], SATELLITE, 'published in the same check')
+    check_eq(table.concat(city.queue.items, ' '), 'UNIT_BUILDER ' .. SPACEPORT, 'the script leaves the queue alone')
+end)
+
+test('spaceport: the Boss-kill event completes it at once', function()
+    local W = world()
+    W.fire('Events.LoadScreenClose')
+    local player = finish_ceremony(W)
+    start_spaceport(player.cities[2], 9, 8)
+    W.fire('Events.UnitKilledInCombat', 62, 500, HERAGOR, 9)
+    check_eq(player.cities[2].districts[SPACEPORT_INDEX], true, 'finished inside the event')
+    check_eq(player.props['TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT'], SATELLITE, 'published')
+end)
+
+test('spaceport: the capital is preferred among unfinished ones', function()
+    local W = world()
+    local player = finish_ceremony(W)
+    start_spaceport(player.cities[1], 6, 5)
+    start_spaceport(player.cities[2], 9, 8)
+    turn_start(W)
+    check_eq(#player.cities[1].queue.created, 1, 'the capital')
+    check_eq(#player.cities[2].queue.created, 0, 'only one')
+    check_eq(player.props[K.LAUNCH_CITY], 1, 'launch city')
+end)
+
+test('spaceport: a finished one elsewhere means the unfinished one is left alone', function()
+    local W = world()
+    local player = finish_ceremony(W)
+    start_spaceport(player.cities[1], 6, 5)
+    player.cities[1].queue.items = { SPACEPORT }
+    player.cities[2].districts[SPACEPORT_INDEX] = true
+    turn_start(W)
+    check_eq(player.cities[1].queue.finished, 0, 'not finished')
+    check_eq(#player.cities[1].queue.created, 0, 'not created')
+    check_eq(player.props[K.LAUNCH_CITY], 2, 'the finished one')
+end)
+
+test('spaceport: one step per check, each once, then the launch waits for the city to build it; a reload resumes at the next step', function()
+    local W = world()
+    W.finishStuck, W.districtSilent = true, true
+    local lines = captured()
+    local calls = 0
+    W.onCreate = function() calls = calls + 1 end
+    local player = finish_ceremony(W)
+    local city = player.cities[1]
+    start_spaceport(city, 6, 5)
+    city.queue.items = { SPACEPORT }
+    turn_start(W)
+    check_eq(city.queue.finished, 1, 'step 1: FinishProgress')
+    check_eq(calls, 0, 'step 2 waits for the next check')
+    W.load()
+    turn_start(W)
+    check_eq(calls, 1, 'step 2: CreateIncompleteDistrict')
+    check_eq(city.queue.finished, 1, 'step 1 is not repeated')
+    for _ = 1, 4 do turn_start(W) end
+    check_eq(calls, 1, 'step 2 once')
+    check_eq(city.queue.finished, 1, 'step 1 once')
+    check_eq(count_of(lines, 'stays unfinished'), 1, 'reported once')
+    check_eq(player.props['TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT'], '', 'nothing to queue')
+    check_eq(player.props[K.LAUNCH], 1, 'still launching')
+    city.districts[SPACEPORT_INDEX] = true
+    turn_start(W)
+    check_eq(player.props['TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT'], SATELLITE, 'built by the city: published')
+    check_eq(player.props[SPACEPORT_CITY], -1, 'settled')
+    check_eq(W.crashingCalls, nil, 'CreateDistrict is not called')
+end)
+
+test('spaceport: without the plot of the district nothing is created and the values read are logged', function()
+    local W = world()
+    local lines = captured()
+    local player = finish_ceremony(W)
+    start_spaceport(player.cities[1], 6, 5)
+    player.cities[1].districtAt[SPACEPORT_INDEX] = nil
+    turn_start(W)
+    check_eq(#player.cities[1].queue.created, 0, 'nothing created')
+    check_eq(count_of(lines, 'no plot for the district of city 1, location nil,nil'), 1, 'logged')
+    check_eq(count_of(lines, 'stays unfinished'), 1, 'and the launch waits')
+
+    local W2 = world()
+    local player2 = finish_ceremony(W2)
+    start_spaceport(player2.cities[1], 6, 5)
+    Map.GetPlot(6, 5).district = nil
+    turn_start(W2)
+    check_eq(#player2.cities[1].queue.created, 0, 'a plot without the district is not used')
+end)
+
+test('spaceport: each step is logged before the call and its result after it, errors included', function()
+    local W = world()
+    local lines = captured()
+    local player = finish_ceremony(W)
+    start_spaceport(player.cities[1], 6, 5)
+    local before
+    W.onCreate = function() before = lines[#lines] end
+    turn_start(W)
+    check(before ~= nil and before:find('Spaceport step 2 in city 1: CreateIncompleteDistrict at 100 on plot 6,5', 1, true) ~= nil, 'the line before the call')
+    check_eq(count_of(lines, 'Spaceport step 2 returned without error, complete true'), 1, 'the result')
+
+    local W2 = world()
+    local lines2 = captured()
+    W2.districtFails = true
+    local player2 = finish_ceremony(W2)
+    start_spaceport(player2.cities[1], 6, 5)
+    turn_start(W2)
+    check_eq(count_of(lines2, 'cannot create, complete false'), 1, 'the error')
+end)
+
+test('spaceport: one that is lost before it is finished is dropped', function()
+    local W = world()
+    W.districtSilent = true
+    local player = finish_ceremony(W)
+    start_spaceport(player.cities[1], 6, 5)
+    turn_start(W)
+    player.cities[1].districts[SPACEPORT_INDEX] = nil
+    turn_start(W)
+    check_eq(player.props[SPACEPORT_CITY], -1, 'dropped')
+end)
+
 test('launch: the project is finished when it is the current production, and not before', function()
     local W = world()
     W.placeable['6,5'] = true
@@ -365,6 +551,7 @@ end)
 test('launch: a Spaceport under construction publishes nothing until it is built, and a finished one elsewhere wins', function()
     local KEY = 'TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT'
     local W = world()
+    W.districtSilent = true
     W.players[HERAGOR].cities[1].districts[SPACEPORT_INDEX] = 'building'
     local player = finish_ceremony(W)
     turn_start(W)
@@ -376,6 +563,7 @@ test('launch: a Spaceport under construction publishes nothing until it is built
     check_eq(player.props[K.LAUNCH_CITY], 1, 'in that city')
 
     local W2 = world()
+    W2.districtSilent = true
     W2.players[HERAGOR].cities[1].districts[SPACEPORT_INDEX] = 'building'
     local player2 = finish_ceremony(W2)
     turn_start(W2)
