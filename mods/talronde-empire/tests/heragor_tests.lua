@@ -1047,6 +1047,11 @@ end
 
 local function turn_begin(W) W.fire('Events.LocalPlayerTurnBegin') end
 
+local function next_turn(W)
+    W.turn = W.turn + 1
+    turn_begin(W)
+end
+
 test('ui: the project is appended, moved to the head one swap at a time and finished; the other entries keep their order', function()
     local W, queue = launching({ 'UNIT_BUILDER', 'BUILDING_MONUMENT', 'UNIT_SETTLER' })
     turn_begin(W)
@@ -1101,6 +1106,8 @@ test('ui: events before a request takes effect send nothing twice, and a request
     check_eq(#W.requests, 0, 'no retry inside the turn')
     W.ignoreRequests = false
     turn_begin(W)
+    check_eq(#W.requests, 0, 'nor when the turn begins again on the same turn number')
+    next_turn(W)
     check_eq(#W.requests, 1, 'the next turn sends it again')
     W.apply()
     for _ = 1, 3 do W.fire('Events.GameCoreEventPublishComplete') end
@@ -1109,7 +1116,7 @@ test('ui: events before a request takes effect send nothing twice, and a request
     W.apply()
     check_eq(#W.requests, 0, 'a swap without effect is not repeated inside the turn')
     W.ignoreRequests = false
-    turn_begin(W)
+    next_turn(W)
     check_eq(W.requests[1].mode, SWAP, 'and is repeated next turn, with no second append')
     W.settle()
     check_eq(table.concat(queue.items, ' '), SATELLITE .. ' UNIT_BUILDER', 'the queue')
@@ -1133,7 +1140,46 @@ test('ui: a project that is already queued is only moved, or only finished', fun
     check_eq(#W2.requests, 0, 'the finished project is not queued again in the same turn')
     W2.players[HERAGOR].cities[1].queue.items = { SATELLITE }
     turn_begin(W2)
+    check_eq(#W2.operations, 0, 'the turn begins again on the same turn number: nothing')
+    next_turn(W2)
     check_eq(#W2.operations, 1, 'still at the head next turn: asked again')
+end)
+
+-- Test-log round 10: a popup held the event queue, 24 end-turn requests gave 24 LocalPlayerTurnBegin events that arrived together and the queue grew to 24.
+test('ui: turn-begin events that arrive together before a request is applied add the project once', function()
+    local W, queue = launching({ 'UNIT_BUILDER' })
+    for _ = 1, 24 do
+        turn_begin(W)
+        W.fire('Events.GameCoreEventPublishComplete')
+    end
+    check_eq(#W.requests, 1, 'one request from 24 turn-begin events')
+    check_eq(W.requests[1].mode, APPEND, 'the append')
+    W.apply()
+    for _ = 1, 24 do turn_begin(W) end
+    check_eq(#W.requests, 1, 'one swap from 24 more')
+    check_eq(W.requests[1].mode, SWAP, 'a swap, no second append')
+    W.settle()
+    for _ = 1, 24 do turn_begin(W) end
+    check_eq(table.concat(queue.items, ' '), SATELLITE .. ' UNIT_BUILDER', 'one copy in the queue')
+    check_eq(#W.operations, 1, 'one finish request')
+    table.remove(queue.items, 1)          -- Gameplay finishes it; the completion count is not readable here yet
+    W.operations = {}
+    for _ = 1, 24 do turn_begin(W) end
+    check_eq(#W.requests + #W.operations, 0, 'nothing after the finish on the same turn')
+end)
+
+test('ui: a queued project is found behind more entries than the panel shows, and is moved instead of added', function()
+    local items = {}
+    for i = 1, 9 do items[i] = 'UNIT_' .. i end
+    items[10] = SATELLITE
+    local W, queue = launching(items)
+    turn_begin(W)
+    check_eq(#W.requests, 1, 'one request')
+    check_eq(W.requests[1].mode, SWAP, 'a swap')
+    check_eq(W.requests[1].source, 9, 'from its slot')
+    W.settle()
+    check_eq(queue.items[1], SATELLITE, 'at the head')
+    check_eq(#queue.items, 10, 'no entry added')
 end)
 
 test('ui: nothing for another leader, an AI Heragor, before or after the launch, or while the city cannot take the project', function()
@@ -1167,7 +1213,7 @@ test('ui: a failing check is logged once per turn and does not raise', function(
     turn_begin(W)
     for _ = 1, 3 do W.fire('Events.GameCoreEventPublishComplete') end
     check_eq(failures(), 1, 'once in the turn')
-    turn_begin(W)
+    next_turn(W)
     check_eq(failures(), 2, 'again in the next')
 end)
 

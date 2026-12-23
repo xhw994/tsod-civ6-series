@@ -8,11 +8,9 @@ local KEY_PROJECT = 'TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT'         -- '' while t
 local EVENT_FINISH = 'TSOD_TALRONDE_HERAGOR_FINISH_LAUNCH'
 local QUEUE_LIMIT = 7          -- entries behind the current production
 
--- One request of each kind per turn; one that did not take effect is sent again next turn.
-local m_Added = false
-local m_MovedFrom = nil
-local m_Asked = false
-local m_Failed = false         -- the check runs after every event batch, so a failure is logged once per turn
+-- The game turn each request was last sent on. Behind a popup the end-turn requests pile up LocalPlayerTurnBegin events that arrive in one go, before any
+-- build request is applied and while the queue still reads as before. Only a later game turn shows that a request left no trace.
+local m_SentOn = {}
 
 -- The engine reads the printed line as a format string, so every '%' is doubled.
 local function Log(text)
@@ -43,9 +41,18 @@ local function Pending()
     return playerID, city, project
 end
 
--- The queue slot of the project behind the current production, or nil.
+local function FirstThisTurn(key)
+    local turn = Game.GetCurrentGameTurn()
+    if m_SentOn[key] == turn then
+        return false
+    end
+    m_SentOn[key] = turn
+    return true
+end
+
+-- The queue slot of the project behind the current production, or nil. The engine accepts more entries than the panel does, so the whole queue is read.
 local function QueueSlot(queue, project)
-    for slot = 1, QUEUE_LIMIT do
+    for slot = 1, math.max(QUEUE_LIMIT, queue:GetSize() - 1) do
         local entry = queue:GetAt(slot)
         if entry ~= nil and entry.Directive == CityProductionDirectives.PROJECT then
             local row = GameInfo.Projects[entry.ProjectType]
@@ -82,24 +89,22 @@ local function Advance()
     if playerID == nil then
         return
     end
-    local queue = city:GetBuildQueue()
+    local queue, id = city:GetBuildQueue(), city:GetID()
     if queue:GetCurrentProductionTypeHash() == project.Hash then
-        m_Added = true
-        if not m_Asked then
-            m_Asked = true
+        FirstThisTurn('add ' .. id)       -- a read from before the finish was applied must not add it again
+        if FirstThisTurn('finish ' .. id) then
             UI.RequestPlayerOperation(playerID, PlayerOperations.EXECUTE_SCRIPT, { OnStart = EVENT_FINISH })
-            Log('asked Gameplay to finish ' .. project.ProjectType .. ' in city ' .. city:GetID())
+            Log('asked Gameplay to finish ' .. project.ProjectType .. ' in city ' .. id)
         end
         return
     end
+    -- A queued project is only moved; it is added when the queue holds none.
     local slot = QueueSlot(queue, project)
     if slot == nil then
-        if not m_Added then
-            m_Added = true
+        if FirstThisTurn('add ' .. id) then
             AddProject(city, queue, project)
         end
-    elseif slot ~= m_MovedFrom then
-        m_MovedFrom = slot
+    elseif FirstThisTurn('swap ' .. id .. ' ' .. slot) then
         local parameters = {}
         parameters[CityOperationTypes.PARAM_QUEUE_SOURCE_LOCATION] = slot
         parameters[CityOperationTypes.PARAM_QUEUE_DESTINATION_LOCATION] = slot - 1
@@ -108,20 +113,15 @@ local function Advance()
     end
 end
 
+-- The check runs after every event batch, so a failure is logged once per turn.
 local function Check()
     local ok, err = pcall(Advance)
-    if not ok and not m_Failed then
-        m_Failed = true
+    if not ok and FirstThisTurn('failed') then
         Log('failed: ' .. tostring(err))
     end
 end
 
-local function OnLocalPlayerTurnBegin()
-    m_Added, m_MovedFrom, m_Asked, m_Failed = false, nil, false, false
-    Check()
-end
-
-Events.LocalPlayerTurnBegin.Add(OnLocalPlayerTurnBegin)
+Events.LocalPlayerTurnBegin.Add(Check)
 Events.CityProductionQueueChanged.Add(Check)
 -- Raised after each series of gamecore events: the launch can start in the middle of a turn, and a property change raises no event of its own.
 Events.GameCoreEventPublishComplete.Add(Check)
