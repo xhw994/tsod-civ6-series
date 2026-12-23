@@ -158,15 +158,25 @@ function CMD.settle()
 end
 
 -- Population and food of one city (id, else the capital) with its current production and Spaceport state.
+-- Several city getters exist only in the UI state (GetTurnsUntilStarvation among them), so each one is read on its own.
+local function try(f)
+    local ok, value = pcall(f)
+    if ok then return value end
+    return nil
+end
+
 function CMD.city()
     local c = cityOf(P.a, P.id)
     if c == nil then return false, "no such city" end
     local g = c:GetGrowth()
-    local has, done = districtState(c, "DISTRICT_SPACEPORT")
-    local now, row = building(c), GameInfo.Districts["DISTRICT_SPACEPORT"]
-    emit("city", "a", P.a, "turn", turnNow(), "id", c:GetID(), "x", c:GetX(), "y", c:GetY(), "pop", c:GetPopulation(), "surplus", g:GetFoodSurplus(), "starveIn", g:GetTurnsUntilStarvation(),
-        "food", c:GetYield(YieldTypes.FOOD), "production", c:GetYield(YieldTypes.PRODUCTION), "building", now,
-        "spaceport", has, "spaceportDone", done, "spaceportCurrent", now == "DISTRICT_SPACEPORT" or now == row.Index or now == row.Hash)
+    local has = try(function() return (districtState(c, "DISTRICT_SPACEPORT")) end)
+    local done = try(function() local _, d = districtState(c, "DISTRICT_SPACEPORT"); return d end)
+    local now, row = try(function() return building(c) end), GameInfo.Districts["DISTRICT_SPACEPORT"]
+    emit("city", "a", P.a, "turn", turnNow(), "id", c:GetID(), "x", c:GetX(), "y", c:GetY(), "pop", c:GetPopulation(),
+        "surplus", try(function() return g:GetFoodSurplus() end), "starveIn", try(function() return g:GetTurnsUntilStarvation() end),
+        "food", try(function() return c:GetYield(YieldTypes.FOOD) end), "production", try(function() return c:GetYield(YieldTypes.PRODUCTION) end),
+        "building", now, "spaceport", has, "spaceportDone", done,
+        "spaceportCurrent", now ~= nil and (now == "DISTRICT_SPACEPORT" or now == row.Index or now == row.Hash))
 end
 
 function CMD.pprop()
