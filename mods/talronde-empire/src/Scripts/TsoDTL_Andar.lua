@@ -1,9 +1,10 @@
 -- Talronde Andar (Gameplay): the script half of the leader ability "Power of Credibility" (docs/master-plan.md section 8.1, docs/impl-plan.md section 4.3 WP5).
 -- 1. Keep-fee bonus: writes KEEP_ITEM_PLUS and KEEP_CAP_PLUS on Andar's player; Scripts/TsoDTL_Mithril.lua reads them (the fee formula lives only there).
 -- 2. Diplomatic visibility: +1 on every civilization that hosts one of Andar's branches (the registry is Mithril's, read here).
--- 3. Lending: finds native "one-time Gold for Gold per turn" deals Andar gives, keeps them in a ledger, pays the credit spread each turn, and when a debtor
---    declares war inside the term starts the full recovery: a strength ability on Andar's combat units and a penalty ability on the debtor's, the plot marks
---    that confine both to fights between the two (section "full recovery" below), and plunder payouts from the debtor's land.
+-- 3. Lending: records in a ledger the native "one-time Gold for Gold per turn" deals Andar gives, when they are enacted (section "reading deals" below), pays
+--    the credit spread each turn, and when a debtor declares war inside the term starts the full recovery: a strength ability on Andar's combat units and a
+--    penalty ability on the debtor's, the plot marks that confine both to fights between the two (section "full recovery" below), and plunder payouts from the
+--    debtor's land.
 -- Data side (purchase of districts, the ability's strength, agenda, AI lists) is in Core/TsoDTL_Andar.sql. State is in player properties, so a load only repeats idempotent steps.
 
 local LEADER = 'LEADER_TSOD_TALRONDE_ANDAR'
@@ -139,6 +140,8 @@ function Andar.SaveLedger(player, list)
 end
 
 -- ---------------------------------------------------------------- reading deals
+-- The active deals keep only the debtor's per-turn Gold: the one-time Gold of an enacted deal is not in them. The principal is readable only in the working deal
+-- while DiplomacyDealEnacted runs, so an entry opens from that event and lives as long as its per-turn payment is in the active deals.
 
 -- Sum of the gold items one player gives in a deal, split into the one-time part (duration 0) and the per-turn part.
 -- Returns once, per, duration, mixed: mixed is true when the per-turn items disagree about the duration.
@@ -176,8 +179,8 @@ local function EnactedTurnOf(deal, fromID)
     return nil
 end
 
--- A deal is a loan when Andar gives a one-time amount of Gold and no Gold per turn, and the other side gives Gold per turn and no larger one-time amount.
--- Returns { debtor, enacted, term, principal, perTurn } or nil.
+-- A working deal is a loan when Andar gives a one-time amount of Gold and no Gold per turn, and the other side gives Gold per turn and a smaller one-time amount.
+-- Returns { debtor, term, principal, perTurn } or nil.
 function Andar.LoanOf(deal, andarID, otherID)
     local onceA, perA = GoldOf(deal, andarID)
     local onceB, perB, termB, mixedB = GoldOf(deal, otherID)
@@ -188,36 +191,84 @@ function Andar.LoanOf(deal, andarID, otherID)
     if principal <= 0 then
         return nil
     end
-    local enacted = EnactedTurnOf(deal, otherID)
-    if enacted == nil then
-        return nil
-    end
-    return { debtor = otherID, enacted = enacted, term = termB, principal = principal, perTurn = perB }
+    return { debtor = otherID, term = termB, principal = principal, perTurn = perB }
 end
 
--- Every loan Andar has outstanding with a living major player. A call that raises is treated as "no deals readable".
-function Andar.ReadLoans(andarID)
-    local loans = {}
+-- The per-turn payments one player owes Andar in the active deals, one per deal: { debtor, enacted, term, perTurn }.
+function Andar.Repayments(andarID, otherID)
+    local list = {}
+    for _, deal in ipairs(DealManager.GetPlayerDeals(andarID, otherID) or {}) do
+        local _, perA = GoldOf(deal, andarID)
+        local _, perB, termB, mixedB = GoldOf(deal, otherID)
+        local enacted = EnactedTurnOf(deal, otherID)
+        if perA == 0 and perB > 0 and not mixedB and enacted ~= nil then
+            table.insert(list, { debtor = otherID, enacted = enacted, term = termB, perTurn = perB })
+        end
+    end
+    return list
+end
+
+-- The payments of every living major player to Andar, by debtor. A call that raises is treated as "no deals readable".
+function Andar.ReadRepayments(andarID)
+    local byDebtor = {}
     for _, other in ipairs(PlayerManager.GetAliveMajors()) do
         local otherID = other:GetID()
         if otherID ~= andarID then
-            local ok, deals = pcall(DealManager.GetPlayerDeals, andarID, otherID)
+            local ok, list = pcall(Andar.Repayments, andarID, otherID)
             if not ok then
-                return nil, tostring(deals)
+                return nil, tostring(list)
             end
-            if deals ~= nil then
-                for _, deal in ipairs(deals) do
-                    local okLoan, loan = pcall(Andar.LoanOf, deal, andarID, otherID)
-                    if okLoan and loan ~= nil then
+            byDebtor[otherID] = list
+        end
+    end
+    return byDebtor
+end
+
+-- Removes from the payments the one that belongs to the entry; true when there was one.
+local function Claim(payments, entry)
+    for i, payment in ipairs(payments or {}) do
+        if payment.debtor == entry.debtor and payment.enacted == entry.enacted and payment.term == entry.term and payment.perTurn == entry.perTurn then
+            table.remove(payments, i)
+            return true
+        end
+    end
+    return false
+end
+
+-- The distinct loans the four slots of the two players' working deal read as, and the gold of every slot that has any (for the log): which slot holds the deal
+-- depends on who sent it last.
+local function WorkingLoans(andarID, otherID)
+    local directions = { DealDirection and DealDirection.OUTGOING or 0, DealDirection and DealDirection.INCOMING or 1 }
+    local loans, seen, notes = {}, {}, {}
+    for _, direction in ipairs(directions) do
+        for _, pair in ipairs({ { andarID, otherID }, { otherID, andarID } }) do
+            local slot = tostring(direction) .. ':' .. pair[1] .. '-' .. pair[2]
+            local ok, err = pcall(function()
+                local deal = DealManager.GetWorkingDeal(direction, pair[1], pair[2])
+                if deal == nil then
+                    return
+                end
+                local onceA, perA = GoldOf(deal, andarID)
+                local onceB, perB, termB = GoldOf(deal, otherID)
+                if onceA == 0 and perA == 0 and onceB == 0 and perB == 0 then
+                    return
+                end
+                table.insert(notes, slot .. ' gives ' .. onceA .. ' and ' .. perA .. '/turn, gets ' .. onceB .. ' and ' .. perB .. '/turn for ' .. termB)
+                local loan = Andar.LoanOf(deal, andarID, otherID)
+                if loan ~= nil then
+                    local key = loan.principal .. ',' .. loan.perTurn .. ',' .. loan.term
+                    if not seen[key] then
+                        seen[key] = true
                         table.insert(loans, loan)
-                    elseif not okLoan then
-                        return nil, tostring(loan)
                     end
                 end
+            end)
+            if not ok then
+                table.insert(notes, slot .. ' not readable: ' .. tostring(err))
             end
         end
     end
-    return loans
+    return loans, #notes > 0 and table.concat(notes, '; ') or 'no gold'
 end
 
 -- The part of the principal that earns spread: the per-turn payment counts only up to REPAY_SHARE of the debtor's gross income.
@@ -237,11 +288,6 @@ end
 local function DeclaredBy(player, otherID)
     local value = player:GetProperty(KEY_WAR_BY .. otherID)
     return tonumber(value)
-end
-
-local function SameLoan(entry, loan)
-    return entry.debtor == loan.debtor and entry.enacted == loan.enacted and entry.term == loan.term
-        and entry.principal == loan.principal and entry.perTurn == loan.perTurn
 end
 
 -- ---------------------------------------------------------------- default and recovery
@@ -487,49 +533,88 @@ end
 
 -- ---------------------------------------------------------------- turn work
 
--- Matches the loans now in the active deals against the ledger. Returns the new ledger and the entries that ran out their term in this call.
-function Andar.Reconcile(playerID, turn)
+-- Opens the entry of the deal just enacted between Andar and the other player: the working deal reads as a loan and its payment is one no entry holds yet, so
+-- a second call for the same deal adds nothing. The log line keeps what the engine showed, for deals this does not recognise.
+function Andar.Record(andarID, otherID)
+    local player = Players[andarID]
+    local turn = Game.GetCurrentGameTurn()
+    local ok, payments = pcall(Andar.Repayments, andarID, otherID)
+    if not ok then
+        Log('active deals with player ' .. otherID .. ' not readable: ' .. tostring(payments))
+        return false
+    end
+    local ledger = Andar.LoadLedger(player)
+    for _, entry in ipairs(ledger) do
+        Claim(payments, entry)
+    end
+    local open = {}
+    for _, payment in ipairs(payments) do
+        table.insert(open, payment.perTurn .. ' per turn for ' .. payment.term .. ' from turn ' .. payment.enacted)
+    end
+    local loans, seen = WorkingLoans(andarID, otherID)
+    Log('deal enacted with player ' .. otherID .. ' on turn ' .. turn .. ': payments without a loan [' .. table.concat(open, ', ') .. ']; working deal ' .. seen)
+    for _, loan in ipairs(loans) do
+        local found = nil
+        for _, payment in ipairs(payments) do
+            if payment.perTurn == loan.perTurn and payment.term == loan.term and turn - payment.enacted <= 1
+                and (found == nil or payment.enacted > found.enacted) then
+                found = payment
+            end
+        end
+        if found ~= nil and #ledger < MAX_DEBTS then
+            local entry = { debtor = otherID, enacted = found.enacted, term = loan.term, principal = loan.principal,
+                            eligible = Andar.EligiblePrincipal(loan), perTurn = loan.perTurn, state = STATE_OPEN, pool = 0, slice = 0 }
+            table.insert(ledger, entry)
+            Andar.SaveLedger(player, ledger)
+            Log('new loan to player ' .. entry.debtor .. ': principal ' .. entry.principal .. ', ' .. entry.perTurn .. ' per turn for '
+                .. entry.term .. ' turns from turn ' .. entry.enacted .. ', spread on ' .. entry.eligible)
+            return true
+        end
+    end
+    if #loans > 0 then
+        Log('the working deal with player ' .. otherID .. ' reads as a loan but no payment without a loan matches it, nothing recorded')
+    end
+    return false
+end
+
+-- Checks the ledger against the payments in the active deals: an open loan lives as long as its payment does, and none is added here. settle is true at a turn
+-- start or a load; a scan in between keeps a loan at the end of its term for the last spread payment. Returns the new ledger, the entries that ran out, readable.
+function Andar.Reconcile(playerID, turn, settle)
     local player = Players[playerID]
     local ledger = Andar.LoadLedger(player)
-    local loans, err = Andar.ReadLoans(playerID)
-    if loans == nil then
+    local payments, err = Andar.ReadRepayments(playerID)
+    if payments == nil then
         Log('active deals not readable: ' .. tostring(err))
         return ledger, {}, false
     end
     local kept, expired = {}, {}
     for _, entry in ipairs(ledger) do
-        if entry.state == STATE_DEFAULT then
+        local paying = Claim(payments[entry.debtor], entry)
+        if entry.state == STATE_DEFAULT or paying then
             table.insert(kept, entry)
-        else
-            local found = nil
-            for i, loan in ipairs(loans) do
-                if SameLoan(entry, loan) then
-                    found = i
-                    break
-                end
-            end
-            if found ~= nil then
-                table.remove(loans, found)
-                table.insert(kept, entry)
-            elseif RemainingTurns(entry, turn) <= 0 then
+        elseif RemainingTurns(entry, turn) <= 0 then
+            if settle then
                 table.insert(expired, entry)
                 Log('loan to player ' .. entry.debtor .. ' enacted turn ' .. entry.enacted .. ' ran out its term, written off')
-            elseif AtWar(playerID, entry.debtor) and DeclaredBy(player, entry.debtor) ~= playerID then
-                MarkDefault(entry, turn)
-                table.insert(kept, entry)
-                Log('loan to player ' .. entry.debtor .. ' ended by war inside the term: default, pool ' .. entry.pool)
             else
-                Log('loan to player ' .. entry.debtor .. ' enacted turn ' .. entry.enacted .. ' ended before its term, written off')
+                table.insert(kept, entry)
             end
+        elseif AtWar(playerID, entry.debtor) and DeclaredBy(player, entry.debtor) ~= playerID then
+            MarkDefault(entry, turn)
+            table.insert(kept, entry)
+            Log('loan to player ' .. entry.debtor .. ' ended by war inside the term: default, pool ' .. entry.pool)
+        else
+            Log('loan to player ' .. entry.debtor .. ' enacted turn ' .. entry.enacted .. ' ended before its term (' .. RemainingTurns(entry, turn)
+                .. ' turns left), written off')
         end
     end
-    for _, loan in ipairs(loans) do
-        if #kept < MAX_DEBTS then
-            local entry = { debtor = loan.debtor, enacted = loan.enacted, term = loan.term, principal = loan.principal,
-                            eligible = Andar.EligiblePrincipal(loan), perTurn = loan.perTurn, state = STATE_OPEN, pool = 0, slice = 0 }
-            table.insert(kept, entry)
-            Log('new loan to player ' .. entry.debtor .. ': principal ' .. entry.principal .. ', ' .. entry.perTurn .. ' per turn for '
-                .. entry.term .. ' turns from turn ' .. entry.enacted .. ', spread on ' .. entry.eligible)
+    if settle then
+        for debtor, list in pairs(payments) do
+            for _, payment in ipairs(list) do
+                if turn - payment.enacted <= 1 then
+                    Log('player ' .. debtor .. ' pays ' .. payment.perTurn .. ' per turn from turn ' .. payment.enacted .. ' with no loan in the ledger')
+                end
+            end
         end
     end
     -- A default is collected until the war with that debtor is over.
@@ -545,7 +630,7 @@ function Andar.Reconcile(playerID, turn)
     return still, expired, true
 end
 
--- One spread tick per turn for every loan that was open at the start of this turn and every loan whose term ended in it.
+-- One spread tick per turn of the term, from the turn after the deal: every open loan and every loan whose term ended in this turn.
 function Andar.PaySpread(player, ledger, expired, turn)
     if GetNum(player, KEY_SPREAD_TURN) == turn then
         return 0
@@ -553,7 +638,7 @@ function Andar.PaySpread(player, ledger, expired, turn)
     player:SetProperty(KEY_SPREAD_TURN, turn)
     local milli = 0
     local function add(entry)
-        if entry.enacted < turn and entry.term > 0 then
+        if entry.enacted < turn and turn <= entry.enacted + entry.term then
             milli = milli + math.floor(ANDAR_INTEREST * entry.eligible * FEE_SCALE / entry.term)
         end
     end
@@ -629,11 +714,11 @@ function Andar.WriteKeepBonus(playerID)
     SetIfChanged(player, KEY_CAP_PLUS, ANDAR_CAP_PLUS)
 end
 
--- Runs the ledger: reads the deals, closes and opens entries, pays the spread once per turn, and brings the ability in line.
+-- Runs the ledger: checks it against the deals, closes entries, pays the spread once per turn (withSpread: a turn start or a load), brings the ability in line.
 function Andar.ProcessLedger(playerID, withSpread)
     local player = Players[playerID]
     local turn = Game.GetCurrentGameTurn()
-    local ledger, expired, readable = Andar.Reconcile(playerID, turn)
+    local ledger, expired, readable = Andar.Reconcile(playerID, turn, withSpread)
     if readable then
         Andar.SaveLedger(player, ledger)
         if withSpread then
@@ -783,11 +868,25 @@ local function OnCityTransfered()
     Guarded('city changed hands', Andar.SyncForeclosure)
 end
 
--- A deal enacted or expired can change the ledger; the events carry no parameters, so every Andar scans the active deals again (no spread payment).
-local function OnDealChanged()
+-- A deal enacted or expired can change the ledger: every Andar checks it against the active deals again (no spread payment).
+local function ScanLedgers()
     for _, id in ipairs(AndarIDs()) do
         Guarded('deal scan', Andar.ProcessLedger, id, false)
     end
+end
+
+-- The event gives the two parties, in either order.
+local function OnDealEnacted(firstID, secondID)
+    if type(firstID) ~= 'number' or type(secondID) ~= 'number' then
+        Log('deal enacted without two player ids: ' .. tostring(firstID) .. ', ' .. tostring(secondID))
+    else
+        for _, pair in ipairs({ { firstID, secondID }, { secondID, firstID } }) do
+            if IsAndar(pair[1]) then
+                Guarded('loan record', Andar.Record, pair[1], pair[2])
+            end
+        end
+    end
+    ScanLedgers()
 end
 
 local function OnDeclareWar(firstID, secondID)
@@ -820,8 +919,8 @@ end
 
 Register(GameEvents, 'PlayerTurnStarted', OnPlayerTurnStarted)
 Register(GameEvents, 'OnPillage', OnPillage)
-Register(Events, 'DiplomacyDealEnacted', OnDealChanged)
-Register(Events, 'DiplomacyDealExpired', OnDealChanged)
+Register(Events, 'DiplomacyDealEnacted', OnDealEnacted)
+Register(Events, 'DiplomacyDealExpired', ScanLedgers)
 Register(Events, 'DiplomacyDeclareWar', OnDeclareWar)
 Register(Events, 'DiplomacyMakePeace', OnMakePeace)
 Register(Events, 'UnitAddedToMap', OnUnitAdded)

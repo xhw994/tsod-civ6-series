@@ -1,7 +1,8 @@
 -- Tests for src/Scripts/TsoDTL_Andar.lua (loan recognition, ledger, credit spread, default and full recovery, keep-fee bonus, visibility) against the stub engine,
 -- and for the data of Core/TsoDTL_Andar.sql and the Compat files (T40, T41, T13 stub part).
--- The stubs extend tests/stub_engine.lua locally: treasury, diplomacy, units with abilities, districts, the deal manager. They prove the script logic only:
--- whether the engine fires an event, keeps the one-time gold item in the active deal, or lets the ability change a combat result needs Lua.log from a game (X11, T42).
+-- The stubs extend tests/stub_engine.lua locally: treasury, diplomacy, units with abilities, districts, the deal manager. The deal manager follows the engine as
+-- seen in a game: the active deals keep the per-turn items only, the working deal holds both sides, the deal event carries the two players. They prove the script
+-- logic only: what the engine does (events, the working deal of an AI deal, the turn a payment leaves, the ability in a combat) needs Lua.log from a game.
 
 local Stub = require('stub_engine')
 
@@ -33,7 +34,11 @@ end
 local function world(opts)
     opts = opts or {}
     local W = Stub.reset({ turn = 10 })
-    print = function(...) if os.getenv('ANDAR_TEST_LOG') then real_print(...) end end
+    W.logs = {}
+    print = function(...)
+        table.insert(W.logs, table.concat({ ... }, ' '))
+        if os.getenv('ANDAR_TEST_LOG') then real_print(...) end
+    end
     GameInfo.Units = Stub.info_table({
         { UnitType = WARRIOR, Combat = 20, RangedCombat = 0, Bombard = 0 },
         { UnitType = ARCHER, Combat = 15, RangedCombat = 25, Bombard = 0 },
@@ -67,11 +72,16 @@ local function world(opts)
     end
     DealItemTypes = { GOLD = 'GOLD', RESOURCES = 'RESOURCES' }
     DealItemSubTypes = { NONE = 'NONE' }
-    W.deals = {}
+    DealDirection = { OUTGOING = 0, INCOMING = 1 }
+    W.deals, W.working = {}, {}                                  -- active deals by pair, working deals by 'direction:a-b'
     DealManager = {
         GetPlayerDeals = function(a, b)
             if W.dealsFail then error('deal manager unavailable') end
             return W.deals[math.min(a, b) .. ':' .. math.max(a, b)]
+        end,
+        GetWorkingDeal = function(direction, a, b)
+            if W.workingFail then error('no working deal') end
+            return W.working[direction .. ':' .. a .. '-' .. b]
         end,
     }
     local source = read('src/Scripts/TsoDTL_Andar.lua')
@@ -151,17 +161,54 @@ local function make_deal(items)
     return deal
 end
 
-local function put_deals(W, a, b, ...)
-    local list = { ... }
-    W.deals[math.min(a, b) .. ':' .. math.max(a, b)] = #list > 0 and list or nil
+local function pair_key(a, b) return math.min(a, b) .. ':' .. math.max(a, b) end
+
+-- Every payment between the two is gone from the active deals.
+local function cancel(W, a, b) W.deals[pair_key(a, b)] = nil end
+
+-- The items of a loan: Andar (player 0) gives principal at once, the debtor pays perTurn for term turns.
+local function loan(debtor, principal, perTurn, term)
+    return { { from = 0, amount = principal, duration = 0 }, { from = debtor, amount = perTurn, duration = term } }
 end
 
--- A loan deal: Andar (player 0) gives principal at once, the debtor pays perTurn for term turns.
-local function loan_deal(debtor, principal, perTurn, term, enacted)
-    return make_deal({
-        { from = 0, amount = principal, duration = 0, enacted = enacted },
-        { from = debtor, amount = perTurn, duration = term, enacted = enacted },
-    })
+local ALL_SLOTS = { { 0, false }, { 0, true }, { 1, false }, { 1, true } }     -- direction, players swapped
+
+-- The engine enacts a deal between a and b: the working deal holds every item, the active deals only the per-turn ones, enacted on this turn, and the event
+-- fires with the two players. opts: slots (of ALL_SLOTS, default all), noEvent, args (the event arguments instead of a, b).
+local function enact(W, a, b, items, opts)
+    opts = opts or {}
+    local working, payments = {}, {}
+    for _, spec in ipairs(items) do
+        table.insert(working, { from = spec.from, amount = spec.amount, duration = spec.duration, kind = spec.kind, enacted = -1 })
+        if spec.duration > 0 then
+            table.insert(payments, { from = spec.from, amount = spec.amount, duration = spec.duration, kind = spec.kind, enacted = W.turn })
+        end
+    end
+    for _, direction in ipairs({ 0, 1 }) do
+        W.working[direction .. ':' .. a .. '-' .. b], W.working[direction .. ':' .. b .. '-' .. a] = nil, nil
+    end
+    for _, slot in ipairs(opts.slots or ALL_SLOTS) do
+        local x, y = a, b
+        if slot[2] then x, y = b, a end
+        W.working[slot[1] .. ':' .. x .. '-' .. y] = make_deal(working)
+    end
+    if #payments > 0 then
+        local list = W.deals[pair_key(a, b)] or {}
+        table.insert(list, make_deal(payments))
+        W.deals[pair_key(a, b)] = list
+    end
+    if not opts.noEvent then
+        local args = opts.args or { a, b }
+        W.fire('Events.DiplomacyDealEnacted', args[1], args[2])
+    end
+end
+
+local function logged(W, text)
+    local n = 0
+    for _, line in ipairs(W.logs) do
+        if line:find(text, 1, true) then n = n + 1 end
+    end
+    return n
 end
 
 -- Andar (0), debtor (1), third player (2), all major. Andar has a warrior, an archer and a settler.
@@ -189,14 +236,11 @@ local function num(object, key)
 end
 
 -- Loan 300 at 15 per turn for 30 turns, enacted at turn 10; the standard case of the balance model (balance-analysis section 4.7).
-local function standard_loan(W)
-    put_deals(W, 0, 1, loan_deal(1, 300, 15, 30, 10))
-    W.fire('Events.DiplomacyDealEnacted')
-end
+local function standard_loan(W) enact(W, 0, 1, loan(1, 300, 15, 30)) end
 
 -- ---------------------------------------------------------------- recognition
 
-test('loan: a one-time gift of Gold for Gold per turn is recognised from the deal event and the fields are read', function()
+test('loan: a one-time gift of Gold for Gold per turn is read from the working deal when the deal is enacted', function()
     local W, andar = standard()
     standard_loan(W)
     local list = ledger(W, andar)
@@ -206,71 +250,136 @@ test('loan: a one-time gift of Gold for Gold per turn is recognised from the dea
     check_eq(e.principal, 300, 'principal')
     check_eq(e.perTurn, 15, 'per turn')
     check_eq(e.term, 30, 'term')
-    check_eq(e.enacted, 10, 'enacted turn')
+    check_eq(e.enacted, 10, 'enacted turn, from the active payment')
     check_eq(e.state, 0, 'open')
     check_eq(num(andar, K.DEBTS), 1, 'count property the ledger window reads')
+    check_eq(logged(W, 'new loan to player 1: principal 300'), 1, 'logged once')
 end)
 
-test('loan: the deal scan also runs at the turn start when the event never came', function()
+test('loan: rescans keep the entry and its principal although the active deals hold the payment only', function()
     local W, andar = standard()
-    put_deals(W, 0, 1, loan_deal(1, 300, 15, 30, 10))
+    standard_loan(W)
+    local text = W.Andar.Encode(ledger(W, andar)[1])
     turn(W, 11)
-    check_eq(#ledger(W, andar), 1, 'found at the turn start')
+    W.fire('Events.DiplomacyDealExpired', 0, 2)
+    W.fire('Events.LoadScreenClose')
+    turn(W, 12)
+    check_eq(#ledger(W, andar), 1, 'one entry')
+    check_eq(W.Andar.Encode(ledger(W, andar)[1]), text, 'unchanged')
+    check_eq(logged(W, 'new loan'), 1, 'recorded once')
+    check_eq(logged(W, 'written off'), 0, 'nothing written off')
+end)
+
+test('loan: without the deal event the principal is unknown: the turn scan records nothing and says so', function()
+    local W, andar = standard()
+    enact(W, 0, 1, loan(1, 300, 15, 30), { noEvent = true })
+    turn(W, 11)
+    check_eq(#ledger(W, andar), 0, 'no entry')
+    check_eq(logged(W, 'player 1 pays 15 per turn from turn 10 with no loan in the ledger'), 1, 'observable')
+    turn(W, 13)
+    check_eq(logged(W, 'with no loan in the ledger'), 1, 'an old payment is not reported again')
 end)
 
 test('loan: deals that are not loans are ignored', function()
     local W, andar = standard()
     -- the debtor gives the lump sum and Andar the per-turn payments: Andar is the borrower
-    put_deals(W, 0, 1, make_deal({ { from = 1, amount = 300, duration = 0, enacted = 10 }, { from = 0, amount = 15, duration = 30, enacted = 10 } }))
+    enact(W, 0, 1, { { from = 1, amount = 300, duration = 0 }, { from = 0, amount = 15, duration = 30 } })
     -- Gold per turn both ways
-    put_deals(W, 0, 2, make_deal({ { from = 0, amount = 5, duration = 30, enacted = 10 }, { from = 2, amount = 5, duration = 30, enacted = 10 } }))
-    W.fire('Events.DiplomacyDealEnacted')
+    enact(W, 0, 2, { { from = 0, amount = 5, duration = 30 }, { from = 2, amount = 5, duration = 30 } })
     check_eq(#ledger(W, andar), 0, 'borrowing and swaps are no loans')
-    -- no lump sum at all
-    put_deals(W, 0, 1, make_deal({ { from = 1, amount = 15, duration = 30, enacted = 10 } }))
-    -- a gift without payments
-    put_deals(W, 0, 2, make_deal({ { from = 0, amount = 100, duration = 0, enacted = 10 } }))
-    W.fire('Events.DiplomacyDealEnacted')
+    -- payments without a lump sum, a lump sum without payments
+    enact(W, 0, 1, { { from = 1, amount = 15, duration = 30 } })
+    enact(W, 0, 2, { { from = 0, amount = 100, duration = 0 } })
     check_eq(#ledger(W, andar), 0, 'payments without a lump sum, a lump sum without payments')
     -- a resource deal
-    put_deals(W, 0, 1, make_deal({ { from = 0, amount = 2, duration = 30, enacted = 10, kind = 'RESOURCES' } }))
-    W.fire('Events.DiplomacyDealEnacted')
+    enact(W, 0, 1, { { from = 0, amount = 2, duration = 30, kind = 'RESOURCES' } })
     check_eq(#ledger(W, andar), 0, 'resources')
 end)
 
-test('loan: a deal of a player who is not Andar is never recorded', function()
+test('loan: a deal between two other players is never recorded', function()
     local W, andar = standard()
-    put_deals(W, 1, 2, make_deal({ { from = 1, amount = 300, duration = 0, enacted = 10 }, { from = 2, amount = 15, duration = 30, enacted = 10 } }))
-    W.fire('Events.DiplomacyDealEnacted')
+    enact(W, 1, 2, { { from = 1, amount = 300, duration = 0 }, { from = 2, amount = 15, duration = 30 } })
     check_eq(#ledger(W, andar), 0, 'no entry')
     check_eq(num(andar, K.DEBTS), 0, 'count')
 end)
 
 test('loan: the one-time gold the debtor adds is netted off the principal; unequal per-turn durations are not a loan', function()
     local W, andar = standard()
-    put_deals(W, 0, 1, make_deal({
-        { from = 0, amount = 300, duration = 0, enacted = 10 }, { from = 1, amount = 50, duration = 0, enacted = 10 },
-        { from = 1, amount = 15, duration = 30, enacted = 10 } }))
-    W.fire('Events.DiplomacyDealEnacted')
+    enact(W, 0, 1, { { from = 0, amount = 300, duration = 0 }, { from = 1, amount = 50, duration = 0 }, { from = 1, amount = 15, duration = 30 } })
     check_eq(ledger(W, andar)[1].principal, 250, 'net lump sum')
     local W2, andar2 = standard()
-    put_deals(W2, 0, 1, make_deal({
-        { from = 0, amount = 300, duration = 0, enacted = 10 },
-        { from = 1, amount = 15, duration = 30, enacted = 10 }, { from = 1, amount = 5, duration = 20, enacted = 10 } }))
-    W2.fire('Events.DiplomacyDealEnacted')
+    enact(W2, 0, 1, { { from = 0, amount = 300, duration = 0 }, { from = 1, amount = 15, duration = 30 }, { from = 1, amount = 5, duration = 20 } })
     check_eq(#ledger(W2, andar2), 0, 'mixed durations')
 end)
 
-test('loan: repeated scans do not duplicate an entry; two identical loans count twice', function()
+test('loan: a second event for the same deal adds nothing', function()
     local W, andar = standard()
     standard_loan(W)
-    W.fire('Events.DiplomacyDealEnacted')
-    turn(W, 11)
+    W.fire('Events.DiplomacyDealEnacted', 0, 1)
+    W.fire('Events.DiplomacyDealEnacted', 1, 0)
     check_eq(#ledger(W, andar), 1, 'still one')
-    put_deals(W, 0, 1, loan_deal(1, 300, 15, 30, 10), loan_deal(1, 300, 15, 30, 10))
+    check_eq(logged(W, 'reads as a loan but no payment without a loan matches it'), 2, 'each repeat is logged')
+end)
+
+test('loan: several loans to the same player, in one turn and later, identical ones included', function()
+    local W, andar = standard()
+    enact(W, 0, 1, loan(1, 300, 5, 30))
+    enact(W, 0, 1, loan(1, 100, 5, 30))                 -- the same payment terms, another principal
+    enact(W, 0, 1, loan(1, 100, 5, 30))                 -- an identical one
+    turn(W, 14)
+    enact(W, 0, 1, loan(1, 200, 2, 5))
+    local list = ledger(W, andar)
+    check_eq(#list, 4, 'four entries')
+    check_eq(list[1].principal, 300, 'first')
+    check_eq(list[2].principal, 100, 'second')
+    check_eq(list[3].principal, 100, 'third')
+    check_eq(list[4].principal, 200, 'fourth')
+    check_eq(list[4].enacted, 14, 'enacted turn of its own')
+    turn(W, 15)
+    check_eq(#ledger(W, andar), 4, 'every payment is claimed by one entry')
+end)
+
+test('loan: the deal the debtor proposed and Andar accepted, whichever party and working-deal slot the engine gives', function()
+    for _, args in ipairs({ { 1, 0 }, { 0, 1 } }) do
+        for _, slot in ipairs(ALL_SLOTS) do
+            local W, andar = standard()
+            enact(W, 1, 0, loan(1, 300, 15, 30), { args = args, slots = { slot } })
+            check_eq(#ledger(W, andar), 1, 'args ' .. args[1] .. ',' .. args[2] .. ' direction ' .. slot[1] .. ' swapped ' .. tostring(slot[2]))
+        end
+    end
+end)
+
+test('loan: an AI Andar is read the same way', function()
+    local W = world()
+    local andar = add_player(W, 0, { leader = LEADER })
+    add_player(W, 1, { civ = 'CIVILIZATION_ROME' })
+    enact(W, 1, 0, loan(1, 300, 15, 30))
+    check_eq(#ledger(W, andar), 1, 'recorded')
+end)
+
+test('loan: a loan still in the working deal is not recorded again by a later deal with the same payment', function()
+    local W, andar = standard()
+    standard_loan(W)
+    -- the debtor then pays the same amount for resources: its working deal is the resource deal, without a lump sum
+    enact(W, 0, 1, { { from = 0, amount = 1, duration = 30, kind = 'RESOURCES' }, { from = 1, amount = 15, duration = 30 } })
+    check_eq(#ledger(W, andar), 1, 'no loan')
+    -- an event while the old working deal is still there: its payment is already held by the entry
+    local W2, andar2 = standard()
+    standard_loan(W2)
+    W2.fire('Events.DiplomacyDealEnacted', 0, 1)
+    check_eq(#ledger(W2, andar2), 1, 'no second entry')
+end)
+
+test('loan: a working deal whose payment is not in the active deals is not recorded, and the event without players is logged', function()
+    local W, andar = standard()
+    standard_loan(W)
+    cancel(W, 0, 1)
+    W.players[0]:SetProperty(K.DEBTS, 0)
+    W.fire('Events.DiplomacyDealEnacted', 0, 1)
+    check_eq(#ledger(W, andar), 0, 'nothing')
+    check_eq(logged(W, 'reads as a loan but no payment'), 1, 'logged')
     W.fire('Events.DiplomacyDealEnacted')
-    check_eq(#ledger(W, andar), 2, 'two identical loans are two entries')
-    check_eq(num(andar, K.DEBTS), 2, 'count')
+    check_eq(logged(W, 'deal enacted without two player ids'), 1, 'logged')
 end)
 
 test('loan: an unreadable deal manager changes nothing and is logged, not raised', function()
@@ -278,8 +387,22 @@ test('loan: an unreadable deal manager changes nothing and is logged, not raised
     standard_loan(W)
     W.dealsFail = true
     turn(W, 11)
+    enact(W, 0, 1, loan(1, 100, 5, 30))
     check_eq(#ledger(W, andar), 1, 'ledger kept')
     check_eq(andar.goldChanges[1], nil, 'no spread is paid on a scan that failed')
+    check(logged(W, 'not readable') >= 2, 'logged')
+    local W2, andar2 = standard()
+    W2.workingFail = true
+    standard_loan(W2)
+    check_eq(#ledger(W2, andar2), 0, 'no principal without the working deal')
+    check(logged(W2, 'no working deal') >= 1, 'the failure of the read is in the log')
+end)
+
+test('loan: without DealDirection in the script state the two directions 0 and 1 are read', function()
+    local W, andar = standard()
+    DealDirection = nil
+    standard_loan(W)
+    check_eq(#ledger(W, andar), 1, 'recorded')
 end)
 
 -- ---------------------------------------------------------------- spread
@@ -303,13 +426,39 @@ test('spread: a whole term pays the interest once: 30 ticks, the last one in the
         turn(W, t)
     end
     check_eq(andar.gold - before, 29, 'turns 11 to 39 while the deal is active')
-    put_deals(W, 0, 1)                       -- the deal is gone at its last turn
+    cancel(W, 0, 1)                          -- the payment is gone at its last turn
     turn(W, 40)
     check_eq(andar.gold - before, 30, 'the expiry turn pays the last tick: 30 = 0.1 x 300')
     check_eq(#ledger(W, andar), 0, 'written off')
     turn(W, 41)
     check_eq(andar.gold - before, 30, 'nothing after the write-off')
     check_eq(andar.units[1].abilities[ABILITY], nil, 'no recovery ability on a loan that ran out normally')
+end)
+
+test('spread: a scan between turn starts keeps a loan at its end, so the last tick is still paid', function()
+    local W, andar = standard()
+    standard_loan(W)
+    local before = andar.gold
+    for t = 11, 39 do turn(W, t) end
+    W.turn = 40
+    cancel(W, 0, 1)
+    W.fire('Events.DiplomacyDealExpired', 0, 1)          -- before the turn start of Andar
+    check_eq(#ledger(W, andar), 1, 'kept for the turn start')
+    turn(W, 40)
+    check_eq(andar.gold - before, 30, 'all 30 ticks')
+    check_eq(#ledger(W, andar), 0, 'written off')
+end)
+
+test('spread: a payment that stays one turn past the term pays no extra tick', function()
+    local W, andar = standard()
+    standard_loan(W)
+    local before = andar.gold
+    for t = 11, 40 do turn(W, t) end
+    check_eq(#ledger(W, andar), 1, 'still paying at turn 40')
+    cancel(W, 0, 1)
+    turn(W, 41)
+    check_eq(andar.gold - before, 30, '0.1 x 300 and not more')
+    check_eq(#ledger(W, andar), 0, 'written off')
 end)
 
 test('spread: the per-turn payment counts only up to a quarter of the debtor income (T13 model, balance-analysis 4.7)', function()
@@ -349,19 +498,19 @@ test('spread: no spread is paid for an entry in default', function()
     standard_loan(W)
     turn(W, 15)
     local before = andar.gold
-    put_deals(W, 0, 1)
-    W.fire('Events.DiplomacyDeclareWar', 1, 0)
     andar.war[1] = true
+    W.fire('Events.DiplomacyDeclareWar', 1, 0)
+    cancel(W, 0, 1)
     turn(W, 16)
     check_eq(andar.gold - before, 0, 'the default pays nothing')
 end)
 
 -- ---------------------------------------------------------------- default and full recovery
 
+-- The debtor declares on turn atTurn; as in the engine the payment leaves the active deals only when the next turn is processed.
 local function default_at(W, andar, debtor, atTurn)
     standard_loan(W)
     turn(W, atTurn - 1)
-    put_deals(W, 0, 1)                      -- the war cancels the deal
     andar.war[1], debtor.war[0] = true, true
     W.turn = atTurn
     W.fire('Events.DiplomacyDeclareWar', 1, 0)
@@ -382,8 +531,9 @@ end)
 test('default: the next scan keeps the default and does not mark it again', function()
     local W, andar, debtor = standard()
     default_at(W, andar, debtor, 28)
+    cancel(W, 0, 1)
     turn(W, 29)
-    W.fire('Events.DiplomacyDealEnacted')
+    W.fire('Events.DiplomacyDealExpired', 0, 1)
     local list = ledger(W, andar)
     check_eq(#list, 1, 'one entry')
     check_eq(list[1].state, 1, 'still in default')
@@ -395,7 +545,7 @@ test('default: the same entry is found even when only the war is reported by the
     local W, andar, debtor = standard()
     standard_loan(W)
     turn(W, 27)
-    put_deals(W, 0, 1)
+    cancel(W, 0, 1)
     andar.war[1], debtor.war[0] = true, true
     turn(W, 28)                              -- no DiplomacyDeclareWar event: the deal is gone before its term and the war is on
     local e = ledger(W, andar)[1]
@@ -406,9 +556,10 @@ test('default: a war Andar started himself is not a default', function()
     local W, andar, debtor = standard()
     standard_loan(W)
     turn(W, 20)
-    put_deals(W, 0, 1)
     andar.war[1], debtor.war[0] = true, true
     W.fire('Events.DiplomacyDeclareWar', 0, 1)
+    check_eq(ledger(W, andar)[1].state, 0, 'the payment is still there in the turn of the declaration')
+    cancel(W, 0, 1)
     turn(W, 21)
     check_eq(#ledger(W, andar), 0, 'the cancelled loan is written off without a recovery')
     check_eq(andar.units[1].abilities[ABILITY], nil, 'no ability')
@@ -419,7 +570,7 @@ test('default: a debtor that declares war after the term is not in default', fun
     local W, andar, debtor = standard()
     standard_loan(W)
     turn(W, 40)
-    put_deals(W, 0, 1)
+    cancel(W, 0, 1)
     turn(W, 41)
     check_eq(#ledger(W, andar), 0, 'written off at the end of the term')
     andar.war[1], debtor.war[0] = true, true
@@ -433,6 +584,17 @@ test('default: a war between two other players changes nothing', function()
     standard_loan(W)
     W.fire('Events.DiplomacyDeclareWar', 1, 2)
     check_eq(ledger(W, andar)[1].state, 0, 'still open')
+end)
+
+test('default: a war declared in the last turn of the term stays a default when the payment leaves at the next turn', function()
+    local W, andar, debtor = standard()
+    default_at(W, andar, debtor, 39)
+    cancel(W, 0, 1)
+    turn(W, 40)
+    local list = ledger(W, andar)
+    check_eq(#list, 1, 'not written off as run out')
+    check_eq(list[1].state, 1, 'default')
+    check_eq(logged(W, 'ran out its term'), 0, 'no expiry line')
 end)
 
 test('default: a unit built during the recovery gets the ability, and the ability follows the ledger off again at peace', function()
@@ -469,13 +631,10 @@ end)
 
 test('default: two debtors, the ability stays until the last war ends', function()
     local W, andar, debtor, third = standard()
-    put_deals(W, 0, 1, loan_deal(1, 300, 15, 30, 10))
-    put_deals(W, 0, 2, loan_deal(2, 200, 10, 20, 10))
-    W.fire('Events.DiplomacyDealEnacted')
+    enact(W, 0, 1, loan(1, 300, 15, 30))
+    enact(W, 0, 2, loan(2, 200, 10, 20))
     check_eq(#ledger(W, andar), 2, 'two loans')
     turn(W, 15)
-    put_deals(W, 0, 1)
-    put_deals(W, 0, 2)
     andar.war[1], debtor.war[0], andar.war[2], third.war[0] = true, true, true, true
     W.fire('Events.DiplomacyDeclareWar', 1, 0)
     W.fire('Events.DiplomacyDeclareWar', 2, 0)
@@ -533,7 +692,7 @@ test('recovery: a default with the last turn of the term left has an empty pool 
     local W2, andar2, debtor2 = standard()
     standard_loan(W2)
     turn(W2, 39)
-    put_deals(W2, 0, 1)
+    cancel(W2, 0, 1)
     andar2.war[1], debtor2.war[0] = true, true
     W2.turn = 40
     W2.fire('Events.DiplomacyDeclareWar', 1, 0)
@@ -547,8 +706,9 @@ end)
 test('ledger: entries round-trip through the property encoding and survive a load', function()
     local W, andar, debtor = standard()
     default_at(W, andar, debtor, 28)
-    put_deals(W, 0, 2, loan_deal(2, 120, 6, 20, 25))
-    W.fire('Events.DiplomacyDealEnacted')
+    cancel(W, 0, 1)
+    W.turn = 25
+    enact(W, 0, 2, loan(2, 120, 6, 20))
     local list = ledger(W, andar)
     check_eq(#list, 2, 'a default and an open loan')
     local text = W.Andar.Encode(list[1])
@@ -563,8 +723,11 @@ test('ledger: entries round-trip through the property encoding and survive a loa
     check_eq(#loaded, 2, 'two entries after the load')
     check_eq(loaded[1].state, 1, 'default kept')
     check_eq(loaded[2].enacted, 25, 'open loan kept')
+    W2.turn = 29
     W2.fire('Events.LoadScreenClose')
-    check_eq(#again.LoadLedger(andar), 2, 'the load hook does not duplicate or drop anything')
+    local after = again.LoadLedger(andar)
+    check_eq(#after, 2, 'the load hook does not duplicate or drop anything')
+    check_eq(again.Encode(after[2]), '2,25,20,120,120,6,0,0,0', 'the principal survives although the active deals do not hold it')
 end)
 
 test('ledger: garbage in a property is skipped, a shortened ledger clears the stale properties', function()
@@ -641,8 +804,7 @@ test('other leaders: a Talronde player of another leader runs none of it', funct
     local W = world()
     local heragor = add_player(W, 0, { leader = 'LEADER_TSOD_TALRONDE_HERAGOR', human = true })
     add_player(W, 1, { civ = 'CIVILIZATION_ROME' })
-    put_deals(W, 0, 1, loan_deal(1, 300, 15, 30, 10))
-    W.fire('Events.DiplomacyDealEnacted')
+    enact(W, 0, 1, loan(1, 300, 15, 30))
     turn(W, 11)
     check_eq(num(heragor, K.DEBTS), 0, 'no ledger')
     check_eq(heragor.props[K.ITEM_PLUS], nil, 'no bonus')
@@ -859,12 +1021,9 @@ end)
 test('marks: two nations in default; peace with one clears only its marks and ability', function()
     local t = armies()
     local W = t.W
-    put_deals(W, 0, 1, loan_deal(1, 300, 15, 30, 10))
-    put_deals(W, 0, 2, loan_deal(2, 200, 10, 20, 10))
-    W.fire('Events.DiplomacyDealEnacted')
+    enact(W, 0, 1, loan(1, 300, 15, 30))
+    enact(W, 0, 2, loan(2, 200, 10, 20))
     turn(W, 15)
-    put_deals(W, 0, 1)
-    put_deals(W, 0, 2)
     t.andar.war[1], t.debtor.war[0], t.andar.war[2], t.third.war[0] = true, true, true, true
     W.fire('Events.DiplomacyDeclareWar', 1, 0)
     W.fire('Events.DiplomacyDeclareWar', 2, 0)
