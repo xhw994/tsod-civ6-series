@@ -142,8 +142,11 @@ stage_tourism() {
     step gate "$f2" 0
     look d0
     step gate "$f2" 1
+    # the engine re-evaluates a plot-property requirement at the next turn start, not at once
+    turns 1
     look d1
     step gate "$f2" 0
+    turns 1
     look d2
     judge "d_gate_on_percent" "$(pct "$(val d0 "$f2" tourism)" "$(val d1 "$f2" tourism)")" 25 1.5
     judge "d_gate_off_back" "$(pct "$(val d0 "$f2" tourism)" "$(val d2 "$f2" tourism)")" 0 0.1
