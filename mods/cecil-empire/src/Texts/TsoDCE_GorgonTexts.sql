@@ -115,7 +115,7 @@ VALUES
     (
         'LOC_TSOD_CE_GORGON_DAWN_STATUS',
         'zh_Hans_CN',
-        '115号工程 · 空天链路（{1_Num} / {2_Num}） | 半径 R=2 · 代耕 100% · 载机槽 2 | 太空项目 +{3_Num}% · 空军与攻城 +{4_Num} 战斗力'
+        '115号工程 · 空天链路（{1_Num} / {2_Num}） · 半径 R=2 · 代耕 100% · 载机槽 2 · 太空项目 +{3_Num}% · 空军与攻城 +{4_Num} 战斗力'
     ),
     (
         'LOC_TSOD_CE_GORGON_DAWN_FLEET_LIST',
@@ -224,7 +224,7 @@ VALUES
     ),
     (
         'LOC_TSOD_CE_GORGON_DAWN_STATUS',
-        'Project 115: Sky Link ({1_Num} / {2_Num}) | Radius R=2, Farming 100%, Air Slots 2 | Space Race +{3_Num}%, Air & Siege +{4_Num} Strength'
+        'Project 115: Sky Link ({1_Num} / {2_Num}) - Radius R=2, Farming 100%, Air Slots 2, Space Race +{3_Num}%, Air & Siege +{4_Num} Strength'
     ),
     (
         'LOC_TSOD_CE_GORGON_DAWN_FLEET_LIST',

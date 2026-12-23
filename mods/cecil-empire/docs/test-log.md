@@ -575,3 +575,22 @@ F2（载入画面不再多一个高文）已于 11-27 实机通过。
   - **2 → 1**：固定在无主空地 `(9,3)`（旁有 1 名 P1 战士，M1 分数 3 领先 0），回合 3→4 触发 `switched to module 1`，`module 1 receivers on 1 units, 1 changed`，境外冷却 `COOLDOWN_UNTIL=6`。
 
 测完已关闭 Civ6 并从 `~/Workspace/mods-cooked/TSODCecilEmpire` 原样还原 `$CIV6_USER_DIR/Mods/TSODCecilEmpire`（`diff -rq` 一致），未改动 `TSODTalronde*` 与 `Mods.sqlite`。
+
+### 115号工程：尘世黎明号 实机验收（issue #82）· 12-22（Linux 盒子，[agy]）
+
+构建：做法甲，`r1c/deployed-scratch` 覆盖 `#82` 最新 `Core/Scripts/UI/Texts`（零新增 `.civ6proj` 文件），神难度，`SilverTest` 全组（含 `TSODTalronde*` 与 3 个探针），Gawain 对 Victoria，一局 + 读档复测（`r82_reload_test.Civ6Save`，测完已删）。证据（不入库）在盒子 `~/Workspace/acceptance-cecil-82/`。离线 `db_load_test.py --prefix TSOD` 重放：44 条 `TsoDCE_Units.sql` + 43 条 `TsoDCE_GorgonAccounting.sql` 均 0 语句错误、0 新增外键错误（唯一提示为秘密结社模式专用的 `BUILDING_OLD_GOD_OBELISK`）。
+
+**实机结果（全项通过）：**
+- **解锁与一次性**：`TECH_ROCKETRY` 前 `CanProduce=false`；Victoria 研究 `TECH_ROCKETRY` 后仍 `CanProduce=false`（`PrereqTech=NULL` 不露头）；塞西尔研究 `TECH_ROCKETRY` 后 `CanProduce=true`；经真实 C++ `BuildQueue`（`CreateProject` 无 API，用 `CityManager.RequestOperation` 入队 + `bq:FinishProgress()`）完成后 `CanProduce=false`（`MaxPlayerInstances=1`）。
+- **完成奖励与通知**：外交支持 `0→30`（`+30`），时代分 `28→33`（`+4` 项目 + 1 同期科技/时代分），`NotificationManager` 收到 `USER_DEFINED_5` 通知（`id=39`，标题「115号工程完成」，正文完整），`TSOD_CE_GORGON_DAWN=1`。
+- **载机槽 `1→2`（变体乙）**：非城市格 `(42,13)` 戈尔贡上 `ABILITY_TSOD_CE_GORGON_DAWN_LINKED=1`，2 架双翼机（`327683`、`393220`）均成功 `UNITOPERATION_REBASE` 落到同一台戈尔贡上（地块显示 `2/2`），第 3 架（`917515`）`CanStartOperation(REBASE)=false`。
+- **`R=2` 与 `100%` 代耕**：完成后 `unworked=1`，距首都 2 格的无人改良农田（`2 粮 1 产`）在 `R=1` 时未被扫描，完成后立刻 100% 记入首都市中心（`CC_FOOD=2, CC_PRODUCTION=1`）；模态窗模块 3 预览同步显示「100%计入所属城市」。
+- **太空竞赛编队位（全城）**：4 座在役时 `c0_fleet=4, c2_fleet=4`；杀 2 座后降为 `2`；扩至 14 座时钳制为 `12`（`c0_fleet=12, c2_fleet=12`、`FLEET_LIST` 钳制 12 项）。回合 2→3 在 `FLEET=12`（`+60%`）下，首都 `PROJECT_LAUNCH_EARTH_SATELLITE` 进度 `5→13`（精确 `+8 = 5 × 1.6`）。
+- **空军与攻城编队战斗力**：4 座时 `b1=b2=s1=+2, w1=0`（`SimulateAttackVersus` 双翼机 `aMod=7` 对战士 `aMod=5`）；降为 2 座后全降至 `+1`；14 座时钳制 `+6`（射石炮 `aMod=-6 = -17 + 5 攻城 + 6 编队`；双翼机 `b3` 缺石油 `aMod=-9 = +5 M1 + 6 编队 - 20 缺油`；战士 `aMod=5`）。新造第 3 架双翼机在 `GameCoreEventPublishComplete` 自动获得 `+2`。
+- **破产解散容错**：回合 2 财政赤字解散 `G1`（连带 2 架载机坐标变为 `-9999,-9999`），脚本干净剔除（`active=13`、`FLEET_LIST` 无非法坐标），全程无 `reconcile failed`。
+- **模态窗 `DawnBar` 截屏与缺陷修复**：首张截屏（`modal_dawn.png`）发现 `LOC_TSOD_CE_GORGON_DAWN_STATUS` 使用了 Civ6 本地化保留分隔符 `|`，导致 `115号工程 · 空天链路（4 / 12）` 之后的文字被截断。已改为中文 `·` / 英文 `-`（确认 `TsoDCE_GorgonTexts.sql` 再无 `|`）。读档重测截图（`modal_dawn_fixed4.png`）完整显示：`115号工程 · 空天链路（12 / 12） · 半径 R=2 · 代耕 100% · 载机槽 2 · 太空项目 +60% · 空军与攻城 +6 战斗力` 及 12 项在役编队列表（居中两行，无溢出/裁切）。
+- **存读档复测**：从主菜单 `LoadGameMenu` 载入 `r82_reload_test.Civ6Save` 后 `dawn=1, active=13, c0_fleet=12, c2_fleet=12, fstr_b3=6, fstr_s1=6, fstr_w1=0, gSel_dawn=1, can_after=false, favor=30, eraScore=35`，地图上各戈尔贡显示 `0/2` 载机槽徽标，无重复叠加或报错。
+
+**未测项**：多台 `R=2` 重叠在岗/代耕去重（桩测试已覆盖）、AI 塞西尔自主建造并完成 115 号工程、真实交战结算伤害、英文界面截屏、分城（`c2`）太空项目进度数值（已核实 `c2_fleet=12`）。
+
+测完已关闭 Civ6，删掉本轮 `r82_reload_test.Civ6Save`（保留 talronde 存档与备份日志），并从 `~/Workspace/mods-cooked/TSODCecilEmpire` 原样还原 `$CIV6_USER_DIR/Mods/TSODCecilEmpire`（`diff -rq` 一致）。
