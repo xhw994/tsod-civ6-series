@@ -1,6 +1,6 @@
 -- Tests for src/Scripts/TsoDTL_Andar.lua (loan recognition, ledger, credit spread, default and full recovery, keep-fee bonus, visibility) against the stub engine,
 -- and for the data of Core/TsoDTL_Andar.sql and the Compat files (T40, T41, T13 stub part).
--- The stubs extend tests/stub_engine.lua locally: treasury, diplomacy, units with abilities, the deal manager. They prove the script logic only:
+-- The stubs extend tests/stub_engine.lua locally: treasury, diplomacy, units with abilities, districts, the deal manager. They prove the script logic only:
 -- whether the engine fires an event, keeps the one-time gold item in the active deal, or lets the ability change a combat result needs Lua.log from a game (X11, T42).
 
 local Stub = require('stub_engine')
@@ -13,8 +13,12 @@ local K = {
     DEBTS = 'TSOD_TALRONDE_DEBTS', REMAINDER = 'TSOD_TALRONDE_ANDAR_SPREAD_REMAINDER', SPREAD_TURN = 'TSOD_TALRONDE_ANDAR_SPREAD_TURN',
     WAR_BY = 'TSOD_TALRONDE_ANDAR_WARBY_', VIS = 'TSOD_TALRONDE_ANDAR_VIS_',
 }
-local ABILITY = 'ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE'
+local ABILITY, ABILITY_DEBTOR = 'ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE', 'ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED'
+local HERE_DEBTOR, HERE_CREDITOR = 'TSOD_TALRONDE_ANDAR_DEBTOR_HERE', 'TSOD_TALRONDE_ANDAR_CREDITOR_HERE'
+local PLOTS_DEBTOR, PLOTS_CREDITOR = 'TSOD_TALRONDE_ANDAR_DEBTOR_PLOTS', 'TSOD_TALRONDE_ANDAR_CREDITOR_PLOTS'
+local FORECLOSED = 'TSOD_TALRONDE_ANDAR_FORECLOSED'
 local WARRIOR, ARCHER, SETTLER = 'UNIT_WARRIOR', 'UNIT_ARCHER', 'UNIT_SETTLER'
+local CENTER, ENCAMPMENT, CAMPUS = 'DISTRICT_CITY_CENTER', 'DISTRICT_ENCAMPMENT', 'DISTRICT_CAMPUS'
 
 local function read(relpath)
     local file = assert(io.open(MOD_ROOT .. '/' .. relpath, 'r'))
@@ -35,6 +39,32 @@ local function world(opts)
         { UnitType = ARCHER, Combat = 15, RangedCombat = 25, Bombard = 0 },
         { UnitType = SETTLER, Combat = 0, RangedCombat = 0, Bombard = 0 },
     }, 'UnitType')
+    GameInfo.Districts = Stub.info_table({
+        { DistrictType = CENTER, HitPoints = 200 }, { DistrictType = ENCAMPMENT, HitPoints = 100 }, { DistrictType = CAMPUS, HitPoints = 0 },
+    }, 'DistrictType')
+    PlayerManager.GetWasEverAliveIDs = function()
+        local ids = {}
+        for i = 0, 63 do if W.players[i] then table.insert(ids, i) end end
+        return ids
+    end
+    Units = {
+        GetUnitsInPlot = function(plot)
+            local list = {}
+            for i = 0, 63 do
+                for _, unit in ipairs(W.players[i] and W.players[i].units or {}) do
+                    if unit.x == plot:GetX() and unit.y == plot:GetY() then table.insert(list, unit) end
+                end
+            end
+            return list
+        end,
+    }
+    -- every plot property write, so a test can see that nothing is written twice or at all
+    W.plotWrites = 0
+    for index = 0, 143 do
+        local plot = Map.GetPlotByIndex(index)
+        local set = plot.SetProperty
+        function plot:SetProperty(key, value) W.plotWrites = W.plotWrites + 1; set(self, key, value) end
+    end
     DealItemTypes = { GOLD = 'GOLD', RESOURCES = 'RESOURCES' }
     DealItemSubTypes = { NONE = 'NONE' }
     W.deals = {}
@@ -55,7 +85,10 @@ local function add_player(W, id, opts)
     opts = opts or {}
     local p = W.player(id, opts.civ or CIV, opts.leader or 'LEADER_ROOSEVELT', { human = opts.human })
     p.gold, p.income, p.war, p.vis, p.units = opts.gold or 0, opts.income or 40, opts.war or {}, opts.vis or {}, {}
-    p.goldChanges = {}
+    p.goldChanges, p.districts = {}, {}
+    function p:GetDistricts()
+        return { Members = function() return ipairs(p.districts) end }
+    end
     function p:GetTreasury()
         return {
             GetGoldBalance = function() return p.gold end,
@@ -80,8 +113,11 @@ local function add_player(W, id, opts)
 end
 
 local function add_unit(player, id, typeName, x, y)
-    local unit = { id = id, x = x or 0, y = y or 0, type = GameInfo.Units[typeName].Index, abilities = {}, abilityCalls = 0 }
+    local unit = { id = id, owner = player.id, x = x or 0, y = y or 0, type = GameInfo.Units[typeName].Index, abilities = {}, abilityCalls = 0 }
     function unit:GetID() return self.id end
+    function unit:GetOwner() return self.owner end
+    function unit:IsDead() return self.dead == true end
+    function unit:IsDelayedDeath() return self.dead == true end
     function unit:GetType() return self.type end
     function unit:GetX() return self.x end
     function unit:GetY() return self.y end
@@ -612,6 +648,293 @@ test('other leaders: a Talronde player of another leader runs none of it', funct
     check_eq(heragor.props[K.ITEM_PLUS], nil, 'no bonus')
 end)
 
+-- ---------------------------------------------------------------- full recovery: plot marks and the two abilities
+
+local function add_district(player, typeName, x, y, unfinished)
+    local index = GameInfo.Districts[typeName].Index
+    table.insert(player.districts, {
+        GetType = function() return index end, GetX = function() return x end, GetY = function() return y end,
+        IsComplete = function() return not unfinished end,
+    })
+end
+
+local function plot(x, y) return Map.GetPlot(x, y) end
+local function mark(key, x, y) return plot(x, y):GetProperty(key) or 0 end
+
+local function marked(key)
+    local list = {}
+    for index = 0, 143 do
+        local p = Map.GetPlotByIndex(index)
+        if (p:GetProperty(key) or 0) >= 1 then table.insert(list, p:GetX() .. ',' .. p:GetY()) end
+    end
+    return table.concat(list, ' ')
+end
+
+local function move(W, unit, x, y, event)
+    unit.x, unit.y = x, y
+    W.fire('Events.' .. (event or 'UnitMoveComplete'), unit.owner, unit.id, x, y)
+end
+
+local function remove_unit(player, unit)
+    for i, u in ipairs(player.units) do
+        if u == unit then table.remove(player.units, i); return end
+    end
+end
+
+-- What the two requirement sets of Core/TsoDTL_Andar.sql give an attack: the attacker's ability together with the mark on the defender's plot.
+local function bonus(attacker, defender)
+    local p, total = plot(defender.x, defender.y), 0
+    if (attacker.abilities[ABILITY] or 0) > 0 and (p:GetProperty(HERE_DEBTOR) or 0) >= 1 then total = total + 5 end
+    if (attacker.abilities[ABILITY_DEBTOR] or 0) > 0 and (p:GetProperty(HERE_CREDITOR) or 0) >= 1 then total = total - 5 end
+    return total
+end
+
+-- Standard world with a debtor army and holdings and a third army, the loan made at turn 10. Returns a table of the pieces.
+local function armies()
+    local W, andar, debtor, third = standard()
+    local t = { W = W, andar = andar, debtor = debtor, third = third }
+    t.a1, t.a2 = andar.units[1], andar.units[2]                        -- warrior 3,3 and archer 4,3; settler at 5,3
+    t.d1 = add_unit(debtor, 30, WARRIOR, 3, 4)
+    t.d2 = add_unit(debtor, 31, ARCHER, 6, 6)
+    add_unit(debtor, 32, SETTLER, 7, 7)
+    t.t1 = add_unit(third, 40, WARRIOR, 2, 3)
+    W.city(debtor, 1, 9, 9)
+    add_district(debtor, CENTER, 9, 9)
+    add_district(debtor, ENCAMPMENT, 8, 9)
+    add_district(debtor, ENCAMPMENT, 10, 9, true)
+    add_district(debtor, CAMPUS, 9, 8)
+    W.city(third, 2, 1, 1)
+    add_district(third, ENCAMPMENT, 1, 2)
+    return t
+end
+
+local function armies_at_war()
+    local t = armies()
+    default_at(t.W, t.andar, t.debtor, 28)
+    return t
+end
+
+local function peace(t, player, id)
+    t.andar.war[id], player.war[0] = nil, nil
+    t.W.fire('Events.DiplomacyMakePeace', id, 0)
+end
+
+test('marks: a loan without a default writes no mark, no list and no debtor ability, whatever moves', function()
+    local t = armies()
+    standard_loan(t.W)
+    turn(t.W, 11)
+    move(t.W, t.d1, 4, 4)
+    move(t.W, t.a1, 3, 2)
+    local fresh = add_unit(t.debtor, 33, WARRIOR, 5, 5)
+    t.W.fire('Events.UnitAddedToMap', 1, 33)
+    t.W.fire('Events.UnitRemovedFromMap', 1, 33)
+    t.W.fire('Events.CityTransfered', 1, 1)
+    t.W.fire('Events.LoadScreenClose')
+    check_eq(t.W.plotWrites, 0, 'no plot property written')
+    check_eq(t.andar.props[PLOTS_DEBTOR], nil, 'no debtor list')
+    check_eq(t.andar.props[PLOTS_CREDITOR], nil, 'no creditor list')
+    check_eq(t.andar.props[FORECLOSED], nil, 'no foreclosed players')
+    check_eq(t.d1.abilityCalls + fresh.abilityCalls, 0, 'no ability touched')
+end)
+
+test('marks: the default marks the debtor units, City Center and Encampment and the units of Andar, and switches both abilities', function()
+    local t = armies_at_war()
+    check_eq(marked(HERE_DEBTOR), '3,4 6,6 8,9 9,9', 'two warriors and archers, Encampment and City Center; not the settler, the campus or an unfinished one')
+    check_eq(marked(HERE_CREDITOR), '3,3 4,3', 'the warrior and the archer of Andar, not the settler')
+    check_eq(t.andar.props[FORECLOSED], '1', 'the debtor')
+    check_eq(t.d1.abilities[ABILITY_DEBTOR], 1, 'debtor warrior')
+    check_eq(t.d2.abilities[ABILITY_DEBTOR], 1, 'debtor archer')
+    check_eq(t.debtor.units[3].abilities[ABILITY_DEBTOR], nil, 'the debtor settler does not fight')
+    check_eq(t.t1.abilities[ABILITY_DEBTOR], nil, 'the third player')
+    check_eq(t.a1.abilities[ABILITY_DEBTOR], nil, 'Andar has no penalty')
+    check_eq(t.d1.abilities[ABILITY], nil, 'the debtor has no bonus')
+end)
+
+test('marks: only fights between Andar and the debtor get a number, on both sides', function()
+    local t = armies_at_war()
+    check_eq(bonus(t.a1, t.d1), 5, 'Andar attacks the debtor')
+    check_eq(bonus(t.a2, t.d2), 5, 'Andar at range attacks the debtor')
+    check_eq(bonus(t.a1, { x = 9, y = 9 }), 5, 'Andar attacks the City Center')
+    check_eq(bonus(t.a1, { x = 8, y = 9 }), 5, 'Andar attacks the Encampment')
+    check_eq(bonus(t.a1, t.t1), 0, 'Andar attacks a third player')
+    check_eq(bonus(t.a1, { x = 1, y = 2 }), 0, 'Andar attacks a third Encampment')
+    check_eq(bonus(t.d1, t.a1), -5, 'the debtor attacks Andar')
+    check_eq(bonus(t.d1, t.t1), 0, 'the debtor attacks a third player')
+    check_eq(bonus(t.t1, t.a1), 0, 'a third player attacks Andar')
+    check_eq(bonus(t.t1, t.d1), 0, 'a third player attacks the debtor')
+end)
+
+test('marks: a unit takes its mark along; a plot another unit of its side still holds keeps the mark', function()
+    local t = armies_at_war()
+    local W = t.W
+    move(W, t.d1, 4, 4)
+    check_eq(mark(HERE_DEBTOR, 4, 4), 1, 'new plot')
+    check_eq(mark(HERE_DEBTOR, 3, 4), 0, 'old plot cleared')
+    check_eq(bonus(t.a1, t.d1), 5, 'still +5 after the move')
+    local air = add_unit(t.debtor, 34, WARRIOR, 4, 4)                  -- a second unit of the side on the same plot
+    W.fire('Events.UnitAddedToMap', 1, 34)
+    move(W, t.d1, 4, 5)
+    check_eq(mark(HERE_DEBTOR, 4, 4), 1, 'held by the other unit')
+    move(W, air, 5, 5, 'UnitTeleported')
+    check_eq(mark(HERE_DEBTOR, 4, 4), 0, 'cleared once both left')
+    check_eq(mark(HERE_DEBTOR, 5, 5), 1, 'the teleport is followed')
+    move(W, t.d1, 9, 9)
+    move(W, t.d1, 10, 10)
+    check_eq(mark(HERE_DEBTOR, 9, 9), 1, 'the City Center stays marked after the garrison leaves')
+    move(W, t.a1, 3, 2)
+    check_eq(mark(HERE_CREDITOR, 3, 2), 1, 'Andar unit moved')
+    check_eq(mark(HERE_CREDITOR, 3, 3), 0, 'old plot of Andar cleared')
+    check_eq(bonus(t.d1, t.a1), -5, 'still -5 after the move')
+end)
+
+test('marks: only the side of the moving unit is recounted; the unit of a third player changes nothing', function()
+    local t = armies_at_war()
+    local before = t.W.plotWrites
+    move(t.W, t.t1, 2, 2)
+    check_eq(t.W.plotWrites, before, 'third player')
+    t.a1.x = 2                                                          -- Andar moved without an event
+    t.a1.y = 5
+    move(t.W, t.d1, 4, 4)
+    check_eq(mark(HERE_CREDITOR, 3, 3), 1, 'the creditor marks were not touched by the debtor move')
+    check_eq(mark(HERE_CREDITOR, 2, 5), 0, 'and not recounted')
+    turn(t.W, 29, 1)
+    check_eq(mark(HERE_CREDITOR, 2, 5), 1, 'the next turn start of any player recounts both sides')
+    check_eq(mark(HERE_CREDITOR, 3, 3), 0, 'stale mark gone')
+end)
+
+test('marks: a unit killed or removed loses its mark, even while it is still listed; a new unit is marked and gets the ability', function()
+    local t = armies_at_war()
+    local W = t.W
+    t.d1.dead = true                                                    -- delayed death: still in the list
+    W.fire('Events.UnitKilledInCombat', 1, 30, 0, 10)
+    check_eq(mark(HERE_DEBTOR, 3, 4), 0, 'killed')
+    W.fire('Events.UnitRemovedFromMap', 1, 31)                          -- the event comes before the entry leaves the list
+    check_eq(mark(HERE_DEBTOR, 6, 6), 0, 'removed')
+    remove_unit(t.debtor, t.d2)
+    remove_unit(t.andar, t.a2)
+    W.fire('Events.UnitRemovedFromMap', 0, 11)
+    check_eq(mark(HERE_CREDITOR, 4, 3), 0, 'an Andar unit too')
+    check_eq(mark(HERE_CREDITOR, 3, 3), 1, 'the other stays')
+    local fresh = add_unit(t.debtor, 35, WARRIOR, 7, 6)
+    W.fire('Events.UnitAddedToMap', 1, 35)
+    check_eq(fresh.abilities[ABILITY_DEBTOR], 1, 'new debtor unit gets the penalty')
+    check_eq(mark(HERE_DEBTOR, 7, 6), 1, 'and its plot is marked')
+    local own = add_unit(t.andar, 36, WARRIOR, 1, 6)
+    W.fire('Events.UnitAddedToMap', 0, 36)
+    check_eq(own.abilities[ABILITY], 1, 'new Andar unit gets the bonus')
+    check_eq(mark(HERE_CREDITOR, 1, 6), 1, 'and its plot is marked')
+end)
+
+test('marks: repeating the reconciliation writes nothing and toggles nothing', function()
+    local t = armies_at_war()
+    local writes, calls = t.W.plotWrites, t.d1.abilityCalls + t.a1.abilityCalls
+    local list = t.andar.props[PLOTS_DEBTOR]
+    for _ = 1, 3 do t.W.Andar.SyncForeclosure() end
+    turn(t.W, 29)
+    turn(t.W, 29, 1)
+    t.W.fire('Events.LoadScreenClose')
+    check_eq(t.W.plotWrites, writes, 'no plot write')
+    check_eq(t.d1.abilityCalls + t.a1.abilityCalls, calls, 'no ability toggle')
+    check_eq(t.andar.props[PLOTS_DEBTOR], list, 'same list')
+end)
+
+test('marks: peace with the debtor clears every mark and list and switches both abilities off', function()
+    local t = armies_at_war()
+    move(t.W, t.d1, 4, 4)
+    peace(t, t.debtor, 1)
+    check_eq(marked(HERE_DEBTOR), '', 'debtor marks')
+    check_eq(marked(HERE_CREDITOR), '', 'creditor marks')
+    check_eq(t.andar.props[PLOTS_DEBTOR], nil, 'debtor list')
+    check_eq(t.andar.props[PLOTS_CREDITOR], nil, 'creditor list')
+    check_eq(t.andar.props[FORECLOSED], nil, 'foreclosed players')
+    check_eq(t.d1.abilities[ABILITY_DEBTOR], 0, 'debtor warrior')
+    check_eq(t.a1.abilities[ABILITY], 0, 'Andar warrior')
+    check_eq(bonus(t.a1, t.d1), 0, 'no +5')
+    check_eq(bonus(t.d1, t.a1), 0, 'no -5')
+    local writes = t.W.plotWrites
+    move(t.W, t.d1, 5, 5)
+    check_eq(t.W.plotWrites, writes, 'quiet again')
+end)
+
+test('marks: two nations in default; peace with one clears only its marks and ability', function()
+    local t = armies()
+    local W = t.W
+    put_deals(W, 0, 1, loan_deal(1, 300, 15, 30, 10))
+    put_deals(W, 0, 2, loan_deal(2, 200, 10, 20, 10))
+    W.fire('Events.DiplomacyDealEnacted')
+    turn(W, 15)
+    put_deals(W, 0, 1)
+    put_deals(W, 0, 2)
+    t.andar.war[1], t.debtor.war[0], t.andar.war[2], t.third.war[0] = true, true, true, true
+    W.fire('Events.DiplomacyDeclareWar', 1, 0)
+    W.fire('Events.DiplomacyDeclareWar', 2, 0)
+    check_eq(t.andar.props[FORECLOSED], '1;2', 'both')
+    check_eq(bonus(t.a1, t.d1), 5, 'against the first')
+    check_eq(bonus(t.a1, t.t1), 5, 'against the second')
+    check_eq(bonus(t.a1, { x = 1, y = 2 }), 5, 'its Encampment')
+    check_eq(bonus(t.t1, t.a1), -5, 'the second attacks')
+    check_eq(bonus(t.a1, { x = 9, y = 9 }), 5, 'the first City Center')
+    peace(t, t.debtor, 1)
+    check_eq(t.andar.props[FORECLOSED], '2', 'one left')
+    check_eq(bonus(t.a1, t.d1), 0, 'the first is free')
+    check_eq(bonus(t.d1, t.a1), 0, 'and no longer penalised')
+    check_eq(t.d1.abilities[ABILITY_DEBTOR], 0, 'ability off')
+    check_eq(t.t1.abilities[ABILITY_DEBTOR], 1, 'ability of the second stays')
+    check_eq(bonus(t.a1, t.t1), 5, 'the second still')
+    check_eq(bonus(t.a1, { x = 9, y = 9 }), 0, 'the first City Center cleared')
+    check_eq(mark(HERE_CREDITOR, 3, 3), 1, 'Andar still marked')
+end)
+
+test('marks: a City Center that changes hands, a dead debtor and an eliminated Andar are cleaned up', function()
+    local t = armies_at_war()
+    table.remove(t.debtor.cities, 1)
+    table.remove(t.debtor.districts, 1)
+    t.W.city(t.andar, 9, 9, 9)
+    t.W.fire('Events.CityTransfered', 0, 9)
+    check_eq(mark(HERE_DEBTOR, 9, 9), 0, 'the taken City Center')
+    check_eq(mark(HERE_DEBTOR, 8, 9), 1, 'the Encampment the debtor keeps')
+    t.debtor.alive = false
+    turn(t.W, 29)
+    check_eq(marked(HERE_DEBTOR), '', 'dead debtor')
+    check_eq(marked(HERE_CREDITOR), '', 'nobody left to collect from')
+
+    local t2 = armies_at_war()
+    t2.andar.alive, t2.andar.units = false, {}
+    turn(t2.W, 29, 2)                                                   -- another player's turn start
+    check_eq(marked(HERE_DEBTOR), '', 'eliminated Andar: debtor marks')
+    check_eq(marked(HERE_CREDITOR), '', 'eliminated Andar: creditor marks')
+    check_eq(t2.d1.abilities[ABILITY_DEBTOR], 0, 'penalty off')
+end)
+
+test('marks: a load clears marks and abilities a save left behind and keeps the ones of an open default', function()
+    local t = armies()
+    standard_loan(t.W)
+    plot(5, 5):SetProperty(HERE_DEBTOR, 1)
+    plot(6, 5):SetProperty(HERE_CREDITOR, 1)
+    t.andar:SetProperty(PLOTS_DEBTOR, tostring(plot(5, 5):GetIndex()))
+    t.andar:SetProperty(PLOTS_CREDITOR, tostring(plot(6, 5):GetIndex()))
+    t.andar:SetProperty(FORECLOSED, '2')
+    t.t1.abilities[ABILITY_DEBTOR] = 1
+    t.W.fire('Events.LoadScreenClose')
+    check_eq(marked(HERE_DEBTOR), '', 'stale debtor mark')
+    check_eq(marked(HERE_CREDITOR), '', 'stale creditor mark')
+    check_eq(t.andar.props[PLOTS_DEBTOR], nil, 'list')
+    check_eq(t.andar.props[FORECLOSED], nil, 'foreclosed list')
+    check_eq(t.t1.abilities[ABILITY_DEBTOR], 0, 'stale ability')
+
+    local t2 = armies_at_war()
+    local debtorMarks, creditorMarks = marked(HERE_DEBTOR), marked(HERE_CREDITOR)
+    plot(5, 5):SetProperty(HERE_DEBTOR, 1)
+    t2.andar:SetProperty(PLOTS_DEBTOR, t2.andar.props[PLOTS_DEBTOR] .. ';' .. plot(5, 5):GetIndex())
+    t2.W.handlers = {}
+    t2.W.load()                                                          -- a new script instance on the same properties
+    t2.W.fire('Events.LoadScreenClose')
+    check_eq(marked(HERE_DEBTOR), debtorMarks, 'debtor marks as saved, the stale one gone')
+    check_eq(marked(HERE_CREDITOR), creditorMarks, 'creditor marks as saved')
+    check_eq(t2.d1.abilities[ABILITY_DEBTOR], 1, 'ability kept')
+    check_eq(t2.a1.abilities[ABILITY], 1, 'bonus kept')
+end)
+
 -- ---------------------------------------------------------------- data (T41)
 
 test('data: Core/TsoDTL_Andar.sql buys districts in Vault cities, adds the ability and the agenda; no Great Person purchase of any kind', function()
@@ -629,6 +952,29 @@ test('data: Core/TsoDTL_Andar.sql buys districts in Vault cities, adds the abili
         check(sql:find("'TSOD_TALRONDE_ANDAR_" .. tag .. "'", 1, true) ~= nil, 'AI list ' .. tag)
     end
     check(sql:find("('LEADER_TSOD_TALRONDE_ANDAR', 'AGENDA_TSOD_TALRONDE_ANDAR')", 1, true) ~= nil, 'historical agenda')
+end)
+
+test('data: each recovery modifier needs its owner attacking and the mark of the other side on the defender plot; the number is written once', function()
+    local sql = read('src/Core/TsoDTL_Andar.sql')
+    local function has(row) return sql:find(row) ~= nil end
+    local function reqset(set, req) return has("%('REQSET_TSOD_TALRONDE_ANDAR_" .. set .. "',%s+'REQ_TSOD_TALRONDE_ANDAR_" .. req .. "'%)") end
+    check(has("'REQ_TSOD_TALRONDE_ANDAR_ATTACKING',%s+'REQUIREMENT_PLAYER_IS_ATTACKING'"), 'attacker requirement')
+    check(reqset('ATTACKS_DEBTOR', 'ATTACKING') and reqset('ATTACKS_DEBTOR', 'DEBTOR_HERE'), 'Andar side: attacking, defender on a debtor plot')
+    check(reqset('ATTACKS_CREDITOR', 'ATTACKING') and reqset('ATTACKS_CREDITOR', 'CREDITOR_HERE'), 'debtor side: attacking, defender on a creditor plot')
+    for name, key in pairs({ DEBTOR_HERE = HERE_DEBTOR, CREDITOR_HERE = HERE_CREDITOR }) do
+        check(has("'REQ_TSOD_TALRONDE_ANDAR_" .. name .. "',%s+'PropertyName',%s+'" .. key .. "'"), name .. ' reads the property the script writes')
+    end
+    check(has("'TSOD_TALRONDE_ANDAR_FORECLOSURE_STRENGTH', 'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH', 'REQSET_TSOD_TALRONDE_ANDAR_ATTACKS_DEBTOR'"), 'Andar modifier gated')
+    check(has("'TSOD_TALRONDE_ANDAR_FORECLOSED_STRENGTH',%s+'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH', 'REQSET_TSOD_TALRONDE_ANDAR_ATTACKS_CREDITOR'"), 'debtor modifier gated')
+    check(has("SELECT 'TSOD_TALRONDE_ANDAR_FORECLOSED_STRENGTH', Name, %-Value"), 'the debtor amount is taken from the Andar row')
+    check(not has("%('TSOD_TALRONDE_ANDAR_FORECLOSED_STRENGTH',%s+'Amount'"), 'and not written a second time')
+    check(has("%('ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED',%s+'CLASS_ALL_COMBAT_UNITS'%)"), 'the debtor ability reaches combat units')
+    check(has("'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED_DESCRIPTION', 1%)"), 'inactive: only the script grants it')
+    local text = read('src/Texts/TsoDTL_Text_Andar.sql')
+    for _, tag in ipairs({ 'FORECLOSURE_NAME', 'FORECLOSURE_DESCRIPTION', 'FORECLOSURE_PREVIEW', 'FORECLOSED_NAME', 'FORECLOSED_DESCRIPTION', 'FORECLOSED_PREVIEW' }) do
+        local key = "'LOC_ABILITY_TSOD_TALRONDE_ANDAR_" .. tag .. "'"
+        check(text:find("('zh_Hans_CN', " .. key, 1, true) ~= nil and text:find("('en_US',      " .. key, 1, true) ~= nil, tag .. ' in both languages')
+    end
 end)
 
 test('data: no Andar file, script or text grants anything about Great People', function()

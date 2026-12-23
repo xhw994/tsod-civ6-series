@@ -27,14 +27,25 @@ VALUES
      'But there''s still a problem, have you ever thought about it?');
 
 -- Full Recovery. Design source: the Mithril Vault collects every debt with interest (vol. 1, ch. 29, lines 1539-1541: "no one is known to have escaped the Vault's debts").
+-- FORECLOSURE sits on Andar's units, FORECLOSED on the units of the nation in default; the PREVIEW lines name the modifier in the combat preview.
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
 VALUES
     ('zh_Hans_CN', 'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE_NAME', '全额追讨'),
     ('en_US',      'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE_NAME', 'Full Recovery'),
     ('zh_Hans_CN', 'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE_DESCRIPTION',
-     '债务国在还款期内对安达尔宣战后，追讨开始：安达尔的作战单位战斗力 +5，劫掠该国地块与区域可取回违约金。该国的战争结束后解除。'),
+     '债务国在还款期内对安达尔宣战后，追讨开始：安达尔的作战单位进攻该国的作战单位、市中心或军营时战斗力 +5，劫掠该国地块与区域可取回违约金。与该国的战争结束后解除。'),
     ('en_US',      'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE_DESCRIPTION',
-     'Once a debtor declares war on Andar inside the repayment period, the recovery begins: Andar''s combat units gain +5 Combat Strength, and pillaging that nation''s land and districts brings back penalty gold. Ends when that war ends.');
+     'Once a debtor declares war on Andar inside the repayment period, the recovery begins: Andar''s combat units gain +5 Combat Strength when attacking that nation''s combat units, City Centers or Encampments, and pillaging that nation''s land and districts brings back penalty gold. Ends when that war ends.'),
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE_PREVIEW', '+{1_Amount} [ICON_Strength] 战斗力：全额追讨（进攻违约国）'),
+    ('en_US',      'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE_PREVIEW', '+{1_Amount} [ICON_Strength] Combat Strength: Full Recovery (attacking the defaulting nation)'),
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED_NAME', '违约受追讨'),
+    ('en_US',      'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED_NAME', 'Under Full Recovery'),
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED_DESCRIPTION',
+     '本国在还款期内对安达尔宣战，正被全额追讨：本国的作战单位进攻安达尔作战单位所在的地块时战斗力 -5。与安达尔的战争结束后解除。'),
+    ('en_US',      'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED_DESCRIPTION',
+     'This nation declared war on Andar inside a repayment period and is under Full Recovery: its combat units suffer -5 Combat Strength when attacking a tile that holds a combat unit of Andar. Ends when the war with Andar ends.'),
+    ('zh_Hans_CN', 'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED_PREVIEW', '{1_Amount} [ICON_Strength] 战斗力：违约受追讨（进攻安达尔）'),
+    ('en_US',      'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED_PREVIEW', '{1_Amount} [ICON_Strength] Combat Strength: Under Full Recovery (attacking Andar)');
 
 -- Loading screen (resolved by the loading screen script through LOC_LOADING_INFO_<LeaderType>).
 -- Sources: vol. 3, ch. 689, lines 7644-7647 (the Speaker's body); vol. 1, ch. 29, lines 1538-1541 (rating, interest, debt collection); vol. 4, ch. 949, line 9720 (the doors opened to outsiders).

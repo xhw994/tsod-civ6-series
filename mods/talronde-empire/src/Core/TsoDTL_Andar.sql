@@ -9,6 +9,7 @@
 INSERT INTO Types (Type, Kind)
 VALUES
     ('ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE', 'KIND_ABILITY'),
+    ('ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED', 'KIND_ABILITY'),
     ('TRAIT_AGENDA_TSOD_TALRONDE_ANDAR', 'KIND_TRAIT');
 
 -- 2. Gold purchase of districts in every city that holds a Mithril Vault (T41).
@@ -44,31 +45,71 @@ INSERT INTO TraitModifiers (TraitType, ModifierId)
 VALUES
     ('TRAIT_LEADER_TSOD_TALRONDE_ANDAR', 'TSOD_TALRONDE_ANDAR_PURCHASE_DISTRICTS');
 
--- 3. Full Recovery: the strength bonus of Andar's units while a lending default is being collected.
--- Inactive: nothing grants it by itself. The script switches it on for every combat unit of Andar while at least one debtor has declared war
--- inside the repayment period, and off again when the last such war ends (Scripts/TsoDTL_Andar.lua). The data layer has no requirement that tells
--- "the opponent is player X", so the bonus is not tied to one opponent (docs report, WP5 deviations).
+-- 3. Full Recovery: the combat strength of the two sides while a lending default is being collected. Both abilities are inactive; the script switches them on.
+-- No requirement names the opponent, but a plot property requirement in a combat modifier reads the defender's plot (melee and ranged): the script marks
+-- the plots of each side, and each modifier applies only when its owner attacks a plot of the other side (Scripts/TsoDTL_Andar.lua).
 INSERT INTO TypeTags (Type, Tag)
 VALUES
-    ('ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE', 'CLASS_ALL_COMBAT_UNITS');
+    ('ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE', 'CLASS_ALL_COMBAT_UNITS'),
+    ('ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED',  'CLASS_ALL_COMBAT_UNITS');
 
 INSERT INTO UnitAbilities (UnitAbilityType, Name, Description, Inactive)
 VALUES
     ('ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE',
      'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE_NAME',
-     'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE_DESCRIPTION', 1);
+     'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE_DESCRIPTION', 1),
+    ('ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED',
+     'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED_NAME',
+     'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED_DESCRIPTION', 1);
+
+INSERT INTO Requirements (RequirementId, RequirementType)
+VALUES
+    ('REQ_TSOD_TALRONDE_ANDAR_ATTACKING',     'REQUIREMENT_PLAYER_IS_ATTACKING'),
+    ('REQ_TSOD_TALRONDE_ANDAR_DEBTOR_HERE',   'REQUIREMENT_PLOT_PROPERTY_MATCHES'),
+    ('REQ_TSOD_TALRONDE_ANDAR_CREDITOR_HERE', 'REQUIREMENT_PLOT_PROPERTY_MATCHES');
+
+INSERT INTO RequirementArguments (RequirementId, Name, Value)
+VALUES
+    ('REQ_TSOD_TALRONDE_ANDAR_DEBTOR_HERE',   'PropertyName',    'TSOD_TALRONDE_ANDAR_DEBTOR_HERE'),
+    ('REQ_TSOD_TALRONDE_ANDAR_DEBTOR_HERE',   'PropertyMinimum', '1'),
+    ('REQ_TSOD_TALRONDE_ANDAR_CREDITOR_HERE', 'PropertyName',    'TSOD_TALRONDE_ANDAR_CREDITOR_HERE'),
+    ('REQ_TSOD_TALRONDE_ANDAR_CREDITOR_HERE', 'PropertyMinimum', '1');
+
+INSERT INTO RequirementSets (RequirementSetId, RequirementSetType)
+VALUES
+    ('REQSET_TSOD_TALRONDE_ANDAR_ATTACKS_DEBTOR',   'REQUIREMENTSET_TEST_ALL'),
+    ('REQSET_TSOD_TALRONDE_ANDAR_ATTACKS_CREDITOR', 'REQUIREMENTSET_TEST_ALL');
+
+INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId)
+VALUES
+    ('REQSET_TSOD_TALRONDE_ANDAR_ATTACKS_DEBTOR',   'REQ_TSOD_TALRONDE_ANDAR_ATTACKING'),
+    ('REQSET_TSOD_TALRONDE_ANDAR_ATTACKS_DEBTOR',   'REQ_TSOD_TALRONDE_ANDAR_DEBTOR_HERE'),
+    ('REQSET_TSOD_TALRONDE_ANDAR_ATTACKS_CREDITOR', 'REQ_TSOD_TALRONDE_ANDAR_ATTACKING'),
+    ('REQSET_TSOD_TALRONDE_ANDAR_ATTACKS_CREDITOR', 'REQ_TSOD_TALRONDE_ANDAR_CREDITOR_HERE');
 
 INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
 VALUES
-    ('TSOD_TALRONDE_ANDAR_FORECLOSURE_STRENGTH', 'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH', NULL);
+    ('TSOD_TALRONDE_ANDAR_FORECLOSURE_STRENGTH', 'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH', 'REQSET_TSOD_TALRONDE_ANDAR_ATTACKS_DEBTOR'),
+    ('TSOD_TALRONDE_ANDAR_FORECLOSED_STRENGTH',  'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH', 'REQSET_TSOD_TALRONDE_ANDAR_ATTACKS_CREDITOR');
 
 INSERT INTO ModifierArguments (ModifierId, Name, Value)
 VALUES
     ('TSOD_TALRONDE_ANDAR_FORECLOSURE_STRENGTH', 'Amount', '5');
 
+-- The defaulting side loses the same number, so ANDAR_DEFAULT_CS is written once, above.
+INSERT INTO ModifierArguments (ModifierId, Name, Value)
+SELECT 'TSOD_TALRONDE_ANDAR_FORECLOSED_STRENGTH', Name, -Value
+FROM ModifierArguments WHERE ModifierId = 'TSOD_TALRONDE_ANDAR_FORECLOSURE_STRENGTH' AND Name = 'Amount';
+
 INSERT INTO UnitAbilityModifiers (UnitAbilityType, ModifierId)
 VALUES
-    ('ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE', 'TSOD_TALRONDE_ANDAR_FORECLOSURE_STRENGTH');
+    ('ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE', 'TSOD_TALRONDE_ANDAR_FORECLOSURE_STRENGTH'),
+    ('ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED',  'TSOD_TALRONDE_ANDAR_FORECLOSED_STRENGTH');
+
+INSERT INTO ModifierStrings (ModifierId, Context, Text)
+VALUES
+    ('TSOD_TALRONDE_ANDAR_FORECLOSURE_STRENGTH', 'Preview', 'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE_PREVIEW'),
+    ('TSOD_TALRONDE_ANDAR_FORECLOSED_STRENGTH',  'Preview', 'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED_PREVIEW');
 
 -- 4. Public agenda "Repayment Day" (docs/dialogue-draft.md section 3.4; volume 1, chapter 29, line 1541).
 -- Likes civilizations that send trade routes to Andar's cities (the official Billionaire agenda's modifier, same arguments except that it has no

@@ -2,11 +2,13 @@
 -- 1. Keep-fee bonus: writes KEEP_ITEM_PLUS and KEEP_CAP_PLUS on Andar's player; Scripts/TsoDTL_Mithril.lua reads them (the fee formula lives only there).
 -- 2. Diplomatic visibility: +1 on every civilization that hosts one of Andar's branches (the registry is Mithril's, read here).
 -- 3. Lending: finds native "one-time Gold for Gold per turn" deals Andar gives, keeps them in a ledger, pays the credit spread each turn, and when a debtor
---    declares war inside the term starts the full recovery: the Full Recovery ability on Andar's combat units and plunder payouts from the debtor's land.
+--    declares war inside the term starts the full recovery: a strength ability on Andar's combat units and a penalty ability on the debtor's, the plot marks
+--    that confine both to fights between the two (section "full recovery" below), and plunder payouts from the debtor's land.
 -- Data side (purchase of districts, the ability's strength, agenda, AI lists) is in Core/TsoDTL_Andar.sql. State is in player properties, so a load only repeats idempotent steps.
 
 local LEADER = 'LEADER_TSOD_TALRONDE_ANDAR'
-local ABILITY = 'ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE'
+local ABILITY = 'ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE'        -- Andar's units: +ANDAR_DEFAULT_CS attacking a DEBTOR_HERE plot
+local ABILITY_DEBTOR = 'ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED'  -- a defaulting nation's units: the same off attacking a CREDITOR_HERE plot
 
 -- Parameters, docs/balance-analysis.md section 6 (ANDAR_DEFAULT_CS is the Amount of TSOD_TALRONDE_ANDAR_FORECLOSURE_STRENGTH in Core/TsoDTL_Andar.sql).
 local ANDAR_ITEM_PLUS = 0.5          -- keep fee bonus per item
@@ -28,6 +30,16 @@ local KEY_SPREAD_REMAINDER = 'TSOD_TALRONDE_ANDAR_SPREAD_REMAINDER' -- player: t
 local KEY_SPREAD_TURN = 'TSOD_TALRONDE_ANDAR_SPREAD_TURN'         -- player: turn of the last spread payment
 local KEY_WAR_BY = 'TSOD_TALRONDE_ANDAR_WARBY_'                   -- + the other player: id of the player that declared the war now on with Andar
 local KEY_VIS = 'TSOD_TALRONDE_ANDAR_VIS_'                        -- + the other player: the visibility level this script set last
+-- Plot marks the data requirements read on the defender's plot (1 marked, 0 cleared), written only while a default is open.
+local KEY_DEBTOR_HERE = 'TSOD_TALRONDE_ANDAR_DEBTOR_HERE'
+local KEY_CREDITOR_HERE = 'TSOD_TALRONDE_ANDAR_CREDITOR_HERE'
+-- Bookkeeping on the first player of the Andar leader, numbers joined by ';': the marked plot indices and the players whose units carry ABILITY_DEBTOR.
+local KEY_DEBTOR_PLOTS = 'TSOD_TALRONDE_ANDAR_DEBTOR_PLOTS'
+local KEY_CREDITOR_PLOTS = 'TSOD_TALRONDE_ANDAR_CREDITOR_PLOTS'
+local KEY_FORECLOSED = 'TSOD_TALRONDE_ANDAR_FORECLOSED'
+-- holdings: City Centers and defended districts of the side count as well as its units.
+local SIDE_DEBTOR = { mark = KEY_DEBTOR_HERE, list = KEY_DEBTOR_PLOTS, holdings = true }
+local SIDE_CREDITOR = { mark = KEY_CREDITOR_HERE, list = KEY_CREDITOR_PLOTS, holdings = false }
 
 -- Ledger entry states.
 local STATE_OPEN, STATE_DEFAULT = 0, 1
@@ -264,14 +276,14 @@ local function CanFight(unit)
     return row ~= nil and ((row.Combat or 0) > 0 or (row.RangedCombat or 0) > 0 or (row.Bombard or 0) > 0)
 end
 
-local function SetAbility(unit, want)
+local function SetAbility(unit, name, want)
     local ability = unit:GetAbility()
     if ability == nil then
         return
     end
-    local have = ability:GetAbilityCount(ABILITY)
+    local have = ability:GetAbilityCount(name)
     if have ~= want then
-        ability:ChangeAbilityCount(ABILITY, want - have)
+        ability:ChangeAbilityCount(name, want - have)
     end
 end
 
@@ -281,10 +293,196 @@ function Andar.SyncAbility(playerID, list)
     local want = ForeclosureOpen(list or Andar.LoadLedger(player)) and 1 or 0
     for _, unit in player:GetUnits():Members() do
         if CanFight(unit) then
-            SetAbility(unit, want)
+            SetAbility(unit, ABILITY, want)
         end
     end
     return want
+end
+
+-- ---------------------------------------------------------------- full recovery: who takes part and where they stand
+
+-- The first player of the Andar leader, alive or not: it keeps the bookkeeping, so the marks of an eliminated Andar are still cleared.
+local function Holder()
+    local first = nil
+    for _, id in ipairs(PlayerManager.GetWasEverAliveIDs()) do
+        local config = PlayerConfigurations[id]
+        if config ~= nil and config:GetLeaderTypeName() == LEADER and (first == nil or id < first) then
+            first = id
+        end
+    end
+    return first ~= nil and Players[first] or nil
+end
+
+-- The sides of the open defaults as sets of player ids: the living Andars collecting, and the players that defaulted.
+local function Parties()
+    local creditors, debtors = {}, {}
+    for _, andarID in ipairs(AndarIDs()) do
+        for _, entry in ipairs(Andar.LoadLedger(Players[andarID])) do
+            if entry.state == STATE_DEFAULT then
+                creditors[andarID], debtors[entry.debtor] = true, true
+            end
+        end
+    end
+    return creditors, debtors
+end
+
+local function ReadSet(object, key)
+    local set = {}
+    for number in tostring(object:GetProperty(key) or ''):gmatch('%d+') do
+        set[tonumber(number)] = true
+    end
+    return set
+end
+
+local function WriteSet(object, key, set)
+    local list = {}
+    for number in pairs(set) do
+        table.insert(list, number)
+    end
+    table.sort(list)
+    SetIfChanged(object, key, #list > 0 and table.concat(list, ';') or nil)
+end
+
+local function SetMark(plot, key, value)
+    if (plot:GetProperty(key) or 0) ~= value then
+        plot:SetProperty(key, value)
+    end
+end
+
+-- A combat unit still on the map: not the one the current event removes, not waiting for its delayed death.
+local function Present(unit, gone)
+    if gone ~= nil and unit:GetOwner() == gone.owner and unit:GetID() == gone.id then
+        return false
+    end
+    local ok, dying = pcall(function() return unit:IsDead() or unit:IsDelayedDeath() end)
+    return CanFight(unit) and not (ok and dying) and Map.GetPlot(unit:GetX(), unit:GetY()) ~= nil
+end
+
+-- Plots of the City Centers and of the finished districts with hit points of their own (Encampment, its replacements, Oppidum).
+local function Holdings(owners)
+    local set = {}
+    local function add(x, y)
+        local plot = Map.GetPlot(x, y)
+        if plot ~= nil then
+            set[plot:GetIndex()] = true
+        end
+    end
+    for ownerID in pairs(owners) do
+        local player = Players[ownerID]
+        for _, city in player:GetCities():Members() do
+            add(city:GetX(), city:GetY())
+        end
+        local ok, err = pcall(function()
+            for _, district in player:GetDistricts():Members() do
+                local row = GameInfo.Districts[district:GetType()]
+                if row ~= nil and (row.HitPoints or 0) > 0 and district:IsComplete() then
+                    add(district:GetX(), district:GetY())
+                end
+            end
+        end)
+        if not ok then
+            Log('districts of player ' .. ownerID .. ' not readable: ' .. tostring(err))
+        end
+    end
+    return set
+end
+
+-- Full recount of one side: every combat unit of its players and, for the debtors, their holdings.
+local function SyncSide(holder, side, owners)
+    local want = side.holdings and Holdings(owners) or {}
+    for ownerID in pairs(owners) do
+        for _, unit in Players[ownerID]:GetUnits():Members() do
+            if Present(unit) then
+                want[Map.GetPlot(unit:GetX(), unit:GetY()):GetIndex()] = true
+            end
+        end
+    end
+    for index in pairs(ReadSet(holder, side.list)) do
+        if not want[index] then
+            SetMark(Map.GetPlotByIndex(index), side.mark, 0)
+        end
+    end
+    for index in pairs(want) do
+        SetMark(Map.GetPlotByIndex(index), side.mark, 1)
+    end
+    WriteSet(holder, side.list, want)
+end
+
+-- One unit of a side moved, appeared or left: mark where it stands, and recount each old mark from the units on that plot.
+local function RecountSide(holder, side, owners, unit, gone)
+    local kept = side.holdings and Holdings(owners) or {}
+    if unit ~= nil and Present(unit, gone) then
+        kept[Map.GetPlot(unit:GetX(), unit:GetY()):GetIndex()] = true
+    end
+    for index in pairs(ReadSet(holder, side.list)) do
+        if not kept[index] then
+            for _, other in ipairs(Units.GetUnitsInPlot(Map.GetPlotByIndex(index)) or {}) do
+                if owners[other:GetOwner()] and Present(other, gone) then
+                    kept[index] = true
+                end
+            end
+        end
+        if not kept[index] then
+            SetMark(Map.GetPlotByIndex(index), side.mark, 0)
+        end
+    end
+    for index in pairs(kept) do
+        SetMark(Map.GetPlotByIndex(index), side.mark, 1)
+    end
+    WriteSet(holder, side.list, kept)
+end
+
+-- ABILITY_DEBTOR on every combat unit of the defaulting players, off the units of the players whose default is over.
+local function SyncDebtors(holder, debtors)
+    local ids = ReadSet(holder, KEY_FORECLOSED)
+    for id in pairs(debtors) do
+        ids[id] = true
+    end
+    for id in pairs(ids) do
+        for _, unit in Players[id]:GetUnits():Members() do
+            if CanFight(unit) then
+                SetAbility(unit, ABILITY_DEBTOR, debtors[id] and 1 or 0)
+            end
+        end
+    end
+    WriteSet(holder, KEY_FORECLOSED, debtors)
+end
+
+-- Brings the debtor ability and both mark sets in line with the open defaults and clears what an ended one left behind. Safe to repeat.
+function Andar.SyncForeclosure()
+    local holder = Holder()
+    if holder == nil then
+        return
+    end
+    local creditors, debtors = Parties()
+    if next(debtors) == nil and holder:GetProperty(KEY_FORECLOSED) == nil and holder:GetProperty(KEY_DEBTOR_PLOTS) == nil
+        and holder:GetProperty(KEY_CREDITOR_PLOTS) == nil then
+        return
+    end
+    SyncDebtors(holder, debtors)
+    SyncSide(holder, SIDE_DEBTOR, debtors)
+    SyncSide(holder, SIDE_CREDITOR, creditors)
+end
+
+-- A unit moved or appeared (left false) or left the map (left true): only the side it belongs to is recounted, nothing while no default is open.
+function Andar.OnUnitChanged(playerID, unitID, left)
+    local creditors, debtors = Parties()
+    if not creditors[playerID] and not debtors[playerID] then
+        return
+    end
+    local holder = Holder()
+    local unit, gone = nil, nil
+    if left then
+        gone = { owner = playerID, id = unitID }
+    else
+        unit = Players[playerID]:GetUnits():FindID(unitID)
+    end
+    if debtors[playerID] then
+        RecountSide(holder, SIDE_DEBTOR, debtors, unit, gone)
+    end
+    if creditors[playerID] then
+        RecountSide(holder, SIDE_CREDITOR, creditors, unit, gone)
+    end
 end
 
 -- ---------------------------------------------------------------- turn work
@@ -443,6 +641,7 @@ function Andar.ProcessLedger(playerID, withSpread)
         end
     end
     Andar.SyncAbility(playerID, ledger)
+    Andar.SyncForeclosure()
     return ledger
 end
 
@@ -476,6 +675,7 @@ function Andar.OnWar(firstID, secondID)
                 if changed then
                     Andar.SaveLedger(player, ledger)
                     Andar.SyncAbility(andarID, ledger)
+                    Andar.SyncForeclosure()
                 end
             end
         end
@@ -501,6 +701,7 @@ function Andar.OnPeace(firstID, secondID)
             if #kept ~= #ledger then
                 Andar.SaveLedger(player, kept)
                 Andar.SyncAbility(andarID, kept)
+                Andar.SyncForeclosure()
             end
         end
     end
@@ -536,14 +737,20 @@ function Andar.OnPillage(playerID, unitID, isImprovement, buildingType)
 end
 
 local function OnUnitAddedToMap(playerID, unitID)
-    if not IsAndar(playerID) then
+    local creditors, debtors = Parties()
+    local unit = (creditors[playerID] or debtors[playerID]) and Players[playerID]:GetUnits():FindID(unitID) or nil
+    if unit == nil then
         return
     end
-    local player = Players[playerID]
-    local unit = player:GetUnits():FindID(unitID)
-    if unit ~= nil and CanFight(unit) and ForeclosureOpen(Andar.LoadLedger(player)) then
-        SetAbility(unit, 1)
+    if CanFight(unit) then
+        if creditors[playerID] then
+            SetAbility(unit, ABILITY, 1)
+        end
+        if debtors[playerID] then
+            SetAbility(unit, ABILITY_DEBTOR, 1)
+        end
     end
+    Andar.OnUnitChanged(playerID, unitID, false)
 end
 
 local function Guarded(name, fn, ...)
@@ -553,8 +760,27 @@ local function Guarded(name, fn, ...)
     end
 end
 
+-- Every player's turn start recounts the marks: it catches what no unit event reports, such as a new city or a finished Encampment.
 local function OnPlayerTurnStarted(playerID)
     Guarded('turn start', Andar.ProcessTurn, playerID)
+    Guarded('recovery marks', Andar.SyncForeclosure)
+end
+
+local function OnUnitAdded(playerID, unitID)
+    Guarded('unit added', OnUnitAddedToMap, playerID, unitID)
+end
+
+local function OnUnitMoved(playerID, unitID)
+    Guarded('unit moved', Andar.OnUnitChanged, playerID, unitID, false)
+end
+
+-- UnitKilledInCombat passes the killed player and unit first, as UnitRemovedFromMap does.
+local function OnUnitGone(playerID, unitID)
+    Guarded('unit gone', Andar.OnUnitChanged, playerID, unitID, true)
+end
+
+local function OnCityTransfered()
+    Guarded('city changed hands', Andar.SyncForeclosure)
 end
 
 -- A deal enacted or expired can change the ledger; the events carry no parameters, so every Andar scans the active deals again (no spread payment).
@@ -581,6 +807,7 @@ local function OnLoadScreenClose()
     for _, id in ipairs(AndarIDs()) do
         Guarded('load', Andar.ProcessTurn, id)
     end
+    Guarded('load marks', Andar.SyncForeclosure)
 end
 
 -- One unavailable event must not stop the others from registering.
@@ -597,7 +824,12 @@ Register(Events, 'DiplomacyDealEnacted', OnDealChanged)
 Register(Events, 'DiplomacyDealExpired', OnDealChanged)
 Register(Events, 'DiplomacyDeclareWar', OnDeclareWar)
 Register(Events, 'DiplomacyMakePeace', OnMakePeace)
-Register(Events, 'UnitAddedToMap', OnUnitAddedToMap)
+Register(Events, 'UnitAddedToMap', OnUnitAdded)
+Register(Events, 'UnitMoveComplete', OnUnitMoved)
+Register(Events, 'UnitTeleported', OnUnitMoved)
+Register(Events, 'UnitRemovedFromMap', OnUnitGone)
+Register(Events, 'UnitKilledInCombat', OnUnitGone)
+Register(Events, 'CityTransfered', OnCityTransfered)
 Register(Events, 'LoadScreenClose', OnLoadScreenClose)
 Log('script loaded')
 
