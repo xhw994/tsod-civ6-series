@@ -625,7 +625,7 @@ scenario_c() {
     for name in $moon PROJECT_LAUNCH_MARS_BASE PROJECT_LAUNCH_EXOPLANET_EXPEDITION; do
         [ "$name" = $moon ] || dui queue kind=project s=$name
         dgp complete a=0
-        good || pass_turn true      # the engine may apply a completion with the next turn
+        pass_turn true              # a city finishes one item a turn: the next completion is counted only after it
         dui space s=$name
         num "$(val space advanced)" ge 1 || chain=0
     done
