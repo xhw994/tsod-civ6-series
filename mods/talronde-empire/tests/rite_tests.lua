@@ -126,6 +126,7 @@ local function world(opts)
     for name in pairs(MONSTER_TYPES) do table.insert(units, { UnitType = name }) end
     table.insert(units, { UnitType = APOSTLE, PromotionClass = 'PROMOTION_CLASS_APOSTLE' })
     table.insert(units, { UnitType = MISSIONARY })
+    table.insert(units, { UnitType = 'UNIT_SLINGER' })      -- a camp unit that is no monster
     table.sort(units, function(a, b) return a.UnitType < b.UnitType end)
     GameInfo.Units = Stub.info_table(units, 'UnitType')
     GameInfo.UnitPromotions = Stub.info_table({ { UnitPromotionType = CONVERSION, PromotionClass = 'PROMOTION_CLASS_APOSTLE' } }, 'UnitPromotionType')
@@ -539,6 +540,27 @@ test('boss: a kill the event did not report is found at the next turn start', fu
     kill(W, standing_boss(W), true)
     next_turn(W)
     check_eq(p.props[K.STATE], 2, 'and the end')
+end)
+
+test('boss: a dead monster whose unit id the engine gives to a camp unit does not count as standing', function()
+    local W = world()
+    start(W, 0)
+    local far = 0
+    for _ = 1, 20 do
+        if (W.players[HUMAN].props[K.PHASE] or 0) > 0 then break end
+        next_turn(W)
+        if (W.players[HUMAN].props[K.PHASE] or 0) == 0 then
+            for _, unit in ipairs(monsters(W)) do   -- same id, another unit somewhere else, no death event
+                far = far + 1
+                unit.typeName, unit.x, unit.y = 'UNIT_SLINGER', 40 + far, 40
+            end
+        end
+    end
+    check(standing_boss(W) ~= nil, 'the Boss arrives although the ids of the waves are held by other units')
+    local p, boss = W.players[HUMAN], standing_boss(W)
+    boss.typeName = 'UNIT_SLINGER'
+    next_turn(W)
+    check(p.props[K.PHASE] == 2 or p.props[K.STATE] == 2, 'a Boss id held by a camp unit counts as the Boss gone')
 end)
 
 test('boss: a failed spawn is retried and does not end the ceremony', function()

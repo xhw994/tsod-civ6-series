@@ -230,7 +230,8 @@ local function FindMonster(id)
         return nil
     end
     local ok, unit = pcall(function() return Players[owner]:GetUnits():FindID(id) end)
-    if ok then
+    -- The engine reuses unit ids: a dead monster's id can belong to a camp's Slinger a few turns later, so the type is checked too.
+    if ok and unit ~= nil and m_MonsterNames[UnitTypeName(unit)] then
         return unit
     end
     return nil
@@ -327,6 +328,7 @@ end
 local function CreateAt(ownerID, typeName, x, y)
     local ok, unit = pcall(function() return UnitManager.InitUnit(ownerID, typeName, x, y) end)
     if ok and unit ~= nil and unit:GetX() == x and unit:GetY() == y then
+        m_Killed[unit:GetID()] = nil      -- a reused id must not inherit the death of the unit that had it before
         return unit
     end
     if ok and unit ~= nil then
