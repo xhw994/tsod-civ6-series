@@ -794,7 +794,8 @@ end
 
 -- Pillaging the debtor's land pays out one slice of the recovery pool (two for a district or a building). The event's arguments are
 -- playerID, unitID, improvement flag, building type; a missing flag counts as an improvement.
-function Andar.OnPillage(playerID, unitID, isImprovement, buildingType)
+-- The engine passes type indexes (-1 when not that kind): an improvement index below 0 is a district or a building.
+function Andar.OnPillage(playerID, unitID, improvementType, buildingType)
     if not IsAndar(playerID) then
         return
     end
@@ -811,7 +812,8 @@ function Andar.OnPillage(playerID, unitID, isImprovement, buildingType)
     local ledger = Andar.LoadLedger(player)
     for _, entry in ipairs(ledger) do
         if entry.state == STATE_DEFAULT and entry.pool > 0 and entry.debtor == owner then
-            local pay = math.min(entry.pool, entry.slice * (isImprovement == false and DISTRICT_SLICES or 1))
+            local isDistrict = type(improvementType) == 'number' and improvementType < 0
+            local pay = math.min(entry.pool, entry.slice * (isDistrict and DISTRICT_SLICES or 1))
             entry.pool = entry.pool - pay
             Andar.SaveLedger(player, ledger)
             player:GetTreasury():ChangeGoldBalance(pay)
@@ -897,8 +899,8 @@ local function OnMakePeace(firstID, secondID)
     Guarded('peace', Andar.OnPeace, firstID, secondID)
 end
 
-local function OnPillage(playerID, unitID, isImprovement, buildingType)
-    Guarded('pillage', Andar.OnPillage, playerID, unitID, isImprovement, buildingType)
+local function OnPillage(playerID, unitID, improvementType, buildingType)
+    Guarded('pillage', Andar.OnPillage, playerID, unitID, improvementType, buildingType)
 end
 
 -- Turn 1 starts before gameplay scripts listen, and a loaded game may have missed a turn start.

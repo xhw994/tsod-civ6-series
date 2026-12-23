@@ -715,7 +715,7 @@ harness 是手写 `.modinfo` 的机制探针（做法乙，impl-plan §0.4）：
 ### 10.3 安达尔（#75）
 
 - **全额追讨只对违约国**：数据层没有「对手是玩家 X」的需求，用守方所在格的属性区分两侧。安达尔进攻带 `ANDAR_DEBTOR_HERE` 的格时 +ANDAR_DEFAULT_CS；违约国单位进攻带 `ANDAR_CREDITOR_HERE` 的格时减同样数值（等效于安达尔守方加成）。违约国的城市与军营远程攻击安达尔时没有减值（城市不能带能力）。
-- **贷款的识别**：安达尔给一次性金币、不给每回合金币，对方给每回合金币（期限统一且大于 0）、一次性金币少于安达尔给的；本金是两者之差。脚本读 `DealManager.GetPlayerDeals`，`DiplomacyDealEnacted` 与 `DiplomacyDealExpired` 触发重扫。
+- **贷款的识别**：安达尔给一次性金币、不给每回合金币，对方给每回合金币（期限统一且大于 0）、一次性金币少于安达尔给的；本金是两者之差。本金与每回合金额在 `DiplomacyDealEnacted` 时从 `DealManager.GetWorkingDeal` 读取；活跃协议只含债务方的每回合项（一次性金币项不保留），条目以该项仍在为存续依据，重扫与读档不新建条目。
 - **信用利差**：计息本金取「本金」与「0.25 × 债务国每回合总金币收入 × 期限」（`REPAY_SHARE`）的较小者，取不到收入时用全额；每回合按 `0.1 × 计息本金 ÷ 期限` 累计千分位，满 1000 付 1 金币；协议生效后下一回合起计。
 - **违约与掠夺返金**：债务国在期内宣战即违约。违约金池 = `floor(0.5 × 每回合金币 × 剩余回合)`（`RECOVERY`），分 5 份（`PAYOUT_SLICES`），每份 `ceil(池 ÷ 5)`；安达尔的单位劫掠债务国的改良设施取回 1 份，劫掠区域或建筑取回 2 份（`DISTRICT_SLICES`），不超过余额。与该国和平或该国灭亡时，这条追讨结束，余额作废。
 - **议程互斥**：`AGENDA_TSOD_TALRONDE_ANDAR` 与官方 `AGENDA_BILLIONAIRE`、`AGENDA_BACKSTAB_AVERSE` 写进 `ExclusiveAgendas`，避免同一行为被两条议程重复计。

@@ -654,14 +654,14 @@ test('recovery: pillaging the debtor land pays one slice, a district two, never 
     Map.GetPlot(3, 3).owner = 1
     Map.GetPlot(4, 3).owner = 2
     local before = andar.gold
-    W.fire('GameEvents.OnPillage', 0, 10, true, -1)
+    W.fire('GameEvents.OnPillage', 0, 10, 1, -1)
     check_eq(andar.gold - before, 18, 'an improvement')
     check_eq(ledger(W, andar)[1].pool, 72, 'pool')
-    W.fire('GameEvents.OnPillage', 0, 10, false, 5)
+    W.fire('GameEvents.OnPillage', 0, 10, -1, 5)
     check_eq(andar.gold - before, 18 + 36, 'a district building: two slices')
-    W.fire('GameEvents.OnPillage', 0, 11, true, -1)      -- the archer stands on land of a third player
+    W.fire('GameEvents.OnPillage', 0, 11, 1, -1)      -- the archer stands on land of a third player
     check_eq(andar.gold - before, 54, 'land of someone else pays nothing')
-    for _ = 1, 5 do W.fire('GameEvents.OnPillage', 0, 10, false, 5) end
+    for _ = 1, 5 do W.fire('GameEvents.OnPillage', 0, 10, -1, 5) end
     check_eq(andar.gold - before, 90, 'the whole pool and not a coin more')
     check_eq(ledger(W, andar)[1].pool, 0, 'pool empty')
     check_eq(ledger(W, andar)[1].state, 1, 'the recovery bonus still stands until the war ends')
@@ -672,12 +672,12 @@ test('recovery: a pillage by someone else, with no default, or an event without 
     standard_loan(W)
     Map.GetPlot(3, 3).owner = 1
     local before = andar.gold
-    W.fire('GameEvents.OnPillage', 0, 10, true, -1)
+    W.fire('GameEvents.OnPillage', 0, 10, 1, -1)
     check_eq(andar.gold - before, 0, 'no default, no payment')
     default_at(W, andar, debtor, 28)
     before = andar.gold
-    W.fire('GameEvents.OnPillage', 1, 99, true, -1)
-    W.fire('GameEvents.OnPillage', 0, 77, true, -1)      -- a unit that does not exist
+    W.fire('GameEvents.OnPillage', 1, 99, 1, -1)
+    W.fire('GameEvents.OnPillage', 0, 77, 1, -1)      -- a unit that does not exist
     check_eq(andar.gold - before, 0, 'other players and unknown units')
     W.fire('GameEvents.OnPillage', 0, 10)                -- arity varies: only the first two arguments
     check_eq(andar.gold - before, 18, 'a missing flag counts as an improvement')

@@ -137,8 +137,8 @@ GUID       99da448c-5353-4f1e-8ada-b40e033b359f（uuid4，已在仓库里查过�
       part=entry state=1，pool = floor(0.5 × perTurn × 剩余回合)，slice = ceil(pool / 5)，warBy = 债务国号；part=units combatUnits = abilityOn（全部战斗单位有全额追讨能力）。
       DiplomacyDeclareWar 的行里第一个参数是债务国（宣战方）。
       对照：安达尔自己宣战（$A war andar_war）不触发违约：state 仍 0 或条目核销，abilityOn=0；做在另一笔放贷上或新开一局。
-    4 追讨战力：$A cs 1（先对债务国和第三方宣战，之后不可撤销）：part=cs 里 ability=PROBE_CS 与 FORECLOSURE 的 aEff 比 none 高 5，对债务国和第三方都是——
-      正式能力不区分对手，这是数据层的已知限制（报告里的偏差）；ability=PROBE_CS_ENEMY 只在 case=enemy（站在债务国领土上）高 5，是跟着战争走的备选写法。part=verdict 汇总。
+    4 追讨战力：$A cs 1（先对债务国和第三方宣战，之后不可撤销）：part=cs 里 ability=PROBE_CS 的 aEff 比 none 高 5，对债务国和第三方都是；
+      FORECLOSURE 只在守方格带 TSOD_TALRONDE_ANDAR_DEBTOR_HERE 时高 5（两侧判据见 drive/foreclosure_drive.sh）；ability=PROBE_CS_ENEMY 只在 case=enemy（站在债务国领土上）高 5。part=verdict 汇总。
       FORECLOSURE 这一行只在正式 mod 进了游戏时有。
     5 掠夺返金：$A pillage_setup（把安达尔的战士放到债务国的有改良地块上），监听已装（$A listen），然后 $A ledger before_pillage、$A pillage、$A ledger after_pillage：
       监听 part=event 有 GameEvents OnPillage（ctx=gp），参数是玩家号、单位号、是否改良、建筑类型；pool 少了 slice（区域或建筑劫掠少 2 × slice），金币多了同样的数；pool 用完后不再付。
@@ -159,6 +159,6 @@ GUID       99da448c-5353-4f1e-8ada-b40e033b359f（uuid4，已在仓库里查过�
 
 8 已知限制（实机之前已知，不是未测项）
 
-  - 追讨战力是「违约未了结时安达尔所有战斗单位 +5」，数据层不能表达「只对债务国」；第 6 节第 4 步的读数给出实际效果，备选 PROBE_CS_ENEMY（敌境内 +5）是否更合适留给 Dylan。
+  - 违约国的城市与军营远程攻击安达尔时没有 −5（城市不能带能力）；两个安达尔玩家（重复领袖）共用格标记。
   - 本 harness 的区域购买用市中心当条件，正式条件是含秘银宝库的城；正式一半在第 6 节验。
   - 驱动脚本里 propose 与 pillage 等动作是脚本调用，没有鼠标；成交与外交界面的行为以第 3 节 (a) 的真鼠标路径为准。
