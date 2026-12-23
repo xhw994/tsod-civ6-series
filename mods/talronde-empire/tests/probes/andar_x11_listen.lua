@@ -95,12 +95,14 @@ local function snapshot(after)
 end
 
 -- remove the handlers of an earlier run in this context
-local registry = _G["TSODTL_ANDAR_LISTEN_" .. ctx]
+-- _G is not available in the tuner chunks, so the registries are plain globals
+local registry
+if ctx == "ui" then registry = TSODTL_ANDAR_LISTEN_ui else registry = TSODTL_ANDAR_LISTEN_gp end
 if registry ~= nil then
     for _, h in ipairs(registry) do pcall(h.remove, h.fn) end
 end
 registry = {}
-_G["TSODTL_ANDAR_LISTEN_" .. ctx] = registry
+if ctx == "ui" then TSODTL_ANDAR_LISTEN_ui = registry else TSODTL_ANDAR_LISTEN_gp = registry end
 
 local function bind(kind, name)
     local tbl = (kind == "Events") and Events or GameEvents

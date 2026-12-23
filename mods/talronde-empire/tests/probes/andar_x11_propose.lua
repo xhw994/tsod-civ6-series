@@ -58,7 +58,8 @@ if borrower == nil then
     end
 end
 local function step(name, ok, detail) emit(ID, "part", "step", "stage", stage, "step", name, "ok", ok, "detail", detail) end
-local function enumValue(group, key) local ok, v = pcall(function() return _G[group][key] end) return ok and v or nil end
+local ENUMS = { DealProposalAction = DealProposalAction, DealDirection = DealDirection }
+local function enumValue(group, key) local ok, v = pcall(function() return ENUMS[group][key] end) return ok and v or nil end
 emit(ID, "part", "enum", "PROPOSED", enumValue("DealProposalAction", "PROPOSED"), "ACCEPTED", enumValue("DealProposalAction", "ACCEPTED"),
     "ADJUSTED", enumValue("DealProposalAction", "ADJUSTED"), "REJECTED", enumValue("DealProposalAction", "REJECTED"), "PENDING", enumValue("DealProposalAction", "PENDING"),
     "INSPECT", enumValue("DealProposalAction", "INSPECT"), "OUTGOING", enumValue("DealDirection", "OUTGOING"), "INCOMING", enumValue("DealDirection", "INCOMING"))
