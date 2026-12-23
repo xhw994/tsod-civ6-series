@@ -43,7 +43,7 @@ summary() {
 loglines() { local n; n=$(wc -l < "$LUALOG" 2>/dev/null); echo "${n:-0}"; }
 # rows <fixed string> [from line]: the matching lines without the engine prefix
 rows() {
-    tail -n +$((${2:-$LOGMARK} + 1)) "$LUALOG" 2>/dev/null | grep -F -- "$1" | tr -d '\r' \
+    tail -n +$((${2:-$LOGMARK} + 1)) "$LUALOG" 2>/dev/null | grep -a -F -- "$1" | tr -d '\r' \
         | sed -e 's/.*\(TSODTL_PROBE \)/\1/' -e 's/.*\(\[TsoDTL\]\)/\1/'
 }
 count() { rows "$1" "$2" | grep -c . ; }
@@ -97,7 +97,7 @@ gp() { probe GameCore_Tuner retest_gp.lua "TSODTL_PROBE rt" "${GP_WAIT:-2}" "$@"
 ui() { probe InGame retest_ui.lua "TSODTL_PROBE rtu" "${SETTLE:-3}" "$@"; }
 good() { grep -q " part=done .*ok=true" <<<"$OUT"; }
 # val <part> <key>: the value in the first row of that part in OUT
-val() { grep -F " part=$1 " <<<"$OUT" | head -n 1 | grep -o " $2=[^ ]*" | head -n 1 | sed "s/^ $2=//"; }
+val() { grep -a -F " part=$1 " <<<"$OUT" | head -n 1 | grep -a -o " $2=[^ ]*" | head -n 1 | sed "s/^ $2=//"; }
 # must <item> <gp|ui> <cmd> [...]: a setup step; a failure is recorded with its reason and returns 1
 must() {
     local item=$1

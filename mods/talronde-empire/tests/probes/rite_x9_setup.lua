@@ -21,7 +21,7 @@ local function fmt(v)
         if v == math.floor(v) then return string.format("%d", v) end
         return string.format("%.4f", v)
     end
-    return (tostring(v):gsub("%s", "_"))
+    return (tostring(v):gsub("[ \t\r\n]", "_"))
 end
 local function emitList(id, a, n)
     local parts = {}

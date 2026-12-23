@@ -5,4 +5,4 @@ local P = RT or {}
 local info = { Name = P.name, Location = SaveLocations.LOCAL_STORAGE, Type = SaveTypes.SINGLE_PLAYER, IsAutosave = false, IsQuicksave = false,
     Directory = SaveDirectories ~= nil and SaveDirectories.DEFAULT or nil }
 local ok, result = pcall(Network.LoadGame, info, ServerType.SERVER_TYPE_NONE)
-print("TSODTL_PROBE rts part=load call=" .. tostring(ok) .. " result=" .. tostring(result):gsub("%s", "_"))
+print("TSODTL_PROBE rts part=load call=" .. tostring(ok) .. " result=" .. tostring(result):gsub("[ \t\r\n]", "_"))

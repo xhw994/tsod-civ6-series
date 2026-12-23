@@ -15,16 +15,18 @@
 #
 # Items: fc-default, fc-marks, fc-andar-debtor (+5), fc-andar-ranged (+5), fc-andar-third (0), fc-debtor-andar (-5), fc-andar-defends (0),
 #   fc-third-andar (0), fc-city (+5 against a City Center without a garrison: the City Center plot has not been read this way in a game before),
-#   fc-move (a real MOVE_TO of the debtor's unit: still +5, mark on the old plot 0), fc-reload (same marks and abilities after save and load),
-#   fc-peace (no mark and no ability left), fc-errors.
+#   fc-move (a real MOVE_TO of Andar's unit: its mark moves with it, the debtor still attacks it at -5), fc-reload (same marks and abilities
+#   after save and load), fc-debtor-turn (the debtor's unit keeps its mark through its own turn), fc-peace (no mark and no ability left), fc-errors.
 . "$(dirname "$0")/../../retest_harness/drive/common.sh"
 GAME_ID=fc
 SAVE=TSODTL_RT_FC
 GP_WAIT=${GP_WAIT:-1}
 
 fc() { probe GameCore_Tuner andar_foreclosure_sides.lua "TSODTL_PROBE fcs" "$GP_WAIT" "$@" a=0 d=1 t=2; }
+# fcsim: the combat preview, read where the player reads it (GameCore_Tuner has neither CombatTypes nor a district's component id)
+fcsim() { probe InGame andar_foreclosure_sides.lua "TSODTL_PROBE fcs" "$GP_WAIT" sim "$@" a=0 d=1 t=2; }
 # uval <role> <key>: the value of a test unit's row in OUT
-uval() { grep -F " part=unit role=$1 " <<<"$OUT" | head -n 1 | grep -o " $2=[^ ]*" | head -n 1 | sed "s/^ $2=//"; }
+uval() { grep -a -F " part=unit role=$1 " <<<"$OUT" | head -n 1 | grep -a -o " $2=[^ ]*" | head -n 1 | sed "s/^ $2=//"; }
 # diffn <a> <b>: a - b, "none" when either reading is missing
 diffn() { awk -v a="$1" -v b="$2" 'BEGIN { if (a == "" || b == "") print "none"; else printf "%g", a - b }'; }
 # delta <attacker> <target|city> <role holding the ability> <bonus|penalty> [1 = ranged]: DA and DD = attacker and target strength with the
@@ -32,12 +34,12 @@ diffn() { awk -v a="$1" -v b="$2" 'BEGIN { if (a == "" || b == "") print "none";
 delta() {
     local att=$1 def=$2 role=$3 name=$4 ranged=${5:-0} a0 d0 a1 d1 old
     DA=none DD=none PREVIEW=
-    fc sim att="$att" def="$def" ranged="$ranged" >/dev/null
+    fcsim att="$att" def="$def" ranged="$ranged" >/dev/null
     a1=$(val sim aEff) d1=$(val sim dEff) PREVIEW=$(val sim aLines)
     [ -n "$a1" ] || { say "no simulation $att -> $def: $(val done why)"; return 1; }
     fc ab role="$role" name="$name" n=0 >/dev/null
     old=$(val ab old)
-    fc sim att="$att" def="$def" ranged="$ranged" >/dev/null
+    fcsim att="$att" def="$def" ranged="$ranged" >/dev/null
     a0=$(val sim aEff) d0=$(val sim dEff)
     fc ab role="$role" name="$name" n="${old:-0}" >/dev/null
     DA=$(diffn "$a1" "$a0") DD=$(diffn "$d1" "$d0")
@@ -64,7 +66,6 @@ res start PASS "seats and abilities present"
 
 fc setup
 good || stop_here setup "$(val done why)"
-d1=$(val units d1) p1x=$(val units p1x) p1y=$(val units p1y) qx=$(val units qx) qy=$(val units qy)
 a2distance=$(val units a2distance)
 
 fc loan >/dev/null
@@ -106,25 +107,21 @@ expect fc-third-andar $([ "$third" = 1 ] && [ "$(uval t1 penalty)" = 0 ] && echo
 delta a2 city a2 bonus
 expect fc-city $([ "$DA" = 5 ] && echo 1 || echo 0) "Andar (distance $a2distance) against the debtor capital's City Center without a garrison: difference $DA (wanted 5); preview: ${PREVIEW:-none}"
 
-# ---------------------------------------------------------------- the debtor's unit moves by a real request
-fc setlocal p=1
-good || stop_here fc-move "$(val done why)"
-nap 4
-fc restore role=d1 >/dev/null
-probe InGame andar_foreclosure_sides.lua "TSODTL_PROBE fcs" "${SETTLE:-3}" move id="$d1" x="$qx" y="$qy"
+# ---------------------------------------------------------------- Andar's unit moves by a real request: its mark goes with it
+fc restore role=a1 >/dev/null
+probe InGame andar_foreclosure_sides.lua "TSODTL_PROBE fcs" "${SETTLE:-3}" step role=a1 a=0 d=1 t=2
+fx=$(val step fromx) fy=$(val step fromy) sx=$(val step x) sy=$(val step y)
 moved=0
 for i in 1 2 3 4 5; do
     fc read >/dev/null
-    [ "$(uval d1 x),$(uval d1 y)" = "$qx,$qy" ] && { moved=1; break; }
+    [ -n "$sx" ] && [ "$(uval a1 x),$(uval a1 y)" = "$sx,$sy" ] && { moved=1; break; }
     nap 2
 done
-newmark=$(uval d1 debtor)
-fc plot x="$p1x" y="$p1y" >/dev/null
-oldmark=$(val plot debtor)
-delta a1 d1 a1 bonus
-expect fc-move $([ "$moved" = 1 ] && [ "$newmark" = 1 ] && [ "$oldmark" = 0 ] && [ "$DA" = 5 ] && echo 1 || echo 0) "debtor unit ($p1x,$p1y) -> ($qx,$qy) reached=$moved, mark on the new plot $newmark, on the old plot $oldmark, attack on it +$DA"
-fc setlocal p=0 >/dev/null
-nap 4
+newmark=$(uval a1 creditor)
+fc plot x="${fx:-0}" y="${fy:-0}" >/dev/null
+oldmark=$(val plot creditor)
+delta d1 a1 d1 penalty
+expect fc-move $([ "$moved" = 1 ] && [ "$newmark" = 1 ] && [ "$oldmark" = 0 ] && [ "$DA" = -5 ] && echo 1 || echo 0) "Andar unit ($fx,$fy) -> ($sx,$sy) reached=$moved, mark on the new plot $newmark, on the old plot $oldmark, the debtor attacks it at $DA"
 
 # ---------------------------------------------------------------- save and load
 before=$(snapshot)
@@ -137,6 +134,22 @@ if rt_save "$SAVE" && rt_load "$SAVE"; then
     expect fc-reload-strength $([ "$up" = 5 ] && [ "$DA" = -5 ] && echo 1 || echo 0) "after the load: Andar attacks the debtor $up, the debtor attacks Andar $DA"
 else
     res fc-reload FAIL "save or load did not work"
+fi
+
+# ---------------------------------------------------------------- the debtor's own turn: its unit keeps the mark of where it stands
+fc read >/dev/null
+from="$(uval d1 x),$(uval d1 y)"
+if [ "$from" != "," ] && pass_turn true; then
+    nap 3
+    fc read >/dev/null
+    to="$(uval d1 x),$(uval d1 y)"
+    if [ "$to" = "," ]; then
+        res fc-debtor-turn SKIP "the debtor's test unit did not survive its turn"
+    else
+        expect fc-debtor-turn $([ "$(uval d1 debtor)" = 1 ] && echo 1 || echo 0) "debtor unit $from -> $to on its own turn, mark at its plot $(uval d1 debtor)"
+    fi
+else
+    res fc-debtor-turn SKIP "no debtor test unit or the turn did not end"
 fi
 
 # ---------------------------------------------------------------- peace

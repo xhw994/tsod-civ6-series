@@ -41,7 +41,7 @@ local function fmt(v)
         if v == math.floor(v) then return string.format("%d", v) end
         return string.format("%.4f", v)
     end
-    return (tostring(v):gsub("%s", "_"))
+    return (tostring(v):gsub("[ \t\r\n]", "_"))
 end
 local function emitList(id, a, n)
     local parts = {}
@@ -64,7 +64,7 @@ local function prop(key)
     if ok then return v end
 end
 local function setProp(key, value) return pcall(function() Game:SetProperty(key, value) end) end
-local function short(err) return tostring(err):gsub("%s", "_"):sub(1, 70) end
+local function short(err) return tostring(err):gsub("[ \t\r\n]", "_"):sub(1, 70) end
 
 local ID = "hx12"
 local P = "TSODTL_HERAGOR_"

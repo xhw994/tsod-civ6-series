@@ -66,23 +66,30 @@ loan() {
 }
 # due <turn>: thousandths of Gold the spread of that turn has to add, from the ledger rows in BEFORE
 due() {
-    grep -F " part=entry " <<<"$BEFORE" | awk -v T="$1" '{ for (i = 1; i <= NF; i++) { split($i, kv, "="); v[kv[1]] = kv[2] }
+    grep -a -F " part=entry " <<<"$BEFORE" | awk -v T="$1" '{ for (i = 1; i <= NF; i++) { split($i, kv, "="); v[kv[1]] = kv[2] }
         if (v["state"] == 0 && v["enacted"] < T && T <= v["enacted"] + v["term"]) s += int(0.1 * v["eligible"] * 1000 / v["term"]) } END { print s + 0 }'
 }
-# tick: passes one turn and checks its spread (the line of the script, the remainder) against the ledger before it, and that no entry appeared
+# tick: passes a turn and checks the spread of every turn that went by (an end-turn request held back by a popup can carry a second one with
+# it): each turn's line of the script, the remainder after all of them, and that no entry appeared
 tick() {
-    local mark old count want milli paid new ok=0
+    local mark old count t want=0 milli=0 paid=0 one got new ok=1 lines=""
     al state >/dev/null
     BEFORE=$OUT old=$(val head remainder) count=$(val head count)
     mark=$(loglines)
     pass_turn true || stop_here turn "the turn did not end"
     al state
-    want=$(due "$TURN")
-    read -r milli paid < <(rows "Andar: turn $TURN: spread " "$mark" | sed -n 's/.*spread \([0-9]*\)\/1000, paid \([0-9]*\).*/\1 \2/p' | tail -n 1)
-    milli=${milli:-0} paid=${paid:-0} new=$(val head remainder)
-    [ "$milli" = "$want" ] && [ "$paid" = $(((old + want) / 1000)) ] && [ "$new" = $(((old + want) % 1000)) ] && [ "$(val head count)" -le "$count" ] \
-        && [ "$(count '[TsoDTL] Andar: new loan' "$mark")" = 0 ] && ok=1
-    expect "spread-$TURN" $ok "spread $milli/1000 (wanted $want), paid $paid, remainder $old -> $new, ledger entries $count -> $(val head count)"
+    for t in $(seq $((TURN0 + 1)) "$TURN"); do
+        one=$(due "$t")
+        got=$(rows "Andar: turn $t: spread " "$mark" | sed -n 's/.*spread \([0-9]*\)\/1000, paid \([0-9]*\).*/\1 \2/p' | tail -n 1)
+        [ "${got%% *}" = "$one" ] || ok=0
+        lines+=" turn $t: ${got%% *}/1000 (wanted $one)"
+        want=$((want + one))
+        [ -n "$got" ] && paid=$((paid + ${got##* }))
+    done
+    new=$(val head remainder)
+    [ "$paid" = $(((old + want) / 1000)) ] && [ "$new" = $(((old + want) % 1000)) ] && [ "$(val head count)" -le "$count" ] \
+        && [ "$(count '[TsoDTL] Andar: new loan' "$mark")" = 0 ] || ok=0
+    expect "spread-$TURN" $ok "spread$lines, paid $paid, remainder $old -> $new, ledger entries $count -> $(val head count)"
 }
 
 # ---------------------------------------------------------------- the game

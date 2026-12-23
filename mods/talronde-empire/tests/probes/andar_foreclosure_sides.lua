@@ -1,5 +1,5 @@
 -- Full Recovery confined to the defaulting nation (#75): stages the fight and reads what Scripts/TsoDTL_Andar.lua and Core/TsoDTL_Andar.sql leave behind.
--- State: GameCore_Tuner; cmd=move alone runs in InGame (a request of the local player). Status: probe, not yet run in game.
+-- State: GameCore_Tuner; cmd=sim, cmd=step and cmd=move run in InGame (the combat preview, requests of the local player). Status: probe, not yet run in game.
 -- Parameters: drive/foreclosure_drive.sh puts "local RT = { cmd=.., a=.., d=.., t=.., .. }" in front of the file: a = Andar, d = the debtor, t = a third major.
 -- Run: python3 vendor/civ6-modding-suite/scripts/check/tuner_client.py run <state> <file> --timeout 60
 -- Output: TSODTL_PROBE fcs part=<name> k=v ...; every command ends with "part=done cmd=.. ok=.. why=..". Values have spaces replaced by "_".
@@ -17,7 +17,7 @@ local function fmt(v)
         if v == math.floor(v) then return string.format("%d", v) end
         return string.format("%.4f", v)
     end
-    local text = tostring(v):gsub("%s", "_")
+    local text = tostring(v):gsub("[ \t\r\n]", "_")
     return text == "" and "none" or text
 end
 local function emit(part, ...)
@@ -303,6 +303,27 @@ function CMD.move()
     if can then UnitManager.RequestOperation(u, UnitOperationTypes.MOVE_TO, params) end
     emit("move", "id", P.id, "x", P.x, "y", P.y, "canStart", can, "moves", u:GetMovesRemaining())
     return can, "the move cannot start"
+end
+
+-- InGame: the local player's test unit takes one real step onto a neighbouring plot it reaches this turn (the request of a longer
+-- move is dropped without a word).
+function CMD.step()
+    local u = find(P.role)
+    if u == nil then return false, "unit gone" end
+    for d = 0, 5 do
+        local plot = Map.GetAdjacentPlot(u:GetX(), u:GetY(), d)
+        if plot ~= nil and not plot:IsWater() and not plot:IsImpassable() and plot:GetUnitCount() == 0 then
+            local params = {}
+            params[UnitOperationTypes.PARAM_X], params[UnitOperationTypes.PARAM_Y] = plot:GetX(), plot:GetY()
+            local _, turns = UnitManager.GetMoveToPath(u, plot:GetIndex())
+            if turns ~= nil and turns[#turns] == 1 and UnitManager.CanStartOperation(u, UnitOperationTypes.MOVE_TO, nil, params) == true then
+                UnitManager.RequestOperation(u, UnitOperationTypes.MOVE_TO, params)
+                emit("step", "role", P.role, "fromx", u:GetX(), "fromy", u:GetY(), "x", plot:GetX(), "y", plot:GetY())
+                return
+            end
+        end
+    end
+    return false, "no neighbouring plot is reachable this turn"
 end
 
 local run = CMD[P.cmd]

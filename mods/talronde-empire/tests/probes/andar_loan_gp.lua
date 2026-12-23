@@ -10,7 +10,7 @@ local function fmt(v)
         if v == math.floor(v) then return string.format("%d", v) end
         return string.format("%.4f", v)
     end
-    local text = tostring(v):gsub("%s", "_")
+    local text = tostring(v):gsub("[ \t\r\n]", "_")
     return text == "" and "none" or text
 end
 local function emit(part, ...)
