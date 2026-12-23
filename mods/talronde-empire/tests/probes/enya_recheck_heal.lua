@@ -14,7 +14,7 @@ local P = RT or {}
 local TAG = "TSODTL_PROBE erk"
 local function emit(part, ...)
     local parts, a = { "part=" .. part }, { ... }
-    for i = 1, select("#", ...), 2 do parts[#parts + 1] = a[i] .. "=" .. (tostring(a[i + 1]):gsub("%s", "_")) end
+    for i = 1, select("#", ...), 2 do parts[#parts + 1] = a[i] .. "=" .. (tostring(a[i + 1]):gsub("[ \t\r\n]", "_")) end
     print(TAG .. " " .. table.concat(parts, " "))
 end
 local function done(ok, why) emit("done", "cmd", P.cmd, "ok", ok, "why", why or "none") end
