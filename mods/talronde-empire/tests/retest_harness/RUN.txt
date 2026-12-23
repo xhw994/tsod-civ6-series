@@ -1,11 +1,13 @@
 塔尔隆德 · 复测 harness：#72（龙使、账本、金币日志）、#73（AI 补给与变龙、宣战放行、货币科技）、#74（结束通知、奖励日志、熄灯存读档与暂停、Boss 伤害）、
-联动初见问候（#75）
+联动初见问候（#75）；G5：#71 至 #77 里前面各局与其他 harness 没覆盖的完成定义子项（第 8 节）
 
 做法       impl-plan §0.4 做法甲部署正式 mod（来源是一个提交，默认 HEAD），不带 harness mod；调试端口造局面，脚本判定，结果写进 results.tsv
 探针脚本   ../probes/retest_gp.lua（GameCore_Tuner：造局面与读数）、retest_ui.lua（InGame：玩家指令、屏幕读数、事件监听）、retest_endturn.lua、retest_save.lua、
-           retest_load.lua（MainMenu）。参数由驱动在文件前面写一行 local RT = { ... }。输出行以 TSODTL_PROBE rt（Gameplay）、rtu（UI）、rtend、rts 开头
-驱动脚本   drive/run_all.sh（全部）、deploy.sh、g1_ai.sh、g23_greeting.sh、g4_human.sh、stop.sh、common.sh
-桩干跑     cd mods/talronde-empire && luajit tests/retest_harness/dryrun/retest_dryrun.lua（约 40 秒，结尾 N checks, 0 failed）
+           retest_load.lua（MainMenu）、retest_dod_gp.lua 与 retest_dod_ui.lua（G5 用）。参数由驱动在文件前面写一行 local RT = { ... }。输出行以
+           TSODTL_PROBE rt（Gameplay）、rtu（UI）、rtend、rts、rtd、rtdu 开头
+驱动脚本   drive/run_all.sh（全部）、deploy.sh、g1_ai.sh、g23_greeting.sh、g4_human.sh、g5_dod.sh、stop.sh、common.sh
+桩干跑     cd mods/talronde-empire && luajit tests/retest_harness/dryrun/retest_dryrun.lua（约 1 到 2 分钟，结尾 N checks, 0 failed；G5 的桩在 dryrun/stub_g5.lua，
+           环境变量 STANDIN_G5 打开）
 结果目录   RT_STATE，默认 ~/Workspace/acceptance-talronde-retest/：results.tsv（时间、局、项、PASS|FAIL|INFO|SKIP、说明）、g1_segments.log、g1..g4_Lua.log、shots/、build.txt
 
 ────────────────────────────────────────────────────────────
@@ -22,8 +24,9 @@
 
   bash mods/talronde-empire/tests/retest_harness/drive/run_all.sh             部署、G1 到 G4、收尾
   bash .../run_all.sh g4                                                       只跑某几局（仍含部署与收尾）
+  bash .../run_all.sh g5          G5=1 bash .../run_all.sh                     只跑 G5；G1 到 G4 之后接着跑 G5
   DEPLOY=0 KEEP=1 bash .../run_all.sh g1                                       已部署且要保留现场
-  单局脚本可直接运行：bash .../g1_ai.sh、g23_greeting.sh Rosetta|Belsetia、g4_human.sh（要求已部署；每次开一个新局）
+  单局脚本可直接运行：bash .../g1_ai.sh、g23_greeting.sh Rosetta|Belsetia、g4_human.sh、g5_dod.sh [a] [b] [c]（要求已部署；每次开一个新局）
 
   环境变量：REV=<提交> 或 worktree（deploy.sh 的来源，默认 HEAD，工作树里未提交的改动不进游戏）；MANUAL=1（点击由人做）；WIN_X、WIN_Y（窗口原点）；
   PASS_WAIT（过回合后的等待，默认 6 秒）；G1_PASSES（默认 20，少于 19 看不到 AI 补给到上限后停止）。
@@ -109,4 +112,69 @@ G4
 
 7 脚本不覆盖
 
-  恩雅拒绝成年礼；AI 龙使从首都起的整段长途行走（脚本从边界外两三格起步）；账本计数大于 0 时的数字核对；问候语气与立绘观感（看截图）。
+  AI 龙使从首都起的整段长途行走（脚本从边界外两三格起步）；账本里巨作与文物的计数（G5 只核遗物）；问候语气与立绘观感（看截图）。
+  AI 在交易里是否索要隐藏资源（引擎不把它们列进可交易项）；在线速度以外的游戏速度；城里已有完工宇航中心时的发射。
+
+────────────────────────────────────────────────────────────
+8 G5：其余完成定义子项（drive/g5_dod.sh）
+
+  局   地图   座位表（槽 0 是人类）                                        内容
+  a    TINY   TSOD_TALRONDE_ANDAR、T_ROOSEVELT、VICTORIA                   #71 纯雪地城与草原城超量认领；#72 秘银宝库与极限竞技场走生产队列、遗物抬保管费；
+                                                                           #75 开局伟人购买价格、真实分部后的外交能见度；#73 龙使留在和平邻国境内
+  b    SMALL  TSOD_TALRONDE_ENYA、_HERAGOR、_ANDAR、T_ROOSEVELT、VICTORIA  #77 恩雅没有成年礼项目、无开放边界无商路时旅游业绩与游客；#71 AI 塔尔隆德自动对局人口
+  c    TINY   TSOD_TALRONDE_HERAGOR、T_ROOSEVELT、VICTORIA                 #74 纪律卡抵消、使徒招降 Boss、忠诚度、成年礼时刻；#73 增效剂预览与单位面板；
+                                                                           #76 击杀事件触发发射、揭图、太空项目乘数、科技胜利；最后两个在建宇航中心场景
+
+  环境变量：HOLD=8（a 局观察的回合数）；SAMPLES="31 61"（b 局读 AI 人口的回合）；RISK="a b"（c 局的风险场景，RISK='' 不跑）；G5_GAMES（run_all.sh 传给本脚本的局）。
+  占用窗口的估计（未在实机量过）：脚本里的等待秒数 + 调试端口调用次数 × 2 秒 + 每局启动 150 秒 + 每次读档 60 秒 + 自动对局每回合 4 秒。
+  桩干跑计得的等待与调用：a 269 秒、89 次；b 274 秒、69 次、自动对局 52 回合；c 752 秒、189 次、读档 3 次。得 a 约 10 分钟，b 约 13 分钟，c 约 24 分钟，
+  合计约 47 分钟；c 局里每多一次崩溃后重开约加 4 分钟。
+
+  项名与判据（results.tsv 的局号 g5a、g5b、g5c）
+  a  71-snow-claim          雪地城人口 = 认领前 + 6；说明带 3 格内有粮地块数（应为 0）与城心粮。有粮地块数不为 0 时另记 71-snow-ground SKIP
+     71-snow-hold           HOLD 个回合里雪地城人口不降、余粮 >= 0
+     71-grass-no-growth     草原城认领后人口 HOLD 个回合不变、末次余粮 > 0；71-control（INFO）是罗斯福首都同期人口
+     72-vault-price/replaces/built    宝库花费为商业中心的一半（±1）；CanProduce 宝库 true、商业中心 false；经生产请求排入并完成后建成
+     72-arena-replaces/built          同上，极限竞技场替换竞技场
+     72-relic-fee           罗斯福首都有遗物且有分部时保管费上涨，账本遗物数与槽位一致；没有槽位记 INFO
+     75-no-patronage-discount         开局时每个伟人的金币购买价与罗斯福相同（价格随已有伟人点下降，所以读在开局）
+     75-visibility          对分部所在国能见度 +1，对无分部国不变
+     73-envoy-not-expelled  开分部后的龙使过若干回合仍在和平邻国境内
+  b  77-no-ceremony         恩雅持有工业化时 CanProduce 成年礼 false，项目没有前置科技与市政（即不在任何树上）
+     77-culture-progress    7 次读数里末三次旅游业绩 > 0；无开放边界、出发商路 0；分部加成百分比 > 0；分部所在国的游客数或提示文字有变化。77-culture-tooltip（INFO）
+     71-ai-growth-heragor/andar       两个 AI 塔尔隆德总人口比首次高、相邻样本不下降；71-ai-growth-enya（INFO）是自动对局里的恩雅
+  c  74-start               成年礼开始行
+     74-discipline-offset   打出纪律卡后 Boss 带 1 层抵消能力；同格同血预览：打卡前后净值相同（±0.5），拿掉抵消后差 5
+     73-stimulant-national / preview  注入后本国巨龙全部带增效剂；预览修正行列出增效剂，有 injected the Enhancer 日志行
+     74-boss-conversion     Boss 旁的使徒施展招降：Boss 仍属蛮族、伤害 40 不变、主要文明手里没有 Boss 单位；招降不可用，或出现 was taken back 行
+     74-no-free-city        成年礼前、Boss 一阶段、招降后人类各城忠诚度每回合增量 >= 0
+     76-kill-launch         末次击杀由攻击触发（UnitKilledInCombat 路径），有 ends the ceremony and launches 与 completed PROJECT_LAUNCH_EARTH_SATELLITE 行
+     76-science-stage       科技胜利面板计数的卫星项目数 >= 1（面板第一阶段按它点亮）
+     76-map-revealed        已揭示地块数等于全部地块数
+     74-moments             时刻数据里有开始与结束两条成年礼时刻
+     76-moon-multiplier     登月一回合进度增量 / 生产力 = 1 + 阶梯档数 × 5%（±0.11）
+     76-later-projects      登月、火星、系外行星依次排入并完成
+     76-science-victory     Events.TeamVictory 报 VICTORY_TECHNOLOGY 且队伍是本方；76-points（INFO）是光年读数
+  各局 errors（c 局另有 errors-main）  Lua.log 里没有带 TSOD 的脚本运行时错误
+
+  风险场景（c 局最后，可能使游戏崩溃）
+  准备：读二阶段 Boss 存档，给火箭研究，经生产请求排入宇航中心，过一回合，存 TSODTL_RT_g5c_sp；请求没使当前生产变成宇航中心时记 76-spaceport-setup SKIP。
+  76-spaceport-current   当前生产就是宇航中心（脚本走第 1 步 FinishProgress）
+  76-spaceport-other     宇航中心已落位、当前生产换成建造者（走第 2 步 CreateIncompleteDistrict 100）
+  每个场景先读档、核对前置状态（不符记 SKIP）、另存 TSODTL_RT_g5c_case_a|b，再击杀末阶段 Boss。PASS 需要：finishes the launch … whose Spaceport is under
+  construction、Spaceport step 1|2 in city …、step … returned without error, complete true、completed PROJECT_LAUNCH_EARTH_SATELLITE 四行都在且没有 stays unfinished。
+  游戏进程消失记 FAIL 的 CRASH，日志末三行进说明，整份日志拷为 RT_STATE/g5c_crash_<项>.log；之后重开游戏跑下一个场景。
+
+  要人看的截图（shots/g5*-*.png）
+  g5a-greatpeople          伟人界面：安达尔的招募与购买价格旁没有折扣提示
+  g5a-intel                与罗斯福的外交画面：能见度为「有限」，高于开分部前的「无」
+  g5a-vault-arena          首都地图上有秘银宝库与极限竞技场
+  g5b-techtree、g5b-civics 树上没有成年礼条目（辅证；判定以 77-no-ceremony 为准）
+  g5b-culture              世界排名的文化胜利页：恩雅一行的游客数随分部增长
+  g5b-autoplay-31/61       自动对局现场（辅证）
+  g5c-after-kill           击杀后弹出的历史时刻（自定义文案、插图槽位）
+  g5c-timeline             时间轴里有成年礼开始与结束两条时刻
+  g5c-panel-enhancer       巨龙单位面板的能力图标里有增效剂
+  g5c-rankings             世界排名总览：本方科技胜利一栏有进度（第一阶段的灯要点进「科技」页看）
+  g5c-apostle-before/after 招降前后 Boss 仍是蛮族单位
+  g5c-victory              科技胜利画面

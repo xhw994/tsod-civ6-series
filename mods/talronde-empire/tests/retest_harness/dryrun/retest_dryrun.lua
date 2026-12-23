@@ -42,7 +42,8 @@ end
 
 -- ---------------------------------------------------------------- static checks
 local luas = { "tests/probes/retest_gp.lua", "tests/probes/retest_ui.lua", "tests/probes/retest_endturn.lua", "tests/probes/retest_save.lua",
-    "tests/probes/retest_load.lua", DRY .. "/stub_env.lua", DRY .. "/retest_dryrun.lua" }
+    "tests/probes/retest_load.lua", "tests/probes/retest_dod_gp.lua", "tests/probes/retest_dod_ui.lua", DRY .. "/stub_env.lua", DRY .. "/stub_g5.lua",
+    DRY .. "/retest_dryrun.lua" }
 for _, f in ipairs(luas) do
     check("luajit -bl " .. f, run("luajit -bl " .. f .. " > /dev/null"))
     if f:find("probes/") then
@@ -50,7 +51,7 @@ for _, f in ipairs(luas) do
         check(f .. " header states State and Output", head:find("State:", 1, true) and head:find("Output:", 1, true) ~= nil)
     end
 end
-for _, f in ipairs({ "common.sh", "g1_ai.sh", "g23_greeting.sh", "g4_human.sh", "deploy.sh", "stop.sh", "run_all.sh", "../dryrun/standin.sh" }) do
+for _, f in ipairs({ "common.sh", "g1_ai.sh", "g23_greeting.sh", "g4_human.sh", "g5_dod.sh", "deploy.sh", "stop.sh", "run_all.sh", "../dryrun/standin.sh" }) do
     check("bash -n " .. f, run("bash -n " .. DRIVE .. f))
 end
 
@@ -69,6 +70,23 @@ local SHAPES = {
         "/InGame/DiplomacyActionView/LeaderResponseText" },
     ["src/UI/TsoDTL_Ledger.lua"] = { "Controls.SyncLabel:SetText", "LOC_TSOD_TALRONDE_LEDGER_SYNC_TURN", "LOC_TSOD_TALRONDE_LEDGER_SYNC_NONE" },
 }
+-- what g5_dod.sh and its probes read
+local G5_SHAPES = {
+    ["src/Scripts/TsoDTL_Heragor.lua"] = { "print('[TsoDTL] Heragor: ' ", "' ends the ceremony and launches, route '", "' finishes the launch in city ' .. unfinished:GetID() .. ', whose Spaceport is under construction'",
+        "' Spaceport step ' .. step .. ' in city '", "' Spaceport step ' .. step .. ' returned ' .. (ok and 'without error'", "', complete '", "' stays unfinished, the launch waits for the city to build it'",
+        "' completed ' .. ROUTES[LAUNCH_ROUTE].project .. ' in city '", "'TSOD_TALRONDE_HERAGOR_SPACE'" },
+    ["src/Scripts/TsoDTL_Eggs.lua"] = { "'claim by player ' .. tostring(playerID) .. ' city '", "TSOD_TALRONDE_CLAIM_EGG" },
+    ["src/Scripts/TsoDTL_Dragon.lua"] = { "' injected the Enhancer into '", "TSOD_TALRONDE_INJECT_STIMULANT", "'ABILITY_TSOD_TALRONDE_STIMULANT'" },
+    ["src/Scripts/TsoDTL_Rite.lua"] = { "': a converted '", "' was taken back as unit '", "'ABILITY_TSOD_TALRONDE_ORDEAL_DISCIPLINE'" },
+    ["src/Scripts/TsoDTL_Enya.lua"] = { "'TSOD_TALRONDE_ENYA_BRANCH_PCT'" },
+    ["src/Scripts/TsoDTL_Mithril.lua"] = { "TSOD_TALRONDE_LEDGER_" },
+}
+for file, shapes in pairs(G5_SHAPES) do
+    local text = read(file)
+    for _, shape in ipairs(shapes) do
+        check("source shape " .. file .. " " .. shape, text:find(shape, 1, true) ~= nil)
+    end
+end
 for file, shapes in pairs(SHAPES) do
     local text = read(file)
     for _, shape in ipairs(shapes) do
@@ -189,7 +207,15 @@ for _, case in ipairs({ { "{ foreignGame = true }", "foreign game" }, { "{ other
     check(case[2] .. ": stop.sh leaves it alone", out2:find("STOP:", 1, true) ~= nil and S.calls() == "", out2)
 end
 
--- each fault shows as the item it belongs to, and the script goes on
+-- run_all.sh takes g5 only when asked: G5=1 adds it after the named games
+do
+    local S = scene()
+    local out = S.run(DRIVE .. "run_all.sh g2", "STANDIN_G5=1 G5=1 G5_GAMES=b DEPLOY=0 KEEP=1")
+    check("run_all with G5=1 runs g2, then g5", out:find("==== g23_greeting.sh Rosetta", 1, true) ~= nil and out:find("==== g5_dod.sh b", 1, true) ~= nil, out:sub(-800))
+    expectStatus(S, "g5b", "77-culture-progress", "PASS", "run_all G5=1: ")
+    check("run_all without G5 never names g5", not read(DRIVE .. "run_all.sh"):find("games=(g1 g2 g3 g4 g5)", 1, true))
+end
+
 local function fault(cfg, script, game, item, wanted, later, extra)
     local S = scene(cfg)
     local out = S.run(DRIVE .. script, extra)
@@ -215,6 +241,59 @@ do
     local S = fault("{ attackFails = true }", "g4_human.sh", "g4", "74-finish-combat", "INFO", "74-notice-sent")
     expectStatus(S, "g4", "74-notice-sent", "PASS", "{ attackFails = true }: ")
     fault("{ bossArrivesHurt = 11 }", "g4_human.sh", "g4", "74-boss-damage", "INFO")
+end
+
+-- g5_dod.sh: the three games, then its faults (STANDIN_G5 loads stub_g5.lua)
+local G5 = "STANDIN_G5=1"
+do
+    local S = scene()
+    local out = S.run(DRIVE .. "g5_dod.sh", G5)
+    local results = S.results()
+    check("g5: no FAIL and no SKIP", not results:find("\tFAIL\t") and not results:find("\tSKIP\t") and out:find("g5 results", 1, true), results .. out:sub(-1500))
+    for _, item in ipairs({ "start", "75-no-patronage-discount", "71-snow-claim", "72-vault-price", "72-vault-replaces", "72-vault-built", "72-arena-replaces",
+        "72-arena-built", "75-visibility", "72-relic-fee", "71-snow-hold", "71-grass-no-growth", "73-envoy-not-expelled", "errors" }) do
+        expectStatus(S, "g5a", item, "PASS")
+    end
+    for _, item in ipairs({ "start", "77-no-ceremony", "77-culture-progress", "71-ai-growth-heragor", "71-ai-growth-andar", "errors" }) do
+        expectStatus(S, "g5b", item, "PASS")
+    end
+    for _, item in ipairs({ "start", "74-start", "74-discipline-offset", "73-stimulant-national", "73-stimulant-preview", "74-boss-conversion", "74-no-free-city",
+        "76-kill-launch", "76-science-stage", "76-map-revealed", "74-moments", "76-moon-multiplier", "76-later-projects", "76-science-victory", "errors-main", "76-spaceport-current",
+        "76-spaceport-other", "errors" }) do
+        expectStatus(S, "g5c", item, "PASS")
+    end
+    local _, other = S.status("g5c", "76-spaceport-other")
+    check("g5 the second risk case runs the second completion step", other and other:find("Spaceport step 2 in city", 1, true) ~= nil, other)
+    local shots = read(S.state .. ".shots")
+    for _, name in ipairs({ "g5a%-intel", "g5b%-techtree", "g5b%-civics", "g5b%-culture", "g5c%-panel%-enhancer", "g5c%-rankings", "g5c%-timeline", "g5c%-victory" }) do
+        check("g5 screenshot " .. name, shots:find(name) ~= nil)
+    end
+    check("g5 nothing tried to reach the real client or Steam", read(S.state .. ".trip") == "", read(S.state .. ".trip"))
+end
+local function faults(cfg, games, wanted, extra)
+    local S = scene(cfg)
+    local out = S.run(DRIVE .. "g5_dod.sh " .. games, G5 .. " " .. (extra or ""))
+    for _, w in ipairs(wanted) do expectStatus(S, w[1], w[2], w[3], cfg .. ": ") end
+    check(cfg .. ": nothing tried to reach the real client", read(S.state .. ".trip") == "", read(S.state .. ".trip"))
+    return S, out
+end
+faults("{ g5Starve = true, g5GrassGrows = true, g5NoVisibility = true, g5Patronage = true, g5NoRelicFee = true }", "a", {
+    { "g5a", "71-snow-hold", "FAIL" }, { "g5a", "71-grass-no-growth", "FAIL" }, { "g5a", "75-visibility", "FAIL" },
+    { "g5a", "75-no-patronage-discount", "FAIL" }, { "g5a", "72-relic-fee", "FAIL" }, { "g5a", "errors", "PASS" } })
+faults("{ g5NoRelicSlot = true }", "a", { { "g5a", "72-relic-fee", "INFO" } })
+faults("{ g5NoAIGrowth = true, g5EnyaCeremony = true, g5NoTourism = true }", "b", {
+    { "g5b", "71-ai-growth-heragor", "FAIL" }, { "g5b", "71-ai-growth-andar", "FAIL" }, { "g5b", "77-no-ceremony", "FAIL" },
+    { "g5b", "77-culture-progress", "FAIL" }, { "g5b", "errors", "PASS" } })
+faults("{ g5NoOffset = true, g5NoLadder = true, g5NoVictory = true, g5NoSpaceportBuild = true, g5CannotConvert = true }", "c", {
+    { "g5c", "74-discipline-offset", "FAIL" }, { "g5c", "74-boss-conversion", "PASS" }, { "g5c", "76-moon-multiplier", "FAIL" },
+    { "g5c", "76-science-victory", "FAIL" }, { "g5c", "76-spaceport-setup", "SKIP" }, { "g5c", "errors-main", "PASS" } })
+faults("{ g5NoTakeBack = true, g5StimOne = true }", "c", {
+    { "g5c", "73-stimulant-national", "FAIL" }, { "g5c", "74-boss-conversion", "FAIL" } })
+do
+    local S = faults("{ g5Crash = true }", "c", { { "g5c", "76-spaceport-other", "FAIL" }, { "g5c", "76-spaceport-current", "PASS" } }, "RISK='b a'")
+    local _, crash = S.status("g5c", "76-spaceport-other")
+    check("g5 a crash is reported as one, with the last log lines and a copy of the log", crash and crash:find("CRASH", 1, true)
+        and read(S.rt .. "/g5c_crash_76-spaceport-other.log") ~= "", crash)
 end
 
 print(checks .. " checks, " .. failed .. " failed")

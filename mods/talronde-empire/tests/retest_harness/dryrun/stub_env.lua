@@ -54,6 +54,9 @@ end
 
 local W = readFile(STATE) or { screen = "none" }
 
+-- stub_g5.lua adds what g5_dod.sh needs through the G5_* hooks below
+local G5 = os.getenv("STANDIN_G5") and assert(loadfile(os.getenv("PROBES") .. "/../retest_harness/dryrun/stub_g5.lua"))()
+
 local function log(text)
     local f = assert(io.open(LUALOG, "a"))
     f:write("[00:00:00.000] Stub: " .. text .. "\n")
@@ -265,6 +268,7 @@ local function finishRite(pid)
     setp(pid, "RITE_NOTICE_END", 1)
     mod("Rite", "player " .. pid .. " ends the ceremony")
     mod("Rite", "player " .. pid .. " reward +" .. 30 .. " percent production and science, 2 modifiers")
+    if G5_RITE_END then G5_RITE_END(pid) end
 end
 local function deliverEnd(pid)
     if prop(pid, "RITE_NOTICE_END") ~= 1 or CFG.noEndNotice then return end
@@ -336,6 +340,7 @@ local function endTurn()
         eggsTurn(0)
         setp(0, "LEDGER_TURN", W.turn)
     end
+    if G5_TURN then G5_TURN() end
 end
 
 -- ---------------------------------------------------------------- contact and the first-meet screen
@@ -411,6 +416,7 @@ local function buildEnv(state)
         function o:GetMovesRemaining() return u.moves end
         function o:GetDamage() return u.damage end
         function o:SetDamage(v) u.damage = v end
+        if G5_UNIT then G5_UNIT(o, u) end
         return o
     end
     local function unitSet(pid)
@@ -472,6 +478,7 @@ local function buildEnv(state)
             end
             return q
         end
+        if G5_CITY then G5_CITY(o, c) end
         return o
     end
 
@@ -546,6 +553,7 @@ local function buildEnv(state)
             end
             return d
         end
+        if G5_PLAYER then G5_PLAYER(o, pid) end
         return o
     end
 
@@ -593,6 +601,7 @@ local function buildEnv(state)
         function o:GetResourceType() return -1 end
         function o:GetTerrainType() return 0 end
         function o:GetFeatureType() return -1 end
+        if G5_PLOT then G5_PLOT(o, x, y) end
         return o
     end
     local ADJ = { { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 } }
@@ -798,6 +807,11 @@ local function buildEnv(state)
             if CFG.waveDupOnLoad and prop(0, "RITE_STATE") == 1 then spawnWave(0) end
         end,
     }
+    if G5 then
+        G5(E, { world = function() return W end, cfg = CFG, mod = mod, log = log, say = say, prop = prop, setp = setp, newUnit = newUnit, unitsOf = unitsOf,
+            unitsAt = unitsAt, dist = dist, cityOf = cityOf, gameInfo = gameInfo, endTurn = endTurn, isTalronde = isTalronde, lookup = lookup, monsters = monsters,
+            unitProxy = unitProxy, BARB = BARB, DRAGON = DRAGON })
+    end
     return E
 end
 
