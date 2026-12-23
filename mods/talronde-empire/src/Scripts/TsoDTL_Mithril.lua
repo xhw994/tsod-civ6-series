@@ -849,12 +849,18 @@ function Mithril.ProcessTurn(playerID)
     if player:GetProperty(KEY_KEEP_TURN) ~= turn then
         player:SetProperty(KEY_KEEP_TURN, turn)
         Settle(player, branches, turn)
-        Mithril.AiRound(playerID)
     end
 end
 
 local function OnPlayerTurnStarted(playerID)
     Mithril.ProcessTurn(playerID)
+end
+
+-- The AI branch round orders unit moves, so it waits until the moves are restored (they are 0 during PlayerTurnStarted).
+local function OnPlayerTurnStartComplete(playerID)
+    if IsTalronde(playerID) then
+        Mithril.AiRound(playerID)
+    end
 end
 
 local function OnDistrictConstructed(playerID)
@@ -920,6 +926,7 @@ end
 
 CollectData()
 Register(GameEvents, 'PlayerTurnStarted', OnPlayerTurnStarted)
+Register(GameEvents, 'PlayerTurnStartComplete', OnPlayerTurnStartComplete)
 Register(GameEvents, 'OnDistrictConstructed', OnDistrictConstructed)
 Register(GameEvents, 'CityConquered', OnCityConquered)
 Register(Events, 'CityRemovedFromMap', OnCityRemovedFromMap)

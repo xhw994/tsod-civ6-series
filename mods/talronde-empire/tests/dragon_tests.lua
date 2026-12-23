@@ -38,6 +38,12 @@ local function replace_once(source, from, to)
 end
 
 -- A fresh world with the Gameplay script loaded. opts: abilityMode (FORM_MODE 'ABILITY'), playerEra (ERA_SOURCE 'PLAYER'), speed (CostMultiplier).
+-- One whole turn start: the turn-start half and, once unit moves are restored, the AI half.
+local function turn_start(W, playerID)
+    W.Dragon.ProcessTurn(playerID)
+    W.Dragon.ProcessAiTurn(playerID)
+end
+
 local function world(opts)
     opts = opts or {}
     local W = Stub.reset({ turn = 5 })
@@ -463,9 +469,9 @@ test('enhancer: it is taken back when it runs out and given to units that arrive
     late = made_by_switch(p)
     check_eq(late.typeName, DRAGON, 'as a new Dragon unit')
     check_eq(late.abilities[AB.STIM], 1, 'which is marked at once')
-    W.turn = 7; W.Dragon.ProcessTurn(0)
+    W.turn = 7; turn_start(W, 0)
     check_eq(dragons[1].abilities[AB.STIM], 1, 'still on at the last turn')
-    W.turn = 8; W.Dragon.ProcessTurn(0)
+    W.turn = 8; turn_start(W, 0)
     check_eq(dragons[1].abilities[AB.STIM], 0, 'taken back on the expiry turn')
     check_eq(late.abilities[AB.STIM], 0, 'for every unit')
     local after = dragon_form(W, build(W, p, DRAGON, 6, 6))
@@ -517,13 +523,13 @@ test('ai: injects with six dragon-form units at war, never with five, never at p
     local W = world()
     local ai, enemy = add_player(W, 1, { gold = 1000 }), foreign(W, 2)
     for i = 1, 6 do build(W, ai, DRAGON, i, 1) end
-    W.Dragon.ProcessTurn(1)
+    turn_start(W, 1)
     check_eq(ai.props[K.UNTIL], nil, 'six dragons at peace: no injection')
     ai.war[2] = true
-    W.Dragon.ProcessTurn(1)
+    turn_start(W, 1)
     check_eq(ai.props[K.UNTIL], nil, 'the turn already ran its round')
     W.turn = 6
-    W.Dragon.ProcessTurn(1)
+    turn_start(W, 1)
     check_eq(ai.props[K.UNTIL], 6 + 3, 'six dragons at war: injected')
     check_eq(ai.gold, 1000 - 6 * 40, 'paid')
     check_eq(enemy.id, 2, 'scene check')
@@ -532,7 +538,7 @@ test('ai: injects with six dragon-form units at war, never with five, never at p
     local ai2 = add_player(W2, 1, { gold = 1000, war = { [2] = true } })
     foreign(W2, 2)
     for i = 1, 5 do build(W2, ai2, DRAGON, i, 1) end
-    W2.Dragon.ProcessTurn(1)
+    turn_start(W2, 1)
     check_eq(ai2.props[K.UNTIL], nil, 'five dragons at war: below the threshold')
 end)
 
@@ -543,18 +549,18 @@ test('ai: war with a city-state counts, a human player is never injected for, an
     W.minors = { minor }
     ai.war[8] = true
     for i = 1, 6 do build(W, ai, DRAGON, i, 1) end
-    W.Dragon.ProcessTurn(1)
+    turn_start(W, 1)
     check_eq(ai.props[K.UNTIL], nil, 'short of Gold: nothing happens')
     ai.gold = 1000
     W.turn = 6
-    W.Dragon.ProcessTurn(1)
+    turn_start(W, 1)
     check_eq(ai.props[K.UNTIL], 9, 'at war with a city-state: injected')
 
     local W2 = world()
     local human = add_player(W2, 0, { human = true, gold = 1000, war = { [2] = true } })
     foreign(W2, 2)
     for i = 1, 8 do dragon_form(W2, build(W2, human, DRAGON, i, 1)) end
-    W2.Dragon.ProcessTurn(0)
+    turn_start(W2, 0)
     check_eq(human.props[K.UNTIL], nil, 'a human player decides for itself')
 end)
 
@@ -563,7 +569,7 @@ test('ai (type mode): a trained Envoy becomes a Dragon at the next turn start, w
     local ai = add_player(W, 1)
     local envoy = build(W, ai, ENVOY, 4, 4)
     envoy.damage = 25
-    W.Dragon.ProcessTurn(1)
+    turn_start(W, 1)
     check(envoy.dead == true and #ai.units == 1, 'the Envoy was replaced')
     local dragon = ai.units[1]
     check(dragon.typeName == DRAGON and dragon.x == 4 and dragon.y == 4, 'by a Dragon on the same tile')
@@ -578,13 +584,13 @@ test('ai (type mode): with a branch share left the lowest-numbered Envoy stays h
     local ai = add_player(W, 1)
     local first, second, third = build(W, ai, ENVOY, 1, 1), build(W, ai, ENVOY, 2, 1), build(W, ai, ENVOY, 3, 1)
     ai.props['TSOD_TALRONDE_BRANCH_SHARES'] = 2
-    W.Dragon.ProcessTurn(1)
+    turn_start(W, 1)
     check(not first.dead, 'the first Envoy is kept for the branch round')
     check(second.dead and third.dead, 'the others were replaced')
     check_eq(ai.props[K.COUNT], 2, 'two Dragons')
     W.turn = 6
     ai.props['TSOD_TALRONDE_BRANCH_SHARES'] = 0
-    W.Dragon.ProcessTurn(1)
+    turn_start(W, 1)
     check(first.dead, 'with no share left the last Envoy becomes a Dragon too')
     check_eq(ai.props[K.COUNT], 3, 'three Dragons')
 end)
@@ -596,14 +602,14 @@ test('ai (type mode): a refused switch is retried the next turn, and a human pla
     Map.GetPlot(7, 7).owner = 2
     local abroad, spent, mine = build(W, ai, ENVOY, 7, 7), build(W, ai, ENVOY, 1, 1), build(W, human, ENVOY, 2, 2)
     spent.moves = 0
-    W.Dragon.ProcessTurn(1)
-    W.Dragon.ProcessTurn(0)
+    turn_start(W, 1)
+    turn_start(W, 0)
     check(not abroad.dead, 'peaceful foreign land: stays an Envoy')
     check(not spent.dead, 'no movement: stays an Envoy')
     check(not mine.dead, 'a human player decides for itself')
     W.turn = 6
     spent.moves, ai.war[2] = 3, true
-    W.Dragon.ProcessTurn(1)
+    turn_start(W, 1)
     check(abroad.dead and spent.dead, 'both become Dragons once the way is open')
     check_eq(ai.props[K.COUNT], 2, 'two Dragons')
 end)
@@ -613,7 +619,7 @@ test('ai (type mode): Envoys turn into Dragons before the injection check, so th
     local ai = add_player(W, 1, { gold = 1000, war = { [2] = true } })
     foreign(W, 2)
     for i = 1, 6 do build(W, ai, ENVOY, i, 1) end
-    W.Dragon.ProcessTurn(1)
+    turn_start(W, 1)
     check_eq(ai.props[K.COUNT], 6, 'six Dragons')
     check_eq(ai.props[K.UNTIL], 5 + 3, 'injected in the same turn')
     check_eq(ai.gold, 1000 - 6 * 40, 'paid for all six')
@@ -626,7 +632,7 @@ test('ai (ability mode): a trained Dragon unit is a dragon form at once, and Env
     check_eq(dragon.props[K.STATE], 1, 'dragon form')
     check_eq(dragon.abilities[AB.DRAGON], 1, 'dragon ability')
     check_eq(W.Dragon.AiMorph(1), 0, 'no swap in ability mode')
-    W.Dragon.ProcessTurn(1)
+    turn_start(W, 1)
     check(not envoy.dead and #ai.units == 2, 'the Envoy stays')
 end)
 
@@ -1158,3 +1164,19 @@ test('ui: a local player that is not Talronde sees nothing; a swap selects the n
     check_eq(#W2.selects, 1, 'selected once')
     check_eq(W2.selects[1], body, 'the unit Gameplay named')
 end)
+
+test('ai (type mode): an Envoy with no movement at the turn start becomes a Dragon once the moves are restored', function()
+    local W = world()
+    local ai = add_player(W, 1)
+    local envoy = build(W, ai, ENVOY, 1, 1)
+    envoy.moves = 0
+    W.fire('GameEvents.PlayerTurnStartComplete', 1)
+    check(not envoy.dead, 'still no movement: stays an Envoy')
+    W.Dragon.ProcessTurn(1)
+    check(not envoy.dead, 'the turn-start half switches nothing')
+    W.turn = 6
+    envoy.moves = 3
+    W.fire('GameEvents.PlayerTurnStartComplete', 1)
+    check(envoy.dead, 'switched once the moves are back')
+end)
+

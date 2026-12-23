@@ -276,11 +276,12 @@
 | City | `TSOD_TALRONDE_STAMP_OWNER` | 盖计时戳时的主人玩家号；与现主人不同就重新盖戳 | #71 | #71 |
 | Plot（市中心） | `TSOD_TALRONDE_ECSTATIC_BY` | `ECSTATIC` 标记写入者的玩家号加 1，0 表示无。#71 写塔尔隆德城；#78 写非塔尔隆德城时必须同时写该城主人的玩家号加 1 或 0，写成塔尔隆德玩家号的标记会被 #71 清掉 | #71、#78 | #71 |
 | Unit | `TSOD_TALRONDE_RITE_WARD`、`_RITE_REFUND_TURN` | 脚本摘掉招降开关的使徒（到开关恢复为止）、该使徒上次退还传教次数的回合 | #74 | #74 |
+| Player | `TSOD_TALRONDE_AI_FORM_TURN` | AI 切换龙形与注入增效剂上次执行的回合（挂 `PlayerTurnStartComplete`，单位移动力在 `PlayerTurnStarted` 时还是 0） | #73 | #73 |
 | City（外国城） | `TSOD_TALRONDE_BRANCH` | 开设该城分部的玩家编号；nil 表示没有（每外国城限 1 家） | #72 | #72 #75 #77 |
 | City（外国城） | `TSOD_TALRONDE_LEDGER_GW`、`TSOD_TALRONDE_LEDGER_RELIC`、`TSOD_TALRONDE_LEDGER_ARTIFACT` | 该城的巨作、遗物、文物件数（保管费统计表，来自界面同步）；保管金结算只读这几个键 | #72 | #72 |
 | City | `TSOD_TALRONDE_FESTIVAL_*` | 神圣祭典同城冷却等（键名由 #78 定） | #78 | #78 |
 | Unit | `TSOD_TALRONDE_FORM_STATE`、`_FORM_XP`、`_FORM_PROMOS` | 0 人形 1 龙形；仅 TYPE 模式：人形单位上记龙的经验与晋升（`;PROMOTION_X;`） | #73 | #73 |
-| Player | `TSOD_TALRONDE_FORM_MODE`、`_FORM_SELECT`、`_FORM_TURN`、`_DRAGON_COUNT`、`_STIM_COST`、`_DRAGON_PARAMS` | 切换模式（`ABILITY` 或 `TYPE`，给 UI 读）、上次切换产生的新单位编号（UI 据此选中）、上次退维护费与 AI 回合、龙形态单位数（两种模式都对；#74 数龙军兵力读它，不按 `CLASS_TSOD_TALRONDE_DRAGON` 标签数）、下次注入总金币、参数串（切换移动力;增效剂回合;冷却;每龙金币） | #73 | #73 #74 |
+| Player | `TSOD_TALRONDE_FORM_MODE`、`_FORM_SELECT`、`_FORM_TURN`、`_DRAGON_COUNT`、`_STIM_COST`、`_DRAGON_PARAMS` | 切换模式（`ABILITY` 或 `TYPE`，给 UI 读）、上次切换产生的新单位编号（UI 据此选中）、上次退维护费与 AI 补给回合、龙形态单位数（两种模式都对；#74 数龙军兵力读它，不按 `CLASS_TSOD_TALRONDE_DRAGON` 标签数）、下次注入总金币、参数串（切换移动力;增效剂回合;冷却;每龙金币） | #73 | #73 #74 |
 | Plot（市中心） | `TSOD_TALRONDE_ECSTATIC` | 1 表示该城欣喜若狂，每回合重写；塔尔隆德玩家的城由 #71 写，#78 的神圣祭典对非塔尔隆德玩家城的写入由 #78 在自己的脚本里做（同键，只写非塔尔隆德玩家的城，互不覆盖） | #71（塔尔隆德城）、#78（其他玩家的城） | #71 #78 |
 | Plot（己方市中心） | `TSOD_TALRONDE_ARENA_COVER` | 极限竞技场覆盖标记；只有走属性标记方案时才写 | #72 | 对应修正 |
 

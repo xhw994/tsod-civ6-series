@@ -37,7 +37,8 @@ local KEY_FORM_XP = 'TSOD_TALRONDE_FORM_XP'                -- unit (TYPE mode, h
 local KEY_FORM_PROMOS = 'TSOD_TALRONDE_FORM_PROMOS'        -- unit (TYPE mode, human form): promotion types of the Dragon, ';' before, between and after
 local KEY_FORM_SELECT = 'TSOD_TALRONDE_FORM_SELECT'        -- player: id of the unit the last switch made, for the UI to select
 local KEY_FORM_MODE = 'TSOD_TALRONDE_FORM_MODE'            -- player: FORM_MODE mirrored for the UI
-local KEY_FORM_TURN = 'TSOD_TALRONDE_FORM_TURN'            -- player: turn of the last upkeep refund ('ABILITY' mode) and AI round
+local KEY_FORM_TURN = 'TSOD_TALRONDE_FORM_TURN'            -- player: turn of the last upkeep refund ('ABILITY' mode) and AI supply
+local KEY_AI_TURN = 'TSOD_TALRONDE_AI_FORM_TURN'   -- turn the AI's switches and injection last ran
 local KEY_BRANCH_SHARES = 'TSOD_TALRONDE_BRANCH_SHARES'    -- player: branch shares left, written by Scripts/TsoDTL_Mithril.lua
 local KEY_DRAGON_COUNT = 'TSOD_TALRONDE_DRAGON_COUNT'      -- player: dragon-form units
 local KEY_STIM_UNTIL = 'TSOD_TALRONDE_STIM_UNTIL'          -- player: the Enhancer lasts while the turn is below this
@@ -612,13 +613,32 @@ function Dragon.ProcessTurn(playerID)
             player:GetTreasury():ChangeGoldBalance(refund)
         end
         Dragon.AiSupply(playerID)
-        Dragon.AiMorph(playerID)
-        Dragon.AiRound(playerID)
     end
+end
+
+-- The AI's switches and injection. Unit moves are still 0 during PlayerTurnStarted, which refuses every switch;
+-- PlayerTurnStartComplete fires once they are restored and before the AI moves. Safe to repeat.
+function Dragon.ProcessAiTurn(playerID)
+    if not IsTalronde(playerID) or Players[playerID]:IsHuman() then
+        return
+    end
+    local player = Players[playerID]
+    local turn = Game.GetCurrentGameTurn()
+    if player:GetProperty(KEY_AI_TURN) == turn then
+        return
+    end
+    player:SetProperty(KEY_AI_TURN, turn)
+    Dragon.AiMorph(playerID)
+    Dragon.Mirror(player)
+    Dragon.AiRound(playerID)
 end
 
 local function OnPlayerTurnStarted(playerID)
     Dragon.ProcessTurn(playerID)
+end
+
+local function OnPlayerTurnStartComplete(playerID)
+    Dragon.ProcessAiTurn(playerID)
 end
 
 -- The Envoy is on the branch list by default; in 'ABILITY' mode the Dragon unit carries the human form, so it joins too.
@@ -688,6 +708,7 @@ end
 
 CollectData()
 Register(GameEvents, 'PlayerTurnStarted', OnPlayerTurnStarted)
+Register(GameEvents, 'PlayerTurnStartComplete', OnPlayerTurnStartComplete)
 Register(Events, 'UnitAddedToMap', OnUnitAdded)
 Register(Events, 'LoadScreenClose', OnLoadScreenClose)
 Register(GameEvents, EVENT_SWITCH, OnSwitchForm)

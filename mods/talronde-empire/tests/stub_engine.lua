@@ -69,10 +69,14 @@ function Stub.reset(opts)
     end
     Events, GameEvents = event_table('Events'), event_table('GameEvents')
 
-    -- Calls every handler subscribed to e.g. 'GameEvents.PlayerTurnStarted'; returns how many ran.
+    -- Calls every handler subscribed to e.g. 'GameEvents.PlayerTurnStarted'; returns how many ran. As in the engine, a turn
+    -- start is followed by PlayerTurnStartComplete for the same player.
     function W.fire(name, ...)
         local list = W.handlers[name] or {}
         for _, f in ipairs(list) do f(...) end
+        if name == 'GameEvents.PlayerTurnStarted' then
+            for _, f in ipairs(W.handlers['GameEvents.PlayerTurnStartComplete'] or {}) do f(...) end
+        end
         return #list
     end
 
