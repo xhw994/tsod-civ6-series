@@ -863,11 +863,25 @@ local function OnDistrictConstructed(playerID)
     end
 end
 
--- A city that changes hands or disappears can close a branch or remove a Vault.
-local function OnCityChanged()
-    for _, id in ipairs(TalrondeIDs()) do
+-- A city that changes hands or disappears can close a branch or remove a Vault. Maintain is safe to repeat and needs no event argument.
+local function OnCityChanged(source)
+    local ids = TalrondeIDs()
+    for _, id in ipairs(ids) do
         Mithril.Maintain(id)
     end
+    Log('city change via ' .. source .. ': turn ' .. Game.GetCurrentGameTurn() .. ', Talronde players checked ' .. #ids)
+end
+
+local function OnCityConquered()
+    OnCityChanged('CityConquered')
+end
+
+local function OnCityRemovedFromMap()
+    OnCityChanged('CityRemovedFromMap')
+end
+
+local function OnCityTransfered()
+    OnCityChanged('CityTransfered')
 end
 
 local function OnLoadScreenClose()
@@ -907,8 +921,9 @@ end
 CollectData()
 Register(GameEvents, 'PlayerTurnStarted', OnPlayerTurnStarted)
 Register(GameEvents, 'OnDistrictConstructed', OnDistrictConstructed)
-Register(GameEvents, 'CityConquered', OnCityChanged)
-Register(Events, 'CityRemovedFromMap', OnCityChanged)
+Register(GameEvents, 'CityConquered', OnCityConquered)
+Register(Events, 'CityRemovedFromMap', OnCityRemovedFromMap)
+Register(Events, 'CityTransfered', OnCityTransfered)
 Register(Events, 'LoadScreenClose', OnLoadScreenClose)
 Register(Events, 'UnitRemovedFromMap', OnUnitRemovedFromMap)
 Register(GameEvents, EVENT_OPEN, OnOpenBranch)

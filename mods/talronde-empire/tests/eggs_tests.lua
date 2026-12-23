@@ -15,7 +15,10 @@ local K = {
     FREE = 'TSOD_TALRONDE_FREE_EGG_TURN', AUTO = 'TSOD_TALRONDE_AUTO_CLAIM', RITE = 'TSOD_TALRONDE_RITE_STATE',
     OPENING = 'TSOD_TALRONDE_OPENING_DONE', DONE = 'TSOD_TALRONDE_TURN_DONE',
     FOUNDED = 'TSOD_TALRONDE_FOUNDED_TURN', FLOOR = 'TSOD_TALRONDE_FLOOR_TURN', ECSTATIC = 'TSOD_TALRONDE_ECSTATIC',
+    OWNER = 'TSOD_TALRONDE_STAMP_OWNER', BY = 'TSOD_TALRONDE_ECSTATIC_BY',
 }
+local CONQUERED, TRANSFERED = 'GameEvents.CityConquered', 'Events.CityTransfered'
+local ORDERS = { { CONQUERED, TRANSFERED }, { TRANSFERED, CONQUERED } }
 local HAPPINESS_ROWS = {
     { HappinessType = 'HAPPINESS_REVOLT' }, { HappinessType = 'HAPPINESS_UNREST' }, { HappinessType = 'HAPPINESS_UNHAPPY' },
     { HappinessType = 'HAPPINESS_DISPLEASED' }, { HappinessType = 'HAPPINESS_CONTENT' }, { HappinessType = 'HAPPINESS_HAPPY' },
@@ -37,6 +40,11 @@ local function world(opts)
     Game.GetEras = function() return { GetCurrentEra = function() return W.era end } end
     -- Chebyshev distance is enough for the radius checks here; the engine uses hex distance.
     Map.GetPlotDistance = function(x1, y1, x2, y2) return math.max(math.abs(x1 - x2), math.abs(y1 - y2)) end
+    PlayerManager.GetAlive = function()
+        local alive = {}
+        for id = 0, 63 do if W.players[id] ~= nil and W.players[id].alive then table.insert(alive, W.players[id]) end end
+        return alive
+    end
     W.Eggs = Stub.load_script('src/Scripts/TsoDTL_Eggs.lua')
     return W
 end
@@ -71,6 +79,7 @@ local function add_city(W, player, id, x, y, opts)
             end,
         }
     end
+    Map.GetPlot(x, y).owner = player.id
     if not opts.noFire then W.fire('GameEvents.CityBuilt', player.id, id, x, y) end
     return c
 end
@@ -85,6 +94,40 @@ end
 local function num(object, key) return object:GetProperty(key) or 0 end
 
 local function plot_of(city) return Map.GetPlot(city.x, city.y) end
+
+local function add_foreign(W, id) return W.player(id, 'CIVILIZATION_ROME', 'LEADER_TRAJAN') end
+
+local function leave(city)
+    local old = city.owner
+    for i, other in ipairs(old.cities) do if other == city then table.remove(old.cities, i) break end end
+    if old.capital == city then old.capital = old.cities[1] end
+end
+
+-- Moves a city to another player as a conquest or a gift does. wiped: the city properties are gone, as after a BY_GIFT transfer.
+local function transfer(city, newOwner, wiped)
+    leave(city)
+    city.owner = newOwner
+    table.insert(newOwner.cities, city)
+    newOwner.capital = newOwner.capital or city
+    plot_of(city).owner = newOwner.id
+    if wiped then city.props = {} end
+end
+
+local function raze(city)
+    leave(city)
+    plot_of(city).owner = -1
+end
+
+local function props_of(object)
+    local copy = {}
+    for key, value in pairs(object.props) do copy[key] = value end
+    return copy
+end
+
+local function check_props(object, before, message)
+    for key, value in pairs(before) do check_eq(object:GetProperty(key), value, message .. ': ' .. key) end
+    for key in pairs(object.props) do check(before[key] ~= nil, message .. ': gained ' .. key) end
+end
 
 test('Scale: the national and city floors follow the game speed, ties round down', function()
     local expected = { [67] = { 10, 8 }, [100] = { 15, 12 }, [150] = { 22, 18 }, [300] = { 45, 36 } }
@@ -484,19 +527,144 @@ test('marker: falls back to the computed surplus when GetHappiness is unavailabl
     check_eq(plot_of(city):GetProperty(K.ECSTATIC), 0, 'surplus 1 is not')
 end)
 
-test('conquest: a Talronde conqueror starts the city timers; a Talronde loser loses the marker', function()
+test('capture: a gained city is stamped once and marked, in either event order, whether or not its properties survived', function()
+    for _, wiped in ipairs({ true, false }) do
+        for _, order in ipairs(ORDERS) do
+            local label = (wiped and 'properties wiped, ' or 'properties kept, ') .. order[1] .. ' first'
+            local W = world()
+            local p = add_player(W, 0, true)
+            add_city(W, p, 1, 3, 3)
+            local other = add_player(W, 1, true)
+            local taken = add_city(W, other, 2, 6, 6, { amenities = 9 })
+            run_turns(W, 2, 9, 0, 1)
+            check_eq(num(taken, K.OWNER), 1, label .. ': stamped for its first owner')
+            W.turn = 10
+            transfer(taken, p, wiped)
+            local eggs, pop = num(p, K.EGGS), taken.pop
+            W.fire(order[1], 0, 2)
+            check_eq(num(taken, K.FOUNDED), 10, label .. ': founding turn = capture turn')
+            check_eq(num(taken, K.FLOOR), 10, label .. ': the floor timer starts then')
+            check_eq(taken:GetProperty(K.OWNER), 0, label .. ': the new owner is recorded')
+            check_eq(plot_of(taken):GetProperty(K.ECSTATIC), 1, label .. ': marked')
+            check_eq(plot_of(taken):GetProperty(K.BY), 1, label .. ': written by player 0')
+            local city_before, player_before = props_of(taken), props_of(p)
+            W.fire(order[2], 0, 2)
+            check_props(taken, city_before, label .. ': second event, city')
+            check_props(p, player_before, label .. ': second event, player')
+            W.turn = 12
+            W.fire(order[1], 0, 2)
+            W.fire(order[2], 0, 2)
+            check_eq(num(taken, K.FOUNDED), 10, label .. ': later events do not stamp again')
+            check_eq(num(taken, K.FLOOR), 10, label .. ': nor move the floor timer')
+            check_eq(num(p, K.EGGS), eggs, label .. ': no egg')
+            check_eq(taken.pop, pop, label .. ': no population')
+        end
+    end
+end)
+
+test('capture: a lost city loses the marker Talronde wrote; other writers keep theirs; stock and timers stay', function()
+    for _, order in ipairs(ORDERS) do
+        local W = world()
+        local p = add_player(W, 0, true)
+        local capital = add_city(W, p, 1, 3, 3, { amenities = 9 })
+        local lost = add_city(W, p, 2, 6, 6, { amenities = 9 })
+        local rome = add_foreign(W, 3)
+        local theirs = add_city(W, rome, 9, 9, 9)
+        run_turns(W, 2, 5, 0)
+        plot_of(theirs):SetProperty(K.ECSTATIC, 1)               -- a marker another script wrote for another player's city
+        plot_of(theirs):SetProperty(K.BY, 4)
+        Map.GetPlot(1, 1):SetProperty(K.ECSTATIC, 1)             -- a marker with no writer on record
+        check_eq(plot_of(lost):GetProperty(K.BY), 1, 'written by player 0')
+        transfer(lost, rome)
+        local player_before, capital_before = props_of(p), props_of(capital)
+        for index, name in ipairs(order) do
+            local label = name .. ' as event ' .. index
+            W.fire(name, 3, 2)
+            check_eq(plot_of(lost):GetProperty(K.ECSTATIC), 0, label .. ': the lost city is unmarked')
+            check_eq(plot_of(lost):GetProperty(K.BY), 0, label .. ': and has no writer')
+            check_eq(lost:GetProperty(K.OWNER), nil, label .. ': its stamp owner is forgotten')
+            check_eq(plot_of(capital):GetProperty(K.ECSTATIC), 1, label .. ': the capital keeps its marker')
+            check_eq(plot_of(theirs):GetProperty(K.ECSTATIC), 1, label .. ': another writer is left alone')
+            check_eq(plot_of(theirs):GetProperty(K.BY), 4, label .. ': and keeps its name')
+            check_eq(Map.GetPlot(1, 1):GetProperty(K.ECSTATIC), 1, label .. ': a marker with no writer is left alone')
+            check_props(p, player_before, label .. ': stock, progress and national timer')
+            check_props(capital, capital_before, label .. ': capital timers')
+        end
+    end
+end)
+
+test('capture: a razed city and the last city of an eliminated player are unmarked too', function()
+    local W = world()
+    local p = add_player(W, 0, true)
+    local razed = add_city(W, p, 1, 3, 3, { amenities = 9 })
+    local last = add_city(W, p, 2, 6, 6, { amenities = 9 })
+    run_turns(W, 2, 2, 0)
+    raze(razed)
+    transfer(last, add_foreign(W, 3))
+    p.alive = false
+    W.fire(TRANSFERED, 3, 2)
+    check_eq(plot_of(razed):GetProperty(K.ECSTATIC), 0, 'razed')
+    check_eq(plot_of(last):GetProperty(K.ECSTATIC), 0, 'the writer no longer lives')
+end)
+
+test('capture: a city lost and taken back is stamped again even though its properties survived', function()
     local W = world()
     local p = add_player(W, 0, true)
     add_city(W, p, 1, 3, 3)
-    run_turns(W, 2, 9, 0)
-    local taken = add_city(W, p, 2, 6, 6, { noFire = true })
-    W.turn = 10
-    W.fire('GameEvents.CityConquered', 0, 5, 2, 6, 6)
-    check_eq(num(taken, K.FOUNDED), 10, 'conquered city is stamped with the conquest turn')
-    check_eq(num(taken, K.FLOOR), 10, 'its floor timer starts then')
-    plot_of(taken):SetProperty(K.ECSTATIC, 1)
-    W.fire('GameEvents.CityConquered', 5, 0, 2, 6, 6)
-    check_eq(plot_of(taken):GetProperty(K.ECSTATIC), 0, 'the old Talronde owner leaves no marker')
+    local city = add_city(W, p, 2, 6, 6)
+    local rome = add_foreign(W, 3)
+    run_turns(W, 2, 5, 0)
+    W.turn = 6
+    transfer(city, rome)
+    W.fire(TRANSFERED, 3, 2)
+    W.turn = 30
+    transfer(city, p)
+    W.fire(TRANSFERED, 0, 2)
+    check_eq(num(city, K.FOUNDED), 30, 'founding turn = recapture turn')
+    check_eq(num(city, K.FLOOR), 30, 'the floor timer starts again')
+end)
+
+test('capture: the handlers grant neither eggs nor population, not even the opening', function()
+    local W = world()
+    local p = add_player(W, 0, true)
+    local city = add_city(W, add_foreign(W, 3), 1, 6, 6)
+    W.turn = 5
+    transfer(city, p)
+    W.fire(CONQUERED, 0, 3, 1, 6, 6)
+    W.fire(TRANSFERED, 0, 1)
+    check_eq(p:GetProperty(K.OPENING), nil, 'no opening from an event')
+    check_eq(p:GetProperty(K.EGGS), nil, 'no egg')
+    check_eq(city.pop, 1, 'no population')
+    check_eq(num(city, K.FOUNDED), 5, 'the city is stamped')
+    run_turns(W, 6, 6, 0)
+    check_eq(num(p, K.OPENING), 1, 'the turn start grants the opening')
+    check_eq(num(p, K.EGGS), 1, 'once')
+end)
+
+test('capture: without any event the next turn start stamps a city that changed hands', function()
+    local W = world()
+    local p = add_player(W, 0, true)
+    add_city(W, p, 1, 3, 3)
+    local other = add_player(W, 1, true)
+    local taken = add_city(W, other, 2, 6, 6)
+    run_turns(W, 2, 9, 0, 1)
+    transfer(taken, p)
+    run_turns(W, 10, 10, 0)
+    check_eq(num(taken, K.FOUNDED), 10, 'stamped at the turn start')
+    check_eq(taken:GetProperty(K.OWNER), 0, 'for the new owner')
+end)
+
+test('capture: each handler logs the event that brought it', function()
+    local W = world()
+    local p = add_player(W, 0, true)
+    add_city(W, p, 1, 3, 3)
+    local lines = {}
+    print = function(line) table.insert(lines, line) end
+    W.fire(CONQUERED)
+    W.fire(TRANSFERED)
+    check_eq(#lines, 2, 'one line per event')
+    check(tostring(lines[1]):find('[TsoDTL] Eggs: city change via CityConquered:', 1, true) ~= nil, tostring(lines[1]))
+    check(tostring(lines[2]):find('[TsoDTL] Eggs: city change via CityTransfered:', 1, true) ~= nil, tostring(lines[2]))
 end)
 
 test('other civilizations: nothing is written for a player without the Talronde trait', function()

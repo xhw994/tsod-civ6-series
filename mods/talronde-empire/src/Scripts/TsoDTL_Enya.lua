@@ -126,6 +126,32 @@ local function ClearPlot(plot)
     plot:SetProperty(KEY_COLD, 0)
 end
 
+local function HoldsCityDigits(plot)
+    for index = 0, SANCT_DIGITS - 1 do
+        if GetNum(plot, KEY_SANCT .. index) ~= 0 then
+            return true
+        end
+    end
+    return GetNum(plot, KEY_COLD) ~= 0
+end
+
+-- Only this script writes SANCT and COLD, so a plot that no Enya owns keeps neither, razed plots included.
+local function ClearLostPlots()
+    local width, height = Map.GetGridSize()
+    local count = 0
+    for index = 0, width * height - 1 do
+        local plot = Map.GetPlotByIndex(index)
+        if HoldsCityDigits(plot) then
+            local owner = plot:GetOwner()
+            if owner < 0 or not IsEnya(owner) then
+                ClearPlot(plot)
+                count = count + 1
+            end
+        end
+    end
+    return count
+end
+
 local function ForeignMajors(playerID)
     local count = 0
     for _, other in ipairs(PlayerManager.GetAliveMajors()) do
@@ -191,6 +217,16 @@ function Enya.Sync(playerID)
     return total, percent
 end
 
+-- A full pass after a city changed hands. It reads no event argument (CityTransfered names no previous owner) and writes
+-- target state only, so repeating it changes nothing.
+function Enya.SyncOwnership(source)
+    local cleared = ClearLostPlots()
+    for _, player in ipairs(PlayerManager.GetAliveMajors()) do
+        Enya.Sync(player:GetID())
+    end
+    Log('city change via ' .. source .. ': turn ' .. Game.GetCurrentGameTurn() .. ', plots cleared ' .. cleared)
+end
+
 -- ---------------------------------------------------------------- Events
 
 local function OnPlayerTurnStarted(playerID)
@@ -207,19 +243,12 @@ local function OnCityBuilt(playerID, cityID)
     end
 end
 
-local function OnCityConquered(newPlayerID, oldPlayerID, newCityID, x, y)
-    if IsEnya(oldPlayerID) then
-        local plot = Map.GetPlot(x, y)
-        if plot ~= nil then
-            ClearPlot(plot)
-        end
-    end
-    if IsEnya(newPlayerID) then
-        local city = Players[newPlayerID]:GetCities():FindID(newCityID)
-        if city ~= nil then
-            Enya.SyncCity(city)
-        end
-    end
+local function OnCityConquered()
+    Enya.SyncOwnership('CityConquered')
+end
+
+local function OnCityTransfered()
+    Enya.SyncOwnership('CityTransfered')
 end
 
 -- Turn 1 starts before gameplay scripts listen, and a loaded game may have missed a turn start.
@@ -250,6 +279,7 @@ CollectData()
 Register(GameEvents, 'PlayerTurnStarted', OnPlayerTurnStarted)
 Register(GameEvents, 'CityBuilt', OnCityBuilt)
 Register(GameEvents, 'CityConquered', OnCityConquered)
+Register(Events, 'CityTransfered', OnCityTransfered)
 Register(Events, 'LoadScreenClose', OnLoadScreenClose)
 Log('script loaded')
 

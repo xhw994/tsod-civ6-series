@@ -732,6 +732,73 @@ test('close: a third player at war with Talronde pauses the fee of the taken cit
     check_eq(me.gold - before, 2, 'fee resumes in peace')
 end)
 
+test('close: CityTransfered alone closes the branch of a city Talronde took and moves the one a third player took', function()
+    local W, me, host, city = standard()
+    turn(W, 0, 2)
+    W.Mithril.OpenBranch(0, 10)
+    transfer(W, city, me, 7)
+    W.fire('Events.CityTransfered', 0, 7)
+    check_eq(num(me, K.OPEN), 0, 'closed')
+    check_eq(num(me, K.SHARES), 2, 'share returned')
+    local W2, me2, host2, city2 = standard()
+    local third = foreign(W2, 6)
+    turn(W2, 0, 2)
+    W2.Mithril.OpenBranch(0, 10)
+    transfer(W2, city2, third, 33)
+    W2.fire('Events.CityTransfered', 6, 33)
+    check_eq(me2:GetProperty(K.REG), '6:33:3:3:-1', 'registry follows the city')
+    check_eq(num(third, K.HOSTED), 1, 'new host marked')
+    check_eq(num(host2, K.HOSTED), 0, 'former host cleared')
+end)
+
+test('close: the second event of a turn changes nothing: shares, copies, gold, registry and fee timers', function()
+    local orders = { { 'GameEvents.CityConquered', 'Events.CityTransfered' }, { 'Events.CityTransfered', 'GameEvents.CityConquered' } }
+    local function copy(tbl)
+        local out = {}
+        for key, value in pairs(tbl) do out[key] = value end
+        return out
+    end
+    local function same(tbl, before, message)
+        for key, value in pairs(before) do check_eq(tbl[key], value, message .. ' ' .. tostring(key)) end
+        for key in pairs(tbl) do check(before[key] ~= nil, message .. ' gained ' .. tostring(key)) end
+    end
+    for _, case in ipairs({ { by = 'talronde' }, { by = 'third' }, { by = 'third', wiped = true }, { by = 'talronde', wiped = true } }) do
+        for _, order in ipairs(orders) do
+            local label = case.by .. (case.wiped and ', properties wiped, ' or ', ') .. order[1] .. ' first'
+            local W, me, host, city = standard()
+            local third = foreign(W, 6)
+            host.stock[LUX_A] = 1
+            turn(W, 0, 2)
+            W.Mithril.OpenBranch(0, 10)
+            check_eq(me.stock[COPY_A], 1, label .. ': the branch brought a copy')
+            transfer(W, city, case.by == 'talronde' and me or third, 33)
+            if case.wiped then city.props = {} end
+            W.fire(order[1], 0, 33)
+            check_eq(num(me, K.OPEN), case.by == 'talronde' and 0 or 1, label .. ': branches')
+            check_eq(me.stock[COPY_A], case.by == 'talronde' and 0 or 1, label .. ': copies')
+            local props, stock, gold, cityProps, hostProps, thirdProps = copy(me.props), copy(me.stock), me.gold, copy(city.props), copy(host.props), copy(third.props)
+            W.fire(order[2], 0, 33)
+            same(me.props, props, label .. ': player')
+            same(me.stock, stock, label .. ': resources')
+            check_eq(me.gold, gold, label .. ': gold')
+            same(city.props, cityProps, label .. ': city')
+            same(host.props, hostProps, label .. ': former host')
+            same(third.props, thirdProps, label .. ': new host')
+        end
+    end
+end)
+
+test('close: each city change handler logs the event that brought it', function()
+    local W = standard()
+    local lines = {}
+    print = function(line) table.insert(lines, line) end
+    for _, name in ipairs({ 'GameEvents.CityConquered', 'Events.CityRemovedFromMap', 'Events.CityTransfered' }) do W.fire(name) end
+    check_eq(#lines, 3, 'one line per event')
+    for index, source in ipairs({ 'CityConquered', 'CityRemovedFromMap', 'CityTransfered' }) do
+        check(tostring(lines[index]):find('[TsoDTL] Mithril: city change via ' .. source .. ':', 1, true) ~= nil, tostring(lines[index]))
+    end
+end)
+
 test('close: two Talronde players hosted by one nation keep the host count right when one closes', function()
     local W, me, host = standard({ vaults = 2 })
     local other = add_player(W, 1, { gold = 300 })
@@ -1272,7 +1339,7 @@ end)
 test('registration: every event the script listens to has a handler', function()
     local W = world()
     for _, name in ipairs({ 'GameEvents.PlayerTurnStarted', 'GameEvents.OnDistrictConstructed', 'GameEvents.CityConquered',
-        'Events.CityRemovedFromMap', 'Events.LoadScreenClose', 'GameEvents.TSOD_TALRONDE_OPEN_BRANCH',
+        'Events.CityRemovedFromMap', 'Events.CityTransfered', 'Events.LoadScreenClose', 'GameEvents.TSOD_TALRONDE_OPEN_BRANCH',
         'GameEvents.TSOD_TALRONDE_SYNC_LEDGER', 'GameEvents.TSOD_TALRONDE_ADD_BRANCH_UNIT' }) do
         check_eq(#(W.handlers[name] or {}), 1, name)
     end

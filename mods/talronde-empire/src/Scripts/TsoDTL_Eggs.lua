@@ -40,7 +40,9 @@ local KEY_OPENING_DONE = 'TSOD_TALRONDE_OPENING_DONE'
 local KEY_TURN_DONE = 'TSOD_TALRONDE_TURN_DONE'
 local KEY_CITY_FOUNDED = 'TSOD_TALRONDE_FOUNDED_TURN'  -- city: turn the city came under Talronde
 local KEY_CITY_FLOOR = 'TSOD_TALRONDE_FLOOR_TURN'      -- city: turn of its last floor egg (or of its founding)
+local KEY_STAMP_OWNER = 'TSOD_TALRONDE_STAMP_OWNER'    -- city: the player the two turns above were written for
 local KEY_ECSTATIC = 'TSOD_TALRONDE_ECSTATIC'          -- City Center plot: 1 when the city is Ecstatic
+local KEY_ECSTATIC_BY = 'TSOD_TALRONDE_ECSTATIC_BY'    -- City Center plot: writer of the marker as player id + 1, 0 for none
 
 local EVENT_CLAIM = 'TSOD_TALRONDE_CLAIM_EGG'
 local EVENT_SET_AUTO = 'TSOD_TALRONDE_SET_AUTO_CLAIM'
@@ -62,11 +64,15 @@ local function GetNum(object, key)
     return value
 end
 
+-- The civilization alone, so that it stays true for an eliminated player.
+local function IsTalrondeCiv(playerID)
+    local config = PlayerConfigurations[playerID]
+    return config ~= nil and m_TalrondeCivs[config:GetCivilizationTypeName()] == true
+end
+
 local function IsTalronde(playerID)
     local player = Players[playerID]
-    local config = PlayerConfigurations[playerID]
-    return player ~= nil and config ~= nil and player:IsAlive() and player:IsMajor()
-        and m_TalrondeCivs[config:GetCivilizationTypeName()] == true
+    return player ~= nil and player:IsAlive() and player:IsMajor() and IsTalrondeCiv(playerID)
 end
 
 -- Turn counts follow the game speed: CostMultiplier percent, rounded half down (K_EGG 15 gives 10 / 15 / 22 / 45).
@@ -131,6 +137,21 @@ end
 local function StampCity(city, turn)
     city:SetProperty(KEY_CITY_FOUNDED, turn)
     city:SetProperty(KEY_CITY_FLOOR, turn)
+    city:SetProperty(KEY_STAMP_OWNER, city:GetOwner())
+end
+
+-- Stamps every city without turns, or with turns written for another player: city properties may outlive a change of hands.
+-- Returns the number of cities stamped.
+local function StampCities(player, turn)
+    local count = 0
+    for _, city in player:GetCities():Members() do
+        if city:GetProperty(KEY_CITY_FOUNDED) == nil or city:GetProperty(KEY_CITY_FLOOR) == nil
+            or city:GetProperty(KEY_STAMP_OWNER) ~= player:GetID() then
+            StampCity(city, turn)
+            count = count + 1
+        end
+    end
+    return count
 end
 
 -- ---------------------------------------------------------------- Ecstatic marker
@@ -153,6 +174,7 @@ local function WriteMarker(city)
     local plot = Map.GetPlot(city:GetX(), city:GetY())
     if plot ~= nil then
         plot:SetProperty(KEY_ECSTATIC, IsEcstatic(city) and 1 or 0)
+        plot:SetProperty(KEY_ECSTATIC_BY, city:GetOwner() + 1)
     end
 end
 
@@ -250,7 +272,7 @@ local function RunOpening(player, capital)
         .. ', stock ' .. GetNum(player, KEY_EGGS))
 end
 
--- Opening grant once the capital exists, and a founding stamp on every city that has none. Safe to call any number of times.
+-- Opening grant once the capital exists, and a founding stamp on every city that needs one. Safe to call any number of times.
 function Eggs.EnsureSetup(playerID)
     local player = Players[playerID]
     local turn = Game.GetCurrentGameTurn()
@@ -261,11 +283,7 @@ function Eggs.EnsureSetup(playerID)
         end
     end
     player:SetProperty(KEY_HATCH_NEED, H_HATCH)
-    for _, city in player:GetCities():Members() do
-        if city:GetProperty(KEY_CITY_FOUNDED) == nil or city:GetProperty(KEY_CITY_FLOOR) == nil then
-            StampCity(city, turn)
-        end
-    end
+    StampCities(player, turn)
 end
 
 -- A pause shifts every timer forward by one turn, so the time left on each does not change while the Ceremony runs.
@@ -403,6 +421,47 @@ function Eggs.ProcessTurn(playerID)
         .. '.' .. GetNum(player, KEY_HATCH_FRAC) .. (IsPaused(player) and ', paused' or ''))
 end
 
+-- ---------------------------------------------------------------- Cities changing hands
+
+-- Clears each marker a Talronde player wrote on a plot Talronde no longer owns, razed plots included. Other writers' markers stay.
+local function ClearLostMarkers()
+    local width, height = Map.GetGridSize()
+    local count = 0
+    for index = 0, width * height - 1 do
+        local plot = Map.GetPlotByIndex(index)
+        local writer = plot:GetProperty(KEY_ECSTATIC_BY)
+        if writer ~= nil and writer > 0 and IsTalrondeCiv(writer - 1) then
+            local owner = plot:GetOwner()
+            if owner < 0 or not IsTalronde(owner) then
+                plot:SetProperty(KEY_ECSTATIC, 0)
+                plot:SetProperty(KEY_ECSTATIC_BY, 0)
+                count = count + 1
+            end
+        end
+    end
+    return count
+end
+
+-- A full pass that reads no event argument (CityTransfered names no previous owner) and grants nothing, so repeating it changes nothing.
+-- A city of another player forgets its stamp owner, so that a city lost and taken back is stamped anew.
+function Eggs.SyncOwnership(source)
+    local turn = Game.GetCurrentGameTurn()
+    local cleared, stamped = ClearLostMarkers(), 0
+    for _, player in ipairs(PlayerManager.GetAlive()) do
+        if IsTalronde(player:GetID()) then
+            stamped = stamped + StampCities(player, turn)
+            Eggs.RefreshMarkers(player:GetID())
+        else
+            for _, city in player:GetCities():Members() do
+                if city:GetProperty(KEY_STAMP_OWNER) ~= nil then
+                    city:SetProperty(KEY_STAMP_OWNER, nil)
+                end
+            end
+        end
+    end
+    Log('city change via ' .. source .. ': turn ' .. turn .. ', cities stamped ' .. stamped .. ', markers cleared ' .. cleared)
+end
+
 -- ---------------------------------------------------------------- Events and commands
 
 local function OnPlayerTurnStarted(playerID)
@@ -422,22 +481,12 @@ local function OnCityBuilt(playerID, cityID, x, y)
     WriteMarker(city)
 end
 
--- A conquered city starts its own timers; its marker is cleared when a Talronde city changes hands.
-local function OnCityConquered(newPlayerID, oldPlayerID, newCityID, x, y)
-    if IsTalronde(oldPlayerID) then
-        local plot = Map.GetPlot(x, y)
-        if plot ~= nil then
-            plot:SetProperty(KEY_ECSTATIC, 0)
-        end
-    end
-    if IsTalronde(newPlayerID) then
-        local city = Players[newPlayerID]:GetCities():FindID(newCityID)
-        if city ~= nil then
-            StampCity(city, Game.GetCurrentGameTurn())
-            WriteMarker(city)
-        end
-        Eggs.EnsureSetup(newPlayerID)
-    end
+local function OnCityConquered()
+    Eggs.SyncOwnership('CityConquered')
+end
+
+local function OnCityTransfered()
+    Eggs.SyncOwnership('CityTransfered')
 end
 
 -- Turn 1 starts before gameplay scripts listen, and a loaded game may have missed a turn start: every step is idempotent.
@@ -489,6 +538,7 @@ CollectData()
 Register(GameEvents, 'PlayerTurnStarted', OnPlayerTurnStarted)
 Register(GameEvents, 'CityBuilt', OnCityBuilt)
 Register(GameEvents, 'CityConquered', OnCityConquered)
+Register(Events, 'CityTransfered', OnCityTransfered)
 Register(Events, 'LoadScreenClose', OnLoadScreenClose)
 Register(GameEvents, EVENT_CLAIM, OnClaimEgg)
 Register(GameEvents, EVENT_SET_AUTO, OnSetAutoClaim)

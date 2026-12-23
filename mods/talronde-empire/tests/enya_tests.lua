@@ -14,6 +14,7 @@ local K = {
     COLD = 'TSOD_TALRONDE_ENYA_COLD', PCT = 'TSOD_TALRONDE_ENYA_BRANCH_PCT', ANCHOR = 'TSOD_TALRONDE_ENYA_ANCHOR',
     NATIONS = 'TSOD_TALRONDE_BRANCH_NATIONS',
 }
+local ORDERS = { { 'GameEvents.CityConquered', 'Events.CityTransfered' }, { 'Events.CityTransfered', 'GameEvents.CityConquered' } }
 local TERRAIN_ROWS = {
     { TerrainType = 'TERRAIN_GRASS' }, { TerrainType = 'TERRAIN_SNOW' }, { TerrainType = 'TERRAIN_SNOW_HILLS' },
     { TerrainType = 'TERRAIN_TUNDRA' }, { TerrainType = 'TERRAIN_TUNDRA_HILLS' }, { TerrainType = 'TERRAIN_SNOW_MOUNTAIN' },
@@ -66,10 +67,44 @@ local function add_city(W, player, id, x, y, opts)
         return { GetAmenities = function() return city.amenities end }
     end
     Map.GetPlot(x, y).terrain = opts.terrain or 0
+    Map.GetPlot(x, y).owner = player.id
     return c
 end
 
 local function plot_of(city) return Map.GetPlot(city.x, city.y) end
+
+local function leave(city)
+    local old = city.owner
+    for i, other in ipairs(old.cities) do if other == city then table.remove(old.cities, i) break end end
+    if old.capital == city then old.capital = old.cities[1] end
+end
+
+-- Moves a city to another player as a conquest or a gift does; the plot keeps its properties.
+local function transfer(city, newOwner)
+    leave(city)
+    city.owner = newOwner
+    table.insert(newOwner.cities, city)
+    newOwner.capital = newOwner.capital or city
+    plot_of(city).owner = newOwner.id
+end
+
+local function raze(city)
+    leave(city)
+    plot_of(city).owner = -1
+end
+
+-- Every plot and player property of the world, as one string.
+local function state_of(W)
+    local lines = {}
+    local function add(label, object)
+        for key, value in pairs(object.props) do table.insert(lines, label .. ' ' .. key .. '=' .. tostring(value)) end
+    end
+    local width, height = Map.GetGridSize()
+    for index = 0, width * height - 1 do add('plot ' .. index, Map.GetPlotByIndex(index)) end
+    for id, player in pairs(W.players) do add('player ' .. id, player) end
+    table.sort(lines)
+    return table.concat(lines, '\n')
+end
 
 -- File text with the comments cut off (SQL and Lua line comments) and runs of blanks squeezed to one space.
 local function code(relpath)
@@ -265,17 +300,72 @@ test('events: the turn start, a founded city, a conquest and the load screen kee
     check(W.fire('GameEvents.CityBuilt', 0, 6, 7, 3) >= 1, 'the city handler is registered')
     check_eq(sanct(plot_of(fresh)), 6, 'a founded city is written at once')
 
-    check(W.fire('GameEvents.CityConquered', 3, 0, 3, 2, 2) >= 1, 'the conquest handler is registered')   -- Enya loses city 3 to player 3
+    transfer(third, W.players[3])                                                -- Enya loses city 3 to player 3
+    check(W.fire('GameEvents.CityConquered', 3, 0, 3, 2, 2) >= 1, 'the conquest handler is registered')
     check_eq(sanct(plot_of(third)), 0, 'a lost city keeps no digits')
     check_eq(plot_of(third):GetProperty(K.COLD), 0, 'and no cold flag')
 
-    local taken = add_city(W, enya, 7, 4, 4, { pop = 8, amenities = 11 })
+    local taken = add_city(W, W.players[3], 7, 4, 4, { pop = 8, amenities = 11 })
+    transfer(taken, enya)
     W.fire('GameEvents.CityConquered', 0, 3, 7, 4, 4)
     check_eq(sanct(plot_of(taken)), 6, 'a conquered city is written for its new owner')
 
     for _, city in ipairs(enya.cities) do plot_of(city).props = {} end         -- a loaded game: properties of the plots are gone
     check(W.fire('Events.LoadScreenClose') >= 1, 'the load screen handler is registered')
     check_eq(sanct(plot_of(capital)), 6, 'the load screen rewrites the ledger')
+end)
+
+test('capture: CityTransfered clears a lost city and writes a gained one, and a second event changes nothing', function()
+    for _, order in ipairs(ORDERS) do
+        local W, enya, _, _, third = standard()
+        enya.props[K.NATIONS] = 4
+        W.Enya.Sync(0)
+        check_eq(sanct(plot_of(third)), 18, 'before: written')
+        local taken = add_city(W, W.players[3], 7, 4, 4, { pop = 8, amenities = 11, terrain = 1 })
+        transfer(third, W.players[3])
+        transfer(taken, enya)
+        check(W.fire(order[1], 0, 7) >= 1, order[1] .. ' is registered')
+        check_eq(sanct(plot_of(third)), 0, order[1] .. ': the lost city keeps no digits')
+        check_eq(plot_of(third):GetProperty(K.COLD), 0, order[1] .. ': and no cold flag')
+        check_eq(sanct(plot_of(taken)), 6, order[1] .. ': the gained city is written')
+        check_eq(plot_of(taken):GetProperty(K.COLD), 1, order[1] .. ': with its cold flag')
+        local before = state_of(W)
+        check(W.fire(order[2], 0, 7) >= 1, order[2] .. ' is registered')
+        check_eq(state_of(W), before, order[2] .. ' after ' .. order[1] .. ' changes nothing')
+    end
+end)
+
+test('capture: a lost capital hands on the branch digits, a razed city and an eliminated Enya keep no city digits', function()
+    local W, enya, capital, second, third = standard()
+    enya.props[K.NATIONS] = 4
+    W.Enya.Sync(0)
+    transfer(capital, W.players[3])
+    W.fire('Events.CityTransfered', 3, 1)
+    check_eq(sanct(plot_of(capital)), 0, 'lost capital: no city digits')
+    check_eq(branch(plot_of(capital)), 0, 'lost capital: no branch digits')
+    check_eq(branch(plot_of(second)), 25, 'the next capital holds them')
+    raze(third)
+    W.fire('Events.CityTransfered', 3, 3)
+    check_eq(sanct(plot_of(third)), 0, 'razed: no digits')
+    check_eq(plot_of(third):GetProperty(K.COLD), 0, 'razed: no cold flag')
+    second.amenities = 11
+    W.Enya.Sync(0)
+    check_eq(sanct(plot_of(second)), 12, 'the last city is written')
+    transfer(second, W.players[3])
+    enya.alive = false
+    W.fire('Events.CityTransfered', 3, 2)
+    check_eq(sanct(plot_of(second)), 0, 'eliminated Enya: the last city is cleared')
+end)
+
+test('capture: each handler logs the event that brought it', function()
+    local W = standard()
+    local lines = {}
+    print = function(line) table.insert(lines, line) end
+    W.fire('GameEvents.CityConquered')
+    W.fire('Events.CityTransfered')
+    local text = table.concat(lines, '\n')
+    check(text:find('[TsoDTL] Enya: city change via CityConquered:', 1, true) ~= nil, text)
+    check(text:find('[TsoDTL] Enya: city change via CityTransfered:', 1, true) ~= nil, text)
 end)
 
 -- ---------------------------------------------------------------- Ceremony
