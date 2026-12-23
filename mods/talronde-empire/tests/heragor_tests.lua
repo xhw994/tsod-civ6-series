@@ -770,6 +770,80 @@ test('launch: no placeable plot is logged and the capital still finishes the pro
     check_eq(player.cities[1].queue.finished, 1, 'the capital finishes it when it is current')
 end)
 
+test('launch: with no legal plot anywhere the placement is tried again each turn, logged once, and lands when a plot opens', function()
+    local W = world()
+    local lines = captured()
+    local player = finish_ceremony(W)
+    for _ = 1, 5 do turn_start(W) end
+    check_eq(#player.cities[1].queue.created + #player.cities[2].queue.created, 0, 'nothing placed')
+    check_eq(count_of(lines, 'no plot for a Spaceport'), 1, 'logged once in five turns')
+    check_eq(count_of(lines, 'no city can take the launch project yet'), 1, 'so is the wait')
+    check_eq(W.crashingCalls, nil, 'CreateDistrict is not called')
+    W.placeable['6,5'] = true
+    turn_start(W)
+    check_eq(#player.cities[1].queue.created, 1, 'placed at the next turn start')
+    check_eq(player.props[K.LAUNCH_CITY], 1, 'in that city')
+    check_eq(player.props['TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT'], SATELLITE, 'published in the same check')
+    for _ = 1, 3 do turn_start(W) end
+    check_eq(#player.cities[1].queue.created, 1, 'once')
+    check_eq(count_attached(player, 'TSOD_TALRONDE_HERAGOR_REVEAL_MAP'), 1, 'the retries attach nothing again')
+end)
+
+test('launch: a city other than the capital takes the Spaceport when only it has a legal plot', function()
+    local W = world()
+    local player = finish_ceremony(W)
+    local plot = Map.GetPlot(10, 10)      -- ring 2 of the second city, out of reach of the capital
+    plot.owner = HERAGOR
+    W.placeable['10,10'] = true
+    turn_start(W)
+    check_eq(#player.cities[1].queue.created, 0, 'nothing next to the capital')
+    check_eq(#player.cities[2].queue.created, 1, 'the second city takes it')
+    check_eq(player.cities[2].queue.created[1].plot, plot:GetIndex(), 'on the legal plot')
+    check_eq(player.props[K.LAUNCH_CITY], 2, 'and finishes the launch')
+    check_eq(player.props['TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT'], SATELLITE, 'published for it')
+end)
+
+test('launch: a city founded after the ceremony takes the Spaceport at the next turn start', function()
+    local W = world()
+    local player = finish_ceremony(W)
+    turn_start(W)
+    local city = add_city(W, player, 3, 1, 1, 1)
+    Map.GetPlot(2, 1).owner = HERAGOR
+    W.placeable['2,1'] = true
+    turn_start(W)
+    check_eq(#city.queue.created, 1, 'placed by the retry')
+    check_eq(player.props[K.LAUNCH_CITY], 3, 'the new city')
+end)
+
+test('launch: a placement that keeps failing is tried again each turn and logged once', function()
+    for _, flag in ipairs({ 'districtFails', 'districtSilent' }) do
+        local W = world()
+        local lines = captured()
+        local calls = 0
+        W.onCreate = function() calls = calls + 1 end
+        W.placeable['6,5'], W[flag] = true, true
+        finish_ceremony(W)
+        for _ = 1, 4 do turn_start(W) end
+        check_eq(count_of(lines, 'did not place the district'), 1, flag .. ': the failure is logged once')
+        check_eq(count_of(lines, ': not placed'), 1, flag .. ': so is the outcome')
+        if flag == 'districtSilent' then check_eq(calls, 4, 'one try per turn') end
+        W[flag] = false
+        turn_start(W)
+        check_eq(count_of(lines, ': placed'), 1, flag .. ': the success is logged')
+        check_eq(W.players[HERAGOR].props[K.LAUNCH_CITY], 1, flag .. ': the launch city is recorded')
+    end
+end)
+
+test('launch: a Spaceport the player is building is not doubled by the retry', function()
+    local W = world()
+    local player = finish_ceremony(W)
+    turn_start(W)
+    W.placeable['6,5'] = true
+    start_spaceport(player.cities[2], 9, 8)
+    for _ = 1, 3 do turn_start(W) end
+    check_eq(#player.cities[1].queue.created + #player.cities[2].queue.created, 0, 'nothing placed beside it')
+end)
+
 test('launch: GRANT_ROCKETRY gives the tech once on the SPACEPORT route and can be switched off', function()
     local W = world()
     W.placeable['6,5'] = true

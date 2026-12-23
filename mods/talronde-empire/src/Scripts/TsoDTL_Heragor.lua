@@ -3,6 +3,7 @@
 -- Rocket launch and space ladder: once TSOD_TALRONDE_RITE_STATE reads 2 (Scripts/TsoDTL_Rite.lua) the script reveals the map, completes the first space project and attaches the space production modifiers.
 -- The project has to be the current production; for the local human player UI/TsoDTL_HeragorLaunch.lua queues it. LAUNCH_ROUTE is the central switch for the launch.
 -- A Spaceport the ceremony finds under construction is completed by the script (CompleteSpaceport), without waiting for the city to build it.
+-- While no city has one and no plot takes one, the placement is tried again at every check of the launch.
 
 local HERAGOR_LEADER = 'LEADER_TSOD_TALRONDE_HERAGOR'
 local DISTRICT_SPACEPORT = 'DISTRICT_SPACEPORT'
@@ -41,6 +42,7 @@ local KEY_LAUNCH_TRIED = 'TSOD_TALRONDE_HERAGOR_LAUNCH_TRIED'  -- player: 1 once
 local KEY_SPACEPORT_CITY = 'TSOD_TALRONDE_HERAGOR_SPACEPORT_CITY'   -- player: id of the city whose unfinished Spaceport is being completed, -1 once settled
 local KEY_SPACEPORT_STEP = 'TSOD_TALRONDE_HERAGOR_SPACEPORT_STEP'   -- player: completion steps already tried on it
 local SPACEPORT_STEPS = 2
+local KEY_NO_SITE = 'TSOD_TALRONDE_HERAGOR_NO_SITE'            -- player: 1 once a failed Spaceport placement was logged, 0 once one is placed
 local EVENT_FINISH = 'TSOD_TALRONDE_HERAGOR_FINISH_LAUNCH'     -- EXECUTE_SCRIPT request of the UI: the project is at the head of the queue
 
 local Heragor = {}
@@ -173,11 +175,11 @@ end
 
 -- Never call CityBuildQueue:CreateDistrict here: it crashes the game (access violation, which pcall cannot catch).
 -- CreateIncompleteDistrict at 100 percent places a complete district.
-local function PlaceDistrict(city, districtIndex, plot)
+local function PlaceDistrict(city, districtIndex, plot, quiet)
     local queue = city:GetBuildQueue()
     local ok, err = pcall(function() queue:CreateIncompleteDistrict(districtIndex, plot:GetIndex(), 100) end)
     local placed = ok and select(2, pcall(function() return city:GetDistricts():HasDistrict(districtIndex) or plot:GetDistrictType() == districtIndex end)) == true
-    if not placed then
+    if not placed and not quiet then
         Log('CreateIncompleteDistrict did not place the district: ' .. (ok and 'no error, no district' or tostring(err)))
     end
     return placed
@@ -203,8 +205,58 @@ local function CityWithDistrict(player, districtIndex)
     return nil
 end
 
+-- The city and plot for a new Spaceport: the first legal plot of the capital, else of any other city of the player.
+local function SpaceportSite(playerID, districtIndex)
+    local player = Players[playerID]
+    local capital = FindCapital(player)
+    if capital == nil then
+        return nil
+    end
+    local plot = SpaceportPlot(playerID, capital, districtIndex)
+    if plot ~= nil then
+        return capital, plot
+    end
+    for _, city in player:GetCities():Members() do
+        plot = city:GetID() ~= capital:GetID() and SpaceportPlot(playerID, city, districtIndex) or nil
+        if plot ~= nil then
+            return city, plot
+        end
+    end
+    return nil
+end
+
+-- A check that places nothing is logged once, not once a turn.
+local function PlaceSpaceport(playerID, district)
+    local player = Players[playerID]
+    local quiet = GetNum(player, KEY_NO_SITE) == 1
+    local city, plot = SpaceportSite(playerID, district.Index)
+    if plot == nil then
+        if not quiet then
+            Log('player ' .. playerID .. ': no plot for a Spaceport in any city; trying again every turn')
+            player:SetProperty(KEY_NO_SITE, 1)
+        end
+        return
+    end
+    local placed = PlaceDistrict(city, district.Index, plot, quiet)
+    if placed or not quiet then
+        Log('player ' .. playerID .. ' Spaceport at ' .. plot:GetX() .. ',' .. plot:GetY() .. ' next to city ' .. city:GetID() .. ': ' .. (placed and 'placed' or 'not placed'))
+    end
+    player:SetProperty(KEY_NO_SITE, placed and 0 or 1)
+    if placed then
+        player:SetProperty(KEY_LAUNCH_CITY, city:GetID())
+    end
+end
+
+-- A later check of a launch that still has no Spaceport anywhere, finished or under construction.
+local function RetrySpaceport(playerID)
+    local district = GameInfo.Districts[DISTRICT_SPACEPORT]
+    if district ~= nil and CityWithDistrict(Players[playerID], district.Index) == nil then
+        PlaceSpaceport(playerID, district)
+    end
+end
+
 -- Records the city that finishes the launch: one with a finished Spaceport, else one with a Spaceport under construction, which CompleteSpaceport finishes,
--- else the capital with a new Spaceport placed next to it.
+-- else a city with a new Spaceport placed next to it.
 local function EnsureSpaceport(playerID)
     local player = Players[playerID]
     local district = GameInfo.Districts[DISTRICT_SPACEPORT]
@@ -227,20 +279,7 @@ local function EnsureSpaceport(playerID)
         Log('player ' .. playerID .. ' finishes the launch in city ' .. unfinished:GetID() .. ', whose Spaceport is under construction')
         return
     end
-    local capital = FindCapital(player)
-    if capital == nil then
-        return
-    end
-    local plot = SpaceportPlot(playerID, capital, district.Index)
-    if plot == nil then
-        Log('player ' .. playerID .. ': no plot for a Spaceport next to city ' .. capital:GetID())
-        return
-    end
-    local placed = PlaceDistrict(capital, district.Index, plot)
-    Log('player ' .. playerID .. ' Spaceport at ' .. plot:GetX() .. ',' .. plot:GetY() .. ' next to city ' .. capital:GetID() .. ': ' .. (placed and 'placed' or 'not placed'))
-    if placed then
-        player:SetProperty(KEY_LAUNCH_CITY, capital:GetID())
-    end
+    PlaceSpaceport(playerID, district)
 end
 
 -- The recorded city while it can still finish the launch, else (SPACEPORT route) any city with a finished Spaceport, else the recorded city or the capital.
@@ -442,6 +481,8 @@ function Heragor.Launch(playerID)
         if route.spaceport then
             Guarded('spaceport', EnsureSpaceport, playerID)
         end
+    elseif route.spaceport then
+        Guarded('spaceport retry', RetrySpaceport, playerID)
     end
     if route.spaceport then
         Guarded('complete spaceport', CompleteSpaceport, playerID)
