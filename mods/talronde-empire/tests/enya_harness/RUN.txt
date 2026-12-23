@@ -144,6 +144,7 @@ GUID       af4aef99-c55b-478f-b4df-67bf76361c76（uuid4，已在仓库里查过�
 9 桩环境干跑与静态检查（不开游戏，仓库根的 mods/talronde-empire 下）
 
   cd $R/mods/talronde-empire && luajit tests/enya_harness/dryrun/enya_dryrun.lua       # 期望：75 checks, 0 failed
+  cd $R/mods/talronde-empire && luajit tests/enya_harness/dryrun/recheck_dryrun.lua     # 期望：57 checks, 0 failed（recheck_drive.sh 与它的三个探针）
   for f in tests/probes/enya_*.lua tests/enya_harness/dryrun/*.lua; do luajit -bl $f > /dev/null || echo "FAIL $f"; done
   for f in tests/enya_harness/drive/*.sh tests/enya_harness/dryrun/*.sh; do bash -n $f || echo "FAIL $f"; done
   cd $R && python3 vendor/civ6-modding-suite/scripts/check/validate_mod.py mods/talronde-empire/tests/enya_harness
