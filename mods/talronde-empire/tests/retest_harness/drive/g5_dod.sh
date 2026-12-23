@@ -170,18 +170,20 @@ scenario_a() {
 # ---------------------------------------------------------------- game b: Enya and the AI populations
 pop_of() { dgp pops a="$1" >/dev/null; val pops total; }
 # #77: the branch percent against the same turn with its plot digits cleared, then written back
+# The current tourism in the culture tooltip towards player a: it follows a ledger change at once, the stats value a turn later.
+tip_now() { dui tourism a=3 b=4 >/dev/null; val tourism tipA | LC_ALL=C sed 's/^[^0-9]*//; s/[^0-9].*//'; }
 branch_tourism() {
     local pct with cleared back gain want
     dgp bits a=0; pct=$(val bits pct)
-    dui tourism a=3 b=4; with=$(val tourism perTurn)
+    with=$(tip_now)
     dgp bits a=0 n=0
-    dui tourism a=3 b=4; cleared=$(val tourism perTurn)
+    cleared=$(tip_now)
     dgp bits a=0 n="${pct:-0}"
-    dui tourism a=3 b=4; back=$(val tourism perTurn)
+    back=$(tip_now)
     gain=$(awk -v a="${with:-0}" -v b="${cleared:-0}" 'BEGIN { print a - b }')
     want=$(awk -v p="${pct:-0}" -v b="${cleared:-0}" 'BEGIN { printf "%.2f", p * b / 100 }')
     expect 77-branch-tourism $(num "${pct:-0}" gt 0 && num "$gain" gt 0 && num "$gain" near "$want" 1.5 && num "${back:-0}" near "${with:-0}" 0.5 && echo 1 || echo 0) \
-        "tourism per turn $with with the branch digits, $cleared with them cleared, $back written back; gain $gain, expected $pct percent of $cleared = $want (no gain at all: GetTourism did not refresh within the turn, or the percent modifier does nothing)"
+        "current tourism in the culture tooltip $with with the branch digits, $cleared with them cleared, $back written back; gain $gain, expected $pct percent of $cleared = $want"
 }
 # plot_read <x> <y>: owner and the ledger digits of the plot as "owner sanct cold turn"
 plot_read() { dgp plot x="$1" y="$2" >/dev/null; echo "$(val plot owner) $(val plot sanct) $(val plot cold) $(val plot turn)"; }

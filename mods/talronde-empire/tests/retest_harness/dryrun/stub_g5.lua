@@ -275,7 +275,13 @@ return function(E, K)
         end
         function o:GetStats()
             local s = {}
+            -- the stats value is worked out once a turn; the culture tooltip follows a ledger change at once
             function s:GetTourism()
+                local turn = W().turn
+                if g5().statTurn ~= turn then g5().statTurn, g5().stat = turn, s:CurrentTourism() end
+                return g5().stat
+            end
+            function s:CurrentTourism()
                 local base = g5().branchTurn and not CFG.g5NoTourism and 10 + (W().turn - g5().branchTurn) or 0
                 local anchor, pct = K.prop(pid, "ENYA_ANCHOR") or 0, 0
                 if anchor > 0 and not CFG.g5NoBranchPct then
@@ -313,7 +319,10 @@ return function(E, K)
             function c:RequestEnactPolicy() end
             function c:IsPolicyActive() return p.policies.active == true end
             function c:GetTouristsFrom(other) return g5().branchTurn and other == 3 and math.floor((W().turn - g5().branchTurn) / 2) or 0 end
-            function c:GetTouristsFromTooltip(other) return other == 3 and "branch tourists " .. c:GetTouristsFrom(3) or "no tourists" end
+            function c:GetTouristsFromTooltip(other)
+                local now = math.floor(o:GetStats():CurrentTourism())
+                return "[ICON_Tourism] " .. now .. " now, " .. (other == 3 and "branch tourists " .. c:GetTouristsFrom(3) or "no tourists")
+            end
             return c
         end
     end
