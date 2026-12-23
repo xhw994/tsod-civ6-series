@@ -791,6 +791,20 @@ test('visibility: +1 on every nation that hosts a branch, taken back when the br
     check_eq(andar.vis[2], 0, 'no branch left')
 end)
 
+test('visibility: a level the engine drops after the turn start is set again when the turn goes live', function()
+    local W, andar = standard()
+    andar:SetProperty(K.REG, '1:4:3:3:-1')
+    turn(W, 11)
+    andar.vis[1] = 0                         -- the engine worked the level out again after the turn start
+    W.fire('Events.PlayerTurnActivated', 0, true)
+    check_eq(andar.vis[1], 1, 'raised when the turn is live')
+    W.fire('Events.PlayerTurnActivated', 0, false)
+    check_eq(andar.vis[1], 1, 'a repeat does not stack')
+    andar.vis[1] = 0
+    W.fire('Events.PlayerTurnActivated', 1, true)
+    check_eq(andar.vis[1], 0, 'another player\'s turn changes nothing')
+end)
+
 test('visibility: no registry, no change; a registry entry naming Andar himself is ignored', function()
     local W, andar = standard()
     turn(W, 11)

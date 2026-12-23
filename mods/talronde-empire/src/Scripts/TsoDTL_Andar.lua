@@ -853,6 +853,13 @@ local function OnPlayerTurnStarted(playerID)
     Guarded('recovery marks', Andar.SyncForeclosure)
 end
 
+-- The engine works out visibility again after PlayerTurnStarted and drops the level set there, so it is set once more when the turn is live.
+local function OnPlayerTurnActivated(playerID)
+    if IsAndar(playerID) then
+        Guarded('visibility', Andar.SyncVisibility, playerID)
+    end
+end
+
 local function OnUnitAdded(playerID, unitID)
     Guarded('unit added', OnUnitAddedToMap, playerID, unitID)
 end
@@ -920,6 +927,7 @@ local function Register(owner, name, handler)
 end
 
 Register(GameEvents, 'PlayerTurnStarted', OnPlayerTurnStarted)
+Register(Events, 'PlayerTurnActivated', OnPlayerTurnActivated)
 Register(GameEvents, 'OnPillage', OnPillage)
 Register(Events, 'DiplomacyDealEnacted', OnDealEnacted)
 Register(Events, 'DiplomacyDealExpired', ScanLedgers)
