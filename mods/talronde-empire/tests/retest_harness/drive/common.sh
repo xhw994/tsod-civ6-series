@@ -118,21 +118,35 @@ press_escape() {
     xdotool search --name "Civilization VI" windowactivate >/dev/null 2>&1
     xdotool key Escape
 }
+# A name still reported after its own Escape is a context that only claims to be visible: it gets no second press until it has gone
+# away (the menu is the exception: an Escape that reached the map opens it, and the next one closes it).
+POPUP_TRIED=" "
 clear_popups() {
-    local i names
+    local i names n one kept
     for i in 1 2 3 4 5 6 7 8; do
         names=$($TUNER run InGame "$PROBES/retest_popups.lua" --timeout 30 2>/dev/null | sed -n 's/.*TSODTL_PROBE rtpop visible=\([^ ]*\).*/\1/p' | head -n 1)
-        [ "$1" = talk ] || names=$(tr , '\n' <<<"$names" | grep -v '^Diplomacy' | paste -sd, -)
-        [ -n "$names" ] && [ "$names" != none ] || return 0
-        say "popup: $names"
-        case "$names" in
-            *ProjectBuiltPopup*) $TUNER run ProjectBuiltPopup -e 'Close()' >/dev/null 2>&1 ;;
-            *DiplomacyActionView*) $TUNER run DiplomacyActionView -e 'Close()' >/dev/null 2>&1 ;;
+        names=" $(tr , ' ' <<<"$names") "
+        kept=" "
+        for n in $POPUP_TRIED; do [[ "$names" == *" $n "* ]] && kept="$kept$n "; done
+        POPUP_TRIED=$kept
+        one=
+        for n in $names; do
+            [ "$n" = none ] && continue
+            [ "$1" != talk ] && [[ "$n" == Diplomacy* ]] && continue
+            [ "$n" != TopOptionsMenu ] && [[ "$POPUP_TRIED" == *" $n "* ]] && continue
+            one=$n
+            [ "$n" = TopOptionsMenu ] && break
+        done
+        [ -n "$one" ] || return 0
+        say "popup: $one"
+        POPUP_TRIED="$POPUP_TRIED$one "
+        case "$one" in
+            ProjectBuiltPopup) $TUNER run ProjectBuiltPopup -e 'Close()' >/dev/null 2>&1 ;;
+            DiplomacyActionView) $TUNER run DiplomacyActionView -e 'Close()' >/dev/null 2>&1 ;;
             *) press_escape ;;
         esac
         nap 2
     done
-    say "popups still visible: $names"
 }
 pass_turn() {
     local t0 t1 i f="$TMP/endturn.lua"
