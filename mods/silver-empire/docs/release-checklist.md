@@ -1,7 +1,7 @@
 # 发布清单：白银帝国（首次发布）
 
 > **已公开发布**：工坊条目 <https://steamcommunity.com/sharedfiles/filedetails/?id=3853790478>，线上是版本 2（2026-12-10 02:45）。
-> **版本 3 待上传**：英雄模式下兼容“工人劳动力查看助手”（Better Builder Charges Tracking），实机还没验证。没有 Dylan 明确点头不上传（#8）。
+> **版本 3 待上传**：英雄模式下兼容“工人劳动力查看助手”（Better Builder Charges Tracking），盒子实机验证通过（[test-log](test-log.md) 第四十八轮）。没有 Dylan 明确点头不上传（#8）。
 > 版式照 [系列发布规范](../../../docs/release.md)；上传器的硬性要求与已知现象见套件 `domains/publish/index.md`。
 > 文案文件：`README_EN.md`（工坊英文简介）、`README_CN.md`（工坊中文简介）、`README.md`（GitHub），都在 mod 根目录。
 
@@ -96,7 +96,7 @@
 
 ## 6. 版本 3
 
-1. 实机验证：风云变幻开英雄模式，开启白银与工人劳动力查看助手。建造者旗帜旁有次数，停放的索尔德林没有旗帜。
+1. ✅ 实机验证（2026-12-25，[test-log](test-log.md) 第四十八轮）：风云变幻开英雄模式，开启白银与工人劳动力查看助手，建造者旗帜旁有次数，停放的索尔德林没有旗帜。
 2. 上传器里选中白银帝国那一项（条目 3853790478）→ `Upload a New Version`，选 `Mods\TSODSilverEmpire\TSODSilverEmpire.modinfo`。
 3. 网页端中英简介的兼容性段写明兼容工人劳动力查看助手，`README_CN.md`、`README_EN.md` 同步改。
 4. 系列合集 3830009835 已含白银。合集英文简介里的书名写的是 The Sword of Dawn，应为 Sword of Dawnbreaker。
