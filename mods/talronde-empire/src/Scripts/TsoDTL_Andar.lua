@@ -1,6 +1,6 @@
 -- Talronde Andar (Gameplay): the script half of the leader ability "Power of Credibility" (docs/master-plan.md section 8.1, docs/impl-plan.md section 4.3 WP5):
 -- the keep-fee bonus, the visibility on civilizations that host a branch, and the ledger of the loans Andar gives, with the full recovery after a default.
--- The data side (district purchase, the abilities' strength, agenda, AI lists) is Core/TsoDTL_Andar.sql.
+-- The data side is Core/TsoDTL_Andar.sql (district purchase, the abilities' strength) and Core/TsoDTL_LeaderAgendas.sql (agenda, AI lists).
 -- State is in player and plot properties, so a load only repeats idempotent steps.
 
 include('TsoDTL_Lib')
