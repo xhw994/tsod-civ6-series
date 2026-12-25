@@ -28,7 +28,7 @@ screen() { dui screen s="$1" a="${2:-1}"; nap 3; shot "$1"; esc; }
 # num <a> <ge|gt|near> <b> [tolerance]: numbers, which may be fractions
 num() { awk -v a="$1" -v op="$2" -v b="$3" -v e="${4:-0}" 'BEGIN { d = a - b; if (d < 0) d = -d
     exit !((op == "ge" && a + 0 >= b + 0) || (op == "gt" && a + 0 > b + 0) || (op == "near" && d <= e + 0)) }'; }
-first_unit() { gp units a=0 >/dev/null; grep -F " type=$1 " <<<"$OUT" | grep -o ' id=[0-9]*' | head -n 1 | cut -d= -f2; }
+first_unit() { gp units a=0 >/dev/null; grep -a -F " type=$1 " <<<"$OUT" | grep -o ' id=[0-9]*' | head -n 1 | cut -d= -f2; }
 # errors_item [item]: script error lines since the game started, and a copy of the log
 errors_item() {
     local e; e=$(uierrors "$START" | head -n 5 | tr '\n' ';')
@@ -161,7 +161,7 @@ scenario_a() {
     dgp city a=1; res 71-control INFO "Roosevelt's capital over the same turns: pop $ai0 -> $(val city pop)"
     if [ -n "$A" ]; then
         gp units a=0 >/dev/null
-        local envoy; envoy=$(grep -F " id=$A " <<<"$OUT" | head -n 1)
+        local envoy; envoy=$(grep -a -F " id=$A " <<<"$OUT" | head -n 1)
         expect 73-envoy-not-expelled $(grep -q ' owner=1 ' <<<"$envoy" && echo 1 || echo 0) "the Envoy that opened the branch after the watched turns, in peace and without open borders: ${envoy:-gone}"
     fi
     errors_item

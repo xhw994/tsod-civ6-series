@@ -281,7 +281,7 @@ close_dialog() {
     for i in 1 2 3 4; do
         ui diplo tag=none >/dev/null
         [ "$(val diplo open)" = true ] || return 0
-        read -r x y < <(grep -F " part=choice " <<<"$OUT" | grep -F "disabled=false" | tail -n 1 | sed 's/.* x=\([0-9]*\) y=\([0-9]*\).*/\1 \2/')
+        read -r x y < <(grep -a -F " part=choice " <<<"$OUT" | grep -a -F "disabled=false" | tail -n 1 | sed 's/.* x=\([0-9]*\) y=\([0-9]*\).*/\1 \2/')
         [ -n "$x" ] || break
         click "$x" "$y"
         nap 2
