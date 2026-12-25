@@ -875,22 +875,27 @@ end)
 
 -- ---------------------------------------------------------------- Files agree with each other
 
+local function has_row(list, want, what) check(Stub.find_row(list, want) ~= nil, what) end
+
 test('files: every ability and unit the script names is defined in the SQL, tagged, and every text tag exists', function()
-    local lua, sql = read('src/Scripts/TsoDTL_Dragon.lua'), read('src/Core/TsoDTL_Dragon.sql')
+    local lua, rows = read('src/Scripts/TsoDTL_Dragon.lua'), Stub.rows('src/Core/TsoDTL_Dragon.sql')
     local ui, text = read('src/UI/TsoDTL_DragonActions.lua'), read('src/Texts/TsoDTL_Text_Dragon.sql')
     for name in lua:gmatch("'(ABILITY_TSOD_TALRONDE_[%u%d_]*[%u%d])'") do
-        check(sql:find("'" .. name .. "',%s+'KIND_ABILITY'"), 'Types row of ' .. name)
-        check(sql:find("'" .. name .. "',%s+'CLASS_TSOD_TALRONDE_DRAGON'"), 'class tag of ' .. name)
+        has_row(rows.Types, { Type = name, Kind = 'KIND_ABILITY' }, 'Types row of ' .. name)
+        has_row(rows.TypeTags, { Type = name, Tag = 'CLASS_TSOD_TALRONDE_DRAGON' }, 'class tag of ' .. name)
     end
     for _, suffix in ipairs(ERA_STEPS) do
-        check(sql:find("'" .. era_ability(suffix) .. "'", 1, true), 'era ability ' .. suffix)
+        has_row(rows.UnitAbilities, { UnitAbilityType = era_ability(suffix) }, 'era ability ' .. suffix)
         check(lua:find("'" .. suffix .. "'", 1, true), 'the script names the era ' .. suffix)
     end
-    for _, name in ipairs({ ENVOY, DRAGON }) do
-        check(sql:find("'" .. name .. "',%s+'KIND_UNIT'"), 'Types row of ' .. name)
-    end
+    for _, name in ipairs({ ENVOY, DRAGON }) do has_row(rows.Types, { Type = name, Kind = 'KIND_UNIT' }, 'Types row of ' .. name) end
     local tags = {}
-    for tag in (sql .. ui):gmatch("'(LOC_[%u%d_]+)'") do tags[tag] = true end
+    for tag in ui:gmatch("'(LOC_[%u%d_]+)'") do tags[tag] = true end
+    for _, list in ipairs({ rows.Traits, rows.Units, rows.UnitAbilities, rows.ModifierStrings }) do
+        for _, row in ipairs(list) do
+            for _, value in pairs(row) do if tostring(value):find('^LOC_') then tags[value] = true end end
+        end
+    end
     local checked = 0
     for tag in pairs(tags) do
         checked = checked + 1
@@ -901,26 +906,22 @@ test('files: every ability and unit the script names is defined in the SQL, tagg
 end)
 
 test('files: the default mode is TYPE, so the Envoy is trained and the Dragon is not', function()
-    local lua, sql = read('src/Scripts/TsoDTL_Dragon.lua'), read('src/Core/TsoDTL_Dragon.sql')
+    local lua, units = read('src/Scripts/TsoDTL_Dragon.lua'), Stub.rows('src/Core/TsoDTL_Dragon.sql').Units
     check(lua:find("local FORM_MODE = 'TYPE'", 1, true), 'FORM_MODE defaults to TYPE')
-    local envoy = sql:match("%('UNIT_TSOD_TALRONDE_MITHRIL_ENVOY', 'LOC_.-'YIELD_GOLD'%)")
-    local dragon = sql:match("%('UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON', 'LOC_.-'YIELD_GOLD'%)")
-    check(envoy ~= nil and dragon ~= nil, 'both Units rows found')
-    -- Row tail: ..., PrereqTech, CanTrain, MustPurchase, PurchaseYield.
-    check(envoy and envoy:find("'TECH_CURRENCY', 1, 0, 'YIELD_GOLD'", 1, true), 'the Envoy has CanTrain 1')
-    check(dragon and dragon:find("'TECH_CURRENCY', 0, 0, 'YIELD_GOLD'", 1, true), 'the Dragon has CanTrain 0')
-    check(envoy and envoy:find("'FORMATION_CLASS_CIVILIAN'", 1, true), 'the Envoy is a civilian')
+    has_row(units, { UnitType = ENVOY, PrereqTech = 'TECH_CURRENCY', CanTrain = 1, MustPurchase = 0 }, 'the Envoy has CanTrain 1')
+    has_row(units, { UnitType = DRAGON, PrereqTech = 'TECH_CURRENCY', CanTrain = 0, MustPurchase = 0 }, 'the Dragon has CanTrain 0')
+    has_row(units, { UnitType = ENVOY, FormationClass = 'FORMATION_CLASS_CIVILIAN' }, 'the Envoy is a civilian')
 end)
 
 test('files: the strength numbers appear once and the era steps are derived from official rows', function()
     local sql = read('src/Core/TsoDTL_Dragon.sql')
     local _, deltas = sql:gsub("'UNIT_WARRIOR'%) %+ 8,", '')
     check_eq(deltas, 1, 'CS_DRAGON_DELTA is written once')
-    local _, strength = sql:gsub("'TSOD_TALRONDE_STIM_STRENGTH', 'Amount', '7'", '')
+    local _, strength = sql:gsub("'TSOD_TALRONDE_STIM_STRENGTH',[^()]*'Amount', '7'", '')
     check_eq(strength, 1, 'STIM_CS is written once')
-    local _, move = sql:gsub("'TSOD_TALRONDE_STIM_MOVE',     'Amount', '1'", '')
+    local _, move = sql:gsub("'TSOD_TALRONDE_STIM_MOVE',[^()]*'Amount', '1'", '')
     check_eq(move, 1, 'STIM_MOVE is written once')
-    local _, literals = sql:gsub("_STRENGTH', 'Amount'", '')
+    local _, literals = sql:gsub("_STRENGTH',[^()]*'Amount', '%d", '')
     check_eq(literals, 1, 'only the Enhancer writes a strength amount as a literal')
     check(sql:find('hi.Combat - lo.Combat', 1, true), 'era steps are differences of official Combat values')
 end)

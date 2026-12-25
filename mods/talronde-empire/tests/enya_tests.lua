@@ -1,5 +1,5 @@
--- Tests for the Enya leader package (#77): src/Scripts/TsoDTL_Enya.lua against the stub engine, and the data files Core/TsoDTL_Enya.sql,
--- Compat/TsoDTL_Compat_Enya_*.sql and Texts/TsoDTL_Text_*Enya.sql read as text.
+-- Tests for the Enya leader package (#77): src/Scripts/TsoDTL_Enya.lua against the stub engine, the rows of Core/TsoDTL_Enya.sql, Core/TsoDTL_LeaderAgendas.sql
+-- and Compat/TsoDTL_Compat_Leaders.sql, and Texts/TsoDTL_Text_*Enya.sql read as text.
 -- The stubs below extend tests/stub_engine.lua locally: cities with population and Amenities, a terrain on every plot, a capital that can move.
 -- They prove the script logic and the consistency of the data. Whether an engine modifier reads the properties, whether tourism rises, whether an
 -- ability changes combat strength and whether healing applies needs Lua.log and the UI state of a real game (tests/enya_harness/RUN.txt).
@@ -409,13 +409,20 @@ test('ceremony: the same lean world lets another leader of the civilization pass
     check(reason == nil or reason:find('Enya', 1, true) == nil, 'the refusal, if any, is not about Enya: ' .. tostring(reason))
 end)
 
+local function has_row(list, want, what) check(Stub.find_row(list, want) ~= nil, what) end
+
 test('ceremony data: the unlock set keeps Enya out and nothing in the Enya files unlocks the project', function()
-    local rite = code('src/Core/TsoDTL_Rite.sql')
-    check(rite:find("('REQ_TSOD_TALRONDE_NOT_ENYA', 'REQUIREMENT_PLAYER_LEADER_TYPE_MATCHES', 1)", 1, true) ~= nil, 'the inverted leader requirement exists')
-    check(rite:find("('REQ_TSOD_TALRONDE_NOT_ENYA', 'LeaderType', 'LEADER_TSOD_TALRONDE_ENYA')", 1, true) ~= nil, 'it names Enya')
-    check(rite:find("('REQSET_TSOD_TALRONDE_COMING_OF_AGE_UNLOCK', 'REQ_TSOD_TALRONDE_NOT_ENYA')", 1, true) ~= nil, 'the unlock set uses it')
-    for _, file in ipairs({ 'src/Core/TsoDTL_Enya.sql', 'src/Core/TsoDTL_Leader_Enya.sql', 'src/Compat/TsoDTL_Compat_Enya_Cecil.sql', 'src/Compat/TsoDTL_Compat_Enya_Typhon.sql' }) do
-        local source = code(file)
+    local rite = Stub.rows('src/Core/TsoDTL_Rite.sql')
+    has_row(rite.Requirements, { RequirementId = 'REQ_TSOD_TALRONDE_NOT_ENYA', RequirementType = 'REQUIREMENT_PLAYER_LEADER_TYPE_MATCHES', Inverse = 1 }, 'the inverted leader requirement exists')
+    has_row(rite.RequirementArguments, { RequirementId = 'REQ_TSOD_TALRONDE_NOT_ENYA', Name = 'LeaderType', Value = ENYA }, 'it names Enya')
+    has_row(rite.RequirementSetRequirements, { RequirementSetId = 'REQSET_TSOD_TALRONDE_COMING_OF_AGE_UNLOCK', RequirementId = 'REQ_TSOD_TALRONDE_NOT_ENYA' }, 'the unlock set uses it')
+    for _, file in ipairs({ 'src/Core/TsoDTL_Enya.sql', 'src/Core/TsoDTL_LeaderAgendas.sql', 'src/Core/TsoDTL_Leader_Enya.sql', 'src/Compat/TsoDTL_Compat_Leaders.sql' }) do
+        local source, rows = code(file), Stub.rows(file)
+        for _, list in ipairs({ rows.Modifiers, rows.ModifierArguments, rows.TraitModifiers }) do
+            for _, row in ipairs(list) do
+                for _, value in pairs(row) do source = source .. ' ' .. value end
+            end
+        end
         check(source:find('COMING_OF_AGE', 1, true) == nil, file .. ' mentions no Coming-of-Age name')
         check(source:find('ALLOW_PROJECT', 1, true) == nil, file .. ' grants no project')
     end
@@ -423,34 +430,19 @@ end)
 
 -- ---------------------------------------------------------------- Data
 
-local function sql_rows(source, table_name)
-    local rows = {}
-    for body in source:gmatch('INSERT[%a ]-INTO ' .. table_name .. '%s*%b()%s*VALUES(.-);') do
-        for row in body:gmatch('%b()') do
-            local cells = {}
-            for cell in row:sub(2, -2):gmatch("'([^']*)'") do table.insert(cells, cell) end
-            if #cells > 0 then table.insert(rows, cells) end
-        end
-    end
-    return rows
+local function argument(rows, modifier, name)
+    local row = Stub.find_row(rows.ModifierArguments, { ModifierId = modifier, Name = name })
+    return row and row.Value
 end
 
-local function argument(source, modifier, name)
-    for _, row in ipairs(sql_rows(source, 'ModifierArguments')) do
-        if row[1] == modifier and row[2] == name then return row[3] end
-    end
-    return nil
-end
-
-local function modifier_type(source, modifier)
-    for _, row in ipairs(sql_rows(source, 'Modifiers')) do
-        if row[1] == modifier then return row[2], row[3] end
-    end
+local function modifier_type(rows, modifier)
+    local row = Stub.find_row(rows.Modifiers, { ModifierId = modifier })
+    if row then return row.ModifierType, row.SubjectRequirementSetId end
     return nil
 end
 
 test('data: the SQL ledger has exactly the digits the script writes, each worth a power of two', function()
-    local sql, lua = read('src/Core/TsoDTL_Enya.sql'), read('src/Scripts/TsoDTL_Enya.lua')
+    local sql, lua = Stub.rows('src/Core/TsoDTL_Enya.sql'), read('src/Scripts/TsoDTL_Enya.lua')
     local sanct_digits = tonumber(lua:match('local SANCT_DIGITS = (%d+)'))
     local branch_digits = tonumber(lua:match('local BRANCH_DIGITS = (%d+)'))
     check_eq(sanct_digits, 7, 'seven overflow digits')
@@ -461,13 +453,13 @@ test('data: the SQL ledger has exactly the digits the script writes, each worth 
         check_eq(argument(sql, 'TSOD_TALRONDE_ENYA_SANCT_TOURISM_' .. k, 'Amount'), tostring(2 ^ k), 'tourism digit ' .. k)
         check_eq((modifier_type(sql, 'TSOD_TALRONDE_ENYA_SANCT_CULTURE_' .. k)), 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_CHANGE', 'culture type ' .. k)
         check_eq((modifier_type(sql, 'TSOD_TALRONDE_ENYA_SANCT_TOURISM_' .. k)), 'MODIFIER_PLAYER_DISTRICTS_ADJUST_TOURISM_CHANGE', 'tourism type ' .. k)
-        check(sql:find("'TSOD_TALRONDE_ENYA_SANCT_" .. k .. "'", 1, true) ~= nil, 'property of digit ' .. k)
+        has_row(sql.RequirementArguments, { RequirementId = 'REQ_TSOD_TALRONDE_ENYA_SANCT_BIT_' .. k, Name = 'PropertyName', Value = 'TSOD_TALRONDE_ENYA_SANCT_' .. k }, 'property of digit ' .. k)
     end
     check(modifier_type(sql, 'TSOD_TALRONDE_ENYA_SANCT_CULTURE_' .. sanct_digits) == nil, 'no digit beyond the script')
     for k = 0, branch_digits - 1 do
         check_eq(argument(sql, 'TSOD_TALRONDE_ENYA_BRANCH_TOURISM_' .. k, 'Amount'), tostring(2 ^ k), 'branch digit ' .. k)
         check_eq((modifier_type(sql, 'TSOD_TALRONDE_ENYA_BRANCH_TOURISM_' .. k)), 'MODIFIER_PLAYER_ADJUST_TOURISM', 'branch type ' .. k)
-        check(sql:find("'TSOD_TALRONDE_ENYA_BRANCH_" .. k .. "'", 1, true) ~= nil, 'property of branch digit ' .. k)
+        has_row(sql.RequirementArguments, { RequirementId = 'REQ_TSOD_TALRONDE_ENYA_BRANCH_BIT_' .. k, Name = 'PropertyName', Value = 'TSOD_TALRONDE_ENYA_BRANCH_' .. k }, 'property of branch digit ' .. k)
     end
     check(modifier_type(sql, 'TSOD_TALRONDE_ENYA_BRANCH_TOURISM_' .. branch_digits) == nil, 'no branch digit beyond the script')
     check(2 ^ branch_digits - 1 >= tonumber(lua:match('local ENYA_BRANCH_TOURISM_PCT = (%d+)')), 'the branch digits hold the full percent')
@@ -489,15 +481,14 @@ test('data: the parameters match docs/balance-analysis.md section 6 and the over
 end)
 
 test('data: every property name in the script is read by a requirement in the SQL', function()
-    local lua, sql = read('src/Scripts/TsoDTL_Enya.lua'), read('src/Core/TsoDTL_Enya.sql')
-    check(code('src/Core/TsoDTL_Enya.sql'):find("'PropertyName', 'TSOD_TALRONDE_ENYA_COLD'", 1, true) ~= nil, 'cold flag')
+    local lua, sql = read('src/Scripts/TsoDTL_Enya.lua'), Stub.rows('src/Core/TsoDTL_Enya.sql')
+    has_row(sql.RequirementArguments, { Name = 'PropertyName', Value = 'TSOD_TALRONDE_ENYA_COLD' }, 'cold flag')
     check(lua:find("'TSOD_TALRONDE_ENYA_COLD'", 1, true) ~= nil, 'cold flag in the script')
     check(lua:find("'TSOD_TALRONDE_ENYA_SANCT_'", 1, true) ~= nil and lua:find("'TSOD_TALRONDE_ENYA_BRANCH_'", 1, true) ~= nil, 'ledger prefixes in the script')
     check(lua:find("'TSOD_TALRONDE_BRANCH_NATIONS'", 1, true) ~= nil, 'the branch count key is the Mithril script key')
     check(read('src/Scripts/TsoDTL_Mithril.lua'):find("local KEY_BRANCH_NATIONS = 'TSOD_TALRONDE_BRANCH_NATIONS'", 1, true) ~= nil, 'the Mithril script writes it')
-    local squeezed = code('src/Core/TsoDTL_Enya.sql')
     for _, requirement in ipairs({ 'REQ_TSOD_TALRONDE_ENYA_COLD_CITY', 'REQ_TSOD_TALRONDE_ENYA_SANCT_BIT_0', 'REQ_TSOD_TALRONDE_ENYA_BRANCH_BIT_0' }) do
-        check(squeezed:find("('" .. requirement .. "', 'PropertyName',", 1, true) ~= nil, requirement .. ' reads a property')
+        has_row(sql.RequirementArguments, { RequirementId = requirement, Name = 'PropertyName' }, requirement .. ' reads a property')
     end
 end)
 
@@ -508,10 +499,10 @@ test('data: the script never reads tourism and attaches no modifier', function()
 end)
 
 test('data: great shield, cold-terrain yields and the sanctuary and branch modifiers all hang on the leader trait', function()
-    local sql = read('src/Core/TsoDTL_Enya.sql')
+    local sql = Stub.rows('src/Core/TsoDTL_Enya.sql')
     local trait = {}
-    for _, row in ipairs(sql_rows(sql, 'TraitModifiers')) do
-        if row[1] == 'TRAIT_LEADER_TSOD_TALRONDE_ENYA' then trait[row[2]] = true end
+    for _, row in ipairs(sql.TraitModifiers) do
+        if row.TraitType == 'TRAIT_LEADER_TSOD_TALRONDE_ENYA' then trait[row.ModifierId] = true end
     end
     local expected = { 'TSOD_TALRONDE_ENYA_COLD_CULTURE', 'TSOD_TALRONDE_ENYA_COLD_PRODUCTION', 'TSOD_TALRONDE_ENYA_COLD_APPEAL',
         'TSOD_TALRONDE_ENYA_GRANT_SHIELD', 'TSOD_TALRONDE_ENYA_SHIELD_HEAL' }
@@ -528,7 +519,7 @@ test('data: great shield, cold-terrain yields and the sanctuary and branch modif
 end)
 
 test('data: the territory rules: strength 5 and healing 10 only inside own borders, strength through an ability that the trait grants', function()
-    local sql = read('src/Core/TsoDTL_Enya.sql')
+    local sql = Stub.rows('src/Core/TsoDTL_Enya.sql')
     local own = 'REQSET_TSOD_TALRONDE_ENYA_UNIT_IN_OWN_TERRITORY'
     local heal_type, heal_set = modifier_type(sql, 'TSOD_TALRONDE_ENYA_SHIELD_HEAL')
     check_eq(heal_type, 'MODIFIER_PLAYER_UNITS_ADJUST_HEAL_PER_TURN', 'heal modifier type')
@@ -542,29 +533,22 @@ test('data: the territory rules: strength 5 and healing 10 only inside own borde
     check_eq(argument(sql, 'TSOD_TALRONDE_ENYA_SHIELD_STRENGTH', 'Amount'), '5', 'strength amount')
     check_eq(argument(sql, 'TSOD_TALRONDE_ENYA_GRANT_SHIELD', 'AbilityType'), 'ABILITY_TSOD_TALRONDE_ENYA_GREAT_SHIELD', 'the trait grants the ability')
     check_eq((modifier_type(sql, 'TSOD_TALRONDE_ENYA_GRANT_SHIELD')), 'MODIFIER_PLAYER_UNITS_GRANT_ABILITY', 'grant type')
-    local linked = false
-    for _, row in ipairs(sql_rows(sql, 'UnitAbilityModifiers')) do
-        if row[1] == 'ABILITY_TSOD_TALRONDE_ENYA_GREAT_SHIELD' and row[2] == 'TSOD_TALRONDE_ENYA_SHIELD_STRENGTH' then linked = true end
-    end
-    check(linked, 'the ability carries the strength modifier')
-    local tagged = false
-    for _, row in ipairs(sql_rows(sql, 'TypeTags')) do
-        if row[1] == 'ABILITY_TSOD_TALRONDE_ENYA_GREAT_SHIELD' and row[2] == 'CLASS_ALL_COMBAT_UNITS' then tagged = true end
-    end
-    check(tagged, 'the ability applies to combat units')
+    has_row(sql.UnitAbilityModifiers, { UnitAbilityType = 'ABILITY_TSOD_TALRONDE_ENYA_GREAT_SHIELD', ModifierId = 'TSOD_TALRONDE_ENYA_SHIELD_STRENGTH' }, 'the ability carries the strength modifier')
+    has_row(sql.TypeTags, { Type = 'ABILITY_TSOD_TALRONDE_ENYA_GREAT_SHIELD', Tag = 'CLASS_ALL_COMBAT_UNITS' }, 'the ability applies to combat units')
     local set_rows = {}
-    for _, row in ipairs(sql_rows(sql, 'RequirementSetRequirements')) do
-        if row[1] == own then table.insert(set_rows, row[2]) end
+    for _, row in ipairs(sql.RequirementSetRequirements) do
+        if row.RequirementSetId == own then table.insert(set_rows, row.RequirementId) end
     end
     check_eq(table.concat(set_rows, ','), 'UNIT_IN_OWNER_TERRITORY_REQUIREMENT', 'the set tests the official in-owner-territory requirement only')
 end)
 
 test('data: cold-terrain yields cover snow and tundra with their hills, one culture and one production', function()
-    local sql = read('src/Core/TsoDTL_Enya.sql')
+    local sql = Stub.rows('src/Core/TsoDTL_Enya.sql')
     for _, terrain in ipairs({ 'TERRAIN_SNOW', 'TERRAIN_SNOW_HILLS', 'TERRAIN_TUNDRA', 'TERRAIN_TUNDRA_HILLS' }) do
-        check(sql:find("'TerrainType', '" .. terrain .. "'", 1, true) ~= nil, terrain .. ' is in the set')
+        local argument_row = Stub.find_row(sql.RequirementArguments, { Name = 'TerrainType', Value = terrain })
+        has_row(sql.RequirementSetRequirements, { RequirementSetId = 'REQSET_TSOD_TALRONDE_ENYA_COLD_TERRAIN', RequirementId = argument_row and argument_row.RequirementId or false }, terrain .. ' is in the set')
     end
-    check(sql:find("'REQSET_TSOD_TALRONDE_ENYA_COLD_TERRAIN', 'REQUIREMENTSET_TEST_ANY'", 1, true) ~= nil, 'any of the four terrains')
+    has_row(sql.RequirementSets, { RequirementSetId = 'REQSET_TSOD_TALRONDE_ENYA_COLD_TERRAIN', RequirementSetType = 'REQUIREMENTSET_TEST_ANY' }, 'any of the four terrains')
     check_eq(argument(sql, 'TSOD_TALRONDE_ENYA_COLD_CULTURE', 'YieldType'), 'YIELD_CULTURE', 'culture yield')
     check_eq(argument(sql, 'TSOD_TALRONDE_ENYA_COLD_CULTURE', 'Amount'), '1', 'culture amount')
     check_eq(argument(sql, 'TSOD_TALRONDE_ENYA_COLD_PRODUCTION', 'YieldType'), 'YIELD_PRODUCTION', 'production yield')
@@ -580,40 +564,39 @@ test('data: cold-terrain yields cover snow and tundra with their hills, one cult
 end)
 
 test('data: the agenda follows Gandhi: +5 for civilizations that keep the peace, -8 for warmongers, exclusive with Darwinist', function()
-    local sql = read('src/Core/TsoDTL_Enya.sql')
+    local sql = Stub.rows('src/Core/TsoDTL_LeaderAgendas.sql')
     check_eq(argument(sql, 'TSOD_TALRONDE_ENYA_AGENDA_NOT_WARMONGER', 'InitialValue'), '5', 'liked value')
     check_eq(argument(sql, 'TSOD_TALRONDE_ENYA_AGENDA_WARMONGER', 'InitialValue'), '-8', 'disliked value')
     local _, liked_set = modifier_type(sql, 'TSOD_TALRONDE_ENYA_AGENDA_NOT_WARMONGER')
     local _, disliked_set = modifier_type(sql, 'TSOD_TALRONDE_ENYA_AGENDA_WARMONGER')
     check_eq(liked_set, 'PLAYER_NOT_WARMONGER_SUBJECT', 'liked set')
     check_eq(disliked_set, 'PLAYER_IS_WARMONGER_SUBJECT', 'disliked set')
-    check(sql:find("('AGENDA_TSOD_TALRONDE_ENYA', 'AGENDA_DARWINIST')", 1, true) ~= nil, 'exclusive agenda')
-    check(sql:find("('LEADER_TSOD_TALRONDE_ENYA', 'AGENDA_TSOD_TALRONDE_ENYA')", 1, true) ~= nil, 'historical agenda')
+    has_row(sql.ExclusiveAgendas, { AgendaOne = 'AGENDA_TSOD_TALRONDE_ENYA', AgendaTwo = 'AGENDA_DARWINIST' }, 'exclusive agenda')
+    has_row(sql.HistoricalAgendas, { LeaderType = ENYA, AgendaType = 'AGENDA_TSOD_TALRONDE_ENYA' }, 'historical agenda')
     for _, list in ipairs({ 'VICTORIES', 'DISTRICTS', 'BUILDINGS', 'UNITS', 'AGENDA_PSEUDOYIELDS' }) do
-        check(sql:find("('TSOD_TALRONDE_ENYA_" .. list .. "')", 1, true) ~= nil, 'AI list type ' .. list)
-        check(sql:find("('TSOD_TALRONDE_ENYA_" .. list .. "',", 1, true) ~= nil, 'AI list ' .. list)
+        has_row(sql.AiListTypes, { ListType = 'TSOD_TALRONDE_ENYA_' .. list }, 'AI list type ' .. list)
+        has_row(sql.AiLists, { ListType = 'TSOD_TALRONDE_ENYA_' .. list }, 'AI list ' .. list)
+        has_row(sql.AiFavoredItems, { ListType = 'TSOD_TALRONDE_ENYA_' .. list }, 'items of AI list ' .. list)
     end
 end)
 
 test('data: crossover attitudes are +8 with Gawain and +3 with Rosetta in both directions, and every greeting has its text', function()
-    local cecil, typhon = read('src/Compat/TsoDTL_Compat_Enya_Cecil.sql'), read('src/Compat/TsoDTL_Compat_Enya_Typhon.sql')
-    check_eq(argument(cecil, 'TSOD_TALRONDE_CECIL_ENYA_TO_GAWAIN', 'InitialValue'), '8', 'Enya to Gawain')
-    check_eq(argument(cecil, 'TSOD_TALRONDE_CECIL_GAWAIN_TO_ENYA', 'InitialValue'), '8', 'Gawain to Enya')
-    check_eq(argument(typhon, 'TSOD_TALRONDE_TYPHON_ENYA_TO_ROSETTA', 'InitialValue'), '3', 'Enya to Rosetta')
-    check_eq(argument(typhon, 'TSOD_TALRONDE_TYPHON_ROSETTA_TO_ENYA', 'InitialValue'), '3', 'Rosetta to Enya')
-    check(cecil:find("'TRAIT_LEADER_TSOD_GAWAIN_CECIL',  'TSOD_TALRONDE_CECIL_GAWAIN_TO_ENYA'", 1, true) ~= nil, 'Gawain carries his side')
-    check(typhon:find("'TRAIT_LEADER_TSOD_ROSETTA_AUGUSTUS', 'TSOD_TALRONDE_TYPHON_ROSETTA_TO_ENYA'", 1, true) ~= nil, 'Rosetta carries her side')
-    for _, source in ipairs({ cecil, typhon }) do
-        check(source:find("'StatementKey'", 1, true) == nil, 'no agenda statement from a crossover attitude')
-        check(source:find('INSERT OR REPLACE INTO TSOD_TALRONDE_GreetingPairs', 1, true) ~= nil, 'the greeting is registered in the pair table')
-    end
+    local rows = Stub.rows('src/Compat/TsoDTL_Compat_Leaders.sql')
+    check_eq(argument(rows, 'TSOD_TALRONDE_CECIL_ENYA_TO_GAWAIN', 'InitialValue'), '8', 'Enya to Gawain')
+    check_eq(argument(rows, 'TSOD_TALRONDE_CECIL_GAWAIN_TO_ENYA', 'InitialValue'), '8', 'Gawain to Enya')
+    check_eq(argument(rows, 'TSOD_TALRONDE_TYPHON_ENYA_TO_ROSETTA', 'InitialValue'), '3', 'Enya to Rosetta')
+    check_eq(argument(rows, 'TSOD_TALRONDE_TYPHON_ROSETTA_TO_ENYA', 'InitialValue'), '3', 'Rosetta to Enya')
+    has_row(rows.TraitModifiers, { TraitType = 'TRAIT_LEADER_TSOD_GAWAIN_CECIL', ModifierId = 'TSOD_TALRONDE_CECIL_GAWAIN_TO_ENYA' }, 'Gawain carries his side')
+    has_row(rows.TraitModifiers, { TraitType = 'TRAIT_LEADER_TSOD_ROSETTA_AUGUSTUS', ModifierId = 'TSOD_TALRONDE_TYPHON_ROSETTA_TO_ENYA' }, 'Rosetta carries her side')
+    check(Stub.find_row(rows.ModifierArguments, { Name = 'StatementKey' }) == nil, 'no agenda statement from a crossover attitude')
     local text = read('src/Texts/TsoDTL_Text_Compat_Enya.sql')
     for _, tag in ipairs({ 'LOC_TSOD_TALRONDE_GREETING_ENYA_GAWAIN', 'LOC_TSOD_TALRONDE_GREETING_ENYA_ROSETTA',
         'LOC_DIPLO_MODIFIER_TSOD_TALRONDE_CECIL_ENYA_TO_GAWAIN', 'LOC_DIPLO_MODIFIER_TSOD_TALRONDE_CECIL_GAWAIN_TO_ENYA',
         'LOC_DIPLO_MODIFIER_TSOD_TALRONDE_TYPHON_ENYA_TO_ROSETTA', 'LOC_DIPLO_MODIFIER_TSOD_TALRONDE_TYPHON_ROSETTA_TO_ENYA' }) do
         check(text:find("'zh_Hans_CN', '" .. tag .. "'", 1, true) ~= nil, tag .. ' in zh_Hans_CN')
         check(text:find("'en_US',      '" .. tag .. "'", 1, true) ~= nil, tag .. ' in en_US')
-        check(cecil:find(tag, 1, true) ~= nil or typhon:find(tag, 1, true) ~= nil, tag .. ' is referenced by a Compat file')
+        check(Stub.find_row(rows.TSOD_TALRONDE_GreetingPairs, { SpeakerLeader = ENYA, TextTag = tag }) ~= nil
+            or Stub.find_row(rows.ModifierArguments, { Name = 'SimpleModifierDescription', Value = tag }) ~= nil, tag .. ' is referenced by a Compat row')
     end
 end)
 

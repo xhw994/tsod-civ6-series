@@ -1,5 +1,5 @@
 -- Tests for src/Scripts/TsoDTL_Andar.lua (loan recognition, ledger, credit spread, default and full recovery, keep-fee bonus, visibility) against the stub engine,
--- and for the data of Core/TsoDTL_Andar.sql and the Compat files (T40, T41, T13 stub part).
+-- and for the data of Core/TsoDTL_Andar.sql, Core/TsoDTL_LeaderAgendas.sql and Compat/TsoDTL_Compat_Leaders.sql (T40, T41, T13 stub part).
 -- The stubs extend tests/stub_engine.lua locally: treasury, diplomacy, units with abilities, districts, the deal manager. The deal manager follows the engine as
 -- seen in a game: the active deals keep the per-turn items only, the working deal holds both sides, the deal event carries the two players. They prove the script
 -- logic only: what the engine does (events, the working deal of an AI deal, the turn a payment leaves, the ability in a combat) needs Lua.log from a game.
@@ -1110,39 +1110,52 @@ end)
 
 -- ---------------------------------------------------------------- data (T41)
 
+local function has_row(list, want, what) check(Stub.find_row(list, want) ~= nil, what) end
+
 test('data: Core/TsoDTL_Andar.sql buys districts in Vault cities, adds the ability and the agenda; no Great Person purchase of any kind', function()
-    local sql = read('src/Core/TsoDTL_Andar.sql')
-    check(sql:find("'MODIFIER_CITY_ADJUST_CAN_PURCHASE_DISTRICTS'", 1, true) ~= nil, 'the official district purchase effect')
-    check(sql:find("'DistrictType', 'DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT'", 1, true) ~= nil, 'gated on the Mithril Vault')
-    check(sql:find("('TRAIT_LEADER_TSOD_TALRONDE_ANDAR', 'TSOD_TALRONDE_ANDAR_PURCHASE_DISTRICTS')", 1, true) ~= nil, 'attached to the leader trait')
-    check(sql:find("'CanPurchase', '1'", 1, true) ~= nil, 'CanPurchase 1')
-    check(not sql:upper():find('GREAT_PERSON', 1, true), 'no Great Person modifier')
-    check(not sql:upper():find('PURCHASE_GREAT', 1, true), 'no Great Person purchase')
-    check(sql:find("'ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE'", 1, true) ~= nil, 'the Full Recovery ability')
-    check(sql:find("'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE_DESCRIPTION', 1)", 1, true) ~= nil, 'inactive: only the script grants it')
-    check(sql:find("('TSOD_TALRONDE_ANDAR_FORECLOSURE_STRENGTH', 'Amount', '5')", 1, true) ~= nil, 'ANDAR_DEFAULT_CS = 5')
-    for _, tag in ipairs({ 'VICTORIES', 'DISTRICTS', 'BUILDINGS', 'UNITS', 'AGENDA_PSEUDOYIELDS' }) do
-        check(sql:find("'TSOD_TALRONDE_ANDAR_" .. tag .. "'", 1, true) ~= nil, 'AI list ' .. tag)
+    local rows, agendas = Stub.rows('src/Core/TsoDTL_Andar.sql'), Stub.rows('src/Core/TsoDTL_LeaderAgendas.sql')
+    local wrapper, inCity = 'TSOD_TALRONDE_ANDAR_PURCHASE_DISTRICTS', 'TSOD_TALRONDE_ANDAR_PURCHASE_DISTRICTS_IN_CITY'
+    has_row(rows.Modifiers, { ModifierId = inCity, ModifierType = 'MODIFIER_CITY_ADJUST_CAN_PURCHASE_DISTRICTS' }, 'the official district purchase effect')
+    has_row(rows.ModifierArguments, { ModifierId = wrapper, Name = 'ModifierId', Value = inCity }, 'attached to the city by the wrapper')
+    has_row(rows.Modifiers, { ModifierId = wrapper, SubjectRequirementSetId = 'REQSET_TSOD_TALRONDE_ANDAR_CITY_HAS_VAULT' }, 'the wrapper is gated')
+    has_row(rows.RequirementArguments, { RequirementId = 'REQ_TSOD_TALRONDE_ANDAR_CITY_HAS_VAULT', Name = 'DistrictType',
+                                         Value = 'DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT' }, 'gated on the Mithril Vault')
+    has_row(rows.TraitModifiers, { TraitType = 'TRAIT_LEADER_TSOD_TALRONDE_ANDAR', ModifierId = wrapper }, 'attached to the leader trait')
+    has_row(rows.ModifierArguments, { ModifierId = inCity, Name = 'CanPurchase', Value = '1' }, 'CanPurchase 1')
+    for _, path in ipairs({ 'src/Core/TsoDTL_Andar.sql', 'src/Core/TsoDTL_LeaderAgendas.sql' }) do
+        local sql = read(path):upper()
+        check(not sql:find('GREAT_PERSON', 1, true), path .. ': no Great Person modifier')
+        check(not sql:find('PURCHASE_GREAT', 1, true), path .. ': no Great Person purchase')
     end
-    check(sql:find("('LEADER_TSOD_TALRONDE_ANDAR', 'AGENDA_TSOD_TALRONDE_ANDAR')", 1, true) ~= nil, 'historical agenda')
+    has_row(rows.Types, { Type = ABILITY, Kind = 'KIND_ABILITY' }, 'the Full Recovery ability')
+    has_row(rows.UnitAbilities, { UnitAbilityType = ABILITY, Description = 'LOC_' .. ABILITY .. '_DESCRIPTION', Inactive = 1 }, 'inactive: only the script grants it')
+    has_row(rows.ModifierArguments, { ModifierId = 'TSOD_TALRONDE_ANDAR_FORECLOSURE_STRENGTH', Name = 'Amount', Value = '5' }, 'ANDAR_DEFAULT_CS = 5')
+    for _, tag in ipairs({ 'VICTORIES', 'DISTRICTS', 'BUILDINGS', 'UNITS', 'AGENDA_PSEUDOYIELDS' }) do
+        has_row(agendas.AiLists, { ListType = 'TSOD_TALRONDE_ANDAR_' .. tag }, 'AI list ' .. tag)
+    end
+    has_row(agendas.HistoricalAgendas, { LeaderType = 'LEADER_TSOD_TALRONDE_ANDAR', AgendaType = 'AGENDA_TSOD_TALRONDE_ANDAR' }, 'historical agenda')
 end)
 
 test('data: each recovery modifier needs its owner attacking and the mark of the other side on the defender plot; the number is written once', function()
-    local sql = read('src/Core/TsoDTL_Andar.sql')
-    local function has(row) return sql:find(row) ~= nil end
-    local function reqset(set, req) return has("%('REQSET_TSOD_TALRONDE_ANDAR_" .. set .. "',%s+'REQ_TSOD_TALRONDE_ANDAR_" .. req .. "'%)") end
-    check(has("'REQ_TSOD_TALRONDE_ANDAR_ATTACKING',%s+'REQUIREMENT_PLAYER_IS_ATTACKING'"), 'attacker requirement')
+    local rows, sql = Stub.rows('src/Core/TsoDTL_Andar.sql'), read('src/Core/TsoDTL_Andar.sql')
+    local function reqset(set, req)
+        return Stub.find_row(rows.RequirementSetRequirements, { RequirementSetId = 'REQSET_TSOD_TALRONDE_ANDAR_' .. set, RequirementId = 'REQ_TSOD_TALRONDE_ANDAR_' .. req }) ~= nil
+    end
+    has_row(rows.Requirements, { RequirementId = 'REQ_TSOD_TALRONDE_ANDAR_ATTACKING', RequirementType = 'REQUIREMENT_PLAYER_IS_ATTACKING' }, 'attacker requirement')
     check(reqset('ATTACKS_DEBTOR', 'ATTACKING') and reqset('ATTACKS_DEBTOR', 'DEBTOR_HERE'), 'Andar side: attacking, defender on a debtor plot')
     check(reqset('ATTACKS_CREDITOR', 'ATTACKING') and reqset('ATTACKS_CREDITOR', 'CREDITOR_HERE'), 'debtor side: attacking, defender on a creditor plot')
     for name, key in pairs({ DEBTOR_HERE = HERE_DEBTOR, CREDITOR_HERE = HERE_CREDITOR }) do
-        check(has("'REQ_TSOD_TALRONDE_ANDAR_" .. name .. "',%s+'PropertyName',%s+'" .. key .. "'"), name .. ' reads the property the script writes')
+        has_row(rows.RequirementArguments, { RequirementId = 'REQ_TSOD_TALRONDE_ANDAR_' .. name, Name = 'PropertyName', Value = key }, name .. ' reads the property the script writes')
     end
-    check(has("'TSOD_TALRONDE_ANDAR_FORECLOSURE_STRENGTH', 'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH', 'REQSET_TSOD_TALRONDE_ANDAR_ATTACKS_DEBTOR'"), 'Andar modifier gated')
-    check(has("'TSOD_TALRONDE_ANDAR_FORECLOSED_STRENGTH',%s+'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH', 'REQSET_TSOD_TALRONDE_ANDAR_ATTACKS_CREDITOR'"), 'debtor modifier gated')
-    check(has("SELECT 'TSOD_TALRONDE_ANDAR_FORECLOSED_STRENGTH', Name, %-Value"), 'the debtor amount is taken from the Andar row')
-    check(not has("%('TSOD_TALRONDE_ANDAR_FORECLOSED_STRENGTH',%s+'Amount'"), 'and not written a second time')
-    check(has("%('ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED',%s+'CLASS_ALL_COMBAT_UNITS'%)"), 'the debtor ability reaches combat units')
-    check(has("'LOC_ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED_DESCRIPTION', 1%)"), 'inactive: only the script grants it')
+    has_row(rows.Modifiers, { ModifierId = 'TSOD_TALRONDE_ANDAR_FORECLOSURE_STRENGTH', ModifierType = 'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',
+                              SubjectRequirementSetId = 'REQSET_TSOD_TALRONDE_ANDAR_ATTACKS_DEBTOR' }, 'Andar modifier gated')
+    has_row(rows.Modifiers, { ModifierId = 'TSOD_TALRONDE_ANDAR_FORECLOSED_STRENGTH', ModifierType = 'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',
+                              SubjectRequirementSetId = 'REQSET_TSOD_TALRONDE_ANDAR_ATTACKS_CREDITOR' }, 'debtor modifier gated')
+    has_row(rows.ModifierArguments, { ModifierId = 'TSOD_TALRONDE_ANDAR_FORECLOSED_STRENGTH', Name = 'Amount', Value = '-5' }, 'the debtor loses the same number')
+    check(sql:find("SELECT 'TSOD_TALRONDE_ANDAR_FORECLOSED_STRENGTH', Name, %-Value") ~= nil, 'the debtor amount is taken from the Andar row')
+    check(sql:find("%('TSOD_TALRONDE_ANDAR_FORECLOSED_STRENGTH',%s+'Amount'") == nil, 'and not written a second time')
+    has_row(rows.TypeTags, { Type = ABILITY_DEBTOR, Tag = 'CLASS_ALL_COMBAT_UNITS' }, 'the debtor ability reaches combat units')
+    has_row(rows.UnitAbilities, { UnitAbilityType = ABILITY_DEBTOR, Description = 'LOC_' .. ABILITY_DEBTOR .. '_DESCRIPTION', Inactive = 1 }, 'inactive: only the script grants it')
     local text = read('src/Texts/TsoDTL_Text_Andar.sql')
     for _, tag in ipairs({ 'FORECLOSURE_NAME', 'FORECLOSURE_DESCRIPTION', 'FORECLOSURE_PREVIEW', 'FORECLOSED_NAME', 'FORECLOSED_DESCRIPTION', 'FORECLOSED_PREVIEW' }) do
         local key = "'LOC_ABILITY_TSOD_TALRONDE_ANDAR_" .. tag .. "'"
@@ -1151,8 +1164,7 @@ test('data: each recovery modifier needs its owner attacking and the mark of the
 end)
 
 test('data: no Andar file, script or text grants anything about Great People', function()
-    for _, path in ipairs({ 'src/Scripts/TsoDTL_Andar.lua', 'src/Texts/TsoDTL_Text_Andar.sql', 'src/Compat/TsoDTL_Compat_Andar_Cecil.sql',
-                            'src/Compat/TsoDTL_Compat_Andar_Typhon.sql', 'src/Compat/TsoDTL_Compat_Andar_Silver.sql' }) do
+    for _, path in ipairs({ 'src/Scripts/TsoDTL_Andar.lua', 'src/Texts/TsoDTL_Text_Andar.sql', 'src/Compat/TsoDTL_Compat_Leaders.sql' }) do
         local text = read(path):upper()
         check(not text:find('GREAT_PERSON', 1, true) and not text:find('GREATPERSON', 1, true), path .. ' has no Great Person rows')
     end
@@ -1165,19 +1177,19 @@ test('data: the script constants equal the balance symbols', function()
     check(lua:find('local ANDAR_INTEREST = 0.1 ', 1, true) ~= nil, 'ANDAR_INTEREST 0.1')
 end)
 
-test('data: the three Compat files carry a pair of attitude modifiers each, with the values of dialogue-draft 4.3', function()
-    local want = { Cecil = { value = '6', other = 'TRAIT_LEADER_TSOD_GAWAIN_CECIL' }, Typhon = { value = '3', other = 'TRAIT_LEADER_TSOD_ROSETTA_AUGUSTUS' },
-                   Silver = { value = '3', other = 'TRAIT_LEADER_TSOD_BELSETIA_MORNINGSTAR' } }
+test('data: Andar and each leader of the three other series mods have a pair of attitude modifiers, with the values of dialogue-draft 4.3', function()
+    local rows = Stub.rows('src/Compat/TsoDTL_Compat_Leaders.sql')
+    local want = { CECIL = { value = '6', name = 'GAWAIN', other = 'TRAIT_LEADER_TSOD_GAWAIN_CECIL' }, TYPHON = { value = '3', name = 'ROSETTA', other = 'TRAIT_LEADER_TSOD_ROSETTA_AUGUSTUS' },
+                   SILVER = { value = '3', name = 'BELSETIA', other = 'TRAIT_LEADER_TSOD_BELSETIA_MORNINGSTAR' } }
     for mod, spec in pairs(want) do
-        local sql = read('src/Compat/TsoDTL_Compat_Andar_' .. mod .. '.sql')
-        local count = 0
-        for _ in sql:gmatch("'InitialValue',%s+'" .. spec.value .. "'") do count = count + 1 end
-        check_eq(count, 2, mod .. ' two modifiers with value ' .. spec.value)
-        check(sql:find("'" .. spec.other .. "'", 1, true) ~= nil, mod .. ' attached to the other leader trait')
-        check(sql:find("('TRAIT_LEADER_TSOD_TALRONDE_ANDAR', 'TSOD_TALRONDE_" .. mod:upper() .. "_ANDAR_TO_", 1, true) ~= nil, mod .. ' attached to the Andar trait')
-        check(sql:find('MODIFIER_PLAYER_DIPLOMACY_SIMPLE_MODIFIER', 1, true) ~= nil, mod .. ' simple modifier')
-        check(not sql:find("'StatementKey'", 1, true), mod .. ' is not an agenda')
+        local sides = { ['TSOD_TALRONDE_' .. mod .. '_ANDAR_TO_' .. spec.name] = 'TRAIT_LEADER_TSOD_TALRONDE_ANDAR', ['TSOD_TALRONDE_' .. mod .. '_' .. spec.name .. '_TO_ANDAR'] = spec.other }
+        for modifier, trait in pairs(sides) do
+            has_row(rows.ModifierArguments, { ModifierId = modifier, Name = 'InitialValue', Value = spec.value }, modifier .. ' has the value ' .. spec.value)
+            has_row(rows.TraitModifiers, { TraitType = trait, ModifierId = modifier }, modifier .. ' is attached to ' .. trait)
+            has_row(rows.Modifiers, { ModifierId = modifier, ModifierType = 'MODIFIER_PLAYER_DIPLOMACY_SIMPLE_MODIFIER' }, modifier .. ' is a simple modifier')
+        end
     end
+    check(Stub.find_row(rows.ModifierArguments, { Name = 'StatementKey' }) == nil, 'not an agenda')
 end)
 
 test('data: every diplomacy slot of the draft has a Chinese and an English line in the Andar text file', function()
