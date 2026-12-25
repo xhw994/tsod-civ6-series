@@ -1426,8 +1426,15 @@ test('single source: R_ARENA is 6 in the Eggs script and in the Extreme Arena ro
 end)
 
 test('single source: the fallback marker modifier reads the building row and the marker key matches the script', function()
-    local sql = read('src/Core/TsoDTL_ExtremeArena.sql')
-    check(sql:find(K.COVER, 1, true) ~= nil, 'the SQL reads ' .. K.COVER)
+    local rows, marker, amount = Stub.rows('src/Core/TsoDTL_ExtremeArena.sql'), nil, nil
+    for _, row in ipairs(rows.RequirementArguments) do
+        if row.RequirementId == 'REQ_TSOD_TALRONDE_ARENA_COVERED' and row.Name == 'PropertyName' then marker = row.Value end
+    end
+    for _, row in ipairs(rows.ModifierArguments) do
+        if row.ModifierId == 'TSOD_TALRONDE_ARENA_COVER_AMENITY' and row.Name == 'Amount' then amount = tonumber(row.Value) end
+    end
+    check_eq(marker, K.COVER, 'the property the SQL reads')
+    check_eq(amount, rows.Buildings[1].Entertainment, 'the Amenities of a covered city are those of the building')
     local W = world()
     check(W.source:find("'" .. K.COVER .. "'", 1, true) ~= nil, 'the script writes ' .. K.COVER)
 end)

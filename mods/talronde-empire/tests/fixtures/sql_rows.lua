@@ -184,15 +184,15 @@ return {
     { CivilizationType = 'CIVILIZATION_TSOD_TALRONDE', CitizenName = 'LOC_CITIZEN_NAME_TSOD_TALRONDE_015', Female = 0, Modern = 0 },
   },
 } },
-['src/Core/TsoDTL_CivTrait.sql'] = { adler32 = 245753795, rows = {
+['src/Core/TsoDTL_CivTrait.sql'] = { adler32 = 2127878905, rows = {
   ModifierArguments = {
     { ModifierId = 'TSOD_TALRONDE_STASIS_GROWTH_STOP', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '-220' },
-    { ModifierId = 'TSOD_TALRONDE_STASIS_FOOD_PER_POP', Name = 'YieldType', Type = 'ARGTYPE_IDENTITY', Value = 'YIELD_FOOD' },
     { ModifierId = 'TSOD_TALRONDE_STASIS_FOOD_PER_POP', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '2' },
-    { ModifierId = 'TSOD_TALRONDE_STASIS_SNOW_PRODUCTION', Name = 'YieldType', Type = 'ARGTYPE_IDENTITY', Value = 'YIELD_PRODUCTION' },
     { ModifierId = 'TSOD_TALRONDE_STASIS_SNOW_PRODUCTION', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '1' },
-    { ModifierId = 'TSOD_TALRONDE_STASIS_SNOW_GOLD', Name = 'YieldType', Type = 'ARGTYPE_IDENTITY', Value = 'YIELD_GOLD' },
     { ModifierId = 'TSOD_TALRONDE_STASIS_SNOW_GOLD', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '1' },
+    { ModifierId = 'TSOD_TALRONDE_STASIS_FOOD_PER_POP', Name = 'YieldType', Type = 'ARGTYPE_IDENTITY', Value = 'YIELD_FOOD' },
+    { ModifierId = 'TSOD_TALRONDE_STASIS_SNOW_PRODUCTION', Name = 'YieldType', Type = 'ARGTYPE_IDENTITY', Value = 'YIELD_PRODUCTION' },
+    { ModifierId = 'TSOD_TALRONDE_STASIS_SNOW_GOLD', Name = 'YieldType', Type = 'ARGTYPE_IDENTITY', Value = 'YIELD_GOLD' },
   },
   Modifiers = {
     { ModifierId = 'TSOD_TALRONDE_STASIS_GROWTH_STOP', ModifierType = 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_GROWTH', RunOnce = 0, NewOnly = 0, Permanent = 0, Repeatable = 0 },
@@ -611,7 +611,7 @@ return {
     { UnitAbilityType = 'ABILITY_TSOD_TALRONDE_ENYA_GREAT_SHIELD', ModifierId = 'TSOD_TALRONDE_ENYA_SHIELD_STRENGTH' },
   },
 } },
-['src/Core/TsoDTL_ExtremeArena.sql'] = { adler32 = 4016803989, rows = {
+['src/Core/TsoDTL_ExtremeArena.sql'] = { adler32 = 3187459719, rows = {
   BuildingReplaces = {
     { CivUniqueBuildingType = 'BUILDING_TSOD_TALRONDE_EXTREME_ARENA', ReplacesBuildingType = 'BUILDING_ARENA' },
   },
@@ -625,58 +625,58 @@ return {
     { CivilizationType = 'CIVILIZATION_TSOD_TALRONDE', TraitType = 'TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_EXTREME_ARENA' },
   },
   ModifierArguments = {
-    { ModifierId = 'TSOD_TALRONDE_ARENA_COVER_AMENITY', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '3' },
-    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW', Name = 'TerrainType', Type = 'ARGTYPE_IDENTITY', Value = 'TERRAIN_SNOW' },
     { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW', Name = 'DistrictType', Type = 'ARGTYPE_IDENTITY', Value = 'DISTRICT_ENTERTAINMENT_COMPLEX' },
-    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW', Name = 'YieldType', Type = 'ARGTYPE_IDENTITY', Value = 'YIELD_CULTURE' },
-    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '1' },
-    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW', Name = 'TilesRequired', Type = 'ARGTYPE_IDENTITY', Value = '2' },
-    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW', Name = 'Description', Type = 'ARGTYPE_IDENTITY', Value = 'LOC_TSOD_TALRONDE_ARENA_ADJACENCY_CULTURE' },
-    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW_HILLS', Name = 'TerrainType', Type = 'ARGTYPE_IDENTITY', Value = 'TERRAIN_SNOW_HILLS' },
     { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW_HILLS', Name = 'DistrictType', Type = 'ARGTYPE_IDENTITY', Value = 'DISTRICT_ENTERTAINMENT_COMPLEX' },
-    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW_HILLS', Name = 'YieldType', Type = 'ARGTYPE_IDENTITY', Value = 'YIELD_CULTURE' },
-    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW_HILLS', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '1' },
-    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW_HILLS', Name = 'TilesRequired', Type = 'ARGTYPE_IDENTITY', Value = '2' },
-    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW_HILLS', Name = 'Description', Type = 'ARGTYPE_IDENTITY', Value = 'LOC_TSOD_TALRONDE_ARENA_ADJACENCY_CULTURE' },
-    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA', Name = 'TerrainType', Type = 'ARGTYPE_IDENTITY', Value = 'TERRAIN_TUNDRA' },
     { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA', Name = 'DistrictType', Type = 'ARGTYPE_IDENTITY', Value = 'DISTRICT_ENTERTAINMENT_COMPLEX' },
-    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA', Name = 'YieldType', Type = 'ARGTYPE_IDENTITY', Value = 'YIELD_CULTURE' },
-    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '1' },
-    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA', Name = 'TilesRequired', Type = 'ARGTYPE_IDENTITY', Value = '2' },
-    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA', Name = 'Description', Type = 'ARGTYPE_IDENTITY', Value = 'LOC_TSOD_TALRONDE_ARENA_ADJACENCY_CULTURE' },
-    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA_HILLS', Name = 'TerrainType', Type = 'ARGTYPE_IDENTITY', Value = 'TERRAIN_TUNDRA_HILLS' },
     { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA_HILLS', Name = 'DistrictType', Type = 'ARGTYPE_IDENTITY', Value = 'DISTRICT_ENTERTAINMENT_COMPLEX' },
+    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW', Name = 'YieldType', Type = 'ARGTYPE_IDENTITY', Value = 'YIELD_CULTURE' },
+    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW_HILLS', Name = 'YieldType', Type = 'ARGTYPE_IDENTITY', Value = 'YIELD_CULTURE' },
+    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA', Name = 'YieldType', Type = 'ARGTYPE_IDENTITY', Value = 'YIELD_CULTURE' },
     { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA_HILLS', Name = 'YieldType', Type = 'ARGTYPE_IDENTITY', Value = 'YIELD_CULTURE' },
+    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '1' },
+    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW_HILLS', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '1' },
+    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '1' },
     { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA_HILLS', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '1' },
+    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW', Name = 'TilesRequired', Type = 'ARGTYPE_IDENTITY', Value = '2' },
+    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW_HILLS', Name = 'TilesRequired', Type = 'ARGTYPE_IDENTITY', Value = '2' },
+    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA', Name = 'TilesRequired', Type = 'ARGTYPE_IDENTITY', Value = '2' },
     { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA_HILLS', Name = 'TilesRequired', Type = 'ARGTYPE_IDENTITY', Value = '2' },
+    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW', Name = 'Description', Type = 'ARGTYPE_IDENTITY', Value = 'LOC_TSOD_TALRONDE_ARENA_ADJACENCY_CULTURE' },
+    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW_HILLS', Name = 'Description', Type = 'ARGTYPE_IDENTITY', Value = 'LOC_TSOD_TALRONDE_ARENA_ADJACENCY_CULTURE' },
+    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA', Name = 'Description', Type = 'ARGTYPE_IDENTITY', Value = 'LOC_TSOD_TALRONDE_ARENA_ADJACENCY_CULTURE' },
     { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA_HILLS', Name = 'Description', Type = 'ARGTYPE_IDENTITY', Value = 'LOC_TSOD_TALRONDE_ARENA_ADJACENCY_CULTURE' },
+    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW', Name = 'TerrainType', Type = 'ARGTYPE_IDENTITY', Value = 'TERRAIN_SNOW' },
+    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW_HILLS', Name = 'TerrainType', Type = 'ARGTYPE_IDENTITY', Value = 'TERRAIN_SNOW_HILLS' },
+    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA', Name = 'TerrainType', Type = 'ARGTYPE_IDENTITY', Value = 'TERRAIN_TUNDRA' },
+    { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA_HILLS', Name = 'TerrainType', Type = 'ARGTYPE_IDENTITY', Value = 'TERRAIN_TUNDRA_HILLS' },
+    { ModifierId = 'TSOD_TALRONDE_ARENA_COVER_AMENITY', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '3' },
   },
   Modifiers = {
-    { ModifierId = 'TSOD_TALRONDE_ARENA_COVER_AMENITY', ModifierType = 'MODIFIER_PLAYER_CITIES_ADJUST_TRAIT_AMENITY', RunOnce = 0, NewOnly = 0, Permanent = 0, Repeatable = 0, SubjectRequirementSetId = 'REQSET_TSOD_TALRONDE_ARENA_COVERED' },
     { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW', ModifierType = 'MODIFIER_PLAYER_CITIES_TERRAIN_ADJACENCY', RunOnce = 0, NewOnly = 0, Permanent = 0, Repeatable = 0, SubjectRequirementSetId = 'REQSET_TSOD_TALRONDE_CITY_HAS_ARENA' },
     { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_SNOW_HILLS', ModifierType = 'MODIFIER_PLAYER_CITIES_TERRAIN_ADJACENCY', RunOnce = 0, NewOnly = 0, Permanent = 0, Repeatable = 0, SubjectRequirementSetId = 'REQSET_TSOD_TALRONDE_CITY_HAS_ARENA' },
     { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA', ModifierType = 'MODIFIER_PLAYER_CITIES_TERRAIN_ADJACENCY', RunOnce = 0, NewOnly = 0, Permanent = 0, Repeatable = 0, SubjectRequirementSetId = 'REQSET_TSOD_TALRONDE_CITY_HAS_ARENA' },
     { ModifierId = 'TSOD_TALRONDE_ARENA_CULTURE_TUNDRA_HILLS', ModifierType = 'MODIFIER_PLAYER_CITIES_TERRAIN_ADJACENCY', RunOnce = 0, NewOnly = 0, Permanent = 0, Repeatable = 0, SubjectRequirementSetId = 'REQSET_TSOD_TALRONDE_CITY_HAS_ARENA' },
+    { ModifierId = 'TSOD_TALRONDE_ARENA_COVER_AMENITY', ModifierType = 'MODIFIER_PLAYER_CITIES_ADJUST_TRAIT_AMENITY', RunOnce = 0, NewOnly = 0, Permanent = 0, Repeatable = 0, SubjectRequirementSetId = 'REQSET_TSOD_TALRONDE_ARENA_COVERED' },
   },
   MomentIllustrations = {
     { MomentIllustrationType = 'MOMENT_ILLUSTRATION_UNIQUE_BUILDING', MomentDataType = 'MOMENT_DATA_BUILDING', GameDataType = 'BUILDING_TSOD_TALRONDE_EXTREME_ARENA', Texture = 'MOMENT_BUILDING_TSOD_TALRONDE_EXTREME_ARENA' },
   },
   RequirementArguments = {
+    { RequirementId = 'REQ_TSOD_TALRONDE_CITY_HAS_ARENA', Name = 'BuildingType', Type = 'ARGTYPE_IDENTITY', Value = 'BUILDING_TSOD_TALRONDE_EXTREME_ARENA' },
     { RequirementId = 'REQ_TSOD_TALRONDE_ARENA_COVERED', Name = 'PropertyName', Type = 'ARGTYPE_IDENTITY', Value = 'TSOD_TALRONDE_ARENA_COVER' },
     { RequirementId = 'REQ_TSOD_TALRONDE_ARENA_COVERED', Name = 'PropertyMinimum', Type = 'ARGTYPE_IDENTITY', Value = '1' },
-    { RequirementId = 'REQ_TSOD_TALRONDE_CITY_HAS_ARENA', Name = 'BuildingType', Type = 'ARGTYPE_IDENTITY', Value = 'BUILDING_TSOD_TALRONDE_EXTREME_ARENA' },
   },
   RequirementSetRequirements = {
-    { RequirementSetId = 'REQSET_TSOD_TALRONDE_ARENA_COVERED', RequirementId = 'REQ_TSOD_TALRONDE_ARENA_COVERED' },
     { RequirementSetId = 'REQSET_TSOD_TALRONDE_CITY_HAS_ARENA', RequirementId = 'REQ_TSOD_TALRONDE_CITY_HAS_ARENA' },
+    { RequirementSetId = 'REQSET_TSOD_TALRONDE_ARENA_COVERED', RequirementId = 'REQ_TSOD_TALRONDE_ARENA_COVERED' },
   },
   RequirementSets = {
-    { RequirementSetId = 'REQSET_TSOD_TALRONDE_ARENA_COVERED', RequirementSetType = 'REQUIREMENTSET_TEST_ALL' },
     { RequirementSetId = 'REQSET_TSOD_TALRONDE_CITY_HAS_ARENA', RequirementSetType = 'REQUIREMENTSET_TEST_ALL' },
+    { RequirementSetId = 'REQSET_TSOD_TALRONDE_ARENA_COVERED', RequirementSetType = 'REQUIREMENTSET_TEST_ALL' },
   },
   Requirements = {
-    { RequirementId = 'REQ_TSOD_TALRONDE_ARENA_COVERED', RequirementType = 'REQUIREMENT_PLOT_PROPERTY_MATCHES', Likeliness = 0, Impact = 0, Inverse = 0, Reverse = 0, Persistent = 0, ProgressWeight = 1, Triggered = 0 },
     { RequirementId = 'REQ_TSOD_TALRONDE_CITY_HAS_ARENA', RequirementType = 'REQUIREMENT_CITY_HAS_BUILDING', Likeliness = 0, Impact = 0, Inverse = 0, Reverse = 0, Persistent = 0, ProgressWeight = 1, Triggered = 0 },
+    { RequirementId = 'REQ_TSOD_TALRONDE_ARENA_COVERED', RequirementType = 'REQUIREMENT_PLOT_PROPERTY_MATCHES', Likeliness = 0, Impact = 0, Inverse = 0, Reverse = 0, Persistent = 0, ProgressWeight = 1, Triggered = 0 },
   },
   TraitModifiers = {
     { TraitType = 'TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_EXTREME_ARENA', ModifierId = 'TSOD_TALRONDE_ARENA_COVER_AMENITY' },
@@ -976,7 +976,7 @@ return {
     { TraitType = 'TRAIT_AGENDA_TSOD_TALRONDE_HERAGOR', ModifierId = 'TSOD_TALRONDE_HERAGOR_AGENDA_LOW_SCIENCE' },
   },
 } },
-['src/Core/TsoDTL_MithrilVault.sql'] = { adler32 = 2456746377, rows = {
+['src/Core/TsoDTL_MithrilVault.sql'] = { adler32 = 1436004540, rows = {
   Adjacency_YieldChanges = {
     { ID = 'TSOD_TALRONDE_VAULT_ENTERTAINMENT_GOLD', Description = 'LOC_TSOD_TALRONDE_VAULT_ENTERTAINMENT_GOLD', YieldType = 'YIELD_GOLD', YieldChange = 2, TilesRequired = 1, OtherDistrictAdjacent = 0, AdjacentSeaResource = 0, AdjacentRiver = 0, AdjacentWonder = 0, AdjacentNaturalWonder = 0, AdjacentDistrict = 'DISTRICT_ENTERTAINMENT_COMPLEX', AdjacentResource = 0, AdjacentResourceClass = 'NO_RESOURCECLASS', Self = 0 },
     { ID = 'TSOD_TALRONDE_VAULT_WATER_PARK_GOLD', Description = 'LOC_TSOD_TALRONDE_VAULT_WATER_PARK_GOLD', YieldType = 'YIELD_GOLD', YieldChange = 2, TilesRequired = 1, OtherDistrictAdjacent = 0, AdjacentSeaResource = 0, AdjacentRiver = 0, AdjacentWonder = 0, AdjacentNaturalWonder = 0, AdjacentDistrict = 'DISTRICT_WATER_ENTERTAINMENT_COMPLEX', AdjacentResource = 0, AdjacentResourceClass = 'NO_RESOURCECLASS', Self = 0 },
@@ -1395,7 +1395,7 @@ return {
     { TraitType = 'TRAIT_LEADER_TSOD_BELSETIA_MORNINGSTAR', ModifierId = 'TSOD_TALRONDE_SILVER_BELSETIA_TO_ANDAR' },
   },
 } },
-['src/Core/TsoDTL_Dynamic.sql'] = { adler32 = 2747305796, rows = {
+['src/Core/TsoDTL_Dynamic.sql'] = { adler32 = 3882133450, rows = {
   RequirementArguments = {
     { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_CITY_CENTER', Name = 'DistrictType', Type = 'ARGTYPE_IDENTITY', Value = 'DISTRICT_CITY_CENTER' },
     { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_HOLY_SITE', Name = 'DistrictType', Type = 'ARGTYPE_IDENTITY', Value = 'DISTRICT_HOLY_SITE' },
@@ -1432,8 +1432,6 @@ return {
     { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_THANH', Name = 'DistrictType', Type = 'ARGTYPE_IDENTITY', Value = 'DISTRICT_THANH' },
     { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_PRESERVE', Name = 'DistrictType', Type = 'ARGTYPE_IDENTITY', Value = 'DISTRICT_PRESERVE' },
     { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_DIPLOMATIC_QUARTER', Name = 'DistrictType', Type = 'ARGTYPE_IDENTITY', Value = 'DISTRICT_DIPLOMATIC_QUARTER' },
-    { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_TSOD_MAGE_TOWER', Name = 'DistrictType', Type = 'ARGTYPE_IDENTITY', Value = 'DISTRICT_TSOD_MAGE_TOWER' },
-    { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE', Name = 'DistrictType', Type = 'ARGTYPE_IDENTITY', Value = 'DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE' },
     { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT', Name = 'DistrictType', Type = 'ARGTYPE_IDENTITY', Value = 'DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT' },
   },
   RequirementSetRequirements = {
@@ -1472,8 +1470,6 @@ return {
     { RequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_NEAR_DISTRICT', RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_THANH' },
     { RequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_NEAR_DISTRICT', RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_PRESERVE' },
     { RequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_NEAR_DISTRICT', RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_DIPLOMATIC_QUARTER' },
-    { RequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_NEAR_DISTRICT', RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_TSOD_MAGE_TOWER' },
-    { RequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_NEAR_DISTRICT', RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE' },
     { RequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_NEAR_DISTRICT', RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT' },
   },
   Requirements = {
@@ -1512,8 +1508,6 @@ return {
     { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_THANH', RequirementType = 'REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES', Likeliness = 0, Impact = 0, Inverse = 0, Reverse = 0, Persistent = 0, ProgressWeight = 1, Triggered = 0 },
     { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_PRESERVE', RequirementType = 'REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES', Likeliness = 0, Impact = 0, Inverse = 0, Reverse = 0, Persistent = 0, ProgressWeight = 1, Triggered = 0 },
     { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_DIPLOMATIC_QUARTER', RequirementType = 'REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES', Likeliness = 0, Impact = 0, Inverse = 0, Reverse = 0, Persistent = 0, ProgressWeight = 1, Triggered = 0 },
-    { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_TSOD_MAGE_TOWER', RequirementType = 'REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES', Likeliness = 0, Impact = 0, Inverse = 0, Reverse = 0, Persistent = 0, ProgressWeight = 1, Triggered = 0 },
-    { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_TSOD_SILVER_ANCESTRAL_GROVE', RequirementType = 'REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES', Likeliness = 0, Impact = 0, Inverse = 0, Reverse = 0, Persistent = 0, ProgressWeight = 1, Triggered = 0 },
     { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NEAR_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT', RequirementType = 'REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES', Likeliness = 0, Impact = 0, Inverse = 0, Reverse = 0, Persistent = 0, ProgressWeight = 1, Triggered = 0 },
   },
   Resources = {
@@ -1551,7 +1545,6 @@ return {
     { ResourceType = 'RESOURCE_TSOD_TALRONDE_COPY_OLIVES', Name = 'LOC_TSOD_TALRONDE_COPY_OLIVES_NAME', ResourceClassType = 'RESOURCECLASS_ARTIFACT', Happiness = 4, NoRiver = 0, RequiresRiver = 0, Frequency = 0, Clumped = 0, PeakEra = 'NO_ERA', RevealedEra = 1, LakeEligible = 1, AdjacentToLand = 0, SeaFrequency = 0 },
     { ResourceType = 'RESOURCE_TSOD_TALRONDE_COPY_TURTLES', Name = 'LOC_TSOD_TALRONDE_COPY_TURTLES_NAME', ResourceClassType = 'RESOURCECLASS_ARTIFACT', Happiness = 4, NoRiver = 0, RequiresRiver = 0, Frequency = 0, Clumped = 0, PeakEra = 'NO_ERA', RevealedEra = 1, LakeEligible = 1, AdjacentToLand = 0, SeaFrequency = 0 },
     { ResourceType = 'RESOURCE_TSOD_TALRONDE_COPY_HONEY', Name = 'LOC_TSOD_TALRONDE_COPY_HONEY_NAME', ResourceClassType = 'RESOURCECLASS_ARTIFACT', Happiness = 4, NoRiver = 0, RequiresRiver = 0, Frequency = 0, Clumped = 0, PeakEra = 'NO_ERA', RevealedEra = 1, LakeEligible = 1, AdjacentToLand = 0, SeaFrequency = 0 },
-    { ResourceType = 'RESOURCE_TSOD_TALRONDE_COPY_TSOD_CE_POTION', Name = 'LOC_TSOD_TALRONDE_COPY_TSOD_CE_POTION_NAME', ResourceClassType = 'RESOURCECLASS_ARTIFACT', Happiness = 4, NoRiver = 0, RequiresRiver = 0, Frequency = 0, Clumped = 0, PeakEra = 'NO_ERA', RevealedEra = 1, LakeEligible = 1, AdjacentToLand = 0, SeaFrequency = 0 },
   },
   Types = {
     { Type = 'RESOURCE_TSOD_TALRONDE_COPY_CITRUS', Kind = 'KIND_RESOURCE' },
@@ -1588,7 +1581,6 @@ return {
     { Type = 'RESOURCE_TSOD_TALRONDE_COPY_OLIVES', Kind = 'KIND_RESOURCE' },
     { Type = 'RESOURCE_TSOD_TALRONDE_COPY_TURTLES', Kind = 'KIND_RESOURCE' },
     { Type = 'RESOURCE_TSOD_TALRONDE_COPY_HONEY', Kind = 'KIND_RESOURCE' },
-    { Type = 'RESOURCE_TSOD_TALRONDE_COPY_TSOD_CE_POTION', Kind = 'KIND_RESOURCE' },
   },
 } },
 ['src/Core/TsoDTL_Config.sql'] = { adler32 = 306009545, rows = {
