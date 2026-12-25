@@ -17,13 +17,19 @@ local function engine_format(line)
     return (line:gsub('%%%%', '%%'))
 end
 
--- The helper text of one script, loaded with a print that records.
+-- The Log of one script, loaded with a print that records, the recorded lines, and how many print calls the script and the library behind its Log hold.
+-- A script without a helper of its own takes Log from src/Lib/TsoDTL_Lib.lua, under the name it gives to Kit or to ActionRow.
 local function load_helper(relpath)
-    local source = read(relpath)
+    local source, printed = read(relpath), {}
+    local env = setmetatable({ print = function(...) table.insert(printed, table.concat({ ... }, ' ')) end }, { __index = _G })
     local helper = source:match('local function Log%(text%)\n.-\nend')
-    assert(helper, relpath .. ': no Log helper')
-    local printed = {}
-    local env = { print = function(...) table.insert(printed, table.concat({ ... }, ' ')) end, tostring = tostring }
+    local name = source:match("Kit%('([^']+)'%)") or source:match("ActionRow%(%{\n    name = '([^']+)',")
+    assert(helper or name, relpath .. ': no Log helper')
+    if not helper then
+        helper = read('src/Lib/TsoDTL_Lib.lua')
+        source = source .. helper
+        helper = helper .. "\nlocal Log = TsoDTL.Kit('" .. name .. "')"
+    end
     local chunk = assert(loadstring(helper .. '\nreturn Log', '=' .. relpath))
     setfenv(chunk, env)
     return chunk(), printed, source
@@ -41,7 +47,7 @@ test('log: every script doubles a percent sign before print, so the engine reads
     end
 end)
 
-test('log: a text that is not a string still logs, and the helper is the only print in each script', function()
+test('log: a text that is not a string still logs, and the helper is the only print a script has', function()
     for _, relpath in ipairs(FILES) do
         local Log, printed, source = load_helper(relpath)
         Log(42)

@@ -964,7 +964,6 @@ local function ui_world(opts)
         SetUpdate = function(_, handler) W.update = handler end,
         SetHide = function(_, hidden) W.contextHidden = hidden end,
     }
-    include = function() end
     Locale = { Lookup = function(key, ...)
         local args = { ... }
         for i, value in ipairs(args) do args[i] = tostring(value) end
