@@ -27,7 +27,7 @@
         <m_ParamName text="Metalness" />
       </Element>
       <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="GorgonPlatform_TintMask" />
+        <m_ObjectName text="Gorgon_Main_TintMask" />
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="TintMask" />
       </Element>

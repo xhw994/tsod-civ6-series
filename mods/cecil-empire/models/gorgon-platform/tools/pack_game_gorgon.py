@@ -25,6 +25,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import spec
+from tint_mask import make_tint_mask  # noqa: E402
 
 sys.path.insert(0, str(spec.REPO / "tools"))
 import paths  # noqa: E402
@@ -708,8 +709,8 @@ def stage_pantry(fgx_path: Path, death_fgx: Path):
     tex_pantry = PANTRY_DIR / "Textures"
     mips_main = int(math.log2(SIZE)) + 1
 
-    # Write flat 16x16 AO / TintMask cleanly
-    for flat_name, val, cls in [("GorgonPlatform_AO", 255, "Generic_AO"), ("GorgonPlatform_TintMask", 0, "Generic_TintMask")]:
+    # Write flat 16x16 AO cleanly
+    for flat_name, val, cls in [("GorgonPlatform_AO", 255, "Generic_AO")]:
         write_uncompressed_dds(Image.new("L", (16, 16), val), tex_pantry / f"{flat_name}.dds", "R8_UNORM")
         (tex_pantry / f"{flat_name}.tex").write_text(make_tex_xml(flat_name, 16, 16, 5, cls, "PF_R8_UNORM", "FT_GAUSSIAN", "1.000000"), encoding="utf-8")
 
@@ -730,8 +731,15 @@ def stage_pantry(fgx_path: Path, death_fgx: Path):
                 make_tex_xml(out_name, SIZE, SIZE, mips_main, cls, tex_fmt, filt, gamma),
                 encoding="utf-8",
             )
+        tint_name = f"{prefix}_TintMask"
+        with Image.open(tex_pantry / f"{prefix}_BaseColor.dds") as base_color:
+            write_uncompressed_dds(make_tint_mask(base_color), tex_pantry / f"{tint_name}.dds", "R8_UNORM")
+        (tex_pantry / f"{tint_name}.tex").write_text(
+            make_tex_xml(tint_name, SIZE, SIZE, mips_main, "Generic_TintMask", "PF_R8_UNORM", "FT_GAUSSIAN", "1.000000"),
+            encoding="utf-8",
+        )
         (PANTRY_DIR / "Materials" / f"{prefix}.mtl").write_text(
-            make_mtl_xml(prefix, prefix, "GorgonPlatform_AO", "GorgonPlatform_TintMask"),
+            make_mtl_xml(prefix, prefix, "GorgonPlatform_AO", tint_name),
             encoding="utf-8",
         )
 
