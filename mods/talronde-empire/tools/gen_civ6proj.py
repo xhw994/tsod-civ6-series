@@ -10,7 +10,8 @@ Registration is by convention, so adding a source file never needs a hand edit:
   Compat/*_Heroes.*    own action (18700) with the Heroes criteria, as the *_Heroes files of Icons/ and Texts/
   Lib/*.lua            ImportFiles (18300): shared code that Scripts and UI files include by base name
   Texts/*.sql          UpdateText; Text_Compat has no criteria; FE_TEXTS also go to the front end
-  Icons/*              UpdateIcons
+  Icons/*              UpdateIcons; Aliases and Notifications borrow official icons, which exist only in game, so they run
+                       in game only, after the others
   Scripts/*.lua        AddGameplayScripts
   UI/*.xml, UI/*.lua   AddUserInterfaces (InGame) + ImportFiles; no official UI context is ever replaced
   Platforms/*/Audio/   UpdateAudio lists only the Windows ini
@@ -32,6 +33,7 @@ COMPAT = {  # filename suffix -> (criteria id, GUID of the other mod)
 }
 SUFFIX_RE = re.compile(r"_(Heroes)$")
 HEROES_FILES = (f"{P}_Icons_Heroes", f"{P}_Text_Heroes")  # Icons/ and Texts/ files that load only with the Heroes criteria
+OFFICIAL_ICONS = (f"{P}_Icons_Aliases", f"{P}_Icons_Notifications")  # Icons/ files that point at official icons or atlases
 TYPES_SHELL = ("Civilization", "Leader_Andar", "Leader_Heragor", "Leader_Enya")  # Core files at 18000; the rest of Core at 18100
 FE_TEXTS = ("CivLeader", "CivTrait", "LeaderTrait", "MithrilVault", "ExtremeArena", "Dragon")
 LATE_ORDER = 100000  # Core/TsoDTL_Dynamic.sql and its text read the districts, resources and names of the mods loaded before
@@ -92,7 +94,8 @@ def build_actions():
     fe_texts = [f for f in texts_main if stem(f).removeprefix(f"{P}_Text_") in FE_TEXTS]
     icon_files = files("Icons", ".xml", ".sql")
     heroes_icons = [f for f in icon_files if stem(f) in HEROES_FILES]
-    icons = [f for f in icon_files if f not in heroes_icons]
+    official_icons = [f for f in icon_files if stem(f) in OFFICIAL_ICONS]
+    icons = [f for f in icon_files if f not in heroes_icons and f not in official_icons]
     scripts = files("Scripts", ".lua")
     ui_xml = files("UI", ".xml")
     ui_import = ui_xml + files("UI", ".lua")
@@ -105,6 +108,7 @@ def build_actions():
         action("UpdateDatabase", f"{P}_IG_Belief", 18200, belief, XP2),
         action("UpdateText", f"{P}_IG_Text", 18300, texts_main),
         action("UpdateIcons", f"{P}_IG_Icons", 18300, icons),
+        action("UpdateIcons", f"{P}_IG_Icons_Official", 18310, official_icons),
         action("UpdateArt", f"{P}_IG_Art", 18300, art),
         action("ImportFiles", f"{P}_IG_ImportLib", 18300, files("Lib", ".lua"), XP2),
         action("AddGameplayScripts", f"{P}_IG_Scripts", 18400, scripts, XP2),

@@ -305,16 +305,30 @@ def generate_artdefs():
     st_member = find_el(silver_units_p, "UnitMemberTypes", "TSOD_StarTemple_Member")
     st_combat = find_el(silver_units_p, "UnitCombat", "GDR") if any(e.find("m_Name").get("text") == "GDR" for col in s_root.findall("./m_RootCollections/Element") if col.find("m_CollectionName").get("text") == "UnitCombat" for e in col.findall("Element")) else None
 
-    def make_dragon_member(mname: str, ast_name: str, tint_name: str) -> ET.Element:
+    # A member names its model through an attachment bin group, "Armor/<group>"; the group holds the BLP entry
+    dragon_bin = find_el(silver_units_p, "UnitAttachmentBins", "Armor")
+    groups = next(c for c in dragon_bin.findall("./m_ChildCollections/Element") if c.find("m_CollectionName").get("text") == "Groups")
+    for group in groups.findall("Element"):
+        if group.find("m_Name").get("text") != "TSOD_StarTemple":
+            groups.remove(group)
+    group = groups.find("Element")
+    group.find("m_Name").set("text", "TSOD_TalrondeDragon")
+    assets = [n for n in group.iter("Element") if (n.get("class") or "").endswith("BLPEntryValue")]
+    assert len(assets) == 1, "the template bin group holds one model"
+    assets[0].find("m_EntryName").set("text", "TSOD_TalrondeDragon")
+    assets[0].find("m_XLPPath").set("text", "TsoDTL_Units.xlp")
+    assets[0].find("m_BLPPackage").set("text", "units/tsod_talronde_dragon")
+
+    def make_dragon_member(mname: str, tint_name: str) -> ET.Element:
         m = copy.deepcopy(st_member)
         m.find("m_Name").set("text", mname)
+        bins = [n for n in m.iter() if n.get("text") == "Armor/TSOD_StarTemple"]
+        assert bins, "the template member points at its model bin"
+        for node in bins:
+            node.set("text", "Armor/TSOD_TalrondeDragon")
         for node in m.findall(".//m_Values/*"):
             pn = node.find("m_ParamName")
-            if pn is not None and pn.get("text") == "Asset":
-                node.find("m_EntryName").set("text", ast_name)
-                node.find("m_XLPPath").set("text", "TsoDTL_Units.xlp")
-                node.find("m_BLPPackage").set("text", "units/tsod_talronde_dragon")
-            elif pn is not None and pn.get("text") == "Tint":
+            if pn is not None and pn.get("text") == "Tint":
                 node.find("m_ElementName").set("text", tint_name)
                 node.find("m_ArtDefPath").set("text", "Units.artdef")
         return m
@@ -358,10 +372,10 @@ def generate_artdefs():
     ]
 
     members = [
-        make_dragon_member("TSOD_PurebloodDragon_Member", "TSOD_TalrondeDragon", "TalrondeDragon_Pure"),
-        make_dragon_member("TSOD_DerangedDragon1_Member", "TSOD_TalrondeDragon", "TalrondeDragon_Deranged1"),
-        make_dragon_member("TSOD_DerangedDragon2_Member", "TSOD_TalrondeDragon", "TalrondeDragon_Deranged2"),
-        make_dragon_member("TSOD_DerangedDragon3_Member", "TSOD_TalrondeDragon", "TalrondeDragon_Deranged3"),
+        make_dragon_member("TSOD_PurebloodDragon_Member", "TalrondeDragon_Pure"),
+        make_dragon_member("TSOD_DerangedDragon1_Member", "TalrondeDragon_Deranged1"),
+        make_dragon_member("TSOD_DerangedDragon2_Member", "TalrondeDragon_Deranged2"),
+        make_dragon_member("TSOD_DerangedDragon3_Member", "TalrondeDragon_Deranged3"),
     ]
     unit_entries = [
         make_dragon_unit("UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON", "TSOD_PurebloodDragon_Member", 0.50),
@@ -406,6 +420,7 @@ def generate_artdefs():
         ("Units", False, unit_entries),
         ("UnitMemberTypes", False, members),
         ("UnitTintTypes", False, tints),
+        ("UnitAttachmentBins", False, [dragon_bin]),
     ]), ad_dir / "Units.artdef")
     print("Wrote all 8 ArtDefs cleanly into src/ArtDefs/!")
 
@@ -498,32 +513,41 @@ def generate_icon_sqls():
         civ_sql.append(atlas_sql(f"ICON_LEADER_TSOD_TALRONDE_{ldr}", art_pipeline.SIZES["leader"]))
     (ic_dir / "TsoDTL_Icons_Civilization.sql").write_text("\n".join(civ_sql), encoding="utf-8", newline="\n")
 
-    # 2. TsoDTL_Icons_Content.sql (district, building, units, portraits, project, UI buttons, borrowed icons)
-    con: list[str] = ["-- Icons of the district, building, units, project and UI buttons; the borrowed official icons are aliases\n"]
+    # 2. TsoDTL_Icons_Content.sql (district, building, units, portraits, project, UI buttons)
+    con: list[str] = ["-- Icons of the district, building, units, project and UI buttons\n"]
     con.append(atlas_sql("ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT", art_pipeline.SIZES["district"], include_fow=True))
     con.append(atlas_sql("ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA", art_pipeline.SIZES["building"], include_fow=True))
 
     for u in ("PUREBLOOD_DRAGON", "MITHRIL_ENVOY", "ELEMENTAL_ABERRATION"):
         con.append(atlas_sql(f"ICON_UNIT_TSOD_TALRONDE_{u}", art_pipeline.SIZES["unit"], include_fow=True))
-    # The three boss phases show the Pureblood Dragon icons; the flag color tells friend from foe
-    con.append(alias_sql({
-        f"ICON_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_{tier}{suffix}": f"ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON{suffix}"
-        for tier in (1, 2, 3) for suffix in ("", "_FOW", "_PORTRAIT")
-    }))
     for u in ("PUREBLOOD_DRAGON", "MITHRIL_ENVOY", "ELEMENTAL_ABERRATION"):
         con.append(atlas_sql(f"ICON_UNIT_TSOD_TALRONDE_{u}_PORTRAIT", art_pipeline.SIZES["unitportrait"]))
     con.append(atlas_sql("ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE", art_pipeline.SIZES["project"]))
+    # The two historic-moment carriers are buildings of the civilization, so the loading screen lists them among its uniques
+    con.append('INSERT INTO IconDefinitions (Name, Atlas, "Index") VALUES\n' + ",\n".join(
+        f"    ('ICON_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_{end}', 'ICON_ATLAS_PROJECT_TSOD_TALRONDE_COMING_OF_AGE', 0)"
+        for end in ("START", "END")) + ";\n")
 
     # UI Buttons
     for btn in ("EGG_CLAIM", "DRAGON_SWITCH"):
         con.append(atlas_sql(f"ICON_TSOD_TALRONDE_{btn}", [38, 50, 80, 256]))
 
-    con.append(alias_sql(BORROWED))
     if READY["GUARDIAN_SHIELD"]:
         con.append(atlas_sql("ICON_GREATWORK_TSOD_TALRONDE_GUARDIAN_SHIELD", [45, 64, 256], include_fow=True, fow_sizes=[256]))
     (ic_dir / "TsoDTL_Icons_Content.sql").write_text("\n".join(filter(None, con)), encoding="utf-8", newline="\n")
 
-    # 3. TsoDTL_Icons_Notifications.sql
+    # 3. TsoDTL_Icons_Aliases.sql (borrowed icons)
+    # IconAliases refuses a target that is not defined, and the official targets exist only in game: this file and the
+    # notification one run in game only, after the other icon files (tools/gen_civ6proj.py).
+    # The three boss phases show the Pureblood Dragon icons; the flag color tells friend from foe
+    ali = ["-- Icons borrowed through aliases: other official icons, and the Pureblood Dragon icons for its three boss phases\n"]
+    ali.append(alias_sql({
+        f"ICON_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_{tier}{suffix}": f"ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON{suffix}"
+        for tier in (1, 2, 3) for suffix in ("", "_FOW", "_PORTRAIT")
+    } | BORROWED))
+    (ic_dir / "TsoDTL_Icons_Aliases.sql").write_text("\n".join(ali), encoding="utf-8", newline="\n")
+
+    # 4. TsoDTL_Icons_Notifications.sql
     n_sql = """-- Notification icons for the two private notification slots (docs/ids.md section 3.5); the engine fixes the names by slot.
 -- Slot 8 (the ceremony starts, monsters come) shows the red barbarians-sighted icon, slot 9 (the ceremony is over) the golden scroll of a recorded Historic Moment.
 INSERT INTO IconDefinitions (Name, Atlas, "Index") VALUES
@@ -532,7 +556,7 @@ INSERT INTO IconDefinitions (Name, Atlas, "Index") VALUES
 """
     (ic_dir / "TsoDTL_Icons_Notifications.sql").write_text(n_sql, encoding="utf-8", newline="\n")
 
-    # 4. TsoDTL_Icons_Heroes.sql (#79), only once Melita's rows exist
+    # 5. TsoDTL_Icons_Heroes.sql (#79), only once Melita's rows exist
     heroes_sql = ic_dir / "TsoDTL_Icons_Heroes.sql"
     if READY["MELITA"]:
         h_sql = ["-- Melita (#79): hero icons, portraits and two relics; loads only with the Heroes criteria\n"]

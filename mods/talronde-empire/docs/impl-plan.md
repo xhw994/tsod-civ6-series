@@ -115,7 +115,8 @@ gen 按目录与文件名登记：`Core/*.sql` 里 `Civilization`、`Leader_Anda
 | 18200 | `TsoDTL_IG_Belief` | UpdateDatabase | `TsoDTL_Expansion2` | `Belief` |
 | 18300 | `TsoDTL_IG_Text` | UpdateText | 无 | `Texts/` 里除 `Heroes` 外的全部 |
 | 18300 | `TsoDTL_FE_Text`（前端） | UpdateText | 无 | `CivLeader`、`CivTrait`、`Dragon`、`ExtremeArena`、`LeaderTrait`、`MithrilVault` |
-| 18300 | `TsoDTL_IG_Icons`、`TsoDTL_FE_Icons` | UpdateIcons | 无 | `Icons_Civilization`、`Icons_Content`、`Icons_Notifications` |
+| 18300 | `TsoDTL_IG_Icons`、`TsoDTL_FE_Icons` | UpdateIcons | 无 | `Icons_Civilization`、`Icons_Content` |
+| 18310 | `TsoDTL_IG_Icons_Official` | UpdateIcons | 无 | `Icons_Aliases`、`Icons_Notifications`：指向官方图标和图集，主菜单里没有这些目标 |
 | 18300 | `TsoDTL_IG_Art`、`TsoDTL_FE_Art` | UpdateArt | 无 | `(Mod Art Dependency File)`，第一个 ArtDef 或 XLP 出现后才写 |
 | 18300 | `TsoDTL_IG_ImportLib` | ImportFiles | `TsoDTL_Expansion2` | `Lib/` 的 `.lua` |
 | 18400 | `TsoDTL_IG_Scripts` | AddGameplayScripts | `TsoDTL_Expansion2` | `Scripts/` 的 8 个 `.lua`（`Eggs`、`Mithril`、`Dragon`、`Rite`、`Andar`、`Heragor`、`Enya`、`Belief`） |
