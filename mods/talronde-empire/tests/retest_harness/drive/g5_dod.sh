@@ -302,11 +302,15 @@ scenario_b() {
         local now; now=$(turn_now)
         [ -n "$now" ] && [ "$target" -gt "$now" ] || continue
         dgp autoplay n=$((target - now))
+        local last= same=0
         for k in $(seq 1 180); do
             nap 10
             dgp auto >/dev/null
             now=$(val auto turn)
             [ "$(val auto active)" = false ] && [ "${now:-0}" -ge "$target" ] && break
+            # a popup or a diplomacy session holds the autoplay: close it when the turn has not moved for a minute
+            if [ "$now" = "$last" ]; then same=$((same + 1)); else same=0 last=$now; fi
+            if [ "$same" -ge 6 ]; then close_sessions; clear_popups talk; same=0; fi
         done
         now=$(val auto turn)
         local n1 n2; n1=$(pop_of 1); n2=$(pop_of 2)
@@ -319,6 +323,11 @@ scenario_b() {
     [ "$series2" = "t$t0:$s2" ] && res 71-ai-growth-andar SKIP "no sample turn left to autoplay to (SAMPLES=$SAMPLES)" || expect 71-ai-growth-andar $(num "$h2" gt "${s2:-0}" && [ $mono2 = 1 ] && echo 1 || echo 0) "AI Andar total population: $series2 (never lower between samples: $mono2)"
     res 71-ai-growth-enya INFO "Enya seat (autoplayed): $series0"
     errors_item
+}
+
+# close_sessions: during an autoplay a diplomacy session with player 0 holds the turn and shows no screen
+close_sessions() {
+    $TUNER run InGame -e 'for _, o in ipairs(PlayerManager.GetAliveMajors()) do local s = o:GetID() ~= 0 and DiplomacyManager.FindOpenSessionID(0, o:GetID()) if s then DiplomacyManager.CloseSession(s) print("TSODTL_AUTOPLAY closed the session with player " .. o:GetID()) end end' --timeout 30 2>/dev/null | grep -a -o "TSODTL_AUTOPLAY.*"
 }
 
 # ---------------------------------------------------------------- game c: Heragor
@@ -628,6 +637,7 @@ scenario_c() {
         local try
         for try in 1 2 3; do
             [ "$name" = $moon ] && break
+            [ "$try" -gt 1 ] && clear_popups talk     # a popup of the project just finished can hold the request
             dui queue kind=project s=$name
             dui space s=$name
             [ "$(val space building)" = "$name" ] && break

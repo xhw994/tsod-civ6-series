@@ -423,7 +423,15 @@
 - 脚本：两版在同一套桩上跑 418 个测试、26418 次引擎调用，没有行为差异。单元测试 7192 项、联动干跑 53 项全过。
 - 成年礼与账本（G4）：分部与账本同步、开始通知、暂停与恢复、读档后波次不重复、两阶段 Boss、奖励 +30%、结束通知都通过，脚本错误 0。`74-notice-body` 报 FAIL 是脚本读错：通知在第 9 槽，正文被截在汉字中间，`grep` 不加 `-a` 就不打印那一行。
 - a8674db 的整套复测（G1–G5）：查出空的 `RITE_UNITS` 读回来是数字，成年礼波次停住、账本打不开，6f3c19f 已修。其余 FAIL 不是代码问题：`71-ai-growth-*` 是自动对局卡在第 13 回合，基线也卡过，留给下一次 G5 重测；`73-morph-p3` 里 3 号 AI 自己拿到了分部份额，留一个龙使是对的；`72-ai-gold-line` 是脚本把一段标早了一回合，游戏日志里相隔正好 10 回合。
-- 6f3c19f 的 G5、G1–G3：盒子上接着跑，结果补在本轮。
+- 6f3c19f 的 G5、G1–G3：与基线一致，脚本错误 0（各局 `Lua.log` 里 `Runtime Error` 与 `failed:` 都是 0）。首轮没过的项补测（G5 三局与 G2）61 过、0 失败、1 跳过（`71-snow-ground`，基线也跳过）：
+  - `74-discipline-non-holder`、`74-conversion-blocked`：首轮 Boss 周围没有空格，测试单位放不到旁边。
+  - `76-later-projects`、`76-science-victory`：建成弹窗挡住下一个项目的请求，脚本在重试前清弹窗。
+  - `72-arena-replaces`、`72-arena-built`：首轮地图上首都没有能放娱乐中心的格子。
+  - `71-ai-growth-*`：自动对局停在第 13 回合；补测 AI 赫拉戈尔总人口 3→9→22、安达尔 4→10→18。
+  - `greet-andar-rosetta`：首轮单位步行没有走到接触。
+- 首轮另两条：`73-morph-p3` 里 3 号 AI 自己有 1 个分部份额，留一个龙使是对的；`74-notice-body` 是脚本的 `grep` 缺 `-a`，同一局日志里第 9 槽通知 `endBody=true`。
+- 属性往返（`tests/probes/andar_prop_roundtrip.lua`，set、read 两步）：`match` 全是 true。
+- 自动对局停滞的一个原因：玩家 0 挂着一个和 AI 的外交会话，自动对局下不出界面，回合不动；`DiplomacyManager.CloseSession` 关掉后回合继续。
 
 **新引擎事实**
 - `SetProperty` 存的文字，`GetProperty` 不一定原样读回：空串读成数字 0；像数字的文字（`'5'`、`'007'`、`'1e3'`、`'0x10'`、`'inf'`）读成数字；`'5,6'`、`';'`、`' '` 原样返回。`Game`、玩家、城市、单位、地块都一样，Gameplay 和界面也一样。读文字一律走 `T.GetText`。
