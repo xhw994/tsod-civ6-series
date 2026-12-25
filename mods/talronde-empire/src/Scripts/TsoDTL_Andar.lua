@@ -32,8 +32,9 @@ local KEY_WAR_BY = 'TSOD_TALRONDE_ANDAR_WARBY_'                   -- + the other
 local KEY_VIS = 'TSOD_TALRONDE_ANDAR_VIS_'                        -- + the other player: the visibility level this script set last
 -- Bookkeeping on the first player of the Andar leader, numbers joined by ';': the players whose units carry ABILITY_DEBTOR.
 local KEY_FORECLOSED = 'TSOD_TALRONDE_ANDAR_FORECLOSED'
--- The two sides of a full recovery. mark: the plot property the data requirements read on the defender's plot (1 marked, 0 cleared), written only while a
--- default is open. list: the marked plot indices, kept like KEY_FORECLOSED. holdings: City Centers and defended districts count as well as units.
+-- The two sides of a full recovery. mark: the plot property that confines both abilities to fights between the sides (1 marked, 0 cleared); the data
+-- requirements read it on the defender's plot, and it is written only while a default is open. list: the marked plot indices, kept like KEY_FORECLOSED.
+-- holdings: City Centers and defended districts count as well as units.
 local SIDE_DEBTOR = { mark = 'TSOD_TALRONDE_ANDAR_DEBTOR_HERE', list = 'TSOD_TALRONDE_ANDAR_DEBTOR_PLOTS', holdings = true }
 local SIDE_CREDITOR = { mark = 'TSOD_TALRONDE_ANDAR_CREDITOR_HERE', list = 'TSOD_TALRONDE_ANDAR_CREDITOR_PLOTS', holdings = false }
 
