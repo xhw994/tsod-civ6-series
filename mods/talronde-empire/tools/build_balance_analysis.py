@@ -351,7 +351,8 @@ def render(base, res):
     w('各单件加成下，样本城与 1–3 件小城的最大倍数，以及份额（第 120/180 回合）：\n')
     w(table(['单件加成', '最大倍数', '第 120 回合份额', '第 180 回合份额'],
             [[r['item_plus'], f(r['max_ratio']) + '×', pct(r['share_120'], 1), pct(r['share_180'], 1)] for r in cust['trade']]))
-    w('取 ANDAR_ITEM_PLUS = %s：样本与小城里最大倍数 %s×（目标不超过 %s×），出现在只有巨作或文物的小城；第 120/180 回合总收入占中位数 %s/%s。\n'
+    w('取 ANDAR_ITEM_PLUS = %s：样本与小城里最大倍数 %s×（目标不超过 %s×），出现在只有巨作或文物的小城；第 120/180 回合总收入占中位数 %s/%s。'
+      '取值由 Dylan 12-24 定，安达尔的份额超过 35%% 目标可以接受。\n'
       % (f(S['ANDAR_ITEM_PLUS']), f(next(r['max_ratio'] for r in cust['trade'] if r['item_plus'] == S['ANDAR_ITEM_PLUS'])),
          f(th['andar_total_ratio_max']), pct(tl[120]['share_real_andar'], 1), pct(tl[180]['share_real_andar'], 1)))
     w('### 4.7 开设分部与放贷\n')
