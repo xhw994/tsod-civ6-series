@@ -68,7 +68,7 @@ metadata:
 | 构建、部署、日志排错 | `AGENTS.md` | `civ6-modding/domains/build/index.md` |
 | 实测轮次、test-log、桩测试、数据库加载测试 | `../../docs/workflow.md` §4 | `civ6-modding/domains/test/index.md`（`log_triage.py`、`test_summary.py`） |
 | 在 Linux 盒子上开发、部署、实测、裁窗截图 | `../../docs/devbox.md` | `civ6-modding/domains/test/index.md` |
-| 跨 mod 共享测试 harness 审计与迁移计划（规划 `tools/harness/`） | `../../docs/research/harness-dedup-audit.md` | `civ6-modding/domains/test/index.md` |
+| 跨 mod 共享测试 harness（`tools/harness/run_case.sh`）与去重审计 | `../../docs/research/harness-dedup-audit.md` | `civ6-modding/domains/test/index.md` |
 | README、封面、发布清单 | `../../docs/release.md` | `civ6-modding/domains/publish/index.md` |
 | 本机路径 | `../../docs/local-resources.md` | — |
 

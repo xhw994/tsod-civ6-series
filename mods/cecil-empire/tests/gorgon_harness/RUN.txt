@@ -1,3 +1,4 @@
+[已归档 · #81 Step 0 引擎探针；通用启停/冒烟入口见 tools/harness/run_case.sh cecil gorgon]
 塞西尔 · 戈尔贡平台重做 Step 0 引擎探针 harness：P1 陆地载机、P2 替换无人机与飞行解锁、P3 市中心收食物、P4 奢侈品与战略资源进口开关、A1 观测射程、A2 API 扫描（#81，gorgon-impl-plan §3）
 
 名称       [测试] 塞西尔 · 戈尔贡探针（TSODCecilGorgonProbe），永不发布

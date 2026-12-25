@@ -84,4 +84,4 @@
 4. 特性上的修正只在新开局挂上：读旧存档测的那轮要写明。
 5. 这一轮实机确认的结论，先查有没有知识卡（套件 `python scripts/query/search_notes.py <关键词>` 或 grep `domains/`、`knowledge-base/`），没有就当轮补卡（铁律 14）：一张卡一个结论簇，英文，`verified-ingame`，证据 `<日期> <日志>: <原文>`，样例 ID 用 `MYMOD`；在对应 `index.md` 的 Situations 加一行，账本 `maintenance/ledgers/<域>.jsonl` 加 `kept` 行，`maintenance/tools/lint_notes.py domains knowledge-base` 无输出才提交。推翻旧结论时改原卡和 test-log，不留两张矛盾的卡。
 
-自动化的部分（每次集成都跑）：四条静态检查（对**部署出来的目录**再跑一次，ModBuddy 的 `.modinfo` 是构建时生成的）、`db_load_test.py`（前缀见 `series-map.md` §3）、`luajit tests/run_tests.lua`（Gameplay Lua 的桩测试，在仓库 `tests/`）。难触发的机制做测试开关 mod，放 `tests/<名>_harness/`，永不发布（提丰的世界议会 `tests/congress_harness/`）。跨 mod 共享驱动脚本（规划路径 `tools/harness/`）与去重方案见 `docs/research/harness-dedup-audit.md`。
+自动化的部分（每次集成都跑）：四条静态检查（对**部署出来的目录**再跑一次，ModBuddy 的 `.modinfo` 是构建时生成的）、`db_load_test.py`（前缀见 `series-map.md` §3）、`tools/harness/run_case.sh <mod> unit`（调用 `luajit tests/run_tests.lua`）。难触发的机制做测试开关 mod，放 `tests/<名>_harness/`，永不发布（提丰的世界议会 `tests/congress_harness/`）；跨 mod 共享实机驱动与单用例入口在 `tools/harness/`（`run_case.sh`、`common.sh`、`start_game.sh`、`standin.sh`）。

@@ -44,6 +44,11 @@ _devbox_shot_run() {
 
     mkdir -p "$(dirname "$out")" || return 1
 
+    if [ -n "${RT_DRY:-}" ] && [ -z "$from_image" ]; then
+        scrot -o "$out" 2>/dev/null
+        return $?
+    fi
+
     if [ -n "$from_image" ]; then
         python3 - "$from_image" "$out" "$width" "$crop" <<'PY'
 import sys

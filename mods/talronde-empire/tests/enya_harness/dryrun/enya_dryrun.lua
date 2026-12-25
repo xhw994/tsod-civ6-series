@@ -34,8 +34,8 @@ end
 local function drive(stage, cfg)
     local state, log = os.tmpname(), os.tmpname()
     os.remove(state)
-    local cmd = string.format('STANDIN_STATE=%s LUALOG=%s STANDIN_CFG=%q ALL=%s PASS_WAIT=0 SETTLE=0 GP_WAIT=0 TUNER="bash %s/dryrun/standin_tuner.sh" bash %s/drive/enya_drive.sh %s 2>&1; echo "exit=$?"',
-        state, log, cfg or "{}", os.tmpname(), here, here, stage)
+    local cmd = string.format('STANDIN_STUB=%s/dryrun/stub_env.lua STANDIN_STATE=%s LUALOG=%s STANDIN_CFG=%q ALL=%s PASS_WAIT=0 SETTLE=0 GP_WAIT=0 TUNER="bash %s/tools/harness/standin.sh" bash %s/drive/enya_drive.sh %s 2>&1; echo "exit=$?"',
+        here, state, log, cfg or "{}", os.tmpname(), root, here, stage)
     local out = io.popen(cmd):read("*a")
     os.remove(state)
     os.remove(log)

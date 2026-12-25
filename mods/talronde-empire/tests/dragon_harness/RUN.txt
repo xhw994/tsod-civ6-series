@@ -1,3 +1,4 @@
+[已归档 · Phase 0/WP 探针，已被 retest_harness 与 tools/harness/run_case.sh 接替；start_game.sh / modgroup_extra.py / standin_tuner.sh 已迁至 tools/harness/ 与 tools/devbox_modgroup.py]
 塔尔隆德 · 龙使与巨龙探针 harness：X8 形态切换继承、T33 外国领土与形态、龙与增效剂战力读数（#73，impl-plan §4.3 WP3 探针 1–3、§4.4 X8，T10 龙一侧、T33、T35）
 
 名称       [测试] 塔尔隆德 · 龙使与巨龙探针（TSODTalrondeDragonProbe），永不发布

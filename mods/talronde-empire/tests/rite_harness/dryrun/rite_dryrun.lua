@@ -252,12 +252,15 @@ local function drive(script, extraEnv, cfg)
     local state = tmp .. "/state_" .. script .. ".lua"
     local log = tmp .. "/Lua_" .. script .. ".log"
     sh("rm -f " .. state .. " " .. log .. "; touch " .. log)
-    local env = string.format("HOME=%s/home STANDIN_STATE=%s LUALOG=%s STANDIN_CFG='%s' TUNER='bash tests/rite_harness/dryrun/standin_tuner.sh' SETTLE=0 GP_WAIT=0 ATTACK_WAIT=0 PASS_WAIT=0 %s",
+    local env = string.format("HOME=%s/home STANDIN_STUB=tests/rite_harness/dryrun/stub_env.lua STANDIN_STATE=%s LUALOG=%s STANDIN_CFG='%s' TUNER='bash ../../tools/harness/standin.sh' SETTLE=0 GP_WAIT=0 ATTACK_WAIT=0 PASS_WAIT=0 %s",
         tmp, state, log, cfg or "{}", extraEnv or "")
     return sh(env .. " bash tests/rite_harness/drive/" .. script .. ".sh")
 end
-for _, f in ipairs({ "common.sh", "start_game.sh", "x9_drive.sh", "x10_drive.sh", "t11_drive.sh", "t12_drive.sh", "../dryrun/standin_tuner.sh" }) do
+for _, f in ipairs({ "common.sh", "x9_drive.sh", "x10_drive.sh", "t11_drive.sh", "t12_drive.sh" }) do
     check("bash -n " .. f, os.execute("bash -n tests/rite_harness/drive/" .. f) == 0)
+end
+for _, f in ipairs({ "../../tools/harness/start_game.sh", "../../tools/harness/standin.sh" }) do
+    check("bash -n " .. f, os.execute("bash -n " .. f) == 0)
 end
 do
     local out = drive("x9_drive", "TURNS=1")

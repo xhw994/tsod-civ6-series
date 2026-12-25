@@ -185,14 +185,17 @@ local function drive(script, extraEnv, cfg)
     local log = tmp .. "/Lua_" .. script .. ".log"
     sh("rm -f " .. state .. " " .. log .. "; touch " .. log)
     lastState = state
-    local env = string.format("HOME=%s/home STANDIN_STATE=%s LUALOG=%s STANDIN_CFG='%s' TUNER='bash tests/heragor_harness/dryrun/standin_tuner.sh' SETTLE=0 GP_WAIT=0 PASS_WAIT=0 %s",
+    local env = string.format("HOME=%s/home STANDIN_STUB=tests/heragor_harness/dryrun/stub_env.lua STANDIN_STATE=%s LUALOG=%s STANDIN_CFG='%s' TUNER='bash ../../tools/harness/standin.sh' SETTLE=0 GP_WAIT=0 PASS_WAIT=0 %s",
         tmp, state, log, cfg or "{}", extraEnv or "")
     return sh(env .. " bash tests/heragor_harness/drive/" .. script .. ".sh")
 end
-for _, f in ipairs({ "common.sh", "start_game.sh", "x12_drive.sh", "t44_drive.sh", "t14_drive.sh", "formal_drive.sh", "../dryrun/standin_tuner.sh" }) do
+for _, f in ipairs({ "common.sh", "x12_drive.sh", "t44_drive.sh", "t14_drive.sh", "formal_drive.sh" }) do
     check("bash -n " .. f, os.execute("bash -n tests/heragor_harness/drive/" .. f) == 0)
 end
-check("modgroup_extra.py compiles", os.execute("python3 -c \"import ast,sys;ast.parse(open('tests/heragor_harness/drive/modgroup_extra.py').read())\"") == 0)
+for _, f in ipairs({ "../../tools/harness/start_game.sh", "../../tools/harness/standin.sh" }) do
+    check("bash -n " .. f, os.execute("bash -n " .. f) == 0)
+end
+check("devbox_modgroup.py compiles", os.execute("python3 -c \"import ast;ast.parse(open('../../tools/devbox_modgroup.py').read())\"") == 0)
 do
     local out = drive("x12_drive", "ROUTE=2")
     check("x12 route 2: verdict line", out:find("verdict route=2 canProduce=true requested=true finishOk=true stage1=true advSatellite=1", 1, true), out:sub(-700))

@@ -35,7 +35,7 @@ local REAL_PYTHON3 = sh("command -v python3"):gsub("%s+$", "")
 local LUAJIT = sh("command -v luajit"):gsub("%s+$", "")
 
 assert(run("mkdir -p " .. TMP .. "/bin " .. TMP .. "/stub"))
-assert(run("cp " .. DRY .. "/stub_env.lua " .. DRY .. "/standin.sh " .. TMP .. "/stub/ && chmod +x " .. TMP .. "/stub/standin.sh"))
+assert(run("cp " .. DRY .. "/stub_env.lua ../../tools/harness/standin.sh " .. TMP .. "/stub/ && chmod +x " .. TMP .. "/stub/standin.sh"))
 for _, name in ipairs({ "ps", "xdotool", "scrot", "python3", "steam", "setsid" }) do
     assert(run("ln -s " .. TMP .. "/stub/standin.sh " .. TMP .. "/bin/" .. name))
 end
@@ -51,9 +51,10 @@ for _, f in ipairs(luas) do
         check(f .. " header states State and Output", head:find("State:", 1, true) and head:find("Output:", 1, true) ~= nil)
     end
 end
-for _, f in ipairs({ "common.sh", "g1_ai.sh", "g23_greeting.sh", "g4_human.sh", "g5_dod.sh", "deploy.sh", "stop.sh", "run_all.sh", "../dryrun/standin.sh" }) do
+for _, f in ipairs({ "common.sh", "g1_ai.sh", "g23_greeting.sh", "g4_human.sh", "g5_dod.sh", "deploy.sh", "stop.sh", "run_all.sh" }) do
     check("bash -n " .. f, run("bash -n " .. DRIVE .. f))
 end
+check("bash -n ../../tools/harness/standin.sh", run("bash -n ../../tools/harness/standin.sh"))
 
 -- ---------------------------------------------------------------- the log shapes the drivers search for exist in the sources
 local SHAPES = {

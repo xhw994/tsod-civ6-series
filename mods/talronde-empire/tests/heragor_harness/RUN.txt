@@ -1,3 +1,4 @@
+[已归档 · Phase 0/WP 探针，已被 retest_harness 与 tools/harness/run_case.sh 接替；start_game.sh / modgroup_extra.py / standin_tuner.sh 已迁至 tools/harness/ 与 tools/devbox_modgroup.py]
 塔尔隆德 · 赫拉戈尔探针 harness：X12 火箭发射选型（两条路线）、T44 太空乘数、T14 人口科研、正式脚本整链（#76，impl-plan §4.3 X12，§5.2 T14、T44）
 
 名称       [测试] 塔尔隆德 · 赫拉戈尔探针（TSODTalrondeHeragorProbe），永不发布

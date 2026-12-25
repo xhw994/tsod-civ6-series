@@ -2,11 +2,12 @@
 
 Official content stays enabled; of the other mods only the allow list does.
 
-Usage: devbox_modgroup.py "<user LocalAppData game dir>/Mods.sqlite" [--also <mod GUID>]
+Usage: devbox_modgroup.py "<user LocalAppData game dir>/Mods.sqlite" [--also GUID [GUID ...]]
 
---also enables one more mod for this run only (a test harness); the allow list stays as is.
+--also may be repeated or given multiple GUIDs to enable extra mods for this run (e.g. test harnesses).
 """
 import argparse
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -19,16 +20,30 @@ ALLOW = {
     '1e55d0b1-f5d9-48d4-a9b4-32e488b7bf21',  # Typhon Empire
     '286fcfa0-3cbe-4b1b-a917-66e252b6e986',  # Sorin Giant Tree
     '3b138c5a-bb00-42ce-9ae2-2186fbd5595b',  # Dream City
+    'b2076a79-a97c-4a10-9bf3-f3249ae961fd',  # Talronde Empire
     'f1e02dd3-6a94-47c4-a2d7-1d5219d8a40e',  # Advanced Cheat Menu (Light)
     '47dccacd-f1d0-4f25-bb02-deb2b528c833',  # Enhanced Mod Manager
 }
 GROUP = 'SilverTest'
+GUID_RE = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
 
 ap = argparse.ArgumentParser()
 ap.add_argument('mods_sqlite')
-ap.add_argument('--also', metavar='GUID', help='enable one more mod GUID besides the allow list')
+ap.add_argument(
+    '--also',
+    nargs='+',
+    action='extend',
+    default=[],
+    metavar='GUID',
+    help='enable one or more extra mod GUIDs besides the allow list (repeatable)',
+)
 args = ap.parse_args()
-allow = ALLOW | ({args.also.strip('{}').lower()} if args.also else set())
+
+extras = [g.strip('{}').lower() for g in args.also]
+bad = [g for g in extras if not GUID_RE.fullmatch(g)]
+if bad:
+    sys.exit('invalid GUID(s): %s' % ', '.join(bad))
+allow = ALLOW | set(extras)
 
 if 'CivilizationVI' in subprocess.run(['ps', '-eo', 'comm'], capture_output=True, text=True).stdout:
     sys.exit('game is running, stop')

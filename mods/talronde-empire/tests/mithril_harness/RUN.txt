@@ -1,3 +1,4 @@
+[已归档 · Phase 0/WP 探针，已被 retest_harness 与 tools/harness/run_case.sh 接替；start_game.sh / modgroup_extra.py 已迁至 tools/harness/start_game.sh 与 tools/devbox_modgroup.py]
 塔尔隆德 · 秘银底座探针 harness：X4 账本监听与持久、X5 顶部菜单按钮、X6 竞技场区域宜居度、X7 资源可交易性（#72，impl-plan §4.4 X4–X7，T6、T7、T8、T28）
 
 名称       [测试] 塔尔隆德 · 秘银底座探针（TSODTalrondeMithrilProbe），永不发布

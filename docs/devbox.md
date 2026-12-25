@@ -44,16 +44,18 @@ Windows 那边的 SSH 别名 `claw` 指的就是这台盒子。盒子的 `~/Work
 
 | 做什么 | 怎么做 |
 |---|---|
-| 启动到主菜单 | `devbox_start.sh` |
-| 启动并开一局 | `devbox_start.sh LEADER_TSOD_BELSETIA_MORNINGSTAR` |
-| 发 Lua | 套件 `scripts/check/tuner_client.py states` / `run <状态> -e ...`；状态 `MainMenu`、`InGame`、`GameCore_Tuner` |
-| 关游戏 | `tuner_client.py run InGame -e 'Events.UserConfirmedClose()'`（主菜单用状态 `MainMenu`） |
-| 看日志 | `vendor/civ6-modding-suite/scripts/check/log_triage.py --mod <前缀>`（精简归并）或 `test_summary.py --results <results.tsv>`（含结果表汇总）；`tools/devbox_logs.sh` 仅覆盖旧 5 个 mod GUID 前缀且只筛 `TsoDSE` Lua，见 `docs/research/harness-dedup-audit.md`；原文件在 `$CIV6_LOGS_DIR` |
+| 跨 mod 用例入口 | `tools/harness/run_case.sh <mod> <case>`（`unit` / `dryrun` / `smoke [--shot] [--reload] [--autoplay N]` / mod 专属驱动），含启停、tuner `--wait 30`、裁窗截图、日志汇总与退出还原 `Mods/` |
+| 启动到主菜单 | `devbox_start.sh`（内置 `--wait 30`） |
+| 启动并开一局 | `devbox_start.sh LEADER_TSOD_BELSETIA_MORNINGSTAR` 或 `tools/harness/start_game.sh <MapSize> <Leader0> [...]` |
+| 发 Lua | 套件 `scripts/check/tuner_client.py --wait 30 states` / `run <状态> -e ...`（10 fps 下连接刚断后端口短暂不监听，必带 `--wait 30`）；状态 `MainMenu`、`InGame`、`GameCore_Tuner` |
+| 关游戏 | `tuner_client.py --wait 30 run InGame -e 'Events.UserConfirmedClose()'`（主菜单用状态 `MainMenu`） |
+| 看日志 | `vendor/civ6-modding-suite/scripts/check/log_triage.py --mod <前缀>` 或 `test_summary.py --results <results.tsv>`；`tools/devbox_logs.sh [过滤前缀]` 已覆盖全部 6 个系列 mod（含塔尔隆德 `b2076a79`）并自动调 `log_triage.py`；原文件在 `$CIV6_LOGS_DIR` |
 | 截图 | `tools/devbox_shot.sh <输出.png>`（仅裁 Civ6 窗口并缩放到宽 1024–1280，默认 1280；找不到窗口时拒绝整屏截）。**只对必须看画面的项截图**（UI 布局、图标、弹窗、渲染），数值与逻辑判定走日志和 `results.tsv` |
 | 看动作 | `ffmpeg -f x11grab -framerate 15 -video_size 1440x900 -i :0+273,120 -t 10 out.mp4` 录游戏窗口，再抽帧拼图；逐张 `scrot` 抓不到动作 |
 | 弹窗 | 开局前把 `UserOptions.txt` 的 `TutorialLevel` 设成 -1 可关掉顾问（测完改回 1）；全图揭示会连出顾问和历史时刻弹窗，只给需要的格子加视野 |
 | 点击和按键 | `xdotool mousemove <x> <y> click 1`、`xdotool key Escape` |
-| 重建测试分组 | 关游戏后 `python3 devbox_modgroup.py "<上面的 AppData 目录>/Mods.sqlite"`。当前白名单含旧 5 个系列 mod，不含塔尔隆德且 `--also` 仅收一个 GUID（多 mod 组合改造计划见 `docs/research/harness-dedup-audit.md`）。开局后某个系列领袖的 `PlayerConfigurations[i]` 为空，就是分组里少了那个 mod，重建一次 |
+| 重建测试分组 | 关游戏后 `python3 devbox_modgroup.py "<上面的 AppData 目录>/Mods.sqlite" [--also GUID ...]`。白名单含全部 6 个系列 mod（含塔尔隆德 `b2076a79`），`--also` 支持重复或一次传多个额外测试 harness GUID。开局后某个系列领袖的 `PlayerConfigurations[i]` 为空，就是分组里少了那个 mod，重建一次 |
+| AutoplayManager 状态读取 | 10 fps 下 `AutoplayManager.SetActive(true)` 到下一帧才生效，立刻读 `IsActive()` 会得到 `false`；至少间隔 3–4 秒再轮询（`tools/harness/common.sh` 的 `autoplay_turns` 已内置 `AUTOPLAY_SETTLE=4`） |
 | 用 Lua 开局时定难度 | 单人局以游戏设置为准：`GameConfiguration.SetValue("GAME_HANDICAP", DB.MakeHash("DIFFICULTY_DEITY"))`；只设 `PlayerConfigurations[0]:SetHandicapTypeID` 会被盖回王子 |
 | 清空 Lua.log | 只在游戏关着时删。游戏运行中删掉的话，进程继续写已删除的文件：`ls -l /proc/*/fd` 找指向 `Lua.log (deleted)` 的句柄，`cat` 它读出来 |
 | 游戏弹出「Unhandled Exception」崩溃框 | 点 OK（约 1117,647）后进程可能还挂着，用 `ps -eo pid,comm` 找到后 `kill`。定位时先用 `mods-cooked` 原样开一局做基线，再按文件二分 |
@@ -81,7 +83,7 @@ rsync -rc --existing --exclude 'ArtDefs/' --exclude 'Artdefs/' ~/Workspace/tsod-
 
 往盒子拷包只写那一个 mod 的目录（`mods-cooked/<mod>/`、`Mods/<mod>/`）。不删除、不整体替换 `Mods/` 或游戏用户目录，同步命令不带会清掉上级目录内容的选项：里面还有别的 mod 和 `Saves/`。
 
-**取证**：结论以日志为准（`log_triage.py` / `test_summary.py`），只有画面问题才用 `tools/devbox_shot.sh` 截图；每个用例新开一个 `tester` 子代理跑验证并只回传结论与证据。规划中的跨 mod 共享 harness（`tools/harness/`）与迁移计划见 `docs/research/harness-dedup-audit.md`。
+**取证**：结论以日志为准（`log_triage.py` / `test_summary.py`），只有画面问题才用 `tools/devbox_shot.sh` 截图；每个用例新开一个 `tester` 子代理经 `tools/harness/run_case.sh <mod> <case>` 跑验证并只回传结论与证据。
 
 **提交**：做完就提交，只提交本轮改的文件。提交后直接推送，不用问。
 

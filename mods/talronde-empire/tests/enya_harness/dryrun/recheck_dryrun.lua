@@ -33,7 +33,7 @@ local REAL_PYTHON3 = sh("command -v python3"):gsub("%s+$", "")
 local LUAJIT = sh("command -v luajit"):gsub("%s+$", "")
 
 assert(run("mkdir -p " .. TMP .. "/bin " .. TMP .. "/stub"))
-assert(run("cp tests/retest_harness/dryrun/standin.sh " .. TMP .. "/stub/ && chmod +x " .. TMP .. "/stub/standin.sh"))
+assert(run("cp ../../tools/harness/standin.sh " .. TMP .. "/stub/ && chmod +x " .. TMP .. "/stub/standin.sh"))
 assert(run("cp tests/enya_harness/dryrun/recheck_stub.lua " .. TMP .. "/stub/stub_env.lua"))
 for _, name in ipairs({ "ps", "xdotool", "scrot", "python3", "steam", "setsid" }) do
     assert(run("ln -s " .. TMP .. "/stub/standin.sh " .. TMP .. "/bin/" .. name))
