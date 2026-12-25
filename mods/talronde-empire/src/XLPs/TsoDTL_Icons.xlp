@@ -262,6 +262,34 @@
 			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_HERAGOR_80"/>
 		</Element>
 		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_256"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_30"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_30"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_32"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_38"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_50"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_70"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_70"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_80"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_80"/>
+		</Element>
+		<Element>
 			<m_EntryID text="ICON_TSOD_TALRONDE_DRAGON_SWITCH_256"/>
 			<m_ObjectName text="ICON_TSOD_TALRONDE_DRAGON_SWITCH_256"/>
 		</Element>

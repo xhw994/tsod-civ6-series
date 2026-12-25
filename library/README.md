@@ -41,7 +41,7 @@ Civ6 modding/
 │  ├─ 模组/白银帝国/图标源图/                 35  白银照 docs/icon-prompts.md 生成或抠出的源图，文件名照提示词文档
 │  ├─ 模组/系列合集/                         2  Steam 工坊「黎明之剑系列」合集封面（正方形与合集页横幅各一，高文、琥珀与同伴 + 标题牌），提丰的 tools/make_cover.py 生成
 │  ├─ 模组/塔尔隆德帝国/加工图/                11  塔尔隆德三位领袖立绘透明底、背景母图、建筑/巨龙肖像与三件遗物透明底
-│  ├─ 模组/塔尔隆德帝国/图标源图/                41  塔尔隆德照 docs/icon-prompts.md 生成的源图与领袖立绘，tools/bake_icons.py、process_step3.py 直接读
+│  ├─ 模组/塔尔隆德帝国/图标源图/                42  塔尔隆德照 docs/icon-prompts.md 生成的源图与领袖立绘，tools/bake_icons.py、process_step3.py 直接读
 │  ├─ 模组/塔尔隆德帝国/旧版图标源图/              40  塔尔隆德早先的源图备份（多为程序绘制），没有工具读它，也不进 catalogue.csv
 │  ├─ 新素材/                           0  新图先放这里
 │  └─ README.md、catalogue.csv
@@ -373,7 +373,7 @@ Civ6 modding/
 | <img src="模组/塔尔隆德帝国/加工图/恶龙与骑士-透明底.png" width="120" alt="恶龙与骑士-透明底.png"> | [恶龙与骑士-透明底.png](<模组/塔尔隆德帝国/加工图/恶龙与骑士-透明底.png>) | 梅丽塔英雄象征遗物「《恶龙与骑士》」透明底抠图（品红抠图并去溢色） | 1024×1024 · 405 KB |  | （源于 图标源图/恶龙与骑士.png） |
 | <img src="模组/塔尔隆德帝国/加工图/第三颗辅助心脏-透明底.png" width="120" alt="第三颗辅助心脏-透明底.png"> | [第三颗辅助心脏-透明底.png](<模组/塔尔隆德帝国/加工图/第三颗辅助心脏-透明底.png>) | 梅丽塔英雄史诗遗物「第三颗辅助心脏」透明底抠图（品红抠图并去溢色） | 1024×1024 · 581 KB |  | （源于 图标源图/第三颗辅助心脏.png） |
 
-### 模组/塔尔隆德帝国/图标源图（41）
+### 模组/塔尔隆德帝国/图标源图（42）
 
 塔尔隆德的国徽、领袖、内容图标、按钮、历史时刻、梅丽塔与守护者之盾的源图。要重绘哪些、哪些改用官方图标，看仓库的 docs/art-todo.md。
 
@@ -397,7 +397,7 @@ Civ6 modding/
 | <img src="模组/塔尔隆德帝国/图标源图/赫拉戈尔航天项目.png" width="120" alt="赫拉戈尔航天项目.png"> | [赫拉戈尔航天项目.png](<模组/塔尔隆德帝国/图标源图/赫拉戈尔航天项目.png>) | 赫拉戈尔高空发射城市项目图标源图：魔力轨道火箭与升空星环，黑底 | 1024×1024 · 285 KB | 未使用：改用官方图标，见 docs/art-todo.md | 程序绘制 |
 | <img src="模组/塔尔隆德帝国/图标源图/蛋认领按钮.png" width="120" alt="蛋认领按钮.png"> | [蛋认领按钮.png](<模组/塔尔隆德帝国/图标源图/蛋认领按钮.png>) | 蛋认领按钮：双手托起一枚有鳞纹的龙蛋（银灰蓝图标样式，品红底） | 1024×1024 · 867 KB | 塔尔隆德：ICON_TSOD_TALRONDE_EGG_CLAIM | Antigravity CLI（gemini-helium-high，Nano Banana）照 mods/talronde-empire/docs/icon-prompts.md 生成，2026-12-24 |
 | <img src="模组/塔尔隆德帝国/图标源图/蛋自动分配按钮.png" width="120" alt="蛋自动分配按钮.png"> | [蛋自动分配按钮.png](<模组/塔尔隆德帝国/图标源图/蛋自动分配按钮.png>) | 自动分配龙卵 UI 动作按钮源图：UnitActions 银灰样式，龙卵与循环分流箭头 | 1024×1024 · 238 KB | 未使用：改用官方图标，见 docs/art-todo.md | 程序绘制 |
-| <img src="模组/塔尔隆德帝国/图标源图/人龙切换按钮.png" width="120" alt="人龙切换按钮.png"> | [人龙切换按钮.png](<模组/塔尔隆德帝国/图标源图/人龙切换按钮.png>) | 人龙切换 UI 动作按钮源图：UnitActions 银灰样式，双向弧箭与人形/龙首剪影 | 1024×1024 · 225 KB | 塔尔隆德：ICON_TSOD_TALRONDE_DRAGON_SWITCH | 程序绘制 |
+| <img src="模组/塔尔隆德帝国/图标源图/人龙切换按钮.png" width="120" alt="人龙切换按钮.png"> | [人龙切换按钮.png](<模组/塔尔隆德帝国/图标源图/人龙切换按钮.png>) | 人龙切换按钮：龙首与人首背靠背，外绕一支环形箭头（银灰蓝图标样式，品红底） | 1024×1024 · 1.0 MB | 塔尔隆德：ICON_TSOD_TALRONDE_DRAGON_SWITCH | Antigravity CLI（gemini-helium-high，Nano Banana）照 mods/talronde-empire/docs/icon-prompts.md 生成，2026-12-24 |
 | <img src="模组/塔尔隆德帝国/图标源图/注入增效剂按钮.png" width="120" alt="注入增效剂按钮.png"> | [注入增效剂按钮.png](<模组/塔尔隆德帝国/图标源图/注入增效剂按钮.png>) | 注入增效剂 UI 动作按钮源图：UnitActions 银灰样式，斜置针管与十字/晶体液滴 | 1024×1024 · 340 KB | 未使用：改用官方图标，见 docs/art-todo.md | 程序绘制 |
 | <img src="模组/塔尔隆德帝国/图标源图/开设秘银分部按钮.png" width="120" alt="开设秘银分部按钮.png"> | [开设秘银分部按钮.png](<模组/塔尔隆德帝国/图标源图/开设秘银分部按钮.png>) | 开设秘银宝库分部 UI 动作按钮源图：UnitActions 银灰样式，钥匙盾与秘银徽印 | 1024×1024 · 280 KB | 未使用：改用官方图标，见 docs/art-todo.md | 程序绘制 |
 | <img src="模组/塔尔隆德帝国/图标源图/账本按钮图标.png" width="120" alt="账本按钮图标.png"> | [账本按钮图标.png](<模组/塔尔隆德帝国/图标源图/账本按钮图标.png>) | 顶部菜单龙籍账本按钮图标源图（280×280 金属边框四态竖条图集） | 280×280 · 14 KB | 塔尔隆德：TsoDTL_LedgerIcon（UI/TsoDTL_Ledger.xml） | 程序绘制 |
@@ -420,6 +420,7 @@ Civ6 modding/
 | <img src="模组/塔尔隆德帝国/图标源图/梅丽塔过载按钮.png" width="120" alt="梅丽塔过载按钮.png"> | [梅丽塔过载按钮.png](<模组/塔尔隆德帝国/图标源图/梅丽塔过载按钮.png>) | 梅丽塔「心脏过载」技能按钮图标源图：UnitActions 银灰样式，双环晶心配闪电放射纹 | 1024×1024 · 238 KB | 未使用：改用官方图标，见 docs/art-todo.md | 程序绘制 |
 | <img src="模组/塔尔隆德帝国/图标源图/梅丽塔切形态按钮.png" width="120" alt="梅丽塔切形态按钮.png"> | [梅丽塔切形态按钮.png](<模组/塔尔隆德帝国/图标源图/梅丽塔切形态按钮.png>) | 梅丽塔「人龙形态切换」技能按钮图标源图：UnitActions 银灰样式，双向弧箭配人形/龙首 | 1024×1024 · 225 KB | 未使用：改用官方图标，见 docs/art-todo.md | 程序绘制 |
 | <img src="模组/塔尔隆德帝国/图标源图/秘银龙使单位肖像.png" width="120" alt="秘银龙使单位肖像.png"> | [秘银龙使单位肖像.png](<模组/塔尔隆德帝国/图标源图/秘银龙使单位肖像.png>) | 秘银龙使单位肖像：银蓝短发、一对后掠龙角的青年，深蓝银边礼服，手持封印契约卷轴（品红底） | 1024×1024 · 1.0 MB | 塔尔隆德：ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_PORTRAIT | Antigravity CLI（gemini-helium-high，Nano Banana）照 mods/talronde-empire/docs/icon-prompts.md 生成，2026-12-24 |
+| <img src="模组/塔尔隆德帝国/图标源图/成年礼项目.png" width="120" alt="成年礼项目.png"> | [成年礼项目.png](<模组/塔尔隆德帝国/图标源图/成年礼项目.png>) | 成年礼项目图标：裂开的龙蛋向两侧展开一对小翼（银灰蓝图标样式，品红底） | 1024×1024 · 888 KB | 塔尔隆德：ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE | Antigravity CLI（gemini-helium-high，Nano Banana）照 mods/talronde-empire/docs/icon-prompts.md 生成，2026-12-24 |
 
 ## 通用素材：移进了 civ6-modding 技能
 
