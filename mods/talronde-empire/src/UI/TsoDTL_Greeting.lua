@@ -1,6 +1,6 @@
 -- Series crossover greetings: when a Talronde leader opens the first meeting with a leader of another series mod, the leader screen shows that pair's own line.
 -- Dialogue keys have no "other leader" slot, so the line is written into the base view's label after it applies the statement.
--- The pairs are the rows of TSOD_TALRONDE_GreetingPairs; each Compat file adds its rows only when the other mod is in use, so no row means no greeting.
+-- The pairs are the rows of TSOD_TALRONDE_GreetingPairs; Compat/TsoDTL_Compat_Leaders.sql adds a pair only when the other leader exists, so no row means no greeting.
 
 local LABEL = '/InGame/DiplomacyActionView/LeaderResponseText'
 -- The engine sends one of these per pair, once. The follow-ups (..._POSITIVE, ..._NO_MANS_INFO_EXCHANGE) keep the leader's usual line.

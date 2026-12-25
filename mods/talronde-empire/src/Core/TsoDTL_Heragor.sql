@@ -1,218 +1,63 @@
--- Heragor: leader ability "The Ultimate Defiance", agenda "Reaching for the Stars" and the AI lists.
--- Parameters (docs/balance-analysis.md section 6): HERAGOR_SCI_PER_POP_STEP 4 is the Amount of each science tier (section 2), HERAGOR_SCI_CAP 40 is ten such tiers;
--- HERAGOR_SPACE_PER_EGG 5 is the Amount per egg of the space ladder (section 4), HERAGOR_SPACE_CAP 100 is in Scripts/TsoDTL_Heragor.lua. The earlier unlock tech is in section 3.
--- The modifier type and the project of section 3 belong to Core/TsoDTL_Rite.sql and are referenced by string (the foreign keys are checked after every action has loaded).
+-- Heragor: leader ability "The Ultimate Defiance". His agenda and AI lists are in TsoDTL_LeaderAgendas.sql.
+-- Parameters (docs/balance-analysis.md section 6) are at the rows that hold them; HERAGOR_SPACE_CAP 100 is in Scripts/TsoDTL_Heragor.lua.
+-- The modifier type and the project of section 2 belong to TsoDTL_Rite.sql, which loads later (foreign keys are checked after every action has loaded).
 
--- 1. Types. PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH is the launch project of the PROXY route in Scripts/TsoDTL_Heragor.lua (section 5).
 INSERT INTO Types (Type, Kind) VALUES
-    ('TRAIT_AGENDA_TSOD_TALRONDE_HERAGOR',    'KIND_TRAIT'),
-    ('PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH',  'KIND_PROJECT');
-
--- 2. Population science: the script writes plot property TSOD_TALRONDE_HERAGOR_SCI_<n> = 1 on every City Center plot whose nation has at least n population steps
--- (one step per 10 population). Tier n reads its own property, so a falling population lowers the bonus without any modifier being detached.
-INSERT INTO Requirements (RequirementId, RequirementType) VALUES
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_1',  'REQUIREMENT_PLOT_PROPERTY_MATCHES'),
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_2',  'REQUIREMENT_PLOT_PROPERTY_MATCHES'),
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_3',  'REQUIREMENT_PLOT_PROPERTY_MATCHES'),
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_4',  'REQUIREMENT_PLOT_PROPERTY_MATCHES'),
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_5',  'REQUIREMENT_PLOT_PROPERTY_MATCHES'),
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_6',  'REQUIREMENT_PLOT_PROPERTY_MATCHES'),
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_7',  'REQUIREMENT_PLOT_PROPERTY_MATCHES'),
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_8',  'REQUIREMENT_PLOT_PROPERTY_MATCHES'),
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_9',  'REQUIREMENT_PLOT_PROPERTY_MATCHES'),
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_10', 'REQUIREMENT_PLOT_PROPERTY_MATCHES');
-
-INSERT INTO RequirementArguments (RequirementId, Name, Value) VALUES
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_1',  'PropertyName', 'TSOD_TALRONDE_HERAGOR_SCI_1'),  ('REQ_TSOD_TALRONDE_HERAGOR_SCI_1',  'PropertyMinimum', '1'),
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_2',  'PropertyName', 'TSOD_TALRONDE_HERAGOR_SCI_2'),  ('REQ_TSOD_TALRONDE_HERAGOR_SCI_2',  'PropertyMinimum', '1'),
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_3',  'PropertyName', 'TSOD_TALRONDE_HERAGOR_SCI_3'),  ('REQ_TSOD_TALRONDE_HERAGOR_SCI_3',  'PropertyMinimum', '1'),
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_4',  'PropertyName', 'TSOD_TALRONDE_HERAGOR_SCI_4'),  ('REQ_TSOD_TALRONDE_HERAGOR_SCI_4',  'PropertyMinimum', '1'),
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_5',  'PropertyName', 'TSOD_TALRONDE_HERAGOR_SCI_5'),  ('REQ_TSOD_TALRONDE_HERAGOR_SCI_5',  'PropertyMinimum', '1'),
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_6',  'PropertyName', 'TSOD_TALRONDE_HERAGOR_SCI_6'),  ('REQ_TSOD_TALRONDE_HERAGOR_SCI_6',  'PropertyMinimum', '1'),
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_7',  'PropertyName', 'TSOD_TALRONDE_HERAGOR_SCI_7'),  ('REQ_TSOD_TALRONDE_HERAGOR_SCI_7',  'PropertyMinimum', '1'),
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_8',  'PropertyName', 'TSOD_TALRONDE_HERAGOR_SCI_8'),  ('REQ_TSOD_TALRONDE_HERAGOR_SCI_8',  'PropertyMinimum', '1'),
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_9',  'PropertyName', 'TSOD_TALRONDE_HERAGOR_SCI_9'),  ('REQ_TSOD_TALRONDE_HERAGOR_SCI_9',  'PropertyMinimum', '1'),
-    ('REQ_TSOD_TALRONDE_HERAGOR_SCI_10', 'PropertyName', 'TSOD_TALRONDE_HERAGOR_SCI_10'), ('REQ_TSOD_TALRONDE_HERAGOR_SCI_10', 'PropertyMinimum', '1');
-
-INSERT INTO RequirementSets (RequirementSetId, RequirementSetType) VALUES
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_1',  'REQUIREMENTSET_TEST_ALL'),
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_2',  'REQUIREMENTSET_TEST_ALL'),
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_3',  'REQUIREMENTSET_TEST_ALL'),
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_4',  'REQUIREMENTSET_TEST_ALL'),
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_5',  'REQUIREMENTSET_TEST_ALL'),
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_6',  'REQUIREMENTSET_TEST_ALL'),
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_7',  'REQUIREMENTSET_TEST_ALL'),
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_8',  'REQUIREMENTSET_TEST_ALL'),
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_9',  'REQUIREMENTSET_TEST_ALL'),
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_10', 'REQUIREMENTSET_TEST_ALL');
-
-INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_1',  'REQ_TSOD_TALRONDE_HERAGOR_SCI_1'),
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_2',  'REQ_TSOD_TALRONDE_HERAGOR_SCI_2'),
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_3',  'REQ_TSOD_TALRONDE_HERAGOR_SCI_3'),
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_4',  'REQ_TSOD_TALRONDE_HERAGOR_SCI_4'),
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_5',  'REQ_TSOD_TALRONDE_HERAGOR_SCI_5'),
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_6',  'REQ_TSOD_TALRONDE_HERAGOR_SCI_6'),
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_7',  'REQ_TSOD_TALRONDE_HERAGOR_SCI_7'),
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_8',  'REQ_TSOD_TALRONDE_HERAGOR_SCI_8'),
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_9',  'REQ_TSOD_TALRONDE_HERAGOR_SCI_9'),
-    ('REQSET_TSOD_TALRONDE_HERAGOR_SCI_10', 'REQ_TSOD_TALRONDE_HERAGOR_SCI_10');
-
-INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
-    ('TSOD_TALRONDE_HERAGOR_SCI_1',  'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER', 'REQSET_TSOD_TALRONDE_HERAGOR_SCI_1'),
-    ('TSOD_TALRONDE_HERAGOR_SCI_2',  'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER', 'REQSET_TSOD_TALRONDE_HERAGOR_SCI_2'),
-    ('TSOD_TALRONDE_HERAGOR_SCI_3',  'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER', 'REQSET_TSOD_TALRONDE_HERAGOR_SCI_3'),
-    ('TSOD_TALRONDE_HERAGOR_SCI_4',  'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER', 'REQSET_TSOD_TALRONDE_HERAGOR_SCI_4'),
-    ('TSOD_TALRONDE_HERAGOR_SCI_5',  'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER', 'REQSET_TSOD_TALRONDE_HERAGOR_SCI_5'),
-    ('TSOD_TALRONDE_HERAGOR_SCI_6',  'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER', 'REQSET_TSOD_TALRONDE_HERAGOR_SCI_6'),
-    ('TSOD_TALRONDE_HERAGOR_SCI_7',  'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER', 'REQSET_TSOD_TALRONDE_HERAGOR_SCI_7'),
-    ('TSOD_TALRONDE_HERAGOR_SCI_8',  'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER', 'REQSET_TSOD_TALRONDE_HERAGOR_SCI_8'),
-    ('TSOD_TALRONDE_HERAGOR_SCI_9',  'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER', 'REQSET_TSOD_TALRONDE_HERAGOR_SCI_9'),
-    ('TSOD_TALRONDE_HERAGOR_SCI_10', 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER', 'REQSET_TSOD_TALRONDE_HERAGOR_SCI_10');
-
-INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
-    ('TSOD_TALRONDE_HERAGOR_SCI_1',  'YieldType', 'YIELD_SCIENCE'), ('TSOD_TALRONDE_HERAGOR_SCI_1',  'Amount', '4'),
-    ('TSOD_TALRONDE_HERAGOR_SCI_2',  'YieldType', 'YIELD_SCIENCE'), ('TSOD_TALRONDE_HERAGOR_SCI_2',  'Amount', '4'),
-    ('TSOD_TALRONDE_HERAGOR_SCI_3',  'YieldType', 'YIELD_SCIENCE'), ('TSOD_TALRONDE_HERAGOR_SCI_3',  'Amount', '4'),
-    ('TSOD_TALRONDE_HERAGOR_SCI_4',  'YieldType', 'YIELD_SCIENCE'), ('TSOD_TALRONDE_HERAGOR_SCI_4',  'Amount', '4'),
-    ('TSOD_TALRONDE_HERAGOR_SCI_5',  'YieldType', 'YIELD_SCIENCE'), ('TSOD_TALRONDE_HERAGOR_SCI_5',  'Amount', '4'),
-    ('TSOD_TALRONDE_HERAGOR_SCI_6',  'YieldType', 'YIELD_SCIENCE'), ('TSOD_TALRONDE_HERAGOR_SCI_6',  'Amount', '4'),
-    ('TSOD_TALRONDE_HERAGOR_SCI_7',  'YieldType', 'YIELD_SCIENCE'), ('TSOD_TALRONDE_HERAGOR_SCI_7',  'Amount', '4'),
-    ('TSOD_TALRONDE_HERAGOR_SCI_8',  'YieldType', 'YIELD_SCIENCE'), ('TSOD_TALRONDE_HERAGOR_SCI_8',  'Amount', '4'),
-    ('TSOD_TALRONDE_HERAGOR_SCI_9',  'YieldType', 'YIELD_SCIENCE'), ('TSOD_TALRONDE_HERAGOR_SCI_9',  'Amount', '4'),
-    ('TSOD_TALRONDE_HERAGOR_SCI_10', 'YieldType', 'YIELD_SCIENCE'), ('TSOD_TALRONDE_HERAGOR_SCI_10', 'Amount', '4');
-
--- 3. Earlier Coming-of-Age Ceremony. The type and the project are Rite.sql's; the civilization trait unlocks the project at TECH_INDUSTRIALIZATION, this one at the earlier tech below.
-INSERT INTO Requirements (RequirementId, RequirementType) VALUES
-    ('REQ_TSOD_TALRONDE_HERAGOR_UNLOCK_TECH', 'REQUIREMENT_PLAYER_HAS_TECHNOLOGY');
-
-INSERT INTO RequirementArguments (RequirementId, Name, Value) VALUES
-    ('REQ_TSOD_TALRONDE_HERAGOR_UNLOCK_TECH', 'TechnologyType', 'TECH_PRINTING');
-
-INSERT INTO RequirementSets (RequirementSetId, RequirementSetType) VALUES
-    ('REQSET_TSOD_TALRONDE_HERAGOR_UNLOCK', 'REQUIREMENTSET_TEST_ALL');
-
-INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
-    ('REQSET_TSOD_TALRONDE_HERAGOR_UNLOCK', 'REQ_TSOD_TALRONDE_HERAGOR_UNLOCK_TECH');
-
-INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
-    ('TSOD_TALRONDE_HERAGOR_COMING_OF_AGE_ALLOW', 'MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT', 'REQSET_TSOD_TALRONDE_HERAGOR_UNLOCK');
-
-INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
-    ('TSOD_TALRONDE_HERAGOR_COMING_OF_AGE_ALLOW', 'ProjectType', 'PROJECT_TSOD_TALRONDE_COMING_OF_AGE');
-
--- 4. Rocket launch and space multiplier. Both are attached by Scripts/TsoDTL_Heragor.lua once RITE_STATE reads 2.
--- The reveal is the official completion effect of the Earth Satellite launch. The space ladder adds rung weight * 5 percent (weights 1 2 4 8 16, so up to 155, the script stops at 100).
-INSERT INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent) VALUES
-    ('TSOD_TALRONDE_HERAGOR_REVEAL_MAP', 'MODIFIER_PLAYER_EXPLORE_ENTIRE_MAP', 1, 1);
-
-INSERT INTO Modifiers (ModifierId, ModifierType) VALUES
-    ('TSOD_TALRONDE_HERAGOR_SPACE_1',  'MODIFIER_PLAYER_CITIES_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION'),
-    ('TSOD_TALRONDE_HERAGOR_SPACE_2',  'MODIFIER_PLAYER_CITIES_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION'),
-    ('TSOD_TALRONDE_HERAGOR_SPACE_4',  'MODIFIER_PLAYER_CITIES_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION'),
-    ('TSOD_TALRONDE_HERAGOR_SPACE_8',  'MODIFIER_PLAYER_CITIES_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION'),
-    ('TSOD_TALRONDE_HERAGOR_SPACE_16', 'MODIFIER_PLAYER_CITIES_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION');
-
-INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
-    ('TSOD_TALRONDE_HERAGOR_SPACE_1',  'Amount', '5'),
-    ('TSOD_TALRONDE_HERAGOR_SPACE_2',  'Amount', '10'),
-    ('TSOD_TALRONDE_HERAGOR_SPACE_4',  'Amount', '20'),
-    ('TSOD_TALRONDE_HERAGOR_SPACE_8',  'Amount', '40'),
-    ('TSOD_TALRONDE_HERAGOR_SPACE_16', 'Amount', '80');
-
--- 5. PROXY route: a one-per-player space project of cost 1 with no district and no tech, unlocked by the script through the Rite.sql type.
--- It is available only when LAUNCH_ROUTE is PROXY; completing it runs the official map reveal.
-INSERT INTO Projects
-    (ProjectType, Name, ShortName, Description, Cost, CostProgressionModel, CostProgressionParam1, SpaceRace, MaxPlayerInstances, AdvisorType, UnlocksFromEffect)
-VALUES
-    ('PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH',
-     'LOC_PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH_NAME',
-     'LOC_PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH_SHORT_NAME',
-     'LOC_PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH_DESCRIPTION',
-     1, 'NO_PROGRESSION_MODEL', 0, 1, 1, 'ADVISOR_TECHNOLOGY', 1);
-
-INSERT INTO ProjectCompletionModifiers (ProjectType, ModifierId) VALUES
-    ('PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH', 'PROJECT_COMPLETION_EXPLORE_ENTIRE_MAP');
-
-INSERT INTO Modifiers (ModifierId, ModifierType) VALUES
-    ('TSOD_TALRONDE_HERAGOR_LAUNCH_ALLOW', 'MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT');
-
-INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
-    ('TSOD_TALRONDE_HERAGOR_LAUNCH_ALLOW', 'ProjectType', 'PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH');
-
--- 6. The leader ability: the ten science tiers and the earlier unlock.
-INSERT INTO TraitModifiers (TraitType, ModifierId) VALUES
-    ('TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', 'TSOD_TALRONDE_HERAGOR_SCI_1'),
-    ('TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', 'TSOD_TALRONDE_HERAGOR_SCI_2'),
-    ('TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', 'TSOD_TALRONDE_HERAGOR_SCI_3'),
-    ('TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', 'TSOD_TALRONDE_HERAGOR_SCI_4'),
-    ('TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', 'TSOD_TALRONDE_HERAGOR_SCI_5'),
-    ('TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', 'TSOD_TALRONDE_HERAGOR_SCI_6'),
-    ('TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', 'TSOD_TALRONDE_HERAGOR_SCI_7'),
-    ('TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', 'TSOD_TALRONDE_HERAGOR_SCI_8'),
-    ('TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', 'TSOD_TALRONDE_HERAGOR_SCI_9'),
-    ('TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', 'TSOD_TALRONDE_HERAGOR_SCI_10'),
-    ('TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', 'TSOD_TALRONDE_HERAGOR_COMING_OF_AGE_ALLOW');
-
--- 7. Historical agenda "Reaching for the Stars", patterned after Seondeok's Cheomseongdae: official science-lead requirement sets, plus 8 and minus 8.
+    ('TRAIT_AGENDA_TSOD_TALRONDE_HERAGOR',   'KIND_TRAIT'),
+    ('PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH', 'KIND_PROJECT');
 INSERT INTO Traits (TraitType) VALUES ('TRAIT_AGENDA_TSOD_TALRONDE_HERAGOR');
 
-INSERT INTO Agendas (AgendaType, Name, Description) VALUES
-    ('AGENDA_TSOD_TALRONDE_HERAGOR', 'LOC_AGENDA_TSOD_TALRONDE_HERAGOR_NAME', 'LOC_AGENDA_TSOD_TALRONDE_HERAGOR_DESCRIPTION');
+-- 1. Population science: tier n is worth HERAGOR_SCI_PER_POP_STEP = 4 percent, ten tiers make HERAGOR_SCI_CAP = 40. The script writes plot property
+-- TSOD_TALRONDE_HERAGOR_SCI_<n> = 1 on every City Center plot whose nation has at least n population steps (one per 10 population). Tier n reads
+-- its own property, so a falling population lowers the bonus without any modifier being detached.
+CREATE TEMPORARY TABLE TsoDTL_HeragorTiers (Id TEXT);  -- the name of both the property and the modifier
+INSERT INTO TsoDTL_HeragorTiers
+WITH Tiers(n) AS (VALUES (1), (2), (3), (4), (5), (6), (7), (8), (9), (10)) SELECT 'TSOD_TALRONDE_HERAGOR_SCI_' || n FROM Tiers;
 
-INSERT INTO AgendaTraits (AgendaType, TraitType) VALUES
-    ('AGENDA_TSOD_TALRONDE_HERAGOR', 'TRAIT_AGENDA_TSOD_TALRONDE_HERAGOR');
+INSERT INTO Requirements (RequirementId, RequirementType) SELECT 'REQ_' || Id, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM TsoDTL_HeragorTiers;
+INSERT INTO RequirementArguments (RequirementId, Name, Value)
+SELECT 'REQ_' || Id, 'PropertyName', Id FROM TsoDTL_HeragorTiers UNION ALL SELECT 'REQ_' || Id, 'PropertyMinimum', '1' FROM TsoDTL_HeragorTiers;
+INSERT INTO RequirementSets (RequirementSetId, RequirementSetType) SELECT 'REQSET_' || Id, 'REQUIREMENTSET_TEST_ALL' FROM TsoDTL_HeragorTiers;
+INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) SELECT 'REQSET_' || Id, 'REQ_' || Id FROM TsoDTL_HeragorTiers;
+INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
+SELECT Id, 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER', 'REQSET_' || Id FROM TsoDTL_HeragorTiers;
+INSERT INTO ModifierArguments (ModifierId, Name, Value)
+SELECT Id, 'YieldType', 'YIELD_SCIENCE' FROM TsoDTL_HeragorTiers UNION ALL SELECT Id, 'Amount', 4 FROM TsoDTL_HeragorTiers;
+INSERT INTO TraitModifiers (TraitType, ModifierId) SELECT 'TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', Id FROM TsoDTL_HeragorTiers;
+DROP TABLE TsoDTL_HeragorTiers;
 
-INSERT INTO HistoricalAgendas (LeaderType, AgendaType) VALUES
-    ('LEADER_TSOD_TALRONDE_HERAGOR', 'AGENDA_TSOD_TALRONDE_HERAGOR');
+-- 2. Earlier Coming-of-Age Ceremony: the civilization trait unlocks the project at TECH_INDUSTRIALIZATION, this leader trait at the tech below.
+INSERT INTO Requirements (RequirementId, RequirementType) VALUES ('REQ_TSOD_TALRONDE_HERAGOR_UNLOCK_TECH', 'REQUIREMENT_PLAYER_HAS_TECHNOLOGY');
+INSERT INTO RequirementArguments (RequirementId, Name, Value) VALUES ('REQ_TSOD_TALRONDE_HERAGOR_UNLOCK_TECH', 'TechnologyType', 'TECH_PRINTING');
+INSERT INTO RequirementSets (RequirementSetId, RequirementSetType) VALUES ('REQSET_TSOD_TALRONDE_HERAGOR_UNLOCK', 'REQUIREMENTSET_TEST_ALL');
+INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
+    ('REQSET_TSOD_TALRONDE_HERAGOR_UNLOCK', 'REQ_TSOD_TALRONDE_HERAGOR_UNLOCK_TECH');
+INSERT INTO TraitModifiers (TraitType, ModifierId) VALUES ('TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', 'TSOD_TALRONDE_HERAGOR_COMING_OF_AGE_ALLOW');
 
-INSERT INTO ExclusiveAgendas (AgendaOne, AgendaTwo) VALUES
-    ('AGENDA_TSOD_TALRONDE_HERAGOR', 'AGENDA_TECHNOPHILE'),
-    ('AGENDA_TSOD_TALRONDE_HERAGOR', 'AGENDA_FLAT_EARTHER');
+-- 3. The launch project of the PROXY route, used only when LAUNCH_ROUTE in the script is PROXY: one per player, cost 1, no district and no tech.
+-- The script unlocks it; completing it runs the official map reveal.
+INSERT INTO Projects
+    (ProjectType, Name, ShortName, Description,
+     Cost, CostProgressionModel, CostProgressionParam1, SpaceRace, MaxPlayerInstances, AdvisorType, UnlocksFromEffect)
+VALUES
+    ('PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH', 'LOC_PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH_NAME', 'LOC_PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH_SHORT_NAME',
+     'LOC_PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH_DESCRIPTION', 1, 'NO_PROGRESSION_MODEL', 0, 1, 1, 'ADVISOR_TECHNOLOGY', 1);
+INSERT INTO ProjectCompletionModifiers (ProjectType, ModifierId) VALUES ('PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH', 'PROJECT_COMPLETION_EXPLORE_ENTIRE_MAP');
 
 INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
-    ('TSOD_TALRONDE_HERAGOR_AGENDA_HIGH_SCIENCE', 'MODIFIER_PLAYER_DIPLOMACY_SIMPLE_MODIFIER', 'PLAYER_HAS_HIGH_SCIENCE'),
-    ('TSOD_TALRONDE_HERAGOR_AGENDA_LOW_SCIENCE',  'MODIFIER_PLAYER_DIPLOMACY_SIMPLE_MODIFIER', 'PLAYER_HAS_LOW_SCIENCE');
-
+    ('TSOD_TALRONDE_HERAGOR_COMING_OF_AGE_ALLOW', 'MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT', 'REQSET_TSOD_TALRONDE_HERAGOR_UNLOCK'),
+    ('TSOD_TALRONDE_HERAGOR_LAUNCH_ALLOW',        'MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT', NULL);
 INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
-    ('TSOD_TALRONDE_HERAGOR_AGENDA_HIGH_SCIENCE', 'InitialValue',              '8'),
-    ('TSOD_TALRONDE_HERAGOR_AGENDA_HIGH_SCIENCE', 'SimpleModifierDescription', 'LOC_DIPLO_MODIFIER_TSOD_TALRONDE_HERAGOR_AGENDA_HIGH_SCIENCE'),
-    ('TSOD_TALRONDE_HERAGOR_AGENDA_HIGH_SCIENCE', 'StatementKey',              'LOC_DIPLO_KUDO_LEADER_ANY_REASON_AGENDA_TSOD_TALRONDE_HERAGOR'),
-    ('TSOD_TALRONDE_HERAGOR_AGENDA_LOW_SCIENCE',  'InitialValue',              '-8'),
-    ('TSOD_TALRONDE_HERAGOR_AGENDA_LOW_SCIENCE',  'SimpleModifierDescription', 'LOC_DIPLO_MODIFIER_TSOD_TALRONDE_HERAGOR_AGENDA_LOW_SCIENCE'),
-    ('TSOD_TALRONDE_HERAGOR_AGENDA_LOW_SCIENCE',  'StatementKey',              'LOC_DIPLO_WARNING_LEADER_ANY_REASON_AGENDA_TSOD_TALRONDE_HERAGOR');
+    ('TSOD_TALRONDE_HERAGOR_COMING_OF_AGE_ALLOW', 'ProjectType', 'PROJECT_TSOD_TALRONDE_COMING_OF_AGE'),
+    ('TSOD_TALRONDE_HERAGOR_LAUNCH_ALLOW',        'ProjectType', 'PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH');
 
-INSERT INTO ModifierStrings (ModifierId, Context, Text) VALUES
-    ('TSOD_TALRONDE_HERAGOR_AGENDA_HIGH_SCIENCE', 'Sample', 'LOC_TOOLTIP_SAMPLE_DIPLOMACY_ALL'),
-    ('TSOD_TALRONDE_HERAGOR_AGENDA_LOW_SCIENCE',  'Sample', 'LOC_TOOLTIP_SAMPLE_DIPLOMACY_ALL');
-
-INSERT INTO TraitModifiers (TraitType, ModifierId) VALUES
-    ('TRAIT_AGENDA_TSOD_TALRONDE_HERAGOR', 'TSOD_TALRONDE_HERAGOR_AGENDA_HIGH_SCIENCE'),
-    ('TRAIT_AGENDA_TSOD_TALRONDE_HERAGOR', 'TSOD_TALRONDE_HERAGOR_AGENDA_LOW_SCIENCE');
-
--- 8. AI lists. Strategy, district, building and project lists hang on the leader trait; the pseudo-yield list hangs on the agenda trait.
--- The Earth Satellite project is favored so that an AI queues it as soon as it can (the official science-victory project list does the same when that strategy is active).
-INSERT INTO AiListTypes (ListType) VALUES
-    ('TSOD_TALRONDE_HERAGOR_VICTORIES'),
-    ('TSOD_TALRONDE_HERAGOR_DISTRICTS'),
-    ('TSOD_TALRONDE_HERAGOR_BUILDINGS'),
-    ('TSOD_TALRONDE_HERAGOR_PROJECTS'),
-    ('TSOD_TALRONDE_HERAGOR_AGENDA_PSEUDOYIELDS');
-
-INSERT INTO AiLists (ListType, LeaderType, AgendaType, System) VALUES
-    ('TSOD_TALRONDE_HERAGOR_VICTORIES',          'TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', NULL,                                 'Strategies'),
-    ('TSOD_TALRONDE_HERAGOR_DISTRICTS',          'TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', NULL,                                 'Districts'),
-    ('TSOD_TALRONDE_HERAGOR_BUILDINGS',          'TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', NULL,                                 'Buildings'),
-    ('TSOD_TALRONDE_HERAGOR_PROJECTS',           'TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', NULL,                                 'Projects'),
-    ('TSOD_TALRONDE_HERAGOR_AGENDA_PSEUDOYIELDS', NULL,                                'TRAIT_AGENDA_TSOD_TALRONDE_HERAGOR', 'PseudoYields');
-
-INSERT INTO AiFavoredItems (ListType, Item, Favored, Value) VALUES
-    ('TSOD_TALRONDE_HERAGOR_VICTORIES',           'VICTORY_STRATEGY_SCIENCE_VICTORY',     1, -1),
-    ('TSOD_TALRONDE_HERAGOR_DISTRICTS',           'DISTRICT_CAMPUS',                      1, 0),
-    ('TSOD_TALRONDE_HERAGOR_DISTRICTS',           'DISTRICT_SPACEPORT',                   1, 0),
-    ('TSOD_TALRONDE_HERAGOR_BUILDINGS',           'BUILDING_LIBRARY',                     1, 0),
-    ('TSOD_TALRONDE_HERAGOR_BUILDINGS',           'BUILDING_UNIVERSITY',                  1, 0),
-    ('TSOD_TALRONDE_HERAGOR_BUILDINGS',           'BUILDING_RESEARCH_LAB',                1, 0),
-    ('TSOD_TALRONDE_HERAGOR_PROJECTS',            'PROJECT_LAUNCH_EARTH_SATELLITE',       1, 0),
-    ('TSOD_TALRONDE_HERAGOR_AGENDA_PSEUDOYIELDS', 'PSEUDOYIELD_TECHNOLOGY',               1, 25),
-    ('TSOD_TALRONDE_HERAGOR_AGENDA_PSEUDOYIELDS', 'PSEUDOYIELD_SPACE_RACE',               1, 50);
+-- 4. Rocket launch reward, attached by the script once RITE_STATE reads 2: the official map reveal of the Earth Satellite, and the space ladder,
+-- whose rung n adds n x HERAGOR_SPACE_PER_EGG = 5 percent (the script attaches the rungs that add up to the eggs).
+INSERT INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent) VALUES
+    ('TSOD_TALRONDE_HERAGOR_REVEAL_MAP', 'MODIFIER_PLAYER_EXPLORE_ENTIRE_MAP', 1, 1);
+CREATE TEMPORARY TABLE TsoDTL_HeragorRungs (n INTEGER);
+INSERT INTO TsoDTL_HeragorRungs VALUES (1), (2), (4), (8), (16);
+INSERT INTO Modifiers (ModifierId, ModifierType)
+SELECT 'TSOD_TALRONDE_HERAGOR_SPACE_' || n, 'MODIFIER_PLAYER_CITIES_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION' FROM TsoDTL_HeragorRungs;
+INSERT INTO ModifierArguments (ModifierId, Name, Value) SELECT 'TSOD_TALRONDE_HERAGOR_SPACE_' || n, 'Amount', n * 5 FROM TsoDTL_HeragorRungs;
+DROP TABLE TsoDTL_HeragorRungs;

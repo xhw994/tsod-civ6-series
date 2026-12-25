@@ -5,8 +5,8 @@
 Registration is by convention, so adding a source file never needs a hand edit:
   Core/*.sql           UpdateDatabase: Civilization + Leader_<Name> first (18000), the rest 18100, Belief* 18200
   Core/*_Colors.sql    UpdateColors; Core/*_Config.sql goes to the front end only
-  Compat/*_<Mod>.*     own action (18700), criteria = ModInUse <that mod's GUID>
-  Compat/*.sql         without such a suffix: 18700, always loaded; the file itself looks up which other leaders exist
+  Compat/*.sql         18700, after the other series mods, always loaded; the file itself looks up which other leaders exist
+  Compat/*_Heroes.*    own action (18700) with the Heroes criteria, as the *_Heroes files of Icons/ and Texts/
   Lib/*.lua            ImportFiles (18300): shared code that Scripts and UI files include by base name
   Texts/*.sql          UpdateText; Text_Compat has no criteria; FE_TEXTS also go to the front end
   Icons/*              UpdateIcons
@@ -26,13 +26,10 @@ P = "TsoDTL"
 MOD_GUID = "b2076a79-a97c-4a10-9bf3-f3249ae961fd"
 PROJECT_GUID = "72b4b6a5-7d1c-4878-8c39-e160138d7b1d"
 AUTHORS = "Brus Gwyn Fuchkyo"
-COMPAT = {  # filename suffix -> (criteria id, GUID of the other series mod)
-    "Cecil": ("ModCecil", "4883e185-c2d7-4031-aae3-b67e4e885a24"),
-    "Typhon": ("ModTyphon", "1e55d0b1-f5d9-48d4-a9b4-32e488b7bf21"),
-    "Silver": ("ModSilver", "ee886c1e-b449-4f75-8fd6-c130914b33d6"),
+COMPAT = {  # filename suffix -> (criteria id, GUID of the other mod)
     "Heroes": ("HeroesMode", "8424840C-92EF-4426-A9B4-B4E0CB818049"),  # Babylon pack; also needs GAMEMODE_HEROES = 1 (see build_actions)
 }
-SUFFIX_RE = re.compile(r"_(Cecil|Typhon|Silver|Heroes)$")
+SUFFIX_RE = re.compile(r"_(Heroes)$")
 HEROES_FILES = (f"{P}_Icons_Heroes", f"{P}_Text_Heroes")  # Icons/ and Texts/ files that load only with the Heroes criteria
 TYPES_SHELL = ("Civilization", "Leader_Andar", "Leader_Heragor", "Leader_Enya")  # Core files at 18000; the rest of Core at 18100
 FE_TEXTS = ("CivLeader", "CivTrait", "LeaderTrait", "MithrilVault", "ExtremeArena", "Dragon")
@@ -143,7 +140,7 @@ def build_actions():
                     f'<RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse>{extra}</Criteria>')
     stray = [f for f in files("Compat", ".sql", ".lua") if f not in used]
     if stray:
-        sys.exit(f"Compat scripts without a _Cecil/_Typhon/_Silver/_Heroes suffix: {stray}")
+        sys.exit(f"Compat scripts that are neither .sql nor end in _Heroes: {stray}")
     return "<ActionCriteria>" + "".join(crit) + "</ActionCriteria>", "".join(ig), "".join(fe)
 
 

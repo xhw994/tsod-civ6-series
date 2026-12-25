@@ -128,11 +128,10 @@ end
 
 -- Percent the attached space rungs add, read from the Amount rows of the SQL.
 local function ladder_percent(player)
-    local sql = read('src/Core/TsoDTL_Heragor.sql')
+    local arguments = Stub.rows('src/Core/TsoDTL_Heragor.sql').ModifierArguments
     local total = 0
     for _, name in ipairs(player.attached) do
-        local amount = sql:match("'" .. name .. "',%s*'Amount',%s*'(%d+)'")
-        if name:find('HERAGOR_SPACE_', 1, true) then total = total + assert(tonumber(amount), name) end
+        if name:find('HERAGOR_SPACE_', 1, true) then total = total + tonumber(assert(Stub.find_row(arguments, { ModifierId = name, Name = 'Amount' }), name).Value) end
     end
     return total
 end
@@ -244,14 +243,17 @@ test('science: the turn start writes it for Heragor only', function()
 end)
 
 test('science: the tier rows in the SQL match the script cap and the step Amount', function()
-    local sql = read('src/Core/TsoDTL_Heragor.sql')
+    local rows = Stub.rows('src/Core/TsoDTL_Heragor.sql')
     local tiers, amounts, traits = 0, 0, 0
-    for n in sql:gmatch("%('TSOD_TALRONDE_HERAGOR_SCI_(%d+)',%s*'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER'") do
-        tiers = tiers + 1
-        check(tonumber(n) >= 1 and tonumber(n) <= 10, 'tier ' .. n .. ' is in range')
+    for _, row in ipairs(rows.Modifiers) do
+        local n = row.ModifierId:match('^TSOD_TALRONDE_HERAGOR_SCI_(%d+)$')
+        if n and row.ModifierType == 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER' then
+            tiers = tiers + 1
+            check(tonumber(n) >= 1 and tonumber(n) <= 10, 'tier ' .. n .. ' is in range')
+            if Stub.find_row(rows.ModifierArguments, { ModifierId = row.ModifierId, Name = 'Amount', Value = '4' }) then amounts = amounts + 1 end
+            if Stub.find_row(rows.TraitModifiers, { TraitType = 'TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', ModifierId = row.ModifierId }) then traits = traits + 1 end
+        end
     end
-    for _ in sql:gmatch("'TSOD_TALRONDE_HERAGOR_SCI_%d+',%s*'Amount',%s*'4'") do amounts = amounts + 1 end
-    for _ in sql:gmatch("'TRAIT_LEADER_TSOD_TALRONDE_HERAGOR',%s*'TSOD_TALRONDE_HERAGOR_SCI_%d+'") do traits = traits + 1 end
     check_eq(tiers, 10, 'ten tier modifiers (HERAGOR_SCI_CAP 40 / HERAGOR_SCI_PER_POP_STEP 4)')
     check_eq(amounts, 10, 'every tier adds 4 percent')
     check_eq(traits, 10, 'every tier hangs on the leader trait')
@@ -967,11 +969,13 @@ test('ladder: a load restores only the missing rungs from the recorded sum', fun
 end)
 
 test('ladder: the rungs and their Amount in the SQL are weight times 5, and nothing exceeds the ladder size', function()
-    local sql = read('src/Core/TsoDTL_Heragor.sql')
     local seen = {}
-    for weight, amount in sql:gmatch("'TSOD_TALRONDE_HERAGOR_SPACE_(%d+)',%s*'Amount',%s*'(%d+)'") do
-        seen[tonumber(weight)] = tonumber(amount)
-        check_eq(tonumber(amount), tonumber(weight) * 5, 'rung ' .. weight)
+    for _, row in ipairs(Stub.rows('src/Core/TsoDTL_Heragor.sql').ModifierArguments) do
+        local weight = row.ModifierId:match('^TSOD_TALRONDE_HERAGOR_SPACE_(%d+)$')
+        if weight and row.Name == 'Amount' then
+            seen[tonumber(weight)] = tonumber(row.Value)
+            check_eq(tonumber(row.Value), tonumber(weight) * 5, 'rung ' .. weight)
+        end
     end
     for _, weight in ipairs({ 1, 2, 4, 8, 16 }) do check(seen[weight] ~= nil, 'rung ' .. weight .. ' exists') end
     local source = read('src/Scripts/TsoDTL_Heragor.lua')
@@ -981,26 +985,39 @@ end)
 
 -- ---------------------------------------------------------------- Data and logging
 
+local function has_row(list, want, what) check(Stub.find_row(list, want) ~= nil, what) end
+
 test('data: every SQL identifier names TALRONDE and the unlock and launch rows point at the right types', function()
-    for _, path in ipairs({ 'src/Core/TsoDTL_Heragor.sql', 'src/Compat/TsoDTL_Compat_Heragor_Cecil.sql' }) do
-        local sql = read(path)
-        for literal in sql:gmatch("'([%u%d_]+)'") do
-            if literal:find('TSOD', 1, true) and not literal:find('TALRONDE', 1, true) then
-                check(literal == 'LEADER_TSOD_GAWAIN_CECIL' or literal == 'TRAIT_LEADER_TSOD_GAWAIN_CECIL', path .. ': ' .. literal)
+    for literal in read('src/Core/TsoDTL_Heragor.sql'):gmatch("'([%u%d_]+)'") do
+        check(not literal:find('TSOD', 1, true) or literal:find('TALRONDE', 1, true), 'Core/TsoDTL_Heragor.sql: ' .. literal)
+    end
+    local compat = Stub.rows('src/Compat/TsoDTL_Compat_Leaders.sql')
+    for _, name in ipairs({ 'Requirements', 'RequirementArguments', 'RequirementSets', 'RequirementSetRequirements', 'Modifiers', 'ModifierArguments', 'ModifierStrings', 'TraitModifiers',
+                            'TSOD_TALRONDE_GreetingPairs' }) do
+        for _, row in ipairs(compat[name]) do
+            local cells, heragor = {}, false
+            for _, value in pairs(row) do
+                table.insert(cells, tostring(value))
+                heragor = heragor or tostring(value):find('HERAGOR', 1, true) ~= nil
+            end
+            for _, value in ipairs(heragor and cells or {}) do
+                if value:find('TSOD', 1, true) and not value:find('TALRONDE', 1, true) then
+                    check(value == 'LEADER_TSOD_GAWAIN_CECIL' or value == 'TRAIT_LEADER_TSOD_GAWAIN_CECIL', 'Compat ' .. name .. ': ' .. value)
+                end
             end
         end
     end
-    local sql = read('src/Core/TsoDTL_Heragor.sql')
-    check(sql:find("'TSOD_TALRONDE_HERAGOR_COMING_OF_AGE_ALLOW', 'MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT'", 1, true) ~= nil, 'the earlier unlock uses the Rite.sql type')
-    check(sql:find("'TSOD_TALRONDE_HERAGOR_COMING_OF_AGE_ALLOW', 'ProjectType', 'PROJECT_TSOD_TALRONDE_COMING_OF_AGE'", 1, true) ~= nil, 'and the ceremony project')
-    check(sql:find("'TSOD_TALRONDE_HERAGOR_REVEAL_MAP', 'MODIFIER_PLAYER_EXPLORE_ENTIRE_MAP'", 1, true) ~= nil, 'the reveal is the official explore-map type')
-    local rite = read('src/Core/TsoDTL_Rite.sql')
-    check(rite:find("'MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT', 'COLLECTION_OWNER'", 1, true) ~= nil, 'the Rite.sql type exists')
-    check(rite:find("'PROJECT_TSOD_TALRONDE_COMING_OF_AGE'", 1, true) ~= nil, 'and so does the project')
+    local rows = Stub.rows('src/Core/TsoDTL_Heragor.sql')
+    has_row(rows.Modifiers, { ModifierId = 'TSOD_TALRONDE_HERAGOR_COMING_OF_AGE_ALLOW', ModifierType = 'MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT' }, 'the earlier unlock uses the Rite.sql type')
+    has_row(rows.ModifierArguments, { ModifierId = 'TSOD_TALRONDE_HERAGOR_COMING_OF_AGE_ALLOW', Name = 'ProjectType', Value = CEREMONY }, 'and the ceremony project')
+    has_row(rows.Modifiers, { ModifierId = 'TSOD_TALRONDE_HERAGOR_REVEAL_MAP', ModifierType = 'MODIFIER_PLAYER_EXPLORE_ENTIRE_MAP' }, 'the reveal is the official explore-map type')
+    local rite = Stub.rows('src/Core/TsoDTL_Rite.sql')
+    has_row(rite.DynamicModifiers, { ModifierType = 'MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT', CollectionType = 'COLLECTION_OWNER' }, 'the Rite.sql type exists')
+    has_row(rite.Projects, { ProjectType = CEREMONY }, 'and so does the project')
 end)
 
 test('data: the agenda, its lists and the text tags it names all exist', function()
-    local sql, text = read('src/Core/TsoDTL_Heragor.sql'), read('src/Texts/TsoDTL_Text_Heragor.sql')
+    local agendas, text = Stub.rows('src/Core/TsoDTL_LeaderAgendas.sql'), read('src/Texts/TsoDTL_Text_Heragor.sql')
     for _, tag in ipairs({ 'LOC_AGENDA_TSOD_TALRONDE_HERAGOR_NAME', 'LOC_AGENDA_TSOD_TALRONDE_HERAGOR_DESCRIPTION',
                            'LOC_DIPLO_MODIFIER_TSOD_TALRONDE_HERAGOR_AGENDA_HIGH_SCIENCE', 'LOC_DIPLO_MODIFIER_TSOD_TALRONDE_HERAGOR_AGENDA_LOW_SCIENCE',
                            'LOC_DIPLO_KUDO_LEADER_ANY_REASON_AGENDA_TSOD_TALRONDE_HERAGOR', 'LOC_DIPLO_WARNING_LEADER_ANY_REASON_AGENDA_TSOD_TALRONDE_HERAGOR',
@@ -1009,26 +1026,25 @@ test('data: the agenda, its lists and the text tags it names all exist', functio
         check(text:find("'" .. tag .. "'", 1, true) ~= nil, 'text for ' .. tag)
     end
     for _, tag in ipairs({ 'LOC_DIPLO_MODIFIER_TSOD_TALRONDE_HERAGOR_AGENDA_HIGH_SCIENCE', 'LOC_DIPLO_KUDO_LEADER_ANY_REASON_AGENDA_TSOD_TALRONDE_HERAGOR' }) do
-        check(sql:find("'" .. tag .. "'", 1, true) ~= nil, 'the SQL names ' .. tag)
+        has_row(agendas.ModifierArguments, { Value = tag }, 'the SQL names ' .. tag)
     end
     local lines = 0
     for _ in text:gmatch("'LOC_DIPLO_[%u_]+_LEADER_TSOD_TALRONDE_HERAGOR_ANY'") do lines = lines + 1 end
     check_eq(lines, 62, '31 diplomacy lines in two languages')
-    for _, row in ipairs({ { 'AGENDA_TSOD_TALRONDE_HERAGOR', 'HistoricalAgendas' }, { 'TRAIT_AGENDA_TSOD_TALRONDE_HERAGOR', 'AgendaTraits' } }) do
-        check(sql:find("'" .. row[1] .. "'", 1, true) ~= nil, row[2] .. ' row ' .. row[1])
-    end
+    has_row(agendas.HistoricalAgendas, { LeaderType = HERAGOR_LEADER, AgendaType = 'AGENDA_TSOD_TALRONDE_HERAGOR' }, 'HistoricalAgendas row')
+    has_row(agendas.AgendaTraits, { AgendaType = 'AGENDA_TSOD_TALRONDE_HERAGOR', TraitType = 'TRAIT_AGENDA_TSOD_TALRONDE_HERAGOR' }, 'AgendaTraits row')
 end)
 
 test('data: the greeting and the two attitudes towards Gawain are 8 each way and have text', function()
-    local sql, text = read('src/Compat/TsoDTL_Compat_Heragor_Cecil.sql'), read('src/Texts/TsoDTL_Text_Compat_Heragor.sql')
-    check(sql:find("'TSOD_TALRONDE_CECIL_HERAGOR_TO_GAWAIN', 'InitialValue',%s*'8'") ~= nil, 'Heragor to Gawain +8')
-    check(sql:find("'TSOD_TALRONDE_CECIL_GAWAIN_TO_HERAGOR', 'InitialValue',%s*'8'") ~= nil, 'Gawain to Heragor +8')
-    check(sql:find("'TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', 'TSOD_TALRONDE_CECIL_HERAGOR_TO_GAWAIN'", 1, true) ~= nil, 'attached to the Heragor trait')
-    check(sql:find("'TRAIT_LEADER_TSOD_GAWAIN_CECIL',     'TSOD_TALRONDE_CECIL_GAWAIN_TO_HERAGOR'", 1, true) ~= nil, 'and to the Gawain trait')
+    local rows, text = Stub.rows('src/Compat/TsoDTL_Compat_Leaders.sql'), read('src/Texts/TsoDTL_Text_Compat_Heragor.sql')
+    has_row(rows.ModifierArguments, { ModifierId = 'TSOD_TALRONDE_CECIL_HERAGOR_TO_GAWAIN', Name = 'InitialValue', Value = '8' }, 'Heragor to Gawain +8')
+    has_row(rows.ModifierArguments, { ModifierId = 'TSOD_TALRONDE_CECIL_GAWAIN_TO_HERAGOR', Name = 'InitialValue', Value = '8' }, 'Gawain to Heragor +8')
+    has_row(rows.TraitModifiers, { TraitType = 'TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', ModifierId = 'TSOD_TALRONDE_CECIL_HERAGOR_TO_GAWAIN' }, 'attached to the Heragor trait')
+    has_row(rows.TraitModifiers, { TraitType = 'TRAIT_LEADER_TSOD_GAWAIN_CECIL', ModifierId = 'TSOD_TALRONDE_CECIL_GAWAIN_TO_HERAGOR' }, 'and to the Gawain trait')
     for _, tag in ipairs({ 'LOC_TSOD_TALRONDE_GREETING_HERAGOR_GAWAIN', 'LOC_DIPLO_MODIFIER_TSOD_TALRONDE_CECIL_HERAGOR_TO_GAWAIN', 'LOC_DIPLO_MODIFIER_TSOD_TALRONDE_CECIL_GAWAIN_TO_HERAGOR' }) do
         check(text:find("'" .. tag .. "'", 1, true) ~= nil, 'text for ' .. tag)
     end
-    check(not sql:find("'StatementKey'", 1, true), 'not an agenda: no statement key row')
+    check(Stub.find_row(rows.ModifierArguments, { Name = 'StatementKey' }) == nil, 'not an agenda: no statement key row')
 end)
 
 test('log: the helper doubles a percent sign and is the only print in the script', function()

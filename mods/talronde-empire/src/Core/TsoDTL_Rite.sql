@@ -1,295 +1,151 @@
--- Coming-of-Age Ceremony: the national project and its unlock, the monsters and the Boss phases, the Ordeal abilities, the end-game burst, the two historic-moment carriers.
--- Rules (start, blackout, waves, Boss phases, end) are in Scripts/TsoDTL_Rite.lua; every ability below is Inactive.
--- The script grants them, except the Discipline offset, which the policy grants.
--- Parameters (docs/balance-analysis.md section 6): MONSTER_CS_DELTA 0 and BOSS_CS_DELTA 19 over the Warrior's Combat, both in section 3; the unlock tech is in section 2; the rest are in the script.
--- Era steps take their amounts from the official benchmark rows, so no strength number is copied.
+-- Coming-of-Age Ceremony: the national project and its unlock, the monsters and Boss phases, the Ordeal abilities, the end-game burst, moment carriers.
+-- Rules (start, blackout, waves, Boss phases, end) and the other parameters (docs/balance-analysis.md section 6) are in Scripts/TsoDTL_Rite.lua.
+-- Every ability below is Inactive: the script grants them, except the Discipline offset, which the policy grants.
 
--- 1. Types and the ability class tag
+-- 1. The project and its unlock.
 INSERT INTO Types (Type, Kind) VALUES
-    ('PROJECT_TSOD_TALRONDE_COMING_OF_AGE',                                        'KIND_PROJECT'),
-    ('MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT',                                'KIND_MODIFIER'),
-    ('UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN',                                        'KIND_UNIT'),
-    ('UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION',                                    'KIND_UNIT'),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1',                                       'KIND_UNIT'),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2',                                       'KIND_UNIT'),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3',                                       'KIND_UNIT'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL',                                               'KIND_ABILITY'),
-    ('ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET',                                    'KIND_ABILITY'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_WARD',                                          'KIND_ABILITY'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_CLASSICAL',                                 'KIND_ABILITY'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_MEDIEVAL',                                  'KIND_ABILITY'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_RENAISSANCE',                               'KIND_ABILITY'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_INDUSTRIAL',                                'KIND_ABILITY'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_MODERN',                                    'KIND_ABILITY'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_INFORMATION',                               'KIND_ABILITY'),
-    ('BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START',                          'KIND_BUILDING'),
-    ('BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END',                            'KIND_BUILDING'),
-    ('TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START',       'KIND_TRAIT'),
-    ('TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END',         'KIND_TRAIT');
+    ('PROJECT_TSOD_TALRONDE_COMING_OF_AGE',         'KIND_PROJECT'),
+    ('MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT', 'KIND_MODIFIER');
 
--- The tag is shared by the monsters, the Boss phases and their abilities, which lets the script grant the Inactive abilities to those units only.
-INSERT INTO Tags (Tag, Vocabulary) VALUES ('CLASS_TSOD_TALRONDE_ORDEAL', 'ABILITY_CLASS');
-
--- 2. The project and its unlock.
--- No PrereqTech: Projects has no trait column, so a tech there would list the project in every civilization's tech tree. The tech is a requirement on the unlock modifier instead.
--- MaxPlayerInstances 1 makes it a once-per-player national project. Cost has no symbol; it matches the other series national project (the Silver Star Temple refit).
+-- No PrereqTech: Projects has no trait column, so a tech there would list the project in every civilization's tech tree. The unlock modifier requires it.
+-- MaxPlayerInstances 1 makes it a once-per-player national project. Cost matches the other series national project (the Silver Star Temple refit).
 INSERT INTO Projects
     (ProjectType, Name, ShortName, Description, Cost, CostProgressionModel, CostProgressionParam1, AdvisorType, MaxPlayerInstances, UnlocksFromEffect)
 VALUES
-    ('PROJECT_TSOD_TALRONDE_COMING_OF_AGE',
-     'LOC_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_NAME',
-     'LOC_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_SHORT_NAME',
-     'LOC_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_DESCRIPTION',
-     500, 'NO_PROGRESSION_MODEL', 0, 'ADVISOR_CONQUEST', 1, 1);
+    ('PROJECT_TSOD_TALRONDE_COMING_OF_AGE', 'LOC_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_NAME', 'LOC_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_SHORT_NAME',
+     'LOC_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_DESCRIPTION', 500, 'NO_PROGRESSION_MODEL', 0, 'ADVISOR_CONQUEST', 1, 1);
 
--- The type wraps the effect that makes a project available to its owner. Other packages (Heragor's earlier unlock, the Sacred Festival belief) reuse it by type string.
+-- The type makes a project available to its owner. Heragor's earlier unlock and the Sacred Festival belief reuse it by type string.
 INSERT INTO DynamicModifiers (ModifierType, CollectionType, EffectType) VALUES
     ('MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT', 'COLLECTION_OWNER', 'EFFECT_ADD_PLAYER_PROJECT_AVAILABILITY');
-
 INSERT INTO Requirements (RequirementId, RequirementType, Inverse) VALUES
-    ('REQ_TSOD_TALRONDE_NOT_ENYA',                'REQUIREMENT_PLAYER_LEADER_TYPE_MATCHES', 1),
-    ('REQ_TSOD_TALRONDE_COMING_OF_AGE_TECH',      'REQUIREMENT_PLAYER_HAS_TECHNOLOGY',      0);
-
+    ('REQ_TSOD_TALRONDE_NOT_ENYA',           'REQUIREMENT_PLAYER_LEADER_TYPE_MATCHES', 1),
+    ('REQ_TSOD_TALRONDE_COMING_OF_AGE_TECH', 'REQUIREMENT_PLAYER_HAS_TECHNOLOGY',      0);
 INSERT INTO RequirementArguments (RequirementId, Name, Value) VALUES
     ('REQ_TSOD_TALRONDE_NOT_ENYA',           'LeaderType',     'LEADER_TSOD_TALRONDE_ENYA'),
     ('REQ_TSOD_TALRONDE_COMING_OF_AGE_TECH', 'TechnologyType', 'TECH_INDUSTRIALIZATION');
-
--- REQSET_TSOD_TALRONDE_NOT_ENYA is the exclusion other packages combine with their own conditions; the unlock set below is the default gate.
+-- NOT_ENYA is the exclusion other packages combine with their own conditions; the UNLOCK set is the default gate.
 INSERT INTO RequirementSets (RequirementSetId, RequirementSetType) VALUES
-    ('REQSET_TSOD_TALRONDE_NOT_ENYA',                 'REQUIREMENTSET_TEST_ALL'),
-    ('REQSET_TSOD_TALRONDE_COMING_OF_AGE_UNLOCK',     'REQUIREMENTSET_TEST_ALL');
-
+    ('REQSET_TSOD_TALRONDE_NOT_ENYA',             'REQUIREMENTSET_TEST_ALL'),
+    ('REQSET_TSOD_TALRONDE_COMING_OF_AGE_UNLOCK', 'REQUIREMENTSET_TEST_ALL');
 INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
     ('REQSET_TSOD_TALRONDE_NOT_ENYA',             'REQ_TSOD_TALRONDE_NOT_ENYA'),
     ('REQSET_TSOD_TALRONDE_COMING_OF_AGE_UNLOCK', 'REQ_TSOD_TALRONDE_NOT_ENYA'),
     ('REQSET_TSOD_TALRONDE_COMING_OF_AGE_UNLOCK', 'REQ_TSOD_TALRONDE_COMING_OF_AGE_TECH');
-
 INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
     ('TSOD_TALRONDE_COMING_OF_AGE_ALLOW', 'MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT', 'REQSET_TSOD_TALRONDE_COMING_OF_AGE_UNLOCK');
+INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES ('TSOD_TALRONDE_COMING_OF_AGE_ALLOW', 'ProjectType', 'PROJECT_TSOD_TALRONDE_COMING_OF_AGE');
+INSERT INTO TraitModifiers (TraitType, ModifierId) VALUES ('TRAIT_CIVILIZATION_TSOD_TALRONDE', 'TSOD_TALRONDE_COMING_OF_AGE_ALLOW');
 
-INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
-    ('TSOD_TALRONDE_COMING_OF_AGE_ALLOW', 'ProjectType', 'PROJECT_TSOD_TALRONDE_COMING_OF_AGE');
+-- 2. The two monster types and three Boss phases: not trainable, no experience, cannot capture cities (a lost fight freezes the nation, it does not
+-- end the game). Cost, moves, sight and base Combat are the Warrior's; the era steps of section 3 raise Combat to the era benchmark.
+CREATE TEMPORARY TABLE TsoDTL_RiteUnits (UnitType TEXT);
+INSERT INTO TsoDTL_RiteUnits VALUES
+    ('UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN'), ('UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION'),
+    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1'), ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2'), ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3');
 
-INSERT INTO TraitModifiers (TraitType, ModifierId) VALUES
-    ('TRAIT_CIVILIZATION_TSOD_TALRONDE', 'TSOD_TALRONDE_COMING_OF_AGE_ALLOW');
-
--- 3. Units: two monster types and three Boss phases. Not trainable, no experience, cannot capture cities (a lost fight freezes the nation, it does not end the game).
--- Combat is the Warrior's plus the delta (MONSTER_CS_DELTA 0, BOSS_CS_DELTA 19); moves, sight and cost are the Warrior's too. The era steps in section 4 raise it to the era benchmark.
+INSERT INTO Types (Type, Kind) SELECT UnitType, 'KIND_UNIT' FROM TsoDTL_RiteUnits;
 INSERT INTO Units
     (UnitType, Name, Description, Cost, Maintenance, BaseMoves, BaseSightRange, ZoneOfControl, CanCapture, Domain, Combat, FormationClass,
      PromotionClass, AdvisorType, PrereqTech, CanTrain, MustPurchase, PurchaseYield)
-SELECT u.UnitType, u.Name, u.Description, w.Cost, 0, w.BaseMoves, w.BaseSightRange, 1, 0, 'DOMAIN_LAND',
-       CASE u.Tier WHEN 'BOSS' THEN w.Combat + 19 ELSE w.Combat + 0 END,
+SELECT u.UnitType, 'LOC_' || u.UnitType || '_NAME', 'LOC_' || u.UnitType || '_DESCRIPTION', w.Cost, 0, w.BaseMoves, w.BaseSightRange, 1, 0, 'DOMAIN_LAND',
+       -- docs/balance-analysis.md section 6: BOSS_CS_DELTA = 19, MONSTER_CS_DELTA = 0
+       w.Combat + CASE WHEN u.UnitType GLOB '*_DERANGED_DRAGON_*' THEN 19 ELSE 0 END,
        'FORMATION_CLASS_LAND_COMBAT', NULL, 'ADVISOR_CONQUEST', NULL, 0, 0, 'YIELD_GOLD'
-FROM (
-    SELECT 'UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN' AS UnitType, 'LOC_UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN_NAME' AS Name,
-           'LOC_UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN_DESCRIPTION' AS Description, 'MONSTER' AS Tier
-    UNION ALL SELECT 'UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION', 'LOC_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_NAME',
-           'LOC_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_DESCRIPTION', 'MONSTER'
-    UNION ALL SELECT 'UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1', 'LOC_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1_NAME',
-           'LOC_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1_DESCRIPTION', 'BOSS'
-    UNION ALL SELECT 'UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2', 'LOC_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2_NAME',
-           'LOC_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2_DESCRIPTION', 'BOSS'
-    UNION ALL SELECT 'UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3', 'LOC_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3_NAME',
-           'LOC_UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3_DESCRIPTION', 'BOSS'
-) AS u
-JOIN Units AS w ON w.UnitType = 'UNIT_WARRIOR';
+FROM TsoDTL_RiteUnits AS u JOIN Units AS w ON w.UnitType = 'UNIT_WARRIOR' ORDER BY u.rowid;
+INSERT INTO Units_XP2 (UnitType, CanEarnExperience, CanFormMilitaryFormation) SELECT UnitType, 0, 0 FROM TsoDTL_RiteUnits ORDER BY rowid;
+INSERT INTO UnitAiInfos (UnitType, AiType)
+WITH Roles(AiType) AS (VALUES ('UNITAI_COMBAT'), ('UNITTYPE_LAND_COMBAT'), ('UNITTYPE_MELEE'))
+SELECT u.UnitType, AiType FROM TsoDTL_RiteUnits AS u, Roles ORDER BY u.rowid, AiType;
 
-INSERT INTO Units_XP2 (UnitType, CanEarnExperience, CanFormMilitaryFormation) VALUES
-    ('UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN',     0, 0),
-    ('UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION', 0, 0),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1',    0, 0),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2',    0, 0),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3',    0, 0);
+-- The tag is shared by the monsters, the Boss phases and their abilities, which lets the script grant the Inactive abilities to those units only.
+INSERT INTO Tags (Tag, Vocabulary) VALUES ('CLASS_TSOD_TALRONDE_ORDEAL', 'ABILITY_CLASS');
+INSERT INTO TypeTags (Type, Tag)
+SELECT UnitType, 'CLASS_MELEE' FROM TsoDTL_RiteUnits UNION ALL SELECT UnitType, 'CLASS_TSOD_TALRONDE_ORDEAL' FROM TsoDTL_RiteUnits;
+DROP TABLE TsoDTL_RiteUnits;
 
-INSERT INTO UnitAiInfos (UnitType, AiType) VALUES
-    ('UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN',     'UNITAI_COMBAT'),
-    ('UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN',     'UNITTYPE_LAND_COMBAT'),
-    ('UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN',     'UNITTYPE_MELEE'),
-    ('UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION', 'UNITAI_COMBAT'),
-    ('UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION', 'UNITTYPE_LAND_COMBAT'),
-    ('UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION', 'UNITTYPE_MELEE'),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1',    'UNITAI_COMBAT'),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1',    'UNITTYPE_LAND_COMBAT'),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1',    'UNITTYPE_MELEE'),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2',    'UNITAI_COMBAT'),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2',    'UNITTYPE_LAND_COMBAT'),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2',    'UNITTYPE_MELEE'),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3',    'UNITAI_COMBAT'),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3',    'UNITTYPE_LAND_COMBAT'),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3',    'UNITTYPE_MELEE');
-
-INSERT INTO TypeTags (Type, Tag) VALUES
-    ('UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN',     'CLASS_MELEE'),
-    ('UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN',     'CLASS_TSOD_TALRONDE_ORDEAL'),
-    ('UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION', 'CLASS_MELEE'),
-    ('UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION', 'CLASS_TSOD_TALRONDE_ORDEAL'),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1',    'CLASS_MELEE'),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1',    'CLASS_TSOD_TALRONDE_ORDEAL'),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2',    'CLASS_MELEE'),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2',    'CLASS_TSOD_TALRONDE_ORDEAL'),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3',    'CLASS_MELEE'),
-    ('UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3',    'CLASS_TSOD_TALRONDE_ORDEAL'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL',                 'CLASS_TSOD_TALRONDE_ORDEAL'),
-    ('ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET',      'CLASS_ALL_COMBAT_UNITS'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_WARD',            'CLASS_RELIGIOUS_SPREAD'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_CLASSICAL',   'CLASS_TSOD_TALRONDE_ORDEAL'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_MEDIEVAL',    'CLASS_TSOD_TALRONDE_ORDEAL'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_RENAISSANCE', 'CLASS_TSOD_TALRONDE_ORDEAL'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_INDUSTRIAL',  'CLASS_TSOD_TALRONDE_ORDEAL'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_MODERN',      'CLASS_TSOD_TALRONDE_ORDEAL'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_INFORMATION', 'CLASS_TSOD_TALRONDE_ORDEAL');
-
--- 4. Abilities.
+-- 3. Abilities.
 -- ORDEAL marks a unit as a monster or a Boss phase: the script reads it to recognise a unit another player took over, and its text lists the immunities.
 -- ORDEAL_WARD stops Heathen Conversion; the script grants it to an apostle while one stands beside a monster of a running ceremony.
-INSERT INTO UnitAbilities (UnitAbilityType, Name, Description, Inactive) VALUES
-    ('ABILITY_TSOD_TALRONDE_ORDEAL',            'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_NAME',            'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_DESCRIPTION',            1),
-    ('ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET', 'LOC_ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET_NAME', 'LOC_ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET_DESCRIPTION', 1),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_WARD',       'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_WARD_NAME',       'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_WARD_DESCRIPTION',       1);
+CREATE TEMPORARY TABLE TsoDTL_RiteAbilities (AbilityType TEXT, Tag TEXT);
+INSERT INTO TsoDTL_RiteAbilities VALUES
+    ('ABILITY_TSOD_TALRONDE_ORDEAL',            'CLASS_TSOD_TALRONDE_ORDEAL'),
+    ('ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET', 'CLASS_ALL_COMBAT_UNITS'),
+    ('ABILITY_TSOD_TALRONDE_ORDEAL_WARD',       'CLASS_RELIGIOUS_SPREAD');
+INSERT INTO Types (Type, Kind) SELECT AbilityType, 'KIND_ABILITY' FROM TsoDTL_RiteAbilities;
+INSERT INTO TypeTags (Type, Tag) SELECT AbilityType, Tag FROM TsoDTL_RiteAbilities;
+INSERT INTO UnitAbilities (UnitAbilityType, Name, Description, Inactive)
+SELECT AbilityType, 'LOC_' || AbilityType || '_NAME', 'LOC_' || AbilityType || '_DESCRIPTION', 1 FROM TsoDTL_RiteAbilities ORDER BY rowid;
+DROP TABLE TsoDTL_RiteAbilities;
 
 -- Immunity to the Discipline policy sits on the holder's side: the policy grants its combat units an ability that takes back the policy's own bonus
 -- (the official amount, negated) against a barbarian Ordeal unit only.
 INSERT INTO Requirements (RequirementId, RequirementType) VALUES
     ('REQ_TSOD_TALRONDE_OPPONENT_IS_ORDEAL',    'REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES'),
     ('REQ_TSOD_TALRONDE_OPPONENT_IS_BARBARIAN', 'REQUIREMENT_OPPONENT_IS_BARBARIAN');
-
-INSERT INTO RequirementArguments (RequirementId, Name, Value) VALUES
-    ('REQ_TSOD_TALRONDE_OPPONENT_IS_ORDEAL', 'Tag', 'CLASS_TSOD_TALRONDE_ORDEAL');
-
-INSERT INTO RequirementSets (RequirementSetId, RequirementSetType) VALUES
-    ('REQSET_TSOD_TALRONDE_BARBARIAN_ORDEAL_OPPONENT', 'REQUIREMENTSET_TEST_ALL');
-
+INSERT INTO RequirementArguments (RequirementId, Name, Value) VALUES ('REQ_TSOD_TALRONDE_OPPONENT_IS_ORDEAL', 'Tag', 'CLASS_TSOD_TALRONDE_ORDEAL');
+INSERT INTO RequirementSets (RequirementSetId, RequirementSetType) VALUES ('REQSET_TSOD_TALRONDE_BARBARIAN_ORDEAL_OPPONENT', 'REQUIREMENTSET_TEST_ALL');
 INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
     ('REQSET_TSOD_TALRONDE_BARBARIAN_ORDEAL_OPPONENT', 'REQ_TSOD_TALRONDE_OPPONENT_IS_ORDEAL'),
     ('REQSET_TSOD_TALRONDE_BARBARIAN_ORDEAL_OPPONENT', 'REQ_TSOD_TALRONDE_OPPONENT_IS_BARBARIAN');
-
 INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
-    ('TSOD_TALRONDE_DISCIPLINE_GRANT_OFFSET',    'MODIFIER_PLAYER_UNITS_GRANT_ABILITY',              NULL),
-    ('TSOD_TALRONDE_DISCIPLINE_OFFSET_STRENGTH', 'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',             'REQSET_TSOD_TALRONDE_BARBARIAN_ORDEAL_OPPONENT'),
-    ('TSOD_TALRONDE_ORDEAL_WARD_NO_CONVERSION',  'MODIFIER_PLAYER_UNIT_ADJUST_CONVERTS_BARBARIANS',  NULL);
-
+    ('TSOD_TALRONDE_DISCIPLINE_GRANT_OFFSET',    'MODIFIER_PLAYER_UNITS_GRANT_ABILITY',             NULL),
+    ('TSOD_TALRONDE_DISCIPLINE_OFFSET_STRENGTH', 'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',            'REQSET_TSOD_TALRONDE_BARBARIAN_ORDEAL_OPPONENT'),
+    ('TSOD_TALRONDE_ORDEAL_WARD_NO_CONVERSION',  'MODIFIER_PLAYER_UNIT_ADJUST_CONVERTS_BARBARIANS', NULL);
 INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('TSOD_TALRONDE_DISCIPLINE_GRANT_OFFSET',   'AbilityType', 'ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET'),
     ('TSOD_TALRONDE_ORDEAL_WARD_NO_CONVERSION', 'Converts',    '0');
-
 INSERT INTO ModifierArguments (ModifierId, Name, Value)
-SELECT 'TSOD_TALRONDE_DISCIPLINE_OFFSET_STRENGTH', 'Amount', -Value
-FROM ModifierArguments WHERE ModifierId = 'DISCIPLINE_BARBARIANCOMBAT' AND Name = 'Amount';
-
-INSERT INTO PolicyModifiers (PolicyType, ModifierId) VALUES
-    ('POLICY_DISCIPLINE', 'TSOD_TALRONDE_DISCIPLINE_GRANT_OFFSET');
-
+SELECT 'TSOD_TALRONDE_DISCIPLINE_OFFSET_STRENGTH', Name, -Value FROM ModifierArguments WHERE ModifierId = 'DISCIPLINE_BARBARIANCOMBAT' AND Name = 'Amount';
+INSERT INTO ModifierStrings (ModifierId, Context, Text) VALUES
+    ('TSOD_TALRONDE_DISCIPLINE_OFFSET_STRENGTH', 'Preview', 'LOC_ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET_PREVIEW');
+INSERT INTO PolicyModifiers (PolicyType, ModifierId) VALUES ('POLICY_DISCIPLINE', 'TSOD_TALRONDE_DISCIPLINE_GRANT_OFFSET');
 INSERT INTO UnitAbilityModifiers (UnitAbilityType, ModifierId) VALUES
     ('ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET', 'TSOD_TALRONDE_DISCIPLINE_OFFSET_STRENGTH'),
     ('ABILITY_TSOD_TALRONDE_ORDEAL_WARD',       'TSOD_TALRONDE_ORDEAL_WARD_NO_CONVERSION');
 
-INSERT INTO ModifierStrings (ModifierId, Context, Text) VALUES
-    ('TSOD_TALRONDE_DISCIPLINE_OFFSET_STRENGTH', 'Preview', 'LOC_ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET_PREVIEW');
-
--- Era steps (docs/impl-plan.md section 2.7): strength = the benchmark melee unit's Combat + the delta. Each step adds the gap between two benchmark rows,
--- so the active steps sum to benchmark(era) - Warrior. Atomic and Future have no benchmark and add no step.
--- Benchmarks: Classical Swordsman, Medieval Man-at-Arms, Renaissance Musketman, Industrial Line Infantry, Modern Infantry, Information Mechanized Infantry.
-INSERT INTO UnitAbilities (UnitAbilityType, Name, Description, Inactive) VALUES
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_CLASSICAL',   NULL, NULL, 1),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_MEDIEVAL',    NULL, NULL, 1),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_RENAISSANCE', NULL, NULL, 1),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_INDUSTRIAL',  NULL, NULL, 1),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_MODERN',      NULL, NULL, 1),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_INFORMATION', NULL, NULL, 1);
-
-INSERT INTO Modifiers (ModifierId, ModifierType) VALUES
-    ('TSOD_TALRONDE_ORDEAL_ERA_CLASSICAL_STRENGTH',   'MODIFIER_UNIT_ADJUST_BASE_COMBAT_STRENGTH'),
-    ('TSOD_TALRONDE_ORDEAL_ERA_MEDIEVAL_STRENGTH',    'MODIFIER_UNIT_ADJUST_BASE_COMBAT_STRENGTH'),
-    ('TSOD_TALRONDE_ORDEAL_ERA_RENAISSANCE_STRENGTH', 'MODIFIER_UNIT_ADJUST_BASE_COMBAT_STRENGTH'),
-    ('TSOD_TALRONDE_ORDEAL_ERA_INDUSTRIAL_STRENGTH',  'MODIFIER_UNIT_ADJUST_BASE_COMBAT_STRENGTH'),
-    ('TSOD_TALRONDE_ORDEAL_ERA_MODERN_STRENGTH',      'MODIFIER_UNIT_ADJUST_BASE_COMBAT_STRENGTH'),
-    ('TSOD_TALRONDE_ORDEAL_ERA_INFORMATION_STRENGTH', 'MODIFIER_UNIT_ADJUST_BASE_COMBAT_STRENGTH');
-
+-- Era steps ABILITY_TSOD_TALRONDE_ORDEAL_ERA_<Era>: copies of the Dragon's (TsoDTL_Dragon.sql, loaded before this file), so both follow the same benchmark
+-- units.
+INSERT INTO Types (Type, Kind) SELECT replace(Type, '_DRAGON_', '_ORDEAL_'), Kind FROM Types WHERE Type GLOB 'ABILITY_TSOD_TALRONDE_DRAGON_ERA_*';
+INSERT INTO TypeTags (Type, Tag)
+SELECT replace(Type, '_DRAGON_', '_ORDEAL_'), 'CLASS_TSOD_TALRONDE_ORDEAL' FROM TypeTags WHERE Type GLOB 'ABILITY_TSOD_TALRONDE_DRAGON_ERA_*';
+INSERT INTO UnitAbilities (UnitAbilityType, Inactive)
+SELECT replace(UnitAbilityType, '_DRAGON_', '_ORDEAL_'), Inactive FROM UnitAbilities
+WHERE UnitAbilityType GLOB 'ABILITY_TSOD_TALRONDE_DRAGON_ERA_*' ORDER BY rowid;
+INSERT INTO UnitAbilityModifiers (UnitAbilityType, ModifierId)
+SELECT replace(UnitAbilityType, '_DRAGON_', '_ORDEAL_'), replace(ModifierId, '_DRAGON_', '_ORDEAL_') FROM UnitAbilityModifiers
+WHERE UnitAbilityType GLOB 'ABILITY_TSOD_TALRONDE_DRAGON_ERA_*';
+INSERT INTO Modifiers (ModifierId, ModifierType)
+SELECT replace(ModifierId, '_DRAGON_', '_ORDEAL_'), ModifierType FROM Modifiers WHERE ModifierId GLOB 'TSOD_TALRONDE_DRAGON_ERA_*';
 INSERT INTO ModifierArguments (ModifierId, Name, Value)
-SELECT step.ModifierId, 'Amount', hi.Combat - lo.Combat
-FROM (
-    SELECT 'TSOD_TALRONDE_ORDEAL_ERA_CLASSICAL_STRENGTH'   AS ModifierId, 'UNIT_WARRIOR'         AS PrevUnit, 'UNIT_SWORDSMAN'            AS NextUnit
-    UNION ALL SELECT 'TSOD_TALRONDE_ORDEAL_ERA_MEDIEVAL_STRENGTH',    'UNIT_SWORDSMAN',      'UNIT_MAN_AT_ARMS'
-    UNION ALL SELECT 'TSOD_TALRONDE_ORDEAL_ERA_RENAISSANCE_STRENGTH', 'UNIT_MAN_AT_ARMS',    'UNIT_MUSKETMAN'
-    UNION ALL SELECT 'TSOD_TALRONDE_ORDEAL_ERA_INDUSTRIAL_STRENGTH',  'UNIT_MUSKETMAN',      'UNIT_LINE_INFANTRY'
-    UNION ALL SELECT 'TSOD_TALRONDE_ORDEAL_ERA_MODERN_STRENGTH',      'UNIT_LINE_INFANTRY',  'UNIT_INFANTRY'
-    UNION ALL SELECT 'TSOD_TALRONDE_ORDEAL_ERA_INFORMATION_STRENGTH', 'UNIT_INFANTRY',       'UNIT_MECHANIZED_INFANTRY'
-) AS step
-JOIN Units AS lo ON lo.UnitType = step.PrevUnit
-JOIN Units AS hi ON hi.UnitType = step.NextUnit;
+SELECT replace(ModifierId, '_DRAGON_', '_ORDEAL_'), Name, Value FROM ModifierArguments WHERE ModifierId GLOB 'TSOD_TALRONDE_DRAGON_ERA_*';
 
-INSERT INTO UnitAbilityModifiers (UnitAbilityType, ModifierId) VALUES
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_CLASSICAL',   'TSOD_TALRONDE_ORDEAL_ERA_CLASSICAL_STRENGTH'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_MEDIEVAL',    'TSOD_TALRONDE_ORDEAL_ERA_MEDIEVAL_STRENGTH'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_RENAISSANCE', 'TSOD_TALRONDE_ORDEAL_ERA_RENAISSANCE_STRENGTH'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_INDUSTRIAL',  'TSOD_TALRONDE_ORDEAL_ERA_INDUSTRIAL_STRENGTH'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_MODERN',      'TSOD_TALRONDE_ORDEAL_ERA_MODERN_STRENGTH'),
-    ('ABILITY_TSOD_TALRONDE_ORDEAL_ERA_INFORMATION', 'TSOD_TALRONDE_ORDEAL_ERA_INFORMATION_STRENGTH');
+-- 4. End-game burst: a permanent percentage of production and science in every city, sized by the sacrifice. The script attaches the bit modifiers
+-- TSOD_TALRONDE_AWAKENING_<yield>_<percent> that add up to it (up to 127), each once and behind a property guard: a modifier cannot be detached.
+CREATE TEMPORARY TABLE TsoDTL_RiteBurst (ModifierId TEXT, YieldType TEXT, Amount INTEGER);
+INSERT INTO TsoDTL_RiteBurst
+WITH Yields(Yield) AS (VALUES ('PRODUCTION'), ('SCIENCE')), Bits(Amount) AS (VALUES (1), (2), (4), (8), (16), (32), (64))
+SELECT 'TSOD_TALRONDE_AWAKENING_' || Yield || '_' || Amount, 'YIELD_' || Yield, Amount FROM Yields, Bits;
+INSERT INTO Modifiers (ModifierId, ModifierType) SELECT ModifierId, 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER' FROM TsoDTL_RiteBurst;
+INSERT INTO ModifierArguments (ModifierId, Name, Value)
+SELECT ModifierId, 'YieldType', YieldType FROM TsoDTL_RiteBurst UNION ALL SELECT ModifierId, 'Amount', Amount FROM TsoDTL_RiteBurst;
+DROP TABLE TsoDTL_RiteBurst;
 
--- 5. End-game burst (TSOD_TALRONDE_AWAKENING_*): a permanent percentage of production and science in every city.
--- The size depends on the sacrifice, so the script attaches the bit modifiers that add up to it: 1, 2, 4, 8, 16, 32 and 64 percent for each yield (up to 127).
--- A modifier cannot be detached, so the script attaches each once, behind a property guard.
-INSERT INTO Modifiers (ModifierId, ModifierType) VALUES
-    ('TSOD_TALRONDE_AWAKENING_PRODUCTION_1',  'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER'),
-    ('TSOD_TALRONDE_AWAKENING_PRODUCTION_2',  'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER'),
-    ('TSOD_TALRONDE_AWAKENING_PRODUCTION_4',  'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER'),
-    ('TSOD_TALRONDE_AWAKENING_PRODUCTION_8',  'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER'),
-    ('TSOD_TALRONDE_AWAKENING_PRODUCTION_16', 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER'),
-    ('TSOD_TALRONDE_AWAKENING_PRODUCTION_32', 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER'),
-    ('TSOD_TALRONDE_AWAKENING_PRODUCTION_64', 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER'),
-    ('TSOD_TALRONDE_AWAKENING_SCIENCE_1',     'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER'),
-    ('TSOD_TALRONDE_AWAKENING_SCIENCE_2',     'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER'),
-    ('TSOD_TALRONDE_AWAKENING_SCIENCE_4',     'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER'),
-    ('TSOD_TALRONDE_AWAKENING_SCIENCE_8',     'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER'),
-    ('TSOD_TALRONDE_AWAKENING_SCIENCE_16',    'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER'),
-    ('TSOD_TALRONDE_AWAKENING_SCIENCE_32',    'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER'),
-    ('TSOD_TALRONDE_AWAKENING_SCIENCE_64',    'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER');
-
-INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
-    ('TSOD_TALRONDE_AWAKENING_PRODUCTION_1',  'YieldType', 'YIELD_PRODUCTION'), ('TSOD_TALRONDE_AWAKENING_PRODUCTION_1',  'Amount', '1'),
-    ('TSOD_TALRONDE_AWAKENING_PRODUCTION_2',  'YieldType', 'YIELD_PRODUCTION'), ('TSOD_TALRONDE_AWAKENING_PRODUCTION_2',  'Amount', '2'),
-    ('TSOD_TALRONDE_AWAKENING_PRODUCTION_4',  'YieldType', 'YIELD_PRODUCTION'), ('TSOD_TALRONDE_AWAKENING_PRODUCTION_4',  'Amount', '4'),
-    ('TSOD_TALRONDE_AWAKENING_PRODUCTION_8',  'YieldType', 'YIELD_PRODUCTION'), ('TSOD_TALRONDE_AWAKENING_PRODUCTION_8',  'Amount', '8'),
-    ('TSOD_TALRONDE_AWAKENING_PRODUCTION_16', 'YieldType', 'YIELD_PRODUCTION'), ('TSOD_TALRONDE_AWAKENING_PRODUCTION_16', 'Amount', '16'),
-    ('TSOD_TALRONDE_AWAKENING_PRODUCTION_32', 'YieldType', 'YIELD_PRODUCTION'), ('TSOD_TALRONDE_AWAKENING_PRODUCTION_32', 'Amount', '32'),
-    ('TSOD_TALRONDE_AWAKENING_PRODUCTION_64', 'YieldType', 'YIELD_PRODUCTION'), ('TSOD_TALRONDE_AWAKENING_PRODUCTION_64', 'Amount', '64'),
-    ('TSOD_TALRONDE_AWAKENING_SCIENCE_1',     'YieldType', 'YIELD_SCIENCE'),    ('TSOD_TALRONDE_AWAKENING_SCIENCE_1',     'Amount', '1'),
-    ('TSOD_TALRONDE_AWAKENING_SCIENCE_2',     'YieldType', 'YIELD_SCIENCE'),    ('TSOD_TALRONDE_AWAKENING_SCIENCE_2',     'Amount', '2'),
-    ('TSOD_TALRONDE_AWAKENING_SCIENCE_4',     'YieldType', 'YIELD_SCIENCE'),    ('TSOD_TALRONDE_AWAKENING_SCIENCE_4',     'Amount', '4'),
-    ('TSOD_TALRONDE_AWAKENING_SCIENCE_8',     'YieldType', 'YIELD_SCIENCE'),    ('TSOD_TALRONDE_AWAKENING_SCIENCE_8',     'Amount', '8'),
-    ('TSOD_TALRONDE_AWAKENING_SCIENCE_16',    'YieldType', 'YIELD_SCIENCE'),    ('TSOD_TALRONDE_AWAKENING_SCIENCE_16',    'Amount', '16'),
-    ('TSOD_TALRONDE_AWAKENING_SCIENCE_32',    'YieldType', 'YIELD_SCIENCE'),    ('TSOD_TALRONDE_AWAKENING_SCIENCE_32',    'Amount', '32'),
-    ('TSOD_TALRONDE_AWAKENING_SCIENCE_64',    'YieldType', 'YIELD_SCIENCE'),    ('TSOD_TALRONDE_AWAKENING_SCIENCE_64',    'Amount', '64');
-
--- 6. Historic-moment carriers: the script creates and removes each in the capital, which records the official first-unique-building moment (once per type, so one carrier for each end).
--- Each trait is attached to the civilization, otherwise no moment is recorded. The Quote is the timeline entry's narrative and shows on the carrier's Civilopedia page.
-INSERT INTO Traits (TraitType, Name, Description) VALUES
-    ('TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START',
-     'LOC_TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_NAME',
-     'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_DESCRIPTION'),
-    ('TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END',
-     'LOC_TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_NAME',
-     'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_DESCRIPTION');
-
-INSERT INTO CivilizationTraits (CivilizationType, TraitType) VALUES
-    ('CIVILIZATION_TSOD_TALRONDE', 'TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START'),
-    ('CIVILIZATION_TSOD_TALRONDE', 'TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END');
-
-INSERT INTO Buildings
-    (BuildingType, Name, Description, Quote, Cost, PrereqDistrict, MustPurchase, Maintenance, InternalOnly, TraitType)
-VALUES
-    ('BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START',
-     'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_NAME',
-     'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_DESCRIPTION',
-     'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_QUOTE',
-     1, 'DISTRICT_CITY_CENTER', 1, 0, 1, 'TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START'),
-    ('BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END',
-     'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_NAME',
-     'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_DESCRIPTION',
-     'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_QUOTE',
-     1, 'DISTRICT_CITY_CENTER', 1, 0, 1, 'TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END');
-
-INSERT INTO MomentIllustrations (MomentIllustrationType, MomentDataType, GameDataType, Texture) VALUES
-    ('MOMENT_ILLUSTRATION_UNIQUE_BUILDING', 'MOMENT_DATA_BUILDING', 'BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START', 'MOMENT_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START'),
-    ('MOMENT_ILLUSTRATION_UNIQUE_BUILDING', 'MOMENT_DATA_BUILDING', 'BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END',   'MOMENT_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END');
+-- 5. Historic-moment carriers: the script creates and removes each in the capital, which records the official first-unique-building moment (once per type,
+-- so one carrier for each end). The trait must belong to the civilization, otherwise no moment is recorded. The Quote is the timeline entry's narrative and
+-- shows on the carrier's Civilopedia page.
+CREATE TEMPORARY TABLE TsoDTL_RiteCarriers (Id TEXT);
+INSERT INTO TsoDTL_RiteCarriers VALUES
+    ('BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START'), ('BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END');
+INSERT INTO Types (Type, Kind)
+SELECT Id, 'KIND_BUILDING' FROM TsoDTL_RiteCarriers UNION ALL SELECT 'TRAIT_CIVILIZATION_' || Id, 'KIND_TRAIT' FROM TsoDTL_RiteCarriers;
+INSERT INTO Traits (TraitType, Name, Description)
+SELECT 'TRAIT_CIVILIZATION_' || Id, 'LOC_TRAIT_CIVILIZATION_' || Id || '_NAME', 'LOC_' || Id || '_DESCRIPTION' FROM TsoDTL_RiteCarriers ORDER BY rowid;
+INSERT INTO CivilizationTraits (CivilizationType, TraitType)
+SELECT 'CIVILIZATION_TSOD_TALRONDE', 'TRAIT_CIVILIZATION_' || Id FROM TsoDTL_RiteCarriers ORDER BY rowid;
+INSERT INTO Buildings (BuildingType, Name, Description, Quote, Cost, PrereqDistrict, MustPurchase, Maintenance, InternalOnly, TraitType)
+SELECT Id, 'LOC_' || Id || '_NAME', 'LOC_' || Id || '_DESCRIPTION', 'LOC_' || Id || '_QUOTE', 1, 'DISTRICT_CITY_CENTER', 1, 0, 1, 'TRAIT_CIVILIZATION_' || Id
+FROM TsoDTL_RiteCarriers ORDER BY rowid;
+INSERT INTO MomentIllustrations (MomentIllustrationType, MomentDataType, GameDataType, Texture)
+SELECT 'MOMENT_ILLUSTRATION_UNIQUE_BUILDING', 'MOMENT_DATA_BUILDING', Id, 'MOMENT_' || Id FROM TsoDTL_RiteCarriers ORDER BY rowid;
+DROP TABLE TsoDTL_RiteCarriers;

@@ -10,16 +10,17 @@ local LABEL = '/InGame/DiplomacyActionView/LeaderResponseText'
 local ANDAR, HERAGOR, ENYA = 'LEADER_TSOD_TALRONDE_ANDAR', 'LEADER_TSOD_TALRONDE_HERAGOR', 'LEADER_TSOD_TALRONDE_ENYA'
 local GAWAIN, ROSETTA, BELSETIA = 'LEADER_TSOD_GAWAIN_CECIL', 'LEADER_TSOD_ROSETTA_AUGUSTUS', 'LEADER_TSOD_BELSETIA_MORNINGSTAR'
 
--- The six pairs with a basis in the novel (docs/dialogue-draft.md 4.1), by Compat file.
+local COMPAT = 'src/Compat/TsoDTL_Compat_Leaders.sql'
+-- The six pairs with a basis in the novel (docs/dialogue-draft.md 4.1).
 local EXPECTED = {
-    { file = 'Andar_Cecil',    speaker = ANDAR,   other = GAWAIN,    tag = 'LOC_TSOD_TALRONDE_GREETING_ANDAR_GAWAIN',    text = 'Andar' },
-    { file = 'Andar_Typhon',   speaker = ANDAR,   other = ROSETTA,   tag = 'LOC_TSOD_TALRONDE_GREETING_ANDAR_ROSETTA',   text = 'Andar' },
-    { file = 'Andar_Silver',   speaker = ANDAR,   other = BELSETIA,  tag = 'LOC_TSOD_TALRONDE_GREETING_ANDAR_BELSETIA',  text = 'Andar' },
-    { file = 'Heragor_Cecil',  speaker = HERAGOR, other = GAWAIN,    tag = 'LOC_TSOD_TALRONDE_GREETING_HERAGOR_GAWAIN',  text = 'Heragor' },
-    { file = 'Enya_Cecil',     speaker = ENYA,    other = GAWAIN,    tag = 'LOC_TSOD_TALRONDE_GREETING_ENYA_GAWAIN',     text = 'Enya' },
-    { file = 'Enya_Typhon',    speaker = ENYA,    other = ROSETTA,   tag = 'LOC_TSOD_TALRONDE_GREETING_ENYA_ROSETTA',    text = 'Enya' },
+    { mod = 'CECIL',  speaker = ANDAR,   other = GAWAIN,    tag = 'LOC_TSOD_TALRONDE_GREETING_ANDAR_GAWAIN',    text = 'Andar' },
+    { mod = 'TYPHON', speaker = ANDAR,   other = ROSETTA,   tag = 'LOC_TSOD_TALRONDE_GREETING_ANDAR_ROSETTA',   text = 'Andar' },
+    { mod = 'SILVER', speaker = ANDAR,   other = BELSETIA,  tag = 'LOC_TSOD_TALRONDE_GREETING_ANDAR_BELSETIA',  text = 'Andar' },
+    { mod = 'CECIL',  speaker = HERAGOR, other = GAWAIN,    tag = 'LOC_TSOD_TALRONDE_GREETING_HERAGOR_GAWAIN',  text = 'Heragor' },
+    { mod = 'CECIL',  speaker = ENYA,    other = GAWAIN,    tag = 'LOC_TSOD_TALRONDE_GREETING_ENYA_GAWAIN',     text = 'Enya' },
+    { mod = 'TYPHON', speaker = ENYA,    other = ROSETTA,   tag = 'LOC_TSOD_TALRONDE_GREETING_ENYA_ROSETTA',    text = 'Enya' },
 }
-local OTHER_BY_SUFFIX = { Cecil = GAWAIN, Typhon = ROSETTA, Silver = BELSETIA }
+local OTHER_BY_MOD = { CECIL = GAWAIN, TYPHON = ROSETTA, SILVER = BELSETIA }
 local OPENERS = { 'FIRST_MEET_NEAR_RECIPIENT', 'FIRST_MEET_VISIT_RECIPIENT', 'FIRST_MEET_NEAR_INITIATOR', 'FIRST_MEET_NO_MANS' }
 
 local function read(rel)
@@ -29,20 +30,7 @@ local function read(rel)
     return text
 end
 
-local function compat_path(file) return 'src/Compat/TsoDTL_Compat_' .. file .. '.sql' end
-
--- Every (speaker, other, tag) row an INSERT into the registry writes.
-local function registered_rows(sql)
-    local rows = {}
-    for statement in sql:gmatch('INSERT OR REPLACE INTO ' .. TABLE .. '[^;]*;') do
-        for speaker, other, tag in statement:gmatch("%('([%w_]+)',%s*'([%w_]+)',%s*'([%w_]+)'%)") do
-            table.insert(rows, { speaker = speaker, other = other, tag = tag })
-        end
-    end
-    return rows
-end
-
-test('data: Core creates the registry once, the name carries TALRONDE, and no Compat file creates it', function()
+test('data: Core creates the registry once, the name carries TALRONDE, and the Compat file does not create it', function()
     local core = read('src/Core/TsoDTL_Greeting.sql')
     check(core:find('CREATE TABLE IF NOT EXISTS ' .. TABLE .. ' (', 1, true) ~= nil, 'Core creates the table, idempotently')
     check(TABLE:find('TALRONDE', 1, true) ~= nil, 'the table name carries TALRONDE')
@@ -51,30 +39,31 @@ test('data: Core creates the registry once, the name carries TALRONDE, and no Co
     end
     check(select(2, core:gsub('CREATE TABLE', '')) == 1, 'one table only')
     check(core:find('INSERT', 1, true) == nil, 'Core adds no rows: they belong to the mods that are in use')
-    for _, e in ipairs(EXPECTED) do
-        local sql = read(compat_path(e.file))
-        check(sql:find('CREATE TABLE', 1, true) == nil, e.file .. ' does not create a table')
-        check(sql:find('TsoDTL_GreetingPairs', 1, true) == nil, e.file .. ' has no trace of the old table name')
-    end
+    local compat = read(COMPAT)
+    check(compat:find('CREATE TABLE', 1, true) == nil, 'the Compat file creates temporary tables only')
+    check(compat:find('TsoDTL_GreetingPairs', 1, true) == nil, 'no table of a similar name')
 end)
 
-test('data: each Compat file registers its own leader only, toward the other mod of its suffix, and the six pairs are complete', function()
+test('data: the six pairs are registered, each toward the leader of its mod, and a pair needs that leader in the game', function()
+    local rows = Stub.rows(COMPAT)
     local seen, total = {}, 0
-    for _, e in ipairs(EXPECTED) do
-        local rows = registered_rows(read(compat_path(e.file)))
-        check_eq(#rows, 1, e.file .. ' registers one row')
-        local row = rows[1] or {}
-        check_eq(row.speaker, e.speaker, e.file .. ' speaker')
-        check_eq(row.other, e.other, e.file .. ' other leader')
-        check_eq(row.tag, e.tag, e.file .. ' tag')
-        check_eq(OTHER_BY_SUFFIX[e.file:match('_(%a+)$')], row.other, e.file .. ' other leader matches the mod the file is loaded for')
-        check(e.speaker:find('TALRONDE', 1, true) ~= nil, e.file .. ' speaker is a Talronde leader')
-        check(e.file:sub(1, #e.text) == e.text and e.speaker:sub(-#e.text):lower() == e.text:lower(), e.file .. ' is the speaker\'s own file')
-        check(seen[(row.speaker or '') .. '|' .. (row.other or '')] == nil, e.file .. ' pair is not registered twice')
-        seen[(row.speaker or '') .. '|' .. (row.other or '')] = true
+    for _, row in ipairs(rows[TABLE]) do
+        local pair = row.SpeakerLeader .. '|' .. row.OtherLeader
+        check(row.SpeakerLeader:find('TALRONDE', 1, true) ~= nil, pair .. ': the speaker is a Talronde leader')
+        check(seen[pair] == nil, pair .. ' is not registered twice')
+        seen[pair] = row.TextTag
         total = total + 1
     end
     check_eq(total, 6, 'six pairs')
+    for _, e in ipairs(EXPECTED) do
+        check_eq(seen[e.speaker .. '|' .. e.other], e.tag, e.tag .. ' belongs to its pair')
+        check(e.speaker:sub(-#e.text):lower() == e.text:lower(), e.tag .. ' is in the speaker\'s own text file')
+        check_eq(OTHER_BY_MOD[e.mod], e.other, e.tag .. ' other leader matches the mod')
+        local attitude = 'TSOD_TALRONDE_' .. e.mod .. '_' .. e.tag:match('GREETING_(.+)'):gsub('_', '_TO_')
+        check(Stub.find_row(rows.TraitModifiers, { ModifierId = attitude }) ~= nil, e.tag .. ' has the attitude modifier of the same mod')
+    end
+    check(read(COMPAT):find('DELETE FROM TsoDTL_CompatPairs WHERE OtherLeader NOT IN (SELECT LeaderType FROM Leaders);', 1, true) ~= nil,
+          'a pair whose other leader is not in the game is dropped before any row is written')
     -- The gaps the design leaves empty (dialogue-draft 4.2) have no row.
     check(seen[HERAGOR .. '|' .. ROSETTA] == nil, 'no Heragor to Rosetta row')
     check(seen[HERAGOR .. '|' .. BELSETIA] == nil, 'no Heragor to Belsetia row')
