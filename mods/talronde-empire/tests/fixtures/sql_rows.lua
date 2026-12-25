@@ -24,15 +24,21 @@ return {
     { Type = 'TRAIT_CIVILIZATION_TSOD_TALRONDE', Kind = 'KIND_TRAIT' },
   },
 } },
-['src/Core/TsoDTL_Leader_Andar.sql'] = { adler32 = 3158467197, rows = {
+['src/Core/TsoDTL_Leader_Andar.sql'] = { adler32 = 994374427, rows = {
   CivilizationLeaders = {
     { LeaderType = 'LEADER_TSOD_TALRONDE_ANDAR', CivilizationType = 'CIVILIZATION_TSOD_TALRONDE', CapitalName = 'LOC_CITY_NAME_TSOD_TALRONDE_001' },
+  },
+  DiplomacyInfo = {
+    { Type = 'LEADER_TSOD_TALRONDE_ANDAR', BackgroundImage = 'LEADER_TSOD_TALRONDE_ANDAR_BACKGROUND' },
   },
   LeaderTraits = {
     { LeaderType = 'LEADER_TSOD_TALRONDE_ANDAR', TraitType = 'TRAIT_LEADER_TSOD_TALRONDE_ANDAR' },
   },
   Leaders = {
     { LeaderType = 'LEADER_TSOD_TALRONDE_ANDAR', Name = 'LOC_LEADER_TSOD_TALRONDE_ANDAR_NAME', IsBarbarianLeader = 0, InheritFrom = 'LEADER_DEFAULT', SceneLayers = 0, Sex = 'Male', SameSexPercentage = 0 },
+  },
+  LoadingInfo = {
+    { LeaderType = 'LEADER_TSOD_TALRONDE_ANDAR', ForegroundImage = 'LEADER_TSOD_TALRONDE_ANDAR_LOADING_FOREGROUND', BackgroundImage = 'LEADER_TSOD_TALRONDE_ANDAR_BACKGROUND', LeaderText = 'LOC_LOADING_INFO_LEADER_TSOD_TALRONDE_ANDAR', PlayDawnOfManAudio = 0 },
   },
   Traits = {
     { TraitType = 'TRAIT_LEADER_TSOD_TALRONDE_ANDAR', Name = 'LOC_TRAIT_LEADER_TSOD_TALRONDE_ANDAR_NAME', Description = 'LOC_TRAIT_LEADER_TSOD_TALRONDE_ANDAR_DESCRIPTION', InternalOnly = 0 },
@@ -42,15 +48,21 @@ return {
     { Type = 'TRAIT_LEADER_TSOD_TALRONDE_ANDAR', Kind = 'KIND_TRAIT' },
   },
 } },
-['src/Core/TsoDTL_Leader_Enya.sql'] = { adler32 = 2891931829, rows = {
+['src/Core/TsoDTL_Leader_Enya.sql'] = { adler32 = 4194169434, rows = {
   CivilizationLeaders = {
     { LeaderType = 'LEADER_TSOD_TALRONDE_ENYA', CivilizationType = 'CIVILIZATION_TSOD_TALRONDE', CapitalName = 'LOC_CITY_NAME_TSOD_TALRONDE_001' },
+  },
+  DiplomacyInfo = {
+    { Type = 'LEADER_TSOD_TALRONDE_ENYA', BackgroundImage = 'LEADER_TSOD_TALRONDE_ENYA_BACKGROUND' },
   },
   LeaderTraits = {
     { LeaderType = 'LEADER_TSOD_TALRONDE_ENYA', TraitType = 'TRAIT_LEADER_TSOD_TALRONDE_ENYA' },
   },
   Leaders = {
     { LeaderType = 'LEADER_TSOD_TALRONDE_ENYA', Name = 'LOC_LEADER_TSOD_TALRONDE_ENYA_NAME', IsBarbarianLeader = 0, InheritFrom = 'LEADER_DEFAULT', SceneLayers = 0, Sex = 'Female', SameSexPercentage = 0 },
+  },
+  LoadingInfo = {
+    { LeaderType = 'LEADER_TSOD_TALRONDE_ENYA', ForegroundImage = 'LEADER_TSOD_TALRONDE_ENYA_LOADING_FOREGROUND', BackgroundImage = 'LEADER_TSOD_TALRONDE_ENYA_LOADING_BACKGROUND', LeaderText = 'LOC_LOADING_INFO_LEADER_TSOD_TALRONDE_ENYA', PlayDawnOfManAudio = 0 },
   },
   Traits = {
     { TraitType = 'TRAIT_LEADER_TSOD_TALRONDE_ENYA', Name = 'LOC_TRAIT_LEADER_TSOD_TALRONDE_ENYA_NAME', Description = 'LOC_TRAIT_LEADER_TSOD_TALRONDE_ENYA_DESCRIPTION', InternalOnly = 0 },
@@ -60,15 +72,21 @@ return {
     { Type = 'TRAIT_LEADER_TSOD_TALRONDE_ENYA', Kind = 'KIND_TRAIT' },
   },
 } },
-['src/Core/TsoDTL_Leader_Heragor.sql'] = { adler32 = 3513346483, rows = {
+['src/Core/TsoDTL_Leader_Heragor.sql'] = { adler32 = 1631583773, rows = {
   CivilizationLeaders = {
     { LeaderType = 'LEADER_TSOD_TALRONDE_HERAGOR', CivilizationType = 'CIVILIZATION_TSOD_TALRONDE', CapitalName = 'LOC_CITY_NAME_TSOD_TALRONDE_001' },
+  },
+  DiplomacyInfo = {
+    { Type = 'LEADER_TSOD_TALRONDE_HERAGOR', BackgroundImage = 'LEADER_TSOD_TALRONDE_HERAGOR_BACKGROUND' },
   },
   LeaderTraits = {
     { LeaderType = 'LEADER_TSOD_TALRONDE_HERAGOR', TraitType = 'TRAIT_LEADER_TSOD_TALRONDE_HERAGOR' },
   },
   Leaders = {
     { LeaderType = 'LEADER_TSOD_TALRONDE_HERAGOR', Name = 'LOC_LEADER_TSOD_TALRONDE_HERAGOR_NAME', IsBarbarianLeader = 0, InheritFrom = 'LEADER_DEFAULT', SceneLayers = 0, Sex = 'Male', SameSexPercentage = 0 },
+  },
+  LoadingInfo = {
+    { LeaderType = 'LEADER_TSOD_TALRONDE_HERAGOR', ForegroundImage = 'LEADER_TSOD_TALRONDE_HERAGOR_LOADING_FOREGROUND', BackgroundImage = 'LEADER_TSOD_TALRONDE_HERAGOR_BACKGROUND', LeaderText = 'LOC_LOADING_INFO_LEADER_TSOD_TALRONDE_HERAGOR', PlayDawnOfManAudio = 0 },
   },
   Traits = {
     { TraitType = 'TRAIT_LEADER_TSOD_TALRONDE_HERAGOR', Name = 'LOC_TRAIT_LEADER_TSOD_TALRONDE_HERAGOR_NAME', Description = 'LOC_TRAIT_LEADER_TSOD_TALRONDE_HERAGOR_DESCRIPTION', InternalOnly = 0 },
@@ -1246,19 +1264,31 @@ return {
     { UnitType = 'UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3', ResourceMaintenanceAmount = 0, ResourceCost = 0, TourismBomb = 0, CanEarnExperience = 0, TourismBombPossible = 0, CanFormMilitaryFormation = 0, MajorCivOnly = 0, CanCauseDisasters = 0, CanSacrificeUnits = 0 },
   },
 } },
-['src/Core/TsoDTL_Colors.sql'] = { adler32 = 1232101661, rows = {
+['src/Core/TsoDTL_Colors.sql'] = { adler32 = 1025152729, rows = {
   Colors = {
-    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_ANDAR_PRIMARY', Color = '30,52,88,255' },
-    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_ANDAR_SECONDARY', Color = '214,226,240,255' },
-    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_PRIMARY', Color = '58,70,82,255' },
-    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_SECONDARY', Color = '226,196,110,255' },
+    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_ANDAR_PRIMARY', Color = '28,72,134,255' },
+    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_ANDAR_SECONDARY', Color = '228,238,248,255' },
+    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_ANDAR_ALT1_PRIMARY', Color = '228,238,248,255' },
+    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_ANDAR_ALT1_SECONDARY', Color = '28,72,134,255' },
+    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_ANDAR_ALT2_PRIMARY', Color = '44,102,168,255' },
+    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_ANDAR_ALT2_SECONDARY', Color = '240,246,252,255' },
+    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_PRIMARY', Color = '86,94,104,255' },
+    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_SECONDARY', Color = '236,212,142,255' },
+    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_ALT1_PRIMARY', Color = '236,212,142,255' },
+    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_ALT1_SECONDARY', Color = '66,74,84,255' },
+    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_ALT2_PRIMARY', Color = '54,62,72,255' },
+    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_ALT2_SECONDARY', Color = '232,226,206,255' },
     { Type = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_PRIMARY', Color = '236,242,248,255' },
-    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_SECONDARY', Color = '96,150,196,255' },
+    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_SECONDARY', Color = '74,140,202,255' },
+    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT1_PRIMARY', Color = '74,140,202,255' },
+    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT1_SECONDARY', Color = '236,242,248,255' },
+    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT2_PRIMARY', Color = '42,92,140,255' },
+    { Type = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT2_SECONDARY', Color = '232,242,250,255' },
   },
   PlayerColors = {
-    { Type = 'LEADER_TSOD_TALRONDE_ANDAR', Usage = 'Unique', PrimaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ANDAR_PRIMARY', SecondaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ANDAR_SECONDARY' },
-    { Type = 'LEADER_TSOD_TALRONDE_HERAGOR', Usage = 'Unique', PrimaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_PRIMARY', SecondaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_SECONDARY' },
-    { Type = 'LEADER_TSOD_TALRONDE_ENYA', Usage = 'Unique', PrimaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_PRIMARY', SecondaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_SECONDARY' },
+    { Type = 'LEADER_TSOD_TALRONDE_ANDAR', Usage = 'Unique', PrimaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ANDAR_PRIMARY', SecondaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ANDAR_SECONDARY', Alt1PrimaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ANDAR_ALT1_PRIMARY', Alt1SecondaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ANDAR_ALT1_SECONDARY', Alt2PrimaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ANDAR_ALT2_PRIMARY', Alt2SecondaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ANDAR_ALT2_SECONDARY' },
+    { Type = 'LEADER_TSOD_TALRONDE_HERAGOR', Usage = 'Unique', PrimaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_PRIMARY', SecondaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_SECONDARY', Alt1PrimaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_ALT1_PRIMARY', Alt1SecondaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_ALT1_SECONDARY', Alt2PrimaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_ALT2_PRIMARY', Alt2SecondaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_ALT2_SECONDARY' },
+    { Type = 'LEADER_TSOD_TALRONDE_ENYA', Usage = 'Unique', PrimaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_PRIMARY', SecondaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_SECONDARY', Alt1PrimaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT1_PRIMARY', Alt1SecondaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT1_SECONDARY', Alt2PrimaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT2_PRIMARY', Alt2SecondaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT2_SECONDARY' },
   },
 } },
 ['src/Compat/TsoDTL_Compat_Leaders.sql'] = { adler32 = 1798949351, rows = {

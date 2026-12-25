@@ -46,6 +46,12 @@ def main():
         if not cache:
             continue
         db = shutil.copy2(cache, tmp / (phase + ".sqlite"))
+        if phase == "InGame":
+            # UpdateColors files go into a database of their own, whose PlayerColors (Base/Assets/Database/ColorManager.sql) has the alternate colors
+            with sqlite3.connect(db) as con:
+                for column in ("%s%sColor" % (alt, part) for alt in ("Alt1", "Alt2", "Alt3") for part in ("Primary", "Secondary")):
+                    con.execute("ALTER TABLE PlayerColors ADD COLUMN %s TEXT" % column)
+            con.close()
         for path, added, errors in db_diff.replay_by_file(project, Path(db), PURGE, phase, tags):
             if errors:
                 sys.exit("\n".join("%s:%d %s" % e[:3] for e in errors))
