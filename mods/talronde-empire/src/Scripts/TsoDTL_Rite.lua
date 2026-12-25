@@ -312,7 +312,7 @@ end
 
 local function Beside(unit, others)
     for _, other in ipairs(others) do
-        if Map.GetPlotDistance(unit:GetX(), unit:GetY(), other:GetX(), other:GetY()) <= 1 then return true end
+        if T.Distance(unit, other) <= 1 then return true end
     end
     return false
 end

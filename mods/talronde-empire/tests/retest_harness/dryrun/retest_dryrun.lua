@@ -60,7 +60,7 @@ local SHAPES = {
     ["src/Lib/TsoDTL_Lib.lua"] = { "print('[TsoDTL] ' .. name .. ': '" },      -- the prefix of every script that calls T.Kit(name)
     ["src/Scripts/TsoDTL_Dragon.lua"] = { "T.Kit('Dragon')", "'AI player ' .. playerID .. ' was given unit '", "'), units ' .. (have + 1) .. ' of ' .. cap",
         "' unit ' .. unitID .. ' is now ' .. (target == STATE_DRAGON and 'a dragon' or 'human')", "switch form by player ", "'script loaded'" },
-    ["src/Scripts/TsoDTL_Mithril.lua"] = { "[TsoDTL] Mithril: ", "' opens no branch: Gold '", "' is below the fee ' .. C_BRANCH_OPEN .. ', shares '",
+    ["src/Scripts/TsoDTL_Mithril.lua"] = { "T.Kit('Mithril')", "' opens no branch: Gold '", "' is below the fee ' .. C_BRANCH_OPEN .. ', shares '",
         "' opened a branch in city '", "' of player ' .. ownerID", "' of player ' .. playerID .. ' ordered from ('", "' stands' or ' is gone'", "open branch by player ", "' left the map in turn '",
         "'turn ' .. turn .. ' player ' .. player:GetID() .. ': '", "' branches, fees ' .. milli .. '/' .. FEE_SCALE .. ', paid '", "Log('script loaded')" },
     ["src/Scripts/TsoDTL_Rite.lua"] = { "T.Kit('Rite')", "' starts the ceremony, sacrificed '", "' wave ' .. (wave + 1) .. ': ' .. made .. ' monsters'",

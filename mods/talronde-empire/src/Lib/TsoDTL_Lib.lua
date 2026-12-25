@@ -41,6 +41,25 @@ function T.HasBit(value, bit)
     return math.floor(value / bit) % 2 == 1
 end
 
+-- The members of an engine collection, such as player:GetCities(), as a list.
+function T.List(collection)
+    local list = {}
+    for _, member in collection:Members() do table.insert(list, member) end
+    return list
+end
+
+-- The item with the lowest rank, the first one among equals, nil when there is none.
+-- rank(item) returns a list of numbers, compared from the first on, or nil to pass the item over.
+function T.Lowest(items, rank)
+    local best, bestRank = nil, nil
+    for _, item in ipairs(items) do
+        local itemRank, place = rank(item), 1
+        while itemRank ~= nil and bestRank ~= nil and place < #itemRank and itemRank[place] == bestRank[place] do place = place + 1 end
+        if itemRank ~= nil and (bestRank == nil or itemRank[place] < bestRank[place]) then best, bestRank = item, itemRank end
+    end
+    return best
+end
+
 -- ---------------------------------------------------------------- Properties
 
 -- 0 for a missing object, an unset property or a value that is no number.
@@ -128,6 +147,15 @@ function T.CapitalFirst(player)
     return list
 end
 
+-- The player's cities with a building; none when the building is not in the game.
+function T.CitiesWithBuilding(player, buildingType)
+    local list = {}
+    for _, city in player:GetCities():Members() do
+        if T.Try(false, function() return city:GetBuildings():HasBuilding(GameInfo.Buildings[buildingType].Index) end) then table.insert(list, city) end
+    end
+    return list
+end
+
 -- ---------------------------------------------------------------- Game speed and era
 
 -- CostMultiplier of the game speed, 100 at standard speed.
@@ -192,6 +220,11 @@ end
 -- The plot a unit or a city stands on.
 function T.PlotOf(object)
     return Map.GetPlot(object:GetX(), object:GetY())
+end
+
+-- Plots between two objects with a position: units, cities, districts or plots.
+function T.Distance(object, other)
+    return Map.GetPlotDistance(object:GetX(), object:GetY(), other:GetX(), other:GetY())
 end
 
 -- The plots within radius of x, y, column by column: the same order on every machine.
