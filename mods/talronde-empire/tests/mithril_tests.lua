@@ -14,7 +14,7 @@ local K = {
     HOSTED = 'TSOD_TALRONDE_BRANCH_HOSTED', VAULTS = 'TSOD_TALRONDE_BRANCH_VAULTS', REG = 'TSOD_TALRONDE_BRANCH_REG',
     SUMMARY = 'TSOD_TALRONDE_BRANCH_SUMMARY', UNITS = 'TSOD_TALRONDE_BRANCH_UNITS', COST = 'TSOD_TALRONDE_BRANCH_COST',
     REMAINDER = 'TSOD_TALRONDE_KEEP_REMAINDER', KEEP_TURN = 'TSOD_TALRONDE_KEEP_TURN',
-    ITEM_PLUS = 'TSOD_TALRONDE_KEEP_ITEM_PLUS', CAP_PLUS = 'TSOD_TALRONDE_KEEP_CAP_PLUS', RITE = 'TSOD_TALRONDE_RITE_STATE',
+    ITEM_PLUS = 'TSOD_TALRONDE_KEEP_ITEM_PLUS', RITE = 'TSOD_TALRONDE_RITE_STATE',
     LEDGER_TURN = 'TSOD_TALRONDE_LEDGER_TURN', CITY = 'TSOD_TALRONDE_BRANCH', GW = 'TSOD_TALRONDE_LEDGER_GW',
     RELIC = 'TSOD_TALRONDE_LEDGER_RELIC', ARTIFACT = 'TSOD_TALRONDE_LEDGER_ARTIFACT', COVER = 'TSOD_TALRONDE_ARENA_COVER',
 }
@@ -221,10 +221,10 @@ end
 
 -- ---------------------------------------------------------------- keep fee
 
-test('KeepFee: items worth 1 add up to the ceiling, then stay there', function()
+test('KeepFee: items worth 1 fall into the tiers, with no ceiling', function()
     local W = world()
     local fee = W.Mithril.KeepFee
-    for count, want in pairs({ [0] = 0, [1] = 1, [2] = 2, [3] = 3, [4] = 4, [5] = 4, [9] = 4 }) do
+    for count, want in pairs({ [0] = 0, [1] = 1, [4] = 4, [5] = 4.5, [9] = 6.25 }) do
         check_eq(fee({ gw = count }), want, count .. ' Great Works')
     end
 end)
@@ -236,26 +236,25 @@ test('KeepFee: values are the fixed gold per item and mixed items add by value',
     check_eq(fee({ relic = 1 }), 2, 'one Relic')
     check_eq(fee({ artifact = 1 }), 1, 'one Artifact')
     check_eq(fee({ ww = 1, gw = 1 }), 3, 'a wonder and a Great Work')
-    check_eq(fee({ ww = 1, nw = 1, relic = 1, artifact = 1, gw = 1 }), 4, 'seven gold of items hit the ceiling of 4')
+    check_eq(fee({ ww = 1, nw = 1, relic = 1, artifact = 1, gw = 1 }), 7.5, 'eight gold of items: the fifth weighs half')
 end)
 
-test('KeepFee: items sort high to low and fall into tiers of four that weigh 1, 0.5 and 0.25 (ceiling lifted)', function()
+test('KeepFee: items sort high to low and fall into tiers of four that weigh 1, 0.5 and 0.25', function()
     local fee = world().Mithril.KeepFee
-    check_eq(fee({ gw = 6 }, 0, 10), 5, '4 + 2 x 0.5')
-    check_eq(fee({ gw = 9 }, 0, 10), 6.25, '4 + 4 x 0.5 + 1 x 0.25')
-    check_eq(fee({ gw = 13 }, 0, 10), 7.25, 'the last weight repeats for later tiers')
-    check_eq(fee({ ww = 1, gw = 4 }, 0, 10), 5.5, 'the high item sits in the first tier: 2 + 1 + 1 + 1 + 0.5')
+    check_eq(fee({ gw = 6 }), 5, '4 + 2 x 0.5')
+    check_eq(fee({ gw = 9 }), 6.25, '4 + 4 x 0.5 + 1 x 0.25')
+    check_eq(fee({ gw = 13 }), 7.25, 'the last weight repeats for later tiers')
+    check_eq(fee({ ww = 1, gw = 4 }), 5.5, 'the high item sits in the first tier: 2 + 1 + 1 + 1 + 0.5')
 end)
 
-test('KeepFee: the Andar bonuses add to each item and to the ceiling; nil is 0', function()
+test('KeepFee: the Andar bonus adds to each item; nil is 0', function()
     local fee = world().Mithril.KeepFee
-    check_eq(fee({ gw = 1 }, 0.5, 2), 1.5, 'one item gains 0.5')
-    check_eq(fee({ gw = 4 }, 0.5, 2), 6, 'four items of 1.5 reach the raised ceiling of 6')
-    check_eq(fee({ gw = 5 }, 0.5, 2), 6, 'the fifth item would give 6.75, held at 6')
-    check_eq(fee({ gw = 4 }, nil, nil), 4, 'nil bonuses')
-    check_eq(fee({ gw = 4 }, 0, 0), 4, 'zero bonuses')
-    check_eq(fee({}, 0.5, 2), 0, 'no items, no fee: the bonus is per item')
-    check_eq(fee({ gw = 2 }, 0.5, 0), 3, 'the item bonus alone, ceiling unchanged')
+    check_eq(fee({ gw = 1 }, 1), 2, 'one item gains 1')
+    check_eq(fee({ gw = 4 }, 1), 8, 'four items of 2')
+    check_eq(fee({ gw = 5 }, 1), 9, 'the fifth item of 2 weighs half')
+    check_eq(fee({ gw = 4 }, nil), 4, 'nil bonus')
+    check_eq(fee({ gw = 4 }, 0), 4, 'zero bonus')
+    check_eq(fee({}, 1), 0, 'no items, no fee: the bonus is per item')
 end)
 
 test('KeepFee: a count that is not a plain number is read as none', function()
@@ -600,7 +599,7 @@ test('settle: the branch pays its keep fee once per turn', function()
     check_eq(W.Mithril.OpenBranch(0, 10), 'OK', 'open')
     local before = me.gold
     turn(W, 0, 3)
-    check_eq(me.gold - before, 4, 'two wonders = 4, the ceiling')
+    check_eq(me.gold - before, 4, 'two wonders = 4')
     W.fire('GameEvents.PlayerTurnStarted', 0)
     W.fire('GameEvents.PlayerTurnStarted', 0)
     check_eq(me.gold - before, 4, 'the same turn again pays nothing more')
@@ -611,7 +610,6 @@ end)
 test('settle: fractions wait as thousandths and are paid in whole gold', function()
     local W, me, host, city = standard()
     me:SetProperty(K.ITEM_PLUS, 0.5)
-    me:SetProperty(K.CAP_PLUS, 2)
     city:SetProperty(K.GW, 1)
     turn(W, 0, 2)
     check_eq(W.Mithril.OpenBranch(0, 10), 'OK', 'open')
@@ -1391,7 +1389,7 @@ test('registration: one missing event does not stop the others', function()
     check_eq(#(W.handlers['Events.LoadScreenClose'] or {}), 1, 'LoadScreenClose too')
 end)
 
-local SYMBOLS = { 'G_WW', 'G_NW', 'G_GW', 'G_RELIC', 'G_ARTIFACT', 'CAP_BRANCH', 'TIER_N', 'C_BRANCH_OPEN', 'ARENA_COVER_MODE' }
+local SYMBOLS = { 'G_WW', 'G_NW', 'G_GW', 'G_RELIC', 'G_ARTIFACT', 'TIER_N', 'C_BRANCH_OPEN', 'ARENA_COVER_MODE' }
 
 local function lua_files()
     local files = {}
@@ -1434,24 +1432,14 @@ test('single source: the fallback marker modifier reads the building row and the
     check(W.source:find("'" .. K.COVER .. "'", 1, true) ~= nil, 'the script writes ' .. K.COVER)
 end)
 
-test('single source: each luxury copy has a Types row, an artifact-class row without placement, and both names; the script uses the same name rule', function()
-    local core, text = read('src/Core/TsoDTL_MithrilVault.sql'), read('src/Texts/TsoDTL_Text_MithrilVault.sql')
-    local names, count = {}, 0
-    for name in core:gmatch("%('RESOURCE_TSOD_TALRONDE_COPY_([%u_]+)', 'KIND_RESOURCE'%)") do
-        count = count + 1
-        names[name] = true
-    end
-    check_eq(count, 28, 'copy resources, one per officially placed luxury')
-    for name in pairs(names) do
-        local row = "('RESOURCE_TSOD_TALRONDE_COPY_" .. name .. "', 'LOC_TSOD_TALRONDE_COPY_" .. name .. "_NAME', 'RESOURCECLASS_ARTIFACT', "
-        local happiness = core:match(row:gsub('%p', '%%%0') .. '(%d+), 0, 0%)')
-        check(happiness ~= nil and tonumber(happiness) > 0, name .. ': artifact class, Happiness above 0, Frequency 0, Clumped 0')
-        local tag = "'LOC_TSOD_TALRONDE_COPY_" .. name .. "_NAME'"
-        check(text:find("('zh_Hans_CN', " .. tag, 1, true) ~= nil, name .. ': zh_Hans_CN name')
-        check(text:find("('en_US',      " .. tag, 1, true) ~= nil, name .. ': en_US name')
-    end
-    local _, rows = core:gsub("'RESOURCE_TSOD_TALRONDE_COPY_[%u_]+', 'LOC_TSOD_TALRONDE_COPY_", '')
-    check_eq(rows, 28, 'Resources rows')
+test('single source: the luxury copies are generated from every luxury, artifact class without placement, named by the script rule', function()
+    local core, text = read('src/Core/TsoDTL_Dynamic.sql'), read('src/Texts/TsoDTL_Text_Dynamic.sql')
+    check(core:find("SELECT 'RESOURCE_TSOD_TALRONDE_COPY_' || substr(ResourceType, 10), 'KIND_RESOURCE'", 1, true) ~= nil, 'Types rows')
+    check(core:find("'RESOURCECLASS_ARTIFACT', Happiness, 0, 0", 1, true) ~= nil, 'artifact class, the luxury Happiness, Frequency 0, Clumped 0')
+    local _, sources = core:gsub("FROM Resources WHERE ResourceClassType = 'RESOURCECLASS_LUXURY';", '')
+    check_eq(sources, 2, 'the Types and the Resources rows read every luxury, placed or not')
+    check(text:find("SELECT 'zh_Hans_CN', 'LOC_TSOD_TALRONDE_COPY_'", 1, true) ~= nil, 'zh_Hans_CN names')
+    check(text:find("SELECT 'en_US', 'LOC_TSOD_TALRONDE_COPY_'", 1, true) ~= nil, 'en_US names')
     local W = world()
     check(W.source:find("local COPY_PREFIX = 'RESOURCE_TSOD_TALRONDE_COPY_'", 1, true) ~= nil, 'the script prefix is the SQL prefix')
 end)

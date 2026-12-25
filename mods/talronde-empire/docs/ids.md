@@ -88,12 +88,12 @@
 | 市民名（只用原著层：纯血巨龙 001–008、圣龙公国龙裔 009–015，见 [names.md](names.md) §6） | `LOC_CITIZEN_NAME_TSOD_TALRONDE_001` 至 `_015` | #71 |
 | 欣喜若狂的需求与需求组（Lua 每回合在市中心地块写属性 `TSOD_TALRONDE_ECSTATIC`，修正读该标记；#78 引用） | `REQ_TSOD_TALRONDE_CITY_ECSTATIC`、`REQSET_TSOD_TALRONDE_CITY_ECSTATIC` | #71 |
 | 备用龙卵资源（未建：没有项目需要 `PrereqResource` 门禁；库存真值在玩家属性 `EGGS`，需要时再建） | `RESOURCE_TSOD_TALRONDE_EGG` | #71 |
-| 增长停滞与每人口补粮修正、雪地冻土产出修正（16 条）、对应需求与需求组（仅 #71 内部使用） | `TSOD_TALRONDE_STASIS_*`、`REQ_TSOD_TALRONDE_STASIS_*`、`REQSET_TSOD_TALRONDE_STASIS_*` | #71 |
+| 增长停滞与每人口补粮修正、雪地冻土产出修正（生产力、金币各 1 条）、对应需求与需求组（仅 #71 内部使用；「相邻任意区域」的需求组由 `Core/TsoDTL_Dynamic.sql` 按 `Districts` 生成） | `TSOD_TALRONDE_STASIS_*`、`REQ_TSOD_TALRONDE_STASIS_*`、`REQSET_TSOD_TALRONDE_STASIS_*` | #71 |
 | 认领与自动分配的界面文本、特质名「生命静滞」（英文 Life Suspension） | `LOC_TSOD_TALRONDE_STASIS_NAME`、`LOC_TSOD_TALRONDE_EGG_{CLAIM_NAME,CLAIM_DESCRIPTION,STOCK,HATCH,FAIL_EMPTY,PAUSED,AUTO_NAME,AUTO_ON_DESCRIPTION,AUTO_OFF_DESCRIPTION}`；图标占位 `ICON_TSOD_TALRONDE_EGG_CLAIM`、`ICON_TSOD_TALRONDE_EGG_AUTO`（#80，暂借官方图标） | #71 |
 | 龙使与纯血巨龙：形态能力 `ABILITY_TSOD_TALRONDE_DRAGON_FORM_ENVOY/_DRAGON`、时代战力能力 `ABILITY_TSOD_TALRONDE_DRAGON_ERA_{CLASSICAL,MEDIEVAL,RENAISSANCE,INDUSTRIAL,MODERN,INFORMATION}`、修正 `TSOD_TALRONDE_DRAGON_ENVOY_NO_ATTACK/_ENTER_LANDS`、`_DRAGON_FORM_IGNORE_TERRAIN/_MOVE`、`_DRAGON_ERA_<ERA>_STRENGTH`、`_STIM_STRENGTH`、`_STIM_MOVE`（均 #73 内部）；LOC 族 `LOC_ABILITY_TSOD_TALRONDE_DRAGON_FORM_*`、`LOC_TSOD_TALRONDE_DRAGON_*`、`LOC_TSOD_TALRONDE_STIM_*`；图标占位 `ICON_TSOD_TALRONDE_DRAGON_SWITCH`、`_STIM_INJECT`（#80）；新造英文词 Human Form、Dragon Form、Take Dragon Form、Take Human Form、Inject Enhancer | #73 |
 | 成年礼：项目 `PROJECT_TSOD_TALRONDE_COMING_OF_AGE`（Cost 500，`UnlocksFromEffect`，解锁科技 `TECH_INDUSTRIALIZATION` 在 `Core/TsoDTL_Rite.sql` 一处）、`MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT`、`TSOD_TALRONDE_COMING_OF_AGE_ALLOW`、`REQ_TSOD_TALRONDE_NOT_ENYA`（#76、#78 可复用）、`REQSET_TSOD_TALRONDE_NOT_ENYA`、`REQ_TSOD_TALRONDE_COMING_OF_AGE_TECH`、`REQSET_TSOD_TALRONDE_COMING_OF_AGE_UNLOCK`；单位 `UNIT_TSOD_TALRONDE_{RAMPANT_GUARDIAN,ELEMENTAL_ABERRATION,DERANGED_DRAGON_1,_2,_3}`（`_3` 默认不用）、能力 `ABILITY_TSOD_TALRONDE_ORDEAL`、`_ORDEAL_WARD`（紧邻怪群或 Boss 的使徒不能招降）、`ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET`（`POLICY_DISCIPLINE` 持卡方作战单位对试炼怪物抵消纪律卡加成）、`_ORDEAL_ERA_<CLASSICAL…INFORMATION>`；终局回报位修正 `TSOD_TALRONDE_AWAKENING_{PRODUCTION,SCIENCE}_{1,2,4,8,16,32,64}`；载体 `BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START/_END`（贴图 `MOMENT_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START/_END`）；通知槽 `USER_DEFINED_8`（开始，仅人类）、`USER_DEFINED_9`（完成，仅人类），图标借官方 `ICON_ATLAS_NOTIFICATIONS` 89 与 57（#80）；LOC 族 `LOC_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_*`、`LOC_UNIT_TSOD_TALRONDE_<怪物>_*`、`LOC_ABILITY_TSOD_TALRONDE_ORDEAL_*`、`LOC_ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET_*`、`LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_*`、`LOC_TSOD_TALRONDE_RITE_{START,END}_{SUMMARY,MESSAGE}` | #74 |
 | 成年礼免疫的数据行：纪律卡抵消的需求与需求组、授予与数值修正、使徒不能招降的修正 | `REQ_TSOD_TALRONDE_OPPONENT_IS_ORDEAL`、`REQ_TSOD_TALRONDE_OPPONENT_IS_BARBARIAN`、`REQSET_TSOD_TALRONDE_BARBARIAN_ORDEAL_OPPONENT`、`TSOD_TALRONDE_DISCIPLINE_GRANT_OFFSET`、`TSOD_TALRONDE_DISCIPLINE_OFFSET_STRENGTH`、`TSOD_TALRONDE_ORDEAL_WARD_NO_CONVERSION` | #74 |
-| 分部奢侈品副本：每种奢侈品一个专属资源 `RESOURCE_TSOD_TALRONDE_COPY_<奢侈品名>`（共 28 个，RESOURCECLASS_ARTIFACT，Happiness 4，Frequency 0，不进交易界面又给宜居度；由 `tools/gen_branch_copies.py` 生成 SQL 与文本）、`LOC_TSOD_TALRONDE_COPY_<名>_NAME`；外国拥有但没有副本的奢侈品（CINNAMON、CLOVES、COSMETICS、JEANS、PERFUME、TOYS 与塞西尔 POTION）跳过并写日志 | #72 |
+| 分部奢侈品副本：每种奢侈品（含别的 mod 与伟人、城邦给的）一个专属资源 `RESOURCE_TSOD_TALRONDE_COPY_<资源类型第 10 个字符起>`（RESOURCECLASS_ARTIFACT，Happiness 照原品，Frequency 0，不进交易界面又给宜居度），由 `Core/TsoDTL_Dynamic.sql` 生成；名称 `LOC_TSOD_TALRONDE_COPY_<同上>_NAME` 由 `Texts/TsoDTL_Text_Dynamic.sql` 按每个奢侈品名称生成「<原名>（分部副本）」 | #72 |
 | 秘银分部：额外命令参数 `CityOwner`（SYNC_LEDGER）、事件 `TSOD_TALRONDE_ADD_BRANCH_UNIT`（运行时追加商人白名单，#73 并入用）、邻接 `TSOD_TALRONDE_VAULT_ENTERTAINMENT_GOLD`、`_VAULT_WATER_PARK_GOLD`、竞技场标记备选 `REQ_/REQSET_TSOD_TALRONDE_ARENA_COVERED`、`TSOD_TALRONDE_ARENA_COVER_AMENITY`（`ARENA_COVER_MODE=false` 时休眠）、历史时刻 `MOMENT_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT`、`MOMENT_BUILDING_TSOD_TALRONDE_EXTREME_ARENA`、界面 `TsoDTL_IG_UI_BranchActions`、`TsoDTL_IG_UI_Ledger`；英文名「Mithril Ledger」（秘银总账，自拟待定） | #72 |
 | 认领龙卵（城市按钮）与自动分配开关 | 命令 `TSOD_TALRONDE_CLAIM_EGG`、`TSOD_TALRONDE_SET_AUTO_CLAIM` | #71 |
 
@@ -106,7 +106,7 @@
 | 特色建筑（替代竞技场 `BUILDING_ARENA`；辐射型） | `BUILDING_TSOD_TALRONDE_EXTREME_ARENA` | #72 |
 | 建筑特性 | `TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_EXTREME_ARENA` | #72 |
 | 相邻加成（秘银宝库与娱乐中心） | `TSOD_TALRONDE_VAULT_*`（`YieldChangeId`） | #72 |
-| 极限竞技场的辐射与宜居度增强（半径符号 R_ARENA；实现候选 `Buildings.RegionalRange` 或 Lua 属性标记，见 master-plan §5.2） | 修正族 `TSOD_TALRONDE_ARENA_*`；走属性标记时用地块属性 `TSOD_TALRONDE_ARENA_COVER` | #72 |
+| 极限竞技场的辐射与宜居度增强（半径符号 R_ARENA；实现候选 `Buildings.RegionalRange` 或 Lua 属性标记，见 master-plan §5.2） | 修正族 `TSOD_TALRONDE_ARENA_*`（含雪地冻土文化相邻 `TSOD_TALRONDE_ARENA_CULTURE_{SNOW,SNOW_HILLS,TUNDRA,TUNDRA_HILLS}`、说明 `LOC_TSOD_TALRONDE_ARENA_ADJACENCY_CULTURE`）；走属性标记时用地块属性 `TSOD_TALRONDE_ARENA_COVER` | #72 |
 | 备用份额资源（`RESOURCECLASS_ARTIFACT`，只在需要 `PrereqResource` 门禁时建行；份额真值在玩家属性 `BRANCH_SHARES`） | `RESOURCE_TSOD_TALRONDE_BRANCH_SHARE` | #72 |
 | 开设秘银分部（单位按钮） | 命令 `TSOD_TALRONDE_OPEN_BRANCH` | #72 |
 | 首建历史时刻（`MomentIllustrations` 行，`MOMENT_ILLUSTRATION_UNIQUE_DISTRICT` / `_UNIQUE_BUILDING`） | 贴图名见 §8 | #72 |
@@ -256,7 +256,7 @@
 | Player | `TSOD_TALRONDE_DEBTS` | 债务账本条数；条目 `TSOD_TALRONDE_DEBTS_<i>`，编码见 §7.4 | #75 | #75 #72（账本） |
 | Player | `TSOD_TALRONDE_ANDAR_SPREAD_REMAINDER`、`_ANDAR_SPREAD_TURN` | 信用利差尚未付出的千分位金币；上次付利差的回合 | #75 | #75 |
 | Player | `TSOD_TALRONDE_ANDAR_WARBY_<玩家编号>`、`_ANDAR_VIS_<玩家编号>` | 安达尔与该玩家当前战争的宣战方编号；安达尔脚本上次对该玩家设置的外交能见度等级（引擎重算后与它不同，就不再收回） | #75 | #75 |
-| Player | `TSOD_TALRONDE_KEEP_ITEM_PLUS`、`TSOD_TALRONDE_KEEP_CAP_PLUS` | 保管金领袖加成：单件值加成与上限加成（安达尔玩家，取 `ANDAR_ITEM_PLUS`、`ANDAR_CAP_PLUS`）；nil 按 0 | #75 | #72（收入公式只有一份） |
+| Player | `TSOD_TALRONDE_KEEP_ITEM_PLUS` | 保管金领袖加成：单件值加成（安达尔玩家，取 `ANDAR_ITEM_PLUS`）；nil 按 0 | #75 | #72（收入公式只有一份） |
 | Player | `TSOD_TALRONDE_BRANCH_OPEN`、`_BRANCH_NATIONS`、`_BRANCH_VAULTS`、`_BRANCH_REG`、`_BRANCH_SUMMARY`、`_BRANCH_UNITS`、`_BRANCH_COST`、`_KEEP_REMAINDER`、`_KEEP_TURN` | 秘银分部汇总：已开分部数、国家数、宝库数、登记串（`owner:city:x:y:copyIndex;…`，最后一段是副本资源的索引，不是真实奢侈品的索引，-1 表示没复制）、界面汇总串（`owner,city,state,feeThousandths,ww,nw,gw,relic,artifact;…`，state 0 正常 1 交战 2 熄灯暂停）、商人白名单（`;NAME;NAME;`）、开设费用、保管金千分位余数与结算回合 | #72 | #72；#75 读 `BRANCH_REG`，#77 读 `BRANCH_NATIONS` |
 | Player（外国） | `TSOD_TALRONDE_BRANCH_HOSTED` | 该玩家的城里被开设的分部数 | #72 | #72 |
 | Player | `TSOD_TALRONDE_HERAGOR_STACKS` | 人口科研已达的阶数（0–10，全国城市人口每 10 点一阶，不计龙卵） | #76 | #76 |
@@ -320,7 +320,7 @@
 
 | 常量 | 值 | 所在文件 | 含义 |
 |---|---|---|---|
-| `ANDAR_ITEM_PLUS`、`ANDAR_CAP_PLUS`、`ANDAR_INTEREST` | 0.5、2、0.1 | `Scripts/TsoDTL_Andar.lua` | balance-analysis §6；保管金单件加成、单分部上限加成、信用利差占计息本金的份额 |
+| `ANDAR_ITEM_PLUS`、`ANDAR_INTEREST` | 1、0.1 | `Scripts/TsoDTL_Andar.lua` | balance-analysis §6；保管金单件加成、信用利差占计息本金的份额 |
 | `ANDAR_DEFAULT_CS` | 5 | `Core/TsoDTL_Andar.sql`（`TSOD_TALRONDE_ANDAR_FORECLOSURE_STRENGTH` 的 Amount） | balance-analysis §6；全额追讨的战斗力 |
 | `RECOVERY` | 0.5 | `Scripts/TsoDTL_Andar.lua` | 违约时剩余未还款项中变成违约金的份额；§4.7 的模型值，不在 §6 表里 |
 | `REPAY_SHARE` | 0.25 | 同上 | 每回合还款额计入计息本金的上限，占债务国每回合总金币收入的份额；同上 |
@@ -487,8 +487,10 @@
 | 18700 | `TsoDTL_IG_CompatScripts_Heroes` | AddGameplayScripts | `TsoDTL_HeroesMode` | `Compat/TsoDTL_Compat_Heroes.lua` |
 | 18700 | `TsoDTL_IG_Text_Heroes` | UpdateText | `TsoDTL_HeroesMode` | `Text_Heroes` |
 | 18700 | `TsoDTL_IG_Icons_Heroes` | UpdateIcons | `TsoDTL_HeroesMode` | `Icons_Heroes` |
+| 100000 | `TsoDTL_IG_Dynamic` | UpdateDatabase | `TsoDTL_Expansion2` | `Dynamic`（读别的 mod 已写入的区域与资源） |
+| 100000 | `TsoDTL_IG_Text_Dynamic` | UpdateText | 无 | `Text_Dynamic` |
 
-没有文件的动作 gen 不写。LoadOrder 全部在 18000–18700 之内。
+没有文件的动作 gen 不写。除两个 `Dynamic` 动作排在 100000 外，LoadOrder 全部在 18000–18700 之内。
 
 ### 5.6 跨包的表行归属与工程动作
 
@@ -721,4 +723,4 @@ harness 是手写 `.modinfo` 的机制探针（做法乙，impl-plan §0.4）：
 - **信用利差**：计息本金取「本金」与「0.25 × 债务国每回合总金币收入 × 期限」（`REPAY_SHARE`）的较小者，取不到收入时用全额；每回合按 `0.1 × 计息本金 ÷ 期限` 累计千分位，满 1000 付 1 金币；协议生效后下一回合起计。
 - **违约与掠夺返金**：债务国在期内宣战即违约。违约金池 = `floor(0.5 × 每回合金币 × 剩余回合)`（`RECOVERY`），分 5 份（`PAYOUT_SLICES`），每份 `ceil(池 ÷ 5)`；安达尔的单位劫掠债务国的改良设施取回 1 份，劫掠区域或建筑取回 2 份（`DISTRICT_SLICES`），不超过余额。与该国和平或该国灭亡时，这条追讨结束，余额作废。
 - **议程互斥**：`AGENDA_TSOD_TALRONDE_ANDAR` 与官方 `AGENDA_BILLIONAIRE`、`AGENDA_BACKSTAB_AVERSE` 写进 `ExclusiveAgendas`，避免同一行为被两条议程重复计。
-- **其余**：保管金加成写玩家属性 `KEEP_ITEM_PLUS`（0.5）与 `KEEP_CAP_PLUS`（2），由 Mithril 脚本读；外交能见度对每个承载安达尔分部的文明用 `SetVisibilityOn` 加 1，用 `ANDAR_VIS_<编号>` 判断那一级是否仍是脚本设置的；常量见 §3.14。
+- **其余**：保管金加成写玩家属性 `KEEP_ITEM_PLUS`（1），由 Mithril 脚本读；外交能见度对每个承载安达尔分部的文明用 `SetVisibilityOn` 加 1，用 `ANDAR_VIS_<编号>` 判断那一级是否仍是脚本设置的；常量见 §3.14。

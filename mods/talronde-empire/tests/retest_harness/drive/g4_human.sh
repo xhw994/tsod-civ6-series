@@ -87,7 +87,7 @@ started=$(line 'Rite: player 0 starts the ceremony' "$S")
 wave=$(line 'Rite: player 0 wave 1: ' "$S")
 if [ -z "$started" ]; then
     res 74-start FAIL "no 'starts the ceremony' line: $(line 'Rite: ' "$S")"
-    for i in 74-pause 74-midsave 74-boss-damage 74-finish-combat 74-notice-sent 74-notice-name 74-reward-log 74-resume; do res $i SKIP "the ceremony did not start"; done
+    for i in 74-pause 74-midsave 74-boss-damage 74-finish-combat 74-notice-sent 74-notice-body 74-reward-log 74-resume; do res $i SKIP "the ceremony did not start"; done
 else
     res 74-start PASS "$started; ${wave:-no wave line}"
     ui notes
@@ -134,7 +134,7 @@ else
     done
     if [ "${BOSS:-0}" = 0 ]; then
         res 74-boss FAIL "no Boss after 8 turns: $(line 'Rite: turn ' "$START")"
-        for i in 74-boss-damage 74-finish-combat 74-notice-sent 74-notice-name 74-reward-log 74-resume; do res $i SKIP "no Boss"; done
+        for i in 74-boss-damage 74-finish-combat 74-notice-sent 74-notice-body 74-reward-log 74-resume; do res $i SKIP "no Boss"; done
     else
         at() { grep -F " id=$BOSS " <<<"$OUT" | head -n 1; }   # the Boss row of the last monsters read
         at1=$(at)
@@ -206,7 +206,7 @@ else
         ui notes
         shot end-notification
         row=$(grep -F " slot=9 " <<<"$OUT" | head -n 1)
-        expect 74-notice-name $(grep -q 'hasLeaderName=true' <<<"$row" && echo 1 || echo 0) "${row:-no slot 9 notification in the list} (screenshot g4-end-notification: the slot 9 icon in the notification rail)"
+        expect 74-notice-body $(grep -q 'endBody=true' <<<"$row" && echo 1 || echo 0) "${row:-no slot 9 notification in the list} (screenshot g4-end-notification: the slot 9 icon in the notification rail)"
 
         # -------------------------------------------------------- income resumes
         H0=$(hatch_of "$(eggs_line "$from")")

@@ -1,12 +1,11 @@
--- Andar property round-trip: the shipped script writes the keep-fee bonus 0.5 (ANDAR_ITEM_PLUS), the ceiling bonus 2, the ledger strings and counters as player properties.
+-- Andar property round-trip: the shipped script writes the keep-fee bonus (ANDAR_ITEM_PLUS), the ledger strings and counters as player properties.
 -- This checks that a non-integer number, a long comma string and a nil survive SetProperty / GetProperty in the Gameplay state and are readable in the InGame state.
 -- State: GameCore_Tuner (stage set) and InGame or GameCore_Tuner (stage read). Status: probe, not yet run in game.
 -- Precondition: a running game. Game property TSODTL_ANDAR_STAGE: set (default) | read. TSODTL_PLAYER: the player to write on (default the local player).
 -- Run: python3 vendor/civ6-modding-suite/scripts/check/tuner_client.py run GameCore_Tuner mods/talronde-empire/tests/probes/andar_prop_roundtrip.lua --timeout 30
 --      (stage read:) ... run InGame mods/talronde-empire/tests/probes/andar_prop_roundtrip.lua --timeout 30     then again after the next turn, and after a save and load
 -- Judge: every part=prop line with match=true. Stage set prints the value read back at once; stage read in InGame must show the same values (the keep-fee formula in the
---   Mithril script runs in Gameplay and reads them there; the UI never needs them). A 0.5 that reads back as 0 or 1 = the number is rounded: report it, the bonus then goes
---   in as thousandths (500) and the formula divides.
+--   Mithril script runs in Gameplay and reads them there; the UI never needs them). A 0.5 that reads back as 0 or 1 = the number is rounded: report it.
 -- Output: TSODTL_PROBE apr part=prop stage=.. key=.. kind=.. wrote=.. read=.. type=.. match=..
 -- helpers repeated in every probe: the tuner sends one file at a time
 local TAG = "TSODTL_PROBE"

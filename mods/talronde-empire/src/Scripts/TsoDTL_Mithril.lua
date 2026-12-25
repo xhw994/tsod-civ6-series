@@ -7,7 +7,7 @@ local CIV_TRAIT = 'TRAIT_CIVILIZATION_TSOD_TALRONDE'
 local VAULT_DISTRICT = 'DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT'
 local ARENA_BUILDING = 'BUILDING_TSOD_TALRONDE_EXTREME_ARENA'
 local SHARE_RESOURCE = 'RESOURCE_TSOD_TALRONDE_BRANCH_SHARE'
-local COPY_PREFIX = 'RESOURCE_TSOD_TALRONDE_COPY_'            -- + the luxury's name without RESOURCE_, rows in Core/TsoDTL_MithrilVault.sql
+local COPY_PREFIX = 'RESOURCE_TSOD_TALRONDE_COPY_'            -- + the luxury's type from its 10th character, rows made by Core/TsoDTL_Dynamic.sql
 
 -- Parameters, docs/balance-analysis.md section 6. Gold per item; fixed values, never multiplied.
 local G_WW = 2                       -- World Wonder
@@ -15,7 +15,6 @@ local G_NW = 2                       -- Natural Wonder
 local G_GW = 1                       -- Great Work
 local G_RELIC = 2
 local G_ARTIFACT = 1
-local CAP_BRANCH = 4                 -- keep fee ceiling per branch and turn
 local TIER_N = 4                     -- items per tier; the tiers weigh 1, 0.5, 0.25 and the last weight stays for every later tier
 local TIER_WEIGHTS = { 1, 0.5, 0.25 }
 local C_BRANCH_OPEN = 100            -- one-time Gold to open a branch
@@ -43,7 +42,6 @@ local KEY_BRANCH_COST = 'TSOD_TALRONDE_BRANCH_COST'            -- player: C_BRAN
 local KEY_KEEP_REMAINDER = 'TSOD_TALRONDE_KEEP_REMAINDER'      -- player: thousandths of Gold not yet paid
 local KEY_KEEP_TURN = 'TSOD_TALRONDE_KEEP_TURN'                -- player: turn of the last settlement
 local KEY_KEEP_ITEM_PLUS = 'TSOD_TALRONDE_KEEP_ITEM_PLUS'      -- written by the Andar script; nil is 0
-local KEY_KEEP_CAP_PLUS = 'TSOD_TALRONDE_KEEP_CAP_PLUS'
 local KEY_LEDGER_TURN = 'TSOD_TALRONDE_LEDGER_TURN'
 local KEY_CITY_BRANCH = 'TSOD_TALRONDE_BRANCH'                 -- foreign city: id of the Talronde player whose branch it hosts
 local KEY_LEDGER_GW = 'TSOD_TALRONDE_LEDGER_GW'
@@ -109,10 +107,10 @@ end
 
 -- ---------------------------------------------------------------- Keep fee (the only copy of the formula)
 
--- counts: ww, nw, gw, relic, artifact. The items sort by value, high to low, and fall into tiers of TIER_N; the sum is capped.
--- itemPlus and capPlus come from the Andar ability; nil is 0. The result is Gold, never a product of two rates.
-function Mithril.KeepFee(counts, itemPlus, capPlus)
-    itemPlus, capPlus = tonumber(itemPlus) or 0, tonumber(capPlus) or 0
+-- counts: ww, nw, gw, relic, artifact. The items sort by value, high to low, and fall into tiers of TIER_N.
+-- itemPlus comes from the Andar ability; nil is 0. The result is Gold, never a product of two rates.
+function Mithril.KeepFee(counts, itemPlus)
+    itemPlus = tonumber(itemPlus) or 0
     local values = {}
     local function add(count, value)
         for _ = 1, math.min(math.floor(tonumber(count) or 0), MAX_ITEMS) do
@@ -130,7 +128,7 @@ function Mithril.KeepFee(counts, itemPlus, capPlus)
         local tier = math.floor((index - 1) / TIER_N) + 1
         total = total + value * (TIER_WEIGHTS[tier] or TIER_WEIGHTS[#TIER_WEIGHTS])
     end
-    return math.min(CAP_BRANCH + capPlus, total)
+    return total
 end
 
 local function FeeMilli(fee)
@@ -386,7 +384,7 @@ end
 function Mithril.Maintain(playerID)
     local player = Players[playerID]
     local before = LoadRegistry(player)
-    local itemPlus, capPlus = GetNum(player, KEY_KEEP_ITEM_PLUS), GetNum(player, KEY_KEEP_CAP_PLUS)
+    local itemPlus = GetNum(player, KEY_KEEP_ITEM_PLUS)
     local kept, branches, summary, nations, touched = {}, {}, {}, {}, {}
     for _, entry in ipairs(before) do
         local city = FindBranchCity(entry)
@@ -412,7 +410,7 @@ function Mithril.Maintain(playerID)
             local counts = Mithril.CityCounts(city)
             local branch = {
                 entry = entry, counts = counts, state = BranchState(player, entry.owner),
-                fee = FeeMilli(Mithril.KeepFee(counts, itemPlus, capPlus)),
+                fee = FeeMilli(Mithril.KeepFee(counts, itemPlus)),
             }
             table.insert(kept, entry)
             table.insert(branches, branch)
@@ -569,14 +567,14 @@ end
 -- avoid (optional) is a set of "owner:city" keys to leave out.
 function Mithril.AiTarget(playerID, unit, avoid)
     local player = Players[playerID]
-    local itemPlus, capPlus = GetNum(player, KEY_KEEP_ITEM_PLUS), GetNum(player, KEY_KEEP_CAP_PLUS)
+    local itemPlus = GetNum(player, KEY_KEEP_ITEM_PLUS)
     local best, bestFee, bestDistance = nil, 0, nil
     for _, other in ipairs(PlayerManager.GetAliveMajors()) do
         local otherID = other:GetID()
         if otherID ~= playerID and not IsTalronde(otherID) and not AtWar(playerID, otherID) then
             for _, city in other:GetCities():Members() do
                 if city:GetProperty(KEY_CITY_BRANCH) == nil and not (avoid ~= nil and avoid[otherID .. ':' .. city:GetID()]) then
-                    local fee = Mithril.KeepFee(Mithril.CityCounts(city), itemPlus, capPlus)
+                    local fee = Mithril.KeepFee(Mithril.CityCounts(city), itemPlus)
                     local distance = Map.GetPlotDistance(unit:GetX(), unit:GetY(), city:GetX(), city:GetY())
                     if fee > bestFee or (fee == bestFee and fee > 0 and (distance < bestDistance
                         or (distance == bestDistance and (otherID < best:GetOwner() or (otherID == best:GetOwner() and city:GetID() < best:GetID()))))) then

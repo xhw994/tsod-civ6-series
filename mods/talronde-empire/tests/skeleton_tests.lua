@@ -133,7 +133,8 @@ test('project file: GUIDs, LoadOrder range, no UI replacement', function()
     check(mod_guid and #mod_guid == 36 and project_guid and #project_guid == 36, 'both GUIDs are present')
     check(mod_guid ~= project_guid, 'Mod GUID and ProjectGuid differ')
     for order in proj:gmatch('<LoadOrder>(%d+)</LoadOrder>') do
-        check(tonumber(order) >= 18000 and tonumber(order) <= 18700, 'LoadOrder ' .. order .. ' is inside 18000-18700')
+        local n = tonumber(order)
+        check((n >= 18000 and n <= 18700) or n == 100000, 'LoadOrder ' .. order .. ' is inside 18000-18700 or the late 100000')
     end
     check(not proj:find('ReplaceUIScript', 1, true), 'no ReplaceUIScript action')
     check(not proj:find('<LuaReplace>', 1, true), 'no LuaReplace property')

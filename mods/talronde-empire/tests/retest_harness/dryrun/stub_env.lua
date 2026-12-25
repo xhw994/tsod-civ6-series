@@ -135,7 +135,6 @@ end
 local function prop(pid, k) return W.players[pid].props["TSOD_TALRONDE_" .. k] end
 local function setp(pid, k, v) W.players[pid].props["TSOD_TALRONDE_" .. k] = v end
 
-local function leaderName(pid) return "名字_" .. W.players[pid].leader:gsub("LEADER_", "") end
 local function lookup(tag, a)
     if tag == "LOC_TSOD_TALRONDE_LEDGER_SYNC_TURN" then return "synced on turn " .. tostring(a) end
     if tag == "LOC_TSOD_TALRONDE_LEDGER_SYNC_NONE" then return "not synced yet" end
@@ -240,9 +239,9 @@ end
 local function monsters()
     return unitsOf(BARB)
 end
-local function addNote(pid, slot, message, tag)
+local function addNote(pid, slot, message, tag, summary)
     local before = #W.notes
-    W.notes[#W.notes + 1] = { id = 500 + #W.notes, pid = pid, type = 100 + slot, message = message, summary = tag }
+    W.notes[#W.notes + 1] = { id = 500 + #W.notes, pid = pid, type = 100 + slot, message = message, summary = summary or tag }
     mod("Rite", "notification " .. tag .. " sent to player " .. pid .. ", list " .. before .. " -> " .. #W.notes)
 end
 local function spawnWave(pid)
@@ -275,7 +274,7 @@ end
 local function deliverEnd(pid)
     if prop(pid, "RITE_NOTICE_END") ~= 1 or CFG.noEndNotice then return end
     setp(pid, "RITE_NOTICE_END", 0)
-    addNote(pid, 9, lookup("LOC_TSOD_TALRONDE_RITE_END_MESSAGE", leaderName(pid)), "LOC_TSOD_TALRONDE_RITE_END_MESSAGE")
+    addNote(pid, 9, lookup("LOC_TSOD_TALRONDE_RITE_END_MESSAGE"), "LOC_TSOD_TALRONDE_RITE_END_MESSAGE", lookup("LOC_TSOD_TALRONDE_RITE_END_SUMMARY"))
 end
 local function advance(pid)
     if prop(pid, "RITE_STATE") ~= 1 then return end

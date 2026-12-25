@@ -116,7 +116,7 @@ GUID       99da448c-5353-4f1e-8ada-b40e033b359f（uuid4，已在仓库里查过�
 5 T41 的能见度与属性
 
   $A roundtrip                                 part=prop 全部 match=true（含 0.5、0.1、长字符串、nil）；stage=read 的 UI 读数与 Gameplay 的一致。
-                                                0.5 读回来变成 0 或 1 = 数被取整：报告，保管金加成改写成千分位（500）再由公式除。
+                                                0.5 读回来变成 0 或 1 = 数被取整：报告。
   $A vis set                                   part=level before→after 加 1（已在上限则 capped=true）。
   $A turn；$A vis read                         一回合后读：级别保持 = 引擎不重算，正式脚本设一次就保持；掉回 before = 引擎回合处理重算，正式脚本每回合按自己的记录再设（脚本已两种都处理）。
   $A vis undo                                  回到 before。
@@ -126,7 +126,7 @@ GUID       99da448c-5353-4f1e-8ada-b40e033b359f（uuid4，已在仓库里查过�
 
   前提：正式 mod（含 Core/TsoDTL_Andar.sql、Scripts/TsoDTL_Andar.lua，以及 #71 至 #74 的内容）已按集成轮部署并进分组，0 号槽用 LEADER_TSOD_TALRONDE_ANDAR 开局（第 2 节第二条命令）。
   本 harness 一并开着（用它的 cs、war、pillage 探针）。正式脚本用 print 写 Lua.log 的行都以 [TsoDTL] Andar: 开头，$A errors 看引擎错误行。
-  先看数据与脚本进了游戏：$A ledger start 输出 part=head leader=LEADER_TSOD_TALRONDE_ANDAR count=0；part=units abilityKnown=true；part=bonus 在第一个回合开头后 itemPlus=0.5、capPlus=2。
+  先看数据与脚本进了游戏：$A ledger start 输出 part=head leader=LEADER_TSOD_TALRONDE_ANDAR count=0；part=units abilityKnown=true；part=bonus 在第一个回合开头后 itemPlus=1。
   drive/loan_drive.sh 一次跑完下面第 1、2、3、5、7 步（游戏关着，先跑 retest_harness/drive/deploy.sh，不需要本 harness），手工步骤如下。
   步骤：
     1 放贷：第 3 节成交方法 (a) 或 (b)，推荐 $A propose 300 8 30（债务国是 1 号，收入要够：$A deals 看 part=treasury 的 yield，正式脚本只认债务国总收入 25% × 期限以内的本金）。

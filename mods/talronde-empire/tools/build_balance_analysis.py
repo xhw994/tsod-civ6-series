@@ -316,11 +316,11 @@ def render(base, res):
     # ------------------------------------------------------------------ 4
     w('## 4. 秘银保管金\n')
     w('### 4.1 规则\n')
-    w('- 每分部每回合收入 = min(上限, 分档合计)；分档合计：件按单件值从大到小排序，每 TIER_N = %s 件为一档，权重 1 / 0.5 / 0.25（第三档及以后 0.25）。' % f(S['TIER_N']))
-    w('- 单件固定值：世界奇观 G_WW = %s，自然奇观 G_NW = %s，巨作 G_GW = %s，遗物 G_RELIC = %s，文物 G_ARTIFACT = %s；单分部上限 CAP_BRANCH = %s。全部是固定值，不含乘积倍率。'
-      % (f(S['G_WW']), f(S['G_NW']), f(S['G_GW']), f(S['G_RELIC']), f(S['G_ARTIFACT']), f(S['CAP_BRANCH'])))
-    w('- 安达尔：单件 +ANDAR_ITEM_PLUS = %s，单分部上限 +ANDAR_CAP_PLUS = %s。' % (f(S['ANDAR_ITEM_PLUS']), f(S['ANDAR_CAP_PLUS'])))
-    w('- 分部数由份额限制，按「每外国城限 1 家」计；§4.3 给每个检查点允许的最大分部数。\n')
+    w('- 每分部每回合收入 = 分档合计：件按单件值从大到小排序，每 TIER_N = %s 件为一档，权重 1 / 0.5 / 0.25（第三档及以后 0.25）。没有单分部上限。' % f(S['TIER_N']))
+    w('- 单件固定值：世界奇观 G_WW = %s，自然奇观 G_NW = %s，巨作 G_GW = %s，遗物 G_RELIC = %s，文物 G_ARTIFACT = %s。全部是固定值，不含乘积倍率。'
+      % (f(S['G_WW']), f(S['G_NW']), f(S['G_GW']), f(S['G_RELIC']), f(S['G_ARTIFACT'])))
+    w('- 安达尔：单件 +ANDAR_ITEM_PLUS = %s。' % f(S['ANDAR_ITEM_PLUS']))
+    w('- 分部数由份额限制，按「每外国城限 1 家」计。\n')
     w('**边际收入（巨作逐件加入，单城）**\n')
     w(table(['件数', '本件增量', '收入', '安达尔增量', '安达尔收入'], [[r['items'], r['gain'], r['income'], r['gain_andar'], r['income_andar']] for r in cust['marginal']]))
     w('### 4.2 样本城\n')
@@ -328,46 +328,34 @@ def render(base, res):
     for s in cust['samples']:
         d = s['detail']
         rows.append([s['name'], s['items'], '%s/%s/%s/%s/%s' % (d['ww'], d['nw'], d['gw'], d['relic'], d['artifact']),
-                     s['plain']['raw'], s['plain']['after_tiers'], s['plain']['income'], s['andar']['income'], f(s['andar_ratio']) + '×' if s['andar_ratio'] else '—',
+                     s['plain']['raw'], s['plain']['income'], s['andar']['income'], f(s['andar_ratio']) + '×' if s['andar_ratio'] else '—',
                      f(s['payback_plain']), f(s['payback_andar'])])
-    w(table(['样本', '件数', '世奇/自然/巨作/遗物/文物', '原始合计', '分档后', '收入', '安达尔收入', '安达尔倍数', '回本回合', '安达尔回本'], rows))
+    w(table(['样本', '件数', '世奇/自然/巨作/遗物/文物', '原始合计', '收入', '安达尔收入', '安达尔倍数', '回本回合', '安达尔回本'], rows))
     w('AI 实测最富城取自存档快照；设计堆叠城是手造的极端样本。回本回合 = C_BRANCH_OPEN（%s 金币）/ 每回合收入。\n' % f(S['C_BRANCH_OPEN']))
-    w('### 4.3 占 AI 金币的份额与分部数上限\n')
-    w(table(['回合', '分部数', 'AI 毛收入中位数/最小/最大', '封顶总收入', '占中位数', '安达尔封顶总收入', '占中位数', '占最小', '份额上限'],
-            [[r['turn'], r['branches'], '%s/%s/%s' % (f(r['gpt_median'], 1), f(r['gpt_min'], 1), f(r['gpt_max'], 1)), r['saturated_plain'], pct(r['share_sat_plain'], 1),
-              r['saturated_andar'], pct(r['share_sat_andar'], 1), pct(r['share_sat_andar_vs_min'], 1), pct(r['share_max'])] for r in cust['timeline']]))
-    w('分部数按情景假设取（第 %s 回合 %s 个，A5）；份额上限第 120 回合 %s、第 180 回合 %s。\n'
+    w('### 4.3 占 AI 金币的份额\n')
+    w(table(['回合', '分部数', 'AI 毛收入中位数/最小/最大', '总收入', '占中位数', '安达尔总收入', '占中位数', '占最小', '份额上限'],
+            [[r['turn'], r['branches'], '%s/%s/%s' % (f(r['gpt_median'], 1), f(r['gpt_min'], 1), f(r['gpt_max'], 1)), r['real_plain'], pct(r['share_real_plain'], 1),
+              r['real_andar'], pct(r['share_real_andar'], 1), pct(r['share_real_andar_vs_min'], 1), pct(r['share_max'])] for r in cust['timeline']]))
+    w('总收入取快照里件数最多的城开分部。分部数按情景假设取（第 %s 回合 %s 个，A5）；份额上限第 120 回合 %s、第 180 回合 %s。\n'
       % ('/'.join(str(t) for t, _ in sc['custody']['branches_by_turn']), '/'.join(str(b) for _, b in sc['custody']['branches_by_turn']),
          pct(th['custody_share_max_by_turn'][1][1]), pct(th['custody_share_max_by_turn'][2][1])))
-    w('单分部总上限允许的最大值 = 份额上限 × AI 毛收入中位数 / 分部数：\n')
-    w(table(['回合', '分部数', '份额上限', '允许的单分部总上限'], [[r['turn'], r['branches'], pct(r['share_max']), f(r['max_cap_total'], 1)] for r in cust['cap_bound']]))
-    cap_t = S['CAP_BRANCH'] + S['ANDAR_CAP_PLUS']
-    allc = tl[120]['all_cities_vault_share_andar'] * tl[120]['gpt_median'] / cap_t
-    w('CAP_BRANCH + ANDAR_CAP_PLUS = %s，不超过第 120 回合的允许值 %s。分部数超出情景值时份额按比例上升：第 120 回合每座 AI 城（%s 座）都开分部，安达尔封顶收入占中位数的 %s，所以分部数必须由份额限制，单靠上限压不住。\n'
-      % (f(cap_t), f(cust['cap_bound'][1]['max_cap_total'], 1), f(allc, 0), pct(tl[120]['all_cities_vault_share_andar'])))
-    w('### 4.4 分部份额不等式\n')
-    w('每分部每回合收入 ≤ CAP_BRANCH（安达尔 CAP_BRANCH + ANDAR_CAP_PLUS），所以分部数 B 须满足 B × (CAP_BRANCH + ANDAR_CAP_PLUS) ≤ 份额上限 × AI 毛收入中位数。第 120 回合 B ≤ ⌊%s × %s / %s⌋ = %s，第 180 回合 B ≤ %s。\n'
-      % (f(tl[120]['share_max']), f(tl[120]['gpt_median'], 1), f(cap_t), int(tl[120]['share_max'] * tl[120]['gpt_median'] / cap_t), int(tl[180]['share_max'] * tl[180]['gpt_median'] / cap_t)))
-    w('### 4.5 防套利：50 回合最大额外收益\n')
-    w('套利环：把巨作卖给外邦、收保管费、再换回新的巨作继续卖。收入只由件数与上限决定，件数翻倍不翻收入，所以每个分部在 N 回合内最多多收 CAP_BRANCH × N。从空城（0 件）堆到上限：\n')
-    w(table(['样本', '堆之前收入', '上限', '需再加巨作件数', '每回合多收', '50 回合最大额外收益', '安达尔 50 回合'],
-            [[r['name'], f(r['income_before']), r['income_cap'], r['great_works_to_add'], f(r['extra_per_turn']), f(r['extra_50_turns']), f(r['extra_50_turns_andar'])] for r in cust['loop']]))
-    w('AI 实测最富城的件数已经够封顶，再堆没有额外收益；额外收益只来自把空城堆到上限，每分部 %s 金币（安达尔 %s），%s 个分部相当于第 120 回合中位数毛收入的 %s 回合。\n'
-      % (f(cust['loop'][0]['extra_50_turns']), f(cust['loop'][0]['extra_50_turns_andar']), tl[120]['branches'],
-         f(cust['loop'][0]['extra_50_turns'] * tl[120]['branches'] / tl[120]['gpt_median'], 1)))
+    w('### 4.4 分部数的影响\n')
+    w('没有单分部上限，总收入随分部数与各城件数增长。第 120 回合快照里每座 AI 城都开分部时，安达尔总收入占中位数的 %s。\n'
+      % pct(tl[120]['share_all_andar']))
+    w('### 4.5 防套利：50 回合额外收益\n')
+    w('套利环：把巨作卖给外邦、收保管费、再换回新的巨作继续卖。收入只由件数决定，档位让后来的件按 0.5、0.25 计，但没有总额上限。每个分部再多放一档巨作：\n')
+    w(table(['样本', '现收入', '多放巨作件数', '每回合多收', '50 回合额外收益', '安达尔每回合多收', '安达尔 50 回合'],
+            [[r['name'], f(r['plain_before']), r['great_works_added'], f(r['plain_extra_per_turn']), f(r['plain_extra_50_turns']),
+              f(r['andar_extra_per_turn']), f(r['andar_extra_50_turns'])] for r in cust['loop']]))
     w('### 4.6 安达尔加成的大小\n')
-    w('单件加成与上限加成组合下，样本城最大倍数与份额（第 120/180 回合）：\n')
-    w(table(['单件加成', '上限加成', '最大倍数（含 1–3 件的小城）', '上限倍数', '第 120 回合份额', '第 180 回合份额'],
-            [[r['item_plus'], r['cap_plus'], f(r['max_ratio']) + '×', f(r['cap_ratio']) + '×', pct(r['share_120'], 1), pct(r['share_180'], 1)] for r in cust['trade']]))
-    w('取 ANDAR_ITEM_PLUS = %s、ANDAR_CAP_PLUS = %s：样本与小城里最大倍数 %s×，上限倍数 %s×，不超过底座的 %s×；第 120/180 回合封顶总收入占中位数 %s/%s。\n'
-      % (f(S['ANDAR_ITEM_PLUS']), f(S['ANDAR_CAP_PLUS']), f(next(r['max_ratio'] for r in cust['trade'] if r['item_plus'] == S['ANDAR_ITEM_PLUS'] and r['cap_plus'] == S['ANDAR_CAP_PLUS'])),
-         f(cap_t / S['CAP_BRANCH']), f(th['andar_total_ratio_max']), pct(tl[120]['share_sat_andar'], 1), pct(tl[180]['share_sat_andar'], 1)))
-    w('ANDAR_ITEM_PLUS 与 ANDAR_CAP_PLUS 可以压低；当前取值是上界，最终取值待 M3 最终数据（状态：待 M3 最终数据）。\n')
-    w('「1.5×」在这组取值下有两种读法且重合：单件加成使巨作与文物件（单件值 %s）的收入变为 %s×，上限加成使封顶总收入变为 %s×；世界奇观件（单件值 %s）按 %s× 计。\n'
-      % (f(S['G_GW']), f((S['G_GW'] + S['ANDAR_ITEM_PLUS']) / S['G_GW']), f(cap_t / S['CAP_BRANCH']), f(S['G_WW']), f((S['G_WW'] + S['ANDAR_ITEM_PLUS']) / S['G_WW'])))
+    w('各单件加成下，样本城与 1–3 件小城的最大倍数，以及份额（第 120/180 回合）：\n')
+    w(table(['单件加成', '最大倍数', '第 120 回合份额', '第 180 回合份额'],
+            [[r['item_plus'], f(r['max_ratio']) + '×', pct(r['share_120'], 1), pct(r['share_180'], 1)] for r in cust['trade']]))
+    w('取 ANDAR_ITEM_PLUS = %s：样本与小城里最大倍数 %s×（目标不超过 %s×），出现在只有巨作或文物的小城；第 120/180 回合总收入占中位数 %s/%s。\n'
+      % (f(S['ANDAR_ITEM_PLUS']), f(next(r['max_ratio'] for r in cust['trade'] if r['item_plus'] == S['ANDAR_ITEM_PLUS'])),
+         f(th['andar_total_ratio_max']), pct(tl[120]['share_real_andar'], 1), pct(tl[180]['share_real_andar'], 1)))
     w('### 4.7 开设分部与放贷\n')
-    w('开设分部一次性补贴 C_BRANCH_OPEN = %s 金币：满上限的分部回本 %s 回合（安达尔 %s 回合），样本城回本见 §4.2。\n'
-      % (f(S['C_BRANCH_OPEN']), f(S['C_BRANCH_OPEN'] / S['CAP_BRANCH']), f(S['C_BRANCH_OPEN'] / cap_t)))
+    w('开设分部一次性补贴 C_BRANCH_OPEN = %s 金币，样本城回本见 §4.2。\n' % f(S['C_BRANCH_OPEN']))
     ln = sc['custody']['loan']
     w('放贷：本金 L = %s，期限 %s 回合，利差 ANDAR_INTEREST = %s；违约时平均有 %s 的本金没有归还，全额追讨的回收率 ρ 取 0 或 0.5。期望净收益 = (1 − q) × r × L − q × L × %s × (1 − ρ)，q 为违约概率：\n'
       % (f(ln['principal']), ln['term_turns'], f(S['ANDAR_INTEREST']), pct(ln['mean_unpaid_fraction']), f(ln['mean_unpaid_fraction'])))
@@ -482,8 +470,8 @@ def render(base, res):
          '入带的形式见 §3.3；去掉 K_EGG 兜底即「%s」，参数更少，保留三种机制则用推荐形式' % label['era']],
         ['开局额外龙卵 N_START_EGGS', f(cp['N_START_EGGS']), '§3.4 给 0–8 的人口倍数；取值与保底参数联动，每多 1 枚早期人口多 1'],
         ['停长方案', '方案 a：GROWTH_STOP_PCT = %s（待实机实验，先试 a）' % f(S['GROWTH_STOP_PCT']), '方案 b：Lua 钳余粮到 0；方案 a 实机实验仍有残余增长时启用（§2.2）'],
-        ['安达尔加成（待 M3 最终数据）', 'ANDAR_ITEM_PLUS = %s、ANDAR_CAP_PLUS = %s，总收入不超过底座 %s×' % (f(S['ANDAR_ITEM_PLUS']), f(S['ANDAR_CAP_PLUS']), f(th['andar_total_ratio_max'])),
-         '第 120 回合份额 %s，贴近 %s 的上限；可以压低，加成再大须同时压低 CAP_BRANCH 或分部数（§4.6）' % (pct(tl[120]['share_sat_andar'], 1), pct(th['custody_share_max_by_turn'][1][1]))],
+        ['安达尔加成', 'ANDAR_ITEM_PLUS = %s，总收入不超过底座 %s×' % (f(S['ANDAR_ITEM_PLUS']), f(th['andar_total_ratio_max'])),
+         '第 120 回合份额 %s，上限 %s（§4.6）' % (pct(tl[120]['share_real_andar'], 1), pct(th['custody_share_max_by_turn'][1][1]))],
         ['增效剂用法', 'Boss 出现时注入', '战斗开始注入会在清怪群时浪费冷却；不用增效剂时最少龙数多 %s 条（§5.2）' % f(m['no_stim']['dragons'] - m['boss_stim']['dragons'])],
     ]))
 
@@ -498,7 +486,7 @@ def render(base, res):
         ['T6', 'RegionalRange 对宜居度类效果', '官方竞技场 RegionalRange = 0；设为 %s 后效果类型是否随范围生效' % f(S['R_ARENA']), '范围内相邻城的宜居度来源出现该建筑效果', '#72'],
         ['T7', '巨作账本', 'Gameplay 能否收到 GreatWorkCreated / GreatWorkMoved；收不到时由 UI 读取、经 EXECUTE_SCRIPT 回传', '卖出、移动一件巨作后账本件数变化', '#72'],
         ['T8', 'LaunchBar 账本入口', '在 `LaunchBar` 的 ButtonStack 挂按钮不覆盖官方文件，且与其它 mod 的顶栏改动共存', '按钮出现在宗教、巨作之后，面板可开', '#72'],
-        ['T9', '分部份额上限', '分部数不超过 §4.4 的上限', '第 120 回合已建分部数不超过上限', '#72'],
+        ['T9', '分部数', '实局分部数接近 §4.3 的情景值', '第 120 回合已建分部数与保管金总收入占比', '#72'],
         ['T10', '增效剂与 Boss 战力', 'Boss 战力差大于龙加增效剂；伤害读 SimulateAttackVersus 与 F7 一致', 'Boss 与增效剂龙的战力差为正；伤害与 F7 相差不超过 1 点', '#73'],
         ['T11', '分波节奏与兵力', 'D_min 条龙在 §5.2 的设定下胜率不低于 %s' % pct(sc['combat']['win_probability']), '自动对局重复 20 次的胜率', '#74'],
         ['T12', '献祭回报', '库存龙卵献祭的回报与封顶', '献祭 N 枚后读终局生产力与科研加成', '#74'],
@@ -519,11 +507,9 @@ def _check_rows(checks):
         elif cid == 'population_ratio_in_band':
             rows.append(['人口 / AI 中位数（第 %s 回合）' % c['turn'], f(c['value']) + '×', '%s–%s×' % (f(c['low']), f(c['high'])), ok(c['ok'])])
         elif cid == 'custody_share_of_gpt':
-            rows.append(['保管金封顶总收入占 AI 毛收入中位数（第 %s 回合，%s）' % (c['turn'], '安达尔' if c['variant'] == 'andar' else '底座'), pct(c['value'], 1), '≤ %s' % pct(c['max']), ok(c['ok'])])
+            rows.append(['保管金总收入占 AI 毛收入中位数（第 %s 回合，%s）' % (c['turn'], '安达尔' if c['variant'] == 'andar' else '底座'), pct(c['value'], 1), '≤ %s' % pct(c['max']), ok(c['ok'])])
         elif cid == 'andar_total_ratio':
             rows.append(['安达尔总收入 / 底座（样本与小城最大）', f(c['value']) + '×', '≤ %s×' % f(c['max']), ok(c['ok'])])
-        elif cid == 'andar_cap_ratio':
-            rows.append(['安达尔上限 / 底座上限', f(c['value']) + '×', '≤ %s×' % f(c['max']), ok(c['ok'])])
         elif cid == 'chosen_form_matches_symbols':
             rows.append(['推荐保底形式的参数与符号表一致', c['value'], '全部相同', ok(c['ok'])])
         elif cid == 'combat_min_dragons':

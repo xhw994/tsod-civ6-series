@@ -205,7 +205,7 @@ do
     for _, item in ipairs({ "greet-andar-belsetia", "greet-control-heragor-belsetia", "greet-control-enya-belsetia" }) do expectStatus(S, "g3", item, "PASS") end
     for _, item in ipairs({ "73-no-envoy-without-currency", "73-envoy-with-currency", "72-ledger-sync-line", "72-branch-human", "73-peace-switch-refused",
         "73-war-switch", "74-before", "74-start", "74-pause", "74-pause-hatch", "74-midsave", "74-finish-combat", "74-notice-waits", "74-reward-log",
-        "74-notice-sent", "74-notice-name", "74-resume", "errors" }) do
+        "74-notice-sent", "74-notice-body", "74-resume", "errors" }) do
         expectStatus(S, "g4", item, "PASS")
     end
     expectStatus(S, "g4", "74-boss-damage", "INFO")
@@ -290,8 +290,8 @@ fault("{ aiGap = 3 }", "g1_ai.sh", "g1", "73-supply-p3", "FAIL", "72-ai-gold-lin
 fault("{ modMissing = true }", "g1_ai.sh", "g1", "start", "FAIL")
 fault("{ seatMissing = true }", "g4_human.sh", "g4", "start", "FAIL")
 fault("{ noEndNotice = true }", "g4_human.sh", "g4", "74-notice-sent", "FAIL", "74-resume")
-fault("{ waveDupOnLoad = true }", "g4_human.sh", "g4", "74-midsave", "FAIL", "74-notice-name")
-fault("{ saveFails = true }", "g4_human.sh", "g4", "74-midsave", "FAIL", "74-notice-name")
+fault("{ waveDupOnLoad = true }", "g4_human.sh", "g4", "74-midsave", "FAIL", "74-notice-body")
+fault("{ saveFails = true }", "g4_human.sh", "g4", "74-midsave", "FAIL", "74-notice-body")
 do
     local S = fault("{ attackFails = true }", "g4_human.sh", "g4", "74-finish-combat", "INFO", "74-notice-sent")
     expectStatus(S, "g4", "74-notice-sent", "PASS", "{ attackFails = true }: ")

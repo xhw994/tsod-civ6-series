@@ -103,7 +103,7 @@ mods/talronde-empire/
 
 ### 1.2 动作与 LoadOrder（与 ids.md §5.5、`tools/gen_civ6proj.py` 一致）
 
-gen 按目录与文件名登记：`Core/*.sql` 里 `Civilization`、`Leader_Andar`、`Leader_Heragor`、`Leader_Enya` 进 18000 类型壳，`*_Colors` 进 UpdateColors，`*_Config` 只进前端，`Belief*` 进 18200，其余进 18100；`Compat/*_<Cecil|Typhon|Silver|Heroes>.*` 各自一个 18700 动作；`Texts/` 里 `CivLeader`、`CivTrait`、`LeaderTrait`、`MithrilVault`、`ExtremeArena`、`Dragon` 同时进前端 UpdateText；`UI/*.xml` 各一个 AddUserInterfaces（Context `InGame`），`.xml` 与 `.lua` 一起进 ImportFiles。没有文件的动作不写。同一动作内文件按文件名字母序加载。
+gen 按目录与文件名登记：`Core/*.sql` 里 `Civilization`、`Leader_Andar`、`Leader_Heragor`、`Leader_Enya` 进 18000 类型壳，`*_Colors` 进 UpdateColors，`*_Config` 只进前端，`Belief*` 进 18200，`Dynamic` 与 `Text_Dynamic` 进 100000，其余进 18100；`Compat/*_<Cecil|Typhon|Silver|Heroes>.*` 各自一个 18700 动作；`Texts/` 里 `CivLeader`、`CivTrait`、`LeaderTrait`、`MithrilVault`、`ExtremeArena`、`Dragon` 同时进前端 UpdateText；`UI/*.xml` 各一个 AddUserInterfaces（Context `InGame`），`.xml` 与 `.lua` 一起进 ImportFiles。没有文件的动作不写。同一动作内文件按文件名字母序加载。
 
 | LoadOrder | 动作 | 种类 | criteria | 文件 |
 |---|---|---|---|---|
@@ -123,8 +123,9 @@ gen 按目录与文件名登记：`Core/*.sql` 里 `Civilization`、`Leader_Anda
 | 18700 | `TsoDTL_IG_CompatScripts_Heroes` | AddGameplayScripts | `TsoDTL_HeroesMode` | `Compat/TsoDTL_Compat_Heroes.lua` |
 | 18700 | `TsoDTL_IG_Text_Heroes` | UpdateText | `TsoDTL_HeroesMode` | `Text_Heroes` |
 | 18700 | `TsoDTL_IG_Icons_Heroes` | UpdateIcons | `TsoDTL_HeroesMode` | `Icons_Heroes` |
+| 100000 | `TsoDTL_IG_Dynamic`、`TsoDTL_IG_Text_Dynamic` | UpdateDatabase、UpdateText | `TsoDTL_Expansion2`、无 | `Core/TsoDTL_Dynamic.sql`、`Texts/TsoDTL_Text_Dynamic.sql` |
 
-LoadOrder 全部在 18000–18700 之内。LoadOrder 是动作的执行先后，不是 Gameplay 事件的先后。
+除两个 `Dynamic` 动作排在 100000 外，LoadOrder 全部在 18000–18700 之内。LoadOrder 是动作的执行先后，不是 Gameplay 事件的先后。
 
 ---
 
@@ -240,7 +241,7 @@ Gameplay 读不到巨作、遗物、文物与旅游，只能在 UI 环境读（�
 |---|---|---|
 | 欣喜若狂标记 | #71 → #78 | 地块属性 `ECSTATIC` 与 `REQ_` / `REQSET_TSOD_TALRONDE_CITY_ECSTATIC`；#71 每回合重写塔尔隆德玩家的城；信条对其他文明信奉者城的标记由 #78 的 `Belief.lua` 用同一个键写，写入范围按玩家归属划分、互不重叠 |
 | 极限竞技场覆盖 | #72 ↔ #71 | 供给增强由 #72 的数据修正承担；转化率增强（`A_ARENA`）由 #71 的溢出函数自行判定：己方城在 `R_ARENA` 格内有 `BUILDING_TSOD_TALRONDE_EXTREME_ARENA`（距离函数），建筑类型不存在时视为无覆盖；不读 #72 的标记，不依赖 #72 选哪条实现路线 |
-| 保管金领袖加成 | #75 → #72 | #75 在安达尔玩家上写 `KEEP_ITEM_PLUS`、`KEEP_CAP_PLUS`（取 `ANDAR_ITEM_PLUS`、`ANDAR_CAP_PLUS`）；`Mithril.lua` 的收入公式只有一份，读这两个玩家属性，nil 按 0 |
+| 保管金领袖加成 | #75 → #72 | #75 在安达尔玩家上写 `KEEP_ITEM_PLUS`（取 `ANDAR_ITEM_PLUS`）；`Mithril.lua` 的收入公式只有一份，读这个玩家属性，nil 按 0 |
 | 分部汇总 | #72 → #75、#77 | 按外国玩家汇总的属性（建有分部的外国数量等），键名与编码由 #72 回报后登记（ids.md §7.4） |
 | 债务条目 | #75 → #72 | 账本窗口显示债务；`DEBTS_<i>` 的字段与顺序由 #75 回报后登记 |
 | 项目解锁修正类型 | #74 → #76、#78 | `MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT` 在 `Rite.sql` 建；`Heragor.sql`、`Belief.sql` 只引用类型字符串；成年礼的排除需求组 `REQSET_TSOD_TALRONDE_NOT_ENYA` 同在 `Rite.sql` |
@@ -287,9 +288,9 @@ Gameplay 读不到巨作、遗物、文物与旅游，只能在 UI 环境读（�
   → BRANCH_SHARES −= 1；扣 C_BRANCH_OPEN；该城 BRANCH = 玩家编号；
     复制 1 份该国拥有的奢侈品副本（优先塔尔隆德尚未拥有的种类）
 每回合结算（RITE_STATE ≠ 1，且分部所在国与塔尔隆德不在交战中）
-  收入 = min(CAP_BRANCH, 分档合计)；分档：件按单件值从大到小排序，每 TIER_N 件一档，档位权重见 balance-analysis.md §4.1
+  收入 = 分档合计（没有单分部上限）；分档：件按单件值从大到小排序，每 TIER_N 件一档，档位权重见 balance-analysis.md §4.1
   件数：世界奇观 G_WW、自然奇观 G_NW 在 Gameplay 里直接数；巨作 G_GW、遗物 G_RELIC、文物 G_ARTIFACT 读城市属性 LEDGER_*
-  安达尔：单件值与上限分别加 KEEP_ITEM_PLUS、KEEP_CAP_PLUS（§2.9）
+  安达尔：单件值加 KEEP_ITEM_PLUS（§2.9）
 状态处理（D12，Dylan 12-14：默认规则，实机后复核）
   与分部所在国交战 → 暂停（不收费），停战恢复
   分部所在城被摧毁 → 注销，返还份额
@@ -409,7 +410,7 @@ Phase 3   #78 ‖ #79（并行）                ─▶ 终局集成轮（与塞
 - **依赖**：#71（账本显示 #71 的属性；沿用 #71 验证过的 UI 挂载；转化率的距离判定见 §2.9）。
 - **独占文件**：`Core/TsoDTL_MithrilVault.sql`、`Core/TsoDTL_ExtremeArena.sql`；`Texts/TsoDTL_Text_MithrilVault.sql`、`TsoDTL_Text_ExtremeArena.sql`；`Scripts/TsoDTL_Mithril.lua`；`UI/TsoDTL_BranchActions.xml` + `.lua`、`UI/TsoDTL_Ledger.xml` + `.lua`；`tests/mithril_tests.lua`、`tests/ledger_ui_tests.lua`、`tests/mithril_harness/`。
 - **内容**：秘银宝库（替代商业中心，半价、「货币」解锁、可建雪地冻土、相邻加成、每座 +1 份额）；极限竞技场（替代竞技场，辐射型）；备用份额资源；首建历史时刻行（`MomentIllustrations`）；§3.2 全部；账本窗口与顶部菜单入口；开设分部按钮；AI 寻访兜底；奢侈品副本复制。
-- **符号**：`A_ARENA`、`R_ARENA`、`G_WW`、`G_NW`、`G_GW`、`G_RELIC`、`G_ARTIFACT`、`CAP_BRANCH`、`TIER_N`、`C_BRANCH_OPEN`。
+- **符号**：`A_ARENA`、`R_ARENA`、`G_WW`、`G_NW`、`G_GW`、`G_RELIC`、`G_ARTIFACT`、`TIER_N`、`C_BRANCH_OPEN`。
 - **先做的最小探针**（按顺序）：
   1. **X4 保管费统计的 UI 监听与持久表**：最小 UI Context 订阅 §2.6 列出的各类变化并打印；用调试端口造局面（给城放巨作、转移遗物与文物、易手城市），逐类看监听是否触发；触发后发 `SYNC_LEDGER` 写城市属性，存档读档后属性仍在，Gameplay 读到的件数与 UI 一致；另测 UI 能否读他国城的槽位、本地玩家不是塔尔隆德时是否仍上报（T7）。
   2. **X5 顶部菜单账本入口**：最小 Context 按 ids.md §5.4 的方案挂入 `LaunchBar` 的 `ButtonStack` 末端，补三个背景控件宽度并触发 `LuaEvents.LaunchBar_Resize`；与 `SilverTest` 分组同开；备选 `/InGame/HUD` 独立按钮。判定：按钮出现在宗教、巨作之后，面板可开，官方 `RealizeBacking` 之后不被挤掉，`Lua.log` 无 UI 错误（T8；位置画面用截图佐证）。
@@ -450,7 +451,7 @@ Phase 3   #78 ‖ #79（并行）                ─▶ 终局集成轮（与塞
 - **依赖**：Phase 1（#72 的分部汇总与账本，#71–#74 全部并入）。
 - **独占文件**：`Core/TsoDTL_Andar.sql`；`Compat/TsoDTL_Compat_Andar_Cecil.sql`、`_Andar_Typhon.sql`、`_Andar_Silver.sql`；`Texts/TsoDTL_Text_Andar.sql`、`TsoDTL_Text_Compat_Andar.sql`；`Scripts/TsoDTL_Andar.lua`；`tests/andar_tests.lua`、`tests/andar_harness/`。
 - **内容**：领袖能力「信誉的力量」的修正、议程与 AI 清单、全额追讨能力、金币买区域、保管金加成属性写入（§2.9）、外交能见度、放贷监听与债务账本、联动态度与问候文本、外交台词（93 条与 6 组问候 Dylan 12-14 已通过）。明确不做：伟人购买、易主清算金币彩蛋。
-- **符号**：`ANDAR_ITEM_PLUS`、`ANDAR_CAP_PLUS`、`ANDAR_INTEREST`、`ANDAR_DEFAULT_CS`。
+- **符号**：`ANDAR_ITEM_PLUS`、`ANDAR_INTEREST`、`ANDAR_DEFAULT_CS`。
 - **先做的最小探针**：
   1. **X11 放贷交易识别**：harness 订阅 `Events.DiplomacyDealEnacted`、`DiplomacyDealExpired`、`DiplomacyDeclareWar` 并打印全部参数；让安达尔与 AI 成交「一次性金币换对方每回合金币」的原生交易（外交界面要用真鼠标点）；事件参数不足时用回合开头对比 `DealManager.GetPlayerDeals` 的活跃协议清单。判定：能识别成交时双方交付的一次性金币、每回合金币、期限，以及到期与中止（T13、T42）。
   2. 金币买区域原型（`EFFECT_ADJUST_CITY_CAN_PURCHASE_DISTRICTS`，挂在建有秘银宝库的城市，T41）。
@@ -556,7 +557,7 @@ Phase 3   #78 ‖ #79（并行）                ─▶ 终局集成轮（与塞
 
 ### 4.6 统筹者的派发前置与集成事项
 
-1. **派发前登记到 ids.md**：§2.9 的保管金领袖加成键 `KEEP_ITEM_PLUS`、`KEEP_CAP_PLUS`（§3.11，写 #75、读 #72）；`ECSTATIC` 键对非塔尔隆德玩家城的写入者 #78（§3.11 的「写」列）；联动问候显示脚本的归属与文件名（§5.4、§5.5）。
+1. **派发前登记到 ids.md**：§2.9 的保管金领袖加成键 `KEEP_ITEM_PLUS`（§3.11，写 #75、读 #72）；`ECSTATIC` 键对非塔尔隆德玩家城的写入者 #78（§3.11 的「写」列）；联动问候显示脚本的归属与文件名（§5.4、§5.5）。
 2. **每个包过合并门之后**：`luajit tests/run_tests.lua`；对整个工程（副本里生成的清单）跑 `db_load_test`；把回报里的新 ID、LOC tag、属性键、英文专名抄进 ids.md；把「依据」并入 `docs/notes.md` 对应源文件那一节；实机后立刻读 `Lua.log`，写 test-log 一轮；有新结论先查套件知识卡，没有就当轮补卡（铁律 14）。
 3. 每个集成轮之后在 Windows 重生成 `.civ6proj`、`--check` 通过、提交，再构建（§4.2）。
 4. #72、#73 交付后写 `Core/TsoDTL_Config.sql` 的 12 行 `PlayerItems`（ids.md §5.6）。
@@ -612,7 +613,7 @@ T1–T16 是 balance-analysis.md §7 的测试点，编号不变；T17 起是本
 | T24 | 认领按钮与自动分配开关 | 库存 ≥ 1 才可点；点后库存 −1、人口 +1；开关、库存、进度存读档后一致（回主菜单读档） | #71 | R |
 | T25 | 城名池（X3） | 城名按 ids.md §7.1 的顺序取用；耗尽后的行为已记录 | #71 | R |
 | T26 | 欣喜若狂标记（X2） | 标记与 `GetHappiness` 一致；读标记的修正在 UI 可见 | #71 | R |
-| T27 | 分部底座桩测试 `mithril_tests.lua`、`ledger_ui_tests.lua` | 份额增减；同城限 1 家；固定保管费（分档、`CAP_BRANCH`、无乘积倍率）；建分部优先复制塔尔隆德未拥有的奢侈品；宣战暂停、停战恢复、城毁与被占领注销返还；读档持久化；`RITE_STATE = 1` 暂停；`SYNC_LEDGER` 处理器的校验 | #72 | D |
+| T27 | 分部底座桩测试 `mithril_tests.lua`、`ledger_ui_tests.lua` | 份额增减；同城限 1 家；固定保管费（分档、无上限、无乘积倍率）；建分部优先复制塔尔隆德未拥有的奢侈品；宣战暂停、停战恢复、城毁与被占领注销返还；读档持久化；`RITE_STATE = 1` 暂停；`SYNC_LEDGER` 处理器的校验 | #72 | D |
 | T28 | 隐藏资源不泄漏（X7） | 外交交易界面双方看不到份额资源与（按 X7 结论）复制的奢侈品；AI 不索要 | #72 | R |
 | T29 | 宝库与竞技场替换 | 秘银宝库半价、「货币」解锁、可建雪地冻土、每座 +1 份额；极限竞技场替换竞技场；与娱乐中心的相邻加成 | #72 | R |
 | T30 | 开设分部 | 龙使在外国奇观或巨作大城开分部：收金等于公式、复制 1 份奢侈品、每城限 1、份额 −1、扣 `C_BRANCH_OPEN`（#73 并入后用真实龙使） | #72 | R |
