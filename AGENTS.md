@@ -8,7 +8,7 @@
 AGENTS.md                      本文件。CLAUDE.md 是指向它的符号链接
 skills/tsod-civ6-series/       技能索引，没有脚本。install.ps1 把它联接到 ~/.claude/skills
 docs/                          系列规范。各 mod 自己的文档在 mods/<name>/docs/
-tools/                         novel_grep.py、term_check.py、devbox_*、paths.py
+tools/                         novel_grep.py、term_check.py、devbox_*（含 devbox_shot.sh）、paths.py
 library/                       素材库（原「黎明之剑-素材」）。图片和小说不进 Git
 reference/                     不另放一份。库的说明就是 library/README.md
 vendor/civ6-modding-suite/     git submodule，钉住 suite 的一个提交
@@ -56,6 +56,8 @@ python $SUITE/scripts/make/build_mod.py mods/sorin-giant-tree --deploy
 梦境之城和索林必须带 `--deploy`。索林目录里另有 `ArtSource/*.civ6proj`，不带 `--deploy` 时 `build_mod.py` 会对它走 MSBuild，而不是按手写 `.modinfo` 直发。往游戏目录拷已发布的包时再加 `--files-only`，这样 `docs/`、README 和工具不会进 `Mods/`。
 
 `validate_mod.py` 的参数是含 `.modinfo` 的目录。ModBuddy 三个 mod 的 `.modinfo` 是构建产物，在游戏 `Mods/<工程名>/` 里，不在 `src/`。
+
+实机脚本与日志汇总入口：盒子的启动、日志、模组分组与裁窗截图统一走 `tools/devbox_{start,logs,shot}.sh` 和 `tools/devbox_modgroup.py`；Lua 调试端口、日志归并与 `results.tsv` 汇总统一走 `vendor/civ6-modding-suite/scripts/check/{tuner_client,log_triage,test_summary}.py`。跨 mod 共享 harness（规划路径 `tools/harness/`）与重复脚本审计见 `docs/research/harness-dedup-audit.md`。
 
 已发布的塞西尔和索林：搬家不改 GUID、不改 `.modinfo` 文件清单、不重新构建、不上传。工坊包以部署目录里的字节为准。
 

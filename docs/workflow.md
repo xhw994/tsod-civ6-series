@@ -61,7 +61,8 @@
   3 静态检查结果；4 需实证项与进游戏的测试步骤；5 与 master plan 的出入及原因。
   ```
 
-- 日志排错交给 `civ6-modding-debugger` 代理，只带回结论。
+- 日志排错交给套件的 `log-debugger` 角色（`vendor/civ6-modding-suite/roles/log-debugger.md`）或 `tester` 子代理，只带回结论与证据。
+- 测试与实机验收按「每用例一个新 `tester` 子代理」派发：隔离上下文，不携带前一个用例的假设，不改被测代码，只回传结论与证据。
 - 大块的独立工作（如可选宗教、发布准备）可开**独立会话**，在 git worktree 里做；合并要点（会冲突的文件、怎么解）写进会话组共用的笔记文件夹。worktree 里构建输出到 `<worktree>/Cooked`（不入库），别输出到更深的路径（见 `civ6-modding/domains/build/index.md` 的路径长度一条）。
 - 会话之间的交接、大段发现写进共用笔记文件夹，不贴进消息。
 
@@ -77,10 +78,10 @@
 
 用户只管测和反馈，记录由我们维护：
 
-1. 用户说测完了 → **立刻**读 `Lua.log`（下次启动游戏就被覆盖），摘原文行。
+1. 用户说测完了 → **立刻**读 `Lua.log`（下次启动游戏就被覆盖），优先用套件 `scripts/check/log_triage.py` / `scripts/check/test_summary.py` 归并出精简结论与原文行；画面项才用 `tools/devbox_shot.sh` 裁窗截图。
 2. 在 `docs/test-log.md` 写一轮：构建提交号、测了什么（没测到的也写）、结果（用户原话）、日志证据、据此的改动提交号。用户新定的规矩记进开头的决定表。
 3. 以后被问「以前生效过没有」，先查 test-log 和 git 历史，**不问用户**。
 4. 特性上的修正只在新开局挂上：读旧存档测的那轮要写明。
 5. 这一轮实机确认的结论，先查有没有知识卡（套件 `python scripts/query/search_notes.py <关键词>` 或 grep `domains/`、`knowledge-base/`），没有就当轮补卡（铁律 14）：一张卡一个结论簇，英文，`verified-ingame`，证据 `<日期> <日志>: <原文>`，样例 ID 用 `MYMOD`；在对应 `index.md` 的 Situations 加一行，账本 `maintenance/ledgers/<域>.jsonl` 加 `kept` 行，`maintenance/tools/lint_notes.py domains knowledge-base` 无输出才提交。推翻旧结论时改原卡和 test-log，不留两张矛盾的卡。
 
-自动化的部分（每次集成都跑）：四条静态检查（对**部署出来的目录**再跑一次，ModBuddy 的 `.modinfo` 是构建时生成的）、`db_load_test.py`（前缀见 `series-map.md` §3）、`luajit tests/run_tests.lua`（Gameplay Lua 的桩测试，在仓库 `tests/`）。难触发的机制做测试开关 mod，放 `tests/<名>_harness/`，永不发布（提丰的世界议会 `tests/congress_harness/`）。
+自动化的部分（每次集成都跑）：四条静态检查（对**部署出来的目录**再跑一次，ModBuddy 的 `.modinfo` 是构建时生成的）、`db_load_test.py`（前缀见 `series-map.md` §3）、`luajit tests/run_tests.lua`（Gameplay Lua 的桩测试，在仓库 `tests/`）。难触发的机制做测试开关 mod，放 `tests/<名>_harness/`，永不发布（提丰的世界议会 `tests/congress_harness/`）。跨 mod 共享驱动脚本（规划路径 `tools/harness/`）与去重方案见 `docs/research/harness-dedup-audit.md`。
