@@ -86,6 +86,7 @@ function Stub.reset(opts)
 
     PlayerConfigurations = W.config
     ExposedMembers = {}
+    include = Stub.include
     Players = setmetatable({}, { __index = function(_, id) return W.players[id] end })
     PlayerManager = { GetAliveMajors = function() local l = {}; for i = 0, 63 do local p = W.players[i]; if p and p.alive and p.major then table.insert(l, p) end end; return l end }
 
@@ -142,6 +143,38 @@ function Stub.reset(opts)
     end
 
     return W
+end
+
+-- The engine's include: runs the mod's own file of that base name from src/Lib again for every script that asks; an official file name is ignored.
+function Stub.include(name)
+    local file = io.open(MOD_ROOT .. '/src/Lib/' .. name .. '.lua', 'r')
+    if file then
+        file:close()
+        assert(loadfile(MOD_ROOT .. '/src/Lib/' .. name .. '.lua'))()
+    end
+end
+
+-- The rows one SQL file writes, as lists of { column = value } by table. The fixture is built by tools/build_sql_rows.py; a SQL file edited since then is an error.
+local fixture
+function Stub.rows(relpath)
+    fixture = fixture or dofile(MOD_ROOT .. '/tests/fixtures/sql_rows.lua')
+    local entry = assert(fixture[relpath], relpath .. ' is not in tests/fixtures/sql_rows.lua: run tools/build_sql_rows.py')
+    local file = assert(io.open(MOD_ROOT .. '/' .. relpath, 'rb'))
+    local text = file:read('*a'):gsub('\r', '')
+    file:close()
+    local a, b = 1, 0
+    for i = 1, #text do a = (a + text:byte(i)) % 65521; b = (b + a) % 65521 end
+    assert(entry.adler32 == b * 65536 + a, relpath .. ' changed after tests/fixtures/sql_rows.lua was built: run tools/build_sql_rows.py')
+    return setmetatable({}, { __index = function(_, name) return entry.rows[name] or {} end })
+end
+
+-- The first row of a list whose columns hold the wanted values, or nil.
+function Stub.find_row(list, want)
+    for _, row in ipairs(list) do
+        local same = true
+        for column, value in pairs(want) do same = same and row[column] == value end
+        if same then return row end
+    end
 end
 
 -- Runs a mod script (path relative to the mod root) against the installed globals.

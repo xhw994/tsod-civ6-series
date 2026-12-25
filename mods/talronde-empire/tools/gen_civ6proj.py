@@ -6,6 +6,8 @@ Registration is by convention, so adding a source file never needs a hand edit:
   Core/*.sql           UpdateDatabase: Civilization + Leader_<Name> first (18000), the rest 18100, Belief* 18200
   Core/*_Colors.sql    UpdateColors; Core/*_Config.sql goes to the front end only
   Compat/*_<Mod>.*     own action (18700), criteria = ModInUse <that mod's GUID>
+  Compat/*.sql         without such a suffix: 18700, always loaded; the file itself looks up which other leaders exist
+  Lib/*.lua            ImportFiles (18300): shared code that Scripts and UI files include by base name
   Texts/*.sql          UpdateText; Text_Compat has no criteria; FE_TEXTS also go to the front end
   Icons/*              UpdateIcons
   Scripts/*.lua        AddGameplayScripts
@@ -103,6 +105,7 @@ def build_actions():
         action("UpdateText", f"{P}_IG_Text", 18300, texts_main),
         action("UpdateIcons", f"{P}_IG_Icons", 18300, icons),
         action("UpdateArt", f"{P}_IG_Art", 18300, art),
+        action("ImportFiles", f"{P}_IG_ImportLib", 18300, files("Lib", ".lua"), XP2),
         action("AddGameplayScripts", f"{P}_IG_Scripts", 18400, scripts, XP2),
         action("ImportFiles", f"{P}_IG_ImportUI", 18400, ui_import, XP2),
         action("UpdateAudio", f"{P}_IG_Audio", 18400,
@@ -110,7 +113,8 @@ def build_actions():
     ]
     for x in ui_xml:
         ig.append(action("AddUserInterfaces", f"{P}_IG_UI_{short(x)}", 18400, [x], XP2, "<Context>InGame</Context>"))
-    used = set()
+    used = {f for f in files("Compat", ".sql") if compat_of(f) is None}
+    ig.append(action("UpdateDatabase", f"{P}_IG_Compat", 18700, sorted(used), XP2))
     for key, (cid, _) in COMPAT.items():
         grp = [f for f in files("Compat", ".sql", ".lua") if compat_of(f) == key]
         sql = [f for f in grp if f.endswith(".sql")]
@@ -139,12 +143,12 @@ def build_actions():
                     f'<RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse>{extra}</Criteria>')
     stray = [f for f in files("Compat", ".sql", ".lua") if f not in used]
     if stray:
-        sys.exit(f"Compat files without a _Cecil/_Typhon/_Silver/_Heroes suffix: {stray}")
+        sys.exit(f"Compat scripts without a _Cecil/_Typhon/_Silver/_Heroes suffix: {stray}")
     return "<ActionCriteria>" + "".join(crit) + "</ActionCriteria>", "".join(ig), "".join(fe)
 
 
 CONTENT_DIRS = (("Core", (".sql",)), ("Compat", (".sql", ".lua")), ("Texts", (".sql",)), ("Icons", (".xml", ".sql")),
-                ("Scripts", (".lua",)), ("UI", (".xml", ".lua")), ("ArtDefs", (".artdef",)), ("XLPs", (".xlp",)))
+                ("Lib", (".lua",)), ("Scripts", (".lua",)), ("UI", (".xml", ".lua")), ("ArtDefs", (".artdef",)), ("XLPs", (".xlp",)))
 
 
 def content_files():
@@ -173,7 +177,7 @@ MOD_TEXT = (
 def proj():
     crit, ig, fe = build_actions()
     folders = "".join(f'    <Folder Include="{d}\\" />\n' for d in
-                      ("ArtDefs", "Compat", "Core", "Icons", "Scripts", "Texts", "UI", "XLPs") if (SRC / d).is_dir())
+                      ("ArtDefs", "Compat", "Core", "Icons", "Lib", "Scripts", "Texts", "UI", "XLPs") if (SRC / d).is_dir())
     items = "".join(f'    <Content Include="{c}">\n      <SubType>Content</SubType>\n    </Content>\n'
                     for c in content_files())
     deps = "\n".join(f'  <Dependency type="Dlc" title="{t}" id="{i}" />' for t, i in DEPENDENCIES)
