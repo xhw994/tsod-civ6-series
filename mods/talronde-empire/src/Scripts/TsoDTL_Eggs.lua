@@ -137,16 +137,14 @@ end
 
 -- The city with the highest score; the lowest id wins a tie.
 local function PickCity(player)
-    local capital, largest = player:GetCities():GetCapitalCity(), 0
-    for _, city in player:GetCities():Members() do largest = math.max(largest, city:GetPopulation()) end
-    local best, bestScore = nil, nil
-    for _, city in player:GetCities():Members() do
+    local capital, cities, largest = player:GetCities():GetCapitalCity(), T.List(player:GetCities()), 0
+    for _, city in ipairs(cities) do largest = math.max(largest, city:GetPopulation()) end
+    return T.Lowest(cities, function(city)
         local score = (largest - city:GetPopulation()) * AUTO_WEIGHT_LOW_POP
             + math.min(AUTO_AMENITY_MAX, math.max(AUTO_AMENITY_MIN, AmenityScore(city))) * AUTO_WEIGHT_AMENITY
         if capital ~= nil and city:GetID() == capital:GetID() then score = score + AUTO_WEIGHT_CAPITAL end
-        if best == nil or score > bestScore or (score == bestScore and city:GetID() < best:GetID()) then best, bestScore = city, score end
-    end
-    return best
+        return { -score, city:GetID() }
+    end)
 end
 
 -- Claims the stock above the reserve, one egg at a time, into the best city each time. Returns the number of eggs claimed.
@@ -195,18 +193,9 @@ local function ShiftTimer(holder, key)
     if last ~= nil then holder:SetProperty(key, last + 1) end
 end
 
--- The player's cities with an Extreme Arena.
-local function ArenaCities(player)
-    local list = {}
-    for _, city in player:GetCities():Members() do
-        if T.Try(false, function() return city:GetBuildings():HasBuilding(GameInfo.Buildings[ARENA_BUILDING].Index) end) then table.insert(list, city) end
-    end
-    return list
-end
-
 local function IsCovered(arenas, city)
     for _, arena in ipairs(arenas) do
-        if Map.GetPlotDistance(arena:GetX(), arena:GetY(), city:GetX(), city:GetY()) <= R_ARENA then return true end
+        if T.Distance(arena, city) <= R_ARENA then return true end
     end
     return false
 end
@@ -214,7 +203,7 @@ end
 -- Adds every city's overflow, its Amenity surplus beyond the Ecstatic threshold, to the hatching progress (kept in hundredths)
 -- and turns full progress into eggs.
 local function Overflow(player)
-    local arenas, minAge, turn = ArenaCities(player), T.Scale(OVERFLOW_MIN_CITY_AGE), Game.GetCurrentGameTurn()
+    local arenas, minAge, turn = T.CitiesWithBuilding(player, ARENA_BUILDING), T.Scale(OVERFLOW_MIN_CITY_AGE), Game.GetCurrentGameTurn()
     local total = GetNum(player, KEY_HATCH) * 100 + GetNum(player, KEY_HATCH_FRAC)
     for _, city in player:GetCities():Members() do
         if turn - (city:GetProperty(KEY_CITY_FOUNDED) or turn) >= minAge then
