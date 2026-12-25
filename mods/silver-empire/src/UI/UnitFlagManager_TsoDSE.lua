@@ -1,9 +1,14 @@
--- Heroes mode only (ReplaceUIScript on UnitFlagManager): the official flag script, or the Barbarian Clans one when that mode is on,
--- plus one rule: the parked Soldrin hero (the record names another unit as its body) shows no flag.
-if GameConfiguration.GetValue("GAMEMODE_BARBARIAN_CLANS") then
-    include("UnitFlagManager_BarbarianClansMode")
-else
-    include("UnitFlagManager")
+-- Heroes mode only (ReplaceUIScript on UnitFlagManager). Only one replacement of a context runs and this one loads last,
+-- so it includes the script that would otherwise run: Better Builder Charges Tracking when that mod is on (it includes its
+-- own official base), else the Barbarian Clans one when that mode is on, else the official one.
+-- It adds one rule: the parked Soldrin hero (the record names another unit as its body) shows no flag.
+include("UnitFlagManager_BuilderCharges")    -- finds nothing when that mod is off
+if Initialize == nil then
+    if GameConfiguration.GetValue("GAMEMODE_BARBARIAN_CLANS") then
+        include("UnitFlagManager_BarbarianClansMode")
+    else
+        include("UnitFlagManager")
+    end
 end
 
 local KEY_HERO = "TSOD_SOLDRIN_HERO"     -- Player properties kept by Compat/TsoDSE_Compat_Heroes.lua

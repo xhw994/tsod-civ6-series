@@ -199,7 +199,7 @@ def proj():
     <Name>LOC_TSOD_SILVER_EMPIRE_MOD_TITLE</Name>
     <Guid>{MOD_GUID}</Guid>
     <ProjectGuid>{PROJECT_GUID}</ProjectGuid>
-    <ModVersion>2</ModVersion>
+    <ModVersion>3</ModVersion>
     <Teaser>LOC_TSOD_SILVER_EMPIRE_MOD_TEASER</Teaser>
     <Description>LOC_TSOD_SILVER_EMPIRE_MOD_DESCRIPTION</Description>
     <AffectsSavedGames>true</AffectsSavedGames>
