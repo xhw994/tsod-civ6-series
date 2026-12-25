@@ -879,6 +879,7 @@ local function has_row(list, want, what) check(Stub.find_row(list, want) ~= nil,
 
 test('files: every ability and unit the script names is defined in the SQL, tagged, and every text tag exists', function()
     local lua, rows = read('src/Scripts/TsoDTL_Dragon.lua'), Stub.rows('src/Core/TsoDTL_Dragon.sql')
+    local lib = read('src/Lib/TsoDTL_Lib.lua')
     local ui, text = read('src/UI/TsoDTL_DragonActions.lua'), read('src/Texts/TsoDTL_Text_Dragon.sql')
     for name in lua:gmatch("'(ABILITY_TSOD_TALRONDE_[%u%d_]*[%u%d])'") do
         has_row(rows.Types, { Type = name, Kind = 'KIND_ABILITY' }, 'Types row of ' .. name)
@@ -886,8 +887,10 @@ test('files: every ability and unit the script names is defined in the SQL, tagg
     end
     for _, suffix in ipairs(ERA_STEPS) do
         has_row(rows.UnitAbilities, { UnitAbilityType = era_ability(suffix) }, 'era ability ' .. suffix)
-        check(lua:find("'" .. suffix .. "'", 1, true), 'the script names the era ' .. suffix)
+        check(lib:find("'" .. suffix .. "'", 1, true), 'the era steps of the library name the era ' .. suffix)
     end
+    check(lua:find("local ERA_ABILITY_PREFIX = '" .. era_ability('') .. "'", 1, true) and lua:find('T.SyncEraSteps(unit, ERA_ABILITY_PREFIX,', 1, true),
+        'the script applies the era steps of the library to its own abilities')
     for _, name in ipairs({ ENVOY, DRAGON }) do has_row(rows.Types, { Type = name, Kind = 'KIND_UNIT' }, 'Types row of ' .. name) end
     local tags = {}
     for tag in ui:gmatch("'(LOC_[%u%d_]+)'") do tags[tag] = true end

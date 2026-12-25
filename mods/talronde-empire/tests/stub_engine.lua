@@ -154,6 +154,30 @@ function Stub.include(name)
     end
 end
 
+-- The Log function of one mod script, the list its print calls fill, and the source that holds the print call: the script itself when it has its own
+-- `local function Log(text)`, else the library, whose TsoDTL.Kit(<name>) hands the script its Log (TsoDTL.UI.ActionRow calls Kit with its name).
+function Stub.load_log(relpath)
+    local function read(path)
+        local file = assert(io.open(MOD_ROOT .. '/' .. path, 'r'))
+        local text = file:read('*a')
+        file:close()
+        return text
+    end
+    local holder = read(relpath)
+    local code = holder:match('local function Log%(text%)\n.-\nend')
+    if code then
+        code = code .. '\nreturn Log'
+    else
+        local name = holder:match("%.Kit%('([^']+)'%)") or holder:match("%.ActionRow%(%{%s*name = '([^']+)'")
+        assert(name, relpath .. ': neither a Log helper nor a Kit call nor an ActionRow')
+        holder = read('src/Lib/TsoDTL_Lib.lua')
+        code = holder .. "\nreturn (TsoDTL.Kit('" .. name .. "'))"
+    end
+    local printed = {}
+    local env = { print = function(...) table.insert(printed, table.concat({ ... }, ' ')) end, tostring = tostring }
+    return setfenv(assert(loadstring(code, '=' .. relpath)), env)(), printed, holder
+end
+
 -- The rows one SQL file writes, as lists of { column = value } by table. The fixture is built by tools/build_sql_rows.py; a SQL file edited since then is an error.
 local fixture
 function Stub.rows(relpath)

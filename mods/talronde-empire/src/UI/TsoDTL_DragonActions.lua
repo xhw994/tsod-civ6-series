@@ -26,7 +26,7 @@ local function InDragonForm(player, unit)
     return T.UnitTypeName(unit) == DRAGON_TYPE and (ModeIsType(player) or unit:GetProperty('TSOD_TALRONDE_FORM_STATE') == 1)
 end
 
--- Same order as Dragon.SwitchBlock.
+-- Same order as SwitchBlock in Scripts/TsoDTL_Dragon.lua.
 local function SwitchRefusal(player, unit)
     if unit:GetMovesRemaining() <= 0 then return 'LOC_TSOD_TALRONDE_DRAGON_FAIL_NO_MOVES' end
     if InDragonForm(player, unit) then return nil end
@@ -38,7 +38,7 @@ local function SwitchRefusal(player, unit)
     end
 end
 
--- Same order as Dragon.InjectBlock. The active and cooldown texts name the turn they end.
+-- Same order as InjectBlock in Scripts/TsoDTL_Dragon.lua. The active and cooldown texts name the turn they end.
 local function InjectRefusal(player)
     local turn, untilTurn, readyTurn = Game.GetCurrentGameTurn(), GetNum(player, KEY_STIM_UNTIL), GetNum(player, KEY_STIM_READY)
     if untilTurn > turn then return 'LOC_TSOD_TALRONDE_STIM_FAIL_ACTIVE', untilTurn end
