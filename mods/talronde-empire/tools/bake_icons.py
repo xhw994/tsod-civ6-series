@@ -61,7 +61,7 @@ JOBS = [
 ]
 
 # Portraits that are cropped closer than the whole figure: box in the 1024 px master
-CROP = {"纯血巨龙单位肖像": (65, 10, 960, 905)}
+CROP = {"纯血巨龙单位肖像": (65, 10, 960, 905), "蓝龙梅丽塔肖像": (74, 20, 949, 895)}
 
 
 def key_magenta(img: Image.Image) -> Image.Image:

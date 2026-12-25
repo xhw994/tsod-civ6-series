@@ -149,7 +149,7 @@
 
 贴图 `ICON_UNIT_TSOD_TALRONDE_MELITA_PORTRAIT`。
 
-> PORTRAIT. Refs: melita_face, melita_and_blue_dragon. The same woman as in the references: silver-white hair with violet strands, dark horned circlet, violet veil and robe, self-assured smile. Head and shoulders.
+> PORTRAIT. Refs: melita_face, melita_and_blue_dragon. The same woman as in the references: dark violet hair, dark horned circlet, violet veil and robe, self-assured smile. Head and shoulders.
 
 ### 16. 蓝龙梅丽塔肖像
 
