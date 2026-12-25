@@ -1,5 +1,5 @@
 -- Talronde Andar (Gameplay): the script half of the leader ability "Power of Credibility" (docs/master-plan.md section 8.1, docs/impl-plan.md section 4.3 WP5).
--- 1. Keep-fee bonus: writes KEEP_ITEM_PLUS and KEEP_CAP_PLUS on Andar's player; Scripts/TsoDTL_Mithril.lua reads them (the fee formula lives only there).
+-- 1. Keep-fee bonus: writes KEEP_ITEM_PLUS on Andar's player; Scripts/TsoDTL_Mithril.lua reads them (the fee formula lives only there).
 -- 2. Diplomatic visibility: +1 on every civilization that hosts one of Andar's branches (the registry is Mithril's, read here).
 -- 3. Lending: records in a ledger the native "one-time Gold for Gold per turn" deals Andar gives, when they are enacted (section "reading deals" below), pays
 --    the credit spread each turn, and when a debtor declares war inside the term starts the full recovery: a strength ability on Andar's combat units and a
@@ -12,8 +12,7 @@ local ABILITY = 'ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSURE'        -- Andar's unit
 local ABILITY_DEBTOR = 'ABILITY_TSOD_TALRONDE_ANDAR_FORECLOSED'  -- a defaulting nation's units: the same off attacking a CREDITOR_HERE plot
 
 -- Parameters, docs/balance-analysis.md section 6 (ANDAR_DEFAULT_CS is the Amount of TSOD_TALRONDE_ANDAR_FORECLOSURE_STRENGTH in Core/TsoDTL_Andar.sql).
-local ANDAR_ITEM_PLUS = 0.5          -- keep fee bonus per item
-local ANDAR_CAP_PLUS = 2             -- keep fee bonus on the ceiling of one branch
+local ANDAR_ITEM_PLUS = 1            -- keep fee bonus per item
 local ANDAR_INTEREST = 0.1           -- credit spread: share of the principal, paid out evenly over the term
 -- Not in the balance table; the values are the model's (balance-analysis section 4.7) and need registering.
 local RECOVERY = 0.5                 -- rho: share of the unpaid payments that the full recovery brings back
@@ -24,7 +23,6 @@ local FEE_SCALE = 1000               -- the spread is accumulated in thousandths
 local MAX_DEBTS = 40                 -- guard on the ledger length
 
 local KEY_ITEM_PLUS = 'TSOD_TALRONDE_KEEP_ITEM_PLUS'
-local KEY_CAP_PLUS = 'TSOD_TALRONDE_KEEP_CAP_PLUS'
 local KEY_BRANCH_REG = 'TSOD_TALRONDE_BRANCH_REG'                -- Mithril's registry, entries "owner:city:x:y:copy" joined by ';'
 local KEY_DEBTS = 'TSOD_TALRONDE_DEBTS'                           -- player: ledger length; entry i is KEY_DEBTS_i, encoding in Andar.Encode
 local KEY_SPREAD_REMAINDER = 'TSOD_TALRONDE_ANDAR_SPREAD_REMAINDER' -- player: thousandths of Gold not yet paid
@@ -711,7 +709,6 @@ end
 function Andar.WriteKeepBonus(playerID)
     local player = Players[playerID]
     SetIfChanged(player, KEY_ITEM_PLUS, ANDAR_ITEM_PLUS)
-    SetIfChanged(player, KEY_CAP_PLUS, ANDAR_CAP_PLUS)
 end
 
 -- Runs the ledger: checks it against the deals, closes entries, pays the spread once per turn (withSpread: a turn start or a load), brings the ability in line.

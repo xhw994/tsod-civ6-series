@@ -224,7 +224,7 @@ function CMD.close()
 end
 
 function CMD.notes()
-    local name = Locale.Lookup(GameInfo.Leaders[PlayerConfigurations[lp()]:GetLeaderTypeName()].Name)
+    local body = Locale.Lookup("LOC_TSOD_TALRONDE_RITE_END_SUMMARY")
     local n = 0
     for _, id in ipairs(NotificationManager.GetList(lp()) or {}) do
         local note = NotificationManager.Find(lp(), id)
@@ -232,9 +232,8 @@ function CMD.notes()
             n = n + 1
             local kind = note:GetType()
             if kind == NotificationTypes.USER_DEFINED_8 or kind == NotificationTypes.USER_DEFINED_9 then
-                local message = note:GetMessage()
-                emit("note", "slot", kind == NotificationTypes.USER_DEFINED_9 and 9 or 8, "hasLeaderName", message:find(name, 1, true) ~= nil,
-                    "leader", name, "message", message:sub(1, 200), "summary", note:GetSummary())
+                emit("note", "slot", kind == NotificationTypes.USER_DEFINED_9 and 9 or 8, "endBody", note:GetSummary() == body,
+                    "message", note:GetMessage(), "summary", note:GetSummary():sub(1, 200))
             end
         end
     end

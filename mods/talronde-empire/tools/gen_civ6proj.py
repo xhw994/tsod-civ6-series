@@ -4,6 +4,7 @@
 
 Registration is by convention, so adding a source file never needs a hand edit:
   Core/*.sql           UpdateDatabase: Civilization + Leader_<Name> first (18000), the rest 18100, Belief* 18200
+  Core/*_Dynamic.sql   own UpdateDatabase action at LATE_ORDER (rows generated from other mods' rows); Texts/Text_Dynamic the same
   Core/*_Colors.sql    UpdateColors; Core/*_Config.sql goes to the front end only
   Compat/*_<Mod>.*     own action (18700), criteria = ModInUse <that mod's GUID>
   Texts/*.sql          UpdateText; Text_Compat has no criteria; FE_TEXTS also go to the front end
@@ -34,6 +35,7 @@ SUFFIX_RE = re.compile(r"_(Cecil|Typhon|Silver|Heroes)$")
 HEROES_FILES = (f"{P}_Icons_Heroes", f"{P}_Text_Heroes")  # Icons/ and Texts/ files that load only with the Heroes criteria
 TYPES_SHELL = ("Civilization", "Leader_Andar", "Leader_Heragor", "Leader_Enya")  # Core files at 18000; the rest of Core at 18100
 FE_TEXTS = ("CivLeader", "CivTrait", "LeaderTrait", "MithrilVault", "ExtremeArena", "Dragon")
+LATE_ORDER = 100000  # Core/TsoDTL_Dynamic.sql and its text read the districts, resources and names of the mods loaded before
 DEPENDENCIES = [
     ("Expansion: Gathering Storm", "4873eb62-8ccc-4574-b784-dda455e74e68"),
     ("Expansion: Rise and Fall", "1B28771A-C749-434B-9053-D1380C553DE9"),
@@ -81,11 +83,13 @@ def build_actions():
     plain = [f for f in core if f not in colors and f not in config]
     shell = [f for f in plain if short(f) in TYPES_SHELL]
     belief = [f for f in plain if short(f).startswith("Belief")]
-    rest = [f for f in plain if f not in shell and f not in belief]
+    late = [f for f in plain if short(f) == "Dynamic"]
+    rest = [f for f in plain if f not in shell and f not in belief and f not in late]
     texts = files("Texts", ".sql")
     texts_compat = [f for f in texts if stem(f) == f"{P}_Text_Compat"]
     texts_heroes = [f for f in texts if stem(f) in HEROES_FILES]
-    texts_main = [f for f in texts if f not in texts_compat and f not in texts_heroes]
+    texts_late = [f for f in texts if stem(f) == f"{P}_Text_Dynamic"]
+    texts_main = [f for f in texts if f not in texts_compat and f not in texts_heroes and f not in texts_late]
     fe_texts = [f for f in texts_main if stem(f).removeprefix(f"{P}_Text_") in FE_TEXTS]
     icon_files = files("Icons", ".xml", ".sql")
     heroes_icons = [f for f in icon_files if stem(f) in HEROES_FILES]
@@ -120,6 +124,8 @@ def build_actions():
         used |= set(grp)
     ig.append(action("UpdateText", f"{P}_IG_Text_Compat", 18700, texts_compat))
     ig.append(action("UpdateText", f"{P}_IG_Text_Heroes", 18700, texts_heroes, HEROES))
+    ig.append(action("UpdateDatabase", f"{P}_IG_Dynamic", LATE_ORDER, late, XP2))
+    ig.append(action("UpdateText", f"{P}_IG_Text_Dynamic", LATE_ORDER, texts_late))
     ig.append(action("UpdateIcons", f"{P}_IG_Icons_Heroes", 18700, heroes_icons, HEROES))
 
     fe = [

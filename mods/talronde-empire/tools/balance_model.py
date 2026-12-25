@@ -630,8 +630,7 @@ class Model:
         n = S['TIER_N']
         weights = (1.0, 0.5, 0.25)
         tiered = sum(v * weights[min(i // n, len(weights) - 1)] for i, v in enumerate(values))
-        cap = S['CAP_BRANCH'] + (S['ANDAR_CAP_PLUS'] if andar else 0)
-        return {'raw': sum(values), 'after_tiers': tiered, 'cap': cap, 'income': min(tiered, cap)}
+        return {'raw': sum(values), 'income': tiered}
 
     @staticmethod
     def _items(city):
@@ -653,38 +652,26 @@ class Model:
             plain, andar = self.custody_gold(p['items']), self.custody_gold(p['items'], andar=True)
             n = sum(p['items'].values())
             ratio = andar['income'] / plain['income'] if plain['income'] else None
-            ratio_raw = andar['after_tiers'] / plain['after_tiers'] if plain['after_tiers'] else None
             samples.append({'name': p['name'], 'source': p['source'], 'turn': p['turn'], 'items': n, 'detail': p['items'],
-                            'plain': plain, 'andar': andar, 'andar_ratio': ratio, 'andar_ratio_uncapped': ratio_raw,
+                            'plain': plain, 'andar': andar, 'andar_ratio': ratio,
                             'payback_plain': S['C_BRANCH_OPEN'] / plain['income'] if plain['income'] else None,
                             'payback_andar': S['C_BRANCH_OPEN'] / andar['income'] if andar['income'] else None})
         timeline = []
         for t, body in sorted(self.snap.items()):
             b = step(cu['branches_by_turn'], t)
-            allc = len(body['cities'])
             gross = [p['gold'] for p in body['players']]
             med_g = med(gross)
             incomes = sorted((self.custody_gold(self._items(c)) for c in body['cities']), key=lambda g: -g['income'])
             inc_a = sorted((self.custody_gold(self._items(c), andar=True) for c in body['cities']), key=lambda g: -g['income'])
             real_plain = sum(g['income'] for g in incomes[:b])
             real_andar = sum(g['income'] for g in inc_a[:b])
-            sat_plain, sat_andar = b * S['CAP_BRANCH'], b * (S['CAP_BRANCH'] + S['ANDAR_CAP_PLUS'])
-            cities_t = self.ai[t]['cities']['median'] if t in self.ai else allc
             timeline.append({'turn': t, 'branches': b, 'gpt_median': med_g, 'gpt_min': min(gross), 'gpt_max': max(gross),
                              'real_plain': real_plain, 'real_andar': real_andar,
-                             'saturated_plain': sat_plain, 'saturated_andar': sat_andar,
                              'share_real_plain': real_plain / med_g, 'share_real_andar': real_andar / med_g,
-                             'share_sat_plain': sat_plain / med_g, 'share_sat_andar': sat_andar / med_g,
-                             'share_sat_andar_vs_min': sat_andar / min(gross),
-                             'all_cities_vault_share_andar': cities_t * (S['CAP_BRANCH'] + S['ANDAR_CAP_PLUS']) / med_g,
+                             'share_real_andar_vs_min': real_andar / min(gross),
+                             'share_all_andar': sum(g['income'] for g in inc_a) / med_g,
                              'share_max': step(sc['thresholds']['custody_share_max_by_turn'], t),
                              'gpt_net_median': med([p['gold'] - p['maintenance'] for p in body['players']])})
-        # largest cap allowed by the shares at each snapshot turn
-        cap_bound = []
-        for row in timeline:
-            if row['branches']:
-                cap_bound.append({'turn': row['turn'], 'branches': row['branches'], 'share_max': row['share_max'],
-                                  'max_cap_total': row['share_max'] * row['gpt_median'] / row['branches']})
         # tiers: marginal gold of one more great work in a city that already has k items
         marginal = []
         for k in range(0, 14):
@@ -694,24 +681,20 @@ class Model:
             a_a = self.custody_gold({'ww': 0, 'nw': 0, 'gw': k + 1, 'relic': 0, 'artifact': 0}, andar=True)
             marginal.append({'items': k + 1, 'gain': after['income'] - before['income'], 'income': after['income'],
                              'gain_andar': a_a['income'] - b_a['income'], 'income_andar': a_a['income']})
-        # fifty turns of the sell-to-the-target loop: extra income if the player lifts the real target to its cap
+        # fifty turns of the sell-to-the-target loop: extra income if the player sells one more tier of great works into the city
         loop = []
-        empty = {'name': '空城（0 件）', 'turn': 0, 'detail': {'ww': 0, 'nw': 0, 'gw': 0, 'relic': 0, 'artifact': 0},
-                 'plain': self.custody_gold({'ww': 0, 'nw': 0, 'gw': 0, 'relic': 0, 'artifact': 0}),
-                 'andar': self.custody_gold({'ww': 0, 'nw': 0, 'gw': 0, 'relic': 0, 'artifact': 0}, andar=True)}
+        empty = {'name': '空城（0 件）', 'turn': 0, 'detail': {'ww': 0, 'nw': 0, 'gw': 0, 'relic': 0, 'artifact': 0}}
         for s in [empty] + samples:
             if s['turn'] is None:
                 continue
-            items = dict(s['detail'])
-            added = 0
-            while self.custody_gold(items)['income'] < S['CAP_BRANCH'] and added < 80:
-                items['gw'] += 1
-                added += 1
-            loop.append({'name': s['name'], 'income_before': s['plain']['income'], 'income_cap': S['CAP_BRANCH'],
-                         'great_works_to_add': added, 'extra_per_turn': S['CAP_BRANCH'] - s['plain']['income'],
-                         'extra_50_turns': 50 * (S['CAP_BRANCH'] - s['plain']['income']),
-                         'extra_50_turns_andar': 50 * (S['CAP_BRANCH'] + S['ANDAR_CAP_PLUS'] - s['andar']['income'])})
-        # Andar trade-off table; small cities show the per-item plus, saturated ones the cap plus
+            row = {'name': s['name'], 'great_works_added': S['TIER_N']}
+            for kind, andar in (('plain', False), ('andar', True)):
+                more = dict(s['detail'], gw=s['detail']['gw'] + S['TIER_N'])
+                before = self.custody_gold(s['detail'], andar=andar)['income']
+                extra = self.custody_gold(more, andar=andar)['income'] - before
+                row.update({kind + '_before': before, kind + '_extra_per_turn': extra, kind + '_extra_50_turns': 50 * extra})
+            loop.append(row)
+        # Andar trade-off table; small cities show the full per-item plus, large ones dilute it through the tiers
         small = [dict(ww=0, nw=0, gw=k, relic=0, artifact=0) for k in (1, 2, 3)] + [dict(ww=k, nw=0, gw=0, relic=0, artifact=0) for k in (1, 2)]
         chosen_ratios = []
         for detail in [s['detail'] for s in samples] + small:
@@ -720,17 +703,19 @@ class Model:
                 chosen_ratios.append(a['income'] / p['income'])
         trade = []
         for ip in (0, 0.25, 0.5, 1):
-            for cp in (0, 1, 2, 4):
-                T = dict(S)
-                T['ANDAR_ITEM_PLUS'], T['ANDAR_CAP_PLUS'] = ip, cp
-                ratios = []
-                for detail in [s['detail'] for s in samples] + small:
-                    p, a = self.custody_gold(detail, S=T), self.custody_gold(detail, S=T, andar=True)
-                    if p['income']:
-                        ratios.append(a['income'] / p['income'])
-                sat = [b['branches'] * (T['CAP_BRANCH'] + cp) / b['gpt_median'] for b in timeline if b['turn'] in (120, 180)]
-                trade.append({'item_plus': ip, 'cap_plus': cp, 'max_ratio': max(ratios), 'share_120': sat[0], 'share_180': sat[1],
-                              'cap_ratio': (T['CAP_BRANCH'] + cp) / T['CAP_BRANCH']})
+            T = dict(S)
+            T['ANDAR_ITEM_PLUS'] = ip
+            ratios = []
+            for detail in [s['detail'] for s in samples] + small:
+                p, a = self.custody_gold(detail, S=T), self.custody_gold(detail, S=T, andar=True)
+                if p['income']:
+                    ratios.append(a['income'] / p['income'])
+            shares = {}
+            for row in timeline:
+                if row['turn'] in (120, 180):
+                    best = sorted((self.custody_gold(self._items(c), S=T, andar=True)['income'] for c in self.snap[row['turn']]['cities']), reverse=True)
+                    shares[row['turn']] = sum(best[:row['branches']]) / row['gpt_median']
+            trade.append({'item_plus': ip, 'max_ratio': max(ratios), 'share_120': shares[120], 'share_180': shares[180]})
         # loans
         loan = cu['loan']
         r = S['ANDAR_INTEREST']
@@ -748,14 +733,14 @@ class Model:
             principal = per_turn * loan['term_turns']
             loan_cap.append({'turn': t, 'weakest_debtor_gpt': min(gross), 'max_payment_per_turn': per_turn,
                              'max_principal': principal, 'spread': principal * r, 'spread_per_turn': principal * r / loan['term_turns']})
-        return {'andar_max_ratio': max(chosen_ratios), 'samples': samples, 'timeline': timeline, 'cap_bound': cap_bound, 'marginal': marginal, 'loop': loop, 'trade': trade,
+        return {'andar_max_ratio': max(chosen_ratios), 'samples': samples, 'timeline': timeline, 'marginal': marginal, 'loop': loop, 'trade': trade,
                 'loans': loans, 'loan_breakeven': breakeven, 'loan_cap': loan_cap, 'sensitivity': self._custody_sens(samples)}
 
     def _custody_sens(self, samples):
         S = self.sym
         target = next(s for s in samples if s['turn'] == 180)
         out = []
-        for key in ('CAP_BRANCH', 'G_WW', 'G_GW', 'TIER_N', 'C_BRANCH_OPEN', 'ANDAR_ITEM_PLUS', 'ANDAR_CAP_PLUS'):
+        for key in ('G_WW', 'G_GW', 'TIER_N', 'C_BRANCH_OPEN', 'ANDAR_ITEM_PLUS'):
             lo, hi = self.base['symbols'][key]['range']
             for label, v in (('low', lo), ('high', hi)):
                 T = dict(S)
@@ -1063,13 +1048,11 @@ class Model:
             if row['turn'] < 120:
                 continue
             for kind in ('plain', 'andar'):
-                share = row['share_sat_' + kind]
+                share = row['share_real_' + kind]
                 out.append({'id': 'custody_share_of_gpt', 'turn': row['turn'], 'variant': kind, 'value': share, 'max': row['share_max'],
                             'ok': share <= row['share_max'] + 1e-9})
         worst = custody['andar_max_ratio']
         out.append({'id': 'andar_total_ratio', 'value': worst, 'max': th['andar_total_ratio_max'], 'ok': worst <= th['andar_total_ratio_max'] + 1e-9})
-        cap_ratio = (S['CAP_BRANCH'] + S['ANDAR_CAP_PLUS']) / S['CAP_BRANCH']
-        out.append({'id': 'andar_cap_ratio', 'value': cap_ratio, 'max': th['andar_total_ratio_max'], 'ok': cap_ratio <= th['andar_total_ratio_max'] + 1e-9})
         mismatch = [k for k, v in self.sc['floor_forms'][self.sc['floor_forms']['chosen']]['params'].items() if S[k] != v]
         out.append({'id': 'chosen_form_matches_symbols', 'value': self.sc['floor_forms']['chosen'], 'mismatch': mismatch, 'ok': not mismatch})
         m = combat['main']['boss_stim']

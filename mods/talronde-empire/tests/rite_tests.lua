@@ -152,12 +152,6 @@ local function world(opts)
         for i = 1, count do args[i] = tostring((select(i, ...))) end
         return tag .. '[' .. table.concat(args, ',') .. ']'
     end }
-    local leaders = {}
-    for _, name in ipairs({ 'ANDAR', 'HERAGOR', 'ENYA' }) do
-        table.insert(leaders, { LeaderType = 'LEADER_TSOD_TALRONDE_' .. name, Name = 'LOC_LEADER_TSOD_TALRONDE_' .. name .. '_NAME' })
-    end
-    GameInfo.Leaders = Stub.info_table(leaders, 'LeaderType')
-
     Map.GetPlotDistance = distance
     Map.GetPlotXYWithRangeCheck = function(x, y, dx, dy, range)
         if math.max(math.abs(dx), math.abs(dy)) > range then return nil end
@@ -605,7 +599,7 @@ test('end: the last phase lifts the blackout, records the end moment, notifies s
     next_turn(W)
     check_eq(#W.notes, 2, 'start and end notifications')
     check_eq(W.notes[2].type, NotificationTypes.USER_DEFINED_9, 'slot 9')
-    check_eq(W.notes[2].message, 'LOC_TSOD_TALRONDE_RITE_END_MESSAGE[LOC_LEADER_TSOD_TALRONDE_ANDAR_NAME]', 'end message tag, filled with the leader name')
+    check_eq(W.notes[2].message, 'LOC_TSOD_TALRONDE_RITE_END_MESSAGE', 'end message tag')
     check_eq(W.notes[2].summary, 'LOC_TSOD_TALRONDE_RITE_END_SUMMARY', 'end summary tag')
     check_eq(p.props[K.NOTICE_END], 0, 'the queue is empty again')
     check_eq(p.props[K.AWAKENED], 13, 'reward 13 percent')
@@ -630,7 +624,7 @@ local function count_lines(lines, text)
     return n
 end
 
-test('end notice: the text is filled with the name of the leader who holds the ceremony', function()
+test('end notice: every leader receives the same text at the turn start', function()
     for _, name in ipairs({ 'ANDAR', 'HERAGOR', 'ENYA' }) do
         local W = world()
         W.config[HUMAN].GetLeaderTypeName = function() return 'LEADER_TSOD_TALRONDE_' .. name end
@@ -640,7 +634,7 @@ test('end notice: the text is filled with the name of the leader who holds the c
         check_eq(#W.notes, 0, name .. ': nothing is sent inside the call that ends the ceremony')
         next_turn(W)
         check_eq(#W.notes, 1, name .. ': one notification at the next turn start')
-        check_eq(W.notes[1].message, 'LOC_TSOD_TALRONDE_RITE_END_MESSAGE[LOC_LEADER_TSOD_TALRONDE_' .. name .. '_NAME]', name .. ': the leader name fills the one tag')
+        check_eq(W.notes[1].message, 'LOC_TSOD_TALRONDE_RITE_END_MESSAGE', name .. ': the one tag')
         check_eq(W.notes[1].type, NotificationTypes.USER_DEFINED_9, name .. ': slot 9')
     end
 end)

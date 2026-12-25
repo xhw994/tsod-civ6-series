@@ -64,7 +64,7 @@ for i = 1, count or 0 do
         "state", f[7], "pool", f[8], "slice", f[9], "warBy", num("TSOD_TALRONDE_ANDAR_WARBY_" .. tostring(f[1])),
         "remaining", f[2] ~= nil and (f[3] - (Game.GetCurrentGameTurn() - f[2])) or "nil")
 end
-emit(ID, "part", "bonus", "label", label, "itemPlus", num("TSOD_TALRONDE_KEEP_ITEM_PLUS"), "capPlus", num("TSOD_TALRONDE_KEEP_CAP_PLUS"), "branchReg", player:GetProperty("TSOD_TALRONDE_BRANCH_REG"))
+emit(ID, "part", "bonus", "label", label, "itemPlus", num("TSOD_TALRONDE_KEEP_ITEM_PLUS"), "branchReg", player:GetProperty("TSOD_TALRONDE_BRANCH_REG"))
 if UI == nil then
     local total, on = 0, 0
     for _, unit in player:GetUnits():Members() do

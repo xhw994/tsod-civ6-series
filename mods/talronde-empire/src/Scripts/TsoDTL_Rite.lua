@@ -620,9 +620,9 @@ local function NoticeCount(playerID)
     return ok and type(list) == 'table' and #list or nil
 end
 
--- messageArg (optional) fills {1_...} of the message. The list size before and after is logged: a notification the engine swallowed shows as no growth.
+-- The list size before and after is logged: a notification the engine swallowed shows as no growth.
 -- False when a human player did not get it (no slot, or the send raised); true otherwise. A send that keeps raising is logged once.
-local function Notify(playerID, notifyType, messageTag, summaryTag, x, y, messageArg)
+local function Notify(playerID, notifyType, messageTag, summaryTag, x, y)
     local player = Players[playerID]
     if player == nil or not player:IsHuman() then
         return true
@@ -632,8 +632,7 @@ local function Notify(playerID, notifyType, messageTag, summaryTag, x, y, messag
     end
     local before = NoticeCount(playerID)
     local ok, err = pcall(function()
-        local message = messageArg ~= nil and Locale.Lookup(messageTag, messageArg) or Locale.Lookup(messageTag)
-        NotificationManager.SendNotification(playerID, notifyType, message, Locale.Lookup(summaryTag), x, y)
+        NotificationManager.SendNotification(playerID, notifyType, Locale.Lookup(messageTag), Locale.Lookup(summaryTag), x, y)
     end)
     if not ok then
         local key = playerID .. ':' .. messageTag
@@ -645,17 +644,6 @@ local function Notify(playerID, notifyType, messageTag, summaryTag, x, y, messag
     end
     Log('notification ' .. messageTag .. ' sent to player ' .. playerID .. ', list ' .. tostring(before) .. ' -> ' .. tostring(NoticeCount(playerID)))
     return true
-end
-
--- The localized name of the player's leader, for the text that names who holds the ceremony.
-local function LeaderName(playerID)
-    local config = PlayerConfigurations[playerID]
-    local typeName = config ~= nil and config:GetLeaderTypeName() or nil
-    local row = typeName ~= nil and GameInfo.Leaders[typeName] or nil
-    if row ~= nil and row.Name ~= nil then
-        return Locale.Lookup(row.Name)
-    end
-    return tostring(typeName)
 end
 
 -- Creating and removing a carrier building in the capital records the official first-unique-building moment.
@@ -812,7 +800,7 @@ function Rite.DeliverEndNotice(playerID)
     end
     local capital = FindCapital(player)
     if capital == nil or not Notify(playerID, m_NotifyEnd, 'LOC_TSOD_TALRONDE_RITE_END_MESSAGE', 'LOC_TSOD_TALRONDE_RITE_END_SUMMARY',
-            capital:GetX(), capital:GetY(), LeaderName(playerID)) then
+            capital:GetX(), capital:GetY()) then
         return false
     end
     player:SetProperty(KEY_NOTICE_END, 0)

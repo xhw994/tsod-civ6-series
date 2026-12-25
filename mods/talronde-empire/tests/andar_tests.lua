@@ -10,7 +10,7 @@ local real_print = print
 
 local CIV, LEADER = 'CIVILIZATION_TSOD_TALRONDE', 'LEADER_TSOD_TALRONDE_ANDAR'
 local K = {
-    ITEM_PLUS = 'TSOD_TALRONDE_KEEP_ITEM_PLUS', CAP_PLUS = 'TSOD_TALRONDE_KEEP_CAP_PLUS', REG = 'TSOD_TALRONDE_BRANCH_REG',
+    ITEM_PLUS = 'TSOD_TALRONDE_KEEP_ITEM_PLUS', REG = 'TSOD_TALRONDE_BRANCH_REG',
     DEBTS = 'TSOD_TALRONDE_DEBTS', REMAINDER = 'TSOD_TALRONDE_ANDAR_SPREAD_REMAINDER', SPREAD_TURN = 'TSOD_TALRONDE_ANDAR_SPREAD_TURN',
     WAR_BY = 'TSOD_TALRONDE_ANDAR_WARBY_', VIS = 'TSOD_TALRONDE_ANDAR_VIS_',
 }
@@ -744,12 +744,11 @@ end)
 
 -- ---------------------------------------------------------------- keep fee bonus and visibility
 
-test('keep fee: Andar gets the item and ceiling bonus at the turn start, nobody else does', function()
+test('keep fee: Andar gets the item bonus at the turn start, nobody else does', function()
     local W, andar = standard()
     local other = W.players[1]
     turn(W, 11)
-    check_eq(andar.props[K.ITEM_PLUS], 0.5, 'ANDAR_ITEM_PLUS')
-    check_eq(andar.props[K.CAP_PLUS], 2, 'ANDAR_CAP_PLUS')
+    check_eq(andar.props[K.ITEM_PLUS], 1, 'ANDAR_ITEM_PLUS')
     check_eq(other.props[K.ITEM_PLUS], nil, 'a foreign player')
     W.fire('GameEvents.PlayerTurnStarted', 1)
     check_eq(other.props[K.ITEM_PLUS], nil, 'a foreign turn start')
@@ -759,14 +758,14 @@ test('keep fee: the formula in Mithril reads the written bonus (one copy of the 
     local W, andar = standard()
     turn(W, 11)
     local mithril = assert(loadfile(MOD_ROOT .. '/src/Scripts/TsoDTL_Mithril.lua'))()
-    local fee = mithril.KeepFee({ gw = 4 }, andar.props[K.ITEM_PLUS], andar.props[K.CAP_PLUS])
-    check_eq(fee, 6, 'four Great Works of 1.5 reach the raised ceiling of 6 (balance-analysis 4.6)')
+    local fee = mithril.KeepFee({ gw = 4 }, andar.props[K.ITEM_PLUS])
+    check_eq(fee, 8, 'four Great Works of 2')
 end)
 
 test('keep fee: the bonus reaches the script the first time even if only the load hook ran', function()
     local W, andar = standard()
     W.fire('Events.LoadScreenClose')
-    check_eq(andar.props[K.ITEM_PLUS], 0.5, 'written by the load hook')
+    check_eq(andar.props[K.ITEM_PLUS], 1, 'written by the load hook')
 end)
 
 test('visibility: +1 on every nation that hosts a branch, taken back when the branch is gone, held across repeats', function()
@@ -1160,8 +1159,7 @@ end)
 
 test('data: the script constants equal the balance symbols', function()
     local lua = read('src/Scripts/TsoDTL_Andar.lua')
-    check(lua:find('local ANDAR_ITEM_PLUS = 0.5 ', 1, true) ~= nil, 'ANDAR_ITEM_PLUS 0.5')
-    check(lua:find('local ANDAR_CAP_PLUS = 2 ', 1, true) ~= nil, 'ANDAR_CAP_PLUS 2')
+    check(lua:find('local ANDAR_ITEM_PLUS = 1 ', 1, true) ~= nil, 'ANDAR_ITEM_PLUS 1')
     check(lua:find('local ANDAR_INTEREST = 0.1 ', 1, true) ~= nil, 'ANDAR_INTEREST 0.1')
 end)
 

@@ -238,20 +238,6 @@
       "basis": "§4.1 固定值",
       "seed": 1
     },
-    "CAP_BRANCH": {
-      "value": 4,
-      "range": [
-        3,
-        8
-      ],
-      "unit": "金币/回合/分部",
-      "meaning": "单个分部每回合保管金上限",
-      "origin": "本文求得",
-      "section": "§5",
-      "pack": "#72",
-      "basis": "§4.3：与安达尔上限加成相加后不超过第 120 回合的允许值",
-      "seed": 8
-    },
     "TIER_N": {
       "value": 4,
       "range": [
@@ -277,36 +263,22 @@
       "origin": "模型默认",
       "section": "§5",
       "pack": "#72",
-      "basis": "§4.7：满上限的分部回本 25 回合",
+      "basis": "§4.2 样本城回本回合",
       "seed": 100
     },
     "ANDAR_ITEM_PLUS": {
-      "value": 0.5,
+      "value": 1,
       "range": [
         0,
         1
       ],
       "unit": "金币/回合/件",
       "meaning": "安达尔的单件保管金加成",
-      "origin": "本文求得",
+      "origin": "Dylan 定",
       "section": "§8",
       "pack": "#75",
-      "basis": "§4.6：与上限加成合用，总收入不超过底座 1.5 倍；待 M3 最终数据，可压低",
+      "basis": "§4.6：总收入不超过底座 2 倍",
       "seed": 1
-    },
-    "ANDAR_CAP_PLUS": {
-      "value": 2,
-      "range": [
-        0,
-        4
-      ],
-      "unit": "金币/回合/分部",
-      "meaning": "安达尔的单分部上限加成",
-      "origin": "本文求得",
-      "section": "§8",
-      "pack": "#75",
-      "basis": "§4.6：上限倍数 1.5；待 M3 最终数据，可压低",
-      "seed": 4
     },
     "ANDAR_INTEREST": {
       "value": 0.1,
@@ -716,7 +688,7 @@
       "id": "A5",
       "text": "分部数随回合的上限（第 60/100/140/180 回合 1/3/5/7 个）",
       "status": "开放",
-      "evidence": "情景假设；§4.4 给分部数不等式，复测见 T9"
+      "evidence": "情景假设；§4.3 给对应份额，复测见 T9"
     },
     {
       "id": "A6",
@@ -1097,7 +1069,7 @@
           0.5
         ]
       ],
-      "andar_total_ratio_max": 1.5,
+      "andar_total_ratio_max": 2,
       "min_dragons_low": 4,
       "min_dragons_high": 6,
       "mean_lost_max": 2

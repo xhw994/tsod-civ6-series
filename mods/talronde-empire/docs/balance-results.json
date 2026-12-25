@@ -3889,7 +3889,7 @@
   ]
  },
  "custody": {
-  "andar_max_ratio": 1.5,
+  "andar_max_ratio": 2.0,
   "samples": [
    {
     "name": "AI 实测最富城 T81",
@@ -3905,20 +3905,15 @@
     },
     "plain": {
      "raw": 4,
-     "after_tiers": 4.0,
-     "cap": 4,
      "income": 4.0
     },
     "andar": {
-     "raw": 5.0,
-     "after_tiers": 5.0,
-     "cap": 6,
-     "income": 5.0
+     "raw": 6,
+     "income": 6.0
     },
-    "andar_ratio": 1.25,
-    "andar_ratio_uncapped": 1.25,
+    "andar_ratio": 1.5,
     "payback_plain": 25.0,
-    "payback_andar": 20.0
+    "payback_andar": 16.6667
    },
    {
     "name": "AI 实测最富城 T120",
@@ -3934,20 +3929,15 @@
     },
     "plain": {
      "raw": 6,
-     "after_tiers": 6.0,
-     "cap": 4,
-     "income": 4
+     "income": 6.0
     },
     "andar": {
-     "raw": 7.5,
-     "after_tiers": 7.5,
-     "cap": 6,
-     "income": 6
+     "raw": 9,
+     "income": 9.0
     },
     "andar_ratio": 1.5,
-    "andar_ratio_uncapped": 1.25,
-    "payback_plain": 25.0,
-    "payback_andar": 16.6667
+    "payback_plain": 16.6667,
+    "payback_andar": 11.1111
    },
    {
     "name": "AI 实测最富城 T180",
@@ -3963,20 +3953,15 @@
     },
     "plain": {
      "raw": 9,
-     "after_tiers": 7.5,
-     "cap": 4,
-     "income": 4
+     "income": 7.5
     },
     "andar": {
-     "raw": 12.5,
-     "after_tiers": 10.25,
-     "cap": 6,
-     "income": 6
+     "raw": 16,
+     "income": 13.0
     },
-    "andar_ratio": 1.5,
-    "andar_ratio_uncapped": 1.3667,
-    "payback_plain": 25.0,
-    "payback_andar": 16.6667
+    "andar_ratio": 1.7333,
+    "payback_plain": 13.3333,
+    "payback_andar": 7.6923
    },
    {
     "name": "玩家堆叠城（13 件）",
@@ -3992,20 +3977,15 @@
     },
     "plain": {
      "raw": 18,
-     "after_tiers": 11.75,
-     "cap": 4,
-     "income": 4
+     "income": 11.75
     },
     "andar": {
-     "raw": 24.5,
-     "after_tiers": 15.375,
-     "cap": 6,
-     "income": 6
+     "raw": 31,
+     "income": 19.0
     },
-    "andar_ratio": 1.5,
-    "andar_ratio_uncapped": 1.3085,
-    "payback_plain": 25.0,
-    "payback_andar": 16.6667
+    "andar_ratio": 1.617,
+    "payback_plain": 8.5106,
+    "payback_andar": 5.2632
    },
    {
     "name": "极端堆叠城（29 件）",
@@ -4021,20 +4001,15 @@
     },
     "plain": {
      "raw": 40,
-     "after_tiers": 18.0,
-     "cap": 4,
-     "income": 4
+     "income": 18.0
     },
     "andar": {
-     "raw": 54.5,
-     "after_tiers": 23.625,
-     "cap": 6,
-     "income": 6
+     "raw": 69,
+     "income": 29.25
     },
-    "andar_ratio": 1.5,
-    "andar_ratio_uncapped": 1.3125,
-    "payback_plain": 25.0,
-    "payback_andar": 16.6667
+    "andar_ratio": 1.625,
+    "payback_plain": 5.5556,
+    "payback_andar": 3.4188
    }
   ],
   "timeline": [
@@ -4045,15 +4020,11 @@
     "gpt_min": 29,
     "gpt_max": 115.8945,
     "real_plain": 4.0,
-    "real_andar": 5.0,
-    "saturated_plain": 4,
-    "saturated_andar": 6,
+    "real_andar": 6.0,
     "share_real_plain": 0.0995,
-    "share_real_andar": 0.1244,
-    "share_sat_plain": 0.0995,
-    "share_sat_andar": 0.1493,
-    "share_sat_andar_vs_min": 0.2069,
-    "all_cities_vault_share_andar": 0.7463,
+    "share_real_andar": 0.1493,
+    "share_real_andar_vs_min": 0.2069,
+    "share_all_andar": 0.398,
     "share_max": 0.35,
     "gpt_net_median": 7
    },
@@ -4063,16 +4034,12 @@
     "gpt_median": 51.5938,
     "gpt_min": 40,
     "gpt_max": 164.3906,
-    "real_plain": 11.0,
-    "real_andar": 15.5,
-    "saturated_plain": 12,
-    "saturated_andar": 18,
-    "share_real_plain": 0.2132,
-    "share_real_andar": 0.3004,
-    "share_sat_plain": 0.2326,
-    "share_sat_andar": 0.3489,
-    "share_sat_andar_vs_min": 0.45,
-    "all_cities_vault_share_andar": 0.8141,
+    "real_plain": 13.0,
+    "real_andar": 21.0,
+    "share_real_plain": 0.252,
+    "share_real_andar": 0.407,
+    "share_real_andar_vs_min": 0.525,
+    "share_all_andar": 0.9303,
     "share_max": 0.35,
     "gpt_net_median": 11
    },
@@ -4082,38 +4049,14 @@
     "gpt_median": 203.293,
     "gpt_min": 137.7461,
     "gpt_max": 341.4805,
-    "real_plain": 28.0,
-    "real_andar": 42.0,
-    "saturated_plain": 28,
-    "saturated_andar": 42,
-    "share_real_plain": 0.1377,
-    "share_real_andar": 0.2066,
-    "share_sat_plain": 0.1377,
-    "share_sat_andar": 0.2066,
-    "share_sat_andar_vs_min": 0.3049,
-    "all_cities_vault_share_andar": 0.2656,
+    "real_plain": 38.0,
+    "real_andar": 68.0,
+    "share_real_plain": 0.1869,
+    "share_real_andar": 0.3345,
+    "share_real_andar_vs_min": 0.4937,
+    "share_all_andar": 0.5509,
     "share_max": 0.5,
     "gpt_net_median": 99.293
-   }
-  ],
-  "cap_bound": [
-   {
-    "turn": 81,
-    "branches": 1,
-    "share_max": 0.35,
-    "max_cap_total": 14.0697
-   },
-   {
-    "turn": 120,
-    "branches": 3,
-    "share_max": 0.35,
-    "max_cap_total": 6.0193
-   },
-   {
-    "turn": 180,
-    "branches": 7,
-    "share_max": 0.5,
-    "max_cap_total": 14.5209
    }
   ],
   "marginal": [
@@ -4121,267 +4064,167 @@
     "items": 1,
     "gain": 1.0,
     "income": 1.0,
-    "gain_andar": 1.5,
-    "income_andar": 1.5
+    "gain_andar": 2.0,
+    "income_andar": 2.0
    },
    {
     "items": 2,
     "gain": 1.0,
     "income": 2.0,
-    "gain_andar": 1.5,
-    "income_andar": 3.0
+    "gain_andar": 2.0,
+    "income_andar": 4.0
    },
    {
     "items": 3,
     "gain": 1.0,
     "income": 3.0,
-    "gain_andar": 1.5,
-    "income_andar": 4.5
+    "gain_andar": 2.0,
+    "income_andar": 6.0
    },
    {
     "items": 4,
     "gain": 1.0,
     "income": 4.0,
-    "gain_andar": 1.5,
-    "income_andar": 6.0
+    "gain_andar": 2.0,
+    "income_andar": 8.0
    },
    {
     "items": 5,
-    "gain": 0.0,
-    "income": 4,
-    "gain_andar": 0.0,
-    "income_andar": 6
+    "gain": 0.5,
+    "income": 4.5,
+    "gain_andar": 1.0,
+    "income_andar": 9.0
    },
    {
     "items": 6,
-    "gain": 0,
-    "income": 4,
-    "gain_andar": 0,
-    "income_andar": 6
+    "gain": 0.5,
+    "income": 5.0,
+    "gain_andar": 1.0,
+    "income_andar": 10.0
    },
    {
     "items": 7,
-    "gain": 0,
-    "income": 4,
-    "gain_andar": 0,
-    "income_andar": 6
+    "gain": 0.5,
+    "income": 5.5,
+    "gain_andar": 1.0,
+    "income_andar": 11.0
    },
    {
     "items": 8,
-    "gain": 0,
-    "income": 4,
-    "gain_andar": 0,
-    "income_andar": 6
+    "gain": 0.5,
+    "income": 6.0,
+    "gain_andar": 1.0,
+    "income_andar": 12.0
    },
    {
     "items": 9,
-    "gain": 0,
-    "income": 4,
-    "gain_andar": 0,
-    "income_andar": 6
+    "gain": 0.25,
+    "income": 6.25,
+    "gain_andar": 0.5,
+    "income_andar": 12.5
    },
    {
     "items": 10,
-    "gain": 0,
-    "income": 4,
-    "gain_andar": 0,
-    "income_andar": 6
+    "gain": 0.25,
+    "income": 6.5,
+    "gain_andar": 0.5,
+    "income_andar": 13.0
    },
    {
     "items": 11,
-    "gain": 0,
-    "income": 4,
-    "gain_andar": 0,
-    "income_andar": 6
+    "gain": 0.25,
+    "income": 6.75,
+    "gain_andar": 0.5,
+    "income_andar": 13.5
    },
    {
     "items": 12,
-    "gain": 0,
-    "income": 4,
-    "gain_andar": 0,
-    "income_andar": 6
+    "gain": 0.25,
+    "income": 7.0,
+    "gain_andar": 0.5,
+    "income_andar": 14.0
    },
    {
     "items": 13,
-    "gain": 0,
-    "income": 4,
-    "gain_andar": 0,
-    "income_andar": 6
+    "gain": 0.25,
+    "income": 7.25,
+    "gain_andar": 0.5,
+    "income_andar": 14.5
    },
    {
     "items": 14,
-    "gain": 0,
-    "income": 4,
-    "gain_andar": 0,
-    "income_andar": 6
+    "gain": 0.25,
+    "income": 7.5,
+    "gain_andar": 0.5,
+    "income_andar": 15.0
    }
   ],
   "loop": [
    {
     "name": "空城（0 件）",
-    "income_before": 0,
-    "income_cap": 4,
-    "great_works_to_add": 4,
-    "extra_per_turn": 4,
-    "extra_50_turns": 200,
-    "extra_50_turns_andar": 300
+    "great_works_added": 4,
+    "plain_before": 0,
+    "plain_extra_per_turn": 4.0,
+    "plain_extra_50_turns": 200.0,
+    "andar_before": 0,
+    "andar_extra_per_turn": 8.0,
+    "andar_extra_50_turns": 400.0
    },
    {
     "name": "AI 实测最富城 T81",
-    "income_before": 4.0,
-    "income_cap": 4,
-    "great_works_to_add": 0,
-    "extra_per_turn": 0.0,
-    "extra_50_turns": 0.0,
-    "extra_50_turns_andar": 50.0
+    "great_works_added": 4,
+    "plain_before": 4.0,
+    "plain_extra_per_turn": 3.0,
+    "plain_extra_50_turns": 150.0,
+    "andar_before": 6.0,
+    "andar_extra_per_turn": 6.0,
+    "andar_extra_50_turns": 300.0
    },
    {
     "name": "AI 实测最富城 T120",
-    "income_before": 4,
-    "income_cap": 4,
-    "great_works_to_add": 0,
-    "extra_per_turn": 0,
-    "extra_50_turns": 0,
-    "extra_50_turns_andar": 0
+    "great_works_added": 4,
+    "plain_before": 6.0,
+    "plain_extra_per_turn": 2.5,
+    "plain_extra_50_turns": 125.0,
+    "andar_before": 9.0,
+    "andar_extra_per_turn": 5.0,
+    "andar_extra_50_turns": 250.0
    },
    {
     "name": "AI 实测最富城 T180",
-    "income_before": 4,
-    "income_cap": 4,
-    "great_works_to_add": 0,
-    "extra_per_turn": 0,
-    "extra_50_turns": 0,
-    "extra_50_turns_andar": 0
+    "great_works_added": 4,
+    "plain_before": 7.5,
+    "plain_extra_per_turn": 1.25,
+    "plain_extra_50_turns": 62.5,
+    "andar_before": 13.0,
+    "andar_extra_per_turn": 2.5,
+    "andar_extra_50_turns": 125.0
    }
   ],
   "trade": [
    {
     "item_plus": 0,
-    "cap_plus": 0,
     "max_ratio": 1.0,
-    "share_120": 0.2326,
-    "share_180": 0.1377,
-    "cap_ratio": 1.0
+    "share_120": 0.252,
+    "share_180": 0.1869
    },
    {
-    "item_plus": 0,
-    "cap_plus": 1,
+    "item_plus": 0.25,
     "max_ratio": 1.25,
     "share_120": 0.2907,
-    "share_180": 0.1722,
-    "cap_ratio": 1.25
-   },
-   {
-    "item_plus": 0,
-    "cap_plus": 2,
-    "max_ratio": 1.5,
-    "share_120": 0.3489,
-    "share_180": 0.2066,
-    "cap_ratio": 1.5
-   },
-   {
-    "item_plus": 0,
-    "cap_plus": 4,
-    "max_ratio": 2.0,
-    "share_120": 0.4652,
-    "share_180": 0.2755,
-    "cap_ratio": 2.0
-   },
-   {
-    "item_plus": 0.25,
-    "cap_plus": 0,
-    "max_ratio": 1.25,
-    "share_120": 0.2326,
-    "share_180": 0.1377,
-    "cap_ratio": 1.0
-   },
-   {
-    "item_plus": 0.25,
-    "cap_plus": 1,
-    "max_ratio": 1.25,
-    "share_120": 0.2907,
-    "share_180": 0.1722,
-    "cap_ratio": 1.25
-   },
-   {
-    "item_plus": 0.25,
-    "cap_plus": 2,
-    "max_ratio": 1.5,
-    "share_120": 0.3489,
-    "share_180": 0.2066,
-    "cap_ratio": 1.5
-   },
-   {
-    "item_plus": 0.25,
-    "cap_plus": 4,
-    "max_ratio": 2.0,
-    "share_120": 0.4652,
-    "share_180": 0.2755,
-    "cap_ratio": 2.0
+    "share_180": 0.2238
    },
    {
     "item_plus": 0.5,
-    "cap_plus": 0,
     "max_ratio": 1.5,
-    "share_120": 0.2326,
-    "share_180": 0.1377,
-    "cap_ratio": 1.0
-   },
-   {
-    "item_plus": 0.5,
-    "cap_plus": 1,
-    "max_ratio": 1.5,
-    "share_120": 0.2907,
-    "share_180": 0.1722,
-    "cap_ratio": 1.25
-   },
-   {
-    "item_plus": 0.5,
-    "cap_plus": 2,
-    "max_ratio": 1.5,
-    "share_120": 0.3489,
-    "share_180": 0.2066,
-    "cap_ratio": 1.5
-   },
-   {
-    "item_plus": 0.5,
-    "cap_plus": 4,
-    "max_ratio": 2.0,
-    "share_120": 0.4652,
-    "share_180": 0.2755,
-    "cap_ratio": 2.0
+    "share_120": 0.3295,
+    "share_180": 0.2607
    },
    {
     "item_plus": 1,
-    "cap_plus": 0,
     "max_ratio": 2.0,
-    "share_120": 0.2326,
-    "share_180": 0.1377,
-    "cap_ratio": 1.0
-   },
-   {
-    "item_plus": 1,
-    "cap_plus": 1,
-    "max_ratio": 2.0,
-    "share_120": 0.2907,
-    "share_180": 0.1722,
-    "cap_ratio": 1.25
-   },
-   {
-    "item_plus": 1,
-    "cap_plus": 2,
-    "max_ratio": 2.0,
-    "share_120": 0.3489,
-    "share_180": 0.2066,
-    "cap_ratio": 1.5
-   },
-   {
-    "item_plus": 1,
-    "cap_plus": 4,
-    "max_ratio": 2.0,
-    "share_120": 0.4652,
-    "share_180": 0.2755,
-    "cap_ratio": 2.0
+    "share_120": 0.407,
+    "share_180": 0.3345
    }
   ],
   "loans": [
@@ -4458,116 +4301,84 @@
   ],
   "sensitivity": [
    {
-    "symbol": "CAP_BRANCH",
-    "end": "low",
-    "value": 3,
-    "income": 3,
-    "income_andar": 5,
-    "payback": 33.3333
-   },
-   {
-    "symbol": "CAP_BRANCH",
-    "end": "high",
-    "value": 8,
-    "income": 7.5,
-    "income_andar": 10,
-    "payback": 13.3333
-   },
-   {
     "symbol": "G_WW",
     "end": "low",
     "value": 1,
-    "income": 4,
-    "income_andar": 6,
-    "payback": 25.0
+    "income": 5.5,
+    "income_andar": 11.0,
+    "payback": 18.1818
    },
    {
     "symbol": "G_WW",
     "end": "high",
     "value": 4,
-    "income": 4,
-    "income_andar": 6,
-    "payback": 25.0
+    "income": 11.5,
+    "income_andar": 17.0,
+    "payback": 8.6957
    },
    {
     "symbol": "G_GW",
     "end": "low",
     "value": 0.5,
-    "income": 4,
-    "income_andar": 6,
-    "payback": 25.0
+    "income": 5.75,
+    "income_andar": 11.25,
+    "payback": 17.3913
    },
    {
     "symbol": "G_GW",
     "end": "high",
     "value": 2,
-    "income": 4,
-    "income_andar": 6,
-    "payback": 25.0
+    "income": 11.0,
+    "income_andar": 16.5,
+    "payback": 9.0909
    },
    {
     "symbol": "TIER_N",
     "end": "low",
     "value": 3,
-    "income": 4,
-    "income_andar": 6,
-    "payback": 25.0
+    "income": 6.75,
+    "income_andar": 11.5,
+    "payback": 14.8148
    },
    {
     "symbol": "TIER_N",
     "end": "high",
     "value": 6,
-    "income": 4,
-    "income_andar": 6,
-    "payback": 25.0
+    "income": 8.5,
+    "income_andar": 15.0,
+    "payback": 11.7647
    },
    {
     "symbol": "C_BRANCH_OPEN",
     "end": "low",
     "value": 60,
-    "income": 4,
-    "income_andar": 6,
-    "payback": 15.0
+    "income": 7.5,
+    "income_andar": 13.0,
+    "payback": 8.0
    },
    {
     "symbol": "C_BRANCH_OPEN",
     "end": "high",
     "value": 200,
-    "income": 4,
-    "income_andar": 6,
-    "payback": 50.0
+    "income": 7.5,
+    "income_andar": 13.0,
+    "payback": 26.6667
    },
    {
     "symbol": "ANDAR_ITEM_PLUS",
     "end": "low",
     "value": 0,
-    "income": 4,
-    "income_andar": 6,
-    "payback": 25.0
+    "income": 7.5,
+    "income_andar": 7.5,
+    "payback": 13.3333
    },
    {
     "symbol": "ANDAR_ITEM_PLUS",
     "end": "high",
     "value": 1,
-    "income": 4,
-    "income_andar": 6,
-    "payback": 25.0
-   },
-   {
-    "symbol": "ANDAR_CAP_PLUS",
-    "end": "low",
-    "value": 0,
-    "income": 4,
-    "income_andar": 4,
-    "payback": 25.0
-   },
-   {
-    "symbol": "ANDAR_CAP_PLUS",
-    "end": "high",
-    "value": 4,
-    "income": 4,
-    "income_andar": 8,
-    "payback": 25.0
+    "income": 7.5,
+    "income_andar": 13.0,
+    "payback": 13.3333
    }
   ]
  },
@@ -5745,7 +5556,7 @@
    "id": "custody_share_of_gpt",
    "turn": 120,
    "variant": "plain",
-   "value": 0.2326,
+   "value": 0.252,
    "max": 0.35,
    "ok": true
   },
@@ -5753,15 +5564,15 @@
    "id": "custody_share_of_gpt",
    "turn": 120,
    "variant": "andar",
-   "value": 0.3489,
+   "value": 0.407,
    "max": 0.35,
-   "ok": true
+   "ok": false
   },
   {
    "id": "custody_share_of_gpt",
    "turn": 180,
    "variant": "plain",
-   "value": 0.1377,
+   "value": 0.1869,
    "max": 0.5,
    "ok": true
   },
@@ -5769,20 +5580,14 @@
    "id": "custody_share_of_gpt",
    "turn": 180,
    "variant": "andar",
-   "value": 0.2066,
+   "value": 0.3345,
    "max": 0.5,
    "ok": true
   },
   {
    "id": "andar_total_ratio",
-   "value": 1.5,
-   "max": 1.5,
-   "ok": true
-  },
-  {
-   "id": "andar_cap_ratio",
-   "value": 1.5,
-   "max": 1.5,
+   "value": 2.0,
+   "max": 2,
    "ok": true
   },
   {

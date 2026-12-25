@@ -91,7 +91,7 @@ G4
   74-notice-waits                         击杀当回合没有结束通知行
   74-reward-log                           Rite: player 0 reward +P percent production and science, M modifiers（整行可读）
   74-notice-sent                          下一回合开头 Rite: notification LOC_TSOD_TALRONDE_RITE_END_MESSAGE sent to player 0, list a -> b，b > a
-  74-notice-name                          NotificationManager 里槽 9 通知的正文含本地领袖名（安达尔）
+  74-notice-body                          NotificationManager 里槽 9 通知的正文是 LOC_TSOD_TALRONDE_RITE_END_SUMMARY 的原著对白
   74-resume                               结束后：Eggs 行无 paused、龙卵进度继续，fees M > 0
   73-peace-switch-refused                 和平时维多利亚领土内：切换按钮灰掉，直接发命令得 Dragon: switch form by player 0 unit B: FOREIGN
   73-war-switch                           宣战、把龙使放回其领土（宣战会把它移出）：按钮可用，switch form … unit B: OK 与 player 0 unit B is now a dragon
