@@ -78,8 +78,10 @@ local GameInfo = {
 }
 
 local function war(a, b) return W.war[math.min(a, b) .. ":" .. math.max(a, b)] == true end
+-- The shipped script reads properties here, so a text comes back as in the game (tests/stub_engine.lua).
+local stored = dofile(MOD .. "/tests/stub_engine.lua").stored
 local function withProps(o, props)
-    o.GetProperty = function(_, k) return props[k] end
+    o.GetProperty = function(_, k) return stored(props[k]) end
     o.SetProperty = function(_, k, v) props[k] = v end
     return o
 end

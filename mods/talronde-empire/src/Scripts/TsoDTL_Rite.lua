@@ -143,7 +143,7 @@ end
 
 local function ReadIds(player)
     local ids = {}
-    for id in (player:GetProperty(KEY_UNITS) or ''):gmatch('%d+') do table.insert(ids, tonumber(id)) end
+    for id in T.GetText(player, KEY_UNITS):gmatch('%d+') do table.insert(ids, tonumber(id)) end
     return ids
 end
 

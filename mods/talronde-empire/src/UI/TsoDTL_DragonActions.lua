@@ -14,7 +14,7 @@ local m_SelectedFx = 0
 
 -- One of the numbers Gameplay publishes for the texts: 1 move cost of the switch, 2 Enhancer turns, 3 cooldown turns, 4 Gold per dragon-form unit.
 local function Param(player, index)
-    return U.Numbers(player:GetProperty('TSOD_TALRONDE_DRAGON_PARAMS'))[index] or 0
+    return U.Numbers(T.GetText(player, 'TSOD_TALRONDE_DRAGON_PARAMS'))[index] or 0
 end
 
 local function ModeIsType(player)

@@ -23,7 +23,7 @@ local function Pending()
     local playerID = Game.GetLocalPlayer()
     if playerID == nil or playerID < 0 or not T.HasLeader(playerID, 'LEADER_TSOD_TALRONDE_HERAGOR') then return nil end
     local player = Players[playerID]
-    local name, cityID = player:GetProperty('TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT') or '', player:GetProperty('TSOD_TALRONDE_HERAGOR_LAUNCH_CITY')
+    local name, cityID = T.GetText(player, 'TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT'), player:GetProperty('TSOD_TALRONDE_HERAGOR_LAUNCH_CITY')
     if T.GetNum(player, 'TSOD_TALRONDE_HERAGOR_LAUNCH') ~= 1 or name == '' or cityID == nil then return nil end
     local project, city = GameInfo.Projects[name], player:GetCities():FindID(cityID)
     -- The completion can reach this context before Gameplay has set the launch state to done.

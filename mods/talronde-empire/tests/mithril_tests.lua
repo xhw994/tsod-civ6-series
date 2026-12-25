@@ -682,8 +682,8 @@ test('close: a city destroyed closes its branch and clears the host mark', funct
     destroy(W, city)
     W.fire('Events.CityRemovedFromMap', 5, 1)
     check_eq(num(me, K.OPEN), 0, 'no branch')
-    check_eq(me:GetProperty(K.REG), '', 'registry empty')
-    check_eq(me:GetProperty(K.SUMMARY), '', 'summary empty')
+    check_eq(me.props[K.REG], '', 'registry empty')
+    check_eq(me.props[K.SUMMARY], '', 'summary empty')
     check_eq(num(host, K.HOSTED), 0, 'host mark cleared')
     check_eq(num(me, K.NATIONS), 0, 'no nation')
 end)
@@ -807,7 +807,7 @@ test('close: a second Talronde player taking a branch city closes that branch an
     local gold = me.gold
     turn(W, 0, 3)                                               -- no city event: the turn start closes it too
     check_eq(num(me, K.OPEN), 0, 'closed')
-    check_eq(me:GetProperty(K.REG), '', 'registry empty')
+    check_eq(me.props[K.REG], '', 'registry empty')
     check_eq(num(me, K.SHARES), 2, 'share returned')
     check_eq(me.stock[COPY_A], 0, 'copy taken back')
     check_eq(me.gold, gold, 'no fee from the closed branch')

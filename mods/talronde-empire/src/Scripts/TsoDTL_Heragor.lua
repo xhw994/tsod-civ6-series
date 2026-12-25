@@ -217,7 +217,7 @@ local function Publish(playerID)
         and (project.PrereqTech == nil or T.HasTech(player, project.PrereqTech))
     if ready then player:SetProperty(KEY_LAUNCH_CITY, city:GetID()) end
     local published = ready and project.ProjectType or ''
-    if player:GetProperty(KEY_LAUNCH_PROJECT) ~= published then
+    if player:GetProperty(KEY_LAUNCH_PROJECT) == nil or T.GetText(player, KEY_LAUNCH_PROJECT) ~= published then
         Log('player ' .. playerID .. (ready and ': ' .. published .. ' can be queued in city ' .. city:GetID() or ': no city can take the launch project yet'))
         player:SetProperty(KEY_LAUNCH_PROJECT, published)
     end

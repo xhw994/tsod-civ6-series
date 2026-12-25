@@ -25,7 +25,7 @@ U.ActionRow({
     panel = U.UNIT_PANEL,
     -- The unit types on the list the Gameplay script publishes.
     Accepts = function(player, unit)
-        local list, typeName = player:GetProperty('TSOD_TALRONDE_BRANCH_UNITS') or '', T.UnitTypeName(unit)
+        local list, typeName = T.GetText(player, 'TSOD_TALRONDE_BRANCH_UNITS'), T.UnitTypeName(unit)
         return typeName ~= nil and list:find(';' .. typeName .. ';', 1, true) ~= nil
     end,
     Watch = function(player) return math.floor(U.Gold(player)), GetNum(player, KEY_SHARES), GetNum(player, KEY_BRANCH_COST) end,

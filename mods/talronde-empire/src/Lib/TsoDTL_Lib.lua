@@ -68,6 +68,12 @@ function T.GetNum(object, key)
     return value ~= nil and tonumber(value) or 0
 end
 
+-- The stored text, '' when unset. The engine reads '' back as the number 0 and a text of digits as a number, so a text property is never used raw.
+function T.GetText(object, key)
+    local value = object ~= nil and object:GetProperty(key) or 0
+    return value ~= 0 and tostring(value) or ''
+end
+
 function T.SetIfChanged(object, key, value)
     if object:GetProperty(key) ~= value then object:SetProperty(key, value) end
 end

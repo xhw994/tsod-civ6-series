@@ -20,9 +20,17 @@ function Stub.info_table(rows, key)
     end })
 end
 
+-- What GetProperty returns for a stored value: the engine hands a text that reads as a number back as that number, and '' as 0 (docs/test-log.md, round 13).
+-- props keeps what the script wrote.
+function Stub.stored(value)
+    if type(value) ~= 'string' then return value end
+    if value == '' then return 0 end
+    return tonumber(value) or value
+end
+
 local function with_properties(obj)
     obj.props = {}
-    function obj:GetProperty(k) local v = self.props[k]; if v == nil then return end; return v end
+    function obj:GetProperty(k) local v = Stub.stored(self.props[k]); if v == nil then return end; return v end
     function obj:SetProperty(k, v) self.props[k] = v end
     return obj
 end

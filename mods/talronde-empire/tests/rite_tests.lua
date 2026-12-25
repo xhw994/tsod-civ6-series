@@ -195,7 +195,7 @@ local function world(opts)
         function unit:GetY() return self.y end
         function unit:GetDamage() return self.damage end
         function unit:SetDamage(value) self.damage = value end
-        function unit:GetProperty(key) return self.props[key] end
+        function unit:GetProperty(key) return Stub.stored(self.props[key]) end
         function unit:SetProperty(key, value) self.props[key] = value end
         function unit:GetAbility()
             local me = self

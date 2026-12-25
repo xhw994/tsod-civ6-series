@@ -53,6 +53,23 @@ test('properties: unset returns no value, each object keeps its own', function()
     check_eq(Game.GetProperty(Game, 'TSOD_TALRONDE_TURN'), 9, 'game property round trip')
 end)
 
+test('properties: an empty text reads back as 0 and a numeric text as a number; GetText returns the text', function()
+    local W = Stub.reset()
+    include = Stub.include
+    include('TsoDTL_Lib')
+    local player = W.player(0, 'CIVILIZATION_TSOD_TALRONDE', 'LEADER_TSOD_TALRONDE_ANDAR')
+    for _, text in ipairs({ '', '5', '196608', '5,6', '5:1:3:3:-1', 'PROJECT_X', ';' }) do
+        player:SetProperty('K', text)
+        check_eq(TsoDTL.GetText(player, 'K'), text, 'text [' .. text .. ']')
+    end
+    player:SetProperty('K', '')
+    check_eq(player:GetProperty('K'), 0, 'empty text')
+    player:SetProperty('K', '196608')
+    check_eq(player:GetProperty('K'), 196608, 'digits')
+    check_eq(TsoDTL.GetText(player, 'UNSET'), '', 'unset')
+    check_eq(TsoDTL.GetText(nil, 'K'), '', 'no object')
+end)
+
 test('players and cities: Members yields index then object, first city is the capital', function()
     local W = Stub.reset()
     local p = W.player(0, 'CIVILIZATION_TSOD_TALRONDE', 'LEADER_TSOD_TALRONDE_ENYA', { human = true })

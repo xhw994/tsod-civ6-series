@@ -22,7 +22,7 @@ end
 -- The integers in a text that a Gameplay script published in a property; an empty list without one.
 function U.Numbers(text)
     local numbers = {}
-    for number in tostring(text):gmatch('%-?%d+') do table.insert(numbers, tonumber(number)) end
+    for number in text:gmatch('%-?%d+') do table.insert(numbers, tonumber(number)) end
     return numbers
 end
 

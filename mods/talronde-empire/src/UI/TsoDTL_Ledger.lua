@@ -114,8 +114,7 @@ end
 local function FillBranches(player)
     m_BranchRows:ResetInstances()
     local rows, total = 0, 0
-    local summary = player ~= nil and player:GetProperty('TSOD_TALRONDE_BRANCH_SUMMARY') or ''
-    for entry in summary:gmatch('[^;]+') do
+    for entry in T.GetText(player, 'TSOD_TALRONDE_BRANCH_SUMMARY'):gmatch('[^;]+') do
         local field = U.Numbers(entry)
         if #field >= 9 then
             local instance, state, fee = m_BranchRows:GetInstance(), field[3], field[4]

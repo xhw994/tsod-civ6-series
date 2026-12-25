@@ -70,7 +70,7 @@ end
 -- The entry a text holds, nil unless it is one number per field.
 function Andar.Decode(text)
     local entry, count = {}, 0
-    for part in tostring(text or ''):gmatch('[^,]+') do
+    for part in text:gmatch('[^,]+') do
         count = count + 1
         local number = tonumber(part)
         if number == nil or count > #FIELDS then return nil end
@@ -85,7 +85,7 @@ end
 
 function Andar.LoadLedger(player)
     local list = {}
-    for i = 1, SavedLength(player) do table.insert(list, Andar.Decode(player:GetProperty(KEY_DEBTS .. '_' .. i))) end
+    for i = 1, SavedLength(player) do table.insert(list, Andar.Decode(T.GetText(player, KEY_DEBTS .. '_' .. i))) end
     return list
 end
 
@@ -225,7 +225,7 @@ end
 
 local function ReadSet(object, key)
     local set = {}
-    for number in tostring(object:GetProperty(key) or ''):gmatch('%d+') do set[tonumber(number)] = true end
+    for number in T.GetText(object, key):gmatch('%d+') do set[tonumber(number)] = true end
     return set
 end
 
@@ -445,7 +445,7 @@ end
 local function SyncVisibility(playerID)
     local player, diplomacy = Players[playerID], Players[playerID]:GetDiplomacy()
     local isHost = {}
-    for owner in (';' .. tostring(player:GetProperty(KEY_BRANCH_REG) or '')):gmatch(';(%d+):') do isHost[tonumber(owner)] = true end
+    for owner in (';' .. T.GetText(player, KEY_BRANCH_REG)):gmatch(';(%d+):') do isHost[tonumber(owner)] = true end
     for _, otherID in ipairs(OtherMajors(playerID)) do
         local set, now = GetNum(player, KEY_VIS .. otherID), diplomacy:GetVisibilityOn(otherID)
         local isHeld = set > 0 and now == set

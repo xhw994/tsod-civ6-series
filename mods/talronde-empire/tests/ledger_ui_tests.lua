@@ -545,6 +545,15 @@ test('window: no branches shows the note; a rite pause shows its label; the Enha
     check_eq(Controls.StimValue.text, 'LOC_TSOD_TALRONDE_LEDGER_STIM_COOLDOWN|9', 'cooling down until turn 9')
 end)
 
+test('window: opens with an emptied summary, which the engine reads back as 0', function()
+    local W, me = scene()
+    me:SetProperty(K.SUMMARY, '')
+    load_ui(W)
+    click(W)
+    check_eq(Controls.NoBranchLabel.hidden, false, 'note shown')
+    check_eq(#W.rows.instances, 0, 'no row')
+end)
+
 test('window: a damaged summary is read as far as it goes', function()
     local W, me = scene()
     me:SetProperty(K.SUMMARY, summary('5,1,0,4000,2,0,0,0,0', 'garbage', '5,2'))

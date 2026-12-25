@@ -106,7 +106,7 @@ local function world(opts)
         function unit:SetDamage(value) self.damage = value end
         function unit:GetMovesRemaining() return self.moves end
         function unit:ChangeMovesRemaining(delta) self.moves = self.moves + delta end
-        function unit:GetProperty(key) return self.props[key] end
+        function unit:GetProperty(key) return Stub.stored(self.props[key]) end
         function unit:SetProperty(key, value) self.props[key] = value end
         function unit:GetAbility()
             local me = self

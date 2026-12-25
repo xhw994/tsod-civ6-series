@@ -193,7 +193,7 @@ end
 local function SwitchType(player, unit, target)
     local toDragon, damage, moves = target == STATE_DRAGON, unit:GetDamage(), unit:GetMovesRemaining()
     local points = toDragon and GetNum(unit, KEY_FORM_XP) or ExperiencePoints(unit)
-    local promotions = toDragon and (unit:GetProperty(KEY_FORM_PROMOS) or ';') or PromotionList(unit)
+    local promotions = toDragon and T.GetText(unit, KEY_FORM_PROMOS) or PromotionList(unit)
     local body = CreateBody(player:GetID(), toDragon and DRAGON_TYPE or ENVOY_TYPE, unit:GetX(), unit:GetY())
     if body == nil then error('no free tile for the new body') end
     UnitManager.Kill(unit)

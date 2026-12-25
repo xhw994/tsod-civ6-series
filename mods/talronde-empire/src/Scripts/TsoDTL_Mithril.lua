@@ -166,7 +166,7 @@ end
 
 local function LoadRegistry(player)
     local list = {}
-    for owner, city, x, y, copy in tostring(player:GetProperty(KEY_BRANCH_REG) or ''):gmatch('(%-?%d+):(%-?%d+):(%-?%d+):(%-?%d+):(%-?%d+)') do
+    for owner, city, x, y, copy in T.GetText(player, KEY_BRANCH_REG):gmatch('(%-?%d+):(%-?%d+):(%-?%d+):(%-?%d+):(%-?%d+)') do
         table.insert(list, { owner = tonumber(owner), city = tonumber(city), x = tonumber(x), y = tonumber(y), copy = tonumber(copy) })
     end
     return list
