@@ -1,6 +1,7 @@
 # 发布清单：白银帝国（首次发布）
 
-> **版本 2 已上传**（2026-12-10 02:45）：工坊条目 <https://steamcommunity.com/sharedfiles/filedetails/?id=3853790478>，可见性仅限好友，订阅版还没比对。没有 Dylan 明确点头不改公开（#8）。
+> **已公开发布**：工坊条目 <https://steamcommunity.com/sharedfiles/filedetails/?id=3853790478>，线上是版本 2（2026-12-10 02:45）。
+> **版本 3 待上传**：英雄模式下兼容“工人劳动力查看助手”（Better Builder Charges Tracking），实机还没验证。没有 Dylan 明确点头不上传（#8）。
 > 版式照 [系列发布规范](../../../docs/release.md)；上传器的硬性要求与已知现象见套件 `domains/publish/index.md`。
 > 文案文件：`README_EN.md`（工坊英文简介）、`README_CN.md`（工坊中文简介）、`README.md`（GitHub），都在 mod 根目录。
 
@@ -12,7 +13,7 @@
 | ProjectGuid | `a4269b48-43b7-4815-af9e-06d961171d13` |
 | 工坊条目 | 3853790478 |
 | `<Homepage>` | 工坊条目页 |
-| `ModVersion` | 2 |
+| `ModVersion` | 3 |
 | 依赖 | 风云变幻、迭起兴衰 |
 | 作者 | `Brus Gwyn Fuchkyo`（`.civ6proj` 的 `<Authors>`） |
 
@@ -93,12 +94,13 @@
 
 2026-12-09 至 12-10 在 `81e67a9` 的包上跑过第 1–5 步（[test-log](test-log.md) 第四十七轮）：204 个文件、192 MB，没有开发文件混进包；静态检查 0 错误（`modifier_lint` 有 1 条动态语句没查到）；数据库载入 0 语句错误；Lua 测试除第 4 步那一组外全过；盒子单人、英雄模式、热座各开局，白银脚本 0 报错。
 
-## 6. 上传后
+## 6. 版本 3
 
-1. 订阅后比对 `steamapps\workshop\content\289070\3853790478` 和 `Mods\TSODSilverEmpire`，订阅版开一局验收。
-2. 网页端把可见性改为公开。DLC 依赖写在简介里（工坊不能把 DLC 设为前置条目）。
-3. 系列合集 3830009835 已含白银。合集英文简介里的书名写的是 The Sword of Dawn，应为 Sword of Dawnbreaker。
-4. 塞西尔与索林的简介下次更新时提一句同开白银的联动。
+1. 实机验证：风云变幻开英雄模式，开启白银与工人劳动力查看助手。建造者旗帜旁有次数，停放的索尔德林没有旗帜。
+2. 上传器里选中白银帝国那一项（条目 3853790478）→ `Upload a New Version`，选 `Mods\TSODSilverEmpire\TSODSilverEmpire.modinfo`。
+3. 网页端中英简介的兼容性段写明兼容工人劳动力查看助手，`README_CN.md`、`README_EN.md` 同步改。
+4. 系列合集 3830009835 已含白银。合集英文简介里的书名写的是 The Sword of Dawn，应为 Sword of Dawnbreaker。
+5. 塞西尔与索林的简介下次更新时提一句同开白银的联动。
 
 ## 7. 可选（不挡发布）
 
