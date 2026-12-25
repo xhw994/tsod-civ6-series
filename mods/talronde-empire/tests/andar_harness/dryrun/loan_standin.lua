@@ -310,6 +310,7 @@ end
 local function loadMod()
     local ui = env.UI
     env.UI = nil
+    env.include = function(name) setfenv(assert(loadfile(MOD .. "/src/Lib/" .. name .. ".lua")), env)() end
     local chunk = assert(loadfile(MOD .. "/src/Scripts/TsoDTL_Andar.lua"))
     setfenv(chunk, env)
     local quiet = env.print
