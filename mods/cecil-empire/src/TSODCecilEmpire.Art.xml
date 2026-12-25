@@ -597,6 +597,7 @@
 		<Element>
 			<libraryName text="Unit"/>
 			<relativePackagePaths>
+				<Element text="units/tsod_gorgon_platform"/>
 			</relativePackagePaths>
 		</Element>
 		<Element>
