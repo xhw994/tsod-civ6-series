@@ -57,24 +57,25 @@ end
 
 -- ---------------------------------------------------------------- the log shapes the drivers search for exist in the sources
 local SHAPES = {
-    ["src/Scripts/TsoDTL_Dragon.lua"] = { "[TsoDTL] Dragon: ", "'AI player ' .. playerID .. ' was given unit '", "'), units ' .. (have + 1) .. ' of ' .. cap",
+    ["src/Lib/TsoDTL_Lib.lua"] = { "print('[TsoDTL] ' .. name .. ': '" },      -- the prefix of every script that calls T.Kit(name)
+    ["src/Scripts/TsoDTL_Dragon.lua"] = { "T.Kit('Dragon')", "'AI player ' .. playerID .. ' was given unit '", "'), units ' .. (have + 1) .. ' of ' .. cap",
         "' unit ' .. unitID .. ' is now ' .. (target == STATE_DRAGON and 'a dragon' or 'human')", "switch form by player ", "'script loaded'" },
     ["src/Scripts/TsoDTL_Mithril.lua"] = { "[TsoDTL] Mithril: ", "' opens no branch: Gold '", "' is below the fee ' .. C_BRANCH_OPEN .. ', shares '",
         "' opened a branch in city '", "' of player ' .. ownerID", "' of player ' .. playerID .. ' ordered from ('", "' stands' or ' is gone'", "open branch by player ", "' left the map in turn '",
         "'turn ' .. turn .. ' player ' .. player:GetID() .. ': '", "' branches, fees ' .. milli .. '/' .. FEE_SCALE .. ', paid '", "Log('script loaded')" },
-    ["src/Scripts/TsoDTL_Rite.lua"] = { "[TsoDTL] Rite: ", "' starts the ceremony, sacrificed '", "' wave ' .. (wave + 1) .. ': ' .. made .. ' monsters'",
+    ["src/Scripts/TsoDTL_Rite.lua"] = { "T.Kit('Rite')", "' starts the ceremony, sacrificed '", "' wave ' .. (wave + 1) .. ': ' .. made .. ' monsters'",
         "' Boss phase ' .. phase .. ' arrives as unit '", "' ends the ceremony'", "' percent production and science, ' .. attached .. ' modifiers'",
         "'notification ' .. messageTag .. ' sent to player ' .. playerID .. ', list '", "'LOC_TSOD_TALRONDE_RITE_END_MESSAGE'", "USER_DEFINED_9" },
-    ["src/Scripts/TsoDTL_Eggs.lua"] = { "[TsoDTL] Eggs: ", "'turn ' .. turn .. ' player ' .. playerID .. ': national +'", "', hatch ' .. GetNum(player, KEY_HATCH)", "', paused'" },
+    ["src/Scripts/TsoDTL_Eggs.lua"] = { "T.Kit('Eggs')", "'turn ' .. turn .. ' player ' .. playerID .. ': national +'", "', hatch ' .. GetNum(player, KEY_HATCH)", "', paused'" },
     ["src/UI/TsoDTL_Greeting.lua"] = { "'[TsoDTL] Greeting shown: ' .. sTag .. ' to player '", "'[TsoDTL] Greeting ready, ' .. m_LineCount .. ' pair(s) registered'",
         "/InGame/DiplomacyActionView/LeaderResponseText" },
     ["src/UI/TsoDTL_Ledger.lua"] = { "Controls.SyncLabel:SetText", "LOC_TSOD_TALRONDE_LEDGER_SYNC_TURN", "LOC_TSOD_TALRONDE_LEDGER_SYNC_NONE" },
 }
 -- what g5_dod.sh and its probes read
 local G5_SHAPES = {
-    ["src/Scripts/TsoDTL_Heragor.lua"] = { "print('[TsoDTL] Heragor: ' ", "' ends the ceremony and launches, route '", "' finishes the launch in city ' .. unfinished:GetID() .. ', whose Spaceport is under construction'",
+    ["src/Scripts/TsoDTL_Heragor.lua"] = { "T.Kit('Heragor')", "' ends the ceremony and launches, route '", "' finishes the launch in city ' .. unfinished:GetID() .. ', whose Spaceport is under construction'",
         "' Spaceport step ' .. step .. ' in city '", "' Spaceport step ' .. step .. ' returned ' .. (ok and 'without error'", "', complete '", "' stays unfinished, the launch waits for the city to build it'",
-        "' completed ' .. ROUTES[LAUNCH_ROUTE].project .. ' in city '", "'TSOD_TALRONDE_HERAGOR_SPACE'" },
+        "' completed ' .. ROUTE.project .. ' in city '", "'TSOD_TALRONDE_HERAGOR_SPACE'" },
     ["src/Scripts/TsoDTL_Eggs.lua"] = { "'claim by player ' .. tostring(playerID) .. ' city '", "TSOD_TALRONDE_CLAIM_EGG" },
     ["src/Scripts/TsoDTL_Dragon.lua"] = { "' injected the Enhancer into '", "TSOD_TALRONDE_INJECT_STIMULANT", "'ABILITY_TSOD_TALRONDE_STIMULANT'" },
     ["src/Scripts/TsoDTL_Rite.lua"] = { "': a converted '", "' was taken back as unit '", "': spread charge returned to unit '", "'ABILITY_TSOD_TALRONDE_ORDEAL_WARD'",

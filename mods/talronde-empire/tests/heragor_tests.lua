@@ -1033,21 +1033,17 @@ end)
 
 test('log: the helper doubles a percent sign and is the only print in the script', function()
     local source = read('src/Scripts/TsoDTL_Heragor.lua')
-    local helper = source:match('local function Log%(text%)\n.-\nend')
-    assert(helper, 'Log helper')
-    local printed = {}
-    local env = { print = function(...) table.insert(printed, table.concat({ ... }, ' ')) end, tostring = tostring }
-    local chunk = assert(loadstring(helper .. '\nreturn Log', '=Heragor'))
-    setfenv(chunk, env)
-    local Log = chunk()
+    local Log, printed, holder = Stub.load_log('src/Scripts/TsoDTL_Heragor.lua')
     Log('reward +30% production, 100%d done, %s %p %')
     Log(42)
     Log(nil)
     check_eq(#printed, 3, 'three prints')
     check(printed[1]:find('^%[TsoDTL%] Heragor: ') ~= nil, 'prefix')
     check((printed[1]:gsub('%%%%', '')):find('%%') == nil, 'no lone percent sign reaches print')
-    local _, calls = source:gsub('[^%w_]print%(', '')
+    local _, calls = holder:gsub('[^%w_]print%(', '')
+    local _, own = source:gsub('[^%w_]print%(', '')
     check_eq(calls, 1, 'print is called in one place only')
+    check_eq(own, holder == source and 1 or 0, 'no print beside the helper')
 end)
 
 -- ---------------------------------------------------------------- UI: queueing the launch project
