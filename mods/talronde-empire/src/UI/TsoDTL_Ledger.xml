@@ -3,7 +3,7 @@
   <!-- Entry for the Launch Bar (the top menu row with the Great Works and Religion buttons): same size and textures as the official Great Works button and its pip.
        Both are hidden here; TsoDTL_Ledger.lua moves them to the end of the bar's button stack and shows them to a Talronde local player. Official textures are placeholders for the art. -->
   <Button ID="LedgerButton" Anchor="L,C" Size="49,49" Texture="LaunchBar_Hook_GreatWorksButton" Style="ButtonNormalText" TextureOffset="0,2" StateOffsetIncrement="0,49" Hidden="1">
-    <Image ID="LedgerIcon" Texture="LaunchBar_Hook_GreatWorks" Size="35,35" Anchor="C,T" Offset="0,4"/>
+    <Image ID="LedgerIcon" Texture="TsoDTL_LedgerIcon" Size="35,35" Anchor="C,T" Offset="0,4"/>
   </Button>
   <Image ID="LedgerPip" Anchor="L,C" Offset="0,-2" Size="7,7" Texture="LaunchBar_TrackPip" Color="255,255,255,200" Hidden="1"/>
 

@@ -1,0 +1,531 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<AssetObjects..XLP>
+	<m_Version>
+		<major>1</major>
+		<minor>0</minor>
+		<build>0</build>
+		<revision>0</revision>
+	</m_Version>
+	<m_ClassName text="UITexture"/>
+	<m_PackageName text="TsoDTL_Icons"/>
+	<m_Entries>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_128"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_256"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_32"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_38"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_50"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_80"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_FOW_128"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_FOW_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_FOW_256"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_FOW_32"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_FOW_38"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_FOW_50"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_FOW_80"/>
+			<m_ObjectName text="ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA_FOW_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TALRONDE_128"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TALRONDE_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TALRONDE_200"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TALRONDE_200"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TALRONDE_22"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TALRONDE_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TALRONDE_256"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TALRONDE_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TALRONDE_30"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TALRONDE_30"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TALRONDE_32"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TALRONDE_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TALRONDE_36"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TALRONDE_36"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TALRONDE_44"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TALRONDE_44"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TALRONDE_45"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TALRONDE_45"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TALRONDE_48"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TALRONDE_48"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TALRONDE_50"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TALRONDE_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TALRONDE_64"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TALRONDE_64"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_CIVILIZATION_TSOD_TALRONDE_80"/>
+			<m_ObjectName text="ICON_CIVILIZATION_TSOD_TALRONDE_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_128"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_22"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_256"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_32"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_38"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_50"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_80"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_FOW_128"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_FOW_128"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_FOW_22"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_FOW_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_FOW_256"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_FOW_32"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_FOW_38"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_FOW_50"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_FOW_80"/>
+			<m_ObjectName text="ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT_FOW_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_ANDAR_256"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_ANDAR_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_ANDAR_32"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_ANDAR_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_ANDAR_45"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_ANDAR_45"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_ANDAR_48"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_ANDAR_48"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_ANDAR_50"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_ANDAR_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_ANDAR_55"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_ANDAR_55"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_ANDAR_64"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_ANDAR_64"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_ANDAR_80"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_ANDAR_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_ENYA_256"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_ENYA_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_ENYA_32"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_ENYA_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_ENYA_45"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_ENYA_45"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_ENYA_48"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_ENYA_48"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_ENYA_50"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_ENYA_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_ENYA_55"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_ENYA_55"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_ENYA_64"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_ENYA_64"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_ENYA_80"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_ENYA_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_HERAGOR_256"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_HERAGOR_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_HERAGOR_32"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_HERAGOR_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_HERAGOR_45"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_HERAGOR_45"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_HERAGOR_48"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_HERAGOR_48"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_HERAGOR_50"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_HERAGOR_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_HERAGOR_55"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_HERAGOR_55"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_HERAGOR_64"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_HERAGOR_64"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_LEADER_TSOD_TALRONDE_HERAGOR_80"/>
+			<m_ObjectName text="ICON_LEADER_TSOD_TALRONDE_HERAGOR_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_256"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_30"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_30"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_32"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_38"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_50"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_70"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_70"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_80"/>
+			<m_ObjectName text="ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_TSOD_TALRONDE_DRAGON_SWITCH_256"/>
+			<m_ObjectName text="ICON_TSOD_TALRONDE_DRAGON_SWITCH_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_TSOD_TALRONDE_DRAGON_SWITCH_38"/>
+			<m_ObjectName text="ICON_TSOD_TALRONDE_DRAGON_SWITCH_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_TSOD_TALRONDE_DRAGON_SWITCH_50"/>
+			<m_ObjectName text="ICON_TSOD_TALRONDE_DRAGON_SWITCH_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_TSOD_TALRONDE_DRAGON_SWITCH_80"/>
+			<m_ObjectName text="ICON_TSOD_TALRONDE_DRAGON_SWITCH_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_TSOD_TALRONDE_EGG_CLAIM_256"/>
+			<m_ObjectName text="ICON_TSOD_TALRONDE_EGG_CLAIM_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_TSOD_TALRONDE_EGG_CLAIM_38"/>
+			<m_ObjectName text="ICON_TSOD_TALRONDE_EGG_CLAIM_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_TSOD_TALRONDE_EGG_CLAIM_50"/>
+			<m_ObjectName text="ICON_TSOD_TALRONDE_EGG_CLAIM_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_TSOD_TALRONDE_EGG_CLAIM_80"/>
+			<m_ObjectName text="ICON_TSOD_TALRONDE_EGG_CLAIM_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_FOW_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_FOW_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_FOW_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_FOW_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_FOW_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_FOW_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_FOW_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION_FOW_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_FOW_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_FOW_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_FOW_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_FOW_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_FOW_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_FOW_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_FOW_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_FOW_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_PORTRAIT_200"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_PORTRAIT_200"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_PORTRAIT_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_PORTRAIT_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_PORTRAIT_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_PORTRAIT_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_PORTRAIT_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_PORTRAIT_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_PORTRAIT_70"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_PORTRAIT_70"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_PORTRAIT_95"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_PORTRAIT_95"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_FOW_22"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_FOW_22"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_FOW_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_FOW_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_FOW_32"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_FOW_32"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_FOW_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_FOW_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_FOW_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_FOW_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_FOW_80"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_FOW_80"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_PORTRAIT_200"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_PORTRAIT_200"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_PORTRAIT_256"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_PORTRAIT_256"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_PORTRAIT_38"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_PORTRAIT_38"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_PORTRAIT_50"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_PORTRAIT_50"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_PORTRAIT_70"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_PORTRAIT_70"/>
+		</Element>
+		<Element>
+			<m_EntryID text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_PORTRAIT_95"/>
+			<m_ObjectName text="ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_PORTRAIT_95"/>
+		</Element>
+		<Element>
+			<m_EntryID text="TsoDTL_LedgerIcon"/>
+			<m_ObjectName text="TsoDTL_LedgerIcon"/>
+		</Element>
+	</m_Entries>
+	<m_AllowedPlatforms>
+		<Element>WINDOWS</Element>
+		<Element>MACOS</Element>
+		<Element>IOS</Element>
+		<Element>LINUX</Element>
+		<Element>XBONE</Element>
+		<Element>PS4</Element>
+		<Element>SWITCH</Element>
+		<Element>STADIA</Element>
+	</m_AllowedPlatforms>
+</AssetObjects..XLP>

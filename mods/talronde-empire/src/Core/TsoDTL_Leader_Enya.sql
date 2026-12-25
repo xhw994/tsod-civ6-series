@@ -33,3 +33,17 @@ VALUES
 INSERT INTO LeaderTraits (LeaderType, TraitType)
 VALUES
     ('LEADER_TSOD_TALRONDE_ENYA', 'TRAIT_LEADER_TSOD_TALRONDE_ENYA');
+
+-- 5. Loading screen and diplomacy background
+INSERT INTO LoadingInfo (LeaderType, ForegroundImage, BackgroundImage, PlayDawnOfManAudio, LeaderText)
+VALUES
+    ('LEADER_TSOD_TALRONDE_ENYA',
+     'LEADER_TSOD_TALRONDE_ENYA_LOADING_FOREGROUND',
+     'LEADER_TSOD_TALRONDE_ENYA_LOADING_BACKGROUND',
+     0,
+     'LOC_LOADING_INFO_LEADER_TSOD_TALRONDE_ENYA');
+
+INSERT INTO DiplomacyInfo (Type, BackgroundImage)
+VALUES
+    ('LEADER_TSOD_TALRONDE_ENYA',
+     'LEADER_TSOD_TALRONDE_ENYA_BACKGROUND');
