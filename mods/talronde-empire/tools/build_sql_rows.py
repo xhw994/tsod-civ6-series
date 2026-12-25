@@ -4,6 +4,8 @@
 The SQL generates most rows from temp tables, so the tests read these rows instead of the SQL text. Run after every SQL edit:
     python tools/build_sql_rows.py --cache <DebugGameplay.sqlite of a Gathering Storm match> [--config-cache <DebugConfiguration.sqlite>]
 The cache is copied, never written; without --cache the game's own Cache folder is used. A column that holds NULL is left out.
+TsoDTL_Dynamic.sql writes rows for the districts and luxuries of every loaded mod; those of the other series mods are taken out of the copy
+first, so the fixture does not depend on which of them the cached match had.
 """
 import argparse
 import shutil
@@ -22,6 +24,7 @@ import db_diff  # noqa: E402
 import db_load_test as lt  # noqa: E402
 
 OUT = ROOT / "tests" / "fixtures" / "sql_rows.lua"
+PURGE = ["TSOD_TALRONDE", "DISTRICT_TSOD", "RESOURCE_TSOD"]
 
 
 def lua(value):
@@ -43,7 +46,7 @@ def main():
         if not cache:
             continue
         db = shutil.copy2(cache, tmp / (phase + ".sqlite"))
-        for path, added, errors in db_diff.replay_by_file(project, Path(db), ["TSOD_TALRONDE"], phase, tags):
+        for path, added, errors in db_diff.replay_by_file(project, Path(db), PURGE, phase, tags):
             if errors:
                 sys.exit("\n".join("%s:%d %s" % e[:3] for e in errors))
             rel = path.relative_to(ROOT).as_posix()
