@@ -39,11 +39,6 @@ BORROWED = {
     "ICON_UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN": "ICON_UNIT_GIANT_DEATH_ROBOT",
     "ICON_UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN_PORTRAIT": "ICON_UNIT_GIANT_DEATH_ROBOT_PORTRAIT",
 }
-# Shown until the painted texture of the same name is baked (bake_icons.py); docs/art-todo.md lists what is open.
-STAND_IN = {
-    "ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_PORTRAIT": "ICON_UNIT_GREAT_MERCHANT_PORTRAIT",
-    "ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE": "ICON_PROJECT_ENHANCE_DISTRICT_HOLY_SITE",
-}
 BORROWED_HEROES = {  # Babylon pack, present whenever the Heroes criteria hold
     "ICON_TSOD_TALRONDE_MELITA_COMMISSION": "ICON_UNITCOMMAND_GRANT_ENVOY",
     "ICON_TSOD_TALRONDE_MELITA_HEART_OVERLOAD": "ICON_UNITCOMMAND_RESTORE_UNIT_MOVES",
@@ -493,12 +488,6 @@ def atlas_sql(icon: str, sizes: list[int], include_fow: bool = False, fow_sizes:
     return sql
 
 
-def painted(icon: str, sizes: list[int]) -> str:
-    if (SRC / "Textures" / f"{icon}_{sizes[-1]}.dds").is_file():
-        return atlas_sql(icon, sizes)
-    return alias_sql({icon: STAND_IN[icon]}) if icon in STAND_IN else ""
-
-
 def generate_icon_sqls():
     ic_dir = SRC / "Icons"
 
@@ -522,8 +511,8 @@ def generate_icon_sqls():
         for tier in (1, 2, 3) for suffix in ("", "_FOW", "_PORTRAIT")
     }))
     for u in ("PUREBLOOD_DRAGON", "MITHRIL_ENVOY", "ELEMENTAL_ABERRATION"):
-        con.append(painted(f"ICON_UNIT_TSOD_TALRONDE_{u}_PORTRAIT", art_pipeline.SIZES["unitportrait"]))
-    con.append(painted("ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE", art_pipeline.SIZES["project"]))
+        con.append(atlas_sql(f"ICON_UNIT_TSOD_TALRONDE_{u}_PORTRAIT", art_pipeline.SIZES["unitportrait"]))
+    con.append(atlas_sql("ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE", art_pipeline.SIZES["project"]))
 
     # UI Buttons
     for btn in ("EGG_CLAIM", "DRAGON_SWITCH"):
