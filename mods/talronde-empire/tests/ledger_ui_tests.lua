@@ -104,7 +104,6 @@ local function world(opts)
             return real[name]
         end })
     end
-    include = function() end
     InstanceManager = { new = function(_, name, root, parent)
         local manager = { instances = {} }
         function manager:ResetInstances() self.instances = {} end
