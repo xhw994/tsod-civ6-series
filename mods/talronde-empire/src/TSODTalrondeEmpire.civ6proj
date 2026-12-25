@@ -14,8 +14,8 @@
     <SupportsHotSeat>true</SupportsHotSeat>
     <CompatibleVersions>2.0</CompatibleVersions>
     <ActionCriteriaData><![CDATA[<ActionCriteria><Criteria id="TsoDTL_Expansion2"><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria><Criteria id="TsoDTL_ModCecil"><ModInUse>4883e185-c2d7-4031-aae3-b67e4e885a24</ModInUse><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria><Criteria id="TsoDTL_ModTyphon"><ModInUse>1e55d0b1-f5d9-48d4-a9b4-32e488b7bf21</ModInUse><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria><Criteria id="TsoDTL_ModSilver"><ModInUse>ee886c1e-b449-4f75-8fd6-c130914b33d6</ModInUse><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse></Criteria><Criteria id="TsoDTL_HeroesMode"><ModInUse>8424840C-92EF-4426-A9B4-B4E0CB818049</ModInUse><RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse><ConfigurationValueMatches><Group>Game</Group><ConfigurationId>GAMEMODE_HEROES</ConfigurationId><Value>1</Value></ConfigurationValueMatches></Criteria></ActionCriteria>]]></ActionCriteriaData>
-    <InGameActionData><![CDATA[<InGameActions><UpdateDatabase id="TsoDTL_IG_Types" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18000</LoadOrder></Properties><File>Core/TsoDTL_Civilization.sql</File><File>Core/TsoDTL_Leader_Andar.sql</File><File>Core/TsoDTL_Leader_Enya.sql</File><File>Core/TsoDTL_Leader_Heragor.sql</File></UpdateDatabase><UpdateDatabase id="TsoDTL_IG_Core" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18100</LoadOrder></Properties><File>Core/TsoDTL_Andar.sql</File><File>Core/TsoDTL_Cities.sql</File><File>Core/TsoDTL_CivTrait.sql</File><File>Core/TsoDTL_Dragon.sql</File><File>Core/TsoDTL_Enya.sql</File><File>Core/TsoDTL_ExtremeArena.sql</File><File>Core/TsoDTL_Greeting.sql</File><File>Core/TsoDTL_Heragor.sql</File><File>Core/TsoDTL_MithrilVault.sql</File><File>Core/TsoDTL_Rite.sql</File></UpdateDatabase><UpdateColors id="TsoDTL_IG_Colors"><Properties><LoadOrder>18100</LoadOrder></Properties><File>Core/TsoDTL_Colors.sql</File></UpdateColors><UpdateText id="TsoDTL_IG_Text"><Properties><LoadOrder>18300</LoadOrder></Properties><File>Texts/TsoDTL_Text_Andar.sql</File><File>Texts/TsoDTL_Text_Cities.sql</File><File>Texts/TsoDTL_Text_CivLeader.sql</File><File>Texts/TsoDTL_Text_CivTrait.sql</File><File>Texts/TsoDTL_Text_Compat_Andar.sql</File><File>Texts/TsoDTL_Text_Compat_Enya.sql</File><File>Texts/TsoDTL_Text_Compat_Heragor.sql</File><File>Texts/TsoDTL_Text_Dragon.sql</File><File>Texts/TsoDTL_Text_Enya.sql</File><File>Texts/TsoDTL_Text_ExtremeArena.sql</File><File>Texts/TsoDTL_Text_Heragor.sql</File><File>Texts/TsoDTL_Text_LeaderTrait.sql</File><File>Texts/TsoDTL_Text_MithrilVault.sql</File><File>Texts/TsoDTL_Text_Rite.sql</File></UpdateText><UpdateIcons id="TsoDTL_IG_Icons"><Properties><LoadOrder>18300</LoadOrder></Properties><File>Icons/TsoDTL_Icons_Notifications.sql</File></UpdateIcons><ImportFiles id="TsoDTL_IG_ImportLib" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18300</LoadOrder></Properties><File>Lib/TsoDTL_Lib.lua</File></ImportFiles><AddGameplayScripts id="TsoDTL_IG_Scripts" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder></Properties><File>Scripts/TsoDTL_Andar.lua</File><File>Scripts/TsoDTL_Dragon.lua</File><File>Scripts/TsoDTL_Eggs.lua</File><File>Scripts/TsoDTL_Enya.lua</File><File>Scripts/TsoDTL_Heragor.lua</File><File>Scripts/TsoDTL_Mithril.lua</File><File>Scripts/TsoDTL_Rite.lua</File></AddGameplayScripts><ImportFiles id="TsoDTL_IG_ImportUI" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder></Properties><File>UI/TsoDTL_BranchActions.xml</File><File>UI/TsoDTL_DragonActions.xml</File><File>UI/TsoDTL_EggActions.xml</File><File>UI/TsoDTL_Greeting.xml</File><File>UI/TsoDTL_HeragorLaunch.xml</File><File>UI/TsoDTL_Ledger.xml</File><File>UI/TsoDTL_BranchActions.lua</File><File>UI/TsoDTL_DragonActions.lua</File><File>UI/TsoDTL_EggActions.lua</File><File>UI/TsoDTL_Greeting.lua</File><File>UI/TsoDTL_HeragorLaunch.lua</File><File>UI/TsoDTL_Ledger.lua</File></ImportFiles><AddUserInterfaces id="TsoDTL_IG_UI_BranchActions" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_BranchActions.xml</File></AddUserInterfaces><AddUserInterfaces id="TsoDTL_IG_UI_DragonActions" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_DragonActions.xml</File></AddUserInterfaces><AddUserInterfaces id="TsoDTL_IG_UI_EggActions" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_EggActions.xml</File></AddUserInterfaces><AddUserInterfaces id="TsoDTL_IG_UI_Greeting" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_Greeting.xml</File></AddUserInterfaces><AddUserInterfaces id="TsoDTL_IG_UI_HeragorLaunch" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_HeragorLaunch.xml</File></AddUserInterfaces><AddUserInterfaces id="TsoDTL_IG_UI_Ledger" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_Ledger.xml</File></AddUserInterfaces><UpdateDatabase id="TsoDTL_IG_Compat_Cecil" criteria="TsoDTL_ModCecil"><Properties><LoadOrder>18700</LoadOrder></Properties><File>Compat/TsoDTL_Compat_Andar_Cecil.sql</File><File>Compat/TsoDTL_Compat_Enya_Cecil.sql</File><File>Compat/TsoDTL_Compat_Heragor_Cecil.sql</File></UpdateDatabase><UpdateDatabase id="TsoDTL_IG_Compat_Typhon" criteria="TsoDTL_ModTyphon"><Properties><LoadOrder>18700</LoadOrder></Properties><File>Compat/TsoDTL_Compat_Andar_Typhon.sql</File><File>Compat/TsoDTL_Compat_Enya_Typhon.sql</File></UpdateDatabase><UpdateDatabase id="TsoDTL_IG_Compat_Silver" criteria="TsoDTL_ModSilver"><Properties><LoadOrder>18700</LoadOrder></Properties><File>Compat/TsoDTL_Compat_Andar_Silver.sql</File></UpdateDatabase></InGameActions>]]></InGameActionData>
-    <FrontEndActionData><![CDATA[<FrontEndActions><UpdateDatabase id="TsoDTL_FE_Config"><Properties><LoadOrder>18000</LoadOrder></Properties><File>Core/TsoDTL_Config.sql</File></UpdateDatabase><UpdateColors id="TsoDTL_FE_Colors"><Properties><LoadOrder>18100</LoadOrder></Properties><File>Core/TsoDTL_Colors.sql</File></UpdateColors><UpdateText id="TsoDTL_FE_Text"><Properties><LoadOrder>18300</LoadOrder></Properties><File>Texts/TsoDTL_Text_CivLeader.sql</File><File>Texts/TsoDTL_Text_CivTrait.sql</File><File>Texts/TsoDTL_Text_Dragon.sql</File><File>Texts/TsoDTL_Text_ExtremeArena.sql</File><File>Texts/TsoDTL_Text_LeaderTrait.sql</File><File>Texts/TsoDTL_Text_MithrilVault.sql</File></UpdateText><UpdateIcons id="TsoDTL_FE_Icons"><Properties><LoadOrder>18300</LoadOrder></Properties><File>Icons/TsoDTL_Icons_Notifications.sql</File></UpdateIcons></FrontEndActions>]]></FrontEndActionData>
+    <InGameActionData><![CDATA[<InGameActions><UpdateDatabase id="TsoDTL_IG_Types" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18000</LoadOrder></Properties><File>Core/TsoDTL_Civilization.sql</File><File>Core/TsoDTL_Leader_Andar.sql</File><File>Core/TsoDTL_Leader_Enya.sql</File><File>Core/TsoDTL_Leader_Heragor.sql</File></UpdateDatabase><UpdateDatabase id="TsoDTL_IG_Core" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18100</LoadOrder></Properties><File>Core/TsoDTL_Andar.sql</File><File>Core/TsoDTL_Cities.sql</File><File>Core/TsoDTL_CivTrait.sql</File><File>Core/TsoDTL_Dragon.sql</File><File>Core/TsoDTL_Enya.sql</File><File>Core/TsoDTL_ExtremeArena.sql</File><File>Core/TsoDTL_Greeting.sql</File><File>Core/TsoDTL_Heragor.sql</File><File>Core/TsoDTL_MithrilVault.sql</File><File>Core/TsoDTL_Rite.sql</File></UpdateDatabase><UpdateColors id="TsoDTL_IG_Colors"><Properties><LoadOrder>18100</LoadOrder></Properties><File>Core/TsoDTL_Colors.sql</File></UpdateColors><UpdateText id="TsoDTL_IG_Text"><Properties><LoadOrder>18300</LoadOrder></Properties><File>Texts/TsoDTL_Text_Andar.sql</File><File>Texts/TsoDTL_Text_Cities.sql</File><File>Texts/TsoDTL_Text_CivLeader.sql</File><File>Texts/TsoDTL_Text_CivTrait.sql</File><File>Texts/TsoDTL_Text_Compat_Andar.sql</File><File>Texts/TsoDTL_Text_Compat_Enya.sql</File><File>Texts/TsoDTL_Text_Compat_Heragor.sql</File><File>Texts/TsoDTL_Text_Dragon.sql</File><File>Texts/TsoDTL_Text_Enya.sql</File><File>Texts/TsoDTL_Text_ExtremeArena.sql</File><File>Texts/TsoDTL_Text_Heragor.sql</File><File>Texts/TsoDTL_Text_LeaderTrait.sql</File><File>Texts/TsoDTL_Text_MithrilVault.sql</File><File>Texts/TsoDTL_Text_Rite.sql</File></UpdateText><UpdateIcons id="TsoDTL_IG_Icons"><Properties><LoadOrder>18300</LoadOrder></Properties><File>Icons/TsoDTL_Icons_Civilization.sql</File><File>Icons/TsoDTL_Icons_Content.sql</File><File>Icons/TsoDTL_Icons_Notifications.sql</File></UpdateIcons><UpdateArt id="TsoDTL_IG_Art"><Properties><LoadOrder>18300</LoadOrder></Properties><File>(Mod Art Dependency File)</File></UpdateArt><ImportFiles id="TsoDTL_IG_ImportLib" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18300</LoadOrder></Properties><File>Lib/TsoDTL_Lib.lua</File></ImportFiles><AddGameplayScripts id="TsoDTL_IG_Scripts" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder></Properties><File>Scripts/TsoDTL_Andar.lua</File><File>Scripts/TsoDTL_Dragon.lua</File><File>Scripts/TsoDTL_Eggs.lua</File><File>Scripts/TsoDTL_Enya.lua</File><File>Scripts/TsoDTL_Heragor.lua</File><File>Scripts/TsoDTL_Mithril.lua</File><File>Scripts/TsoDTL_Rite.lua</File></AddGameplayScripts><ImportFiles id="TsoDTL_IG_ImportUI" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder></Properties><File>UI/TsoDTL_BranchActions.xml</File><File>UI/TsoDTL_DragonActions.xml</File><File>UI/TsoDTL_EggActions.xml</File><File>UI/TsoDTL_Greeting.xml</File><File>UI/TsoDTL_HeragorLaunch.xml</File><File>UI/TsoDTL_Ledger.xml</File><File>UI/TsoDTL_BranchActions.lua</File><File>UI/TsoDTL_DragonActions.lua</File><File>UI/TsoDTL_EggActions.lua</File><File>UI/TsoDTL_Greeting.lua</File><File>UI/TsoDTL_HeragorLaunch.lua</File><File>UI/TsoDTL_Ledger.lua</File></ImportFiles><AddUserInterfaces id="TsoDTL_IG_UI_BranchActions" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_BranchActions.xml</File></AddUserInterfaces><AddUserInterfaces id="TsoDTL_IG_UI_DragonActions" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_DragonActions.xml</File></AddUserInterfaces><AddUserInterfaces id="TsoDTL_IG_UI_EggActions" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_EggActions.xml</File></AddUserInterfaces><AddUserInterfaces id="TsoDTL_IG_UI_Greeting" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_Greeting.xml</File></AddUserInterfaces><AddUserInterfaces id="TsoDTL_IG_UI_HeragorLaunch" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_HeragorLaunch.xml</File></AddUserInterfaces><AddUserInterfaces id="TsoDTL_IG_UI_Ledger" criteria="TsoDTL_Expansion2"><Properties><LoadOrder>18400</LoadOrder><Context>InGame</Context></Properties><File>UI/TsoDTL_Ledger.xml</File></AddUserInterfaces><UpdateDatabase id="TsoDTL_IG_Compat_Cecil" criteria="TsoDTL_ModCecil"><Properties><LoadOrder>18700</LoadOrder></Properties><File>Compat/TsoDTL_Compat_Andar_Cecil.sql</File><File>Compat/TsoDTL_Compat_Enya_Cecil.sql</File><File>Compat/TsoDTL_Compat_Heragor_Cecil.sql</File></UpdateDatabase><UpdateDatabase id="TsoDTL_IG_Compat_Typhon" criteria="TsoDTL_ModTyphon"><Properties><LoadOrder>18700</LoadOrder></Properties><File>Compat/TsoDTL_Compat_Andar_Typhon.sql</File><File>Compat/TsoDTL_Compat_Enya_Typhon.sql</File></UpdateDatabase><UpdateDatabase id="TsoDTL_IG_Compat_Silver" criteria="TsoDTL_ModSilver"><Properties><LoadOrder>18700</LoadOrder></Properties><File>Compat/TsoDTL_Compat_Andar_Silver.sql</File></UpdateDatabase></InGameActions>]]></InGameActionData>
+    <FrontEndActionData><![CDATA[<FrontEndActions><UpdateDatabase id="TsoDTL_FE_Config"><Properties><LoadOrder>18000</LoadOrder></Properties><File>Core/TsoDTL_Config.sql</File></UpdateDatabase><UpdateColors id="TsoDTL_FE_Colors"><Properties><LoadOrder>18100</LoadOrder></Properties><File>Core/TsoDTL_Colors.sql</File></UpdateColors><UpdateText id="TsoDTL_FE_Text"><Properties><LoadOrder>18300</LoadOrder></Properties><File>Texts/TsoDTL_Text_CivLeader.sql</File><File>Texts/TsoDTL_Text_CivTrait.sql</File><File>Texts/TsoDTL_Text_Dragon.sql</File><File>Texts/TsoDTL_Text_ExtremeArena.sql</File><File>Texts/TsoDTL_Text_LeaderTrait.sql</File><File>Texts/TsoDTL_Text_MithrilVault.sql</File></UpdateText><UpdateIcons id="TsoDTL_FE_Icons"><Properties><LoadOrder>18300</LoadOrder></Properties><File>Icons/TsoDTL_Icons_Civilization.sql</File><File>Icons/TsoDTL_Icons_Content.sql</File><File>Icons/TsoDTL_Icons_Notifications.sql</File></UpdateIcons><UpdateArt id="TsoDTL_FE_Art"><Properties><LoadOrder>18300</LoadOrder></Properties><File>(Mod Art Dependency File)</File></UpdateArt></FrontEndActions>]]></FrontEndActionData>
     <LocalizedTextData><![CDATA[<LocalizedText><Text id="LOC_TSOD_TALRONDE_MOD_TITLE"><en_US>[Sword of Dawnbreaker (SoD)] Talronde Civilization</en_US><zh_Hans_CN>《黎明之剑》塔尔隆德文明</zh_Hans_CN></Text><Text id="LOC_TSOD_TALRONDE_MOD_TEASER"><en_US>New Civilization and Leaders - Talronde, led by Speaker Andar, Heragor or Enya, from the web novel Sword of Dawnbreaker.</en_US><zh_Hans_CN>新文明和领袖——由安达尔、赫拉戈尔或恩雅领导的塔尔隆德文明</zh_Hans_CN></Text><Text id="LOC_TSOD_TALRONDE_MOD_DESCRIPTION"><en_US>This MOD adds the civilization Talronde from the online novel "Sword of Dawnbreaker", with three leaders: Speaker Andar, Heragor and Enya.[NEWLINE][NEWLINE]Requires the Gathering Storm ruleset and Rise and Fall.</en_US><zh_Hans_CN>此模组添加了来自网络小说《黎明之剑》的文明“塔尔隆德”，领袖为安达尔、赫拉戈尔和恩雅三位。[NEWLINE][NEWLINE]需要《风云变幻》规则集与《迭起兴衰》。</zh_Hans_CN></Text></LocalizedText>]]></LocalizedTextData>
     <AssemblyName>TSODTalrondeEmpire</AssemblyName>
     <RootNamespace>TSODTalrondeEmpire</RootNamespace>
@@ -33,6 +33,7 @@
     <OutputPath>.</OutputPath>
   </PropertyGroup>
   <ItemGroup>
+    <Folder Include="ArtDefs\" />
     <Folder Include="Compat\" />
     <Folder Include="Core\" />
     <Folder Include="Icons\" />
@@ -40,6 +41,7 @@
     <Folder Include="Scripts\" />
     <Folder Include="Texts\" />
     <Folder Include="UI\" />
+    <Folder Include="XLPs\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Core\TsoDTL_Andar.sql">
@@ -150,6 +152,12 @@
     <Content Include="Texts\TsoDTL_Text_Rite.sql">
       <SubType>Content</SubType>
     </Content>
+    <Content Include="Icons\TsoDTL_Icons_Civilization.sql">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Icons\TsoDTL_Icons_Content.sql">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="Icons\TsoDTL_Icons_Notifications.sql">
       <SubType>Content</SubType>
     </Content>
@@ -211,6 +219,48 @@
       <SubType>Content</SubType>
     </Content>
     <Content Include="UI\TsoDTL_Ledger.xml">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ArtDefs\Buildings.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ArtDefs\Civilizations.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ArtDefs\Cultures.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ArtDefs\Districts.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ArtDefs\FallbackLeaders.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ArtDefs\Landmarks.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ArtDefs\Overlay.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ArtDefs\Units.artdef">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TsoDTL_Icons.xlp">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TsoDTL_LeaderFallbacks.xlp">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TsoDTL_Leaders.xlp">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TsoDTL_Moments.xlp">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TsoDTL_UILensAsset.xlp">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\TsoDTL_Units.xlp">
       <SubType>Content</SubType>
     </Content>
   </ItemGroup>

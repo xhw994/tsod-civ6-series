@@ -226,3 +226,60 @@ library/模组/提丰帝国/图标源图/战神教历史时刻.png,library/模�
 library/模组/系列合集/合集封面-合集页.jpg,library/模组/系列合集,Steam 工坊「黎明之剑系列」合集页横幅封面：高文、琥珀与同伴 + 标题牌,1920,950,428742,提丰 tools/make_cover.py 生成,Steam 工坊「黎明之剑系列」合集页封面,,
 library/模组/系列合集/Collection icon.jpg,library/模组/系列合集,Steam 工坊「黎明之剑系列」合集图标（正方形）：高文、琥珀与同伴 + 标题牌,1024,1024,314285,提丰 tools/make_cover.py 生成,Steam 工坊「黎明之剑系列」合集图标,,
 library/模组/系列合集/collection-icon-512.jpg,library/模组/系列合集,Steam 工坊「黎明之剑系列」合集图标 512×512 版：高文持剑特写，琥珀与同伴在后，上方「The Sword of Dawn」，下方标题牌「黎明之剑：系列合集 / TSOD: Series Collection」,512,512,71796,,Steam 工坊「黎明之剑系列」合集图标,,
+library/模组/塞西尔帝国/图标源图/gorgon_mod_combat.png,library/模组/塞西尔帝国/图标源图,戈尔贡「作战火控型」卡片图标源图：UnitActions 银灰样式，战术准星环与倾斜穿甲箭矢,1024,1024,214112,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塞西尔帝国/图标源图/gorgon_mod_farm.png,library/模组/塞西尔帝国/图标源图,戈尔贡「云底种田型」卡片图标源图：UnitActions 银灰样式，分层云台、向上的吊运箭头与麦穗,1024,1024,228628,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塞西尔帝国/图标源图/gorgon_mod_support.png,library/模组/塞西尔帝国/图标源图,戈尔贡「防守基建型」卡片图标源图：UnitActions 银灰样式，垛口棱堡盾与双层上向护盾山纹,1024,1024,162483,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塞西尔帝国/图标源图/gorgon_refit.png,library/模组/塞西尔帝国/图标源图,戈尔贡「模块整备」按钮图标源图：UnitActions 银灰样式，双弧旋换箭头、六角模块甲板与斜置扳手,1024,1024,285488,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塞西尔帝国/图标源图/project_dawn_115.png,library/模组/塞西尔帝国/图标源图,「115号工程：尘世黎明号」项目图标源图：Projects256 银灰深青样式，轨道飞舰与双道链路波弧,1024,1024,426247,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塔尔隆德帝国/加工图/安达尔立绘-透明底.png,library/模组/塔尔隆德帝国/加工图,安达尔议长半身透明底立绘（品红抠图并去溢色，头部居中）,1024,1024,1566940,mods/talronde-empire/tools/process_step3.py（源于 图标源图/安达尔立绘.png）,塔尔隆德：ICON_LEADER_TSOD_TALRONDE_ANDAR（、_NEUTRAL、_LOADING_FOREGROUND、FALLBACK_NEUTRAL）,,
+library/模组/塔尔隆德帝国/加工图/赫拉戈尔立绘-透明底.png,library/模组/塔尔隆德帝国/加工图,赫拉戈尔半身透明底立绘（品红抠图并去溢色，头部居中）,1024,1024,1295295,mods/talronde-empire/tools/process_step3.py（源于 图标源图/赫拉戈尔立绘.png）,塔尔隆德：ICON_LEADER_TSOD_TALRONDE_HERAGOR（、_NEUTRAL、_LOADING_FOREGROUND、FALLBACK_NEUTRAL）,,
+library/模组/塔尔隆德帝国/加工图/赫拉戈尔背景.png,library/模组/塔尔隆德帝国/加工图,赫拉戈尔领袖背景母图（取自上层塔尔隆德神殿设定图裁切放大并去边缘噪点）,1920,1080,2581181,mods/talronde-empire/tools/process_step3.py（源于 地点与场景/上层塔尔隆德-神殿.jpg）,塔尔隆德：LEADER_TSOD_TALRONDE_HERAGOR_BACKGROUND,,
+library/模组/塔尔隆德帝国/加工图/恩雅立绘-透明底.png,library/模组/塔尔隆德帝国/加工图,龙神恩雅半身透明底立绘（品红抠图并去溢色，头部居中）,1024,1024,1386536,mods/talronde-empire/tools/process_step3.py（源于 图标源图/恩雅立绘.png）,塔尔隆德：ICON_LEADER_TSOD_TALRONDE_ENYA（、_NEUTRAL、_LOADING_FOREGROUND、FALLBACK_NEUTRAL）,,
+library/模组/塔尔隆德帝国/加工图/恩雅背景.png,library/模组/塔尔隆德帝国/加工图,恩雅开局与外交背景母图（取自上层塔尔隆德云顶神殿设定图裁切放大）,1920,1080,1914836,mods/talronde-empire/tools/process_step3.py（源于 地点与场景/上层塔尔隆德设定更新，云顶神殿.jpg）,塔尔隆德：LEADER_TSOD_TALRONDE_ENYA_BACKGROUND,,
+library/模组/塔尔隆德帝国/加工图/永恒摇篮背景.png,library/模组/塔尔隆德帝国/加工图,恩雅载入画面背景母图（取自永恒摇篮庇护下的塔尔隆德，裁切并清理右下角水印）,1920,1080,1225471,mods/talronde-empire/tools/process_step3.py（源于 地点与场景/永恒摇篮庇护下的塔尔隆德.jpg）,塔尔隆德：LEADER_TSOD_TALRONDE_ENYA_LOADING_BACKGROUND,,
+library/模组/塔尔隆德帝国/加工图/极限竞技场建筑-透明底.png,library/模组/塔尔隆德帝国/加工图,极限竞技场建筑彩绘透明底抠图（品红抠图并去溢色）,1024,1024,1247599,（源于 图标源图/极限竞技场建筑.png）,,,
+library/模组/塔尔隆德帝国/加工图/纯血巨龙单位肖像-透明底.png,library/模组/塔尔隆德帝国/加工图,纯血巨龙单位肖像透明底抠图（品红抠图并去溢色）,1024,1024,1407180,（源于 图标源图/纯血巨龙单位肖像.png）,,,
+library/模组/塔尔隆德帝国/加工图/守护者之盾遗物-透明底.png,library/模组/塔尔隆德帝国/加工图,安祖王国「守护者之盾」遗物透明底抠图（品红抠图并去溢色）,1024,1024,437935,（源于 图标源图/守护者之盾遗物.png）,,,
+library/模组/塔尔隆德帝国/加工图/恶龙与骑士-透明底.png,library/模组/塔尔隆德帝国/加工图,梅丽塔英雄象征遗物「《恶龙与骑士》」透明底抠图（品红抠图并去溢色）,1024,1024,414747,（源于 图标源图/恶龙与骑士.png）,,,
+library/模组/塔尔隆德帝国/加工图/第三颗辅助心脏-透明底.png,library/模组/塔尔隆德帝国/加工图,梅丽塔英雄史诗遗物「第三颗辅助心脏」透明底抠图（品红抠图并去溢色）,1024,1024,595884,（源于 图标源图/第三颗辅助心脏.png）,,,
+library/模组/塔尔隆德帝国/图标源图/塔尔隆德国徽.png,library/模组/塔尔隆德帝国/图标源图,塔尔隆德国徽黑剪影白底：对称展翼巨龙环护剑盾纹章（由 洛伦五常.png 旗面抠出并左右对称修复）,1024,1024,96440,mods/talronde-empire/tools/extract_crest.py（源于 徽记与地图/洛伦五常.png）,塔尔隆德：ICON_CIVILIZATION_TSOD_TALRONDE 与忠诚度透镜来源,,
+library/模组/塔尔隆德帝国/图标源图/安达尔立绘.png,library/模组/塔尔隆德帝国/图标源图,安达尔议长半身彩绘源图（保留白银深青银甲礼服特征，头部居中，品红底 #FF00FF）,1024,1024,1410668,AI 图像生成（Nano Banana）参考 人物/安达尔议长.jpg，2026-12-24,塔尔隆德：LEADER_TSOD_TALRONDE_ANDAR（经加工图透明底烘焙）,,
+library/模组/塔尔隆德帝国/图标源图/安达尔背景.png,library/模组/塔尔隆德帝国/图标源图,安达尔议长领袖背景源图：塔尔隆德阿尔贡多议会大厅、秘银浮雕穹顶与龙纹廊柱,1920,1080,2782016,AI 图像生成（Nano Banana），2026-12-24,塔尔隆德：LEADER_TSOD_TALRONDE_ANDAR_BACKGROUND,,
+library/模组/塔尔隆德帝国/图标源图/赫拉戈尔立绘.png,library/模组/塔尔隆德帝国/图标源图,赫拉戈尔半身彩绘源图：银发龙角战甲工程师领袖（头部居中，品红底 #FF00FF）,1024,1024,1178010,AI 图像生成（Nano Banana），2026-12-24,塔尔隆德：LEADER_TSOD_TALRONDE_HERAGOR（经加工图透明底烘焙）,,
+library/模组/塔尔隆德帝国/图标源图/恩雅立绘.png,library/模组/塔尔隆德帝国/图标源图,龙神恩雅半身彩绘源图：金发冰蓝瞳雪白金边长袍龙神（头部居中，品红底 #FF00FF）,1024,1024,1230580,AI 图像生成（Nano Banana）参考 人物/塔尔隆德众神-恩雅.jpg，2026-12-24,塔尔隆德：LEADER_TSOD_TALRONDE_ENYA（经加工图透明底烘焙）,,
+library/模组/塔尔隆德帝国/图标源图/秘银宝库区域图案.png,library/模组/塔尔隆德帝国/图标源图,秘银宝库区域图案：银与淡金的圆形金库门，中央龙首浮雕（黑底）,1024,1024,807962,Antigravity CLI（gemini-helium-high，Nano Banana）照 mods/talronde-empire/docs/icon-prompts.md 生成，2026-12-24,塔尔隆德：ICON_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT,,
+library/模组/塔尔隆德帝国/图标源图/极限竞技场建筑.png,library/模组/塔尔隆德帝国/图标源图,极限竞技场建筑彩绘源图：白岩秘银浮雕环廊与龙翼看台，品红底 #FF00FF,1024,1024,1445614,AI 图像生成（Nano Banana），2026-12-24,塔尔隆德：ICON_BUILDING_TSOD_TALRONDE_EXTREME_ARENA（+_FOW，经加工图透明底烘焙）,,
+library/模组/塔尔隆德帝国/图标源图/纯血巨龙单位图标.png,library/模组/塔尔隆德帝国/图标源图,纯血巨龙单位剪影源图：展翼飞龙四分之三俯视侧影，黑图白底,1024,1024,66625,AI 图像生成（Nano Banana），2026-12-24（经 make_step4_unit_silhouettes.py 裁正）,塔尔隆德：ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON,,
+library/模组/塔尔隆德帝国/图标源图/纯血巨龙单位肖像.png,library/模组/塔尔隆德帝国/图标源图,纯血巨龙单位肖像源图：蓝银鳞翼与冰蓝胸晶四分之三胸像，品红底 #FF00FF,1024,1024,1423193,AI 图像生成（Nano Banana），2026-12-24,塔尔隆德：ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_PORTRAIT（经加工图透明底烘焙）,,
+library/模组/塔尔隆德帝国/图标源图/秘银龙使单位图标.png,library/模组/塔尔隆德帝国/图标源图,秘银龙使单位剪影源图：立姿龙裔特使持秘银权杖，白图黑底（工具转黑剪影白底烘焙）,1024,1024,54110,程序绘制,塔尔隆德：ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY,,
+library/模组/塔尔隆德帝国/图标源图/失控神卫图标.png,library/模组/塔尔隆德帝国/图标源图,失控神卫单位剪影源图：持盾戟重装神卫，黑剪影转置,1024,1024,51180,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塔尔隆德帝国/图标源图/元素畸变图标.png,library/模组/塔尔隆德帝国/图标源图,元素畸变单位剪影源图：碎晶环绕的元素畸变灵体剪影,1024,1024,65962,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塔尔隆德帝国/图标源图/错乱之龙图标.png,library/模组/塔尔隆德帝国/图标源图,成年礼错乱之龙单位剪影源图：暴走双翼展姿与魔力裂纹翼膜剪影,1024,1024,86812,程序绘制（源于 纯血巨龙单位图标.png 改绘）,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塔尔隆德帝国/图标源图/神圣祭典信条.png,library/模组/塔尔隆德帝国/图标源图,神圣祭典信仰信条图标源图：龙翼圣杯与圣环单色剪影，黑底,1024,1024,16864,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塔尔隆德帝国/图标源图/神圣祭典项目.png,library/模组/塔尔隆德帝国/图标源图,神圣祭典城市项目图标源图：金蓝魔力祭典环与龙徽，黑底,1024,1024,129858,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塔尔隆德帝国/图标源图/赫拉戈尔航天项目.png,library/模组/塔尔隆德帝国/图标源图,赫拉戈尔高空发射城市项目图标源图：魔力轨道火箭与升空星环，黑底,1024,1024,292704,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塔尔隆德帝国/图标源图/蛋认领按钮.png,library/模组/塔尔隆德帝国/图标源图,蛋认领按钮：双手托起一枚有鳞纹的龙蛋（银灰蓝图标样式，品红底）,1024,1024,888224,Antigravity CLI（gemini-helium-high，Nano Banana）照 mods/talronde-empire/docs/icon-prompts.md 生成，2026-12-24,塔尔隆德：ICON_TSOD_TALRONDE_EGG_CLAIM,,
+library/模组/塔尔隆德帝国/图标源图/蛋自动分配按钮.png,library/模组/塔尔隆德帝国/图标源图,自动分配龙卵 UI 动作按钮源图：UnitActions 银灰样式，龙卵与循环分流箭头,1024,1024,243769,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塔尔隆德帝国/图标源图/人龙切换按钮.png,library/模组/塔尔隆德帝国/图标源图,人龙切换 UI 动作按钮源图：UnitActions 银灰样式，双向弧箭与人形/龙首剪影,1024,1024,231361,程序绘制,塔尔隆德：ICON_TSOD_TALRONDE_DRAGON_SWITCH,,
+library/模组/塔尔隆德帝国/图标源图/注入增效剂按钮.png,library/模组/塔尔隆德帝国/图标源图,注入增效剂 UI 动作按钮源图：UnitActions 银灰样式，斜置针管与十字/晶体液滴,1024,1024,348590,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塔尔隆德帝国/图标源图/开设秘银分部按钮.png,library/模组/塔尔隆德帝国/图标源图,开设秘银宝库分部 UI 动作按钮源图：UnitActions 银灰样式，钥匙盾与秘银徽印,1024,1024,287081,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塔尔隆德帝国/图标源图/账本按钮图标.png,library/模组/塔尔隆德帝国/图标源图,顶部菜单龙籍账本按钮图标源图（280×280 金属边框四态竖条图集）,280,280,14546,程序绘制,塔尔隆德：TsoDTL_LedgerIcon（UI/TsoDTL_Ledger.xml）,,
+library/模组/塔尔隆德帝国/图标源图/通知图标_成年礼危机.png,library/模组/塔尔隆德帝国/图标源图,成年礼失控危机通知图标源图：赤红警徽配裂纹龙爪,1024,1024,210794,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塔尔隆德帝国/图标源图/通知图标_成年礼完成.png,library/模组/塔尔隆德帝国/图标源图,成年礼圆满加冕通知图标源图：金蓝星环配塔尔隆德国徽,1024,1024,177660,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塔尔隆德帝国/图标源图/秘银宝库历史时刻.png,library/模组/塔尔隆德帝国/图标源图,秘银宝库历史时刻：立柱长廊尽头敞开的圆形金库门，门内宝箱与发光晶体，龙角书记员持账册（棕褐墨线，浅羊皮纸底）,1152,864,1610395,Antigravity CLI（gemini-helium-high，Nano Banana）照 mods/talronde-empire/docs/icon-prompts.md 生成，2026-12-24,塔尔隆德：MOMENT_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT,,
+library/模组/塔尔隆德帝国/图标源图/极限竞技场历史时刻.png,library/模组/塔尔隆德帝国/图标源图,极限竞技场历史时刻：探照灯下两头披甲巨龙在圆形斗场中央对扑，看台坐满观众（棕褐墨线）,1152,864,1956401,Antigravity CLI（gemini-helium-high，Nano Banana）照 mods/talronde-empire/docs/icon-prompts.md 生成，2026-12-24,塔尔隆德：MOMENT_BUILDING_TSOD_TALRONDE_EXTREME_ARENA,,
+library/模组/塔尔隆德帝国/图标源图/纯血巨龙历史时刻.png,library/模组/塔尔隆德帝国/图标源图,纯血巨龙历史时刻：展翼巨龙掠过冰山海面，身后是环形导引塔（棕褐墨线）,1152,864,1406289,Antigravity CLI（gemini-helium-high，Nano Banana）照 mods/talronde-empire/docs/icon-prompts.md 生成，2026-12-24,塔尔隆德：MOMENT_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON,,
+library/模组/塔尔隆德帝国/图标源图/成年礼开始历史时刻.png,library/模组/塔尔隆德帝国/图标源图,成年礼开始历史时刻：大祭司背影立于神殿露台，城市熄灯，穹顶护盾碎裂，天光直泻（棕褐墨线）,1152,864,1894948,Antigravity CLI（gemini-helium-high，Nano Banana）照 mods/talronde-empire/docs/icon-prompts.md 生成，2026-12-24,塔尔隆德：MOMENT_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START,,
+library/模组/塔尔隆德帝国/图标源图/成年礼结束历史时刻.png,library/模组/塔尔隆德帝国/图标源图,成年礼结束历史时刻：山顶神殿废墟上空，龙群与一艘细长飞船迎光升起，两个小小人影仰望（棕褐墨线）,1152,864,1681975,Antigravity CLI（gemini-helium-high，Nano Banana）照 mods/talronde-empire/docs/icon-prompts.md 生成，2026-12-24,塔尔隆德：MOMENT_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END,,
+library/模组/塔尔隆德帝国/图标源图/守护者之盾遗物.png,library/模组/塔尔隆德帝国/图标源图,安祖王国「守护者之盾」遗物源图：秘银蓝钢纹章盾牌配星辉徽刻，品红底 #FF00FF,1024,1024,365354,Blender 渲染,塔尔隆德：ICON_GREATWORK_TSOD_TALRONDE_GUARDIAN_SHIELD,,
+library/模组/塔尔隆德帝国/图标源图/恶龙与骑士.png,library/模组/塔尔隆德帝国/图标源图,梅丽塔英雄象征遗物「《恶龙与骑士》」源图：蓝银烫金精装古籍，封面浮雕剑盾与飞龙，品红底 #FF00FF,1024,1024,359766,Blender 渲染,塔尔隆德：ICON_GREATWORK_TSOD_TALRONDE_MELITA_RELIC_2,,
+library/模组/塔尔隆德帝国/图标源图/第三颗辅助心脏.png,library/模组/塔尔隆德帝国/图标源图,梅丽塔英雄史诗遗物「第三颗辅助心脏」源图：秘银晶格胸铠心脏核心散发冰蓝魔力光晕，品红底 #FF00FF,1024,1024,421764,Blender 渲染,塔尔隆德：ICON_GREATWORK_TSOD_TALRONDE_MELITA_RELIC_1,,
+library/模组/塔尔隆德帝国/图标源图/梅丽塔单位肖像.png,library/模组/塔尔隆德帝国/图标源图,英雄梅丽塔（人形态）单位肖像源图（源于 人物/梅丽塔·珀尼亚.jpg 居中裁切并作 Civ6 肖像色阶调校）,1024,1024,1547631,程序绘制（源于 人物/梅丽塔·珀尼亚.jpg）,塔尔隆德：ICON_UNIT_TSOD_TALRONDE_MELITA_PORTRAIT,,
+library/模组/塔尔隆德帝国/图标源图/蓝龙梅丽塔肖像.png,library/模组/塔尔隆德帝国/图标源图,英雄梅丽塔（蓝龙形态）单位肖像源图（取自巨龙立绘特写居中裁切，冰蓝鳞片辉光）,1024,1024,937413,程序绘制（源于 人物/8f44c1a3673873fe316686342173717e055e1421.png）,塔尔隆德：ICON_UNIT_TSOD_TALRONDE_MELITA_DRAGON_PORTRAIT,,
+library/模组/塔尔隆德帝国/图标源图/梅丽塔英雄横幅.png,library/模组/塔尔隆德帝国/图标源图,梅丽塔英雄召募面板双拼横幅（400×256：蓝龙真身与梅丽塔半身合绘底板，用于生成在任/期满横幅）,400,256,168492,程序绘制,塔尔隆德：Heroes_Melita、Heroes_Melita_Expired,,
+library/模组/塔尔隆德帝国/图标源图/梅丽塔单位图标.png,library/模组/塔尔隆德帝国/图标源图,英雄梅丽塔（人形态）单位剪影源图：女骑士侧影与长剑披风剪影,1024,1024,47755,程序绘制,塔尔隆德：ICON_UNIT_TSOD_TALRONDE_MELITA,,
+library/模组/塔尔隆德帝国/图标源图/蓝龙梅丽塔图标.png,library/模组/塔尔隆德帝国/图标源图,英雄梅丽塔（蓝龙形态）单位剪影源图：昂首振翅蓝龙剪影,1024,1024,71019,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塔尔隆德帝国/图标源图/梅丽塔委托按钮.png,library/模组/塔尔隆德帝国/图标源图,梅丽塔「秘银委托」技能按钮图标源图：UnitActions 银灰样式，封印卷轴配星盾,1024,1024,160101,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塔尔隆德帝国/图标源图/梅丽塔过载按钮.png,library/模组/塔尔隆德帝国/图标源图,梅丽塔「心脏过载」技能按钮图标源图：UnitActions 银灰样式，双环晶心配闪电放射纹,1024,1024,244589,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塔尔隆德帝国/图标源图/梅丽塔切形态按钮.png,library/模组/塔尔隆德帝国/图标源图,梅丽塔「人龙形态切换」技能按钮图标源图：UnitActions 银灰样式，双向弧箭配人形/龙首,1024,1024,231361,程序绘制,,,未使用：改用官方图标，见 docs/art-todo.md
+library/模组/塔尔隆德帝国/图标源图/秘银龙使单位肖像.png,library/模组/塔尔隆德帝国/图标源图,秘银龙使单位肖像：银蓝短发、一对后掠龙角的青年，深蓝银边礼服，手持封印契约卷轴（品红底）,1024,1024,1093469,Antigravity CLI（gemini-helium-high，Nano Banana）照 mods/talronde-empire/docs/icon-prompts.md 生成，2026-12-24,塔尔隆德：ICON_UNIT_TSOD_TALRONDE_MITHRIL_ENVOY_PORTRAIT,,

@@ -77,6 +77,7 @@ mod 自己的 `tools/` 是为该 mod 写死参数的版本；新 mod 优先直�
 | 提丰 `tools/make_loyalty_overlay.py` | 忠诚度 Overlay 512 / Pressure 128 | `art_pipeline.py loyalty` |
 | 提丰 `tools/make_religion_art.py` | 可选宗教：宗教图标 22/50/100/270、3D 宗教透镜（Overlay 512、Pressure 128）、2D 战略视图 128、历史时刻印章 166×122，并切换登记 | 无（结构见提丰 `docs/ids.md` §10，未实测） |
 | 塞西尔 / 提丰 `tools/restore_cooked_entries.py` | 构建后把 cooker 改成 `TB_ERROR` 的 DLC 引用还原 | `restore_cooked.py`（`build_mod.py` 构建后自动跑） |
+| 塔尔隆德 `tools/bake_icons.py`、`process_step3.py`、`setup_talronde_art.py` | 源图 → 图标、按钮、历史时刻、遗物全尺寸；领袖图与国徽；XLP、ArtDef、图标 SQL 与借用官方图标的别名。出图进度在 [`art-todo.md`](art-todo.md) | `art_pipeline.py` 的函数 |
 | 梦境之城 `tools/make_icon.py` / `make_cover.py` | 脚本画城邦图标；工坊封面（见 `release.md`） | 封面无对应 |
 
 工具的写法：`python -X utf8 tools/<工具>.py`；读官方素材的要传游戏安装目录；可重复运行（按名字替换自己的条目）；生成后跑一次逐字节比对确认没误改已提交的贴图。

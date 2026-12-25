@@ -33,3 +33,17 @@ VALUES
 INSERT INTO LeaderTraits (LeaderType, TraitType)
 VALUES
     ('LEADER_TSOD_TALRONDE_ANDAR', 'TRAIT_LEADER_TSOD_TALRONDE_ANDAR');
+
+-- 5. Loading screen and diplomacy background
+INSERT INTO LoadingInfo (LeaderType, ForegroundImage, BackgroundImage, PlayDawnOfManAudio, LeaderText)
+VALUES
+    ('LEADER_TSOD_TALRONDE_ANDAR',
+     'LEADER_TSOD_TALRONDE_ANDAR_LOADING_FOREGROUND',
+     'LEADER_TSOD_TALRONDE_ANDAR_BACKGROUND',
+     0,
+     'LOC_LOADING_INFO_LEADER_TSOD_TALRONDE_ANDAR');
+
+INSERT INTO DiplomacyInfo (Type, BackgroundImage)
+VALUES
+    ('LEADER_TSOD_TALRONDE_ANDAR',
+     'LEADER_TSOD_TALRONDE_ANDAR_BACKGROUND');

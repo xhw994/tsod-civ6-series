@@ -254,3 +254,17 @@ semi-realistic painterly fantasy portrait, square bust, a lean weathered farmer 
 4. 新贴图登记进 `TsoDCE_UITextures` 包。之后构建、部署，并在 `docs/test-log.md` 记一轮。
 
 用合成的测试图跑过这条路（4 个晋升 + 1 部巨作）：盾牌与官方同尺寸并排看是同一套样式，品红底抠图无粉边，XML 与 XLP 登记正确。真图来了再看一次效果。
+
+---
+
+## ⑤ 戈尔贡平台与 115 号工程：借用官方图标
+
+这五处语义和官方图标吻合，不画新图，也不占贴图包：
+
+| 用途 | 官方图标 | 写在哪里 |
+|---|---|---|
+| 单位面板「模块整备」按钮 | `ICON_UNITOPERATION_REPAIR` | [`UI/TsoDCE_GorgonModal.xml`](../src/UI/TsoDCE_GorgonModal.xml) |
+| 模块 1「作战火控型」卡片 | `ICON_UNITOPERATION_RANGE_ATTACK` | 同上 |
+| 模块 2「防守基建型」卡片 | `ICON_UNITOPERATION_HEAL` | 同上 |
+| 模块 3「云底种田型」卡片 | `ICON_UNITOPERATION_HARVEST_RESOURCE` | 同上 |
+| 项目「115 号工程：尘世黎明号」`ICON_PROJECT_TSOD_CE_DAWN_115` | `ICON_PROJECT_LAUNCH_EARTH_SATELLITE` | [`Icons/TsoDCE_BuildingIcons.xml`](../src/Icons/TsoDCE_BuildingIcons.xml) 的 `IconAliases` |

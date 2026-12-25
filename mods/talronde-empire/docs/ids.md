@@ -89,9 +89,9 @@
 | 欣喜若狂的需求与需求组（Lua 每回合在市中心地块写属性 `TSOD_TALRONDE_ECSTATIC`，修正读该标记；#78 引用） | `REQ_TSOD_TALRONDE_CITY_ECSTATIC`、`REQSET_TSOD_TALRONDE_CITY_ECSTATIC` | #71 |
 | 备用龙卵资源（未建：没有项目需要 `PrereqResource` 门禁；库存真值在玩家属性 `EGGS`，需要时再建） | `RESOURCE_TSOD_TALRONDE_EGG` | #71 |
 | 增长停滞与每人口补粮修正、雪地冻土产出修正（16 条）、对应需求与需求组（仅 #71 内部使用） | `TSOD_TALRONDE_STASIS_*`、`REQ_TSOD_TALRONDE_STASIS_*`、`REQSET_TSOD_TALRONDE_STASIS_*` | #71 |
-| 认领与自动分配的界面文本、特质名「生命静滞」（英文 Life Suspension） | `LOC_TSOD_TALRONDE_STASIS_NAME`、`LOC_TSOD_TALRONDE_EGG_{CLAIM_NAME,CLAIM_DESCRIPTION,STOCK,HATCH,FAIL_EMPTY,PAUSED,AUTO_NAME,AUTO_ON_DESCRIPTION,AUTO_OFF_DESCRIPTION}`；图标占位 `ICON_TSOD_TALRONDE_EGG_CLAIM`、`ICON_TSOD_TALRONDE_EGG_AUTO`（#80，暂借官方图标） | #71 |
-| 龙使与纯血巨龙：形态能力 `ABILITY_TSOD_TALRONDE_DRAGON_FORM_ENVOY/_DRAGON`、时代战力能力 `ABILITY_TSOD_TALRONDE_DRAGON_ERA_{CLASSICAL,MEDIEVAL,RENAISSANCE,INDUSTRIAL,MODERN,INFORMATION}`、修正 `TSOD_TALRONDE_DRAGON_ENVOY_NO_ATTACK/_ENTER_LANDS`、`_DRAGON_FORM_IGNORE_TERRAIN/_MOVE`、`_DRAGON_ERA_<ERA>_STRENGTH`、`_STIM_STRENGTH`、`_STIM_MOVE`（均 #73 内部）；LOC 族 `LOC_ABILITY_TSOD_TALRONDE_DRAGON_FORM_*`、`LOC_TSOD_TALRONDE_DRAGON_*`、`LOC_TSOD_TALRONDE_STIM_*`；图标占位 `ICON_TSOD_TALRONDE_DRAGON_SWITCH`、`_STIM_INJECT`（#80）；新造英文词 Human Form、Dragon Form、Take Dragon Form、Take Human Form、Inject Enhancer | #73 |
-| 成年礼：项目 `PROJECT_TSOD_TALRONDE_COMING_OF_AGE`（Cost 500，`UnlocksFromEffect`，解锁科技 `TECH_INDUSTRIALIZATION` 在 `Core/TsoDTL_Rite.sql` 一处）、`MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT`、`TSOD_TALRONDE_COMING_OF_AGE_ALLOW`、`REQ_TSOD_TALRONDE_NOT_ENYA`（#76、#78 可复用）、`REQSET_TSOD_TALRONDE_NOT_ENYA`、`REQ_TSOD_TALRONDE_COMING_OF_AGE_TECH`、`REQSET_TSOD_TALRONDE_COMING_OF_AGE_UNLOCK`；单位 `UNIT_TSOD_TALRONDE_{RAMPANT_GUARDIAN,ELEMENTAL_ABERRATION,DERANGED_DRAGON_1,_2,_3}`（`_3` 默认不用）、能力 `ABILITY_TSOD_TALRONDE_ORDEAL`、`_ORDEAL_WARD`（紧邻怪群或 Boss 的使徒不能招降）、`ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET`（`POLICY_DISCIPLINE` 持卡方作战单位对试炼怪物抵消纪律卡加成）、`_ORDEAL_ERA_<CLASSICAL…INFORMATION>`；终局回报位修正 `TSOD_TALRONDE_AWAKENING_{PRODUCTION,SCIENCE}_{1,2,4,8,16,32,64}`；载体 `BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START/_END`（贴图 `MOMENT_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START/_END`）；通知槽 `USER_DEFINED_8`（开始，仅人类）、`USER_DEFINED_9`（完成，仅人类），图标借官方 `ICON_ATLAS_NOTIFICATIONS` 89 与 57（#80）；LOC 族 `LOC_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_*`、`LOC_UNIT_TSOD_TALRONDE_<怪物>_*`、`LOC_ABILITY_TSOD_TALRONDE_ORDEAL_*`、`LOC_ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET_*`、`LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_*`、`LOC_TSOD_TALRONDE_RITE_{START,END}_{SUMMARY,MESSAGE}` | #74 |
+| 认领与自动分配的界面文本、特质名「生命静滞」（英文 Life Suspension） | `LOC_TSOD_TALRONDE_STASIS_NAME`、`LOC_TSOD_TALRONDE_EGG_{CLAIM_NAME,CLAIM_DESCRIPTION,STOCK,HATCH,FAIL_EMPTY,PAUSED,AUTO_NAME,AUTO_ON_DESCRIPTION,AUTO_OFF_DESCRIPTION}`；图标 `ICON_TSOD_TALRONDE_EGG_CLAIM`、`ICON_TSOD_TALRONDE_EGG_AUTO`（后者是官方自动化图标的别名） | #71 |
+| 龙使与纯血巨龙：形态能力 `ABILITY_TSOD_TALRONDE_DRAGON_FORM_ENVOY/_DRAGON`、时代战力能力 `ABILITY_TSOD_TALRONDE_DRAGON_ERA_{CLASSICAL,MEDIEVAL,RENAISSANCE,INDUSTRIAL,MODERN,INFORMATION}`、修正 `TSOD_TALRONDE_DRAGON_ENVOY_NO_ATTACK/_ENTER_LANDS`、`_DRAGON_FORM_IGNORE_TERRAIN/_MOVE`、`_DRAGON_ERA_<ERA>_STRENGTH`、`_STIM_STRENGTH`、`_STIM_MOVE`（均 #73 内部）；LOC 族 `LOC_ABILITY_TSOD_TALRONDE_DRAGON_FORM_*`、`LOC_TSOD_TALRONDE_DRAGON_*`、`LOC_TSOD_TALRONDE_STIM_*`；图标 `ICON_TSOD_TALRONDE_DRAGON_SWITCH`、`_STIM_INJECT`（后者是官方大科学家行动图标的别名）；新造英文词 Human Form、Dragon Form、Take Dragon Form、Take Human Form、Inject Enhancer | #73 |
+| 成年礼：项目 `PROJECT_TSOD_TALRONDE_COMING_OF_AGE`（Cost 500，`UnlocksFromEffect`，解锁科技 `TECH_INDUSTRIALIZATION` 在 `Core/TsoDTL_Rite.sql` 一处）、`MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT`、`TSOD_TALRONDE_COMING_OF_AGE_ALLOW`、`REQ_TSOD_TALRONDE_NOT_ENYA`（#76、#78 可复用）、`REQSET_TSOD_TALRONDE_NOT_ENYA`、`REQ_TSOD_TALRONDE_COMING_OF_AGE_TECH`、`REQSET_TSOD_TALRONDE_COMING_OF_AGE_UNLOCK`；单位 `UNIT_TSOD_TALRONDE_{RAMPANT_GUARDIAN,ELEMENTAL_ABERRATION,DERANGED_DRAGON_1,_2,_3}`（`_3` 默认不用）、能力 `ABILITY_TSOD_TALRONDE_ORDEAL`、`_ORDEAL_WARD`（紧邻怪群或 Boss 的使徒不能招降）、`ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET`（`POLICY_DISCIPLINE` 持卡方作战单位对试炼怪物抵消纪律卡加成）、`_ORDEAL_ERA_<CLASSICAL…INFORMATION>`；终局回报位修正 `TSOD_TALRONDE_AWAKENING_{PRODUCTION,SCIENCE}_{1,2,4,8,16,32,64}`；载体 `BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START/_END`（贴图 `MOMENT_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START/_END`）；通知槽 `USER_DEFINED_8`（开始，仅人类）、`USER_DEFINED_9`（完成，仅人类），图标用官方 `ICON_ATLAS_NOTIFICATIONS` 89 与 `ICON_ATLAS_EXPANSION1_NOTIFICATIONS` 0；LOC 族 `LOC_PROJECT_TSOD_TALRONDE_COMING_OF_AGE_*`、`LOC_UNIT_TSOD_TALRONDE_<怪物>_*`、`LOC_ABILITY_TSOD_TALRONDE_ORDEAL_*`、`LOC_ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET_*`、`LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_*`、`LOC_TSOD_TALRONDE_RITE_{START,END}_{SUMMARY,MESSAGE}` | #74 |
 | 成年礼免疫的数据行：纪律卡抵消的需求与需求组、授予与数值修正、使徒不能招降的修正 | `REQ_TSOD_TALRONDE_OPPONENT_IS_ORDEAL`、`REQ_TSOD_TALRONDE_OPPONENT_IS_BARBARIAN`、`REQSET_TSOD_TALRONDE_BARBARIAN_ORDEAL_OPPONENT`、`TSOD_TALRONDE_DISCIPLINE_GRANT_OFFSET`、`TSOD_TALRONDE_DISCIPLINE_OFFSET_STRENGTH`、`TSOD_TALRONDE_ORDEAL_WARD_NO_CONVERSION` | #74 |
 | 分部奢侈品副本：每种奢侈品一个专属资源 `RESOURCE_TSOD_TALRONDE_COPY_<奢侈品名>`（共 28 个，RESOURCECLASS_ARTIFACT，Happiness 4，Frequency 0，不进交易界面又给宜居度；由 `tools/gen_branch_copies.py` 生成 SQL 与文本）、`LOC_TSOD_TALRONDE_COPY_<名>_NAME`；外国拥有但没有副本的奢侈品（CINNAMON、CLOVES、COSMETICS、JEANS、PERFUME、TOYS 与塞西尔 POTION）跳过并写日志 | #72 |
 | 秘银分部：额外命令参数 `CityOwner`（SYNC_LEDGER）、事件 `TSOD_TALRONDE_ADD_BRANCH_UNIT`（运行时追加商人白名单，#73 并入用）、邻接 `TSOD_TALRONDE_VAULT_ENTERTAINMENT_GOLD`、`_VAULT_WATER_PARK_GOLD`、竞技场标记备选 `REQ_/REQSET_TSOD_TALRONDE_ARENA_COVERED`、`TSOD_TALRONDE_ARENA_COVER_AMENITY`（`ARENA_COVER_MODE=false` 时休眠）、历史时刻 `MOMENT_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT`、`MOMENT_BUILDING_TSOD_TALRONDE_EXTREME_ARENA`、界面 `TsoDTL_IG_UI_BranchActions`、`TsoDTL_IG_UI_Ledger`；英文名「Mithril Ledger」（秘银总账，自拟待定） | #72 |
@@ -141,7 +141,7 @@
 | 两个载体各自的特性（挂文明，否则时刻不触发） | `TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START`、`TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END` | #74 |
 | 成年礼启动通知（`NotificationTypes.USER_DEFINED_8`；开始时刻的名称 D15 选定后写入） | `LOC_TSOD_TALRONDE_RITE_START_SUMMARY`、`LOC_TSOD_TALRONDE_RITE_START_MESSAGE` | #74 |
 | 成年礼完成通知（`NotificationTypes.USER_DEFINED_9`；结束时刻固定为「临别叮嘱」） | `LOC_TSOD_TALRONDE_RITE_END_SUMMARY`、`LOC_TSOD_TALRONDE_RITE_END_MESSAGE` | #74 |
-| 通知图标定义 `ICON_NOTIFICATION_USER_DEFINED_8`、`ICON_NOTIFICATION_USER_DEFINED_9`（名字由引擎按槽位固定；借官方通知图集占位，借用记在 #80） | `Icons/TsoDTL_Icons_Notifications.sql` | #74 |
+| 通知图标定义 `ICON_NOTIFICATION_USER_DEFINED_8`、`ICON_NOTIFICATION_USER_DEFINED_9`（名字由引擎按槽位固定；指向官方通知图集） | `Icons/TsoDTL_Icons_Notifications.sql` | #74 |
 
 **通知槽位**：官方 `NotificationTypes.USER_DEFINED_1..9`，不登记自定义通知类型（实机不显示）。提丰占 1–5，白银占 6–7，塞西尔与梦境之城不用槽位；塔尔隆德用 **8（成年礼启动）与 9（成年礼完成）**，两个槽位都归 #74。#71、#72、#73 不使用通知槽，龙卵、库存、分部、增效剂的状态在城市按钮、单位按钮与账本窗口里显示。
 
@@ -424,10 +424,10 @@
 
 | 文件 | 包 | 动作 |
 |---|---|---|
-| `Icons/TsoDTL_Icons_Civilization.sql`（国徽与领袖头像图集） | #80；Linux 阶段由统筹者先写借用官方图标的占位行 | IG + FE UpdateIcons（18300） |
-| `Icons/TsoDTL_Icons_Content.sql`（区域、建筑、单位、项目、信条图集） | 同上 | 同上 |
+| `Icons/TsoDTL_Icons_Civilization.sql`（国徽与领袖头像图集） | #80，由 `tools/setup_talronde_art.py` 生成 | IG + FE UpdateIcons（18300） |
+| `Icons/TsoDTL_Icons_Content.sql`（区域、建筑、单位、项目、按钮图集，借用官方图标的别名） | 同上 | 同上 |
 | `Icons/TsoDTL_Icons_Notifications.sql` | #74 | 同上 |
-| `Icons/TsoDTL_Icons_Heroes.sql` | #79（占位借用记在 #80） | IG UpdateIcons `TsoDTL_IG_Icons_Heroes`（18700，`TsoDTL_HeroesMode`） |
+| `Icons/TsoDTL_Icons_Heroes.sql` | #79，由 `tools/setup_talronde_art.py` 在 `READY["MELITA"]` 打开后生成 | IG UpdateIcons `TsoDTL_IG_Icons_Heroes`（18700，`TsoDTL_HeroesMode`） |
 | `Scripts/TsoDTL_Eggs.lua` | #71 | IG AddGameplayScripts `TsoDTL_IG_Scripts`（18400） |
 | `Scripts/TsoDTL_Mithril.lua` | #72 | 同上 |
 | `Scripts/TsoDTL_Dragon.lua` | #73 | 同上 |
@@ -640,14 +640,14 @@
 
 ## 8. 之后：美术、模型、可选内容
 
-美术全部属 #80（Windows）；本节只登记名字。最终图由用户生，Claude 写规格、抠图缩放、登记。占位借用官方资产的每一项都记在 #80。
+美术全部属 #80（Windows）；本节只登记名字。最终图由用户生，Claude 写规格、抠图缩放、登记。借用官方图标的每一项和出图进度记在 [`docs/art-todo.md`](../../../docs/art-todo.md)。
 
 | 类别 | 名称 | 说明 |
 |---|---|---|
-| XLP 包 | `TsoDTL_Icons`（图标与国徽贴图）、`TsoDTL_Leaders`（领袖界面图、背景、外交后备）、`TsoDTL_Units`（单位贴图）、`TsoDTL_Moments`（历史时刻插图） | 包名带前缀，避免与别的系列 mod 的 `UITextures` 等同名；`src/TSODTalrondeEmpire.Art.xml` 在第一个包出现时由 #80 建 |
-| 图集 | `ICON_ATLAS_TSOD_TALRONDE_CIVILIZATION`、`_LEADERS`、`_DISTRICT`、`_BUILDING`、`_UNITS`、`_PROJECTS`、`_BELIEF`、`_HERO` | `_CIVILIZATION`、`_LEADERS` 在 `Icons_Civilization`；`_DISTRICT`、`_BUILDING`、`_UNITS`、`_PROJECTS`、`_BELIEF` 在 `Icons_Content`；`_HERO` 在 `Icons_Heroes`；通知图标借官方通知图集，不另建 |
+| XLP 包 | `TsoDTL_Icons`（图标与国徽贴图）、`TsoDTL_Leaders`（领袖界面图、背景）、`TsoDTL_LeaderFallbacks`（外交后备立绘）、`TsoDTL_Units`（包名 `units/tsod_talronde_dragon`，巨龙模型）、`TsoDTL_Moments`（历史时刻插图）、`TsoDTL_UILensAsset`（忠诚度透镜） | 包名带前缀，避免与别的系列 mod 的 `UITextures` 等同名；`src/TSODTalrondeEmpire.Art.xml` 在第一个包出现时由 #80 建 |
+| 图集 | `ICON_ATLAS_` + 图标名去掉 `ICON_`，每个图标一个图集；迷雾版加 `_FOW` | 国徽与领袖在 `Icons_Civilization`，其余在 `Icons_Content`；通知图标指向官方通知图集 |
 | 图标名 | `ICON_CIVILIZATION_TSOD_TALRONDE`、`ICON_LEADER_TSOD_TALRONDE_<领袖>`（名字不可改，载入画面按类型拼名）；内容图标 `ICON_<类型 ID>`（含 `_PORTRAIT`、`_FOW`） | `Config.sql` 已引用前两类 |
-| 领袖贴图 | `LEADER_TSOD_TALRONDE_<领袖>_NEUTRAL`、`_BACKGROUND`、`_LOADING_FOREGROUND`、`_LOADING_BACKGROUND`、`_DIPLOMACY_BACKGROUND`；外交后备 `FALLBACK_NEUTRAL_LEADER_TSOD_TALRONDE_<领袖>`（可加 `_HAPPY`、`_ANGRY`） | `_NEUTRAL`、`_BACKGROUND` 已被 `Config.sql` 引用 |
+| 领袖贴图 | `LEADER_TSOD_TALRONDE_<领袖>_NEUTRAL`、`_BACKGROUND`、`_LOADING_FOREGROUND`，恩雅另有 `_LOADING_BACKGROUND`；外交后备 `FALLBACK_NEUTRAL_LEADER_TSOD_TALRONDE_<领袖>`（可加 `_HAPPY`、`_ANGRY`） | 开局、载入、外交共用 `_BACKGROUND`，引用在 `Config.sql` 与 `Leader_<领袖>.sql` |
 | 历史时刻贴图（456×332，复古褐调淡边） | `MOMENT_DISTRICT_TSOD_TALRONDE_MITHRIL_VAULT`、`MOMENT_BUILDING_TSOD_TALRONDE_EXTREME_ARENA`、`MOMENT_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON`、`MOMENT_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START`、`MOMENT_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END` | 套件 `domains/art/illustrations/moment-rows.md` |
 | 模型 | 纯血巨龙（普通龙形与 Boss 的缩放、变色变体）；秘银宝库挂 `Landmarks.artdef` 与 `Districts.artdef`；极限竞技场挂 `Buildings.artdef` 与 `Landmarks.artdef` | 不做建筑 3D 光罩 |
 | 国徽与配色 | 国徽参考 `library/徽记与地图/洛伦五常.png`；配色避开塞西尔、提丰、白银 | Dylan 12-13；出图在 Windows 机上做，把关后才导入 |
