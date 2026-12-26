@@ -513,6 +513,6 @@
 - `validate_mod.py`（被测包）0 错误。`check_release_sources.py` 缺 1 个文件：系列合集的 `collection-icon-512.jpg`，不属于本模组。构建即 Windows 烘焙那次。
 
 **新引擎事实**
-- 航天发射中心被劫掠后，队列里的航天项目在过回合时移出队列，后面的项目顶上，进度 0。劫掠状态下 `BuildQueue:CanProduce` 仍返回 true，`CityManager.CanStartOperation` 返回 false，`RequestOperation` 没有效果。
+- 航天发射中心被劫掠后，队列里的登月项目在过回合时移出队列，后面的项目顶上（已积累的进度会不会丢没测）。劫掠状态下 `BuildQueue:CanProduce` 仍返回 true，`CityManager.CanStartOperation` 返回 false，`RequestOperation` 没有效果。
 - 市中心吃区域产出修正，单元格提示框不显示这部分。
 - 官方事件弹窗正文过长时与插图重叠，1440×900 下中文四行放得下，八行放不下。
