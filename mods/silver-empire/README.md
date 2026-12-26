@@ -150,7 +150,7 @@ The Silver Ledger screen under Reports, loading screen narration in English and 
 
 - **Cecil Empire:** Belsetia and Gawain Cecil get +6 opinion of each other, and she has her own lines for a Gawain player.
 - **Sorin Giant Tree:** Belsetia favors the wonder, and woods under Silver districts and wonders get the tree's woods bonus.
-- **Heroes & Legends:** the mod replaces the hero popup and unit flag scripts in that mode. Better Builder Charges Tracking is compatible.
+- **Heroes & Legends:** the mod replaces the hero popup and unit flag scripts in that mode.
 - Multiplayer is untested.
 
 If you find a conflict, please open an issue with your mod list and the `Database.log` and `Lua.log` files.

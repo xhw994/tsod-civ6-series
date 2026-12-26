@@ -56,7 +56,7 @@ A Silver Ledger screen in Reports, loading screen narration in English and Chine
 Requires the Gathering Storm ruleset and Rise and Fall. Soldrin also needs the Heroes & Legends mode from the Babylon Pack.
 With [b]Cecil Empire:[/b] Belsetia and Gawain Cecil each get +6 opinion of the other, and she has her own lines for a Gawain player.
 With [b]Sorin Giant Tree:[/b] Belsetia favors building it, and woods under Silver districts and wonders get the tree's woods bonus too.
-In Heroes & Legends mode this MOD replaces the hero popup and unit flag scripts, which may conflict with UI MODs that replace them too. Better Builder Charges Tracking is compatible. Multiplayer is untested.
+In Heroes & Legends mode this MOD replaces the hero popup and unit flag scripts, which may conflict with UI MODs that replace them too. Multiplayer is untested.
 If you run into any issues, please provide the list of MODs and the Database.log and Lua.log files.
 
 [h1]Source[/h1]
