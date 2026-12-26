@@ -32,7 +32,7 @@ metadata:
 ## 铁律（用户定的，跨所有系列 mod）
 
 1. **提交后直接推送 GitHub，不用问；** 上传工坊要用户明说。只提交自己改的文件。
-2. **文字文档入库。** 本仓库是私有的，系列规范在 `docs/`，各 mod 的文字在 `mods/<name>/docs/`。截图、日志、数据库、会话记录不进。不要把这些内部文档推进仍公开的旧仓库。
+2. **文字文档入库。** 系列规范在 `docs/`，各 mod 的文字在 `mods/<name>/docs/`。本仓库是公开的，推送即公开：截图、日志、数据库、会话记录、小说正文、密钥、个人信息和含用户名的本机路径不进，细则见 `../../docs/workflow.md` §3。
 3. **实测记录由我们维护。** 用户每报一次实测结果，立刻读 `Lua.log`、写进该 mod 的 `docs/test-log.md`；问「以前生效过没有」先查记录和 git，不问用户。
 4. **不擅自降级设计。** 难做的效果继续想办法，不在文本、文档里写「未生效」「不适用」；要降级就明确问。
 5. **不复活被否掉的名字和方案。** 动笔前查本 mod test-log 的决定表、master plan「修订记录 / 决定汇总」、`projects.md` 的「不做」。
@@ -65,6 +65,7 @@ metadata:
 | 发售母图和 Git 外的模型母本 | `../../docs/release-sources.md` | — |
 | 各 mod 的美术工具、套件里的对应脚本 | `../../docs/art.md` §3 | `civ6-modding/domains/art/index.md` |
 | 历史时刻、国徽、配色、模型 | `../../docs/art.md` §4–5 | `civ6-modding/domains/art/index.md` |
+| 读对局状态和存档属性，查回合为什么不动 | `../../docs/devbox.md` §4 | `civ6-modding/domains/build/tuner/live-game-script.md` |
 | 构建、部署、日志排错 | `AGENTS.md` | `civ6-modding/domains/build/index.md` |
 | 实测轮次、test-log、桩测试、数据库加载测试 | `../../docs/workflow.md` §4 | `civ6-modding/domains/test/index.md` |
 | 在 Linux 盒子上开发、部署、实测 | `../../docs/devbox.md` | `civ6-modding/domains/test/index.md` |
