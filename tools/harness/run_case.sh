@@ -204,7 +204,17 @@ run_smoke() {
         if [ "${#extra_guids[@]}" -gt 0 ]; then
             mg_args+=(--also "${extra_guids[@]}")
         fi
-        $MODGROUP "${mg_args[@]}"
+        local mg_out g
+        mg_out=$($MODGROUP "${mg_args[@]}") || { res "smoke-modgroup" FAIL "$mg_out"; restore_mods; return 1; }
+        echo "$mg_out"
+        for g in "${extra_guids[@]}"; do
+            if [[ "$mg_out" == *"'${g,,}'"* ]]; then
+                res "smoke-also" FAIL "extra mod $g is not registered: copy it into Mods/ and start the game once"
+                restore_mods
+                summary
+                return 1
+            fi
+        done
     fi
 
     LIVE_STARTED=1
@@ -256,10 +266,12 @@ run_smoke() {
     errs=$(uierrors "$START" | head -n 5 || true)
     expect "smoke-errors" $([ -z "$errs" ] && echo 1 || echo 0) "${errs:-0 matching Lua errors}"
 
-    stop_game
-    LIVE_STARTED=0
-    rm -f "$SAVE_DIR"/TSOD_CASE_*.Civ6Save
-    restore_mods
+    if [ "$KEEP_OPEN" != 1 ]; then
+        stop_game
+        LIVE_STARTED=0
+        rm -f "$SAVE_DIR"/TSOD_CASE_*.Civ6Save
+        restore_mods
+    fi
 
     triage_logs "$MOD_PREFIX" || true
     summary
