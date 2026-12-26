@@ -164,7 +164,7 @@ own_game() {
 
 # guard: exit 2 when port 4318 is busy or a foreign Civ6 instance is running
 guard() {
-    if ps -eo comm,args | awk '$1 ~ /^python/ && /tuner_client\.py/ { found = 1 } END { exit !found }'; then
+    if ps -eo comm,args | awk '$1 ~ /^python/ && /(tuner_client|live_game)\.py/ { found = 1 } END { exit !found }'; then
         echo "STOP: a tuner client is already talking to the game"
         exit 2
     fi
