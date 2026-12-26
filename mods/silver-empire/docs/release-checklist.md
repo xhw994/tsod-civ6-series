@@ -1,7 +1,6 @@
 # 发布清单：白银帝国（首次发布）
 
-> **已公开发布**：工坊条目 <https://steamcommunity.com/sharedfiles/filedetails/?id=3853790478>，线上是版本 2（2026-12-10 02:45）。
-> **版本 3 待上传**：英雄模式下兼容“工人劳动力查看助手”（Better Builder Charges Tracking），盒子实机验证通过（[test-log](test-log.md) 第四十八轮）。没有 Dylan 明确点头不上传（#8）。
+> **已公开发布**：工坊条目 <https://steamcommunity.com/sharedfiles/filedetails/?id=3853790478>，线上是版本 3（2026-12-26 01:48 上传）。上传要 Dylan 明确点头（#8）。
 > 版式照 [系列发布规范](../../../docs/release.md)；上传器的硬性要求与已知现象见套件 `domains/publish/index.md`。
 > 文案文件：`README_EN.md`（工坊英文简介）、`README_CN.md`（工坊中文简介）、`README.md`（GitHub），都在 mod 根目录。
 
@@ -65,10 +64,10 @@
 
 | 项 | 值 |
 |---|---|
-| 英文字符数 | 6987（上限 8000） |
+| 英文字符数 | 7034（上限 8000） |
 | 英文里的非 ASCII 字符 | 无 |
 
-网页端的中英简介与 `README_CN.md`、`README_EN.md` 逐行一致。上传新版本不改简介，要改在网页端贴。
+网页端的中英简介照 `README_CN.md`、`README_EN.md` 逐行贴。上传新版本不改简介，要改在网页端贴。
 
 - [x] 中文简介 Dylan 已改定
 - [x] 英文简介已上网页
@@ -97,8 +96,8 @@
 ## 6. 版本 3
 
 1. ✅ 实机验证（2026-12-25，[test-log](test-log.md) 第四十八轮）：风云变幻开英雄模式，开启白银与工人劳动力查看助手，建造者旗帜旁有次数，停放的索尔德林没有旗帜。
-2. 上传器里选中白银帝国那一项（条目 3853790478）→ `Upload a New Version`，选 `Mods\TSODSilverEmpire\TSODSilverEmpire.modinfo`。
-3. 网页端中英简介的兼容性段写明兼容工人劳动力查看助手，`README_CN.md`、`README_EN.md` 同步改。
+2. ✅ 上传（2026-12-26 01:48）：内容 199,869,498 字节，页面显示 199.869 MB，预览图是白银封面。
+3. Steam 内容检查解除后：匿名打开条目页能看到；网页端中英简介的兼容性段贴上兼容工人劳动力查看助手的一句（两份 README 里已有）。
 4. 系列合集 3830009835 已含白银。合集英文简介里的书名写的是 The Sword of Dawn，应为 Sword of Dawnbreaker。
 5. 塞西尔与索林的简介下次更新时提一句同开白银的联动。
 
