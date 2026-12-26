@@ -28,7 +28,7 @@ Windows 那边的 SSH 别名 `claw` 指的就是这台盒子。盒子的 `~/Work
 | 记忆 | `~/.claude/projects/<工作目录编码>/memory` | 会话从 `~/Workspace/Civ6 modding` 打开时读到。目录名由本机路径编码，含用户名，不写进仓库。里面的 Windows 路径和操作按本页换算 |
 | 看板 | `gh project item-list 2 --owner xhw994` 和本仓库的 issue | 带 `[Win]` 的是 Windows 的活 |
 
-本仓库是私有的。盒子上拉取和推送要先 `gh auth login`。旧的公开仓库还在，工作区以本仓库为准。
+本仓库是公开的，`vendor/civ6-modding-suite` 子模块是私有的。推送本仓库、拉取和推送子模块都要先 `gh auth login`。旧的独立仓库还在，工作区以本仓库为准。
 
 ## 3. 游戏
 
