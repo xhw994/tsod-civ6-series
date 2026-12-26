@@ -529,8 +529,8 @@ scenario_c() {
     pass_turn true || res turns FAIL "the first turn did not end"
     dui loyalty; local L0; L0="$(val loyalty all)"; local m0; m0=$(val loyalty minPerTurn)
 
-    local from i BOSS=0
-    from=$(loglines)
+    local from rite i BOSS=0
+    from=$(loglines) rite=$(loglines)
     must 74-start ui enqueue s=PROJECT_TSOD_TALRONDE_COMING_OF_AGE
     must 74-start gp finish a=0
     nap 3
@@ -618,7 +618,7 @@ scenario_c() {
     dgp techs a=0 s=TECH_SATELLITES,TECH_NANOTECHNOLOGY,TECH_SMART_MATERIALS,TECH_OFFWORLD_MISSION
     pass_turn true
     # the end scene comes with the end notification, at the turn start after the kill
-    local scene1 scene2; scene1=$(line 'Rite: scene TSOD_TALRONDE_RITE_START requested') scene2=$(line 'Rite: scene TSOD_TALRONDE_RITE_END requested')
+    local scene1 scene2; scene1=$(line 'Rite: scene TSOD_TALRONDE_RITE_START requested' "$rite") scene2=$(line 'Rite: scene TSOD_TALRONDE_RITE_END requested' "$rite")
     expect 74-scenes $([ -n "$scene1" ] && [ -n "$scene2" ] && echo 1 || echo 0) "$scene1; $scene2"
     local moon=PROJECT_LAUNCH_MOON_LANDING p1 p2 prod ratio
     must 76-moon-multiplier dui queue kind=project s=$moon
