@@ -195,7 +195,7 @@ local function world(opts)
         function unit:GetY() return self.y end
         function unit:GetDamage() return self.damage end
         function unit:SetDamage(value) self.damage = value end
-        function unit:GetProperty(key) return self.props[key] end
+        function unit:GetProperty(key) return Stub.stored(self.props[key]) end
         function unit:SetProperty(key, value) self.props[key] = value end
         function unit:GetAbility()
             local me = self
@@ -1291,7 +1291,11 @@ end)
 -- ---------------------------------------------------------------- Consistency with the data
 
 test('data: every name the script uses is defined in the SQL and every notification tag in the texts', function()
-    local sql, text = read('src/Core/TsoDTL_Rite.sql'), read('src/Texts/TsoDTL_Text_Rite.sql')
+    local rows, text = Stub.rows('src/Core/TsoDTL_Rite.sql'), read('src/Texts/TsoDTL_Text_Rite.sql')
+    local defined = {}
+    for name, column in pairs({ Types = 'Type', Tags = 'Tag', Requirements = 'RequirementId', RequirementArguments = 'Value', RequirementSets = 'RequirementSetId', Modifiers = 'ModifierId' }) do
+        for _, row in ipairs(rows[name]) do defined[row[column]] = true end
+    end
     local names = { PROJECT, MOMENT.START, MOMENT.END, AB.ORDEAL, AB.WARD, AB.OFFSET, GUARDIAN, ABERRATION, BOSS[1], BOSS[2], BOSS[3],
         'REQ_TSOD_TALRONDE_COMING_OF_AGE_TECH', 'CLASS_TSOD_TALRONDE_ORDEAL', 'MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT',
         'REQSET_TSOD_TALRONDE_NOT_ENYA', 'TSOD_TALRONDE_COMING_OF_AGE_ALLOW', 'LEADER_TSOD_TALRONDE_ENYA' }
@@ -1299,7 +1303,7 @@ test('data: every name the script uses is defined in the SQL and every notificat
     for _, yield in ipairs({ 'PRODUCTION', 'SCIENCE' }) do
         for _, bit in ipairs({ 1, 2, 4, 8, 16, 32, 64 }) do table.insert(names, 'TSOD_TALRONDE_AWAKENING_' .. yield .. '_' .. bit) end
     end
-    for _, name in ipairs(names) do check(sql:find(name, 1, true) ~= nil, name .. ' is in Core/TsoDTL_Rite.sql') end
+    for _, name in ipairs(names) do check(defined[name], name .. ' is defined by Core/TsoDTL_Rite.sql') end
     for _, tag in ipairs({ 'LOC_TSOD_TALRONDE_RITE_START_SUMMARY', 'LOC_TSOD_TALRONDE_RITE_START_MESSAGE', 'LOC_TSOD_TALRONDE_RITE_END_SUMMARY', 'LOC_TSOD_TALRONDE_RITE_END_MESSAGE' }) do
         check(text:find("'" .. tag .. "'", 1, true) ~= nil, tag .. ' is in the texts')
     end
@@ -1307,29 +1311,34 @@ test('data: every name the script uses is defined in the SQL and every notificat
     check(icons:find("'ICON_NOTIFICATION_USER_DEFINED_8'", 1, true) ~= nil and icons:find("'ICON_NOTIFICATION_USER_DEFINED_9'", 1, true) ~= nil, 'both slot icons are defined')
 end)
 
+local function has_row(list, want, what) check(Stub.find_row(list, want) ~= nil, what) end
+
 test('data: the Discipline offset sits on the policy holder: the policy grants combat units the official amount negated against barbarian Ordeal units', function()
-    local sql = read('src/Core/TsoDTL_Rite.sql'):gsub('%s+', ' ')
-    local function has(text, what) check(sql:find(text, 1, true) ~= nil, what) end
-    has("('POLICY_DISCIPLINE', 'TSOD_TALRONDE_DISCIPLINE_GRANT_OFFSET')", 'the policy carries the grant')
-    has("('TSOD_TALRONDE_DISCIPLINE_GRANT_OFFSET', 'MODIFIER_PLAYER_UNITS_GRANT_ABILITY', NULL)", 'a player-wide grant')
-    has("('ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET', 'CLASS_ALL_COMBAT_UNITS')", 'for combat units')
-    has("'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH', 'REQSET_TSOD_TALRONDE_BARBARIAN_ORDEAL_OPPONENT')", 'strength behind the set')
-    has("('REQSET_TSOD_TALRONDE_BARBARIAN_ORDEAL_OPPONENT', 'REQUIREMENTSET_TEST_ALL')", 'both must hold')
-    has("('REQ_TSOD_TALRONDE_OPPONENT_IS_ORDEAL', 'REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES')", 'opponent tag')
-    has("('REQ_TSOD_TALRONDE_OPPONENT_IS_ORDEAL', 'Tag', 'CLASS_TSOD_TALRONDE_ORDEAL')", 'the Ordeal tag')
-    has("('REQ_TSOD_TALRONDE_OPPONENT_IS_BARBARIAN', 'REQUIREMENT_OPPONENT_IS_BARBARIAN')", 'and barbarian')
-    has("SELECT 'TSOD_TALRONDE_DISCIPLINE_OFFSET_STRENGTH', 'Amount', -Value FROM ModifierArguments WHERE ModifierId = 'DISCIPLINE_BARBARIANCOMBAT'", 'the official amount, negated')
-    has("('TSOD_TALRONDE_DISCIPLINE_OFFSET_STRENGTH', 'Preview', 'LOC_ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET_PREVIEW')", 'preview line')
+    local rows, sql = Stub.rows('src/Core/TsoDTL_Rite.sql'), read('src/Core/TsoDTL_Rite.sql'):gsub('%s+', ' ')
+    local grant, strength, set = 'TSOD_TALRONDE_DISCIPLINE_GRANT_OFFSET', 'TSOD_TALRONDE_DISCIPLINE_OFFSET_STRENGTH', 'REQSET_TSOD_TALRONDE_BARBARIAN_ORDEAL_OPPONENT'
+    has_row(rows.PolicyModifiers, { PolicyType = 'POLICY_DISCIPLINE', ModifierId = grant }, 'the policy carries the grant')
+    local modifier = Stub.find_row(rows.Modifiers, { ModifierId = grant, ModifierType = 'MODIFIER_PLAYER_UNITS_GRANT_ABILITY' })
+    check(modifier ~= nil and modifier.SubjectRequirementSetId == nil, 'a player-wide grant')
+    has_row(rows.TypeTags, { Type = AB.OFFSET, Tag = 'CLASS_ALL_COMBAT_UNITS' }, 'for combat units')
+    has_row(rows.Modifiers, { ModifierId = strength, ModifierType = 'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH', SubjectRequirementSetId = set }, 'strength behind the set')
+    has_row(rows.RequirementSets, { RequirementSetId = set, RequirementSetType = 'REQUIREMENTSET_TEST_ALL' }, 'both must hold')
+    for requirement, type in pairs({ REQ_TSOD_TALRONDE_OPPONENT_IS_ORDEAL = 'REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES', REQ_TSOD_TALRONDE_OPPONENT_IS_BARBARIAN = 'REQUIREMENT_OPPONENT_IS_BARBARIAN' }) do
+        has_row(rows.Requirements, { RequirementId = requirement, RequirementType = type }, 'opponent requirement ' .. type)
+        has_row(rows.RequirementSetRequirements, { RequirementSetId = set, RequirementId = requirement }, 'in the set: ' .. type)
+    end
+    has_row(rows.RequirementArguments, { RequirementId = 'REQ_TSOD_TALRONDE_OPPONENT_IS_ORDEAL', Name = 'Tag', Value = 'CLASS_TSOD_TALRONDE_ORDEAL' }, 'the Ordeal tag')
+    check(sql:find("SELECT '" .. strength .. "', Name, -Value FROM ModifierArguments WHERE ModifierId = 'DISCIPLINE_BARBARIANCOMBAT'", 1, true) ~= nil, 'the official amount, negated')
+    has_row(rows.ModifierArguments, { ModifierId = strength, Name = 'Amount', Value = '-5' }, 'which is 5 in the game data')
+    has_row(rows.ModifierStrings, { ModifierId = strength, Context = 'Preview', Text = 'LOC_ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET_PREVIEW' }, 'preview line')
 end)
 
 test('data: the apostle ward turns conversion off, is inactive and goes to religious spread units only', function()
-    local sql = read('src/Core/TsoDTL_Rite.sql'):gsub('%s+', ' ')
-    local function has(text, what) check(sql:find(text, 1, true) ~= nil, what) end
-    has("('TSOD_TALRONDE_ORDEAL_WARD_NO_CONVERSION', 'MODIFIER_PLAYER_UNIT_ADJUST_CONVERTS_BARBARIANS', NULL)", 'the conversion effect')
-    has("('TSOD_TALRONDE_ORDEAL_WARD_NO_CONVERSION', 'Converts', '0')", 'off, stored as the official booleans are')
-    has("('ABILITY_TSOD_TALRONDE_ORDEAL_WARD', 'CLASS_RELIGIOUS_SPREAD')", 'class')
-    has("('ABILITY_TSOD_TALRONDE_ORDEAL_WARD', 'TSOD_TALRONDE_ORDEAL_WARD_NO_CONVERSION')", 'attached')
-    check(sql:match("%('ABILITY_TSOD_TALRONDE_ORDEAL_WARD', 'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_WARD_NAME',[^)]-, 1%)") ~= nil, 'inactive')
+    local rows, modifier = Stub.rows('src/Core/TsoDTL_Rite.sql'), 'TSOD_TALRONDE_ORDEAL_WARD_NO_CONVERSION'
+    has_row(rows.Modifiers, { ModifierId = modifier, ModifierType = 'MODIFIER_PLAYER_UNIT_ADJUST_CONVERTS_BARBARIANS' }, 'the conversion effect')
+    has_row(rows.ModifierArguments, { ModifierId = modifier, Name = 'Converts', Value = '0' }, 'off, stored as the official booleans are')
+    has_row(rows.TypeTags, { Type = AB.WARD, Tag = 'CLASS_RELIGIOUS_SPREAD' }, 'class')
+    has_row(rows.UnitAbilityModifiers, { UnitAbilityType = AB.WARD, ModifierId = modifier }, 'attached')
+    has_row(rows.UnitAbilities, { UnitAbilityType = AB.WARD, Name = 'LOC_' .. AB.WARD .. '_NAME', Inactive = 1 }, 'inactive')
 end)
 
 test('data: the AI start threshold equals the stock the Eggs script keeps back from auto-claim', function()

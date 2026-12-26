@@ -45,7 +45,7 @@ for k in $(seq 1 "${G1_PASSES:-20}"); do
     gp gold a=2 n=50 >/dev/null   # below the fee; not 0, so upkeep does not disband its units
     if [ "$k" = 2 ]; then
         gp units a=1
-        E=$(grep -F "type=MITHRIL_ENVOY" <<<"$OUT" | head -n 1 | grep -o ' id=[0-9]*' | cut -d= -f2)
+        E=$(grep -a -F "type=MITHRIL_ENVOY" <<<"$OUT" | head -n 1 | grep -o ' id=[0-9]*' | cut -d= -f2)
         if [ -z "$E" ]; then
             res 72-ai-branch FAIL "player 1 holds no Envoy to send abroad (supply lines: $(grep -c 'AI player 1 was given unit' "$SEGFILE"))"
         else
@@ -76,7 +76,7 @@ for k in $(seq 1 "${G1_PASSES:-20}"); do
         gp units a=1
         why=$(grep -E "(unit $E is now a dragon|branch unit $E of player 1 left the map)" "$SEGFILE" | tail -n 2 | tr '\n' ';')
         if grep -q "part=unit .* id=$E " <<<"$OUT"; then
-            res 72-ai-envoy-kept PASS "Envoy $E still listed a turn after the branch: $(grep -F " id=$E " <<<"$OUT")"
+            res 72-ai-envoy-kept PASS "Envoy $E still listed a turn after the branch: $(grep -a -F " id=$E " <<<"$OUT")"
         elif [ -n "$why" ]; then
             res 72-ai-envoy-kept INFO "Envoy $E gone and the log says why: $why"
         else

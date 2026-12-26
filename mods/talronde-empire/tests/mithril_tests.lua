@@ -682,8 +682,8 @@ test('close: a city destroyed closes its branch and clears the host mark', funct
     destroy(W, city)
     W.fire('Events.CityRemovedFromMap', 5, 1)
     check_eq(num(me, K.OPEN), 0, 'no branch')
-    check_eq(me:GetProperty(K.REG), '', 'registry empty')
-    check_eq(me:GetProperty(K.SUMMARY), '', 'summary empty')
+    check_eq(me.props[K.REG], '', 'registry empty')
+    check_eq(me.props[K.SUMMARY], '', 'summary empty')
     check_eq(num(host, K.HOSTED), 0, 'host mark cleared')
     check_eq(num(me, K.NATIONS), 0, 'no nation')
 end)
@@ -807,7 +807,7 @@ test('close: a second Talronde player taking a branch city closes that branch an
     local gold = me.gold
     turn(W, 0, 3)                                               -- no city event: the turn start closes it too
     check_eq(num(me, K.OPEN), 0, 'closed')
-    check_eq(me:GetProperty(K.REG), '', 'registry empty')
+    check_eq(me.props[K.REG], '', 'registry empty')
     check_eq(num(me, K.SHARES), 2, 'share returned')
     check_eq(me.stock[COPY_A], 0, 'copy taken back')
     check_eq(me.gold, gold, 'no fee from the closed branch')
@@ -1426,8 +1426,15 @@ test('single source: R_ARENA is 6 in the Eggs script and in the Extreme Arena ro
 end)
 
 test('single source: the fallback marker modifier reads the building row and the marker key matches the script', function()
-    local sql = read('src/Core/TsoDTL_ExtremeArena.sql')
-    check(sql:find(K.COVER, 1, true) ~= nil, 'the SQL reads ' .. K.COVER)
+    local rows, marker, amount = Stub.rows('src/Core/TsoDTL_ExtremeArena.sql'), nil, nil
+    for _, row in ipairs(rows.RequirementArguments) do
+        if row.RequirementId == 'REQ_TSOD_TALRONDE_ARENA_COVERED' and row.Name == 'PropertyName' then marker = row.Value end
+    end
+    for _, row in ipairs(rows.ModifierArguments) do
+        if row.ModifierId == 'TSOD_TALRONDE_ARENA_COVER_AMENITY' and row.Name == 'Amount' then amount = tonumber(row.Value) end
+    end
+    check_eq(marker, K.COVER, 'the property the SQL reads')
+    check_eq(amount, rows.Buildings[1].Entertainment, 'the Amenities of a covered city are those of the building')
     local W = world()
     check(W.source:find("'" .. K.COVER .. "'", 1, true) ~= nil, 'the script writes ' .. K.COVER)
 end)

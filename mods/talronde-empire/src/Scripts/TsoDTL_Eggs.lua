@@ -2,7 +2,11 @@
 -- Sources: opening grant, national floor, per-city floor, overflow Amenities turned into hatching progress.
 -- Claim and auto-assignment add 1 population per egg, ignoring Housing. All state is in player, city and plot properties.
 
-local CIV_TRAIT = 'TRAIT_CIVILIZATION_TSOD_TALRONDE'
+include('TsoDTL_Lib')
+local T = TsoDTL
+local Log, _, Register = T.Kit('Eggs')
+local GetNum, IsTalronde = T.GetNum, T.IsTalronde
+
 local ARENA_BUILDING = 'BUILDING_TSOD_TALRONDE_EXTREME_ARENA'
 local ENYA_LEADER = 'LEADER_TSOD_TALRONDE_ENYA'
 
@@ -48,93 +52,27 @@ local EVENT_CLAIM = 'TSOD_TALRONDE_CLAIM_EGG'
 local EVENT_SET_AUTO = 'TSOD_TALRONDE_SET_AUTO_CLAIM'
 
 local Eggs = {}
-local m_TalrondeCivs = {}
-local m_EcstaticIndex = nil
+local m_Ecstatic = GameInfo.Happinesses ~= nil and GameInfo.Happinesses['HAPPINESS_ECSTATIC'] or nil
 
--- The engine reads the printed line as a format string, so every '%' is doubled.
-local function Log(text)
-    print('[TsoDTL] Eggs: ' .. (tostring(text):gsub('%%', '%%%%')))
-end
-
-local function GetNum(object, key)
-    local value = object:GetProperty(key)
-    if value == nil then
-        return 0
-    end
-    return value
-end
-
--- The civilization alone, so that it stays true for an eliminated player.
-local function IsTalrondeCiv(playerID)
-    local config = PlayerConfigurations[playerID]
-    return config ~= nil and m_TalrondeCivs[config:GetCivilizationTypeName()] == true
-end
-
-local function IsTalronde(playerID)
-    local player = Players[playerID]
-    return player ~= nil and player:IsAlive() and player:IsMajor() and IsTalrondeCiv(playerID)
-end
-
--- Turn counts follow the game speed: CostMultiplier percent, rounded half down (K_EGG 15 gives 10 / 15 / 22 / 45).
-local function SpeedPercent()
-    local ok, percent = pcall(function()
-        local row = GameInfo.GameSpeeds[GameConfiguration.GetGameSpeedType()]
-        return row ~= nil and row.CostMultiplier or nil
-    end)
-    if ok and percent ~= nil and percent > 0 then
-        return percent
-    end
-    return 100
-end
-
-function Eggs.Scale(turns)
-    return math.max(1, math.floor((turns * SpeedPercent() + 49) / 100))
-end
-
--- Era ordinal for the city floor: the game era, 0 at the start (the player era already reads 1 at turn 1).
-local function EraOrdinal()
-    local ok, era = pcall(function() return Game.GetEras():GetCurrentEra() end)
-    if ok and type(era) == 'number' and era >= 0 then
-        return era
-    end
-    return 0
-end
+Eggs.Scale = T.Scale
 
 local function IsPaused(player)
     return GetNum(player, KEY_RITE_STATE) == 1
 end
 
--- Same test as Rite.lua: the leader type that REQ_TSOD_TALRONDE_NOT_ENYA matches.
-local function IsEnya(playerID)
-    local config = PlayerConfigurations[playerID]
-    return config ~= nil and config:GetLeaderTypeName() == ENYA_LEADER
-end
-
 -- Eggs that auto-assignment leaves in the stock: AI_RESERVE_EGGS for an AI that is not Enya while its Ceremony has not begun.
--- A human, Enya, a running Ceremony (state 1) and a finished one (state 2) keep nothing back.
+-- A human, Enya (the leader type that REQ_TSOD_TALRONDE_NOT_ENYA matches), a running Ceremony (state 1) and a finished one (state 2) keep nothing back.
 local function ReservedEggs(player)
-    if player:IsHuman() or IsEnya(player:GetID()) or GetNum(player, KEY_RITE_STATE) ~= 0 then
-        return 0
-    end
-    return AI_RESERVE_EGGS
+    local free = player:IsHuman() or T.HasLeader(player:GetID(), ENYA_LEADER) or GetNum(player, KEY_RITE_STATE) ~= 0
+    return free and 0 or AI_RESERVE_EGGS
 end
 
 local function AddEggs(player, count)
     player:SetProperty(KEY_EGGS, GetNum(player, KEY_EGGS) + count)
 end
 
-local function FindCapital(player)
-    local cities = player:GetCities()
-    local capital = cities:GetCapitalCity()
-    if capital == nil and cities:GetCount() >= 1 then
-        for _, city in cities:Members() do
-            return city
-        end
-    end
-    return capital
-end
-
-local function StampCity(city, turn)
+local function StampCity(city)
+    local turn = Game.GetCurrentGameTurn()
     city:SetProperty(KEY_CITY_FOUNDED, turn)
     city:SetProperty(KEY_CITY_FLOOR, turn)
     city:SetProperty(KEY_STAMP_OWNER, city:GetOwner())
@@ -142,12 +80,11 @@ end
 
 -- Stamps every city without turns, or with turns written for another player: city properties may outlive a change of hands.
 -- Returns the number of cities stamped.
-local function StampCities(player, turn)
+local function StampCities(player)
     local count = 0
     for _, city in player:GetCities():Members() do
-        if city:GetProperty(KEY_CITY_FOUNDED) == nil or city:GetProperty(KEY_CITY_FLOOR) == nil
-            or city:GetProperty(KEY_STAMP_OWNER) ~= player:GetID() then
-            StampCity(city, turn)
+        if city:GetProperty(KEY_CITY_FOUNDED) == nil or city:GetProperty(KEY_CITY_FLOOR) == nil or city:GetProperty(KEY_STAMP_OWNER) ~= player:GetID() then
+            StampCity(city)
             count = count + 1
         end
     end
@@ -157,100 +94,65 @@ end
 -- ---------------------------------------------------------------- Ecstatic marker
 
 local function AmenityScore(city)
-    local growth = city:GetGrowth()
-    local need = math.ceil(city:GetPopulation() / POP_PER_AMENITY)
-    return growth:GetAmenities() - need
+    return city:GetGrowth():GetAmenities() - math.ceil(city:GetPopulation() / POP_PER_AMENITY)
 end
 
 local function IsEcstatic(city)
-    local ok, happiness = pcall(function() return city:GetGrowth():GetHappiness() end)
-    if ok and happiness ~= nil and m_EcstaticIndex ~= nil then
-        return happiness >= m_EcstaticIndex
-    end
+    local happiness = m_Ecstatic ~= nil and T.Try(nil, function() return city:GetGrowth():GetHappiness() end) or nil
+    if happiness ~= nil then return happiness >= m_Ecstatic.Index end
     return AmenityScore(city) >= ECSTATIC_MIN_SCORE
 end
 
 local function WriteMarker(city)
-    local plot = Map.GetPlot(city:GetX(), city:GetY())
-    if plot ~= nil then
-        plot:SetProperty(KEY_ECSTATIC, IsEcstatic(city) and 1 or 0)
-        plot:SetProperty(KEY_ECSTATIC_BY, city:GetOwner() + 1)
-    end
+    local plot = T.PlotOf(city)
+    if plot == nil then return end
+    plot:SetProperty(KEY_ECSTATIC, IsEcstatic(city) and 1 or 0)
+    plot:SetProperty(KEY_ECSTATIC_BY, city:GetOwner() + 1)
 end
 
-function Eggs.RefreshMarkers(playerID)
-    for _, city in Players[playerID]:GetCities():Members() do
-        WriteMarker(city)
-    end
+local function RefreshMarkers(player)
+    for _, city in player:GetCities():Members() do WriteMarker(city) end
 end
 
 -- ---------------------------------------------------------------- Claim
 
 -- Adds 1 population and takes 1 egg in one step; nothing is taken when the population does not change.
 local function ClaimInto(player, city)
-    if GetNum(player, KEY_EGGS) < 1 then
-        return 'NO_EGG'
-    end
+    if GetNum(player, KEY_EGGS) < 1 then return 'NO_EGG' end
     local before = city:GetPopulation()
     pcall(function() city:ChangePopulation(1) end)
-    if city:GetPopulation() <= before then
-        return 'FAILED'
-    end
-    player:SetProperty(KEY_EGGS, GetNum(player, KEY_EGGS) - 1)
+    if city:GetPopulation() <= before then return 'FAILED' end
+    AddEggs(player, -1)
     WriteMarker(city)
     return 'OK'
 end
 
 -- The command behind the City Panel button. Returns a result code; the UI checks the stock before it sends.
 function Eggs.Claim(playerID, cityID)
-    if not IsTalronde(playerID) then
-        return 'NOT_TALRONDE'
-    end
+    if not IsTalronde(playerID) then return 'NOT_TALRONDE' end
     local player = Players[playerID]
     local city = cityID ~= nil and player:GetCities():FindID(cityID) or nil
-    if city == nil then
-        return 'NO_CITY'
-    end
-    return ClaimInto(player, city)
+    return city ~= nil and ClaimInto(player, city) or 'NO_CITY'
 end
 
--- ---------------------------------------------------------------- Auto-assignment
-
-local function AutoScore(city, capital, largest)
-    local score = (largest - city:GetPopulation()) * AUTO_WEIGHT_LOW_POP
-    if capital ~= nil and city:GetID() == capital:GetID() then
-        score = score + AUTO_WEIGHT_CAPITAL
-    end
-    local amenity = math.min(AUTO_AMENITY_MAX, math.max(AUTO_AMENITY_MIN, AmenityScore(city)))
-    return score + amenity * AUTO_WEIGHT_AMENITY
-end
-
+-- The city with the highest score; the lowest id wins a tie.
 local function PickCity(player)
-    local capital = player:GetCities():GetCapitalCity()
-    local largest = 0
-    for _, city in player:GetCities():Members() do
-        largest = math.max(largest, city:GetPopulation())
-    end
-    local best, bestScore = nil, nil
-    for _, city in player:GetCities():Members() do
-        local score = AutoScore(city, capital, largest)
-        if bestScore == nil or score > bestScore or (score == bestScore and city:GetID() < best:GetID()) then
-            best, bestScore = city, score
-        end
-    end
-    return best
+    local capital, cities, largest = player:GetCities():GetCapitalCity(), T.List(player:GetCities()), 0
+    for _, city in ipairs(cities) do largest = math.max(largest, city:GetPopulation()) end
+    return T.Lowest(cities, function(city)
+        local score = (largest - city:GetPopulation()) * AUTO_WEIGHT_LOW_POP
+            + math.min(AUTO_AMENITY_MAX, math.max(AUTO_AMENITY_MIN, AmenityScore(city))) * AUTO_WEIGHT_AMENITY
+        if capital ~= nil and city:GetID() == capital:GetID() then score = score + AUTO_WEIGHT_CAPITAL end
+        return { -score, city:GetID() }
+    end)
 end
 
 -- Claims the stock above the reserve, one egg at a time, into the best city each time. Returns the number of eggs claimed.
 function Eggs.AutoClaim(playerID)
-    local player = Players[playerID]
-    local reserve = ReservedEggs(player)
-    local claimed = 0
-    while GetNum(player, KEY_EGGS) > reserve and claimed < MAX_AUTO_CLAIMS do
+    local player, claimed = Players[playerID], 0
+    while GetNum(player, KEY_EGGS) > ReservedEggs(player) and claimed < MAX_AUTO_CLAIMS do
         local city = PickCity(player)
-        if city == nil or ClaimInto(player, city) ~= 'OK' then
-            break
-        end
+        if city == nil or ClaimInto(player, city) ~= 'OK' then break end
         claimed = claimed + 1
     end
     return claimed
@@ -258,164 +160,84 @@ end
 
 -- ---------------------------------------------------------------- Sources
 
-local function RunOpening(player, capital)
-    local turn = Game.GetCurrentGameTurn()
-    player:SetProperty(KEY_OPENING_DONE, 1)      -- first, so that nothing below can be granted twice
-    local missing = N_START - capital:GetPopulation()
-    if missing > 0 then
-        pcall(function() capital:ChangePopulation(missing) end)
-    end
-    AddEggs(player, N_START_EGGS)
-    player:SetProperty(KEY_FREE_EGG_TURN, turn)
-    StampCity(capital, turn)
-    Log('opening: player ' .. player:GetID() .. ' capital ' .. capital:GetID() .. ' population ' .. capital:GetPopulation()
-        .. ', stock ' .. GetNum(player, KEY_EGGS))
-end
-
 -- Opening grant once the capital exists, and a founding stamp on every city that needs one. Safe to call any number of times.
-function Eggs.EnsureSetup(playerID)
-    local player = Players[playerID]
-    local turn = Game.GetCurrentGameTurn()
-    if GetNum(player, KEY_OPENING_DONE) ~= 1 then
-        local capital = FindCapital(player)
-        if capital ~= nil then
-            RunOpening(player, capital)
-        end
+local function EnsureSetup(player)
+    local capital = GetNum(player, KEY_OPENING_DONE) ~= 1 and T.FindCapital(player) or nil
+    if capital ~= nil then
+        player:SetProperty(KEY_OPENING_DONE, 1)      -- first, so that nothing below can be granted twice
+        local missing = N_START - capital:GetPopulation()
+        if missing > 0 then pcall(function() capital:ChangePopulation(missing) end) end
+        AddEggs(player, N_START_EGGS)
+        player:SetProperty(KEY_FREE_EGG_TURN, Game.GetCurrentGameTurn())
+        StampCity(capital)
+        Log('opening: player ' .. player:GetID() .. ' capital ' .. capital:GetID() .. ' population ' .. capital:GetPopulation()
+            .. ', stock ' .. GetNum(player, KEY_EGGS))
     end
     player:SetProperty(KEY_HATCH_NEED, H_HATCH)
-    StampCities(player, turn)
+    StampCities(player)
+end
+
+-- A floor timer is the turn it last gave an egg, in a key of the player or of a city. Gives 1 egg when the period is over and restarts the timer.
+-- Returns the eggs given.
+local function FloorEgg(player, holder, key, period)
+    local turn, last = Game.GetCurrentGameTurn(), holder:GetProperty(key)
+    if last ~= nil and turn - last < period then return 0 end
+    if last ~= nil then AddEggs(player, 1) end
+    holder:SetProperty(key, turn)
+    return last ~= nil and 1 or 0
 end
 
 -- A pause shifts every timer forward by one turn, so the time left on each does not change while the Ceremony runs.
-local function ShiftTimers(player)
-    local last = player:GetProperty(KEY_FREE_EGG_TURN)
-    if last ~= nil then
-        player:SetProperty(KEY_FREE_EGG_TURN, last + 1)
-    end
-    for _, city in player:GetCities():Members() do
-        local floor = city:GetProperty(KEY_CITY_FLOOR)
-        if floor ~= nil then
-            city:SetProperty(KEY_CITY_FLOOR, floor + 1)
-        end
-    end
+local function ShiftTimer(holder, key)
+    local last = holder:GetProperty(key)
+    if last ~= nil then holder:SetProperty(key, last + 1) end
 end
 
-local function NationalFloor(player, turn)
-    local last = player:GetProperty(KEY_FREE_EGG_TURN)
-    if last == nil then
-        player:SetProperty(KEY_FREE_EGG_TURN, turn)
-    elseif turn - last >= Eggs.Scale(K_EGG) then
-        AddEggs(player, 1)
-        player:SetProperty(KEY_FREE_EGG_TURN, turn)
-        return 1
-    end
-    return 0
-end
-
-local function CityFloors(player, turn)
-    local period = Eggs.Scale(K_CITY + EraOrdinal() * K_ERA_STEP)
-    local count = 0
-    for _, city in player:GetCities():Members() do
-        local last = city:GetProperty(KEY_CITY_FLOOR)
-        if last == nil then
-            StampCity(city, turn)
-        elseif turn - last >= period then
-            AddEggs(player, 1)
-            city:SetProperty(KEY_CITY_FLOOR, turn)
-            count = count + 1
-        end
-    end
-    return count
-end
-
--- Cities of the player that an Extreme Arena covers: the arena's own city and every city within R_ARENA plots of one.
-local function ArenaSites(player)
-    local row = GameInfo.Buildings ~= nil and GameInfo.Buildings[ARENA_BUILDING] or nil
-    local sites = {}
-    if row == nil then
-        return sites
-    end
-    for _, city in player:GetCities():Members() do
-        local ok, has = pcall(function() return city:GetBuildings():HasBuilding(row.Index) end)
-        if ok and has then
-            table.insert(sites, { x = city:GetX(), y = city:GetY() })
-        end
-    end
-    return sites
-end
-
-function Eggs.IsCovered(sites, city)
-    for _, site in ipairs(sites) do
-        if Map.GetPlotDistance(site.x, site.y, city:GetX(), city:GetY()) <= R_ARENA then
-            return true
-        end
+local function IsCovered(arenas, city)
+    for _, arena in ipairs(arenas) do
+        if T.Distance(arena, city) <= R_ARENA then return true end
     end
     return false
 end
 
--- Overflow points of a city: Amenity surplus beyond the Ecstatic threshold.
-function Eggs.OverflowPoints(city)
-    return math.max(0, AmenityScore(city) - ECSTATIC_MIN_SCORE)
-end
-
--- Adds every city's overflow to the hatching progress (kept in hundredths) and turns full progress into eggs.
-local function Overflow(player, turn)
-    local sites = ArenaSites(player)
-    local minAge = Eggs.Scale(OVERFLOW_MIN_CITY_AGE)
-    local gain = 0
+-- Adds every city's overflow, its Amenity surplus beyond the Ecstatic threshold, to the hatching progress (kept in hundredths)
+-- and turns full progress into eggs.
+local function Overflow(player)
+    local arenas, minAge, turn = T.CitiesWithBuilding(player, ARENA_BUILDING), T.Scale(OVERFLOW_MIN_CITY_AGE), Game.GetCurrentGameTurn()
+    local total = GetNum(player, KEY_HATCH) * 100 + GetNum(player, KEY_HATCH_FRAC)
     for _, city in player:GetCities():Members() do
-        local founded = city:GetProperty(KEY_CITY_FOUNDED) or turn
-        if turn - founded >= minAge then
-            local points = Eggs.OverflowPoints(city) * R_OVERFLOW_PCT
-            if points > 0 and Eggs.IsCovered(sites, city) then
-                points = math.floor(points * (100 + A_ARENA_PCT) / 100)
-            end
-            gain = gain + points
+        if turn - (city:GetProperty(KEY_CITY_FOUNDED) or turn) >= minAge then
+            local points = math.max(0, AmenityScore(city) - ECSTATIC_MIN_SCORE) * R_OVERFLOW_PCT
+            if points > 0 and IsCovered(arenas, city) then points = math.floor(points * (100 + A_ARENA_PCT) / 100) end
+            total = total + points
         end
     end
-    local total = GetNum(player, KEY_HATCH) * 100 + GetNum(player, KEY_HATCH_FRAC) + gain
-    local need = H_HATCH * 100
-    local hatched = 0
-    if total >= need then
-        hatched = math.floor(total / need)
-        total = total - hatched * need
-    end
+    local hatched = math.floor(total / (H_HATCH * 100))
+    total = total - hatched * H_HATCH * 100
     player:SetProperty(KEY_HATCH, math.floor(total / 100))
     player:SetProperty(KEY_HATCH_FRAC, total % 100)
-    if hatched > 0 then
-        AddEggs(player, hatched)
-    end
+    if hatched > 0 then AddEggs(player, hatched) end
     return hatched
 end
 
--- One turn start of one Talronde player; the TURN_DONE stamp makes a second call in the same turn do nothing.
-function Eggs.ProcessTurn(playerID)
-    if not IsTalronde(playerID) then
-        return
-    end
-    local player = Players[playerID]
-    local turn = Game.GetCurrentGameTurn()
-    if player:GetProperty(KEY_TURN_DONE) == turn then
-        return
-    end
-    player:SetProperty(KEY_TURN_DONE, turn)
-    Eggs.EnsureSetup(playerID)
-    if GetNum(player, KEY_OPENING_DONE) ~= 1 then
-        return
-    end
-    local floorEgg, cityEggs, hatched = 0, 0, 0
+-- One turn start of one Talronde player.
+local function ProcessTurn(playerID)
+    local player, turn = Players[playerID], Game.GetCurrentGameTurn()
+    if not IsTalronde(playerID) or not T.OncePerTurn(player, KEY_TURN_DONE) then return end
+    EnsureSetup(player)
+    if GetNum(player, KEY_OPENING_DONE) ~= 1 then return end
+    local floorEgg, cityEggs, hatched, claimed = 0, 0, 0, 0
     if IsPaused(player) then
-        ShiftTimers(player)
+        ShiftTimer(player, KEY_FREE_EGG_TURN)
+        for _, city in player:GetCities():Members() do ShiftTimer(city, KEY_CITY_FLOOR) end
     else
-        floorEgg = NationalFloor(player, turn)
-        cityEggs = CityFloors(player, turn)
-        hatched = Overflow(player, turn)
+        floorEgg = FloorEgg(player, player, KEY_FREE_EGG_TURN, T.Scale(K_EGG))
+        local period = T.Scale(K_CITY + T.EraIndex('GAME') * K_ERA_STEP)
+        for _, city in player:GetCities():Members() do cityEggs = cityEggs + FloorEgg(player, city, KEY_CITY_FLOOR, period) end
+        hatched = Overflow(player)
     end
-    local claimed = 0
-    if not player:IsHuman() or GetNum(player, KEY_AUTO_CLAIM) == 1 then
-        claimed = Eggs.AutoClaim(playerID)
-    end
-    Eggs.RefreshMarkers(playerID)
+    if not player:IsHuman() or GetNum(player, KEY_AUTO_CLAIM) == 1 then claimed = Eggs.AutoClaim(playerID) end
+    RefreshMarkers(player)
     Log('turn ' .. turn .. ' player ' .. playerID .. ': national +' .. floorEgg .. ', cities +' .. cityEggs .. ', hatched +' .. hatched
         .. ', auto-claimed ' .. claimed .. ', reserve ' .. ReservedEggs(player) .. ', stock ' .. GetNum(player, KEY_EGGS) .. ', hatch ' .. GetNum(player, KEY_HATCH)
         .. '.' .. GetNum(player, KEY_HATCH_FRAC) .. (IsPaused(player) and ', paused' or ''))
@@ -423,87 +245,48 @@ end
 
 -- ---------------------------------------------------------------- Cities changing hands
 
--- Clears each marker a Talronde player wrote on a plot Talronde no longer owns, razed plots included. Other writers' markers stay.
-local function ClearLostMarkers()
-    local width, height = Map.GetGridSize()
-    local count = 0
-    for index = 0, width * height - 1 do
-        local plot = Map.GetPlotByIndex(index)
-        local writer = plot:GetProperty(KEY_ECSTATIC_BY)
-        if writer ~= nil and writer > 0 and IsTalrondeCiv(writer - 1) then
-            local owner = plot:GetOwner()
-            if owner < 0 or not IsTalronde(owner) then
-                plot:SetProperty(KEY_ECSTATIC, 0)
-                plot:SetProperty(KEY_ECSTATIC_BY, 0)
-                count = count + 1
-            end
-        end
-    end
-    return count
-end
-
 -- A full pass that reads no event argument (CityTransfered names no previous owner) and grants nothing, so repeating it changes nothing.
+-- Each marker a Talronde player wrote on a plot Talronde no longer owns is cleared; other writers' markers stay.
 -- A city of another player forgets its stamp owner, so that a city lost and taken back is stamped anew.
-function Eggs.SyncOwnership(source)
-    local turn = Game.GetCurrentGameTurn()
-    local cleared, stamped = ClearLostMarkers(), 0
+local function SyncOwnership(source)
+    local cleared = T.ClearLostPlots(function(plot) return T.IsTalrondeCiv(GetNum(plot, KEY_ECSTATIC_BY) - 1) end, IsTalronde, function(plot)
+        plot:SetProperty(KEY_ECSTATIC, 0)
+        plot:SetProperty(KEY_ECSTATIC_BY, 0)
+    end)
+    local stamped = 0
     for _, player in ipairs(PlayerManager.GetAlive()) do
         if IsTalronde(player:GetID()) then
-            stamped = stamped + StampCities(player, turn)
-            Eggs.RefreshMarkers(player:GetID())
+            stamped = stamped + StampCities(player)
+            RefreshMarkers(player)
         else
-            for _, city in player:GetCities():Members() do
-                if city:GetProperty(KEY_STAMP_OWNER) ~= nil then
-                    city:SetProperty(KEY_STAMP_OWNER, nil)
-                end
-            end
+            for _, city in player:GetCities():Members() do T.SetIfChanged(city, KEY_STAMP_OWNER, nil) end
         end
     end
-    Log('city change via ' .. source .. ': turn ' .. turn .. ', cities stamped ' .. stamped .. ', markers cleared ' .. cleared)
+    Log('city change via ' .. source .. ': turn ' .. Game.GetCurrentGameTurn() .. ', cities stamped ' .. stamped .. ', markers cleared ' .. cleared)
 end
 
 -- ---------------------------------------------------------------- Events and commands
 
-local function OnPlayerTurnStarted(playerID)
-    Eggs.ProcessTurn(playerID)
-end
-
 local function OnCityBuilt(playerID, cityID, x, y)
-    if not IsTalronde(playerID) then
-        return
-    end
-    local city = Players[playerID]:GetCities():FindID(cityID)
-    if city == nil then
-        return
-    end
-    StampCity(city, Game.GetCurrentGameTurn())
-    Eggs.EnsureSetup(playerID)
+    local city = IsTalronde(playerID) and Players[playerID]:GetCities():FindID(cityID) or nil
+    if city == nil then return end
+    StampCity(city)
+    EnsureSetup(Players[playerID])
     WriteMarker(city)
-end
-
-local function OnCityConquered()
-    Eggs.SyncOwnership('CityConquered')
-end
-
-local function OnCityTransfered()
-    Eggs.SyncOwnership('CityTransfered')
 end
 
 -- Turn 1 starts before gameplay scripts listen, and a loaded game may have missed a turn start: every step is idempotent.
 local function OnLoadScreenClose()
-    for _, player in ipairs(PlayerManager.GetAliveMajors()) do
-        local playerID = player:GetID()
-        if IsTalronde(playerID) then
-            Eggs.EnsureSetup(playerID)
-            Eggs.ProcessTurn(playerID)
-            Eggs.RefreshMarkers(playerID)
-        end
+    for _, playerID in ipairs(T.MajorIDs(IsTalronde)) do
+        EnsureSetup(Players[playerID])
+        ProcessTurn(playerID)
+        RefreshMarkers(Players[playerID])
     end
 end
 
 local function OnClaimEgg(playerID, params)
-    local result = Eggs.Claim(playerID, params ~= nil and params.CityID or nil)
-    Log('claim by player ' .. tostring(playerID) .. ' city ' .. tostring(params ~= nil and params.CityID or nil) .. ': ' .. result)
+    local cityID = params ~= nil and params.CityID or nil
+    Log('claim by player ' .. tostring(playerID) .. ' city ' .. tostring(cityID) .. ': ' .. Eggs.Claim(playerID, cityID))
 end
 
 local function OnSetAutoClaim(playerID, params)
@@ -514,31 +297,10 @@ local function OnSetAutoClaim(playerID, params)
     end
 end
 
-local function CollectData()
-    for row in GameInfo.CivilizationTraits() do
-        if row.TraitType == CIV_TRAIT then
-            m_TalrondeCivs[row.CivilizationType] = true
-        end
-    end
-    local happiness = GameInfo.Happinesses ~= nil and GameInfo.Happinesses['HAPPINESS_ECSTATIC'] or nil
-    if happiness ~= nil then
-        m_EcstaticIndex = happiness.Index
-    end
-end
-
--- One unavailable event must not stop the others from registering.
-local function Register(owner, name, handler)
-    local ok, err = pcall(function() owner[name].Add(handler) end)
-    if not ok then
-        Log('event ' .. name .. ' not available: ' .. tostring(err))
-    end
-end
-
-CollectData()
-Register(GameEvents, 'PlayerTurnStarted', OnPlayerTurnStarted)
+Register(GameEvents, 'PlayerTurnStarted', ProcessTurn)
 Register(GameEvents, 'CityBuilt', OnCityBuilt)
-Register(GameEvents, 'CityConquered', OnCityConquered)
-Register(Events, 'CityTransfered', OnCityTransfered)
+Register(GameEvents, 'CityConquered', function() SyncOwnership('CityConquered') end)
+Register(Events, 'CityTransfered', function() SyncOwnership('CityTransfered') end)
 Register(Events, 'LoadScreenClose', OnLoadScreenClose)
 Register(GameEvents, EVENT_CLAIM, OnClaimEgg)
 Register(GameEvents, EVENT_SET_AUTO, OnSetAutoClaim)

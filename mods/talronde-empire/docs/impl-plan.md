@@ -16,7 +16,7 @@
 | 规则集 | 风云变幻（`RULESET_EXPANSION_2`），依赖风云变幻与迭起兴衰 | criteria `TsoDTL_Expansion2`：数据、脚本、界面动作都挂它；文本、图标、颜色不挂（ids.md §1） |
 | 游戏版本 | 1.0.12.74（Proton 版，全 DLC，盒子） | test-log 第 1 轮 |
 | 英雄模式 | 只用于梅丽塔彩蛋（#79） | criteria `TsoDTL_HeroesMode` = `ModInUse` 巴比伦包 + `RULESET_EXPANSION_2` + `GAMEMODE_HEROES = 1`；未开英雄模式时这些文件都不加载 |
-| 系列联动 | `TsoDTL_ModCecil` / `_ModTyphon` / `_ModSilver` | 每个 criteria 同时要求对方 mod 与 `RULESET_EXPANSION_2`；联动只写在塔尔隆德自己的 `Compat/` 里，不改对方 mod |
+| 系列联动 | `Compat/TsoDTL_Compat_Leaders.sql` 总是加载，按 `Leaders` 表里有没有对方领袖决定写哪几组 | 没有按对方 mod 分的 criteria；联动只写在塔尔隆德自己的 `Compat/` 里，不改对方 mod |
 | 存档 | 新开局为准 | 特性修正只在开局挂上，读旧存档看不到（series-map.md §4）；读档幂等由桩测试与实机一起覆盖 |
 | 语言 | `zh_Hans_CN` + `en_US` | 英文专名照 ids.md §6；Mod 名三个 tag 在 `.civ6proj` 的 `LocalizedTextData`，不进 `Texts/` |
 | 工程 | ModBuddy `src/TSODTalrondeEmpire.civ6proj`，由 `tools/gen_civ6proj.py` 按目录与文件名约定生成 | GUID、ProjectGuid、依赖见 ids.md §1；增删文件后重跑 gen，`--check` 只比对不写 |
@@ -89,7 +89,8 @@ mods/talronde-empire/
 │  ├─ TSODTalrondeEmpire.civ6proj   [统筹者；gen 生成]
 │  ├─ TSODTalrondeEmpire.Art.xml    [#80；第一个 ArtDef 或 XLP 出现时建，<id> 同 Mod GUID]
 │  ├─ Core/      TsoDTL_*.sql
-│  ├─ Compat/    TsoDTL_Compat_<领袖>_<Cecil|Typhon|Silver>.sql；TsoDTL_Compat_Heroes.sql / .lua
+│  ├─ Compat/    TsoDTL_Compat_Leaders.sql；TsoDTL_Compat_Heroes.sql / .lua
+│  ├─ Lib/       TsoDTL_Lib.lua、TsoDTL_UI.lua（脚本用 include 取用）
 │  ├─ Texts/     TsoDTL_Text_*.sql
 │  ├─ Icons/     TsoDTL_Icons_*.sql
 │  ├─ Scripts/   TsoDTL_*.lua
@@ -103,23 +104,26 @@ mods/talronde-empire/
 
 ### 1.2 动作与 LoadOrder（与 ids.md §5.5、`tools/gen_civ6proj.py` 一致）
 
-gen 按目录与文件名登记：`Core/*.sql` 里 `Civilization`、`Leader_Andar`、`Leader_Heragor`、`Leader_Enya` 进 18000 类型壳，`*_Colors` 进 UpdateColors，`*_Config` 只进前端，`Belief*` 进 18200，`Dynamic` 与 `Text_Dynamic` 进 100000，其余进 18100；`Compat/*_<Cecil|Typhon|Silver|Heroes>.*` 各自一个 18700 动作；`Texts/` 里 `CivLeader`、`CivTrait`、`LeaderTrait`、`MithrilVault`、`ExtremeArena`、`Dragon` 同时进前端 UpdateText；`UI/*.xml` 各一个 AddUserInterfaces（Context `InGame`），`.xml` 与 `.lua` 一起进 ImportFiles。没有文件的动作不写。同一动作内文件按文件名字母序加载。
+gen 按目录与文件名登记：`Core/*.sql` 里 `Civilization`、`Leader_Andar`、`Leader_Heragor`、`Leader_Enya` 进 18000 类型壳，`*_Colors` 进 UpdateColors，`*_Config` 只进前端，`Belief*` 进 18200，`Dynamic` 与 `Text_Dynamic` 进 100000，其余进 18100；`Compat/*.sql` 进 18700，`*_Heroes.*` 另走英雄模式的 18700 动作；`Lib/*.lua` 进 18300 的 ImportFiles；`Texts/` 里 `CivLeader`、`CivTrait`、`LeaderTrait`、`MithrilVault`、`ExtremeArena`、`Dragon` 同时进前端 UpdateText；`UI/*.xml` 各一个 AddUserInterfaces（Context `InGame`），`.xml` 与 `.lua` 一起进 ImportFiles。没有文件的动作不写。同一动作内文件按文件名字母序加载。
 
 | LoadOrder | 动作 | 种类 | criteria | 文件 |
 |---|---|---|---|---|
 | 18000 | `TsoDTL_IG_Types` | UpdateDatabase | `TsoDTL_Expansion2` | `Civilization`、`Leader_Andar`、`Leader_Enya`、`Leader_Heragor` |
 | 18000 | `TsoDTL_FE_Config`（前端） | UpdateDatabase | 无 | `Config` |
-| 18100 | `TsoDTL_IG_Core` | UpdateDatabase | `TsoDTL_Expansion2` | `Andar`、`Cities`、`CivTrait`、`Dragon`、`Enya`、`ExtremeArena`、`Heragor`、`MithrilVault`、`Pedia`、`Rite` |
+| 18100 | `TsoDTL_IG_Core` | UpdateDatabase | `TsoDTL_Expansion2` | `Andar`、`Cities`、`CivTrait`、`Dragon`、`Enya`、`ExtremeArena`、`Greeting`、`Heragor`、`LeaderAgendas`、`MithrilVault`、`Pedia`、`Rite` |
 | 18100 | `TsoDTL_IG_Colors`、`TsoDTL_FE_Colors` | UpdateColors | 无 | `Colors` |
 | 18200 | `TsoDTL_IG_Belief` | UpdateDatabase | `TsoDTL_Expansion2` | `Belief` |
 | 18300 | `TsoDTL_IG_Text` | UpdateText | 无 | `Texts/` 里除 `Heroes` 外的全部 |
 | 18300 | `TsoDTL_FE_Text`（前端） | UpdateText | 无 | `CivLeader`、`CivTrait`、`Dragon`、`ExtremeArena`、`LeaderTrait`、`MithrilVault` |
-| 18300 | `TsoDTL_IG_Icons`、`TsoDTL_FE_Icons` | UpdateIcons | 无 | `Icons_Civilization`、`Icons_Content`、`Icons_Notifications` |
+| 18300 | `TsoDTL_IG_Icons`、`TsoDTL_FE_Icons` | UpdateIcons | 无 | `Icons_Civilization`、`Icons_Content` |
+| 18310 | `TsoDTL_IG_Icons_Official` | UpdateIcons | 无 | `Icons_Aliases`、`Icons_Notifications`：指向官方图标和图集，主菜单里没有这些目标 |
 | 18300 | `TsoDTL_IG_Art`、`TsoDTL_FE_Art` | UpdateArt | 无 | `(Mod Art Dependency File)`，第一个 ArtDef 或 XLP 出现后才写 |
+| 18300 | `TsoDTL_IG_ImportLib` | ImportFiles | `TsoDTL_Expansion2` | `Lib/` 的 `.lua` |
 | 18400 | `TsoDTL_IG_Scripts` | AddGameplayScripts | `TsoDTL_Expansion2` | `Scripts/` 的 8 个 `.lua`（`Eggs`、`Mithril`、`Dragon`、`Rite`、`Andar`、`Heragor`、`Enya`、`Belief`） |
 | 18400 | `TsoDTL_IG_ImportUI` | ImportFiles | `TsoDTL_Expansion2` | 4 对 `UI/` 的 `.xml` 与 `.lua` |
 | 18400 | `TsoDTL_IG_UI_EggActions`、`_BranchActions`、`_Ledger`、`_DragonActions` | AddUserInterfaces（Context `InGame`） | `TsoDTL_Expansion2` | 各自的 `.xml` |
-| 18700 | `TsoDTL_IG_Compat_Cecil`、`_Typhon`、`_Silver`、`_Heroes` | UpdateDatabase | `TsoDTL_ModCecil`、`_ModTyphon`、`_ModSilver`、`_HeroesMode` | `Compat/*.sql` |
+| 18700 | `TsoDTL_IG_Compat` | UpdateDatabase | `TsoDTL_Expansion2` | `Compat/TsoDTL_Compat_Leaders.sql` |
+| 18700 | `TsoDTL_IG_Compat_Heroes` | UpdateDatabase | `TsoDTL_HeroesMode` | `Compat/TsoDTL_Compat_Heroes.sql` |
 | 18700 | `TsoDTL_IG_CompatScripts_Heroes` | AddGameplayScripts | `TsoDTL_HeroesMode` | `Compat/TsoDTL_Compat_Heroes.lua` |
 | 18700 | `TsoDTL_IG_Text_Heroes` | UpdateText | `TsoDTL_HeroesMode` | `Text_Heroes` |
 | 18700 | `TsoDTL_IG_Icons_Heroes` | UpdateIcons | `TsoDTL_HeroesMode` | `Icons_Heroes` |
@@ -449,7 +453,7 @@ Phase 3   #78 ‖ #79（并行）                ─▶ 终局集成轮（与塞
 #### WP5 · #75 安达尔
 
 - **依赖**：Phase 1（#72 的分部汇总与账本，#71–#74 全部并入）。
-- **独占文件**：`Core/TsoDTL_Andar.sql`；`Compat/TsoDTL_Compat_Andar_Cecil.sql`、`_Andar_Typhon.sql`、`_Andar_Silver.sql`；`Texts/TsoDTL_Text_Andar.sql`、`TsoDTL_Text_Compat_Andar.sql`；`Scripts/TsoDTL_Andar.lua`；`tests/andar_tests.lua`、`tests/andar_harness/`。
+- **独占文件**：`Core/TsoDTL_Andar.sql`；`Texts/TsoDTL_Text_Andar.sql`、`TsoDTL_Text_Compat_Andar.sql`；`Scripts/TsoDTL_Andar.lua`；`tests/andar_tests.lua`、`tests/andar_harness/`。
 - **内容**：领袖能力「信誉的力量」的修正、议程与 AI 清单、全额追讨能力、金币买区域、保管金加成属性写入（§2.9）、外交能见度、放贷监听与债务账本、联动态度与问候文本、外交台词（93 条与 6 组问候 Dylan 12-14 已通过）。明确不做：伟人购买、易主清算金币彩蛋。
 - **符号**：`ANDAR_ITEM_PLUS`、`ANDAR_INTEREST`、`ANDAR_DEFAULT_CS`。
 - **先做的最小探针**：
@@ -460,7 +464,7 @@ Phase 3   #78 ‖ #79（并行）                ─▶ 终局集成轮（与塞
 #### WP6 · #76 赫拉戈尔
 
 - **依赖**：Phase 1（#74 的 `RITE_STATE`、`RITE_SACRIFICE`，及 `MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT`）。
-- **独占文件**：`Core/TsoDTL_Heragor.sql`；`Compat/TsoDTL_Compat_Heragor_Cecil.sql`；`Texts/TsoDTL_Text_Heragor.sql`、`TsoDTL_Text_Compat_Heragor.sql`；`Scripts/TsoDTL_Heragor.lua`；`tests/heragor_tests.lua`、`tests/heragor_harness/`。
+- **独占文件**：`Core/TsoDTL_Heragor.sql`；`Texts/TsoDTL_Text_Heragor.sql`、`TsoDTL_Text_Compat_Heragor.sql`；`Scripts/TsoDTL_Heragor.lua`；`tests/heragor_tests.lua`、`tests/heragor_harness/`。
 - **内容**：领袖能力「最终极的忤逆」；人口积累阶梯科技增益；成年礼提前解锁（`HERAGOR_*` 族修正，引用 #74 的类型字符串）；成年礼完成即火箭发射（`PROJECT_LAUNCH_EARTH_SATELLITE`）；太空项目生产力乘数；议程、AI 清单、联动态度与问候。明确不做：地底武器库。
 - **符号**：`HERAGOR_SCI_PER_POP_STEP`、`HERAGOR_SCI_CAP`、`HERAGOR_SPACE_PER_EGG`、`HERAGOR_SPACE_CAP`。
 - **先做的最小探针**：
@@ -472,7 +476,7 @@ Phase 3   #78 ‖ #79（并行）                ─▶ 终局集成轮（与塞
 #### WP7 · #77 恩雅
 
 - **依赖**：Phase 1（#74 的 `REQSET_TSOD_TALRONDE_NOT_ENYA`；#72 的分部汇总）。
-- **独占文件**：`Core/TsoDTL_Enya.sql`；`Compat/TsoDTL_Compat_Enya_Cecil.sql`、`_Enya_Typhon.sql`；`Texts/TsoDTL_Text_Enya.sql`、`TsoDTL_Text_Compat_Enya.sql`；`Scripts/TsoDTL_Enya.lua`；`tests/enya_tests.lua`、`tests/enya_harness/`。
+- **独占文件**：`Core/TsoDTL_Enya.sql`；`Texts/TsoDTL_Text_Enya.sql`、`TsoDTL_Text_Compat_Enya.sql`；`Scripts/TsoDTL_Enya.lua`；`tests/enya_tests.lua`、`tests/enya_harness/`。
 - **内容**：领袖能力「永恒摇篮」；屏蔽成年礼（需求组由 #74 建，本包不再建）；永恒大屏障（雪地冻土魅力、文化、生产力；本土领土内己方战力与回血）；圣所仰望（溢出宜居度与娱乐区建筑转文化与旅游）；分部单向旅游修正；议程、AI 清单、联动态度与问候。联动缺口（恩雅对贝尔塞提娅、恩雅对高文成年礼后版）留空。
 - **符号**：`ENYA_TOURISM_PER_OVERFLOW`、`ENYA_BRANCH_TOURISM_PCT`。
 - **先做的最小探针**：本包没有「测试中」项。先核旅游修正的作用对象：`EFFECT_ADJUST_PLAYER_TOURISM` 配合按建有分部的外国数量累进的位账本（白银 #41 做法）能否只作用于「单向」；旅游值 Gameplay 读不到，只挂修正，量级在 UI 态读 `PlayerStats.GetTourism` 与 balance-analysis.md §5.8 比较（T15、T46）。

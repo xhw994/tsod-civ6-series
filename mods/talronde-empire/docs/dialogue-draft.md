@@ -391,7 +391,7 @@
 
 ## 4. 系列联动问候
 
-对象是三个系列 mod 的领袖。联动文本只写在塔尔隆德自己的 `Compat/` 文件里，criteria 为 `ModInUse <对方 GUID>`（master-plan §1）。**只写有原著依据的**，没有依据的列入 §4.2。
+对象是三个系列 mod 的领袖。联动只写在塔尔隆德自己的 `Compat/TsoDTL_Compat_Leaders.sql` 里，对方领袖存在时才写行（master-plan §1）。**只写有原著依据的**，没有依据的列入 §4.2。
 
 ### 4.1 已写（6 条）
 
@@ -433,7 +433,7 @@
 | 恩雅 ↔ 罗塞塔·奥古斯都 | LEADER_TSOD_ROSETTA_AUGUSTUS | +3 | 只有评论：谈神明与奥古斯都家族的共生（E34；卷5，第1084章，2969行），二人没有直接往来 |
 | 安达尔 ↔ 贝尔塞提娅·晨星 | LEADER_TSOD_BELSETIA_MORNINGSTAR | +3 | 只有评价：白银在逐渐「解冻」（A36，卷3，第0689章，7664行） |
 
-保守备选：六对全部取系列惯例 +6。态度说明文本（`LOC_DIPLO_MODIFIER_TSOD_TALRONDE_<MOD>_*`，ids §3.13）按各行「依据」一句话写成，由 #75–#77 在各自的 `Compat_<领袖>.sql` 里落地，英文照 [terms-en](research/terms-en.md)。
+保守备选：六对全部取系列惯例 +6。态度说明文本（`LOC_DIPLO_MODIFIER_TSOD_TALRONDE_<MOD>_*`，ids §3.13）按各行「依据」一句话写成，由 `Compat/TsoDTL_Compat_Leaders.sql` 的配对表落地，英文照 [terms-en](research/terms-en.md)。
 
 ## 5. 成年礼历史时刻
 

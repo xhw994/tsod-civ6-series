@@ -53,6 +53,23 @@ test('properties: unset returns no value, each object keeps its own', function()
     check_eq(Game.GetProperty(Game, 'TSOD_TALRONDE_TURN'), 9, 'game property round trip')
 end)
 
+test('properties: an empty text reads back as 0 and a numeric text as a number; GetText returns the text', function()
+    local W = Stub.reset()
+    include = Stub.include
+    include('TsoDTL_Lib')
+    local player = W.player(0, 'CIVILIZATION_TSOD_TALRONDE', 'LEADER_TSOD_TALRONDE_ANDAR')
+    for _, text in ipairs({ '', '5', '196608', '5,6', '5:1:3:3:-1', 'PROJECT_X', ';' }) do
+        player:SetProperty('K', text)
+        check_eq(TsoDTL.GetText(player, 'K'), text, 'text [' .. text .. ']')
+    end
+    player:SetProperty('K', '')
+    check_eq(player:GetProperty('K'), 0, 'empty text')
+    player:SetProperty('K', '196608')
+    check_eq(player:GetProperty('K'), 196608, 'digits')
+    check_eq(TsoDTL.GetText(player, 'UNSET'), '', 'unset')
+    check_eq(TsoDTL.GetText(nil, 'K'), '', 'no object')
+end)
+
 test('players and cities: Members yields index then object, first city is the capital', function()
     local W = Stub.reset()
     local p = W.player(0, 'CIVILIZATION_TSOD_TALRONDE', 'LEADER_TSOD_TALRONDE_ENYA', { human = true })
@@ -101,19 +118,26 @@ end)
 
 test('every identifier that names TSOD content carries TALRONDE', function()
     local checked = 0
+    -- Compat files name other series mods' own leaders and traits.
+    local function check_name(path, name)
+        local foreign = path:find('/Compat/', 1, true)
+            and (name:find('GAWAIN_CECIL', 1, true) or name:find('ROSETTA_AUGUSTUS', 1, true) or name:find('BELSETIA_MORNINGSTAR', 1, true))
+        if name:find('TSOD', 1, true) and not foreign then
+            checked = checked + 1
+            check(name:find('TALRONDE', 1, true), path .. ': ' .. name)
+        end
+    end
     for _, path in ipairs(content_files()) do
         if path:match('%.sql$') then
-            for literal in read(path):gmatch("'([%u%d_]+)'") do
-                if literal:find('TSOD', 1, true) then
-                    -- Compat files name other series mods' own leaders and traits.
-                    local foreign = path:find('/Compat/', 1, true)
-                        and (literal:find('GAWAIN_CECIL', 1, true) or literal:find('ROSETTA_AUGUSTUS', 1, true)
-                            or literal:find('BELSETIA_MORNINGSTAR', 1, true))
-                    if not foreign then
-                        checked = checked + 1
-                        check(literal:find('TALRONDE', 1, true), path .. ': ' .. literal)
-                    end
-                end
+            for literal in read(path):gmatch("'([%u%d_]+)'") do check_name(path, literal) end
+        end
+    end
+    -- The names a file puts together are only in its rows. Stub.rows stops at a fixture older than the SQL file.
+    for path, entry in pairs(dofile(MOD_ROOT .. '/tests/fixtures/sql_rows.lua')) do
+        Stub.rows(path)
+        for _, list in pairs(entry.rows) do
+            for _, row in ipairs(list) do
+                for _, value in pairs(row) do check_name(path, tostring(value)) end
             end
         end
     end

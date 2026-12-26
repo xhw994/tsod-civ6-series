@@ -1,5 +1,5 @@
 -- T42 plunder payout: puts one warrior of Andar's stand-in on an improved plot owned by the debtor and pillages it, so that GameEvents.OnPillage fires and the shipped
--- script (Andar.OnPillage) pays a slice of the recovery pool. Two stages.
+-- script (OnPillage) pays a slice of the recovery pool. Two stages.
 --   setup   (GameCore_Tuner)  finds a land plot owned by the debtor next to its capital (an improvement is placed with ImprovementBuilder when the plot has none), puts a warrior of
 --                             Andar's player on it, stores the unit id in the Game property TSODTL_ANDAR_PILLAGE_UNIT.
 --   pillage (InGame)          asks the unit to pillage (UnitManager.RequestOperation with the pillage operation).

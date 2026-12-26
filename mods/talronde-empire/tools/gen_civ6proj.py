@@ -6,9 +6,12 @@ Registration is by convention, so adding a source file never needs a hand edit:
   Core/*.sql           UpdateDatabase: Civilization + Leader_<Name> first (18000), the rest 18100, Belief* 18200
   Core/*_Dynamic.sql   own UpdateDatabase action at LATE_ORDER (rows generated from other mods' rows); Texts/Text_Dynamic the same
   Core/*_Colors.sql    UpdateColors; Core/*_Config.sql goes to the front end only
-  Compat/*_<Mod>.*     own action (18700), criteria = ModInUse <that mod's GUID>
+  Compat/*.sql         18700, after the other series mods, always loaded; the file itself looks up which other leaders exist
+  Compat/*_Heroes.*    own action (18700) with the Heroes criteria, as the *_Heroes files of Icons/ and Texts/
+  Lib/*.lua            ImportFiles (18300): shared code that Scripts and UI files include by base name
   Texts/*.sql          UpdateText; Text_Compat has no criteria; FE_TEXTS also go to the front end
-  Icons/*              UpdateIcons
+  Icons/*              UpdateIcons; Aliases and Notifications borrow official icons, which exist only in game, so they run
+                       in game only, after the others
   Scripts/*.lua        AddGameplayScripts
   UI/*.xml, UI/*.lua   AddUserInterfaces (InGame) + ImportFiles; no official UI context is ever replaced
   Platforms/*/Audio/   UpdateAudio lists only the Windows ini
@@ -25,14 +28,12 @@ P = "TsoDTL"
 MOD_GUID = "b2076a79-a97c-4a10-9bf3-f3249ae961fd"
 PROJECT_GUID = "72b4b6a5-7d1c-4878-8c39-e160138d7b1d"
 AUTHORS = "Brus Gwyn Fuchkyo"
-COMPAT = {  # filename suffix -> (criteria id, GUID of the other series mod)
-    "Cecil": ("ModCecil", "4883e185-c2d7-4031-aae3-b67e4e885a24"),
-    "Typhon": ("ModTyphon", "1e55d0b1-f5d9-48d4-a9b4-32e488b7bf21"),
-    "Silver": ("ModSilver", "ee886c1e-b449-4f75-8fd6-c130914b33d6"),
+COMPAT = {  # filename suffix -> (criteria id, GUID of the other mod)
     "Heroes": ("HeroesMode", "8424840C-92EF-4426-A9B4-B4E0CB818049"),  # Babylon pack; also needs GAMEMODE_HEROES = 1 (see build_actions)
 }
-SUFFIX_RE = re.compile(r"_(Cecil|Typhon|Silver|Heroes)$")
+SUFFIX_RE = re.compile(r"_(Heroes)$")
 HEROES_FILES = (f"{P}_Icons_Heroes", f"{P}_Text_Heroes")  # Icons/ and Texts/ files that load only with the Heroes criteria
+OFFICIAL_ICONS = (f"{P}_Icons_Aliases", f"{P}_Icons_Notifications")  # Icons/ files that point at official icons or atlases
 TYPES_SHELL = ("Civilization", "Leader_Andar", "Leader_Heragor", "Leader_Enya")  # Core files at 18000; the rest of Core at 18100
 FE_TEXTS = ("CivLeader", "CivTrait", "LeaderTrait", "MithrilVault", "ExtremeArena", "Dragon")
 LATE_ORDER = 100000  # Core/TsoDTL_Dynamic.sql and its text read the districts, resources and names of the mods loaded before
@@ -93,7 +94,8 @@ def build_actions():
     fe_texts = [f for f in texts_main if stem(f).removeprefix(f"{P}_Text_") in FE_TEXTS]
     icon_files = files("Icons", ".xml", ".sql")
     heroes_icons = [f for f in icon_files if stem(f) in HEROES_FILES]
-    icons = [f for f in icon_files if f not in heroes_icons]
+    official_icons = [f for f in icon_files if stem(f) in OFFICIAL_ICONS]
+    icons = [f for f in icon_files if f not in heroes_icons and f not in official_icons]
     scripts = files("Scripts", ".lua")
     ui_xml = files("UI", ".xml")
     ui_import = ui_xml + files("UI", ".lua")
@@ -106,7 +108,9 @@ def build_actions():
         action("UpdateDatabase", f"{P}_IG_Belief", 18200, belief, XP2),
         action("UpdateText", f"{P}_IG_Text", 18300, texts_main),
         action("UpdateIcons", f"{P}_IG_Icons", 18300, icons),
+        action("UpdateIcons", f"{P}_IG_Icons_Official", 18310, official_icons),
         action("UpdateArt", f"{P}_IG_Art", 18300, art),
+        action("ImportFiles", f"{P}_IG_ImportLib", 18300, files("Lib", ".lua"), XP2),
         action("AddGameplayScripts", f"{P}_IG_Scripts", 18400, scripts, XP2),
         action("ImportFiles", f"{P}_IG_ImportUI", 18400, ui_import, XP2),
         action("UpdateAudio", f"{P}_IG_Audio", 18400,
@@ -114,7 +118,8 @@ def build_actions():
     ]
     for x in ui_xml:
         ig.append(action("AddUserInterfaces", f"{P}_IG_UI_{short(x)}", 18400, [x], XP2, "<Context>InGame</Context>"))
-    used = set()
+    used = {f for f in files("Compat", ".sql") if compat_of(f) is None}
+    ig.append(action("UpdateDatabase", f"{P}_IG_Compat", 18700, sorted(used), XP2))
     for key, (cid, _) in COMPAT.items():
         grp = [f for f in files("Compat", ".sql", ".lua") if compat_of(f) == key]
         sql = [f for f in grp if f.endswith(".sql")]
@@ -145,12 +150,12 @@ def build_actions():
                     f'<RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse>{extra}</Criteria>')
     stray = [f for f in files("Compat", ".sql", ".lua") if f not in used]
     if stray:
-        sys.exit(f"Compat files without a _Cecil/_Typhon/_Silver/_Heroes suffix: {stray}")
+        sys.exit(f"Compat scripts that are neither .sql nor end in _Heroes: {stray}")
     return "<ActionCriteria>" + "".join(crit) + "</ActionCriteria>", "".join(ig), "".join(fe)
 
 
 CONTENT_DIRS = (("Core", (".sql",)), ("Compat", (".sql", ".lua")), ("Texts", (".sql",)), ("Icons", (".xml", ".sql")),
-                ("Scripts", (".lua",)), ("UI", (".xml", ".lua")), ("ArtDefs", (".artdef",)), ("XLPs", (".xlp",)))
+                ("Lib", (".lua",)), ("Scripts", (".lua",)), ("UI", (".xml", ".lua")), ("ArtDefs", (".artdef",)), ("XLPs", (".xlp",)))
 
 
 def content_files():
@@ -179,7 +184,7 @@ MOD_TEXT = (
 def proj():
     crit, ig, fe = build_actions()
     folders = "".join(f'    <Folder Include="{d}\\" />\n' for d in
-                      ("ArtDefs", "Compat", "Core", "Icons", "Scripts", "Texts", "UI", "XLPs") if (SRC / d).is_dir())
+                      ("ArtDefs", "Compat", "Core", "Icons", "Lib", "Scripts", "Texts", "UI", "XLPs") if (SRC / d).is_dir())
     items = "".join(f'    <Content Include="{c}">\n      <SubType>Content</SubType>\n    </Content>\n'
                     for c in content_files())
     deps = "\n".join(f'  <Dependency type="Dlc" title="{t}" id="{i}" />' for t, i in DEPENDENCIES)

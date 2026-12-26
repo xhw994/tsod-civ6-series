@@ -28,7 +28,7 @@ screen() { dui screen s="$1" a="${2:-1}"; nap 3; shot "$1"; esc; }
 # num <a> <ge|gt|near> <b> [tolerance]: numbers, which may be fractions
 num() { awk -v a="$1" -v op="$2" -v b="$3" -v e="${4:-0}" 'BEGIN { d = a - b; if (d < 0) d = -d
     exit !((op == "ge" && a + 0 >= b + 0) || (op == "gt" && a + 0 > b + 0) || (op == "near" && d <= e + 0)) }'; }
-first_unit() { gp units a=0 >/dev/null; grep -F " type=$1 " <<<"$OUT" | grep -o ' id=[0-9]*' | head -n 1 | cut -d= -f2; }
+first_unit() { gp units a=0 >/dev/null; grep -a -F " type=$1 " <<<"$OUT" | grep -o ' id=[0-9]*' | head -n 1 | cut -d= -f2; }
 # errors_item [item]: script error lines since the game started, and a copy of the log
 errors_item() {
     local e; e=$(uierrors "$START" | head -n 5 | tr '\n' ';')
@@ -161,7 +161,7 @@ scenario_a() {
     dgp city a=1; res 71-control INFO "Roosevelt's capital over the same turns: pop $ai0 -> $(val city pop)"
     if [ -n "$A" ]; then
         gp units a=0 >/dev/null
-        local envoy; envoy=$(grep -F " id=$A " <<<"$OUT" | head -n 1)
+        local envoy; envoy=$(grep -a -F " id=$A " <<<"$OUT" | head -n 1)
         expect 73-envoy-not-expelled $(grep -q ' owner=1 ' <<<"$envoy" && echo 1 || echo 0) "the Envoy that opened the branch after the watched turns, in peace and without open borders: ${envoy:-gone}"
     fi
     errors_item
@@ -302,11 +302,15 @@ scenario_b() {
         local now; now=$(turn_now)
         [ -n "$now" ] && [ "$target" -gt "$now" ] || continue
         dgp autoplay n=$((target - now))
+        local last= same=0
         for k in $(seq 1 180); do
             nap 10
             dgp auto >/dev/null
             now=$(val auto turn)
             [ "$(val auto active)" = false ] && [ "${now:-0}" -ge "$target" ] && break
+            # a popup or a diplomacy session holds the autoplay: close it when the turn has not moved for a minute
+            if [ "$now" = "$last" ]; then same=$((same + 1)); else same=0 last=$now; fi
+            if [ "$same" -ge 6 ]; then close_sessions; clear_popups talk; same=0; fi
         done
         now=$(val auto turn)
         local n1 n2; n1=$(pop_of 1); n2=$(pop_of 2)
@@ -319,6 +323,11 @@ scenario_b() {
     [ "$series2" = "t$t0:$s2" ] && res 71-ai-growth-andar SKIP "no sample turn left to autoplay to (SAMPLES=$SAMPLES)" || expect 71-ai-growth-andar $(num "$h2" gt "${s2:-0}" && [ $mono2 = 1 ] && echo 1 || echo 0) "AI Andar total population: $series2 (never lower between samples: $mono2)"
     res 71-ai-growth-enya INFO "Enya seat (autoplayed): $series0"
     errors_item
+}
+
+# close_sessions: during an autoplay a diplomacy session with player 0 holds the turn and shows no screen
+close_sessions() {
+    $TUNER run InGame -e 'for _, o in ipairs(PlayerManager.GetAliveMajors()) do local s = o:GetID() ~= 0 and DiplomacyManager.FindOpenSessionID(0, o:GetID()) if s then DiplomacyManager.CloseSession(s) print("TSODTL_AUTOPLAY closed the session with player " .. o:GetID()) end end' --timeout 30 2>/dev/null | grep -a -o "TSODTL_AUTOPLAY.*"
 }
 
 # ---------------------------------------------------------------- game c: Heragor
@@ -628,6 +637,7 @@ scenario_c() {
         local try
         for try in 1 2 3; do
             [ "$name" = $moon ] && break
+            [ "$try" -gt 1 ] && clear_popups talk     # a popup of the project just finished can hold the request
             dui queue kind=project s=$name
             dui space s=$name
             [ "$(val space building)" = "$name" ] && break

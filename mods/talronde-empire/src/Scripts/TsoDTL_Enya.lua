@@ -7,6 +7,11 @@
 --   Capital City Center plot  TSOD_TALRONDE_ENYA_BRANCH_<0..4>  digits of the branch tourism percent
 --   Player  TSOD_TALRONDE_ENYA_BRANCH_PCT (percent applied, for the log and the UI), TSOD_TALRONDE_ENYA_ANCHOR (index + 1 of the plot that holds the branch digits, 0 for none)
 
+include('TsoDTL_Lib')
+local T = TsoDTL
+local Log, _, Register = T.Kit('Enya')
+local GetNum = T.GetNum
+
 local ENYA_LEADER = 'LEADER_TSOD_TALRONDE_ENYA'
 
 -- Parameters, docs/balance-analysis.md section 6 (#77).
@@ -18,7 +23,7 @@ local POP_PER_AMENITY = 2
 -- Digits the SQL ledger has: SANCT_0..6 (value up to 127) and BRANCH_0..4 (percent up to 31). A larger value is clamped and logged.
 local SANCT_DIGITS = 7
 local BRANCH_DIGITS = 5
-local COLD_TERRAINS = { 'TERRAIN_SNOW', 'TERRAIN_SNOW_HILLS', 'TERRAIN_TUNDRA', 'TERRAIN_TUNDRA_HILLS' }
+local COLD_TERRAINS = { ['TERRAIN_SNOW'] = true, ['TERRAIN_SNOW_HILLS'] = true, ['TERRAIN_TUNDRA'] = true, ['TERRAIN_TUNDRA_HILLS'] = true }
 
 local KEY_SANCT = 'TSOD_TALRONDE_ENYA_SANCT_'
 local KEY_BRANCH = 'TSOD_TALRONDE_ENYA_BRANCH_'
@@ -28,26 +33,9 @@ local KEY_ANCHOR = 'TSOD_TALRONDE_ENYA_ANCHOR'
 local KEY_BRANCH_NATIONS = 'TSOD_TALRONDE_BRANCH_NATIONS'   -- written by Scripts/TsoDTL_Mithril.lua: foreign players that host a branch of this player
 
 local Enya = {}
-local m_ColdTerrains = {}          -- [terrain index] = true
-
--- The engine reads the printed line as a format string, so every '%' is doubled.
-local function Log(text)
-    print('[TsoDTL] Enya: ' .. (tostring(text):gsub('%%', '%%%%')))
-end
-
-local function GetNum(object, key)
-    local value = object:GetProperty(key)
-    if value == nil then
-        return 0
-    end
-    return value
-end
 
 local function IsEnya(playerID)
-    local player = Players[playerID]
-    local config = PlayerConfigurations[playerID]
-    return player ~= nil and config ~= nil and player:IsAlive() and player:IsMajor()
-        and config:GetLeaderTypeName() == ENYA_LEADER
+    return T.IsLiveMajor(playerID) and T.HasLeader(playerID, ENYA_LEADER)
 end
 
 -- ---------------------------------------------------------------- Pure rules
@@ -64,134 +52,69 @@ end
 
 -- Percent of Enya's tourism that the branch nations add: full percent at full coverage, linear below, rounded half up, none without foreign majors.
 function Enya.BranchPercent(branchNations, foreignMajors)
-    if foreignMajors <= 0 or branchNations <= 0 then
-        return 0
-    end
-    local covered = math.min(branchNations, foreignMajors)
-    return math.floor(ENYA_BRANCH_TOURISM_PCT * covered / foreignMajors + 0.5)
+    if foreignMajors <= 0 or branchNations <= 0 then return 0 end
+    return math.floor(ENYA_BRANCH_TOURISM_PCT * math.min(branchNations, foreignMajors) / foreignMajors + 0.5)
 end
 
 -- Binary digits of a value, lowest first, as 0 or 1 in a table of `count` entries; a value above the largest one the digits hold is clamped.
 function Enya.Digits(value, count)
-    local limit = 2 ^ count - 1
-    local clamped = false
-    if value > limit then
-        value, clamped = limit, true
-    end
-    local digits = {}
-    for index = 1, count do
-        digits[index] = value % 2
-        value = math.floor(value / 2)
-    end
-    return digits, clamped
+    local limit, digits = 2 ^ count - 1, {}
+    for index = 1, count do digits[index] = T.HasBit(math.min(value, limit), 2 ^ (index - 1)) and 1 or 0 end
+    return digits, value > limit
 end
 
 -- ---------------------------------------------------------------- Writing the ledgers
 
+-- Returns true when the value was clamped.
 local function WriteDigits(plot, prefix, count, value)
     local digits, clamped = Enya.Digits(value, count)
-    for index = 1, count do
-        plot:SetProperty(prefix .. (index - 1), digits[index])
-    end
+    for index = 1, count do plot:SetProperty(prefix .. (index - 1), digits[index]) end
     return clamped
 end
 
-local function PlotOf(city)
-    return Map.GetPlot(city:GetX(), city:GetY())
-end
-
-local function IsColdCity(plot)
-    local ok, terrain = pcall(function() return plot:GetTerrainType() end)
-    return ok and terrain ~= nil and m_ColdTerrains[terrain] == true
+local function IsCold(plot)
+    return T.Try(false, function() return COLD_TERRAINS[GameInfo.Terrains[plot:GetTerrainType()].TerrainType] end)
 end
 
 -- One city: the overflow digits and the cold-terrain flag. Returns the value written.
-function Enya.SyncCity(city)
-    local plot = PlotOf(city)
-    if plot == nil then
-        return 0
-    end
-    local points = Enya.OverflowPoints(city:GetGrowth():GetAmenities(), city:GetPopulation())
-    local value = Enya.SanctuaryValue(points)
+local function SyncCity(city)
+    local plot = T.PlotOf(city)
+    if plot == nil then return 0 end
+    local value = Enya.SanctuaryValue(Enya.OverflowPoints(city:GetGrowth():GetAmenities(), city:GetPopulation()))
     if WriteDigits(plot, KEY_SANCT, SANCT_DIGITS, value) then
         Log('city ' .. city:GetID() .. ' overflow value ' .. value .. ' exceeds the ledger, clamped')
     end
-    plot:SetProperty(KEY_COLD, IsColdCity(plot) and 1 or 0)
+    plot:SetProperty(KEY_COLD, IsCold(plot) and 1 or 0)
     return value
-end
-
--- A city that left Enya's hands keeps no digits.
-local function ClearPlot(plot)
-    WriteDigits(plot, KEY_SANCT, SANCT_DIGITS, 0)
-    plot:SetProperty(KEY_COLD, 0)
 end
 
 local function HoldsCityDigits(plot)
     for index = 0, SANCT_DIGITS - 1 do
-        if GetNum(plot, KEY_SANCT .. index) ~= 0 then
-            return true
-        end
+        if GetNum(plot, KEY_SANCT .. index) ~= 0 then return true end
     end
     return GetNum(plot, KEY_COLD) ~= 0
 end
 
--- Only this script writes SANCT and COLD, so a plot that no Enya owns keeps neither, razed plots included.
-local function ClearLostPlots()
-    local width, height = Map.GetGridSize()
-    local count = 0
-    for index = 0, width * height - 1 do
-        local plot = Map.GetPlotByIndex(index)
-        if HoldsCityDigits(plot) then
-            local owner = plot:GetOwner()
-            if owner < 0 or not IsEnya(owner) then
-                ClearPlot(plot)
-                count = count + 1
-            end
-        end
-    end
-    return count
-end
-
-local function ForeignMajors(playerID)
-    local count = 0
-    for _, other in ipairs(PlayerManager.GetAliveMajors()) do
-        if other:GetID() ~= playerID then
-            count = count + 1
-        end
-    end
-    return count
-end
-
-local function FindAnchor(player)
-    local cities = player:GetCities()
-    local capital = cities:GetCapitalCity()
-    if capital ~= nil then
-        return capital
-    end
-    for _, city in cities:Members() do
-        return city
-    end
-    return nil
+local function ClearCityDigits(plot)
+    WriteDigits(plot, KEY_SANCT, SANCT_DIGITS, 0)
+    plot:SetProperty(KEY_COLD, 0)
 end
 
 -- The branch percent goes on one City Center plot. When the anchor changes, the old plot is zeroed first: a second City Center holding the digits would count twice.
 local function SyncBranch(player)
-    local playerID = player:GetID()
-    local anchor = FindAnchor(player)
-    local anchorPlot = anchor ~= nil and PlotOf(anchor) or nil
+    local capital = T.FindCapital(player)
+    local plot = capital ~= nil and T.PlotOf(capital) or nil
     local previous = GetNum(player, KEY_ANCHOR) - 1      -- stored as plot index + 1, so that 0 means none
-    if previous >= 0 and (anchorPlot == nil or previous ~= anchorPlot:GetIndex()) then
+    if previous >= 0 and (plot == nil or previous ~= plot:GetIndex()) then
         local old = Map.GetPlotByIndex(previous)
-        if old ~= nil then
-            WriteDigits(old, KEY_BRANCH, BRANCH_DIGITS, 0)
-        end
+        if old ~= nil then WriteDigits(old, KEY_BRANCH, BRANCH_DIGITS, 0) end
         player:SetProperty(KEY_ANCHOR, 0)
     end
-    local nations, foreign = GetNum(player, KEY_BRANCH_NATIONS), ForeignMajors(playerID)
-    local percent = anchorPlot ~= nil and Enya.BranchPercent(nations, foreign) or 0
-    if anchorPlot ~= nil then
-        WriteDigits(anchorPlot, KEY_BRANCH, BRANCH_DIGITS, percent)
-        player:SetProperty(KEY_ANCHOR, anchorPlot:GetIndex() + 1)
+    local nations, foreign = GetNum(player, KEY_BRANCH_NATIONS), #T.MajorIDs(function(id) return id ~= player:GetID() end)
+    local percent = plot ~= nil and Enya.BranchPercent(nations, foreign) or 0
+    if plot ~= nil then
+        WriteDigits(plot, KEY_BRANCH, BRANCH_DIGITS, percent)
+        player:SetProperty(KEY_ANCHOR, plot:GetIndex() + 1)
     end
     player:SetProperty(KEY_BRANCH_PCT, percent)
     return percent, nations, foreign
@@ -199,17 +122,12 @@ end
 
 -- Whole state of one Enya player. Safe to call any number of times.
 function Enya.Sync(playerID)
-    if not IsEnya(playerID) then
-        return nil
-    end
-    local player = Players[playerID]
-    local total, cities = 0, 0
+    if not IsEnya(playerID) then return nil end
+    local player, total, cities = Players[playerID], 0, 0
     for _, city in player:GetCities():Members() do
-        local value = Enya.SyncCity(city)
+        local value = SyncCity(city)
         total = total + value
-        if value > 0 then
-            cities = cities + 1
-        end
+        if value > 0 then cities = cities + 1 end
     end
     local percent, nations, foreign = SyncBranch(player)
     Log('turn ' .. Game.GetCurrentGameTurn() .. ' player ' .. playerID .. ': overflow in ' .. cities .. ' cities, culture and tourism +' .. total
@@ -217,70 +135,31 @@ function Enya.Sync(playerID)
     return total, percent
 end
 
--- A full pass after a city changed hands. It reads no event argument (CityTransfered names no previous owner) and writes
--- target state only, so repeating it changes nothing.
-function Enya.SyncOwnership(source)
-    local cleared = ClearLostPlots()
-    for _, player in ipairs(PlayerManager.GetAliveMajors()) do
-        Enya.Sync(player:GetID())
-    end
+-- ---------------------------------------------------------------- Events
+
+-- Turn 1 starts before gameplay scripts listen, and a loaded game may have missed a turn start.
+local function SyncAll()
+    for _, playerID in ipairs(T.MajorIDs(IsEnya)) do Enya.Sync(playerID) end
+end
+
+-- A full pass after a city changed hands. It reads no event argument (CityTransfered names no previous owner) and writes target state only, so repeating
+-- it changes nothing. Only this script writes SANCT and COLD, so a plot that no Enya owns keeps neither.
+local function SyncOwnership(source)
+    local cleared = T.ClearLostPlots(HoldsCityDigits, IsEnya, ClearCityDigits)
+    SyncAll()
     Log('city change via ' .. source .. ': turn ' .. Game.GetCurrentGameTurn() .. ', plots cleared ' .. cleared)
 end
 
--- ---------------------------------------------------------------- Events
-
-local function OnPlayerTurnStarted(playerID)
-    Enya.Sync(playerID)
-end
-
 local function OnCityBuilt(playerID, cityID)
-    if not IsEnya(playerID) then
-        return
-    end
-    local city = Players[playerID]:GetCities():FindID(cityID)
-    if city ~= nil then
-        Enya.SyncCity(city)
-    end
+    local city = IsEnya(playerID) and Players[playerID]:GetCities():FindID(cityID) or nil
+    if city ~= nil then SyncCity(city) end
 end
 
-local function OnCityConquered()
-    Enya.SyncOwnership('CityConquered')
-end
-
-local function OnCityTransfered()
-    Enya.SyncOwnership('CityTransfered')
-end
-
--- Turn 1 starts before gameplay scripts listen, and a loaded game may have missed a turn start.
-local function OnLoadScreenClose()
-    for _, player in ipairs(PlayerManager.GetAliveMajors()) do
-        Enya.Sync(player:GetID())
-    end
-end
-
-local function CollectData()
-    for _, name in ipairs(COLD_TERRAINS) do
-        local row = GameInfo.Terrains ~= nil and GameInfo.Terrains[name] or nil
-        if row ~= nil then
-            m_ColdTerrains[row.Index] = true
-        end
-    end
-end
-
--- One unavailable event must not stop the others from registering.
-local function Register(owner, name, handler)
-    local ok, err = pcall(function() owner[name].Add(handler) end)
-    if not ok then
-        Log('event ' .. name .. ' not available: ' .. tostring(err))
-    end
-end
-
-CollectData()
-Register(GameEvents, 'PlayerTurnStarted', OnPlayerTurnStarted)
+Register(GameEvents, 'PlayerTurnStarted', function(playerID) Enya.Sync(playerID) end)
 Register(GameEvents, 'CityBuilt', OnCityBuilt)
-Register(GameEvents, 'CityConquered', OnCityConquered)
-Register(Events, 'CityTransfered', OnCityTransfered)
-Register(Events, 'LoadScreenClose', OnLoadScreenClose)
+Register(GameEvents, 'CityConquered', function() SyncOwnership('CityConquered') end)
+Register(Events, 'CityTransfered', function() SyncOwnership('CityTransfered') end)
+Register(Events, 'LoadScreenClose', SyncAll)
 Log('script loaded')
 
 return Enya

@@ -13,7 +13,7 @@ line() { rows '[TsoDTL] ' "${2:-$LOGMARK}" | grep -E -- "$1" | tail -n 1; }
 eggs_line() { line 'Eggs: turn [0-9]+ player 0:' "$1"; }
 fee_line() { line 'Mithril: turn [0-9]+ player 0:' "$1"; }
 hatch_of() { grep -o 'hatch [0-9]*\.[0-9]*' <<<"$1" | cut -d' ' -f2; }
-unit_ids() { grep -F "type=$1 " <<<"$OUT" | grep -o ' id=[0-9]*' | cut -d= -f2; }
+unit_ids() { grep -a -F "type=$1 " <<<"$OUT" | grep -o ' id=[0-9]*' | cut -d= -f2; }
 
 # ---------------------------------------------------------------- #73 currency
 ui canproduce
@@ -91,7 +91,7 @@ if [ -z "$started" ]; then
 else
     res 74-start PASS "$started; ${wave:-no wave line}"
     ui notes
-    res 74-start-notice INFO "$(grep -F ' slot=8 ' <<<"$OUT" | head -n 1)"
+    res 74-start-notice INFO "$(grep -a -F ' slot=8 ' <<<"$OUT" | head -n 1)"
 
     # ------------------------------------------------------------ pause during the ceremony
     from=$(loglines)
@@ -136,7 +136,7 @@ else
         res 74-boss FAIL "no Boss after 8 turns: $(line 'Rite: turn ' "$START")"
         for i in 74-boss-damage 74-finish-combat 74-notice-sent 74-notice-body 74-reward-log 74-resume; do res $i SKIP "no Boss"; done
     else
-        at() { grep -F " id=$BOSS " <<<"$OUT" | head -n 1; }   # the Boss row of the last monsters read
+        at() { grep -a -F " id=$BOSS " <<<"$OUT" | head -n 1; }   # the Boss row of the last monsters read
         at1=$(at)
         res 74-boss1-arrives INFO "$(line 'Boss phase 1 arrives' "${BFROM:-$START}"); at arrival: $at1"
         events() { rows 'TSODTL_PROBE rtu part=listen_' "$1" | grep -E 'DERANGED|listen_combat' | head -n 12 | sed 's/TSODTL_PROBE rtu part=//' | tr '\n' ';'; }
@@ -205,7 +205,7 @@ else
         expect 74-notice-sent $([ -n "$a" ] && [ "$b" -gt "$a" ] && echo 1 || echo 0) "${note:-no end notification line}"
         ui notes
         shot end-notification
-        row=$(grep -F " slot=9 " <<<"$OUT" | head -n 1)
+        row=$(grep -a -F " slot=9 " <<<"$OUT" | head -n 1)
         expect 74-notice-body $(grep -q 'endBody=true' <<<"$row" && echo 1 || echo 0) "${row:-no slot 9 notification in the list} (screenshot g4-end-notification: the slot 9 icon in the notification rail)"
 
         # -------------------------------------------------------- income resumes

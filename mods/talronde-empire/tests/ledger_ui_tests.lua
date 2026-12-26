@@ -104,7 +104,6 @@ local function world(opts)
             return real[name]
         end })
     end
-    include = function() end
     InstanceManager = { new = function(_, name, root, parent)
         local manager = { instances = {} }
         function manager:ResetInstances() self.instances = {} end
@@ -544,6 +543,15 @@ test('window: no branches shows the note; a rite pause shows its label; the Enha
     me:SetProperty(K.STIM_READY, 9)
     click(W)
     check_eq(Controls.StimValue.text, 'LOC_TSOD_TALRONDE_LEDGER_STIM_COOLDOWN|9', 'cooling down until turn 9')
+end)
+
+test('window: opens with an emptied summary, which the engine reads back as 0', function()
+    local W, me = scene()
+    me:SetProperty(K.SUMMARY, '')
+    load_ui(W)
+    click(W)
+    check_eq(Controls.NoBranchLabel.hidden, false, 'note shown')
+    check_eq(#W.rows.instances, 0, 'no row')
 end)
 
 test('window: a damaged summary is read as far as it goes', function()

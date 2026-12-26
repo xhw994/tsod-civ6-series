@@ -48,9 +48,10 @@ check("bash -n " .. DRIVE, run("bash -n " .. DRIVE))
 
 -- the log lines, property and type names the driver, the probes and the stand-in rely on exist in the sources
 local SHAPES = {
-    ["src/UI/TsoDTL_HeragorLaunch.lua"] = { "'[TsoDTL] HeragorLaunch: '", "'queued ' .. project.ProjectType", "'moving ' .. project.ProjectType .. ' from slot '",
+    ["src/Lib/TsoDTL_Lib.lua"] = { "print('[TsoDTL] ' .. name .. ': '" },      -- the prefix of every script that calls T.Kit(name)
+    ["src/UI/TsoDTL_HeragorLaunch.lua"] = { "T.Kit('HeragorLaunch')", "'queued ' .. project.ProjectType", "'moving ' .. project.ProjectType .. ' from slot '",
         "'asked Gameplay to finish '" },
-    ["src/Scripts/TsoDTL_Heragor.lua"] = { "'[TsoDTL] Heragor: ' ", "no plot for a Spaceport in any city", "' next to city ' .. city:GetID() .. ': ' .. (placed and 'placed'",
+    ["src/Scripts/TsoDTL_Heragor.lua"] = { "T.Kit('Heragor')", "no plot for a Spaceport in any city", "' next to city ' .. city:GetID() .. ': ' .. (placed and 'placed'",
         "'TSOD_TALRONDE_HERAGOR_NO_SITE'", "'TSOD_TALRONDE_HERAGOR_LAUNCH'", "'TSOD_TALRONDE_HERAGOR_LAUNCH_CITY'", "'TSOD_TALRONDE_HERAGOR_SATELLITE'",
         "'TSOD_TALRONDE_RITE_STATE'", "'TSOD_TALRONDE_RITE_SACRIFICE'" },
     ["src/Scripts/TsoDTL_Mithril.lua"] = { "Log('script loaded')" },
