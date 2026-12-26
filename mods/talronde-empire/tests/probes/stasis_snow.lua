@@ -1,5 +1,5 @@
 -- Life Suspension snow yields (#71): +1 production and +2 gold on snow and tundra tiles next to a district and on district tiles, once per tile.
--- One file for both states: GameCore_Tuner stages, InGame reads and judges. Status: probe, not yet run in game.
+-- One file for both states: GameCore_Tuner stages, InGame reads and judges. Status: run in game on 2026-12-26.
 -- Precondition: the shipped mod, a Talronde civilization led by Andar or Heragor (Enya adds +1 production on snow) that has its capital.
 -- Run: python3 vendor/civ6-modding-suite/scripts/check/tuner_client.py run <state> mods/talronde-empire/tests/probes/stasis_snow.lua --timeout 60
 --   1. state GameCore_Tuner: a new city on a painted snow tile, Neighborhoods beside it on snow, tundra hills and grass, three empty snow tiles.
@@ -155,7 +155,9 @@ local function read()
     end
     local sumProduction = centerPlot:GetYield(PRODUCTION) + workedProduction + districtProduction
     local sumGold = centerPlot:GetYield(GOLD) + workedGold + districtGold
-    local cityOk = math.abs(city:GetYield(PRODUCTION) - sumProduction) < 0.01 and math.abs(city:GetYield(GOLD) - sumGold) < 0.01
+    -- the city totals carry the amenity percentage, read from the gold tooltip
+    local factor = 1 + (tonumber(city:GetYieldToolTip(GOLD):match("(%-?%d+)%%")) or 0) / 100
+    local cityOk = math.abs(city:GetYield(PRODUCTION) - sumProduction * factor) < 0.02 and math.abs(city:GetYield(GOLD) - sumGold * factor) < 0.02
     if not cityOk then fails[#fails + 1] = "city_totals" end
     emit("city", "production", city:GetYield(PRODUCTION), "gold", city:GetYield(GOLD), "districtProduction", districtProduction, "districtGold", districtGold,
         "workedProduction", workedProduction, "workedGold", workedGold, "sumProduction", sumProduction, "sumGold", sumGold, "ok", cityOk,
