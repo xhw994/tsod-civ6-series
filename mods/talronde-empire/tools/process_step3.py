@@ -184,7 +184,7 @@ def process_leaders():
         "ANDAR": {
             "src": "安达尔立绘.png",
             "cutout": "安达尔立绘-透明底.png",
-            "head_box": (110, 65, 745, 700),       # centers dragon head + horns inside circle
+            "head_box": (225, 145, 765, 685),       # dragon head & eye centered neatly in circular disc
             "disc_bg": (20, 48, 92, 255),
             "torso_x": 490,
             "setup_scale": 0.95,
@@ -193,7 +193,7 @@ def process_leaders():
         "HERAGOR": {
             "src": "赫拉戈尔立绘.png",
             "cutout": "赫拉戈尔立绘-透明底.png",
-            "head_box": (195, -5, 795, 595),      # comfortable headroom above crown tip, full chin & gold collar centered
+            "head_box": (215, 75, 775, 635),       # lift chin clear of bottom rim; slight tip of crown trimmed
             "disc_bg": (56, 62, 70, 255),
             "torso_x": 512,
             "setup_scale": 0.94,

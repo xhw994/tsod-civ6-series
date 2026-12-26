@@ -30,9 +30,11 @@ LANCZOS = Image.Resampling.LANCZOS
 
 BUTTON_SIZES = [38, 50, 80, 256]
 RELIC_SIZES = [45, 64, 256]
-# Hexagon colors measured on the official ICON_DISTRICT_COMMERCIAL_HUB_256
-COMMERCIAL_HUB = {"outer": (222, 212, 108), "rim": (96, 84, 18), "top": (146, 134, 34),
-                  "bottom": (198, 184, 62), "light": (245, 238, 148)}
+# Hexagon colors matched to rich official Commercial Hub gold (so white dragon glyph reads sharply at 22 px)
+COMMERCIAL_HUB = {"outer": (212, 192, 92), "rim": (78, 62, 12), "top": (108, 90, 18),
+                  "bottom": (178, 152, 36), "light": (242, 224, 128)}
+# Unit silhouettes sit inside a circular badge (e.g. tech cards & unit flags); cap enclosing radius so horns/wings never poke past the rim
+UNIT_CIRCLE_FRAC = 0.84
 
 # master, kind, texture name
 JOBS = [
@@ -104,6 +106,28 @@ def emit(img: Image.Image, name: str, sizes: list[int], ink: tuple[int, int, int
         art.emit(outlined(small, max(0.75, 1.3 * size / 256), ink) if ink else small, f"{name}_{size}", TEX_DIR)
 
 
+def fit_circle(glyph: Image.Image, max_r_frac: float = UNIT_CIRCLE_FRAC, canvas_size: int = 1024) -> Image.Image:
+    """Scale & center a white RGBA silhouette so every opaque pixel stays within max_r_frac * radius of the circular badge."""
+    a = np.asarray(glyph.getchannel("A"))
+    ys, xs = np.where(a > 24)
+    if len(xs) == 0:
+        return glyph.resize((canvas_size, canvas_size), LANCZOS)
+    x0, y0, x1, y1 = int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
+    cropped = glyph.crop((x0, y0, x1, y1))
+    # Compute true enclosing radius from bbox center (matches how art_pipeline centers the cropped glyph)
+    ca = np.asarray(cropped.getchannel("A"))
+    cys, cxs = np.where(ca > 24)
+    hcw, hch = cropped.width / 2.0, cropped.height / 2.0
+    max_r = float(np.sqrt((cxs - hcw) ** 2 + (cys - hch) ** 2).max())
+    target_r = (canvas_size / 2.0) * max_r_frac
+    sc = target_r / max(1.0, max_r)
+    nw, nh = max(1, round(cropped.width * sc)), max(1, round(cropped.height * sc))
+    resized = cropped.resize((nw, nh), LANCZOS)
+    out = Image.new("RGBA", (canvas_size, canvas_size), (0, 0, 0, 0))
+    out.alpha_composite(resized, ((canvas_size - nw) // 2, (canvas_size - nh) // 2))
+    return out
+
+
 def bake(master: str, kind: str, name: str) -> Image.Image:
     src = Image.open(SRC_DIR / f"{master}.png").convert("RGB")
     if kind == "moment":
@@ -115,34 +139,32 @@ def bake(master: str, kind: str, name: str) -> Image.Image:
     if kind == "unit":
         glyph = Image.new("RGBA", src.size, (255, 255, 255, 0))
         glyph.putalpha(src.convert("L").point(lambda v: max(0, min(255, (v - 64) * 2))))
-        main, fow = art.unit_glyph(glyph)
+        # Fit by enclosing circle (not square bbox) so horns, scrolls & wings stay cleanly inside tech-card/flag circles
+        fitted = fit_circle(glyph, UNIT_CIRCLE_FRAC, art.M)
+        a = fitted.getchannel("A")
+        main = Image.new("RGBA", (art.M, art.M), (0, 0, 0, 0))
+        main.alpha_composite(art.solid((20, 18, 20, 210), art.dilate(a, 12)))
+        main.alpha_composite(art.solid((255, 255, 255, 255), a))
+        fow = Image.new("RGBA", (art.M, art.M), (0, 0, 0, 0))
+        fow.alpha_composite(art.solid((52, 38, 24, 255), art.dilate(a, 44)))
+        fow.alpha_composite(art.solid((201, 164, 106, 255), a))
         emit(main, name, art.SIZES["unit"])
         emit(fow, f"{name}_FOW", art.SIZES["unit"])
         return main
     if kind == "district":
-        # Keep the outer vault circle's dark recess so the bold silver dragon head stays sharp at 22x22 px
-        keyed = art.key_black(src, threshold=22)
-        arr = np.asarray(keyed).copy()
-        rgb_src = np.asarray(src)
-        # Only pixels OUTSIDE the circular vault emblem (flood-filled border) stay transparent;
-        # interior dark vault face becomes deep warm bronze-charcoal for crisp 22px dragon silhouette contrast.
-        alpha_in = arr[..., 3] > 0
-        h, w = alpha_in.shape
+        # Follow official Civ6 district badge spec (matching Silver Ancestral Grove & Commercial Hub):
+        # pure white simplified emblem directly on the beveled gold hexagon, NO opaque black disk or giant outer coin ring.
+        arr = np.asarray(src)
+        lum = arr.mean(axis=2)
+        sat = arr.max(axis=2).astype(np.int16) - arr.min(axis=2).astype(np.int16)
+        h, w = lum.shape
         yy, xx = np.ogrid[:h, :w]
-        # Find emblem bounding circle from keyed non-transparent pixels
-        ys, xs = np.where(alpha_in)
-        cx, cy = (xs.min() + xs.max()) / 2.0, (ys.min() + ys.max()) / 2.0
-        rad = min(xs.max() - xs.min(), ys.max() - ys.min()) * 0.455
-        inside_vault = ((xx - cx) ** 2 + (yy - cy) ** 2) <= rad ** 2
-        dark_interior = inside_vault & (arr[..., 3] < 245)
-        arr[dark_interior, 0] = 36
-        arr[dark_interior, 1] = 34
-        arr[dark_interior, 2] = 28
-        arr[dark_interior, 3] = 255
-        # Make bright silver emblem slightly crisper against the dark vault recess
-        glyph = Image.fromarray(arr, "RGBA")
-        # Boost contrast slightly on bright metallic dragon/ring pixels
-        main = art.badge(glyph, COMMERCIAL_HUB, 0.80)
+        dist = np.sqrt((xx - w / 2.0) ** 2 + (yy - h / 2.0) ** 2)
+        # Extract the bold double-horned dragon head sitting inside the vault inner rim
+        d_alpha = np.where((dist < 285) & (sat < 55), np.clip((lum - 80) / 110.0, 0.0, 1.0), 0.0)
+        glyph = Image.new("RGBA", (w, h), (255, 255, 255, 0))
+        glyph.putalpha(Image.fromarray(np.rint(d_alpha * 255).astype(np.uint8), "L"))
+        main = art.badge(glyph, COMMERCIAL_HUB, 0.68)
         emit(main, name, art.SIZES["district"])
         emit(art.sepia(main, tone=(222, 196, 140), contrast=0.72, brightness=1.05), f"{name}_FOW", art.SIZES["district"])
         return main

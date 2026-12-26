@@ -58,12 +58,96 @@ U.UNIT_PANEL = {
         if width > base:GetSizeX() then base:SetSizeX(width) end
     end,
 }
+-- Find the left-side City Details toggle button (sibling container to ActionStack) if present.
+local CITY_OVERVIEW_PATHS = {
+    '/InGame/CityPanel/ToggleOverviewButton',
+    '/InGame/CityPanel/ToggleOverviewPanel',
+    '/InGame/CityPanel/ToggleOverview',
+    '/InGame/CityPanel/ToggleDetails',
+    '/InGame/CityPanel/CityDetailsButton',
+    '/InGame/CityPanel/OverviewButton',
+}
+
+local function MoveBesideCityOverview(buttons, actionRow, fallbackStack, Log)
+    -- 1. Prefer the left City Details button's own Stack so ActionStack stays untouched (Queue stays rightmost).
+    for _, path in ipairs(CITY_OVERVIEW_PATHS) do
+        local ctrl = U.LookUp(path)
+        if ctrl ~= nil then
+            local parent = T.Try(nil, function() return ctrl:GetParent() end)
+            local ptype = parent ~= nil and T.Try(nil, function() return parent:GetType() end) or nil
+            if parent ~= nil and ptype == 'Stack' then
+                for _, button in ipairs(buttons) do Controls[button.id .. 'Button']:ChangeParent(parent) end
+                parent:CalculateSize()
+                pcall(function() parent:ReprocessAnchoring() end)
+                Log('buttons moved beside ' .. path .. ' (left stack)')
+                return parent, true
+            end
+            -- Details toggle exists without a Stack parent: dock FallbackStack directly to its left inside the same parent.
+            if parent ~= nil then
+                local function align()
+                    local ox, oy = ctrl:GetOffsetVal()
+                    fallbackStack:CalculateSize()
+                    local anchor = tostring(ctrl:GetAnchor())
+                    local leftX = anchor:find('^R') and (ox + ctrl:GetSizeX() + 4) or (ox - fallbackStack:GetSizeX() - 4)
+                    fallbackStack:SetOffsetVal(leftX, oy)
+                    fallbackStack:ReprocessAnchoring()
+                end
+                local ok = pcall(function()
+                    fallbackStack:ChangeParent(parent)
+                    fallbackStack:SetAnchor(ctrl:GetAnchor())
+                    align()
+                end)
+                if ok then
+                    Log('buttons docked beside ' .. path)
+                    return fallbackStack, true, align
+                end
+            end
+        end
+    end
+    -- 2. Fallback: keep our buttons OUT of ActionStack (so Production Queue always stays rightmost);
+    --    dock FallbackStack to the left edge of ActionStack inside its parent, and log parent/sibling IDs for verification.
+    local parent = T.Try(nil, function() return actionRow:GetParent() end)
+    if parent ~= nil then
+        local ids = {}
+        local kids = T.Try(nil, function() return parent:GetChildren() end)
+        if type(kids) == 'table' then
+            for _, k in ipairs(kids) do
+                local id = T.Try(nil, function() return k:GetID() end)
+                if id ~= nil then table.insert(ids, tostring(id)) end
+            end
+        end
+        Log('City Details toggle not found under known paths; ActionStack parent siblings: ' .. table.concat(ids, ', '))
+        local function align()
+            local ox, oy = actionRow:GetOffsetVal()
+            local anchor = tostring(actionRow:GetAnchor())
+            fallbackStack:CalculateSize()
+            -- Sit immediately left of ActionStack and the City Details button gap (~52 px) so neither is overlapped.
+            local leftX = anchor:find('^R') and (ox + actionRow:GetSizeX() + 56) or (ox - fallbackStack:GetSizeX() - 56)
+            fallbackStack:SetOffsetVal(leftX, oy)
+            fallbackStack:ReprocessAnchoring()
+        end
+        local ok = pcall(function()
+            fallbackStack:ChangeParent(parent)
+            fallbackStack:SetAnchor(tostring(actionRow:GetAnchor()))
+            align()
+        end)
+        if ok then return fallbackStack, true, align end
+    end
+    return nil, false
+end
+
 U.CITY_PANEL = {
     name = 'City Panel', row = '/InGame/CityPanel/ActionStack', events = { 'CitySelectionChanged' },
     Selected = function() return UI.GetHeadSelectedCity() end,
-    -- The grid that wraps the row.
-    Fit = function(row, Log)
-        if not pcall(function() row:ReprocessAnchoring() end) then Log('action row relayout skipped') end
+    Mount = MoveBesideCityOverview,
+    -- Keep mounted stack aligned left of the City Details toggle / ActionStack as the row resizes (e.g. Queue toggled).
+    Fit = function(row, Log, mounted, align)
+        local target = mounted or row
+        if align ~= nil then
+            if not pcall(align) then Log('action row relayout skipped') end
+        elseif not pcall(function() target:ReprocessAnchoring() end) then
+            Log('action row relayout skipped')
+        end
     end,
 }
 
@@ -87,7 +171,7 @@ end
 function U.ActionRow(spec)
     local Log, panel, buttons = T.Kit(spec.name), spec.panel, spec.buttons
     local noun = #buttons == 1 and 'button' or 'buttons'
-    local dirty, moved, signature = true, false, ''
+    local dirty, moved, mounted, align, signature = true, false, nil, nil, ''
 
     -- The selected unit or city when the player owns it and the script has buttons for it, else nil.
     local function Selected(player)
@@ -130,7 +214,7 @@ function U.ActionRow(spec)
             Controls.FallbackStack:CalculateSize()
         else
             row:CalculateSize()
-            panel.Fit(row, Log)
+            panel.Fit(row, Log, mounted, align)
         end
     end
 
@@ -167,8 +251,12 @@ function U.ActionRow(spec)
         if row == nil then
             Log(panel.name .. ' action row not found, ' .. noun .. (#buttons == 1 and ' stays' or ' stay') .. ' in the fallback stack')
         elseif not moved then
-            for _, button in ipairs(buttons) do Controls[button.id .. 'Button']:ChangeParent(row) end
-            moved = true
+            if panel.Mount ~= nil then
+                mounted, moved, align = panel.Mount(buttons, row, Controls.FallbackStack, Log)
+            else
+                for _, button in ipairs(buttons) do Controls[button.id .. 'Button']:ChangeParent(row) end
+                mounted, moved = row, true
+            end
         end
         Log('ready, ' .. noun .. ' in ' .. panel.name .. ' ' .. tostring(moved))
     end)
