@@ -400,7 +400,7 @@ Phase 3   #78 ‖ #79（并行）                ─▶ 终局集成轮（与塞
 
 - **依赖**：#70。
 - **独占文件**：`Core/TsoDTL_Civilization.sql`（接手）、`Core/TsoDTL_Cities.sql`、`Core/TsoDTL_CivTrait.sql`；`Texts/TsoDTL_Text_CivLeader.sql`（接手）、`TsoDTL_Text_Cities.sql`、`TsoDTL_Text_CivTrait.sql`；`Scripts/TsoDTL_Eggs.lua`；`UI/TsoDTL_EggActions.xml` + `.lua`；`tests/eggs_tests.lua`、`tests/eggs_harness/`。
-- **内容**：雪地与冻土起始偏向（`StartBiasTerrains`）；溢出转化里极限竞技场的转化率增强（`A_ARENA`、`R_ARENA` 的取值读 balance-analysis.md §6，距离判定见 §2.9）；市中心与秘银宝库相邻雪地冻土的基础生产力与金币（不给高食物）；自然增长停滞；`FOOD_PER_POP`；城名 002–020 与市民名 001–015；欣喜若狂的需求与需求组；备用龙卵资源；§3.1 全部；§2.8；认领按钮与自动分配开关。
+- **内容**：雪地与冻土起始偏向（`StartBiasTerrains`）；溢出转化里极限竞技场的转化率增强（`A_ARENA`、`R_ARENA` 的取值读 balance-analysis.md §6，距离判定见 §2.9）；区域所在及相邻雪地冻土的基础生产力与金币（不给高食物）；自然增长停滞；`FOOD_PER_POP`；城名 002–020 与市民名 001–015；欣喜若狂的需求与需求组；备用龙卵资源；§3.1 全部；§2.8；认领按钮与自动分配开关。
 - **符号**：`N_START`、`N_START_EGGS`、`K_EGG`、`K_CITY`、`K_ERA_STEP`、`H_HATCH`、`R_OVERFLOW`、`POP_OVER_HOUSING`（只属备选回落机制，balance-analysis.md §2.4）、`GROWTH_STOP_PCT`、`FOOD_PER_POP`。
 - **先做的最小探针**（按顺序）：
   1. **X1 停长方式 a**：只挂一条 `−GROWTH_STOP_PCT` 的增长修正，按 balance-analysis.md §2.2 状态表逐行验证（欣喜若狂；欣喜若狂加空中花园与世界议会增长决议；最坏叠加）。Gameplay 没有增长修正的读取方法（P0），在 `InGame` 状态读总修正，连续 5 个回合为 0 即通过（T1）。

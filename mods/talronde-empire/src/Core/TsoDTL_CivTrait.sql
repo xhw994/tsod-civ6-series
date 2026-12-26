@@ -8,9 +8,12 @@ INSERT INTO TsoDTL_StasisModifiers VALUES
     ('TSOD_TALRONDE_STASIS_GROWTH_STOP',     'MODIFIER_PLAYER_CITIES_ADJUST_CITY_GROWTH', NULL, NULL, -220),
     -- FOOD_PER_POP = 2: equals the 2 food each citizen eats, so the surplus no longer depends on population
     ('TSOD_TALRONDE_STASIS_FOOD_PER_POP',    'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_PER_POPULATION', NULL, 'YIELD_FOOD', 2),
-    -- snow and tundra tiles next to any district (City Center included): production and gold, no food; the values have no symbol
+    -- snow and tundra, no food; the values have no symbol. Tiles next to a district and holding none take the plot modifiers; district tiles,
+    -- City Center included, take the district ones (a city collects no plot yield from its other district tiles), so each tile counts once
     ('TSOD_TALRONDE_STASIS_SNOW_PRODUCTION', 'MODIFIER_PLAYER_ADJUST_PLOT_YIELD', 'REQSET_TSOD_TALRONDE_STASIS_TILE', 'YIELD_PRODUCTION', 1),
-    ('TSOD_TALRONDE_STASIS_SNOW_GOLD',       'MODIFIER_PLAYER_ADJUST_PLOT_YIELD', 'REQSET_TSOD_TALRONDE_STASIS_TILE', 'YIELD_GOLD', 1);
+    ('TSOD_TALRONDE_STASIS_SNOW_GOLD',       'MODIFIER_PLAYER_ADJUST_PLOT_YIELD', 'REQSET_TSOD_TALRONDE_STASIS_TILE', 'YIELD_GOLD', 2),
+    ('TSOD_TALRONDE_STASIS_DISTRICT_PRODUCTION', 'MODIFIER_PLAYER_DISTRICTS_ADJUST_YIELD_CHANGE', 'REQSET_TSOD_TALRONDE_STASIS_DISTRICT', 'YIELD_PRODUCTION', 1),
+    ('TSOD_TALRONDE_STASIS_DISTRICT_GOLD',       'MODIFIER_PLAYER_DISTRICTS_ADJUST_YIELD_CHANGE', 'REQSET_TSOD_TALRONDE_STASIS_DISTRICT', 'YIELD_GOLD', 2);
 
 INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) SELECT ModifierId, ModifierType, SubjectSet FROM TsoDTL_StasisModifiers;
 INSERT INTO ModifierArguments (ModifierId, Name, Value)
@@ -47,6 +50,18 @@ INSERT INTO RequirementSets (RequirementSetId, RequirementSetType) VALUES
     ('REQSET_TSOD_TALRONDE_STASIS_SNOWFIELD',     'REQUIREMENTSET_TEST_ANY'),
     ('REQSET_TSOD_TALRONDE_STASIS_NEAR_DISTRICT', 'REQUIREMENTSET_TEST_ANY'),
     ('REQSET_TSOD_TALRONDE_STASIS_TILE',          'REQUIREMENTSET_TEST_ALL'),
+    ('REQSET_TSOD_TALRONDE_STASIS_DISTRICT',      'REQUIREMENTSET_TEST_ALL'),
     ('REQSET_TSOD_TALRONDE_CITY_ECSTATIC',        'REQUIREMENTSET_TEST_ALL');
 INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) SELECT SetId, RequirementId FROM TsoDTL_StasisSets;
 DROP TABLE TsoDTL_StasisSets;
+
+-- 3. The inverse requirements. TILE also leaves out district tiles; DISTRICT, the subject set of the district modifiers, is a snowfield under
+-- any district except a World Wonder.
+INSERT INTO Requirements (RequirementId, RequirementType, Inverse) VALUES
+    ('REQ_TSOD_TALRONDE_STASIS_NO_DISTRICT', 'REQUIREMENT_PLOT_HAS_ANY_DISTRICT', 1),
+    ('REQ_TSOD_TALRONDE_STASIS_NOT_WONDER',  'REQUIREMENT_DISTRICT_TYPE_MATCHES', 1);
+INSERT INTO RequirementArguments (RequirementId, Name, Value) VALUES ('REQ_TSOD_TALRONDE_STASIS_NOT_WONDER', 'DistrictType', 'DISTRICT_WONDER');
+INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
+    ('REQSET_TSOD_TALRONDE_STASIS_TILE',     'REQ_TSOD_TALRONDE_STASIS_NO_DISTRICT'),
+    ('REQSET_TSOD_TALRONDE_STASIS_DISTRICT', 'REQ_TSOD_TALRONDE_STASIS_IS_SNOWFIELD'),
+    ('REQSET_TSOD_TALRONDE_STASIS_DISTRICT', 'REQ_TSOD_TALRONDE_STASIS_NOT_WONDER');

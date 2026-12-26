@@ -202,21 +202,27 @@ return {
     { CivilizationType = 'CIVILIZATION_TSOD_TALRONDE', CitizenName = 'LOC_CITIZEN_NAME_TSOD_TALRONDE_015', Female = 0, Modern = 0 },
   },
 } },
-['src/Core/TsoDTL_CivTrait.sql'] = { adler32 = 2127878905, rows = {
+['src/Core/TsoDTL_CivTrait.sql'] = { adler32 = 2108463235, rows = {
   ModifierArguments = {
     { ModifierId = 'TSOD_TALRONDE_STASIS_GROWTH_STOP', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '-220' },
     { ModifierId = 'TSOD_TALRONDE_STASIS_FOOD_PER_POP', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '2' },
     { ModifierId = 'TSOD_TALRONDE_STASIS_SNOW_PRODUCTION', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '1' },
-    { ModifierId = 'TSOD_TALRONDE_STASIS_SNOW_GOLD', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '1' },
+    { ModifierId = 'TSOD_TALRONDE_STASIS_SNOW_GOLD', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '2' },
+    { ModifierId = 'TSOD_TALRONDE_STASIS_DISTRICT_PRODUCTION', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '1' },
+    { ModifierId = 'TSOD_TALRONDE_STASIS_DISTRICT_GOLD', Name = 'Amount', Type = 'ARGTYPE_IDENTITY', Value = '2' },
     { ModifierId = 'TSOD_TALRONDE_STASIS_FOOD_PER_POP', Name = 'YieldType', Type = 'ARGTYPE_IDENTITY', Value = 'YIELD_FOOD' },
     { ModifierId = 'TSOD_TALRONDE_STASIS_SNOW_PRODUCTION', Name = 'YieldType', Type = 'ARGTYPE_IDENTITY', Value = 'YIELD_PRODUCTION' },
     { ModifierId = 'TSOD_TALRONDE_STASIS_SNOW_GOLD', Name = 'YieldType', Type = 'ARGTYPE_IDENTITY', Value = 'YIELD_GOLD' },
+    { ModifierId = 'TSOD_TALRONDE_STASIS_DISTRICT_PRODUCTION', Name = 'YieldType', Type = 'ARGTYPE_IDENTITY', Value = 'YIELD_PRODUCTION' },
+    { ModifierId = 'TSOD_TALRONDE_STASIS_DISTRICT_GOLD', Name = 'YieldType', Type = 'ARGTYPE_IDENTITY', Value = 'YIELD_GOLD' },
   },
   Modifiers = {
     { ModifierId = 'TSOD_TALRONDE_STASIS_GROWTH_STOP', ModifierType = 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_GROWTH', RunOnce = 0, NewOnly = 0, Permanent = 0, Repeatable = 0 },
     { ModifierId = 'TSOD_TALRONDE_STASIS_FOOD_PER_POP', ModifierType = 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_PER_POPULATION', RunOnce = 0, NewOnly = 0, Permanent = 0, Repeatable = 0 },
     { ModifierId = 'TSOD_TALRONDE_STASIS_SNOW_PRODUCTION', ModifierType = 'MODIFIER_PLAYER_ADJUST_PLOT_YIELD', RunOnce = 0, NewOnly = 0, Permanent = 0, Repeatable = 0, SubjectRequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_TILE' },
     { ModifierId = 'TSOD_TALRONDE_STASIS_SNOW_GOLD', ModifierType = 'MODIFIER_PLAYER_ADJUST_PLOT_YIELD', RunOnce = 0, NewOnly = 0, Permanent = 0, Repeatable = 0, SubjectRequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_TILE' },
+    { ModifierId = 'TSOD_TALRONDE_STASIS_DISTRICT_PRODUCTION', ModifierType = 'MODIFIER_PLAYER_DISTRICTS_ADJUST_YIELD_CHANGE', RunOnce = 0, NewOnly = 0, Permanent = 0, Repeatable = 0, SubjectRequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_DISTRICT' },
+    { ModifierId = 'TSOD_TALRONDE_STASIS_DISTRICT_GOLD', ModifierType = 'MODIFIER_PLAYER_DISTRICTS_ADJUST_YIELD_CHANGE', RunOnce = 0, NewOnly = 0, Permanent = 0, Repeatable = 0, SubjectRequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_DISTRICT' },
   },
   RequirementArguments = {
     { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_TERRAIN_SNOW', Name = 'TerrainType', Type = 'ARGTYPE_IDENTITY', Value = 'TERRAIN_SNOW' },
@@ -227,6 +233,7 @@ return {
     { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_IS_NEAR_DISTRICT', Name = 'RequirementSetId', Type = 'ARGTYPE_IDENTITY', Value = 'REQSET_TSOD_TALRONDE_STASIS_NEAR_DISTRICT' },
     { RequirementId = 'REQ_TSOD_TALRONDE_CITY_ECSTATIC', Name = 'PropertyName', Type = 'ARGTYPE_IDENTITY', Value = 'TSOD_TALRONDE_ECSTATIC' },
     { RequirementId = 'REQ_TSOD_TALRONDE_CITY_ECSTATIC', Name = 'PropertyMinimum', Type = 'ARGTYPE_IDENTITY', Value = '1' },
+    { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NOT_WONDER', Name = 'DistrictType', Type = 'ARGTYPE_IDENTITY', Value = 'DISTRICT_WONDER' },
   },
   RequirementSetRequirements = {
     { RequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_SNOWFIELD', RequirementId = 'REQ_TSOD_TALRONDE_STASIS_TERRAIN_SNOW' },
@@ -236,11 +243,15 @@ return {
     { RequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_TILE', RequirementId = 'REQ_TSOD_TALRONDE_STASIS_IS_SNOWFIELD' },
     { RequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_TILE', RequirementId = 'REQ_TSOD_TALRONDE_STASIS_IS_NEAR_DISTRICT' },
     { RequirementSetId = 'REQSET_TSOD_TALRONDE_CITY_ECSTATIC', RequirementId = 'REQ_TSOD_TALRONDE_CITY_ECSTATIC' },
+    { RequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_TILE', RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NO_DISTRICT' },
+    { RequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_DISTRICT', RequirementId = 'REQ_TSOD_TALRONDE_STASIS_IS_SNOWFIELD' },
+    { RequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_DISTRICT', RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NOT_WONDER' },
   },
   RequirementSets = {
     { RequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_SNOWFIELD', RequirementSetType = 'REQUIREMENTSET_TEST_ANY' },
     { RequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_NEAR_DISTRICT', RequirementSetType = 'REQUIREMENTSET_TEST_ANY' },
     { RequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_TILE', RequirementSetType = 'REQUIREMENTSET_TEST_ALL' },
+    { RequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_DISTRICT', RequirementSetType = 'REQUIREMENTSET_TEST_ALL' },
     { RequirementSetId = 'REQSET_TSOD_TALRONDE_CITY_ECSTATIC', RequirementSetType = 'REQUIREMENTSET_TEST_ALL' },
   },
   Requirements = {
@@ -251,12 +262,16 @@ return {
     { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_IS_SNOWFIELD', RequirementType = 'REQUIREMENT_REQUIREMENTSET_IS_MET', Likeliness = 0, Impact = 0, Inverse = 0, Reverse = 0, Persistent = 0, ProgressWeight = 1, Triggered = 0 },
     { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_IS_NEAR_DISTRICT', RequirementType = 'REQUIREMENT_REQUIREMENTSET_IS_MET', Likeliness = 0, Impact = 0, Inverse = 0, Reverse = 0, Persistent = 0, ProgressWeight = 1, Triggered = 0 },
     { RequirementId = 'REQ_TSOD_TALRONDE_CITY_ECSTATIC', RequirementType = 'REQUIREMENT_PLOT_PROPERTY_MATCHES', Likeliness = 0, Impact = 0, Inverse = 0, Reverse = 0, Persistent = 0, ProgressWeight = 1, Triggered = 0 },
+    { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NO_DISTRICT', RequirementType = 'REQUIREMENT_PLOT_HAS_ANY_DISTRICT', Likeliness = 0, Impact = 0, Inverse = 1, Reverse = 0, Persistent = 0, ProgressWeight = 1, Triggered = 0 },
+    { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NOT_WONDER', RequirementType = 'REQUIREMENT_DISTRICT_TYPE_MATCHES', Likeliness = 0, Impact = 0, Inverse = 1, Reverse = 0, Persistent = 0, ProgressWeight = 1, Triggered = 0 },
   },
   TraitModifiers = {
     { TraitType = 'TRAIT_CIVILIZATION_TSOD_TALRONDE', ModifierId = 'TSOD_TALRONDE_STASIS_GROWTH_STOP' },
     { TraitType = 'TRAIT_CIVILIZATION_TSOD_TALRONDE', ModifierId = 'TSOD_TALRONDE_STASIS_FOOD_PER_POP' },
     { TraitType = 'TRAIT_CIVILIZATION_TSOD_TALRONDE', ModifierId = 'TSOD_TALRONDE_STASIS_SNOW_PRODUCTION' },
     { TraitType = 'TRAIT_CIVILIZATION_TSOD_TALRONDE', ModifierId = 'TSOD_TALRONDE_STASIS_SNOW_GOLD' },
+    { TraitType = 'TRAIT_CIVILIZATION_TSOD_TALRONDE', ModifierId = 'TSOD_TALRONDE_STASIS_DISTRICT_PRODUCTION' },
+    { TraitType = 'TRAIT_CIVILIZATION_TSOD_TALRONDE', ModifierId = 'TSOD_TALRONDE_STASIS_DISTRICT_GOLD' },
   },
 } },
 ['src/Core/TsoDTL_Dragon.sql'] = { adler32 = 3517309404, rows = {

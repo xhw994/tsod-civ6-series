@@ -5,9 +5,9 @@ VALUES
     ('zh_Hans_CN', 'LOC_TRAIT_CIVILIZATION_TSOD_TALRONDE_NAME',        '生命静滞'),
     ('en_US',      'LOC_TRAIT_CIVILIZATION_TSOD_TALRONDE_NAME',        'Life Suspension'),
     ('zh_Hans_CN', 'LOC_TRAIT_CIVILIZATION_TSOD_TALRONDE_DESCRIPTION',
-     '城市没有自然人口增长。每点人口额外提供 +2 [ICON_Food] 食物，已有人口不会因食物不足而减少。[NEWLINE]与区域相邻的雪地和冻土单元格 +1 [ICON_Production] 生产力、+1 [ICON_Gold] 金币。[NEWLINE]首都建成时获得 3 [ICON_Citizen] 人口与 1 枚龙卵：全国每座城市每隔数回合产出 1 枚。“欣喜若狂”城市的溢出 [ICON_Amenities] 宜居度转为额外龙卵孵化进度。[NEWLINE]城市认领或自动分配到龙卵后：该城 +1 [ICON_Citizen] 人口，不受住房限制。'),
+     '城市没有自然人口增长。每点人口额外提供 +2 [ICON_Food] 食物，已有人口不会因食物不足而减少。[NEWLINE]区域所在及相邻的雪地和冻土单元格 +1 [ICON_Production] 生产力、+2 [ICON_Gold] 金币。[NEWLINE]首都建成时获得 3 [ICON_Citizen] 人口与 1 枚龙卵：全国每座城市每隔数回合产出 1 枚。“欣喜若狂”城市的溢出 [ICON_Amenities] 宜居度转为额外龙卵孵化进度。[NEWLINE]城市认领或自动分配到龙卵后：该城 +1 [ICON_Citizen] 人口，不受住房限制。'),
     ('en_US',      'LOC_TRAIT_CIVILIZATION_TSOD_TALRONDE_DESCRIPTION',
-     'Cities do not grow naturally. Each [ICON_Citizen] Citizen provides +2 [ICON_Food] Food, and existing population is never lost to a lack of Food.[NEWLINE]Snow and Tundra tiles adjacent to a district get +1 [ICON_Production] Production and +1 [ICON_Gold] Gold.[NEWLINE]The capital starts with 3 [ICON_Citizen] population and 1 Dragon Egg. Every city produces 1 Dragon Egg every few turns. [ICON_Amenities] Amenities beyond the Ecstatic threshold in a city turn into additional Dragon Egg hatching progress.[NEWLINE]When a city claims a Dragon Egg or is automatically assigned one: +1 [ICON_Citizen] population in that city, ignoring Housing.'),
+     'Cities do not grow naturally. Each [ICON_Citizen] Citizen provides +2 [ICON_Food] Food, and existing population is never lost to a lack of Food.[NEWLINE]Snow and Tundra tiles with or adjacent to a district get +1 [ICON_Production] Production and +2 [ICON_Gold] Gold.[NEWLINE]The capital starts with 3 [ICON_Citizen] population and 1 Dragon Egg. Every city produces 1 Dragon Egg every few turns. [ICON_Amenities] Amenities beyond the Ecstatic threshold in a city turn into additional Dragon Egg hatching progress.[NEWLINE]When a city claims a Dragon Egg or is automatically assigned one: +1 [ICON_Citizen] population in that city, ignoring Housing.'),
 
     -- Suspension Workshop (national egg stock) and the City Panel buttons
     ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_STASIS_NAME',                    '静滞车间'),

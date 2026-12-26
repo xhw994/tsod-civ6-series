@@ -676,3 +676,43 @@ test('other civilizations: nothing is written for a player without the Talronde 
     check_eq(city.pop, 1, 'population untouched')
     check(next(p.props) == nil, 'no player property written')
 end)
+
+test('data: snow and tundra give +1 production and +2 gold next to a district and under one, once per tile', function()
+    local sql = Stub.rows('src/Core/TsoDTL_CivTrait.sql')
+    local function argument(id, name)
+        local row = Stub.find_row(sql.ModifierArguments, { ModifierId = id, Name = name })
+        return row and row.Value
+    end
+    for _, case in ipairs({
+        { kind = 'SNOW', type = 'MODIFIER_PLAYER_ADJUST_PLOT_YIELD', set = 'TILE' },
+        { kind = 'DISTRICT', type = 'MODIFIER_PLAYER_DISTRICTS_ADJUST_YIELD_CHANGE', set = 'DISTRICT' },
+    }) do
+        for yield, amount in pairs({ PRODUCTION = '1', GOLD = '2' }) do
+            local id = 'TSOD_TALRONDE_STASIS_' .. case.kind .. '_' .. yield
+            local row = Stub.find_row(sql.Modifiers, { ModifierId = id }) or {}
+            check_eq(row.ModifierType, case.type, id .. ' type')
+            check_eq(row.SubjectRequirementSetId, 'REQSET_TSOD_TALRONDE_STASIS_' .. case.set, id .. ' subject set')
+            check_eq(argument(id, 'YieldType'), 'YIELD_' .. yield, id .. ' yield')
+            check_eq(argument(id, 'Amount'), amount, id .. ' amount')
+            check(Stub.find_row(sql.TraitModifiers, { TraitType = 'TRAIT_CIVILIZATION_TSOD_TALRONDE', ModifierId = id }) ~= nil, id .. ' is on the trait')
+        end
+    end
+    local function members(set)
+        local out = {}
+        for _, row in ipairs(sql.RequirementSetRequirements) do
+            if row.RequirementSetId == 'REQSET_TSOD_TALRONDE_STASIS_' .. set then table.insert(out, (row.RequirementId:gsub('^REQ_TSOD_TALRONDE_STASIS_', ''))) end
+        end
+        table.sort(out)
+        check(Stub.find_row(sql.RequirementSets, { RequirementSetId = 'REQSET_TSOD_TALRONDE_STASIS_' .. set, RequirementSetType = 'REQUIREMENTSET_TEST_ALL' }) ~= nil, set .. ' tests all')
+        return table.concat(out, ',')
+    end
+    check_eq(members('TILE'), 'IS_NEAR_DISTRICT,IS_SNOWFIELD,NO_DISTRICT', 'plot set: next to a district, holding none')
+    check_eq(members('DISTRICT'), 'IS_SNOWFIELD,NOT_WONDER', 'district set: any district on a snowfield but a World Wonder')
+    for _, want in ipairs({
+        { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NO_DISTRICT', RequirementType = 'REQUIREMENT_PLOT_HAS_ANY_DISTRICT', Inverse = 1 },
+        { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NOT_WONDER', RequirementType = 'REQUIREMENT_DISTRICT_TYPE_MATCHES', Inverse = 1 },
+    }) do
+        check(Stub.find_row(sql.Requirements, want) ~= nil, want.RequirementId .. ' is the inverse ' .. want.RequirementType)
+    end
+    check(Stub.find_row(sql.RequirementArguments, { RequirementId = 'REQ_TSOD_TALRONDE_STASIS_NOT_WONDER', Value = 'DISTRICT_WONDER' }) ~= nil, 'the wonder district')
+end)
