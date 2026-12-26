@@ -65,6 +65,7 @@ metadata:
 | 发售母图和 Git 外的模型母本 | `../../docs/release-sources.md` | — |
 | 各 mod 的美术工具、套件里的对应脚本 | `../../docs/art.md` §3 | `civ6-modding/domains/art/index.md` |
 | 历史时刻、国徽、配色、模型 | `../../docs/art.md` §4–5 | `civ6-modding/domains/art/index.md` |
+| 读对局状态和存档属性，查回合为什么不动 | `../../docs/devbox.md` §4 | `civ6-modding/domains/build/tuner/live-game-script.md` |
 | 构建、部署、日志排错 | `AGENTS.md` | `civ6-modding/domains/build/index.md` |
 | 实测轮次、test-log、桩测试、数据库加载测试 | `../../docs/workflow.md` §4 | `civ6-modding/domains/test/index.md` |
 | 在 Linux 盒子上开发、部署、实测 | `../../docs/devbox.md` | `civ6-modding/domains/test/index.md` |
