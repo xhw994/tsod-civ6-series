@@ -28,7 +28,7 @@ Windows 那边的 SSH 别名 `claw` 指的就是这台盒子。盒子的 `~/Work
 | 记忆 | `~/.claude/projects/<工作目录编码>/memory` | 会话从 `~/Workspace/Civ6 modding` 打开时读到。目录名由本机路径编码，含用户名，不写进仓库。里面的 Windows 路径和操作按本页换算 |
 | 看板 | `gh project item-list 2 --owner xhw994` 和本仓库的 issue | 带 `[Win]` 的是 Windows 的活 |
 
-本仓库是私有的。盒子上拉取和推送要先 `gh auth login`。旧的公开仓库还在，工作区以本仓库为准。
+本仓库是公开的，`vendor/civ6-modding-suite` 子模块是私有的。推送本仓库、拉取和推送子模块都要先 `gh auth login`。旧的独立仓库还在，工作区以本仓库为准。
 
 ## 3. 游戏
 
@@ -52,6 +52,7 @@ Windows 那边的 SSH 别名 `claw` 指的就是这台盒子。盒子的 `~/Work
 | 截图 | `scrot -o <文件>`，整屏 1920×1080，能截到游戏画面 |
 | 看动作 | `ffmpeg -f x11grab -framerate 15 -video_size 1440x900 -i :0+273,120 -t 10 out.mp4` 录游戏窗口，再抽帧拼图；逐张 `scrot` 抓不到动作 |
 | 弹窗 | 开局前把 `UserOptions.txt` 的 `TutorialLevel` 设成 -1 可关掉顾问（测完改回 1）；全图揭示会连出顾问和历史时刻弹窗，只给需要的格子加视野 |
+| 查对局、读存档属性、过一个回合 | 套件 `scripts/check/live_game.py overview` / `props player` / `blockers` / `endturn`。一条命令一次短连接，不用挂 MCP；先后顺序见套件 `domains/build/tuner/live-game-script.md`。整套用例仍走测试 harness |
 | 点击和按键 | `xdotool mousemove <x> <y> click 1`、`xdotool key Escape` |
 | 重建测试分组 | 关游戏后 `python3 devbox_modgroup.py "<上面的 AppData 目录>/Mods.sqlite"`。开局后某个系列领袖的 `PlayerConfigurations[i]` 为空，就是分组里少了那个 mod，重建一次 |
 | 用 Lua 开局时定难度 | 单人局以游戏设置为准：`GameConfiguration.SetValue("GAME_HANDICAP", DB.MakeHash("DIFFICULTY_DEITY"))`；只设 `PlayerConfigurations[0]:SetHandicapTypeID` 会被盖回王子 |
@@ -60,7 +61,7 @@ Windows 那边的 SSH 别名 `claw` 指的就是这台盒子。盒子的 `~/Work
 | 判断游戏在不在跑 | `ps -eo comm \| grep CivilizationVI`（`pgrep -f` 会匹配到自己的命令行） |
 | 挂机被弹窗卡住 | 顾问「确定」880,288；自然奇观、历史时刻的 X 在 1694,143 / 1694,203；外交初见对话只认真鼠标点选项（`xdotool mousemove … mousedown 1 … mouseup 1`）。`Esc` 会打开游戏菜单 |
 | 游戏内读档卡死 | 不要在对局里读档：先 `Events.UserConfirmedClose()` 回主菜单（或重启到主菜单），再用 `QuerySaveGameList` 的 MainMenu 方式读。每回合会自动存档到 `Saves/Single/auto/AutoSave_NNNN.Civ6Save`，可直接当存档用；测完删掉自己产生的 |
-| 玩家城没有生产队列 | 回合被「选择生产项目」挡住，`UserForced` 过不去，自动挂机（AutoplayManager）也会卡死；开局前先给玩家城设好生产 |
+| 玩家城没有生产队列 | 回合被「选择生产项目」挡住，`UserForced` 过不去，自动挂机（AutoplayManager）也会卡死；开局前先给玩家城设好生产。2026-12-25 实测空队列照样过了回合；同一天确认真正挡住回合的是锁住事件队列的弹窗（自然奇观、自然灾害、奇观或项目建成、时代结束、顾问），以前的记录可能是这个原因，没有回头验证。遇到时先跑 `live_game.py blockers`，关掉它标出的弹窗 |
 | 外交初见与尤里卡弹窗卡回合 | 用鼠标点（`mousedown`/`mouseup` 间隔 0.5 秒），不要只发键盘 |
 | 存档没写出来、回合不前进 | 顾问弹窗还开着：`Network.SaveGame` 不报错也不写文件。开局前先按上面把顾问关掉；开着的话先点掉再存，存完 `ls` 核对 |
 | 热座 | 对局不监听调试端口，只能用鼠标和快捷键；政策卡要分多步移动鼠标拖，一步跳到终点不认 |
