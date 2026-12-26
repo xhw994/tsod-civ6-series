@@ -559,6 +559,8 @@ scenario_c() {
     dgp apostle a=0; AP=$(val apostle id)
     pass_turn true
 
+    # an AI visit on screen holds the requests the next checks send through the UI
+    nap 5; close_sessions; clear_popups talk
     local D
     D=$(first_unit PUREBLOOD_DRAGON)
     discipline_checks "${D:-0}" "${W1:-0}" "${R1:-0}" "${V1:-0}"

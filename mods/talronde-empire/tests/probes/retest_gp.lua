@@ -184,6 +184,15 @@ function CMD.vault()
             if count() > 0 then break end
         end
     end
+    -- some maps leave no bare plot around the capital: clear a resource and try there
+    if count() == 0 then
+        local c = capital(P.a)
+        for _, plot in ipairs(landAround(c:GetX(), c:GetY(), 3, function(pl) return pl:GetOwner() == P.a and pl:GetDistrictType() < 0 and pl:GetResourceType() ~= -1 end)) do
+            ResourceBuilder.SetResourceType(plot, -1)
+            pcall(function() c:GetBuildQueue():CreateIncompleteDistrict(row.Index, plot:GetIndex(), 100) end)
+            if count() > 0 then break end
+        end
+    end
     emit("vault", "a", P.a, "vaults", count(), "shares", getp(p, "TSOD_TALRONDE_BRANCH_SHARES"))
     return count() > 0, "no plot took the district"
 end
