@@ -317,14 +317,14 @@ do
     for _, item in ipairs({ "start", "74-start", "74-discipline-offset", "74-discipline-barbarian", "74-discipline-second-holder", "74-discipline-non-holder",
         "74-discipline-removed", "73-stimulant-national", "73-stimulant-preview", "74-conversion-blocked", "74-conversion-blocked-reload", "74-boss-conversion",
         "74-conversion-refund", "74-conversion-restored", "74-conversion-restored-reload", "74-no-free-city",
-        "76-kill-launch", "76-science-stage", "76-map-revealed", "74-moments", "76-moon-multiplier", "76-later-projects", "76-science-victory", "errors-main", "76-spaceport-current",
+        "76-kill-launch", "76-science-stage", "76-map-revealed", "74-scenes", "76-moon-multiplier", "76-later-projects", "76-science-victory", "errors-main", "76-spaceport-current",
         "76-spaceport-other", "errors" }) do
         expectStatus(S, "g5c", item, "PASS")
     end
     local _, other = S.status("g5c", "76-spaceport-other")
     check("g5 the second risk case runs the second completion step", other and other:find("Spaceport step 2 in city", 1, true) ~= nil, other)
     local shots = read(S.state .. ".shots")
-    for _, name in ipairs({ "g5a%-intel", "g5b%-techtree", "g5b%-civics", "g5b%-culture", "g5c%-panel%-enhancer", "g5c%-rankings", "g5c%-timeline", "g5c%-victory" }) do
+    for _, name in ipairs({ "g5a%-intel", "g5b%-techtree", "g5b%-civics", "g5b%-culture", "g5c%-panel%-enhancer", "g5c%-rankings", "g5c%-victory" }) do
         check("g5 screenshot " .. name, shots:find(name) ~= nil)
     end
     check("g5 nothing tried to reach the real client or Steam", read(S.state .. ".trip") == "", read(S.state .. ".trip"))

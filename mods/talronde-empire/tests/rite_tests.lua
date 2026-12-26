@@ -11,7 +11,7 @@ local ANDAR, ENYA = 'LEADER_TSOD_TALRONDE_ANDAR', 'LEADER_TSOD_TALRONDE_ENYA'
 local GUARDIAN, ABERRATION = 'UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN', 'UNIT_TSOD_TALRONDE_ELEMENTAL_ABERRATION'
 local BOSS = { 'UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1', 'UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2', 'UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3' }
 local PROJECT, OTHER_PROJECT = 'PROJECT_TSOD_TALRONDE_COMING_OF_AGE', 'PROJECT_MANHATTAN_PROJECT'
-local MOMENT = { START = 'BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START', END = 'BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END' }
+local SCENE = { START = 'TSOD_TALRONDE_RITE_START', END = 'TSOD_TALRONDE_RITE_END' }
 local AB = { ORDEAL = 'ABILITY_TSOD_TALRONDE_ORDEAL', WARD = 'ABILITY_TSOD_TALRONDE_ORDEAL_WARD', OFFSET = 'ABILITY_TSOD_TALRONDE_DISCIPLINE_OFFSET' }
 local APOSTLE, MISSIONARY, CONVERSION = 'UNIT_APOSTLE', 'UNIT_MISSIONARY', 'PROMOTION_HEATHEN_CONVERSION'
 local ERA_STEPS = { 'CLASSICAL', 'MEDIEVAL', 'RENAISSANCE', 'INDUSTRIAL', 'MODERN', 'INFORMATION' }
@@ -19,12 +19,12 @@ local ERA_NAMES = { 'ERA_ANCIENT', 'ERA_CLASSICAL', 'ERA_MEDIEVAL', 'ERA_RENAISS
 local K = {
     STATE = 'TSOD_TALRONDE_RITE_STATE', WAVE = 'TSOD_TALRONDE_RITE_WAVE', BOSS = 'TSOD_TALRONDE_RITE_BOSS', SACRIFICE = 'TSOD_TALRONDE_RITE_SACRIFICE',
     EGGS = 'TSOD_TALRONDE_EGGS', DRAGONS = 'TSOD_TALRONDE_DRAGON_COUNT', PHASE = 'TSOD_TALRONDE_RITE_PHASE', WAVE_TURN = 'TSOD_TALRONDE_RITE_WAVE_TURN',
-    UNITS = 'TSOD_TALRONDE_RITE_UNITS', AWAKENED = 'TSOD_TALRONDE_RITE_AWAKENED', MOMENT_START = 'TSOD_TALRONDE_RITE_MOMENT_START',
-    MOMENT_END = 'TSOD_TALRONDE_RITE_MOMENT_END', UNIT_RITE = 'TSOD_TALRONDE_RITE_UNIT', FACTION = 'TSOD_TALRONDE_RITE_FACTION',
+    UNITS = 'TSOD_TALRONDE_RITE_UNITS', AWAKENED = 'TSOD_TALRONDE_RITE_AWAKENED', SCORE_START = 'TSOD_TALRONDE_RITE_MOMENT_START',
+    SCORE_END = 'TSOD_TALRONDE_RITE_MOMENT_END', UNIT_RITE = 'TSOD_TALRONDE_RITE_UNIT', FACTION = 'TSOD_TALRONDE_RITE_FACTION',
     NOTICE_END = 'TSOD_TALRONDE_RITE_NOTICE_END', UNIT_WARD = 'TSOD_TALRONDE_RITE_WARD', UNIT_REFUND = 'TSOD_TALRONDE_RITE_REFUND_TURN',
 }
 local HUMAN, AI, ENYA_ID, FOREIGN, BARB, FREE = 0, 1, 2, 3, 62, 63
-local PROJECT_INDEX, START_INDEX, END_INDEX = 1, 0, 1
+local PROJECT_INDEX = 1
 local MONSTER_TYPES = { [GUARDIAN] = true, [ABERRATION] = true, [BOSS[1]] = true, [BOSS[2]] = true, [BOSS[3]] = true }
 
 local function read(relpath)
@@ -68,22 +68,6 @@ end
 
 local function add_city(W, player, id, x, y)
     local city = W.city(player, id, x, y)
-    city.buildings = {}
-    function city:GetBuildings()
-        return {
-            HasBuilding = function(_, index) return city.buildings[index] == true end,
-            RemoveBuilding = function(_, index) city.buildings[index] = nil; table.insert(W.moments, 'remove:' .. index) end,
-        }
-    end
-    function city:GetBuildQueue()
-        return {
-            CreateBuilding = function(_, index)
-                if W.momentFail then error('no building') end
-                city.buildings[index] = true
-                table.insert(W.moments, 'create:' .. index)
-            end,
-        }
-    end
     return city
 end
 
@@ -117,7 +101,7 @@ local function world(opts)
     opts = opts or {}
     local W = Stub.reset({ turn = 10 })
     print = function(...) if os.getenv('RITE_TEST_LOG') then real_print(...) end end
-    W.gameEra, W.nextUnit, W.notes, W.moments, W.blocked = opts.gameEra or 3, 100, {}, {}, {}
+    W.gameEra, W.nextUnit, W.notes, W.scenes, W.scores, W.blocked = opts.gameEra or 3, 100, {}, {}, {}, {}
     W.killedByEngine = 0
     local eras = {}
     for _, name in ipairs(ERA_NAMES) do table.insert(eras, { EraType = name }) end
@@ -131,14 +115,25 @@ local function world(opts)
     GameInfo.Units = Stub.info_table(units, 'UnitType')
     GameInfo.UnitPromotions = Stub.info_table({ { UnitPromotionType = CONVERSION, PromotionClass = 'PROMOTION_CLASS_APOSTLE' } }, 'UnitPromotionType')
     GameInfo.Projects = Stub.info_table({ { ProjectType = 'PROJECT_FIRST' }, { ProjectType = PROJECT }, { ProjectType = OTHER_PROJECT } }, 'ProjectType')
-    GameInfo.Buildings = Stub.info_table({ { BuildingType = MOMENT.START }, { BuildingType = MOMENT.END } }, 'BuildingType')
     GameInfo.Technologies = Stub.info_table({ { TechnologyType = 'TECH_INDUSTRIALIZATION' } }, 'TechnologyType')
     GameInfo.RequirementArguments = Stub.info_table({
         { RequirementId = 'REQ_TSOD_TALRONDE_COMING_OF_AGE_TECH', Name = 'TechnologyType', Value = 'TECH_INDUSTRIALIZATION' },
     })
     GameInfo.GameSpeeds = Stub.info_table({ { GameSpeedType = 'GAMESPEED_STANDARD', CostMultiplier = opts.speed or 100 } }, 'GameSpeedType')
     GameConfiguration = { GetGameSpeedType = function() return 0 end }
-    Game.GetEras = function() return { GetCurrentEra = function() return W.gameEra end } end
+    Game.GetEras = function()
+        return {
+            GetCurrentEra = function() return W.gameEra end,
+            ChangePlayerEraScore = function(_, pid, amount)
+                if W.scoreFails then error('no era score') end
+                table.insert(W.scores, { pid = pid, amount = amount })
+            end,
+        }
+    end
+    ReportingEvents = { Send = function(name, data)
+        if W.sceneFails then error('no popup') end
+        table.insert(W.scenes, { name = name, pid = data.ForPlayer, key = data.EventKey })
+    end }
     NotificationTypes = { USER_DEFINED_8 = 108, USER_DEFINED_9 = 109 }
     NotificationManager = {
         SendNotification = function(pid, ntype, message, summary, x, y) table.insert(W.notes, { pid = pid, type = ntype, message = message, summary = summary, x = x, y = y }) end,
@@ -297,7 +292,7 @@ end
 
 -- ---------------------------------------------------------------- Start
 
-test('start: the sacrifice is the stock, the state is written, the first wave and the start moment follow, the human is notified once', function()
+test('start: the sacrifice is the stock, the state is written, the first wave, the era score and the scene follow, the human is notified once', function()
     local W = world()
     local p = start(W, 7)
     check_eq(p.props[K.SACRIFICE], 7, 'the sacrifice is the stock')
@@ -305,8 +300,11 @@ test('start: the sacrifice is the stock, the state is written, the first wave an
     check_eq(p.props[K.STATE], 1, 'the blackout state')
     check_eq(p.props[K.WAVE], 1, 'the first wave counted')
     check_eq(#monsters(W), 2, 'WAVE_SIZE monsters stand')
-    check_eq(W.moments[1] .. ' ' .. W.moments[2], 'create:' .. START_INDEX .. ' remove:' .. START_INDEX, 'the start carrier is created and removed')
-    check_eq(p.props[K.MOMENT_START], 1, 'the moment is marked')
+    check_eq(#W.scores, 1, 'era score is given once')
+    check_eq(W.scores[1].pid .. ' ' .. W.scores[1].amount, HUMAN .. ' 4', 'the amount of a first unique building')
+    check_eq(p.props[K.SCORE_START], 1, 'the era score is marked')
+    check_eq(#W.scenes, 1, 'one scene')
+    check_eq(W.scenes[1].name .. ' ' .. W.scenes[1].pid .. ' ' .. W.scenes[1].key, 'EVENT_POPUP_REQUEST ' .. HUMAN .. ' ' .. SCENE.START, 'the start scene for the player')
     check_eq(#W.notes, 1, 'one notification')
     check_eq(W.notes[1].type, NotificationTypes.USER_DEFINED_8, 'slot 8')
     check_eq(W.notes[1].message, 'LOC_TSOD_TALRONDE_RITE_START_MESSAGE', 'start message tag')
@@ -587,17 +585,18 @@ local function attached_set(player)
     return set
 end
 
-test('end: the last phase lifts the blackout, records the end moment, notifies slot 9 and attaches the reward once', function()
+test('end: the last phase lifts the blackout, gives the era score, notifies slot 9, shows the scene and attaches the reward once', function()
     local W, p = finish(nil, 13)
     check_eq(p.props[K.STATE], 2, 'state 2')
-    check_eq(p.props[K.MOMENT_END], 1, 'end moment marked')
-    local created = 0
-    for _, entry in ipairs(W.moments) do if entry == 'create:' .. END_INDEX then created = created + 1 end end
-    check_eq(created, 1, 'the end carrier created once')
+    check_eq(p.props[K.SCORE_END], 1, 'the era score of the end is marked')
+    check_eq(#W.scores, 2, 'era score at the start and at the end')
+    check_eq(#W.scenes, 1, 'only the start scene so far')
     check_eq(#W.notes, 1, 'only the start notification so far: the end one waits for the next turn start')
     check_eq(p.props[K.NOTICE_END], 1, 'the end notification is queued')
     next_turn(W)
     check_eq(#W.notes, 2, 'start and end notifications')
+    check_eq(#W.scenes, 2, 'start and end scenes')
+    check_eq(W.scenes[2].key, SCENE.END, 'the end scene')
     check_eq(W.notes[2].type, NotificationTypes.USER_DEFINED_9, 'slot 9')
     check_eq(W.notes[2].message, 'LOC_TSOD_TALRONDE_RITE_END_MESSAGE', 'end message tag')
     check_eq(W.notes[2].summary, 'LOC_TSOD_TALRONDE_RITE_END_SUMMARY', 'end summary tag')
@@ -797,21 +796,27 @@ test('end: a failing attach is logged, the guard stays written and the ceremony 
     check_eq(#p.attached, 0, 'nothing attached')
 end)
 
-test('end: a failed moment is retried at the next turn start and recorded once', function()
+test('end: a failed era score is retried at the next turn start and given once', function()
     local W = world()
-    W.momentFail = true
+    W.scoreFails = true
     local p = start(W, 0)
-    check_eq(p.props[K.MOMENT_START], nil, 'the start moment failed')
-    W.momentFail = false
+    check_eq(p.props[K.SCORE_START], nil, 'the era score failed')
+    W.scoreFails = false
     next_turn(W)
-    check_eq(p.props[K.MOMENT_START], 1, 'the next turn start records it')
-    local created = 0
-    for _, entry in ipairs(W.moments) do if entry == 'create:' .. START_INDEX then created = created + 1 end end
-    check_eq(created, 1, 'created once')
+    check_eq(p.props[K.SCORE_START], 1, 'the next turn start gives it')
+    check_eq(#W.scores, 1, 'given once')
     next_turn(W)
-    created = 0
-    for _, entry in ipairs(W.moments) do if entry == 'create:' .. START_INDEX then created = created + 1 end end
-    check_eq(created, 1, 'and not again')
+    check_eq(#W.scores, 1, 'and not again')
+end)
+
+test('start: a popup that raises does not stop the ceremony', function()
+    local W = world()
+    W.sceneFails = true
+    local p = start(W, 2)
+    check_eq(#W.scenes, 0, 'no scene')
+    check_eq(p.props[K.STATE], 1, 'the ceremony runs')
+    check_eq(p.props[K.WAVE], 1, 'the first wave came')
+    check_eq(#W.notes, 1, 'the notification is there')
 end)
 
 -- ---------------------------------------------------------------- Freeze and load
@@ -837,13 +842,14 @@ test('load: reloading the script and the load event repeat nothing during the bl
     local W = world()
     local p = start(W, 4)
     next_turn(W); next_turn(W)
-    local count, wave, moments, notes = #monsters(W), p.props[K.WAVE], #W.moments, #W.notes
+    local count, wave, scores, scenes, notes = #monsters(W), p.props[K.WAVE], #W.scores, #W.scenes, #W.notes
     W.load()
     W.fire('Events.LoadScreenClose')
     W.fire('GameEvents.PlayerTurnStarted', HUMAN)
     check_eq(#monsters(W), count, 'no new monster')
     check_eq(p.props[K.WAVE], wave, 'no new wave')
-    check_eq(#W.moments, moments, 'no new moment call')
+    check_eq(#W.scores, scores, 'no new era score')
+    check_eq(#W.scenes, scenes, 'no new scene')
     check_eq(#W.notes, notes, 'no new notification')
     check_eq(p.props[K.SACRIFICE], 4, 'the sacrifice is kept')
 end)
@@ -861,15 +867,16 @@ test('load: a reload keeps the Boss, does not spawn a second one and still track
     check(standing_boss(W) ~= nil and standing_boss(W).typeName == BOSS[2], 'the reloaded script advances the phase')
 end)
 
-test('load: a reload after the end attaches no second reward and records no second moment', function()
+test('load: a reload after the end attaches no second reward, era score or scene', function()
     local W, p = finish(nil, 10)
     next_turn(W)
-    local attached, moments, notes = #p.attached, #W.moments, #W.notes
+    local attached, scores, scenes, notes = #p.attached, #W.scores, #W.scenes, #W.notes
     W.load()
     W.fire('Events.LoadScreenClose')
     next_turn(W)
     check_eq(#p.attached, attached, 'no second reward')
-    check_eq(#W.moments, moments, 'no second moment')
+    check_eq(#W.scores, scores, 'no second era score')
+    check_eq(#W.scenes, scenes, 'no second scene')
     check_eq(#W.notes, notes, 'no second notification')
 end)
 
@@ -1255,12 +1262,13 @@ test('AI: it starts when it knows the tech and has D_min dragons, not with fewer
     check_eq(none.players[AI].props[K.STATE] or 0, 0, 'no tech, no start')
 end)
 
-test('AI: starting sends no notification and still records the start moment', function()
+test('AI: starting sends no notification and no scene and still gives the era score', function()
     local W, ai = ai_world()
     W.fire('GameEvents.PlayerTurnStarted', AI)
     check_eq(ai.props[K.STATE], 1, 'the AI started')
     check_eq(#W.notes, 0, 'no notification for an AI')
-    check_eq(ai.props[K.MOMENT_START], 1, 'the start moment is recorded')
+    check_eq(#W.scenes, 0, 'no scene for an AI')
+    check_eq(#W.scores == 1 and W.scores[1].pid, AI, 'the AI gets the era score')
 end)
 
 test('AI: the stock threshold counts, a human and Enya never auto-start', function()
@@ -1296,7 +1304,7 @@ test('data: every name the script uses is defined in the SQL and every notificat
     for name, column in pairs({ Types = 'Type', Tags = 'Tag', Requirements = 'RequirementId', RequirementArguments = 'Value', RequirementSets = 'RequirementSetId', Modifiers = 'ModifierId' }) do
         for _, row in ipairs(rows[name]) do defined[row[column]] = true end
     end
-    local names = { PROJECT, MOMENT.START, MOMENT.END, AB.ORDEAL, AB.WARD, AB.OFFSET, GUARDIAN, ABERRATION, BOSS[1], BOSS[2], BOSS[3],
+    local names = { PROJECT, AB.ORDEAL, AB.WARD, AB.OFFSET, GUARDIAN, ABERRATION, BOSS[1], BOSS[2], BOSS[3],
         'REQ_TSOD_TALRONDE_COMING_OF_AGE_TECH', 'CLASS_TSOD_TALRONDE_ORDEAL', 'MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT',
         'REQSET_TSOD_TALRONDE_NOT_ENYA', 'TSOD_TALRONDE_COMING_OF_AGE_ALLOW', 'LEADER_TSOD_TALRONDE_ENYA' }
     for _, step in ipairs(ERA_STEPS) do table.insert(names, 'ABILITY_TSOD_TALRONDE_ORDEAL_ERA_' .. step) end
@@ -1312,6 +1320,21 @@ test('data: every name the script uses is defined in the SQL and every notificat
 end)
 
 local function has_row(list, want, what) check(Stub.find_row(list, want) ~= nil, what) end
+
+test('data: both scenes have a popup row with texts and a packed picture, and no building or trait of the civilization carries them', function()
+    local rows, text, xlp = Stub.rows('src/Core/TsoDTL_Rite.sql'), read('src/Texts/TsoDTL_Text_Rite.sql'), read('src/XLPs/TsoDTL_Moments.xlp')
+    for _, key in pairs(SCENE) do
+        local row = Stub.find_row(rows.EventPopupData, { Type = key })
+        check(row ~= nil, key .. ' has a row')
+        for _, column in ipairs({ 'Title', 'Description', 'Effects' }) do
+            local _, count = text:gsub("'" .. row[column] .. "'", '')
+            check_eq(count, 2, key .. ' ' .. column .. ' in both languages')
+        end
+        check(xlp:find('"' .. row.ForegroundImage .. '"', 1, true) ~= nil, row.ForegroundImage .. ' is packed')
+    end
+    -- The loading screen lists every building whose trait belongs to the civilization.
+    for _, name in ipairs({ 'Buildings', 'Traits', 'CivilizationTraits' }) do check(next(rows[name]) == nil, 'no ' .. name .. ' row') end
+end)
 
 test('data: the Discipline offset sits on the policy holder: the policy grants combat units the official amount negated against barbarian Ordeal units', function()
     local rows, sql = Stub.rows('src/Core/TsoDTL_Rite.sql'), read('src/Core/TsoDTL_Rite.sql'):gsub('%s+', ' ')

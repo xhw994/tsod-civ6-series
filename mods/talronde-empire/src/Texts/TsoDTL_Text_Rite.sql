@@ -1,4 +1,4 @@
--- Coming-of-Age Ceremony text: the project, the monsters and Boss phases, the Ordeal abilities, the two historic-moment carriers and the two notifications.
+-- Coming-of-Age Ceremony text: the project, the monsters and Boss phases, the Ordeal abilities, the two scenes and the two notifications.
 -- Moment and notification wording is docs/dialogue-draft.md sections 5 and 6 (start: Authorization Command; end: Parting Words).
 
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
@@ -63,33 +63,23 @@ VALUES
     ('zh_Hans_CN', 'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_WARD_DESCRIPTION',   '紧邻成年礼的怪群或错乱之龙化身时，不能施展异教徒转化。'),
     ('en_US',      'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_WARD_DESCRIPTION',   'Cannot use Heathen Conversion while beside a monster or an Avatar of the Dragon of Chaos from the Coming-of-Age Ceremony.'),
 
-    -- Start moment carrier: Authorization Command
-    ('zh_Hans_CN', 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_NAME',        '授权指令'),
-    ('en_US',      'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_NAME',        'Authorization Command'),
-    ('zh_Hans_CN', 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_DESCRIPTION',
-     '龙神的视线投向洛伦的一瞬间，议长安达尔下达授权指令，欧米伽获得自由，成年礼开始。'),
-    ('en_US',      'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_DESCRIPTION',
-     'In the instant the Dragon God''s gaze turned toward Loren, Speaker Andar gave the authorization command, Omega was set free, and the Coming-of-Age Ceremony began.'),
-    ('zh_Hans_CN', 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_QUOTE',
+    -- The scenes at the start and the end (EventPopupData; their titles are the notification titles below)
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_RITE_START_POPUP',
      '一百多万年来，塔尔隆德第一次完全消失在龙神的视线中。心灵王座大厅里，议长安达尔下达了授权指令：成年礼。'),
-    ('en_US',      'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_QUOTE',
+    ('en_US',      'LOC_TSOD_TALRONDE_RITE_START_POPUP',
      'For the first time in over one million years, Talronde completely vanished from the Dragon God''s sight. In the hall of the Throne of the Mind, Speaker Andar gave the authorization command: Coming-of-age ceremony.'),
-    ('zh_Hans_CN', 'LOC_TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_NAME', '成年礼历史时刻：授权指令'),
-    ('en_US',      'LOC_TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_NAME', 'Coming-of-Age moment: Authorization Command'),
-
-    -- End moment carrier: Parting Words
-    ('zh_Hans_CN', 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_NAME',          '临别叮嘱'),
-    ('en_US',      'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_NAME',          'Parting Words'),
-    ('zh_Hans_CN', 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_DESCRIPTION',
-     '“从今往后……你们就要自己走了。”[NEWLINE]“是，吾主。”'),
-    ('en_US',      'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_DESCRIPTION',
-     '"From this day forth... you must walk on your own."[NEWLINE]"Yes, my Lord."'),
-    ('zh_Hans_CN', 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_QUOTE',
-     '赫拉戈尔紧绷着的面孔又慢慢放松下来，他默默地注视着那团漂浮在宇宙中的残骸，看着它深处的光芒逐渐熄灭。[NEWLINE]一个模模糊糊的、分不清是现实还是虚幻的声音突然在他意识深处响起：“从今往后……你们就要自己走了。”[NEWLINE]“是，吾主。”[NEWLINE]“外面的世界很危险，保护好自己。”[NEWLINE]“是，吾主。”[NEWLINE]“不要忘了偶尔回头看看……”[NEWLINE]“是，吾主。”[NEWLINE]“……”[NEWLINE]“是，吾主。”'),
-    ('en_US',      'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_QUOTE',
-     'Heragor’s taut expression slowly relaxed. He watched in silence as that cluster of wreckage drifted in the universe, watched as the light deep within it gradually went out.[NEWLINE]A vague voice—one he could not tell was real or imagined—suddenly sounded in the depths of his consciousness: "From this day forth... you must walk on your own."[NEWLINE]"Yes, my Lord."[NEWLINE]"The world beyond is dangerous. Guard yourselves well."[NEWLINE]"Yes, my Lord."[NEWLINE]"Do not forget to glance back, every now and then..."[NEWLINE]"Yes, my Lord."[NEWLINE]"..."[NEWLINE]"Yes, my Lord."'),
-    ('zh_Hans_CN', 'LOC_TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_NAME', '成年礼历史时刻：临别叮嘱'),
-    ('en_US',      'LOC_TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_NAME', 'Coming-of-Age moment: Parting Words'),
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_RITE_START_POPUP_EFFECTS',
+     '灯火熄灭，海外分部收益、龙卵孵化与溢出加成暂停。[NEWLINE]时代得分+4。'),
+    ('en_US',      'LOC_TSOD_TALRONDE_RITE_START_POPUP_EFFECTS',
+     'The lights go out; overseas branch income, Dragon Egg incubation and the overflow bonus are suspended.[NEWLINE]+4 Era Score.'),
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_RITE_END_POPUP',
+     '“从今往后……你们就要自己走了。”[NEWLINE]“是，吾主。”[NEWLINE]“外面的世界很危险，保护好自己。”[NEWLINE]“是，吾主。”[NEWLINE]“不要忘了偶尔回头看看……”[NEWLINE]“是，吾主。”[NEWLINE]“……”[NEWLINE]“是，吾主。”'),
+    ('en_US',      'LOC_TSOD_TALRONDE_RITE_END_POPUP',
+     '"From this day forth... you must walk on your own."[NEWLINE]"Yes, my Lord."[NEWLINE]"The world beyond is dangerous. Guard yourselves well."[NEWLINE]"Yes, my Lord."[NEWLINE]"Do not forget to glance back, every now and then..."[NEWLINE]"Yes, my Lord."[NEWLINE]"..."[NEWLINE]"Yes, my Lord."'),
+    ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_RITE_END_POPUP_EFFECTS',
+     '暂停的收益恢复，成年礼的回报永久生效。[NEWLINE]时代得分+4。'),
+    ('en_US',      'LOC_TSOD_TALRONDE_RITE_END_POPUP_EFFECTS',
+     'Suspended income resumes and the ceremony''s rewards take effect permanently.[NEWLINE]+4 Era Score.'),
 
     -- Notifications (USER_DEFINED_8 on start, USER_DEFINED_9 on completion; MESSAGE is the title, SUMMARY the body)
     ('zh_Hans_CN', 'LOC_TSOD_TALRONDE_RITE_START_MESSAGE', '授权指令'),

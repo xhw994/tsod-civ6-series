@@ -20,7 +20,7 @@ return function(E, K)
     local function W() return K.world() end
     local function g5()
         local w = W()
-        w.g5 = w.g5 or { terrain = {}, relic = {}, advanced = {}, moments = {}, points = 0, lasers = 0, plots = {} }
+        w.g5 = w.g5 or { terrain = {}, relic = {}, advanced = {}, points = 0, lasers = 0, plots = {} }
         return w.g5
     end
     local function leader(pid) return W().players[pid].leader end
@@ -28,7 +28,6 @@ return function(E, K)
         if not K.isTalronde(pid) then return false end
         return CFG.g5EnyaCeremony or not leader(pid):find("ENYA", 1, true)
     end
-    local function moment(kind) g5().moments[#g5().moments + 1] = { kind = kind, turn = W().turn } end
     local function key(x, y) return x .. "," .. y end
     local function plotProps(x, y)
         g5().plots[key(x, y)] = g5().plots[key(x, y)] or {}
@@ -99,7 +98,6 @@ return function(E, K)
     E.GameInfo.Terrains = table_({ { TerrainType = "TERRAIN_GRASS" }, { TerrainType = "TERRAIN_SNOW" } }, "TerrainType", 8100)
     E.GameInfo.Policies = table_({ { PolicyType = "POLICY_DISCIPLINE" } }, "PolicyType", 8200)
     E.GameInfo.GovernmentSlots = table_({ { GovernmentSlotType = "SLOT_MILITARY" } }, "GovernmentSlotType", 8300)
-    E.GameInfo.Moments = table_({ { MomentType = "MOMENT_BUILDING_CONSTRUCTED_FIRST_UNIQUE" } }, "MomentType", 8400)
     E.GameInfo.UnitOperations = table_({ { OperationType = "UNITOPERATION_CONVERT_BARBARIANS" } }, "OperationType", 8500)
     E.GameInfo.GreatWorks = table_({ { GreatWorkType = "GREATWORK_RELIC_1", GreatWorkObjectType = "GREATWORKOBJECT_RELIC" } }, "GreatWorkType", 8600)
     E.GameInfo.Building_GreatWorks = table_({ { BuildingType = "BUILDING_PALACE" } }, "BuildingType", 8700)
@@ -224,7 +222,6 @@ return function(E, K)
                     local eggs = K.prop(c.owner, "EGGS") or 0
                     riteStart(q)
                     if (K.prop(c.owner, "RITE_STATE") or 0) == 1 then
-                        moment("start")
                         K.setp(c.owner, "HERAGOR_SPACE", math.min(20, eggs))
                     end
                 elseif c.current then
@@ -523,16 +520,6 @@ return function(E, K)
         return { GetTimeline = function() return { { Individual = 11 }, { Individual = 12 }, { Individual = 13 } } end,
             GetPatronizeCost = function(_, pid, individual) return 100 * individual - (CFG.g5Patronage and pid == 0 and 50 or 0) end }
     end
-    E.Game.GetHistoryManager = function()
-        return { GetAllMomentsData = function()
-            local out = {}
-            for _, m in ipairs(g5().moments) do
-                local tag = "LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_" .. (m.kind == "start" and "START" or "END") .. "_NAME"
-                out[#out + 1] = { Type = 0, InstanceDescription = "built " .. K.lookup(tag), Turn = m.turn, EraScore = 4 }
-            end
-            return out
-        end }
-    end
     E.AutoplayManager = { SetTurns = function(n) g5().autoplay = n end, SetReturnAsPlayer = function() end, SetObserveAsPlayer = function() end,
         SetActive = function()
             for _ = 1, g5().autoplay or 0 do
@@ -544,7 +531,6 @@ return function(E, K)
 
     -- ---------------------------------------------------------------- the launch of the ceremony's end
     G5_RITE_END = function(pid)
-        moment("end")
         if not leader(pid):find("HERAGOR", 1, true) then return end
         local c = K.cityOf(pid)
         local function say(text) K.mod("Heragor", "player " .. pid .. " " .. text) end

@@ -275,6 +275,7 @@ local function deliverEnd(pid)
     if prop(pid, "RITE_NOTICE_END") ~= 1 or CFG.noEndNotice then return end
     setp(pid, "RITE_NOTICE_END", 0)
     addNote(pid, 9, lookup("LOC_TSOD_TALRONDE_RITE_END_MESSAGE"), "LOC_TSOD_TALRONDE_RITE_END_MESSAGE", lookup("LOC_TSOD_TALRONDE_RITE_END_SUMMARY"))
+    mod("Rite", "scene TSOD_TALRONDE_RITE_END requested for player " .. pid)
 end
 local function advance(pid)
     if prop(pid, "RITE_STATE") ~= 1 then return end
@@ -505,6 +506,7 @@ local function buildEnv(state)
                     setp(c.owner, "EGGS", 0)
                     mod("Rite", "player " .. c.owner .. " starts the ceremony, sacrificed " .. eggs .. " eggs, monsters belong to player 63 (BARBARIAN)")
                     addNote(c.owner, 8, "start", "LOC_TSOD_TALRONDE_RITE_START_MESSAGE")
+                    mod("Rite", "scene TSOD_TALRONDE_RITE_START requested for player " .. c.owner)
                     spawnWave(c.owner)
                 end
             end

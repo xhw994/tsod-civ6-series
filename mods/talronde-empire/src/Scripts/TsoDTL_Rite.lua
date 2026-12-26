@@ -16,8 +16,7 @@ local BOSS_TYPES = { 'UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1', 'UNIT_TSOD_TALRONDE
 local ABILITY_ORDEAL = 'ABILITY_TSOD_TALRONDE_ORDEAL'
 local ABILITY_WARD = 'ABILITY_TSOD_TALRONDE_ORDEAL_WARD'
 local ERA_ABILITY_PREFIX = 'ABILITY_TSOD_TALRONDE_ORDEAL_ERA_'
-local MOMENT_START = 'BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START'
-local MOMENT_END = 'BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END'
+local SCENE_START, SCENE_END = 'TSOD_TALRONDE_RITE_START', 'TSOD_TALRONDE_RITE_END'
 local AWAKENING_PREFIX = 'TSOD_TALRONDE_AWAKENING_'
 local AWAKENING_YIELDS = { 'PRODUCTION', 'SCIENCE' }
 local AWAKENING_BITS = { 1, 2, 4, 8, 16, 32, 64 }
@@ -42,6 +41,7 @@ local BOSS_PHASES = 2                -- Boss phases, one unit type each (at most
 local BOSS_HEAL = 10                 -- health the Boss recovers each turn
 local SACRIFICE_YIELD_PER_EGG_PCT = 100   -- SACRIFICE_YIELD_PER_EGG 1.0, in hundredths: reward percent for each sacrificed egg
 local SACRIFICE_CAP = 50             -- reward percent ceiling
+local ERA_SCORE = 4                  -- era score at the start and again at the end, the amount of an official first-unique-building moment (the popup texts name it)
 -- An AI Talronde starts the ceremony when both thresholds hold (D14 default). AI_MIN_EGGS equals AI_RESERVE_EGGS in Scripts/TsoDTL_Eggs.lua,
 -- the stock an AI's auto-claim leaves unclaimed until the ceremony starts; a larger value could never hold.
 local AI_MIN_EGGS = 3
@@ -60,8 +60,8 @@ local KEY_WAVE_TURN = 'TSOD_TALRONDE_RITE_WAVE_TURN'           -- player: turn o
 local KEY_UNITS = 'TSOD_TALRONDE_RITE_UNITS'                   -- player: ids of the wave monsters, comma separated
 local KEY_TURN_DONE = 'TSOD_TALRONDE_RITE_TURN'                -- player: turn of the last turn step
 local KEY_AWAKENED = 'TSOD_TALRONDE_RITE_AWAKENED'             -- player: reward percent once attached, nil before
-local KEY_MOMENT_START = 'TSOD_TALRONDE_RITE_MOMENT_START'     -- player: 1 once the start moment was recorded
-local KEY_MOMENT_END = 'TSOD_TALRONDE_RITE_MOMENT_END'         -- player: 1 once the end moment was recorded
+local KEY_SCORE_START = 'TSOD_TALRONDE_RITE_MOMENT_START'      -- player: 1 once the era score of the start was given
+local KEY_SCORE_END = 'TSOD_TALRONDE_RITE_MOMENT_END'          -- player: 1 once the era score of the end was given
 local KEY_NOTICE_END = 'TSOD_TALRONDE_RITE_NOTICE_END'         -- player: 1 until the end notification is sent at a turn start
 local KEY_UNIT_RITE = 'TSOD_TALRONDE_RITE_UNIT'                -- unit: the Talronde player whose ceremony it belongs to
 local KEY_UNIT_WARD = 'TSOD_TALRONDE_RITE_WARD'                -- unit: 1 on an apostle whose conversion the script stopped, until it is seen back on
@@ -368,7 +368,7 @@ local function ReclaimAll()
     end
 end
 
--- ---------------------------------------------------------------- Moments, notifications, reward
+-- ---------------------------------------------------------------- Scenes, notifications, era score, reward
 
 local function NoticeCount(playerID)
     return T.Try(nil, function() return #NotificationManager.GetList(playerID) end)
@@ -392,16 +392,21 @@ local function Notify(playerID, notifyType, messageTag, summaryTag, x, y)
     return ok
 end
 
--- Creating and removing a carrier building in the capital records the official first-unique-building moment.
-local function GrantMoment(player, buildingType, key)
-    local row, city = GameInfo.Buildings[buildingType], T.FindCapital(player)
-    if GetNum(player, key) == 1 or row == nil or city == nil then return end
-    local granted = Guarded('moment ' .. buildingType, function()
-        local buildings = city:GetBuildings()
-        if not buildings:HasBuilding(row.Index) then city:GetBuildQueue():CreateBuilding(row.Index) end
-        buildings:RemoveBuilding(row.Index)
-    end)
-    if granted then player:SetProperty(key, 1) end
+-- The official event popup with the scene's picture; a row of EventPopupData in Core/TsoDTL_Rite.sql names its texts.
+local function ShowScene(playerID, scene)
+    if not Players[playerID]:IsHuman() then return end
+    if Guarded('scene ' .. scene, function() ReportingEvents.Send('EVENT_POPUP_REQUEST', { ForPlayer = playerID, EventKey = scene }) end) then
+        Log('scene ' .. scene .. ' requested for player ' .. playerID)
+    end
+end
+
+-- key marks the score as given, so a retry after a failed call or a load gives it once.
+local function GrantEraScore(player, key)
+    if GetNum(player, key) == 1 then return end
+    if Guarded('era score', function() Game.GetEras():ChangePlayerEraScore(player:GetID(), ERA_SCORE) end) then
+        player:SetProperty(key, 1)
+        Log('player ' .. player:GetID() .. ' receives ' .. ERA_SCORE .. ' era score')
+    end
 end
 
 -- Reward percent for a sacrifice: SACRIFICE_YIELD_PER_EGG per egg, capped at SACRIFICE_CAP and at what the bit modifiers can add up to.
@@ -432,10 +437,10 @@ end
 local function Resume(playerID)
     local player = Players[playerID]
     local state = GetNum(player, KEY_RITE_STATE)
-    if state >= 1 then GrantMoment(player, MOMENT_START, KEY_MOMENT_START) end
+    if state >= 1 then GrantEraScore(player, KEY_SCORE_START) end
     if state == 2 then
         Rite.ApplyAwakening(playerID)
-        GrantMoment(player, MOMENT_END, KEY_MOMENT_END)
+        GrantEraScore(player, KEY_SCORE_END)
     end
 end
 
@@ -451,7 +456,7 @@ function Rite.CanStart(playerID)
     return true, nil
 end
 
--- The fixed order of docs/impl-plan.md section 3.4: sacrifice, state first, then the moment, the notification and the first wave.
+-- The fixed order of docs/impl-plan.md section 3.4: sacrifice, state first, then the era score, the notification, the scene and the first wave.
 -- D6 default: only the stock is sacrificed, no population is removed.
 function Rite.Start(playerID)
     local ok, reason = Rite.CanStart(playerID)
@@ -474,11 +479,12 @@ function Rite.Start(playerID)
     Resume(playerID)
     local capital = T.FindCapital(player)
     Notify(playerID, m_NotifyStart, 'LOC_TSOD_TALRONDE_RITE_START_MESSAGE', 'LOC_TSOD_TALRONDE_RITE_START_SUMMARY', capital:GetX(), capital:GetY())
+    ShowScene(playerID, SCENE_START)
     Guarded('first wave', SpawnWave, playerID)
     return true
 end
 
--- The last Boss phase fell: the blackout lifts, the moment and the reward follow, the notification is queued for the next turn start, and the stored state keeps them from repeating.
+-- The last Boss phase fell: the blackout lifts, the era score and the reward follow, the notification and the scene are queued for the next turn start, and the stored state keeps them from repeating.
 function Rite.Finish(playerID)
     local player = Players[playerID]
     if GetNum(player, KEY_RITE_STATE) ~= 1 then return false end
@@ -500,6 +506,7 @@ local function DeliverEndNotice(playerID)
     if GetNum(player, KEY_NOTICE_END) == 1 and capital ~= nil and Notify(playerID, m_NotifyEnd, 'LOC_TSOD_TALRONDE_RITE_END_MESSAGE',
             'LOC_TSOD_TALRONDE_RITE_END_SUMMARY', capital:GetX(), capital:GetY()) then
         player:SetProperty(KEY_NOTICE_END, 0)
+        ShowScene(playerID, SCENE_END)
     end
 end
 

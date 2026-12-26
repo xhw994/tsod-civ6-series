@@ -1,4 +1,4 @@
--- Coming-of-Age Ceremony: the national project and its unlock, the monsters and Boss phases, the Ordeal abilities, the end-game burst, moment carriers.
+-- Coming-of-Age Ceremony: the national project and its unlock, the monsters and Boss phases, the Ordeal abilities, the end-game burst, the two scenes.
 -- Rules (start, blackout, waves, Boss phases, end) and the other parameters (docs/balance-analysis.md section 6) are in Scripts/TsoDTL_Rite.lua.
 -- Every ability below is Inactive: the script grants them, except the Discipline offset, which the policy grants.
 
@@ -131,21 +131,10 @@ INSERT INTO ModifierArguments (ModifierId, Name, Value)
 SELECT ModifierId, 'YieldType', YieldType FROM TsoDTL_RiteBurst UNION ALL SELECT ModifierId, 'Amount', Amount FROM TsoDTL_RiteBurst;
 DROP TABLE TsoDTL_RiteBurst;
 
--- 5. Historic-moment carriers: the script creates and removes each in the capital, which records the official first-unique-building moment (once per type,
--- so one carrier for each end). The trait must belong to the civilization, otherwise no moment is recorded. The Quote is the timeline entry's narrative and
--- shows on the carrier's Civilopedia page.
-CREATE TEMPORARY TABLE TsoDTL_RiteCarriers (Id TEXT);
-INSERT INTO TsoDTL_RiteCarriers VALUES
-    ('BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START'), ('BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END');
-INSERT INTO Types (Type, Kind)
-SELECT Id, 'KIND_BUILDING' FROM TsoDTL_RiteCarriers UNION ALL SELECT 'TRAIT_CIVILIZATION_' || Id, 'KIND_TRAIT' FROM TsoDTL_RiteCarriers;
-INSERT INTO Traits (TraitType, Name, Description)
-SELECT 'TRAIT_CIVILIZATION_' || Id, 'LOC_TRAIT_CIVILIZATION_' || Id || '_NAME', 'LOC_' || Id || '_DESCRIPTION' FROM TsoDTL_RiteCarriers ORDER BY rowid;
-INSERT INTO CivilizationTraits (CivilizationType, TraitType)
-SELECT 'CIVILIZATION_TSOD_TALRONDE', 'TRAIT_CIVILIZATION_' || Id FROM TsoDTL_RiteCarriers ORDER BY rowid;
-INSERT INTO Buildings (BuildingType, Name, Description, Quote, Cost, PrereqDistrict, MustPurchase, Maintenance, InternalOnly, TraitType)
-SELECT Id, 'LOC_' || Id || '_NAME', 'LOC_' || Id || '_DESCRIPTION', 'LOC_' || Id || '_QUOTE', 1, 'DISTRICT_CITY_CENTER', 1, 0, 1, 'TRAIT_CIVILIZATION_' || Id
-FROM TsoDTL_RiteCarriers ORDER BY rowid;
-INSERT INTO MomentIllustrations (MomentIllustrationType, MomentDataType, GameDataType, Texture)
-SELECT 'MOMENT_ILLUSTRATION_UNIQUE_BUILDING', 'MOMENT_DATA_BUILDING', Id, 'MOMENT_' || Id FROM TsoDTL_RiteCarriers ORDER BY rowid;
-DROP TABLE TsoDTL_RiteCarriers;
+-- 5. The two scenes of the ceremony, shown in the official event popup (Popups/EventPopup.lua, in every ruleset); the script requests them by Type.
+-- They are no historic moments: a scripted moment needs a unique building of the civilization, which the loading screen then lists among its uniques.
+INSERT INTO EventPopupData (Type, Title, Description, Effects, ForegroundImage) VALUES
+    ('TSOD_TALRONDE_RITE_START', 'LOC_TSOD_TALRONDE_RITE_START_MESSAGE', 'LOC_TSOD_TALRONDE_RITE_START_POPUP', 'LOC_TSOD_TALRONDE_RITE_START_POPUP_EFFECTS',
+     'MOMENT_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START'),
+    ('TSOD_TALRONDE_RITE_END',   'LOC_TSOD_TALRONDE_RITE_END_MESSAGE',   'LOC_TSOD_TALRONDE_RITE_END_POPUP',   'LOC_TSOD_TALRONDE_RITE_END_POPUP_EFFECTS',
+     'MOMENT_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END');

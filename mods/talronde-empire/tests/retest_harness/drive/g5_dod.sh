@@ -613,13 +613,13 @@ scenario_c() {
     dui reveal
     local rv tt; rv=$(val reveal revealed) tt=$(val reveal total)
     expect 76-map-revealed $([ -n "$rv" ] && [ "$rv" = "$tt" ] && echo 1 || echo 0) "revealed plots $rv of $tt"
-    dui moments
-    expect 74-moments $(num "$(val moments start)" ge 1 && num "$(val moments ended)" ge 1 && echo 1 || echo 0) "start moment $(val moments start), end moment $(val moments ended) (screenshots g5c-after-kill, g5c-timeline)"
-    screen timeline
 
     # #76: the moon landing eats the ladder (20 eggs or more sacrificed: +100 percent), then the later projects to the science victory
     dgp techs a=0 s=TECH_SATELLITES,TECH_NANOTECHNOLOGY,TECH_SMART_MATERIALS,TECH_OFFWORLD_MISSION
     pass_turn true
+    # the end scene comes with the end notification, at the turn start after the kill
+    local scene1 scene2; scene1=$(line 'Rite: scene TSOD_TALRONDE_RITE_START requested') scene2=$(line 'Rite: scene TSOD_TALRONDE_RITE_END requested')
+    expect 74-scenes $([ -n "$scene1" ] && [ -n "$scene2" ] && echo 1 || echo 0) "$scene1; $scene2"
     local moon=PROJECT_LAUNCH_MOON_LANDING p1 p2 prod ratio
     must 76-moon-multiplier dui queue kind=project s=$moon
     pass_turn true

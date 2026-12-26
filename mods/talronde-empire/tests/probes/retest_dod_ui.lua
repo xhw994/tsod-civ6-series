@@ -110,7 +110,7 @@ function CMD.menu()
 end
 
 local SCREENS = { greatpeople = "LaunchBar_OpenGreatPeoplePopup", techtree = "LaunchBar_RaiseTechTree", civics = "LaunchBar_RaiseCivicsTree",
-    culture = "PartialScreenHooks_OpenWorldRankingsCulture", rankings = "PartialScreenHooks_OpenWorldRankings", timeline = "PrideMoments_ToggleTimeline", intel = "DiplomacyRibbon_OpenDiplomacyActionView" }
+    culture = "PartialScreenHooks_OpenWorldRankingsCulture", rankings = "PartialScreenHooks_OpenWorldRankings", intel = "DiplomacyRibbon_OpenDiplomacyActionView" }
 function CMD.screen()
     LuaEvents[SCREENS[P.s]](P.a)
     emit("screen", "s", P.s)
@@ -134,25 +134,6 @@ function CMD.relicslot()
         end
     end
     emit("relicslot", "b", P.b, "slots", slots, "relics", relics)
-end
-
--- The two ceremony moments in the timeline data.
-function CMD.moments()
-    local names = { start = Locale.Lookup("LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_NAME"),
-        ["end"] = Locale.Lookup("LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_NAME") }
-    local found = { start = 0, ["end"] = 0 }
-    for _, m in ipairs(Game.GetHistoryManager():GetAllMomentsData(lp(), 1)) do
-        local info = GameInfo.Moments[m.Type]
-        if info ~= nil and info.MomentType == "MOMENT_BUILDING_CONSTRUCTED_FIRST_UNIQUE" then
-            for key, name in pairs(names) do
-                if tostring(m.InstanceDescription):find(name, 1, true) then
-                    found[key] = found[key] + 1
-                    emit("moment", "which", key, "turn", m.Turn, "eraScore", m.EraScore, "text", tostring(m.InstanceDescription):sub(1, 90))
-                end
-            end
-        end
-    end
-    emit("moments", "start", found.start, "ended", found["end"])
 end
 
 function CMD.loyalty()

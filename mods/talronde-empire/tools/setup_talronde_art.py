@@ -523,10 +523,6 @@ def generate_icon_sqls():
     for u in ("PUREBLOOD_DRAGON", "MITHRIL_ENVOY", "ELEMENTAL_ABERRATION"):
         con.append(atlas_sql(f"ICON_UNIT_TSOD_TALRONDE_{u}_PORTRAIT", art_pipeline.SIZES["unitportrait"]))
     con.append(atlas_sql("ICON_PROJECT_TSOD_TALRONDE_COMING_OF_AGE", art_pipeline.SIZES["project"]))
-    # The two historic-moment carriers are buildings of the civilization, so the loading screen lists them among its uniques
-    con.append('INSERT INTO IconDefinitions (Name, Atlas, "Index") VALUES\n' + ",\n".join(
-        f"    ('ICON_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_{end}', 'ICON_ATLAS_PROJECT_TSOD_TALRONDE_COMING_OF_AGE', 0)"
-        for end in ("START", "END")) + ";\n")
 
     # UI Buttons
     for btn in ("EGG_CLAIM", "DRAGON_SWITCH"):

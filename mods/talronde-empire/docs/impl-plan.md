@@ -337,7 +337,7 @@ Gameplay 读不到巨作、遗物、文物与旅游，只能在 UI 环境读（�
   1 校验 RITE_STATE = 0 且玩家不是恩雅
   2 RITE_SACRIFICE = EGGS；EGGS = 0（D6 默认：只献祭库存龙卵）
   3 RITE_STATE = 1（先写状态，再做其余）
-  4 授予开始时刻载体建筑（「授权指令」）；发通知槽 8
+  4 时代得分 +4；发通知槽 8；弹出剧情弹窗「授权指令」
   5 RITE_WAVE = 0，开始计时
 熄灯中（己方回合开始）
   每 WAVE_INTERVAL 回合在首都与核心领土周边刷一波，每波 WAVE_SIZE 个，共 WAVE_COUNT 波（RITE_WAVE 计数）
@@ -345,14 +345,14 @@ Gameplay 读不到巨作、遗物、文物与旅游，只能在 UI 环境读（�
   Boss 每回合回血 BOSS_HEAL；怪群与 Boss 不限时、不自行消失、无自动撤退，直到被击杀
   暂停项：龙卵来源、分部保管金、溢出转化（§2.5）
 击杀终阶段
-  RITE_STATE = 2；解除熄灯；授予结束时刻载体建筑（「临别叮嘱」）；发通知槽 9
+  RITE_STATE = 2；解除熄灯；时代得分 +4；下一回合开头发通知槽 9、弹出剧情弹窗「临别叮嘱」
   永久终局爆发（AWAKENING_ 修正族）：回报 = min(SACRIFICE_YIELD_PER_EGG × RITE_SACRIFICE, SACRIFICE_CAP)
   #76：读到 2 后触发火箭发射与太空项目乘数
 读档：阶段、已刷波次、Boss 编号与存活标记、献祭数全部在属性里；只补未完成的波，不重刷已完成的波
 ```
 
 - 怪群阵营：免疫使徒「异教徒转化」与反蛮族政策卡（纪律）；允许其他文明与城邦顺手攻击 Boss；阵营在自由城、蛮族加专属免疫、专属阵营三种里取能稳定对玩家保持敌对的那种（X9、X10）。
-- 开始与结束各有一个独特历史时刻：`InternalOnly = 1`、`MustPurchase = 1` 的载体建筑加 `MomentIllustrations`，官方历史时刻每种类型每局只触发一次，所以各用一个载体（套件 `domains/lua/runtime/moment-from-script.md`）。名称与文案见 dialogue-draft.md §5、§6。
+- 开始与结束各有一个剧情弹窗：官方 `EventPopup` 加 `EventPopupData` 行，Gameplay 用 `ReportingEvents.Send('EVENT_POPUP_REQUEST', …)` 触发，并用 `ChangePlayerEraScore` 各加 4 时代得分。原先的历史时刻载体建筑（套件 `domains/lua/runtime/moment-from-script.md`）会出现在载入画面和百科的特色列表里，12-26 撤掉；代价是不进时间轴。文案见 dialogue-draft.md §5、§6。
 - 献祭只能用库存龙卵；AI 塔尔隆德的启动条件按 D14 默认（库存与龙军门槛同时满足；恩雅 AI 永不启动）。
 
 ---
@@ -440,14 +440,14 @@ Phase 3   #78 ‖ #79（并行）                ─▶ 终局集成轮（与塞
 
 - **依赖**：#73（龙形态标签、龙军与增效剂）、#72、#71。
 - **独占文件**：`Core/TsoDTL_Rite.sql`；`Texts/TsoDTL_Text_Rite.sql`；`Scripts/TsoDTL_Rite.lua`；`Icons/TsoDTL_Icons_Notifications.sql`；`tests/rite_tests.lua`、`tests/rite_harness/`。
-- **内容**：国家项目；自建修正类型 `MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT` 与解锁修正、`REQSET_TSOD_TALRONDE_NOT_ENYA`；怪群与 Boss 的单位、标签、能力；`AWAKENING_` 终局爆发；两个历史时刻载体与特性；通知槽 8、9；§3.4 全部；AI 启动条件（D14 默认）。
+- **内容**：国家项目；自建修正类型 `MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT` 与解锁修正、`REQSET_TSOD_TALRONDE_NOT_ENYA`；怪群与 Boss 的单位、标签、能力；`AWAKENING_` 终局爆发；两个剧情弹窗与时代得分；通知槽 8、9；§3.4 全部；AI 启动条件（D14 默认）。
 - **符号**：`WAVE_INTERVAL`、`WAVE_COUNT`、`WAVE_SIZE`、`MONSTER_CS_DELTA`、`BOSS_PHASES`、`BOSS_CS_DELTA`、`BOSS_HEAL`、`SACRIFICE_YIELD_PER_EGG`、`SACRIFICE_CAP`。
 - **先做的最小探针**（按顺序）：
   1. **X9 怪群阵营**：自由城、蛮族加专属免疫能力、专属阵营各建一组测试单位，判定哪种能稳定对玩家（含塔尔隆德本人、其他文明与城邦）保持敌对、不被外交接触化解、可被任何文明攻击（T37）。
   2. **X10 P7**：对每个候选阵营，给人类玩家使徒（「异教徒转化」）与纪律政策卡，读转化与战力加成对该阵营是否生效（T37）。
   3. 取能保证对玩家敌对的阵营，再做免疫能力（`ABILITY_TSOD_TALRONDE_ORDEAL`，`CLASS_TSOD_TALRONDE_ORDEAL`）。
   4. T11 分波节奏与兵力（自动对局重复 20 次的胜率）、T12 献祭回报。
-- **回报额外项**：阵营的实测结论；两个载体建筑的 `MomentIllustrations` 贴图名；D6、D14 沿用默认的实现位置。
+- **回报额外项**：阵营的实测结论；两个剧情弹窗的贴图名；D6、D14 沿用默认的实现位置。
 - **DoD**：T20、T36、T37、T38、T39，及 T11、T12、T10（Boss 一侧）。
 
 #### WP5 · #75 安达尔
@@ -628,7 +628,7 @@ T1–T16 是 balance-analysis.md §7 的测试点，编号不变；T17 起是本
 | T35 | 形态切换继承（X8） | 血量、剩余移动力、经验、晋升、`FORM_*` 的继承结果已记录 | #73 | R |
 | T36 | 成年礼桩测试 `rite_tests.lua` | 献祭结算；熄灯冻结与解冻；分波计数；Boss 永不自行消失；击杀终阶段触发终局爆发与历史时刻；读档不重复刷怪；恩雅被拒 | #74 | D |
 | T37 | 怪群阵营与免疫（X9、X10） | 怪群与 Boss 免疫使徒招降与反蛮族政策卡；无自由城忠诚度异常；对全部文明敌对，可被其他文明与城邦攻击 | #74 | R |
-| T38 | 历史时刻与通知 | 启动弹出「授权指令」时刻与槽 8 通知；击杀 Boss 后弹出「临别叮嘱」时刻与槽 9 通知；文案与插图槽位正确（盒子阶段插图是占位） | #74 | R |
+| T38 | 历史时刻与通知 | 启动弹出「授权指令」剧情弹窗与槽 8 通知；击杀 Boss 后的下一回合开头弹出「临别叮嘱」剧情弹窗与槽 9 通知；各 +4 时代得分；载入画面与百科的特色列表里没有这两项；文案与插图槽位正确（盒子阶段插图是占位） | #74 | R |
 | T39 | 熄灯与读档 | `RITE_STATE = 1` 期间龙卵来源、分部收益、溢出转化暂停；击杀后恢复；Boss 跨多回合不消失；读档不重复刷怪 | #74 | R |
 | T40 | 安达尔桩测试 `andar_tests.lua` | 放贷交易识别；信用利差发放；宣战违约触发全额追讨与掠夺返金；正常到期核销；读档账本恢复 | #75 | D |
 | T41 | 安达尔的区域购买与能见度 | 数据里没有任何伟人购买相关修正；金币买区域在秘银宝库城生效；分部外交能见度 +1 生效 | #75 | S、R |
@@ -734,7 +734,7 @@ T1–T16 是 balance-analysis.md §7 的测试点，编号不变；T17 起是本
 | S2 | 套件 `domains/ui/screens/reports-list-entry.md` | 报告列表入口的 `LookUpControl` + `ChangeParent` 做法已实机验证；LaunchBar 版没有验证 | X5（ids.md §5.4 的评估） |
 | S3 | 套件 `domains/ui/unit-panel-button.md`；`mods/silver-empire/src/UI/TsoDSE_Actions.lua` | 不覆盖官方文件的单位按钮 | WP1、WP2、WP3 的 UI |
 | S4 | 套件 `domains/content/projects/resource-gate.md` | `RESOURCECLASS_ARTIFACT` 不出现在交易、顶栏与报告页（实机验证） | §2.1 第 7 条、X7 |
-| S5 | 套件 `domains/lua/runtime/moment-from-script.md` | 载体建筑 `InternalOnly = 1`、`MustPurchase = 1` 加 `MomentIllustrations`；每类型每局一次 | §3.4 |
+| S5 | 官方 `Base/Assets/UI/Popups/EventPopup.lua` | `EventPopupData` 行加 `EVENT_POPUP_REQUEST`；场景 mod 的 Gameplay 脚本同样调用 | §3.4 |
 | S6 | 套件 `domains/build/triage/update-database-error-scope.md` | 外键在所有 action 加载完后校验，坏外键让整局起不来；同一 action 内文件按文件名序 | §2.1 第 8 条、§1.2 |
 | S7 | 套件 `domains/ui/screens/hero-portrait-table.md`、`hide-unit-flag.md`；`domains/text/diplomacy/pair-greeting.md` | 英雄肖像表局部表、旗帜隐藏、联动问候的显示做法 | X15、§2.9 |
 | S8 | balance-analysis.md §3.5 | 官方 Colosseum：`Entertainment` 2、`RegionalRange` 6；官方竞技场 `RegionalRange = 0` | X6、`R_ARENA` |

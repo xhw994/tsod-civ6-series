@@ -1044,17 +1044,13 @@ return {
     { Type = 'RESOURCE_TSOD_TALRONDE_BRANCH_SHARE', Kind = 'KIND_RESOURCE' },
   },
 } },
-['src/Core/TsoDTL_Rite.sql'] = { adler32 = 2587697043, rows = {
-  Buildings = {
-    { BuildingType = 'BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START', Name = 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_NAME', Cost = 1, MaxPlayerInstances = -1, MaxWorldInstances = -1, Capital = 0, PrereqDistrict = 'DISTRICT_CITY_CENTER', Description = 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_DESCRIPTION', RequiresPlacement = 0, RequiresRiver = 0, Housing = 0, Entertainment = 0, EnabledByReligion = 0, AllowsHolyCity = 0, MustPurchase = 1, Maintenance = 0, IsWonder = 0, TraitType = 'TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START', OuterDefenseStrength = 0, MustBeLake = 0, MustNotBeLake = 0, RegionalRange = 0, AdjacentToMountain = 0, ObsoleteEra = 'NO_ERA', RequiresReligion = 0, GrantFortification = 0, DefenseModifier = 0, InternalOnly = 1, RequiresAdjacentRiver = 0, Quote = 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_QUOTE', MustBeAdjacentLand = 0, AdjacentCapital = 0, UnlocksGovernmentPolicy = 0 },
-    { BuildingType = 'BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END', Name = 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_NAME', Cost = 1, MaxPlayerInstances = -1, MaxWorldInstances = -1, Capital = 0, PrereqDistrict = 'DISTRICT_CITY_CENTER', Description = 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_DESCRIPTION', RequiresPlacement = 0, RequiresRiver = 0, Housing = 0, Entertainment = 0, EnabledByReligion = 0, AllowsHolyCity = 0, MustPurchase = 1, Maintenance = 0, IsWonder = 0, TraitType = 'TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END', OuterDefenseStrength = 0, MustBeLake = 0, MustNotBeLake = 0, RegionalRange = 0, AdjacentToMountain = 0, ObsoleteEra = 'NO_ERA', RequiresReligion = 0, GrantFortification = 0, DefenseModifier = 0, InternalOnly = 1, RequiresAdjacentRiver = 0, Quote = 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_QUOTE', MustBeAdjacentLand = 0, AdjacentCapital = 0, UnlocksGovernmentPolicy = 0 },
-  },
-  CivilizationTraits = {
-    { CivilizationType = 'CIVILIZATION_TSOD_TALRONDE', TraitType = 'TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START' },
-    { CivilizationType = 'CIVILIZATION_TSOD_TALRONDE', TraitType = 'TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END' },
-  },
+['src/Core/TsoDTL_Rite.sql'] = { adler32 = 3359114987, rows = {
   DynamicModifiers = {
     { ModifierType = 'MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT', CollectionType = 'COLLECTION_OWNER', EffectType = 'EFFECT_ADD_PLAYER_PROJECT_AVAILABILITY' },
+  },
+  EventPopupData = {
+    { Type = 'TSOD_TALRONDE_RITE_START', Title = 'LOC_TSOD_TALRONDE_RITE_START_MESSAGE', Description = 'LOC_TSOD_TALRONDE_RITE_START_POPUP', ForegroundImage = 'MOMENT_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START', Effects = 'LOC_TSOD_TALRONDE_RITE_START_POPUP_EFFECTS' },
+    { Type = 'TSOD_TALRONDE_RITE_END', Title = 'LOC_TSOD_TALRONDE_RITE_END_MESSAGE', Description = 'LOC_TSOD_TALRONDE_RITE_END_POPUP', ForegroundImage = 'MOMENT_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END', Effects = 'LOC_TSOD_TALRONDE_RITE_END_POPUP_EFFECTS' },
   },
   ModifierArguments = {
     { ModifierId = 'TSOD_TALRONDE_COMING_OF_AGE_ALLOW', Name = 'ProjectType', Type = 'ARGTYPE_IDENTITY', Value = 'PROJECT_TSOD_TALRONDE_COMING_OF_AGE' },
@@ -1125,10 +1121,6 @@ return {
     { ModifierId = 'TSOD_TALRONDE_AWAKENING_SCIENCE_32', ModifierType = 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER', RunOnce = 0, NewOnly = 0, Permanent = 0, Repeatable = 0 },
     { ModifierId = 'TSOD_TALRONDE_AWAKENING_SCIENCE_64', ModifierType = 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER', RunOnce = 0, NewOnly = 0, Permanent = 0, Repeatable = 0 },
   },
-  MomentIllustrations = {
-    { MomentIllustrationType = 'MOMENT_ILLUSTRATION_UNIQUE_BUILDING', MomentDataType = 'MOMENT_DATA_BUILDING', GameDataType = 'BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START', Texture = 'MOMENT_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START' },
-    { MomentIllustrationType = 'MOMENT_ILLUSTRATION_UNIQUE_BUILDING', MomentDataType = 'MOMENT_DATA_BUILDING', GameDataType = 'BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END', Texture = 'MOMENT_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END' },
-  },
   PolicyModifiers = {
     { PolicyType = 'POLICY_DISCIPLINE', ModifierId = 'TSOD_TALRONDE_DISCIPLINE_GRANT_OFFSET' },
   },
@@ -1163,10 +1155,6 @@ return {
   },
   TraitModifiers = {
     { TraitType = 'TRAIT_CIVILIZATION_TSOD_TALRONDE', ModifierId = 'TSOD_TALRONDE_COMING_OF_AGE_ALLOW' },
-  },
-  Traits = {
-    { TraitType = 'TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START', Name = 'LOC_TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_NAME', Description = 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START_DESCRIPTION', InternalOnly = 0 },
-    { TraitType = 'TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END', Name = 'LOC_TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_NAME', Description = 'LOC_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END_DESCRIPTION', InternalOnly = 0 },
   },
   TypeTags = {
     { Type = 'UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN', Tag = 'CLASS_MELEE' },
@@ -1206,10 +1194,6 @@ return {
     { Type = 'ABILITY_TSOD_TALRONDE_ORDEAL_ERA_MEDIEVAL', Kind = 'KIND_ABILITY' },
     { Type = 'ABILITY_TSOD_TALRONDE_ORDEAL_ERA_MODERN', Kind = 'KIND_ABILITY' },
     { Type = 'ABILITY_TSOD_TALRONDE_ORDEAL_ERA_RENAISSANCE', Kind = 'KIND_ABILITY' },
-    { Type = 'BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START', Kind = 'KIND_BUILDING' },
-    { Type = 'BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END', Kind = 'KIND_BUILDING' },
-    { Type = 'TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_START', Kind = 'KIND_TRAIT' },
-    { Type = 'TRAIT_CIVILIZATION_BUILDING_TSOD_TALRONDE_MOMENT_COMING_OF_AGE_END', Kind = 'KIND_TRAIT' },
   },
   UnitAbilities = {
     { UnitAbilityType = 'ABILITY_TSOD_TALRONDE_ORDEAL', Name = 'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_NAME', Description = 'LOC_ABILITY_TSOD_TALRONDE_ORDEAL_DESCRIPTION', Inactive = 1, ShowFloatTextWhenEarned = 0, Permanent = 1 },

@@ -178,7 +178,7 @@ G4
      76-kill-launch         末次击杀由攻击触发（UnitKilledInCombat 路径），有 ends the ceremony and launches 与 completed PROJECT_LAUNCH_EARTH_SATELLITE 行
      76-science-stage       科技胜利面板计数的卫星项目数 >= 1（面板第一阶段按它点亮）
      76-map-revealed        已揭示地块数等于全部地块数
-     74-moments             时刻数据里有开始与结束两条成年礼时刻
+     74-scenes              日志里有开始与结束两次剧情弹窗请求（scene TSOD_TALRONDE_RITE_START / _END requested）
      76-moon-multiplier     登月一回合进度增量 / 生产力 = 1 + 阶梯档数 × 5%（±0.11）
      76-later-projects      登月、火星、系外行星依次排入并完成
      76-science-victory     Events.TeamVictory 报 VICTORY_TECHNOLOGY 且队伍是本方；76-points（INFO）是光年读数
@@ -199,8 +199,7 @@ G4
   g5b-techtree、g5b-civics 树上没有成年礼条目（辅证；判定以 77-no-ceremony 为准）
   g5b-culture              世界排名的文化胜利页：恩雅一行的游客数随分部增长
   g5b-autoplay-31/61       自动对局现场（辅证）
-  g5c-after-kill           击杀后弹出的历史时刻（自定义文案、插图槽位）
-  g5c-timeline             时间轴里有成年礼开始与结束两条时刻
+  g5c-after-kill           击杀后的现场；结束弹窗要到下一回合开头才出，驱动会随即关掉它，插图和文案单独看
   g5c-panel-enhancer       巨龙单位面板的能力图标里有增效剂
   g5c-rankings             世界排名总览：本方科技胜利一栏有进度（第一阶段的灯要点进「科技」页看）
   g5c-apostle-before/after 使徒在 Boss 旁时招降按钮不可用；强行招降后 Boss 仍是蛮族单位
