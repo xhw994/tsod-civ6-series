@@ -112,7 +112,7 @@ Step 0 已在盒子实机测完（证据与原始日志见 `M/docs/test-log.md`�
 
 **A 数据**：底座数值（契约第一条，`AirSlots=1`）；4 个 `Inactive` 能力及静态修正（模块 1 防空 +15；模块 2 防空 +25、复制医疗兵 +20 再加 +15、视野 +2、反隐、行动后回血光环）；光环接收能力（拥有者需求读所在格 `AURA_M1`、`AURA_M2`，只给塞西尔单位）；原 +5 攻城加成需求组追加模块 1 光环属性；账本位修正（`PY`、`CC`、`STRAT`、`LUX`、`GOLD`、`FAVOR`，位宽按契约表）与挂到 `TRAIT_UNIT_TSOD_GORGON_PLATFORM` 的 TraitModifiers；28 种奢侈品的进口修正与各战略资源的提取修正（按资源表 `INSERT…SELECT`，LoadOrder 110 的账本动作里）。
 
-**B 玩法**：切换模块（要有移动力，切完耗尽；本国领土免冷却，境外冷却 3 回合）；工程次数记单位属性且切模块不重置，铁路、堡垒、跑道由脚本建造；光环标记按格去重；云底种田（在岗 +50% 用契约的基础快照公式；无人地块与外环 75% 代耕；战略与奢侈品空运；已拥有的奢侈品折 +6 金币，「已拥有」读 Gameplay 的 `HasResource` / `GetResourceAmount`）；信号基站，开放边界按契约（读 `_OB_` 属性，AI 要求站在对方领土内）；`MarkDirty` + `GameCoreEventPublishComplete` 节流与 `MARKS` 清理；AI 自动切换；维护 `ACTIVE_COUNT`；写预览属性（含战略资源清单，不让 UI 读科技）；`DAWN=1` 时 R=2、100% 的分支写好但默认不触发。
+**B 玩法**：切换模块（要有移动力，切完耗尽；本国领土免冷却，境外冷却 3 回合）；工程次数记单位属性且切模块不重置，铁路、堡垒、跑道由脚本建造；光环标记按格去重；后勤增产（在岗 +50% 用契约的基础快照公式；无人地块与外环 75% 代耕；战略与奢侈品空运；已拥有的奢侈品折 +6 金币，「已拥有」读 Gameplay 的 `HasResource` / `GetResourceAmount`）；信号基站，开放边界按契约（读 `_OB_` 属性，AI 要求站在对方领土内）；`MarkDirty` + `GameCoreEventPublishComplete` 节流与 `MARKS` 清理；AI 自动切换；维护 `ACTIVE_COUNT`；写预览属性（含战略资源清单，不让 UI 读科技）；`DAWN=1` 时 R=2、100% 的分支写好但默认不触发。
 
 **C 界面**：「模块整备」按钮挂进 `StandardActionsStack`（`LookUpControl` 判空，补算面板宽度，参照白银 `RelayoutUnitPanel`，不用 ReplaceUIScript）；居中模态窗三张模块卡片、含不可切换的原因，预览读 `_PREVIEW`，不读 UI 的余粮与 `HasTech`；顶部「115 号工程 · 空天链路」状态栏控件做好但默认隐藏，`DAWN==1` 才显示；外交、奇观等全屏画面打开时模态窗自己关闭；本地玩家回合开始与外交状态变化时按契约回传开放边界（`TsoDCE_GorgonBorders`）；图标暂用官方图标，每处借用列进回报。
 

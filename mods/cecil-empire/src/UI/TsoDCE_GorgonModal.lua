@@ -297,7 +297,6 @@ local function RefreshCards(pUnit, iCurrent, tPreview)
         local sCard = 'Card' .. iModule
         local bCurrent = iModule == iCurrent
         local pSwitch = Controls[sCard .. 'Switch']
-        Controls[sCard .. 'Index']:SetText(Locale.Lookup('LOC_TSOD_CE_GORGON_MODULE_INDEX', iModule))
         Controls[sCard .. 'Name']:SetText(AbilityText(tModule.Ability, 'Name'))
         Controls[sCard .. 'Desc']:SetText(AbilityText(tModule.Ability, 'Description'))
         Controls[sCard .. 'Preview']:SetText(PreviewLines(iModule, tPreview))

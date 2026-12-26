@@ -73,7 +73,7 @@
 | 戈尔贡模块整备 | `ICON_UNITOPERATION_REPAIR` | 官方维修 |
 | 作战火控模块 | `ICON_UNITOPERATION_RANGE_ATTACK` | 远程攻击 |
 | 防守基建模块 | `ICON_UNITOPERATION_HEAL` | 治疗与支援 |
-| 云底种田模块 | `ICON_UNITOPERATION_HARVEST_RESOURCE` | 收获资源 |
+| 后勤增产模块 | `ICON_UNITOPERATION_HARVEST_RESOURCE` | 收获资源 |
 | 115 号工程 | `ICON_PROJECT_LAUNCH_EARTH_SATELLITE` | 发射升空 |
 
 ## 3. 保留不动

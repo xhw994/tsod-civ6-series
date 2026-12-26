@@ -338,7 +338,6 @@ check(Controls.Dim.sizeX == 1440 and Controls.Dim.sizeY == 900, 'open: the dim l
 check(#World.sent == 0, 'open: opening sends nothing')
 check(Controls.Card1Name.text == 'LOC_ABILITY_TSOD_CE_GORGON_MOD_COMBAT_NAME' and Controls.Card3Desc.text == 'LOC_ABILITY_TSOD_CE_GORGON_MOD_FARM_DESC',
     'open: the cards carry the ability names and descriptions')
-check(Controls.Card1Index.text == 'LOC_TSOD_CE_GORGON_MODULE_INDEX(1)' and Controls.Card3Index.text == 'LOC_TSOD_CE_GORGON_MODULE_INDEX(3)', 'open: the cards are numbered')
 check(Controls.Card1Highlight.hidden == false and Controls.Card1Switch.text == 'LOC_TSOD_CE_GORGON_MODULE_CURRENT' and Controls.Card1Switch.disabled,
     'open: no module property means module 1 is current, and its button only says so')
 check(Controls.Card1Switch.tip == 'LOC_TSOD_CE_GORGON_REASON_CURRENT' and Controls.Card1Reason.text == '', 'open: the current card explains itself in the tooltip, not as a reason')

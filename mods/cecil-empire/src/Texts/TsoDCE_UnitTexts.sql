@@ -58,7 +58,7 @@ VALUES
     (
         'LOC_UNIT_TSOD_GORGON_PLATFORM_DESCRIPTION',
         'zh_Hans_CN',
-        '取代无人机的塞西尔现代特色支援单位。所有模块通用：为1个单元格内的攻城类单位+1 [ICON_Range] 射程。可搭载1个空中单位，平台被消灭时一并损失。可通过“模块整备”在作战火控型、防守基建型、云底种田型之间切换。'
+        '取代无人机的塞西尔现代特色支援单位。所有模块通用：为1个单元格内的攻城类单位+1 [ICON_Range] 射程。可搭载1个空中单位，平台被消灭时一并损失。可通过“模块整备”在作战火控型、防守基建型、后勤增产型之间切换。'
     ),
     (
         'LOC_TSOD_GORGON_PLATFORM_SIEGE_BONUS_DESCRIPTION',
@@ -176,7 +176,7 @@ VALUES
     ('LOC_UNIT_TSOD_GORGON_PLATFORM_NAME', 'Gorgon Platform'),
     (
         'LOC_UNIT_TSOD_GORGON_PLATFORM_DESCRIPTION',
-        'Cecilian unique Modern era support unit that replaces the Drone. All modules: Siege class units within 1 tile get +1 [ICON_Range] Range. Carries 1 air unit, which is lost if the platform is destroyed. Module Refit changes the fitted module: Combat Fire Control, Defense and Infrastructure or Cloudbase Farming.'
+        'Cecilian unique Modern era support unit that replaces the Drone. All modules: Siege class units within 1 tile get +1 [ICON_Range] Range. Carries 1 air unit, which is lost if the platform is destroyed. Module Refit changes the fitted module: Combat Fire Control, Defense and Infrastructure or Logistics and Harvest.'
     ),
     (
         'LOC_TSOD_GORGON_PLATFORM_SIEGE_BONUS_DESCRIPTION',

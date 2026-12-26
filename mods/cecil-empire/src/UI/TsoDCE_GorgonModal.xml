@@ -28,7 +28,6 @@
             <Box Size="parent,parent" Color="0,0,0,28"/>
             <Box ID="Card1Highlight" Size="parent,parent" Color="224,176,64,60" Hidden="1"/>
             <Stack ID="Card1Stack" Anchor="C,T" Offset="0,12" StackGrowth="Down" Padding="6">
-              <Label ID="Card1Index" Style="BodyTextDark16alt" Anchor="L,T"/>
               <Container Size="256,56">
                 <Image ID="Card1Icon" Anchor="L,C" Size="50,50" Icon="ICON_UNITOPERATION_RANGE_ATTACK"/>
                 <Label ID="Card1Name" Style="BodyTextDark18" Anchor="L,C" Offset="60,0" WrapWidth="190"/>
@@ -46,7 +45,6 @@
             <Box Size="parent,parent" Color="0,0,0,28"/>
             <Box ID="Card2Highlight" Size="parent,parent" Color="224,176,64,60" Hidden="1"/>
             <Stack ID="Card2Stack" Anchor="C,T" Offset="0,12" StackGrowth="Down" Padding="6">
-              <Label ID="Card2Index" Style="BodyTextDark16alt" Anchor="L,T"/>
               <Container Size="256,56">
                 <Image ID="Card2Icon" Anchor="L,C" Size="50,50" Icon="ICON_UNITOPERATION_HEAL"/>
                 <Label ID="Card2Name" Style="BodyTextDark18" Anchor="L,C" Offset="60,0" WrapWidth="190"/>
@@ -71,7 +69,6 @@
             <Box Size="parent,parent" Color="0,0,0,28"/>
             <Box ID="Card3Highlight" Size="parent,parent" Color="224,176,64,60" Hidden="1"/>
             <Stack ID="Card3Stack" Anchor="C,T" Offset="0,12" StackGrowth="Down" Padding="6">
-              <Label ID="Card3Index" Style="BodyTextDark16alt" Anchor="L,T"/>
               <Container Size="256,56">
                 <Image ID="Card3Icon" Anchor="L,C" Size="50,50" Icon="ICON_UNITOPERATION_HARVEST_RESOURCE"/>
                 <Label ID="Card3Name" Style="BodyTextDark18" Anchor="L,C" Offset="60,0" WrapWidth="190"/>

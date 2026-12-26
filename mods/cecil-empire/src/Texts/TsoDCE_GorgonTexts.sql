@@ -7,19 +7,19 @@ VALUES
     (
         'LOC_ABILITY_TSOD_CE_GORGON_MOD_COMBAT_DESCRIPTION',
         'zh_Hans_CN',
-        '+15 [ICON_AntiAir_Large] 防空力量。[NEWLINE][ICON_Bullet]1个单元格内的己方陆地战斗单位+5 [ICON_Strength] 战斗力，攻城类单位则+5 [ICON_Bombard] 炮击攻击力。[NEWLINE][ICON_Bullet]1个单元格内停驻的己方空中单位+5 [ICON_Strength] 战斗力，回合结束时回复10生命值。[NEWLINE][ICON_Bullet]新造的戈尔贡平台默认装配此模块。'
+        '+15 [ICON_AntiAir_Large] 防空力量。[NEWLINE]1个单元格内的己方陆地战斗单位和停驻的空中单位+5 [ICON_Strength] 战斗力。[NEWLINE]停驻的空中单位每回合回复10生命值。'
     ),
     ('LOC_ABILITY_TSOD_CE_GORGON_MOD_SUPPORT_NAME', 'zh_Hans_CN', '防守基建型'),
     (
         'LOC_ABILITY_TSOD_CE_GORGON_MOD_SUPPORT_DESCRIPTION',
         'zh_Hans_CN',
-        '+25 [ICON_AntiAir_Large] 防空力量，+2视野，显示视野范围内的隐形单位。[NEWLINE][ICON_Bullet]1个单元格内的己方单位每回合回复35生命值，移动或攻击后也能回复；己方战斗单位防御时+5 [ICON_Strength] 战斗力。[NEWLINE][ICON_Bullet]可在所在单元格建造铁路、堡垒或飞机跑道，共2次，切换模块不恢复次数。[NEWLINE][ICON_Bullet]和平停驻在边界开放的他国或城邦领土内时，2个单元格内每有一座外国城市，每回合+2 [ICON_Favor] 外交支持、+8 [ICON_Gold] 金币。'
+        '+25 [ICON_AntiAir_Large] 防空力量，+2视野，可发现隐形单位。[NEWLINE]1个单元格内的己方单位每回合回复35生命值（移动或攻击后也可），战斗单位防御时+5 [ICON_Strength] 战斗力。[NEWLINE]可建造铁路、堡垒或飞机跑道，共2次。[NEWLINE]和平停驻在开放边界的他国或城邦时，2个单元格内每座外国城市每回合+2 [ICON_Favor] 外交支持、+8 [ICON_Gold] 金币。'
     ),
-    ('LOC_ABILITY_TSOD_CE_GORGON_MOD_FARM_NAME', 'zh_Hans_CN', '云底种田型'),
+    ('LOC_ABILITY_TSOD_CE_GORGON_MOD_FARM_NAME', 'zh_Hans_CN', '后勤增产型'),
     (
         'LOC_ABILITY_TSOD_CE_GORGON_MOD_FARM_DESCRIPTION',
         'zh_Hans_CN',
-        '1个单元格内：[NEWLINE][ICON_Bullet]有市民工作且未被掠夺的己方改良地块，各项产出+50%（四舍五入）。[NEWLINE][ICON_Bullet]无人工作且未被掠夺的己方改良地块，其75%的产出计入所属城市的市中心。[NEWLINE][ICON_Bullet]无主地块、交战国领土或己方未改良地块上的资源：战略资源每回合空运提取，奢侈品资源空运进口且不可交易；已拥有的奢侈品改为每回合+6 [ICON_Gold] 金币。[NEWLINE][ICON_Bullet]超出范围、切换模块或平台被消灭后，相应效果随即消失。'
+        '1个单元格内：[NEWLINE]有市民工作的己方改良地块产出+50%。[NEWLINE]无人工作的己方改良地块，75%产出计入所属城市。[NEWLINE]空运无主、敌方或己方未改良地块上的战略和奢侈品资源（奢侈品不可交易）；已拥有的奢侈品改为每回合+6 [ICON_Gold] 金币。'
     ),
     (
         'LOC_TSOD_CE_GORGON_AURA_M1_MODIFIER',
@@ -45,11 +45,10 @@ VALUES
     (
         'LOC_TSOD_CE_GORGON_MODAL_RULE',
         'zh_Hans_CN',
-        '整备耗尽全部剩余移动力。本国领土内整备没有冷却；在境外整备后，{1_Num}回合内不能再次整备。'
+        '整备耗尽全部剩余移动力；在境外整备后，{1_Num}回合内不能再次整备。'
     ),
-    ('LOC_TSOD_CE_GORGON_MODULE_INDEX', 'zh_Hans_CN', '模块{1_Num}'),
     ('LOC_TSOD_CE_GORGON_MODULE_CURRENT', 'zh_Hans_CN', '当前装配'),
-    ('LOC_TSOD_CE_GORGON_MODULE_SELECT', 'zh_Hans_CN', '整备为此模块'),
+    ('LOC_TSOD_CE_GORGON_MODULE_SELECT', 'zh_Hans_CN', '切换'),
     ('LOC_TSOD_CE_GORGON_REASON_CURRENT', 'zh_Hans_CN', '已装配此模块。'),
     ('LOC_TSOD_CE_GORGON_REASON_NO_MOVES', 'zh_Hans_CN', '没有剩余移动力。'),
     ('LOC_TSOD_CE_GORGON_REASON_COOLDOWN', 'zh_Hans_CN', '境外整备冷却中，还需{1_Num}回合。'),
@@ -89,7 +88,7 @@ VALUES
     (
         'LOC_PROJECT_TSOD_CE_DAWN_115_DESCRIPTION',
         'zh_Hans_CN',
-        '一次性帝国终局项目（需先研究“火箭技术”）。[NEWLINE]完成后获得+4时代分与+30 [ICON_Favor] 外交支持，并激活全帝国戈尔贡平台的空天链路：[NEWLINE][ICON_Bullet]所有现役与新造戈尔贡平台+1飞机容量（1→2）。[NEWLINE][ICON_Bullet]三模块光环与云底货运扫描半径扩展至2个单元格，无人改良地块代耕率提升至100%。[NEWLINE][ICON_Bullet]编队联动（上限12座）：每座在役戈尔贡平台使所有城市太空竞赛项目+5% [ICON_Production] 生产力（最高+60%），每2座使己方空中与攻城单位+1 [ICON_Strength] 战斗力（最高+6）。'
+        '一次性帝国终局项目（需先研究“火箭技术”）。[NEWLINE]完成后获得+4时代分与+30 [ICON_Favor] 外交支持，并激活全帝国戈尔贡平台的空天链路：[NEWLINE][ICON_Bullet]所有现役与新造戈尔贡平台+1飞机容量（1→2）。[NEWLINE][ICON_Bullet]三种模块的作用范围扩展至2个单元格，无人改良地块代耕率提升至100%。[NEWLINE][ICON_Bullet]编队联动（上限12座）：每座在役戈尔贡平台使所有城市太空竞赛项目+5% [ICON_Production] 生产力（最高+60%），每2座使己方空中与攻城单位+1 [ICON_Strength] 战斗力（最高+6）。'
     ),
     ('LOC_ABILITY_TSOD_CE_GORGON_DAWN_LINKED_NAME', 'zh_Hans_CN', '尘世黎明链路'),
     (
@@ -129,17 +128,17 @@ VALUES
     ('LOC_ABILITY_TSOD_CE_GORGON_MOD_COMBAT_NAME', 'Combat Fire Control'),
     (
         'LOC_ABILITY_TSOD_CE_GORGON_MOD_COMBAT_DESCRIPTION',
-        '+15 [ICON_AntiAir_Large] Anti-Air Strength.[NEWLINE][ICON_Bullet]Friendly land combat units within 1 tile get +5 [ICON_Strength] Combat Strength, and Siege class units +5 [ICON_Bombard] Bombard Strength instead.[NEWLINE][ICON_Bullet]Friendly air units based within 1 tile get +5 [ICON_Strength] Combat Strength and heal 10 HP at the end of the turn.[NEWLINE][ICON_Bullet]Fitted by default to newly built Gorgon Platforms.'
+        '+15 [ICON_AntiAir_Large] Anti-Air Strength.[NEWLINE]Friendly land combat units and based air units within 1 tile get +5 [ICON_Strength] Combat Strength.[NEWLINE]Based air units heal 10 HP each turn.'
     ),
     ('LOC_ABILITY_TSOD_CE_GORGON_MOD_SUPPORT_NAME', 'Defense and Infrastructure'),
     (
         'LOC_ABILITY_TSOD_CE_GORGON_MOD_SUPPORT_DESCRIPTION',
-        '+25 [ICON_AntiAir_Large] Anti-Air Strength, +2 sight range, and reveals stealth units within sight range.[NEWLINE][ICON_Bullet]Friendly units within 1 tile get +35 HP healing per turn and can heal after moving or attacking; friendly combat units get +5 [ICON_Strength] Combat Strength when defending.[NEWLINE][ICON_Bullet]Can build a Railroad, Fort or Airstrip on its tile, 2 times in total; refitting does not restore the charges.[NEWLINE][ICON_Bullet]While at peace and standing in foreign or city-state territory with open borders, +2 [ICON_Favor] Diplomatic Favor and +8 [ICON_Gold] Gold per turn for each foreign city within 2 tiles.'
+        '+25 [ICON_AntiAir_Large] Anti-Air Strength, +2 sight, and reveals stealth units.[NEWLINE]Friendly units within 1 tile heal +35 HP per turn, even after moving or attacking; combat units get +5 [ICON_Strength] Combat Strength when defending.[NEWLINE]Can build a Railroad, Fort or Airstrip, 2 times in total.[NEWLINE]At peace in open-border foreign or city-state territory: +2 [ICON_Favor] Diplomatic Favor and +8 [ICON_Gold] Gold per turn for each foreign city within 2 tiles.'
     ),
-    ('LOC_ABILITY_TSOD_CE_GORGON_MOD_FARM_NAME', 'Cloudbase Farming'),
+    ('LOC_ABILITY_TSOD_CE_GORGON_MOD_FARM_NAME', 'Logistics and Harvest'),
     (
         'LOC_ABILITY_TSOD_CE_GORGON_MOD_FARM_DESCRIPTION',
-        'Within 1 tile:[NEWLINE][ICON_Bullet]Worked, unpillaged improved tiles of the player get +50% of each yield (rounded).[NEWLINE][ICON_Bullet]Unworked, unpillaged improved tiles of the player give 75% of their yields to the City Center of the city that owns them.[NEWLINE][ICON_Bullet]Resources on unowned tiles, on tiles of civilizations at war with the player, or on own tiles without an improvement: strategic resources are airlifted each turn, luxury resources are imported as non-tradable copies, and a luxury already owned gives +6 [ICON_Gold] Gold per turn instead.[NEWLINE][ICON_Bullet]Each effect ends when its tile is out of range, and all end when the platform is refitted or destroyed.'
+        'Within 1 tile:[NEWLINE]Own worked improved tiles get +50% yields.[NEWLINE]Own unworked improved tiles give 75% of their yields to their city.[NEWLINE]Airlifts strategic and luxury resources (luxuries non-tradable) from unowned, enemy or own unimproved tiles; a luxury already owned gives +6 [ICON_Gold] Gold per turn instead.'
     ),
     (
         'LOC_TSOD_CE_GORGON_AURA_M1_MODIFIER',
@@ -160,11 +159,10 @@ VALUES
     ),
     (
         'LOC_TSOD_CE_GORGON_MODAL_RULE',
-        'Refitting uses all remaining movement. There is no cooldown inside own territory; after refitting outside it, the platform cannot be refitted again for {1_Num} {1_Num : plural 1?turn; other?turns;}.'
+        'Refitting uses all remaining movement. After refitting outside own territory, the platform cannot be refitted again for {1_Num} {1_Num : plural 1?turn; other?turns;}.'
     ),
-    ('LOC_TSOD_CE_GORGON_MODULE_INDEX', 'Module {1_Num}'),
     ('LOC_TSOD_CE_GORGON_MODULE_CURRENT', 'Fitted'),
-    ('LOC_TSOD_CE_GORGON_MODULE_SELECT', 'Refit to This Module'),
+    ('LOC_TSOD_CE_GORGON_MODULE_SELECT', 'Switch'),
     ('LOC_TSOD_CE_GORGON_REASON_CURRENT', 'This module is already fitted.'),
     ('LOC_TSOD_CE_GORGON_REASON_NO_MOVES', 'No movement left.'),
     (
@@ -203,7 +201,7 @@ VALUES
     ('LOC_PROJECT_TSOD_CE_DAWN_115_SHORT_NAME', 'Project 115'),
     (
         'LOC_PROJECT_TSOD_CE_DAWN_115_DESCRIPTION',
-        'One-time empire capstone project (requires Rocketry).[NEWLINE]On completion, grants +4 Era Score and +30 [ICON_Favor] Diplomatic Favor, and activates the Sky Link across all Gorgon Platforms:[NEWLINE][ICON_Bullet]All active and future Gorgon Platforms gain +1 air slot (1 to 2).[NEWLINE][ICON_Bullet]Module aura and Cloudbase Farming scan radius expands to 2 tiles; unworked tile farming rises to 100%.[NEWLINE][ICON_Bullet]Fleet link (up to 12 active): +5% [ICON_Production] Production toward Space Race projects in all cities per active Gorgon (up to +60%), and +1 [ICON_Strength] Combat Strength to Air and Siege units per 2 active Gorgons (up to +6).'
+        'One-time empire capstone project (requires Rocketry).[NEWLINE]On completion, grants +4 Era Score and +30 [ICON_Favor] Diplomatic Favor, and activates the Sky Link across all Gorgon Platforms:[NEWLINE][ICON_Bullet]All active and future Gorgon Platforms gain +1 air slot (1 to 2).[NEWLINE][ICON_Bullet]Every module''s range expands to 2 tiles; unworked tile farming rises to 100%.[NEWLINE][ICON_Bullet]Fleet link (up to 12 active): +5% [ICON_Production] Production toward Space Race projects in all cities per active Gorgon (up to +60%), and +1 [ICON_Strength] Combat Strength to Air and Siege units per 2 active Gorgons (up to +6).'
     ),
     ('LOC_ABILITY_TSOD_CE_GORGON_DAWN_LINKED_NAME', 'Dawn Sky Link'),
     (

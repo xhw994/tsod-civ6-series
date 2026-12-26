@@ -266,5 +266,5 @@ semi-realistic painterly fantasy portrait, square bust, a lean weathered farmer 
 | 单位面板「模块整备」按钮 | `ICON_UNITOPERATION_REPAIR` | [`UI/TsoDCE_GorgonModal.xml`](../src/UI/TsoDCE_GorgonModal.xml) |
 | 模块 1「作战火控型」卡片 | `ICON_UNITOPERATION_RANGE_ATTACK` | 同上 |
 | 模块 2「防守基建型」卡片 | `ICON_UNITOPERATION_HEAL` | 同上 |
-| 模块 3「云底种田型」卡片 | `ICON_UNITOPERATION_HARVEST_RESOURCE` | 同上 |
+| 模块 3「后勤增产型」卡片 | `ICON_UNITOPERATION_HARVEST_RESOURCE` | 同上 |
 | 项目「115 号工程：尘世黎明号」`ICON_PROJECT_TSOD_CE_DAWN_115` | `ICON_PROJECT_LAUNCH_EARTH_SATELLITE` | [`Icons/TsoDCE_BuildingIcons.xml`](../src/Icons/TsoDCE_BuildingIcons.xml) 的 `IconAliases` |
