@@ -162,6 +162,9 @@
     <Content Include="UI\CivilopediaPage_TsoDCE_GreatPersonPortraits.lua">
       <SubType>Content</SubType>
     </Content>
+    <Content Include="XLPs\TSOD_GorgonPlatform.xlp">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="XLPs\TsoDCE_LeaderFallbacks.xlp">
       <SubType>Content</SubType>
     </Content>
