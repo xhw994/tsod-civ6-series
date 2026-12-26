@@ -46,7 +46,7 @@
         <m_ParamName text="Emissive" />
       </Element>
       <Element class="AssetObjects..FloatValue">
-        <m_fValue>2.500000</m_fValue>
+        <m_fValue>0.000000</m_fValue>
         <m_ParamName text="Emissive_Minimum_Weight" />
       </Element>
       <Element class="AssetObjects..Coord2DValue">

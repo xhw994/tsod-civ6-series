@@ -55,32 +55,40 @@ def build_dragon_textures(size: int = 2048) -> dict[str, Path]:
     bump = np.full((h, w), 0.50, dtype=np.float32)
     emissive = np.zeros((h, w, 3), dtype=np.float32)
 
-    # --- Q-TL: Soft interlocking diamond scales (isotropic pitch, smooth organic shimmer) ---
-    sx = xx / 20.0
-    sy = yy / 20.0
-    stagger = ((sy.astype(np.int32) % 2) * 0.5)
-    fx = (sx + stagger) % 1.0 - 0.5
-    fy = (sy % 1.0) - 0.5
-    d_scale = np.sqrt((fx * 1.15) ** 2 + (fy * 1.15) ** 2)
-    ridge = np.clip(1.0 - d_scale / 0.62, 0.0, 1.0) ** 0.72
-    organic = 0.86 + 0.14 * np.sin(xx * 0.017) * np.cos(yy * 0.021)
-    # Cool iridescent slate-silver scales (#43556D gaps -> #BFD0E2 highlight)
-    albedo[0:half, 0:half, 0] = (68 + 124 * ridge) * organic
-    albedo[0:half, 0:half, 1] = (85 + 128 * ridge) * organic
-    albedo[0:half, 0:half, 2] = (110 + 128 * ridge) * organic
-    bump[0:half, 0:half] = 0.34 + 0.42 * ridge
-    rough[0:half, 0:half] = 0.46 - 0.16 * ridge
-    metal[0:half, 0:half] = 0.32 * ridge
+    # --- Q-TL: Bold interlocking chevron/diamond scales (large enough to read at Civ6 zoom, zero horizontal banding) ---
+    pitch_x = 56.0
+    pitch_y = 64.0
+    row_i = np.floor(yy / pitch_y).astype(np.int32)
+    stagger = (row_i % 2) * 0.5
+    fx = (xx / pitch_x + stagger) % 1.0 - 0.5
+    fy = (yy / pitch_y) % 1.0 - 0.5
+    # Pointed shield/diamond scale profile (wider top, tapering bottom edge with deep dark crevice)
+    diamond = np.abs(fx) * 1.45 + np.abs(fy + 0.08 * np.abs(fx)) * 1.15
+    ridge = np.clip(1.0 - diamond / 0.78, 0.0, 1.0) ** 0.55
+    # Add crisp inner bevel highlight & deep dark shadow seam so scales stay distinct in mipmaps
+    seam = np.clip((diamond - 0.58) / 0.20, 0.0, 1.0)
+    light_grad = np.clip(0.5 - fy, 0.0, 1.0)  # directional light from top-edge of each scale
+    scale_val = ridge * (0.62 + 0.45 * light_grad) * (1.0 - 0.78 * seam)
+    # Subtle large-scale organic shimmer (no zebra stripes!)
+    organic = 0.88 + 0.12 * np.sin(xx * 0.011 + 0.7 * np.cos(yy * 0.009)) * np.cos(yy * 0.013)
+    # Rich dark slate-indigo crevices (#1E2A3F) -> mid steel-blue -> bright silver-ice crests (#DCE8F5)
+    albedo[0:half, 0:half, 0] = np.clip((30 + 190 * scale_val) * organic, 0, 255)
+    albedo[0:half, 0:half, 1] = np.clip((42 + 190 * scale_val) * organic, 0, 255)
+    albedo[0:half, 0:half, 2] = np.clip((64 + 182 * scale_val) * organic, 0, 255)
+    bump[0:half, 0:half] = 0.12 + 0.78 * ridge * (1.0 - 0.65 * seam)
+    rough[0:half, 0:half] = 0.76 - 0.50 * ridge
+    metal[0:half, 0:half] = 0.08 + 0.46 * ridge
 
-    # --- Q-TR: Translucent-look deep slate-blue bat wing membrane ---
-    rib_vein = np.exp(-((np.abs(np.sin(xx * 0.035 + 0.6 * np.sin(yy * 0.02))) * 8.0) ** 2))
-    grad_m = 0.82 + 0.18 * np.sin(yy * 0.012)
-    albedo[0:half, half:w, 0] = (46 + 40 * (1.0 - rib_vein)) * grad_m
-    albedo[0:half, half:w, 1] = (58 + 48 * (1.0 - rib_vein)) * grad_m
-    albedo[0:half, half:w, 2] = (82 + 62 * (1.0 - rib_vein)) * grad_m
-    bump[0:half, half:w] = 0.45 + 0.30 * rib_vein
-    rough[0:half, half:w] = 0.62 - 0.10 * rib_vein
-    metal[0:half, half:w] = 0.04
+    # --- Q-TR: Deep slate-blue bat wing membrane with crisp high-contrast radial ribs ---
+    rib_wave = np.abs(np.sin(xx * 0.032 + 0.45 * np.sin(yy * 0.018)))
+    rib_vein = np.exp(-((rib_wave * 6.5) ** 2))
+    grad_m = 0.72 + 0.34 * np.sin(yy * 0.010)
+    albedo[0:half, half:w, 0] = np.clip((30 + 52 * (1.0 - rib_vein)) * grad_m, 0, 255)
+    albedo[0:half, half:w, 1] = np.clip((40 + 62 * (1.0 - rib_vein)) * grad_m, 0, 255)
+    albedo[0:half, half:w, 2] = np.clip((62 + 80 * (1.0 - rib_vein)) * grad_m, 0, 255)
+    bump[0:half, half:w] = 0.28 + 0.58 * rib_vein
+    rough[0:half, half:w] = 0.72 - 0.24 * rib_vein
+    metal[0:half, half:w] = 0.05 + 0.12 * rib_vein
 
     # --- Q-BL: Cobalt Enamel & Brushed Antique-Gold Armor Plates ---
     bx = np.minimum(xx, half - 1 - xx)

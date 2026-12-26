@@ -2,7 +2,7 @@
 -- Confirmed against sibling mods (Cecil 0,28,48 / 209,166,99; Typhon 22,20,22 / 196,26,32; Silver 31,90,68 / 216,230,221; DreamCity -, / 245,190,55):
 --   Andar: cobalt-navy / ice white (shifted lighter-bluer than Cecil midnight navy 0,28,48);
 --   Heragor: neutral cool stone-slate / pale champagne gold (shifted brighter & zero blue cast away from both Cecil 0,28,48 and Typhon 22,20,22);
---   Enya: snow white / crisp glacier blue (vivid enough to hold border legibility on snow terrain).
+--   Enya: snow white / deep crisp glacier teal-blue (vivid contrast CR=6.5 on snow terrain & crests, distinct from Andar cobalt).
 
 INSERT INTO Colors (Type, Color)
 VALUES
@@ -21,12 +21,12 @@ VALUES
     ('COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_ALT2_PRIMARY',  '54,62,72,255'),
     ('COLOR_PLAYER_TSOD_TALRONDE_HERAGOR_ALT2_SECONDARY','232,226,206,255'),
     -- Enya
-    ('COLOR_PLAYER_TSOD_TALRONDE_ENYA_PRIMARY',       '236,242,248,255'),
-    ('COLOR_PLAYER_TSOD_TALRONDE_ENYA_SECONDARY',     '74,140,202,255'),
-    ('COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT1_PRIMARY',  '74,140,202,255'),
-    ('COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT1_SECONDARY','236,242,248,255'),
-    ('COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT2_PRIMARY',  '42,92,140,255'),
-    ('COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT2_SECONDARY','232,242,250,255');
+    ('COLOR_PLAYER_TSOD_TALRONDE_ENYA_PRIMARY',       '245,250,255,255'),
+    ('COLOR_PLAYER_TSOD_TALRONDE_ENYA_SECONDARY',     '18,96,142,255'),
+    ('COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT1_PRIMARY',  '18,96,142,255'),
+    ('COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT1_SECONDARY','245,250,255,255'),
+    ('COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT2_PRIMARY',  '14,72,110,255'),
+    ('COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT2_SECONDARY','236,246,252,255');
 
 INSERT INTO PlayerColors
     (Type, Usage, PrimaryColor, SecondaryColor,

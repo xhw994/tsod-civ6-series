@@ -92,7 +92,7 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..FloatValue">
-										<m_fValue>0.500000</m_fValue>
+										<m_fValue>0.900000</m_fValue>
 										<m_ParamName text="Scale" />
 									</Element>
 									<Element class="AssetObjects..IntValue">
@@ -216,7 +216,7 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..FloatValue">
-										<m_fValue>0.540000</m_fValue>
+										<m_fValue>0.980000</m_fValue>
 										<m_ParamName text="Scale" />
 									</Element>
 									<Element class="AssetObjects..IntValue">
@@ -340,7 +340,7 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..FloatValue">
-										<m_fValue>0.620000</m_fValue>
+										<m_fValue>1.080000</m_fValue>
 										<m_ParamName text="Scale" />
 									</Element>
 									<Element class="AssetObjects..IntValue">
@@ -464,7 +464,7 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..FloatValue">
-										<m_fValue>0.720000</m_fValue>
+										<m_fValue>1.200000</m_fValue>
 										<m_ParamName text="Scale" />
 									</Element>
 									<Element class="AssetObjects..IntValue">
@@ -3248,9 +3248,9 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..RGBValue">
-										<m_r>165.000000</m_r>
-										<m_g>90.000000</m_g>
-										<m_b>225.000000</m_b>
+										<m_r>132.000000</m_r>
+										<m_g>46.000000</m_g>
+										<m_b>204.000000</m_b>
 										<m_ParamName text="Color" />
 									</Element>
 								</m_Values>
@@ -3263,9 +3263,9 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..RGBValue">
-										<m_r>140.000000</m_r>
-										<m_g>60.000000</m_g>
-										<m_b>195.000000</m_b>
+										<m_r>104.000000</m_r>
+										<m_g>30.000000</m_g>
+										<m_b>174.000000</m_b>
 										<m_ParamName text="Color" />
 									</Element>
 								</m_Values>
@@ -3291,9 +3291,9 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..RGBValue">
-										<m_r>205.000000</m_r>
-										<m_g>58.000000</m_g>
-										<m_b>138.000000</m_b>
+										<m_r>192.000000</m_r>
+										<m_g>26.000000</m_g>
+										<m_b>132.000000</m_b>
 										<m_ParamName text="Color" />
 									</Element>
 								</m_Values>
@@ -3306,9 +3306,9 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..RGBValue">
-										<m_r>165.000000</m_r>
-										<m_g>40.000000</m_g>
-										<m_b>110.000000</m_b>
+										<m_r>148.000000</m_r>
+										<m_g>16.000000</m_g>
+										<m_b>102.000000</m_b>
 										<m_ParamName text="Color" />
 									</Element>
 								</m_Values>
@@ -3334,9 +3334,9 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..RGBValue">
-										<m_r>105.000000</m_r>
-										<m_g>52.000000</m_g>
-										<m_b>185.000000</m_b>
+										<m_r>80.000000</m_r>
+										<m_g>24.000000</m_g>
+										<m_b>156.000000</m_b>
 										<m_ParamName text="Color" />
 									</Element>
 								</m_Values>
@@ -3349,9 +3349,9 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..RGBValue">
-										<m_r>225.000000</m_r>
-										<m_g>48.000000</m_g>
-										<m_b>92.000000</m_b>
+										<m_r>188.000000</m_r>
+										<m_g>20.000000</m_g>
+										<m_b>44.000000</m_b>
 										<m_ParamName text="Color" />
 									</Element>
 								</m_Values>
@@ -3569,4 +3569,4 @@
 			</Element>
 		</Element>
 	</m_RootCollections>
-</AssetObjects..ArtDefSet>
+</AssetObjects..ArtDefSet>

@@ -120,7 +120,29 @@ def bake(master: str, kind: str, name: str) -> Image.Image:
         emit(fow, f"{name}_FOW", art.SIZES["unit"])
         return main
     if kind == "district":
-        main = art.badge(art.key_black(src), COMMERCIAL_HUB, 0.72)
+        # Keep the outer vault circle's dark recess so the bold silver dragon head stays sharp at 22x22 px
+        keyed = art.key_black(src, threshold=22)
+        arr = np.asarray(keyed).copy()
+        rgb_src = np.asarray(src)
+        # Only pixels OUTSIDE the circular vault emblem (flood-filled border) stay transparent;
+        # interior dark vault face becomes deep warm bronze-charcoal for crisp 22px dragon silhouette contrast.
+        alpha_in = arr[..., 3] > 0
+        h, w = alpha_in.shape
+        yy, xx = np.ogrid[:h, :w]
+        # Find emblem bounding circle from keyed non-transparent pixels
+        ys, xs = np.where(alpha_in)
+        cx, cy = (xs.min() + xs.max()) / 2.0, (ys.min() + ys.max()) / 2.0
+        rad = min(xs.max() - xs.min(), ys.max() - ys.min()) * 0.455
+        inside_vault = ((xx - cx) ** 2 + (yy - cy) ** 2) <= rad ** 2
+        dark_interior = inside_vault & (arr[..., 3] < 245)
+        arr[dark_interior, 0] = 36
+        arr[dark_interior, 1] = 34
+        arr[dark_interior, 2] = 28
+        arr[dark_interior, 3] = 255
+        # Make bright silver emblem slightly crisper against the dark vault recess
+        glyph = Image.fromarray(arr, "RGBA")
+        # Boost contrast slightly on bright metallic dragon/ring pixels
+        main = art.badge(glyph, COMMERCIAL_HUB, 0.80)
         emit(main, name, art.SIZES["district"])
         emit(art.sepia(main, tone=(222, 196, 140), contrast=0.72, brightness=1.05), f"{name}_FOW", art.SIZES["district"])
         return main

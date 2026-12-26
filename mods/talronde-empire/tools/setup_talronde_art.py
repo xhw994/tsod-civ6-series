@@ -363,9 +363,9 @@ def generate_artdefs():
 
     tints = [
         make_tint("TalrondeDragon_Pure", (255, 255, 255), (242, 248, 255)),
-        make_tint("TalrondeDragon_Deranged1", (165, 90, 225), (140, 60, 195)),
-        make_tint("TalrondeDragon_Deranged2", (205, 58, 138), (165, 40, 110)),
-        make_tint("TalrondeDragon_Deranged3", (105, 52, 185), (225, 48, 92)),
+        make_tint("TalrondeDragon_Deranged1", (132, 46, 204), (104, 30, 174)),
+        make_tint("TalrondeDragon_Deranged2", (192, 26, 132), (148, 16, 102)),
+        make_tint("TalrondeDragon_Deranged3", (80, 24, 156), (188, 20, 44)),
         make_tint("TalrondeEnvoy_Tint", (36, 86, 168), (220, 232, 246)),
         make_tint("TalrondeGuardian_Tint", (78, 108, 146), (195, 212, 232)),
         make_tint("TalrondeAberration_Tint", (72, 204, 240), (140, 82, 212)),
@@ -378,10 +378,10 @@ def generate_artdefs():
         make_dragon_member("TSOD_DerangedDragon3_Member", "TalrondeDragon_Deranged3"),
     ]
     unit_entries = [
-        make_dragon_unit("UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON", "TSOD_PurebloodDragon_Member", 0.50),
-        make_dragon_unit("UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1", "TSOD_DerangedDragon1_Member", 0.54),
-        make_dragon_unit("UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2", "TSOD_DerangedDragon2_Member", 0.62),
-        make_dragon_unit("UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3", "TSOD_DerangedDragon3_Member", 0.72),
+        make_dragon_unit("UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON", "TSOD_PurebloodDragon_Member", 0.90),
+        make_dragon_unit("UNIT_TSOD_TALRONDE_DERANGED_DRAGON_1", "TSOD_DerangedDragon1_Member", 0.98),
+        make_dragon_unit("UNIT_TSOD_TALRONDE_DERANGED_DRAGON_2", "TSOD_DerangedDragon2_Member", 1.08),
+        make_dragon_unit("UNIT_TSOD_TALRONDE_DERANGED_DRAGON_3", "TSOD_DerangedDragon3_Member", 1.20),
     ]
 
     # Clone official base units cleanly for Envoy, Rampant Guardian & Elemental Aberration

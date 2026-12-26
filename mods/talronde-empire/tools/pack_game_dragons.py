@@ -216,8 +216,20 @@ def pack_dragon_textures(prefix: str, tint_rgb=(1.0, 1.0, 1.0), shared: str | No
     ems = Image.open(SRC_TEX / "dragon_emission.png").convert("RGB").resize((1024, 1024), Image.Resampling.LANCZOS)
 
     ao = Image.new("L", (16, 16), 245)
-    # TintMask enables Deranged Dragon 1..3 color differentiation while white UnitTint preserves Pureblood natural hue!
-    tint_mask = Image.new("L", (16, 16), 210)
+    # 1024x1024 UV-matched TintMask (like Gorgon's tint_mask.py):
+    #   Q-TL (scales):      255  -> full Deranged hue shift (Pure uses white tint so scales stay natural silver-ice)
+    #   Q-TR (wing):        225  -> rich wing tint while keeping dark membrane veins
+    #   Q-BL (armor):       200 on cobalt enamel panels, 0 on antique gold trim (keeps gold regal gold!)
+    #   Q-BR (horn + eyes):   0  -> horns stay bone/silver and eyes stay amber
+    import numpy as np
+    tm = np.zeros((1024, 1024), dtype=np.uint8)
+    tm[:512, :512] = 255   # Q-TL scales
+    tm[:512, 512:] = 225   # Q-TR wing membrane
+    # Q-BL armor: detect antique gold trim (high red & low blue relative to red) and keep it untinted (0)
+    arm_rgb = np.asarray(alb, dtype=np.int16)[512:, :512]
+    is_gold = (arm_rgb[..., 0] - arm_rgb[..., 2]) > 55
+    tm[512:, :512] = np.where(is_gold, 0, 200).astype(np.uint8)
+    tint_mask = Image.fromarray(tm, mode="L")
 
     write_tex_and_dds(alb.convert("RGBA"), f"{prefix}_BaseColor", "Generic_BaseColor", "PF_R8G8B8A8_UNORM", True, tex_dir)
     maps = shared or prefix
@@ -277,7 +289,7 @@ def pack_dragon_textures(prefix: str, tint_rgb=(1.0, 1.0, 1.0), shared: str | No
         <m_ParamName text="Emissive" />
       </Element>
       <Element class="AssetObjects..FloatValue">
-        <m_fValue>2.500000</m_fValue>
+        <m_fValue>0.000000</m_fValue>
         <m_ParamName text="Emissive_Minimum_Weight" />
       </Element>
       <Element class="AssetObjects..Coord2DValue">

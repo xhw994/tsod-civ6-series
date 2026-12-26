@@ -81,31 +81,11 @@ def clean_canon_backgrounds():
     out2.save(PROC_DIR / "恩雅背景.png")
     print("Cleaned Enya BG -> 加工图/恩雅背景.png", out2.size)
 
-    # 3. Enya Loading BG: 永恒摇篮庇护下的塔尔隆德.jpg (clean dark void replacement on bottom-right signature)
-    p3 = LIBRARY / "地点与场景" / "永恒摇篮庇护下的塔尔隆德.jpg"
-    arr3 = np.asarray(Image.open(p3).convert("RGB")).copy()
-    h3, w3 = arr3.shape[:2]
-    bg_dark = np.median(arr3[:24, :24], axis=(0, 1))
-    # Smoothly fade out signature corner [y > 0.66*h3, x > 0.60*w3] directly into matching void tone
-    ry0, rx0 = int(h3 * 0.66), int(w3 * 0.60)
-    yy = np.clip((np.arange(h3)[:, None] - ry0) / (h3 * 0.14), 0.0, 1.0)
-    xx = np.clip((np.arange(w3)[None, :] - rx0) / (w3 * 0.14), 0.0, 1.0)
-    void_w = (xx * yy)[..., None]
-    arr3_f = arr3.astype(np.float32) * (1.0 - void_w) + bg_dark[None, None, :] * void_w
-    im3 = Image.fromarray(np.clip(np.rint(arr3_f), 0, 255).astype(np.uint8), "RGB").convert("RGBA")
-    a_grad = np.ones((h3, w3), dtype=np.float32)
-    fade_w = 110
-    ramp = np.linspace(0.0, 1.0, fade_w, dtype=np.float32)
-    a_grad[:, :fade_w] *= ramp[None, :]
-    a_grad[:, -fade_w:] *= ramp[::-1][None, :]
-    im3.putalpha(Image.fromarray(np.rint(a_grad * 255.0).astype(np.uint8), "L"))
-    canvas3 = Image.new("RGBA", (1920, 1080), tuple(int(v) for v in bg_dark) + (255,))
-    sc3 = 1080 / h3
-    nw3 = round(w3 * sc3)
-    resized3 = im3.resize((nw3, 1080), Image.Resampling.LANCZOS)
-    canvas3.alpha_composite(resized3, ((1920 - nw3) // 5, 0))
-    canvas3.convert("RGB").save(PROC_DIR / "永恒摇篮背景.png")
-    print("Cleaned Cradle BG -> 加工图/永恒摇篮背景.png", canvas3.size)
+    # 3. Enya Loading BG: Nano Banana widescreen outpaint of 永恒摇篮庇护下的塔尔隆德.jpg (icons source master)
+    p3 = SRC_DIR / "恩雅载入背景.png"
+    out3 = ImageOps.fit(Image.open(p3).convert("RGB"), (1920, 1080), Image.Resampling.LANCZOS)
+    out3.save(PROC_DIR / "永恒摇篮背景.png")
+    print("Loaded Nano Banana Cradle BG -> 加工图/永恒摇篮背景.png", out3.size)
 
 
 def key_magenta_clean(img: Image.Image) -> Image.Image:
@@ -158,22 +138,25 @@ def frame_setup_neutral(cutout: Image.Image, torso_x_src: int, scale_mult: float
 
 
 def frame_fallback_full(cutout: Image.Image, align_x: float = 0.55) -> Image.Image:
-    """Place cutout in 825x1024 with bottom flush, clean top headroom (~6-8%), NO edge feathering."""
+    """Place cutout inside 825x1024 with bottom flush, clean top headroom (~6%), and ZERO left/right edge clipping."""
     w, h = 825, 1024
+    # If any stray edge pixel from the source still touches x=w-1, softly taper just the last 24px so no hard cut line appears
+    arr = np.asarray(cutout).copy()
+    ch, cw = arr.shape[:2]
+    if (arr[:, cw - 1, 3] > 20).sum() > 0:
+        fade_n = 28
+        ramp = np.linspace(1.0, 0.0, fade_n, dtype=np.float32)[None, :]
+        arr[:, cw - fade_n :, 3] = np.rint(arr[:, cw - fade_n :, 3].astype(np.float32) * ramp).astype(np.uint8)
+        cutout = Image.fromarray(arr, "RGBA")
     bbox = cutout.getchannel("A").point(lambda v: 255 if v > 12 else 0).getbbox()
     trimmed = cutout.crop(bbox)
-    # Reserve top 6% headroom unless original already reaches full height
     max_h = round(h * 0.94)
-    sc = min(max_h / trimmed.height, w / trimmed.width * 1.15)
+    max_w = w - 16  # always leave a clean buffer on BOTH sides (never crop shoulders/hair at x=0!)
+    sc = min(max_h / trimmed.height, max_w / trimmed.width)
     nw, nh = round(trimmed.width * sc), round(trimmed.height * sc)
-    # Ensure width isn't awkwardly tiny on left while right edge can extend cleanly off right side
     resized = trimmed.resize((nw, nh), Image.Resampling.LANCZOS)
     canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    # Position right-aligned or weighted so left body stays cleanly unclipped and right exits cleanly if wide
-    if nw <= w:
-        px = round((w - nw) * align_x)
-    else:
-        px = w - nw
+    px = round((w - nw) * align_x)
     py = h - nh
     canvas.alpha_composite(resized, (px, py))
     return canvas
@@ -220,7 +203,7 @@ def process_leaders():
             "src": "恩雅立绘.png",
             "cutout": "恩雅立绘-透明底.png",
             "head_box": (310, 92, 690, 472),       # face+crown dead-center in circular disc
-            "disc_bg": (34, 72, 114, 255),
+            "disc_bg": (18, 96, 142, 255),
             "torso_x": 470,
             "setup_scale": 0.93,
             "setup_bg": PROC_DIR / "恩雅背景.png",
