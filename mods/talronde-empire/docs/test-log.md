@@ -471,3 +471,80 @@
 - `IconAliases` 的目标要先定义；语句失败后同一个文件剩下的语句不执行。
 - 主菜单阶段的图标库没有只在游戏内加载的官方图标和图集；这类失败在 `Database.log` 里只有一行 `[Database] ERROR`，不带文件名。
 - 盔甲组名在所有模组间通用：成员指到别的模组的组，就显示那个模组的模型。
+
+### 第 17 轮 · 2026-12-27 · Linux 盒子 · #79 梅丽塔实机探针（X15）
+
+构建：8a7be3b（P0 模式关用 9303b9d，两者的 `src/` 相同）的临时构建，盖 12-25 交接包的美术，由 `tests/heroes_harness` 部署。盒子 Proton 版，10 fps，调试端口操作。截图和日志在盒子的 `~/Workspace/acceptance-issue79/`（`shots/`、`logs/`），不入库。
+
+配置：A 塔尔隆德单开、不替换；B 加开白银、不替换；C 塔尔隆德单开、替换；D 加开白银、替换。替换指 `HeroesPopup` 与 `UnitFlagManager` 两条探针用 `ReplaceUIScript`（`LoadOrder` 210100）。
+
+**X15 已测结果（test-log 第 17 轮）**
+- 不替换（配置 A、B）：三种弹窗都不出现，停放时同一格两面旗。
+  - A：发现 `HeroesPopup.lua:169`、寿命到期 `HeroesPopup.lua:230`、战死 `HeroesPopup.lua:287`，都是 `attempt to index a nil value`。
+  - B：由白银的替换接管，发现 `HeroesPopup_TsoDSE.lua:172`、寿命到期 `:233`、战死 `:290`，同一报错。
+  - A、B 的 `Lua.log` 没有归档，行号是当场从日志和调试端口回显里抄下的。
+- 替换（配置 C、D）：三种弹窗都出现，梅丽塔用卑弥呼肖像，没有 `HeroesPopup` 报错；停放时一面旗；白银同开时索尔德林的三种弹窗仍是他自己的肖像，停放的索尔德林旗帜隐藏。
+- 形态做法：两个单位类型加停放（索尔德林结构），P3 各项通过。单单位互斥能力换不了单位类型，模型绑在单位类型上，龙形会显示人形模型（本轮没有单独实测这种做法）。
+- 选项与推荐：#79 问题 Q5（待定）。
+
+**P0 环境与零副作用（配置 A）：通过**
+- 模式关（赫拉戈尔对维多利亚）：探针 `hero=false dragon=false class=false project=false resource=false`，`claimed=nil`；`Lua.log` 没有 Melita 行；`Modding.log` 没有本 mod 的 `_Heroes` 动作；`Database.log` 没有点名本 mod 的错误行。
+- 模式开，同一套部署：五项都是 `true`，塔尔隆德 `patron=1`、其余 0；`Lua.log` 有 `[TsoDTL] Melita: script loaded`；`db_load_test --cache` 对部署包语句错误 0、新增外键违例 0（`logs/db_load_test.txt`）。
+
+**P1 弹窗与认领**
+- 四种配置的结果见上。战死是真实触发（`ChangeDamage`）；发现和寿命到期是在 `HeroesPopup` 状态里用替身通知直接调处理函数。
+- A 里寿命真实到期后有一条 `HERO_EXPIRED` 通知；对它 `Activate(true)` 没有弹窗，也没有日志。
+- 认领：项目完成后 `[TsoDTL] Melita: player 0 claimed the hero, patron resources revoked`，`claimed=0`，6 个主要文明的资格资源都是 0。
+- 脚本 `SetHeroDiscovered` 授予不产生 `HERO_DISCOVERED` 通知：开局通知列表里只有自然发现的另一位官方英雄，对梅丽塔先置 false 再置 true 也不生成。所以塔尔隆德开局不弹梅丽塔的发现弹窗；英雄页里直接列出她，状态“已发现”（`shots/p1-A-herolist_s.png`）。
+
+**P2 旗帜与模型：停放与隐藏通过**
+- 切龙形后同一格两个单位，`resting=true pitch=3.1415927410126`，停放英雄的模型看不见。
+- A：两个单位的旗都在（`shots/P2-A-dragon-two-flags.png`），读档后记录、停放、`pitch` 恢复，仍是两面旗；切回人形后一面旗。B 同样两面旗（`shots/P2-B-dragon_s.png`）。
+- C、D：停放英雄的旗 `instHidden=true`，龙身一面旗（`shots/P2-C-dragon_s.png`、`P2-D-dragon_s.png`）。D 配置另开一局用白银领袖召出索尔德林并切到第二形态，停放英雄 `instHidden=true`、身体 `false`；该局截图里全图单位旗都没画出来，以 `UnitFlagManager` 读值为准。
+
+**P3 形态循环（配置 D 部署，赫拉戈尔、AI 塞西尔、维多利亚等同局）：通过**
+- 认领后塞西尔的资格资源从 1 清到 0。
+- 切龙形后龙身移动两次，停放的英雄跟到同一格。
+- 和平的外国领土上切龙形被拒：`switch refused for player 0 unit 196608: FOREIGN`。宣战后放行。
+- 拜访：`visit to player 1: boost tech 15, gold 80, favor 15`，金币 10→90、支持 0→15、城市属性写入、充能 6→5；再放一次 `skill refused ...: VISITED`，按钮置灰并给出原因。
+- 硬着陆：`hard landing by player 0: 4 units`，4 个相邻敌军各 -30、移动力 0、带震慑，充能 5→4。
+- 龙身被打死（伤害设为 99 后过回合）：`player 0: the body died, the hero falls at 41,26`，记录清空，古遗址 0→1，纪念碑里有史诗（`shots/P5-greatworks_s.png`）。
+
+**P4 外观（部分）**
+- 人形借卑弥呼（`shots/P4-human-himiko.png`，未开白银）和女性伟大商人加紫色染色（`shots/P4-merchant-pair.png`，开白银）都看得见。
+- 龙形是蓝色的纯血巨龙模型，开与不开白银都正常（`shots/P2-A-dragon-two-flags.png`、`P4-dragon-merchant.png`）。
+
+**P5 图标：通过**
+- 12 个图标名全部解析到贴图。截图里单位面板肖像、英雄页头像、单位旗、生产面板的召唤项目、巨作页的史诗都有图（`P1-A-killed_s`、`p1-A-herolist_s`、`P2-C-dragon_s`、`P5-production-merchant_s`、`P5-greatworks_s`）。按钮图标只确认了名字能解析。`Database.log` 没有 `IconAliases` 外键错误。
+
+**P7 寿命到期、双遗物与召回：通过**
+- 龙形过回合，寿命剩 1 时自动切回人形；下一回合离场、记录清空，古遗址 0→1，起源城纪念碑第 1 槽是 `GREATWORK_HERO_EPIC_TSOD_TALRONDE_MELITA`。
+- 考古学家在该遗址发掘，弹出“发现文物”（`shots/P7-artifact_s.png`），点确定后纪念碑第 2 槽是 `GREATWORK_HERO_SYMBOL_TSOD_TALRONDE_MELITA`。
+- 召回：离场的同一时代 `recall can=false`，原因“英雄在每个时代中只能出现一次。”（读发掘那一局的存档验，当场记录）。另开联机速度的一局，进入古典时代后 `can=true`，花 500 信仰买回，新单位寿命 24、充能 6，`claimed` 不变，资格资源仍是 0（`logs/p7_recall_Lua.log`）。
+
+**P8 AI（赫拉戈尔本地，AI 安达尔，手动过 9 回合）：通过，分部一项缺正对照**
+- 和平时拜访：`visit to player 2: boost civic 27, gold 80, favor 15`，充能 6→5。
+- 交战后切龙形，连续硬着陆 5 次（`hard landing by player 1: N units`），充能 5→0。
+- `Lua.log` 里 `Runtime Error` 0 行、`opened a branch` 0 行。整局两家分部数都是 0，没有任何单位开过分部，所以停放英雄没被拿去开分部这一条没有对照。
+- 梅丽塔的身体 10 个回合都停在同一格，AI 自己带她移动没有观察到。
+- 第一次用自动对局跑，第 4 回合卡住（本地玩家变成 -1），原因未查明。
+
+**未测**
+- P4：女间谍外观没有截图；移动、攻击、死亡动画没有核对。
+- P6（散装 DDS，可选）。
+- 硬着陆浮字：截图里没看到（10 fps），是否显示未定（`shots/P3-landing-float_s.png`）。
+- 发现、寿命到期弹窗从通知或事件走到处理函数的完整路径。
+- 塞西尔人类玩家召出梅丽塔；人形梅丽塔用按钮开分部；梅丽塔与索尔德林同局同时召出；T51 的整轮验收。
+
+**探针脚本缺陷（已修）**
+- `GetProperty` 读不到时没有返回值，直接套 `tostring` 报错（P3、P4、P8 探针）。
+- `enemy`、`give` 在周围没有空格时报 nil。
+- `heroes_p1_popups.lua` 靠通知 `Activate` 弹窗，弹不出来，改为直接调处理函数。
+- `RUN.txt`：`db_load_test` 指向了仓库目录；发掘缺“点确定”一步。
+
+**新引擎事实**
+- 脚本授予 `SetHeroDiscovered` 不产生发现通知。
+- 官方 `HeroesPopup.lua` 缺英雄行时在第 169、230、287 行报错；别的 mod 只为自己的英雄加行的替换，对本 mod 英雄同样报错。
+- 英雄象征物能在古遗址里考古挖出，要在“发现文物”弹窗点确定才进纪念碑。
+- 英雄每个时代只能出现一次，同时代召回被拒。
+- 玩法环境没有 `GameConfiguration.GetRuleSet`（`function expected instead of nil`），用 `GameConfiguration.GetValue('RULESET')`。
