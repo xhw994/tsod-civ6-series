@@ -45,7 +45,7 @@
 - 两种形态是两个单位类型：模型绑在单位类型上。认领过的英雄用脚本杀掉会当场掉史诗遗物，所以切换时只停放、不杀。
 - 停放英雄与龙身同为 `FORMATION_CLASS_LAND_COMBAT`，引擎视为非法叠放：同格时龙身不能远程攻击，近战要先挪到别的格。陆军单位设 `Stackable=1` 不改变这一点；带战斗力的辅助编队单位能与军事单位合法同格。
 - 近战击杀推进和占城进城不发 `Events.UnitMoved`，带新格的是 `Events.UnitTeleported`（`CityConquered` 触发时攻方还在旧格）。脚本的 `PlaceUnit` 也发 `UnitTeleported`，在当前处理函数返回后才送达，`m_Busy` 挡不住，所以这个事件只认龙身。战死单位从 `OnCombatOccurred` 起坐标是 -9999。
-- 龙身是远程晋升类，`Combat` 比 `RangedCombat` 高 5，AI 类型兼有近战与远程。官方 `Base/Assets/UI/Civ6Common.lua` 只在远程或轰炸战力高于近战时右键默认远程攻击，否则带 `ATTACK` 修饰移动（近战）。时代增长：近战改基础战力，单位面板可见；远程是攻击时的战斗力修正，面板只显示基础值。龙身的实机读数还没有（`tests/heroes_harness/RUN.txt` 11 节）。
+- 龙身是远程晋升类，`Combat` 比 `RangedCombat` 高 5，AI 类型兼有近战与远程。官方 `Base/Assets/UI/Civ6Common.lua` 只在远程或轰炸战力高于近战时右键默认远程攻击，否则带 `ATTACK` 修饰移动（近战）。时代增长：近战改基础战力，单位面板可见；远程是攻击时的战斗力修正，面板只显示基础值。实机读数见 test-log 第 19、20 轮。
 - 人形成员是官方女性伟大商人中世纪款染紫（`TSOD_MelitaHuman_Member`），成员的战斗参数是 `NoCombat`，远程攻击有没有动作与弹道没有实机确认。
 - 脚本 `SetHeroDiscovered` 授予不产生发现通知，塔尔隆德与塞西尔开局不弹梅丽塔的发现弹窗，英雄页里直接是“已发现”。
 - 官方弹窗的肖像表和单位旗帜只能替换官方脚本来改。本 mod 没有接替换；`tests/heroes_harness/replace/` 的两份只给探针的 C、D 配置用。
