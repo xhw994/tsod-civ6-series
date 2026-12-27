@@ -277,8 +277,13 @@ test('switch: refusals in the order of the Gameplay rules', function()
     select_unit(W, hero)
     check_eq(refusal('SwitchDragon'), FAIL .. 'FOREIGN', 'peaceful foreign land')
     W.me.wars[1] = true
+    W.fire('Events.DiplomacyDeclareWar', 0, 1)
     W.update()
-    check_eq(refusal('SwitchDragon'), 'none', 'a declaration of war redraws without an event')
+    check_eq(refusal('SwitchDragon'), 'none', 'a declaration of war redraws the buttons')
+    W.me.wars[1] = nil
+    W.fire('Events.DiplomacyMakePeace', 0, 1)
+    W.update()
+    check_eq(refusal('SwitchDragon'), FAIL .. 'FOREIGN', 'and so does peace')
     W.me.wars[1] = nil
     function rome:IsBarbarian() return true end
     select_unit(W, hero)
@@ -364,7 +369,13 @@ test('landing: needs an adjacent enemy military unit', function()
     enemy.x = 7
     select_unit(W, dragon)
     check_eq(refusal('Landing'), FAIL .. 'NO_TARGET', 'two tiles away')
-    enemy.x, enemy.typeName = 6, 'UNIT_BUILDER'
+    enemy.x, W.me.wars[1] = 6, nil
+    select_unit(W, dragon)
+    W.me.wars[1] = true
+    W.fire('Events.DiplomacyDeclareWar', 0, 1)
+    W.update()
+    check_eq(refusal('Landing'), 'none', 'war declared while she is selected')
+    enemy.typeName = 'UNIT_BUILDER'
     select_unit(W, dragon)
     check_eq(refusal('Landing'), FAIL .. 'NO_TARGET', 'a civilian')
 end)

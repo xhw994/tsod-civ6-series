@@ -14,6 +14,7 @@ local ENVOY, DRAGON = 1, 2                                -- the values of FORM
 local LAST_LIFESPAN, VISIT_RANGE = 1, 2
 
 local m_Selected = 0
+local m_WarChanges = 0   -- wars declared and ended, so that the buttons are drawn again
 
 -- The local player when a Melita of its own is on record, whatever its civilization (Cecil may claim her too), else nil.
 local function LocalOwner()
@@ -162,12 +163,10 @@ U.ActionRow({
     panel = U.UNIT_PANEL,
     Player = LocalOwner,
     Accepts = function(player, unit) return player:GetProperty(KEY_BODY) == unit:GetID() end,
-    -- The switch refusal is read here as well, so a declaration of war redraws the buttons.
     Watch = function(player, unit)
         return unit ~= nil and unit:GetMovesRemaining() or -1, unit ~= nil and AttacksLeft(unit) or -1,
-            unit ~= nil and SwitchRefusal(player, unit, Form(player) == DRAGON and ENVOY or DRAGON) or '',
             GetNum(player, KEY_FORM), GetNum(player, KEY_CHARGES), GetNum(player, KEY_LIFESPAN), GetNum(player, KEY_CAST_TURN),
-            Game.GetCurrentGameTurn()
+            Game.GetCurrentGameTurn(), m_WarChanges
     end,
     EachFrame = function(player)
         local selected = SelectNewBody(player)
@@ -190,3 +189,6 @@ Events.LoadGameViewStateDone.Add(function()
     m_Selected = player ~= nil and GetNum(player, KEY_SELECT) or 0
 end)
 Events.UnitSelectionChanged.Add(OnUnitSelectionChanged)
+local function OnWarChange() m_WarChanges = m_WarChanges + 1 end
+Events.DiplomacyDeclareWar.Add(OnWarChange)
+Events.DiplomacyMakePeace.Add(OnWarChange)
