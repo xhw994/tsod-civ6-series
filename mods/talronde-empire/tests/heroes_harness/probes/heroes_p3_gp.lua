@@ -9,6 +9,7 @@ local function say(text) print('TSODTL_PROBE heroes p3 ' .. text) end
 
 local pid = Game.GetLocalPlayer()
 local player = Players[pid]
+-- An unset property returns no value, not nil: extra parentheses before tostring.
 local function prop(key) return player:GetProperty('TSOD_TALRONDE_MELITA_' .. key) end
 local function unitOf(key)
     local id = prop(key)
@@ -28,7 +29,7 @@ local function describe(label, unit)
         if n ~= 0 then on[#on + 1] = name:gsub('ABILITY_TSOD_TALRONDE_MELITA_', '') .. ':' .. n end
     end
     say(label .. '=' .. unit:GetID() .. ' type=' .. GameInfo.Units[unit:GetType()].UnitType .. ' at=' .. unit:GetX() .. ',' .. unit:GetY()
-        .. ' damage=' .. unit:GetDamage() .. ' moves=' .. unit:GetMovesRemaining() .. ' lifespan=' .. tostring(unit:GetProperty('LIFESPAN'))
+        .. ' damage=' .. unit:GetDamage() .. ' moves=' .. unit:GetMovesRemaining() .. ' lifespan=' .. tostring((unit:GetProperty('LIFESPAN')))
         .. ' abilities=' .. table.concat(on, ','))
 end
 
@@ -50,9 +51,9 @@ end
 local CMDS = {}
 function CMDS.state()
     for _, key in ipairs({ 'HERO', 'BODY', 'FORM', 'CHARGES', 'DAMAGE', 'MOVES', 'LIFESPAN', 'SELECT', 'BX', 'BY', 'CAST_TURN' }) do
-        say('record ' .. key .. '=' .. tostring(prop(key)))
+        say('record ' .. key .. '=' .. tostring((prop(key))))
     end
-    say('claimed=' .. tostring(Game:GetProperty('TSOD_TALRONDE_MELITA_CLAIMED')) .. ' turn=' .. Game.GetCurrentGameTurn())
+    say('claimed=' .. tostring((Game:GetProperty('TSOD_TALRONDE_MELITA_CLAIMED'))) .. ' turn=' .. Game.GetCurrentGameTurn())
     local patron = GameInfo.Resources['RESOURCE_TSOD_TALRONDE_MELITA_PATRON']
     for _, p in ipairs(PlayerManager.GetAliveMajors()) do say('patron player=' .. p:GetID() .. ' n=' .. p:GetResources():GetResourceAmount(patron.Index)) end
     describe('hero', hero)
@@ -88,6 +89,7 @@ function CMDS.foreign()
 end
 function CMDS.enemy()
     local plot = freeLandAround(body:GetX(), body:GetY())
+    if plot == nil then return say('enemy no free tile') end
     local enemy = UnitManager.InitUnit(otherMajor():GetID(), 'UNIT_WARRIOR', plot:GetX(), plot:GetY())
     say('enemy id=' .. tostring(enemy and enemy:GetID()) .. ' at=' .. plot:GetX() .. ',' .. plot:GetY())
 end
@@ -115,7 +117,7 @@ function CMDS.lethal()
 end
 function CMDS.lifespan()
     hero:SetProperty('LIFESPAN', arg)
-    say('lifespan set=' .. tostring(hero:GetProperty('LIFESPAN')))
+    say('lifespan set=' .. tostring((hero:GetProperty('LIFESPAN'))))
 end
 
 local handler = CMDS[cmd]

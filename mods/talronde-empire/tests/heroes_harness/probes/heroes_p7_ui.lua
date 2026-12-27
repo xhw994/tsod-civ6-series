@@ -1,6 +1,6 @@
 -- P7 (#79), UI side: the great works of the local cities, and the excavation order. State: InGame. Run through drive/common.sh: ui heroes_p7_ui.lua <CMD>
 -- CMD: works (default) | dig (the archaeologist walks to the nearest antiquity site, and excavates once on it: repeat after the turn passes)
--- Judge: after the death the origin city's Monument holds GREATWORK_HERO_EPIC_TSOD_TALRONDE_MELITA; after the dig GREATWORK_HERO_SYMBOL_... appears.
+-- Judge: after the death the Monument holds GREATWORK_HERO_EPIC_...; GREATWORK_HERO_SYMBOL_... follows the dig and OK on the artifact popup (RUN.txt).
 local cmd = CMD or 'works'
 CMD = nil
 local pid = Game.GetLocalPlayer()

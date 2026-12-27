@@ -12,4 +12,4 @@ end
 UI.SelectUnit(body)
 UI.LookAtPlot(body:GetX(), body:GetY())
 print('TSODTL_PROBE heroes p4 body=' .. bodyID .. ' type=' .. GameInfo.Units[body:GetType()].UnitType .. ' form='
-    .. tostring(player:GetProperty('TSOD_TALRONDE_MELITA_FORM')) .. ' at=' .. body:GetX() .. ',' .. body:GetY())
+    .. tostring((player:GetProperty('TSOD_TALRONDE_MELITA_FORM'))) .. ' at=' .. body:GetX() .. ',' .. body:GetY())

@@ -25,6 +25,7 @@ local CMDS = {}
 function CMDS.give()
     local city = ai:GetCities():GetCapitalCity()
     local plot = freeLandAround(city:GetX(), city:GetY())
+    if plot == nil then return say('give no free tile') end
     local unit = UnitManager.InitUnit(ai:GetID(), 'UNIT_TSOD_TALRONDE_HERO_MELITA', plot:GetX(), plot:GetY())
     say('give player=' .. ai:GetID() .. ' unit=' .. tostring(unit and unit:GetID()))
 end
@@ -45,6 +46,7 @@ end
 function CMDS.enemy()
     local body = ai:GetUnits():FindID(record('BODY'))
     local plot = freeLandAround(body:GetX(), body:GetY())
+    if plot == nil then return say('enemy no free tile') end
     local unit = UnitManager.InitUnit(me, 'UNIT_WARRIOR', plot:GetX(), plot:GetY())
     say('enemy unit=' .. tostring(unit and unit:GetID()) .. ' at=' .. plot:GetX() .. ',' .. plot:GetY())
 end
@@ -54,7 +56,7 @@ function CMDS.war()
     say('war=' .. tostring(diplomacy:IsAtWarWith(me)))
 end
 function CMDS.state()
-    for _, key in ipairs({ 'HERO', 'BODY', 'FORM', 'CHARGES', 'LIFESPAN' }) do say('record ' .. key .. '=' .. tostring(record(key))) end
+    for _, key in ipairs({ 'HERO', 'BODY', 'FORM', 'CHARGES', 'LIFESPAN' }) do say('record ' .. key .. '=' .. tostring((record(key)))) end
     say('turn=' .. Game.GetCurrentGameTurn())
 end
 function CMDS.autoplay()

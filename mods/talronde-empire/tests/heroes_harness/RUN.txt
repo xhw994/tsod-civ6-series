@@ -6,7 +6,7 @@
 探针脚本    probes/heroes_p0_env.lua 至 heroes_p8_ai.lua（每个文件头写了状态、命令与判据）；P6 复用 p5
 驱动脚本    drive/common.sh、deploy_art.sh、start_game.sh、p0_logs.sh、modgroup.py、overlay.py、p6_icons.sql
 界面替换    replace/HeroesPopup_TsoDTL.lua、UnitFlagManager_TsoDTL.lua（只在 C、D 里装，进不进 mod 由 Dylan 定）
-状态        脚本与探针未在游戏里跑过
+状态        P0、P1、P2、P3、P5、P7、P8 已在游戏里跑过；P4 缺女间谍截图与动画核对，P6 未跑。结果见 docs/test-log.md 第 17 轮
 
 ────────────────────────────────────────────────────────────
 0 前置与变量（本 mod 目录 mods/talronde-empire 下执行）
@@ -35,15 +35,19 @@
     通过：p0 里 hero、dragon、class、project、resource 全 false；Lua.log 没有 Melita 行；Database.log、Modding.log 没有 TsoDTL 的错误。
   模式开，同一套文件：bash $H/drive/start_game.sh ...同上...；bash $H/drive/p0_logs.sh /tmp/DebugGameplay_heroes.sqlite
     通过：Database.log 干净；Lua.log 有 "[TsoDTL] Melita: script loaded"；塔尔隆德 patron=1、其余 0；claimed=nil。
-    然后（游戏开着关着都行）python3 $SUITE/scripts/check/db_load_test.py . --prefix TALRONDE --cache /tmp/DebugGameplay_heroes.sqlite
+    然后（清理之前，游戏开着关着都行）对部署包跑，在仓库目录里跑 `.` 会选中别的 harness 的 modinfo：
+    python3 $SUITE/scripts/check/db_load_test.py "$CIV6_USER_DIR/Mods/TSODTalrondeEmpire" --prefix TALRONDE --cache /tmp/DebugGameplay_heroes.sqlite
   不通过：条件被跳过不会报错，查 Modding.log 里动作有没有执行。
 
 3 P1 弹窗（X15a），配置 A、B、C、D 各一局
-  开局：发现弹窗 → ui heroes_p1_popups.lua discovered（资格授予在载入时，通知已经在列表里）
+  脚本授予不发发现通知，通知 Activate 也开不出弹窗：发现与寿命到期两种在 HeroesPopup 状态直接调弹窗自己的处理函数。
+  发现：probe HeroesPopup heroes_p1_popups.lua discovered
   召唤：gp heroes_p3_gp.lua prep；ui heroes_p3_ui.lua summon；gp heroes_p3_gp.lua finish
-  寿命到期：gp heroes_p3_gp.lua lifespan 2；endturn 两次；ui heroes_p1_popups.lua expired
+  寿命到期：probe HeroesPopup heroes_p1_popups.lua expired（真实到期走 P7）
+  D 里索尔德林的两种：同上，命令后再加 "'HEROCLASS_TSOD_SILVER_SOLDRIN'"
   战死（同一英雄只能死一次，另开一局或召回后做）：人形时 gp heroes_p3_gp.lua lethal，弹窗自己开
-  判定：截图；grep -n HeroesPopup Lua.log。预期 A、B 在第 169（发现）、230（寿命到期）、287（战死）行报 nil 索引；
+  判定：截图；grep -n HeroesPopup Lua.log。预期三种弹窗（发现、寿命到期、战死）A 在官方文件第 169、230、287 行报 nil 索引，
+        B 在白银 HeroesPopup_TsoDSE.lua 第 172、233、290 行；
         C、D 三种弹窗都出现，梅丽塔显示卑弥呼肖像；D 里索尔德林的弹窗仍是他自己的肖像；Lua.log 无 HeroesPopup 错误。
   不通过：C 报语法错就换回带类型注解的副本；D 里索尔德林的行不对，逐字对照白银那一行。
 
@@ -86,8 +90,9 @@
 9 P7 寿命到期、双遗物与召回（DoD）
   GAME_SPEED=GAMESPEED_ONLINE 开局并召唤；ui3 switch_dragon；gp heroes_p7_relic.lua sites 记数。
   1 gp heroes_p3_gp.lua lifespan 2；endturn → 最后一回合自动回人形，随后离场；p7 sites +1；ui heroes_p7_ui.lua works 里纪念碑有史诗。
-  2 gp heroes_p7_relic.lua museum；ui heroes_p7_ui.lua dig（走到遗址后再跑一次发掘，中间 endturn）；works 里出现
-    GREATWORK_HERO_SYMBOL_TSOD_TALRONDE_MELITA。
+  2 gp heroes_p7_relic.lua museum；ui heroes_p7_ui.lua dig（走到遗址后再跑一次发掘，中间 endturn）。发掘后要在“发现文物”弹窗点确定：
+    $TUNER run ChooseArtifact -e 'OnOpen()'；$TUNER run ChooseArtifact -e 'OnButton1(); UIManager:DequeuePopup(ContextPtr)'
+    然后 works 里出现 GREATWORK_HERO_SYMBOL_TSOD_TALRONDE_MELITA。
   3 过到下一个世界时代（p8 autoplay 或连续 endturn）；p7 sites 看 era；在起源城用信仰召回（信仰不够：
     $TUNER run GameCore_Tuner -e 'Players[0]:GetReligion():ChangeFaithBalance(3000)'）→ p3 state：新记录、满寿命满充能、patron 仍为 0。
   象征物挖不出来时：记下遗址里挖出的是什么，按 impl-plan §4.5 贴「已测选项 + 推荐」，文本里不写「不掉落」。
