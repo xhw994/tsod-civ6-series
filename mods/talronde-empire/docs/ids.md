@@ -223,8 +223,12 @@
 | 形态能力（互斥，`Inactive = 1`，脚本保证任何时刻只有一个生效） | `ABILITY_TSOD_TALRONDE_MELITA_FORM_ENVOY`、`ABILITY_TSOD_TALRONDE_MELITA_FORM_DRAGON` | #79 |
 | 普通身体的时代成长（八个时代） | `ABILITY_TSOD_TALRONDE_MELITA_ERA_1` 至 `_ERA_8` | #79 |
 | 停放能力（英雄本体藏在身体之下） | `ABILITY_TSOD_TALRONDE_MELITA_PARKED` | #79 |
-| 特技及其余能力（翻窗拜访 / 秘银贵宾委托；硬着陆 / 辅助心脏过载） | `ABILITY_TSOD_TALRONDE_MELITA_*`、修正族 `TSOD_TALRONDE_MELITA_*` | #79 |
+| 硬着陆的减益能力（一回合） | `ABILITY_TSOD_TALRONDE_MELITA_DAZED` | #79 |
+| 修正族（形态、时代、拜访与硬着陆） | `TSOD_TALRONDE_MELITA_*`，远程攻击需求组 `REQSET_TSOD_TALRONDE_MELITA_RANGED_ATTACK` | #79 |
+| 单位美术条目（`ArtDefs/Units.artdef`） | 单位 `UNIT_TSOD_TALRONDE_HERO_MELITA`（照巴比伦 `UNIT_HERO_HIMIKO`）、`UNIT_TSOD_TALRONDE_MELITA_DRAGON`；成员 `TSOD_MelitaDragon_Member`，染色 `TalrondeDragon_Melita` | #79 |
 | 命令 | `TSOD_TALRONDE_MELITA_SWITCH_ENVOY`、`TSOD_TALRONDE_MELITA_SWITCH_DRAGON`、`TSOD_TALRONDE_MELITA_CAST_SKILL` | #79 |
+
+特技随形态决定（人形是拜访，龙形是硬着陆），目标由脚本选，命令不带坐标。
 
 ### 3.11 属性键
 
@@ -266,7 +270,11 @@
 | Player | `TSOD_TALRONDE_HERAGOR_LAUNCH_PROJECT` | 界面现在可以排进发射城的项目类型名；发射城没有建成的所需区域或玩家没有前置科技时为空串（发射中每次检查时重写） | #76 | `UI/TsoDTL_HeragorLaunch` |
 | Player | `TSOD_TALRONDE_HERAGOR_NO_SITE` | 1 表示已记过一次「全境没有可放宇航中心的地块」日志；放置成功后清 0 | #76 | #76 |
 | Player | `TSOD_TALRONDE_HERAGOR_LAUNCH_TRIED` | 1 表示对队首的发射项目已经 `FinishProgress` 过一次，项目仍在队首时下一次检查改用 `AddProgress`；项目不在队首时清 0 | #76 | #76 |
-| Player | `TSOD_TALRONDE_MELITA_*` | 梅丽塔记录（英雄、身体、形态、充能、寿命等，键名由 #79 定） | #79 | #79 |
+| Player | `TSOD_TALRONDE_MELITA_HERO`、`_BODY`、`_FORM`、`_CHARGES`、`_DAMAGE`、`_MOVES`、`_LIFESPAN`、`_BX`、`_BY`、`_CAST_TURN`、`_SELECT` | 梅丽塔记录：英雄与当前身体的单位编号、形态（1 人形，2 龙形）、充能、伤害、移动力、剩余寿命、身体最后所在格、上次放特技的回合、界面要选中的单位编号。值全是数字 | #79 | #79（含 `UI/TsoDTL_MelitaActions_Heroes`） |
+| Player | `TSOD_TALRONDE_MELITA_AI_TURN`、`_FLOAT_LINE` | AI 本回合已跑过的回合号；硬着陆浮字轮换序号 | #79 | #79 |
+| Game | `TSOD_TALRONDE_MELITA_CLAIMED` | 认领梅丽塔的玩家编号 | #79 | #79 |
+| Unit | `TSOD_TALRONDE_MELITA_DAZED_UNTIL` | 硬着陆减益的最后一回合 | #79 | #79 |
+| City | `TSOD_TALRONDE_MELITA_VISITED_<玩家编号>` | 1：该玩家的梅丽塔已拜访过这座城 | #79 | #79（含界面） |
 | Plot（市中心） | `TSOD_TALRONDE_ENYA_SANCT_<0–6>` | 城市溢出点数乘每点值（`ENYA_TOURISM_PER_OVERFLOW`）的二进制位，值上限 127，超出时夹住并记日志；文化与旅游修正读它 | #77 | 对应修正 |
 | Plot（市中心） | `TSOD_TALRONDE_ENYA_COLD` | 1 表示市中心在雪地、雪丘、冻土或冻土丘上；魅力修正读它 | #77 | 对应修正 |
 | Plot（首都市中心） | `TSOD_TALRONDE_ENYA_BRANCH_<0–4>` | 分部旅游百分比的二进制位，值上限 31；只写在首都（没有首都取第一座城）一处，换处时先清旧处 | #77 | 对应修正 |
@@ -356,8 +364,8 @@
 | 同上，`ENYA` | `Enya` | #77 |
 | `LOC_DIPLO_MODIFIER_TSOD_TALRONDE_<MOD>_<该领袖>_TO_*`、`LOC_DIPLO_MODIFIER_TSOD_TALRONDE_<MOD>_*_TO_<该领袖>`，`LOC_TSOD_TALRONDE_GREETING_<该领袖>_*` | `Compat_Andar` / `Compat_Heragor` / `Compat_Enya`（不是 gen 认的 `Text_Compat`，随 `IG_Text` 加载；都不带 criteria，对方没装时无人引用，无害） | #75 / #76 / #77 |
 | `LOC_BELIEF_TSOD_TALRONDE_SACRED_FESTIVAL_*`，`LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_*`（含 `_WATER`、`_HOLY_SITE`，各带 `_NAME` / `_SHORT_NAME` / `_DESCRIPTION`），`LOC_TSOD_TALRONDE_FESTIVAL_*` | `Belief` | #78 |
-| `LOC_UNIT_TSOD_TALRONDE_HERO_MELITA_*`，`LOC_UNIT_TSOD_TALRONDE_MELITA_DRAGON_*`，`LOC_RESOURCE_TSOD_TALRONDE_MELITA_PATRON_NAME`，`LOC_PROJECT_CREATE_HERO_TSOD_TALRONDE_MELITA_*`，`LOC_GREATWORK_HERO_SYMBOL_TSOD_TALRONDE_MELITA_NAME`、`LOC_GREATWORK_HERO_EPIC_TSOD_TALRONDE_MELITA_NAME`，`LOC_ABILITY_TSOD_TALRONDE_MELITA_*`，`LOC_TSOD_TALRONDE_MELITA_*` | `Heroes`（`TsoDTL_HeroesMode`） | #79 |
-| 全部 `LOC_PEDIA_*`（文明、领袖及领袖引语、单位、区域、建筑、人物、地点） | `Pedia` | 后续（§8） |
+| `LOC_UNIT_TSOD_TALRONDE_HERO_MELITA_*`，`LOC_UNIT_TSOD_TALRONDE_MELITA_DRAGON_*`，`LOC_RESOURCE_TSOD_TALRONDE_MELITA_PATRON_NAME`，`LOC_PROJECT_CREATE_HERO_TSOD_TALRONDE_MELITA_*`，`LOC_GREATWORK_HERO_SYMBOL_TSOD_TALRONDE_MELITA_NAME`、`LOC_GREATWORK_HERO_EPIC_TSOD_TALRONDE_MELITA_NAME`，`LOC_ABILITY_TSOD_TALRONDE_MELITA_*`，`LOC_TSOD_TALRONDE_MELITA_*`，`LOC_PEDIA_UNITS_PAGE_UNIT_TSOD_TALRONDE_HERO_MELITA_*`（百科单位页的历史段） | `Heroes`（`TsoDTL_HeroesMode`） | #79 |
+| 全部 `LOC_PEDIA_*`（文明、领袖及领袖引语、单位、区域、建筑、人物、地点；梅丽塔单位页归 `Heroes`） | `Pedia` | 后续（§8） |
 
 - `LOC_DIPLO_MODIFIER_TSOD_TALRONDE_<领袖>_AGENDA_*` 与 `LOC_DIPLO_MODIFIER_TSOD_TALRONDE_<MOD>_*` 两个命名空间互不相交（`<领袖>` 只取 `ANDAR` / `HERAGOR` / `ENYA`，`<MOD>` 只取 `CECIL` / `TYPHON` / `SILVER`）。
 - 特色单位、区域、建筑的特性行直接用单位、区域自己的 NAME 与 DESCRIPTION tag，没有单独的特性 tag；特色建筑的特性另有一个 `_NAME` tag（见上表）。
@@ -426,7 +434,7 @@
 | `Icons/TsoDTL_Icons_Civilization.sql`（国徽与领袖头像图集） | #80，由 `tools/setup_talronde_art.py` 生成 | IG + FE UpdateIcons（18300） |
 | `Icons/TsoDTL_Icons_Content.sql`（区域、建筑、单位、项目、按钮图集，借用官方图标的别名） | 同上 | 同上 |
 | `Icons/TsoDTL_Icons_Notifications.sql` | #74 | 同上 |
-| `Icons/TsoDTL_Icons_Heroes.sql` | #79，由 `tools/setup_talronde_art.py` 在 `READY["MELITA"]` 打开后生成 | IG UpdateIcons `TsoDTL_IG_Icons_Heroes`（18700，`TsoDTL_HeroesMode`） |
+| `Icons/TsoDTL_Icons_Heroes.sql` | #79，由 `tools/setup_talronde_art.py` 生成；`READY["MELITA"]` 打开前是官方图标的占位版 | IG UpdateIcons `TsoDTL_IG_Icons_Heroes`（18700，`TsoDTL_HeroesMode`） |
 | `Lib/TsoDTL_Lib.lua`（全部脚本共用）、`Lib/TsoDTL_UI.lua`（界面脚本共用） | 统筹者 | IG ImportFiles `TsoDTL_IG_ImportLib`（18300） |
 | `Scripts/TsoDTL_Eggs.lua` | #71 | IG AddGameplayScripts `TsoDTL_IG_Scripts`（18400） |
 | `Scripts/TsoDTL_Mithril.lua` | #72 | 同上 |
@@ -440,6 +448,7 @@
 | `UI/TsoDTL_DragonActions.xml` + `.lua` | #73 | `TsoDTL_IG_UI_DragonActions` |
 | `UI/TsoDTL_Greeting.xml` + `.lua` | #75 | `TsoDTL_IG_UI_Greeting` |
 | `UI/TsoDTL_HeragorLaunch.xml` + `.lua` | #76 | `TsoDTL_IG_UI_HeragorLaunch` |
+| `UI/TsoDTL_MelitaActions_Heroes.xml` + `.lua` | #79 | `TsoDTL_IG_UI_MelitaActions_Heroes` + ImportFiles `TsoDTL_IG_ImportUI_Heroes`（18400，`TsoDTL_HeroesMode`） |
 
 各脚本用 `include('TsoDTL_Lib')`（界面脚本用 `include('TsoDTL_UI')`）取共用函数，每个脚本环境各有一份，库里不放共享状态。除此之外脚本之间不跨文件调函数（没有 `ExposedMembers` 接口）：别包的状态一律读 §3.11 的属性，写入只在自己的文件里。
 
@@ -450,6 +459,7 @@
 | `EggActions` | 认领龙卵按钮、自动分配开关 | 城市面板；`ContextPtr:LookUpControl` + `ChangeParent`，范本 `mods/silver-empire/src/UI/TsoDSE_Actions.lua`、套件 `domains/ui/unit-panel-button.md` |
 | `BranchActions` | 开设秘银分部按钮 | 单位面板，同上 |
 | `DragonActions` | 人龙切换、注入增效剂 | 单位面板，同上 |
+| `MelitaActions_Heroes` | 梅丽塔切形态与特技按钮（仅英雄模式） | 单位面板，同上 |
 | `HeragorLaunch` | 无控件：替本地赫拉戈尔玩家排发射项目并请 Gameplay 完成 | 空 Context；`Events.GameCoreEventPublishComplete`、`LocalPlayerTurnBegin`、`CityProductionQueueChanged`、`LoadScreenClose` |
 | `Ledger` | 主界面顶部菜单入口按钮 + 「秘银总账 / 静滞车间」窗口，只读，不放操作按钮 | 顶部菜单 `LaunchBar` 的 `ButtonStack`（评估见下） |
 
@@ -484,6 +494,8 @@
 | 18400 | `TsoDTL_IG_Scripts` | AddGameplayScripts | `TsoDTL_Expansion2` | 5.4 表里的 8 个 `Scripts/` 文件 |
 | 18400 | `TsoDTL_IG_ImportUI` | ImportFiles | `TsoDTL_Expansion2` | 6 对 `UI/` 的 `.xml` 与 `.lua` |
 | 18400 | `TsoDTL_IG_UI_EggActions`、`_BranchActions`、`_Ledger`、`_DragonActions`、`_Greeting`、`_HeragorLaunch` | AddUserInterfaces（Context `InGame`） | `TsoDTL_Expansion2` | 各自的 `.xml` |
+| 18400 | `TsoDTL_IG_ImportUI_Heroes` | ImportFiles | `TsoDTL_HeroesMode` | `UI/TsoDTL_MelitaActions_Heroes` 的 `.xml` 与 `.lua` |
+| 18400 | `TsoDTL_IG_UI_MelitaActions_Heroes` | AddUserInterfaces（Context `InGame`） | `TsoDTL_HeroesMode` | `UI/TsoDTL_MelitaActions_Heroes.xml` |
 | 18700 | `TsoDTL_IG_Compat` | UpdateDatabase | `TsoDTL_Expansion2` | `Compat/TsoDTL_Compat_Leaders.sql` |
 | 18700 | `TsoDTL_IG_Compat_Heroes` | UpdateDatabase | `TsoDTL_HeroesMode` | `Compat/TsoDTL_Compat_Heroes.sql` |
 | 18700 | `TsoDTL_IG_CompatScripts_Heroes` | AddGameplayScripts | `TsoDTL_HeroesMode` | `Compat/TsoDTL_Compat_Heroes.lua` |
@@ -546,6 +558,14 @@
 | 龙神恩雅 | Dragon God Enya | 官方 | 译本 31 |
 | 失控龙神恩雅 | Uncontrolled Dragon God Enya | 自拟 | 照失控神卫写 |
 | 梅丽塔·珀尼亚 | Melita Ponia | 官方 | 译本 429 |
+| 贵宾专员 | VIP Commissioner | 自拟 | #79 人形形态名，待 Dylan 过目 |
+| 蓝龙梅丽塔 | Melita, Blue Dragon | 自拟 | #79 龙形单位名 |
+| 秘银之环 | Mithril Ring | 官方 | 卷1，第0029章，1571行；#79 召唤资格资源名 |
+| 《带炫酷灯环的第三颗辅助心脏》 | The Third Auxiliary Heart with Neon Rings | 自拟 | 原著与译本都没有，待 Dylan 过目 |
+| 《恶龙与骑士》 | The Dragon and the Knight | 自拟 | 原著与译本都没有，待 Dylan 过目 |
+| 秘银贵宾委托 | Mithril VIP Commission | 自拟 | #79 人形特技名，待 Dylan 过目 |
+| 梅丽塔式硬着陆 | Melita-Style Hard Landing | 自拟 | #79 龙形特技名，待 Dylan 过目 |
+| 硬着陆震慑 | Hard Landing Shock | 自拟 | #79 硬着陆减益名 |
 | 圣龙公国 | Sacred Dragon Kingdom | 官方 | 译本 240 |
 | 秘银宝库 | Mithril Vault | 官方 | 译本 252 |
 | 秘银分部 | Mithril Vault Branch | 自拟 | 依官方 Mithril Vault branch 的用法 |
@@ -622,7 +642,7 @@
 | 三位领袖的议程显示名与联动态度取值（D11） | 「还款日」「迈向星空」「选择和试错」与态度取值已按 dialogue-draft §3.4、§4.3 写进文本与数据文件（§3.6–§3.8、§3.13），待点头；ID 按领袖取，不随显示名变化 |
 | 文明能力与领袖能力的显示名（D10） | 已定：文明「生命静滞」、安达尔「信誉的力量」、赫拉戈尔「最终极的忤逆」、恩雅「永恒摇篮」；账本面板「秘银总账」 |
 | 文明显示名（D1） | 已定「塔尔隆德」 |
-| 《恶龙与骑士》《带炫酷灯环的第三颗辅助心脏》的英文名 | 未定，原著与译本都没有这两个名字；定后补进 §6 |
+| 《恶龙与骑士》《带炫酷灯环的第三颗辅助心脏》的英文名 | 原著与译本都没有这两个名字；现用 §6 的自拟名，待 Dylan 过目 |
 | 安苏·王国守护者之盾 | #84。英文未定：`Guardian Shield of Anzu` 或译本的 `Shield of the Protector of Anzu Kingdom`。对象类型不用 `GREATWORKOBJECT_RELIC`（master §10.1）。数据库 ID 待探针后登记，必须含 `TALRONDE` |
 
 ### 7.3 怪物所属阵营
@@ -636,7 +656,7 @@
 | 分部汇总 | #72 → #75、#77 | #75 读 `TSOD_TALRONDE_BRANCH_REG`（登记串每条的第一段是承载分部的外国玩家编号）取得要加外交能见度的文明；#77 读 `TSOD_TALRONDE_BRANCH_NATIONS`（国家数）；键的编码见 §3.11 |
 | 债务条目编码 | #75 → #72 | `TSOD_TALRONDE_DEBTS_<i>`（i 从 1 到 `TSOD_TALRONDE_DEBTS`）是九个数字用逗号连接：债务国玩家编号、协议生效回合、期限（回合）、本金（安达尔给出的一次性金币减去对方给出的）、计息本金、每回合还款额、状态（0 未了结、1 违约）、违约金余额、违约金一份的金额；账本窗口读它 |
 | 极限竞技场辐射 | #72 | `Buildings.RegionalRange` 对宜居度类效果是否生效未验证；不行就用地块属性标记（`TSOD_TALRONDE_ARENA_COVER`）；P0 评估 |
-| 英雄弹窗与停放旗帜 | #79 | 官方 `HeroesPopup.lua` 的肖像表是局部表，缺行时发现、创建、阵亡弹窗报 `HeroesPopup.lua:287`（套件 `domains/ui/screens/hero-portrait-table.md`）；停放英雄的旗帜隐藏只有替换 `UnitFlagManager` 一条路（`hide-unit-flag.md`）。本 mod 不替换，白银已替换这两个上下文。#79 在盒子上实测不替换时的表现，并把结论与形态做法（单单位互斥能力，还是两个单位类型加停放）回报统筹者定 |
+| 英雄弹窗与停放旗帜 | #79 | 官方 `HeroesPopup.lua` 的肖像表是局部表，缺行时发现、创建、阵亡弹窗分别在 `HeroesPopup.lua` 第 169、230、287 行报错（套件 `domains/ui/screens/hero-portrait-table.md`）；停放英雄的旗帜隐藏只有替换 `UnitFlagManager` 一条路（`hide-unit-flag.md`）。本 mod 不替换，白银已替换这两个上下文。#79 在盒子上实测不替换时的表现，并把结论与形态做法（单单位互斥能力，还是两个单位类型加停放）回报统筹者定 |
 | 联动问候的显示脚本 | #75 | 文件 `UI/TsoDTL_Greeting.xml` + `.lua`（IG AddUserInterfaces `TsoDTL_IG_UI_Greeting`，LoadOrder 18400，InGame），建表 `Core/TsoDTL_Greeting.sql`（`TsoDTL_IG_Core`）；订阅 `Events.DiplomacyStatement`，在官方 `DiplomacyActionView` 写完台词后，把 `/InGame/DiplomacyActionView/LeaderResponseText` 覆盖成配对台词，只在四种初见开场语句（`FIRST_MEET_NEAR_RECIPIENT`、`_VISIT_RECIPIENT`、`_NEAR_INITIATOR`、`FIRST_MEET_NO_MANS`，子类型 NONE）时显示，每对只一次；范本白银 `UI/TsoDSE_Greeting`；日志 `Greeting ready, N pair(s) registered`、`Greeting shown: <tag> to player <id>` |
 | 顶部菜单入口 | #72 | 评估与风险见 §5.4，P0 验证；状态：测试中，先验证做完再看 |
 | 保管费统计表 | #72 | 界面监听全部相关变化并经 `TSOD_TALRONDE_SYNC_LEDGER` 写入 `TSOD_TALRONDE_LEDGER_*`（§3.11）；事件覆盖由 P0 探针 1 核实，状态：测试中 |
@@ -672,6 +692,7 @@ harness 是手写 `.modinfo` 的机制探针（做法乙，impl-plan §0.4）：
 | `andar_harness`（`TSODTalrondeAndarProbe`） | 塔尔隆德 · 安达尔探针 | `99da448c-5353-4f1e-8ada-b40e033b359f` | #75 |
 | `heragor_harness`（`TSODTalrondeHeragorProbe`） | 塔尔隆德 · 赫拉戈尔探针 | `0e680e5c-c9ce-43a2-89ec-6f8b4922861c` | #76 |
 | `enya_harness`（`TSODTalrondeEnyaProbe`） | 塔尔隆德 · 恩雅旅游与领土探针 | `af4aef99-c55b-478f-b4df-67bf76361c76` | #77 |
+| `heroes_harness` | 塔尔隆德 · 梅丽塔探针（不带手写 `.modinfo`：正式文件的临时构建加探针覆盖层） | `daa9464d-7f1e-4585-9eb5-bdd01f9935d2` | #79 |
 
 领袖三包的 harness 数据 ID（`.modinfo`、`TsoDTL_<包键>Probe*.sql` 在各自目录；探针不挂到正式特性）：
 
@@ -693,6 +714,8 @@ harness 是手写 `.modinfo` 的机制探针（做法乙，impl-plan §0.4）：
 | `andar_tests.lua`、`heragor_tests.lua`、`enya_tests.lua` | LuaJIT 桩测试，由 `run_tests.lua` 按 `*_tests.lua` 收集 | #75、#76、#77 |
 | `andar_harness/`、`heragor_harness/`、`enya_harness/` | 各含 `RUN.txt`（部署与判据）、`drive/`（实机驱动脚本）、手写 `.modinfo` 与探针数据；`heragor_harness/` 与 `enya_harness/` 另有 `dryrun/`（用桩调试端口的干跑） | #75、#76、#77 |
 | `probes/andar_*.lua`、`probes/heragor_*.lua`、`probes/enya_*.lua` | 探针脚本，经 `tuner_client.py run` 在 `GameCore_Tuner` 或 `InGame` 里跑 | #75、#76、#77 |
+| `heroes_tests.lua`、`heroes_ui_tests.lua` | LuaJIT 桩测试 | #79 |
+| `heroes_harness/` | `RUN.txt`（部署、顺序与判据）、`drive/`、`probes/heroes_p*.lua`、`replace/`（只在探针里用的官方界面替换） | #79 |
 
 ## 10. 设计解读与出入
 

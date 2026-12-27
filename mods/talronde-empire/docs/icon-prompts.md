@@ -180,3 +180,17 @@
 贴图 `ICON_GREATWORK_TSOD_TALRONDE_GUARDIAN_SHIELD`。
 
 > 1:1, magenta background as PORTRAIT. A relic: ancient one-handed heater shield of silver-white metal with a faint blue sheen, tiny points of light flowing over the surface, worn edges, simple engraved lines, no emblem.
+
+## 7. 梅丽塔由 #80 烘焙的内容
+
+源图与模型已有，不用新画。盒子上的占位见 [`docs/art-todo.md`](../../../docs/art-todo.md) §2。
+
+| 内容 | 名称 | 用在哪 |
+|---|---|---|
+| 英雄类别头像 105 | `Heroes105_Melita` | 英雄清单 |
+| 弹窗头像 | `Heroes_Melita`、`Heroes_Melita_Expired` | 发现、寿命到期、阵亡弹窗；弹窗表里梅丽塔那一行届时改指它们 |
+| 单位图标与肖像 | 第 15–17 张 | 单位旗帜、单位面板 |
+| 两件遗物图标 | 第 18、19 张 | 巨作（遗物） |
+| 龙形模型 | `TSOD_MelitaDragon`（进 `units` 包，成员改挂它自己的盔甲组，组名带 `TalrondeMelita`） | 蓝龙形态 |
+
+两个特技按钮与切换按钮借官方图标和本 mod 的人龙切换按钮，不画。

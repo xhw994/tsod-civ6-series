@@ -168,7 +168,7 @@ gen 按目录与文件名登记：`Core/*.sql` 里 `Civilization`、`Leader_Anda
 | Player | `LEDGER_TURN` | 保管费统计表最近一次由界面同步的回合 | #72 | #72 |
 | Player | `DEBTS`、`DEBTS_<i>` | 债务账本条数与条目 | #75 | #75、#72（账本） |
 | Player | `HERAGOR_STACKS` | 人口积累阶数 | #76 | #76 |
-| Player | `MELITA_*`、`ENYA_*` | 梅丽塔记录；恩雅分部旅游累进（键名由各包定） | #79、#77 | 同左 |
+| Player | `MELITA_*`、`ENYA_*` | 梅丽塔记录；恩雅分部旅游累进（键名见 ids.md §3.11） | #79、#77 | 同左 |
 | City（外国城） | `BRANCH` | 开设该城分部的玩家编号；nil 表示没有 | #72 | #72、#75、#77 |
 | City（外国城） | `LEDGER_GW`、`LEDGER_RELIC`、`LEDGER_ARTIFACT` | 巨作、遗物、文物件数（保管费统计表） | #72 | #72 |
 | City | `FESTIVAL_*` | 神圣祭典同城冷却等（键名由 #78 定） | #78 | #78 |
@@ -190,7 +190,7 @@ gen 按目录与文件名登记：`Core/*.sql` 里 `Civilization`、`Leader_Anda
 | `SYNC_LEDGER` | 界面回传保管费统计（`PlayerOperations.EXECUTE_SCRIPT`） | 城市编号与巨作、遗物、文物三个件数；或只带 `Stamp = 1` | #72 |
 | `SWITCH_FORM` | 秘银龙使与纯血巨龙互换 | 单位编号 | #73 |
 | `INJECT_STIMULANT` | 注入增效剂 | 无（玩家级） | #73 |
-| `MELITA_SWITCH_ENVOY`、`MELITA_SWITCH_DRAGON`、`MELITA_CAST_SKILL` | 梅丽塔切换形态与放特技 | 单位编号（特技另带目标坐标） | #79 |
+| `MELITA_SWITCH_ENVOY`、`MELITA_SWITCH_DRAGON`、`MELITA_CAST_SKILL` | 梅丽塔切换形态与放特技 | 单位编号（特技目标由脚本选） | #79 |
 
 ### 2.4 通知槽
 

@@ -4,7 +4,7 @@
 
 - **谁画**：Antigravity CLI（`agy`），模型 `gemini-helium-high`，用它的 `image-generator` 子代理（Nano Banana）逐张生成，不用代码绘图替代。每张图单独跑一个进程。出图有自己的额度，一轮约 8–10 张，用完报 429 并写明多久后重置（约 5 小时一轮），`agy usage` 里看不出来；等它重置再发下一批。
 - **谁加工**：验收后的源图放进 `library/模组/塔尔隆德帝国/图标源图/`，跑 `python -X utf8 mods/talronde-empire/tools/bake_icons.py <文件名里的字>` 出贴图，再跑 `mods/talronde-empire/tools/setup_talronde_art.py` 更新登记。
-- **状态**：`待画` → `待验收` → `已进包`；`已画，暂不进包` 指玩法数据还没做。
+- **状态**：`待画` → `待验收` → `已进包`；`已画，暂不进包` 指玩法数据或烘焙还没做。
 
 ## 1. 要重绘的图（20 张，都是塔尔隆德）
 
@@ -36,18 +36,18 @@
 
 | # | 源图 | 用在哪 | 等哪个任务 | 状态 |
 |---|---|---|---|---|
-| 15 | 梅丽塔单位肖像 | 英雄面板 | #79 | 已画，暂不进包 |
-| 16 | 蓝龙梅丽塔肖像 | 英雄面板 | #79 | 已画，暂不进包 |
-| 17 | 梅丽塔单位图标 | 单位旗帜 | #79 | 已画，暂不进包 |
-| 18 | 第三颗辅助心脏 | 巨作（遗物） | #79 | 已画，暂不进包 |
-| 19 | 恶龙与骑士 | 巨作（遗物） | #79 | 已画，暂不进包 |
+| 15 | 梅丽塔单位肖像 | 英雄面板 | #80 | 已画，暂不进包 |
+| 16 | 蓝龙梅丽塔肖像 | 英雄面板 | #80 | 已画，暂不进包 |
+| 17 | 梅丽塔单位图标 | 单位旗帜 | #80 | 已画，暂不进包 |
+| 18 | 第三颗辅助心脏 | 巨作（遗物） | #80 | 已画，暂不进包 |
+| 19 | 恶龙与骑士 | 巨作（遗物） | #80 | 已画，暂不进包 |
 | 20 | 守护者之盾遗物 | 巨作（遗物） | #84 | 已画，暂不进包 |
 
 ## 2. 改用官方图标（不画、不占包）
 
 ### 塔尔隆德
 
-登记在 [`tools/setup_talronde_art.py`](../mods/talronde-empire/tools/setup_talronde_art.py) 的 `BORROWED` 与 `BORROWED_HEROES`，由它写进 `Icons/*.sql`。
+登记在 [`tools/setup_talronde_art.py`](../mods/talronde-empire/tools/setup_talronde_art.py) 的 `BORROWED`、`BORROWED_HEROES` 与 `MELITA_STAND_INS`，由它写进 `Icons/*.sql`。
 
 | 用途 | 官方图标 | 为什么合适 |
 |---|---|---|
@@ -65,6 +65,12 @@
 | 梅丽塔心脏过载（#79 登记） | `ICON_UNITCOMMAND_RESTORE_UNIT_MOVES` | 恢复移动力的英雄技能，巴比伦包，英雄模式下必有 |
 | 梅丽塔切形态（#79 登记） | 本 mod 的人龙切换按钮 | 同一个动作 |
 | 蓝龙梅丽塔单位图标（#79 登记） | 本 mod 的纯血巨龙 | 22 px 下两种龙形分不出来 |
+| 梅丽塔单位图标与肖像（#80 烘焙前） | `ICON_UNIT_HERO_HIMIKO`、`_PORTRAIT` | 女性远程英雄，巴比伦包 |
+| 蓝龙梅丽塔肖像（#80 烘焙前） | 本 mod 的纯血巨龙肖像 | 同一种龙 |
+| 两件遗物图标（#80 烘焙前） | `ICON_GREATWORK_HERO_SYMBOL_HIMIKO`、`_EPIC_HIMIKO`（各带 `_FOW`） | 同一类巨作 |
+| 英雄清单的 105 头像（#80 烘焙前） | 贴图 `Heroes105_Himiko` | 同一尺寸的官方头像 |
+| 梅丽塔召唤资格资源 | `ICON_UNIT_HERO_HIMIKO` | 与单位图标同一张 |
+| 梅丽塔召唤项目 | `ICON_ATLAS_BABYLON_PROJECTS` 0 | 官方英雄召唤项目的图 |
 
 ### 塞西尔
 
@@ -83,7 +89,7 @@
 ## 4. 只留一份的大图
 
 - 领袖背景：开局、载入、外交共用 `LEADER_TSOD_TALRONDE_<领袖>_BACKGROUND`，每张在包里占 8.3 MB。只有恩雅的载入画面另有一张。
-- 蓝龙梅丽塔模型：除底色外都用纯血巨龙的贴图；#79 之前模型不进包。
+- 蓝龙梅丽塔模型：除底色外都用纯血巨龙的贴图；#80 烘焙前模型不进包，龙形挂纯血巨龙模型并染蓝。
 
 ## 5. 体积
 
@@ -104,5 +110,5 @@
 | 任务 | 做什么 |
 |---|---|
 | #78 神圣祭典 | 在 `BORROWED` 加上信条与项目两行 |
-| #79 梅丽塔 | `READY["MELITA"] = True`，`tools/pack_game_dragons.py` 的 `TsoDTL_Units` 加回 `TSOD_MelitaDragon` |
+| #80 梅丽塔烘焙 | `READY["MELITA"] = True`，`tools/pack_game_dragons.py` 的 `TsoDTL_Units` 加回 `TSOD_MelitaDragon` |
 | #84 守护者之盾 | `READY["GUARDIAN_SHIELD"] = True` |
