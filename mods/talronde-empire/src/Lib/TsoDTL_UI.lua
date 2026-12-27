@@ -81,13 +81,19 @@ end
 
 -- Runs the buttons of one script. They are shown while the local Talronde player has one of its own units or cities selected; a click sends a request.
 -- spec: name in the log; panel; buttons; Watch(player, selected), the values that draw the buttons again when one changes;
---   optional Accepts(player, selected), false when the script has no button for this unit; EachFrame(player), true to draw the buttons again.
+--   optional Accepts(player, selected), false when the script has no button for this unit; EachFrame(player), true to draw the buttons again;
+--   Player(), the local player served or nil, for buttons another civilization may get too (default: the local Talronde player).
 -- A button: id, its controls are <id>Button and <id>Icon; icons; Tip(player, selected); Send(player, selected);
 --   optional Shown(player, selected); Refusal(player, selected), text tag and arguments of the reason it is disabled; Alpha(player).
 function U.ActionRow(spec)
     local Log, panel, buttons = T.Kit(spec.name), spec.panel, spec.buttons
     local noun = #buttons == 1 and 'button' or 'buttons'
     local dirty, moved, signature = true, false, ''
+
+    -- The local player the buttons serve.
+    local function Owner()
+        return (spec.Player or U.LocalTalronde)()
+    end
 
     -- The selected unit or city when the player owns it and the script has buttons for it, else nil.
     local function Selected(player)
@@ -103,7 +109,7 @@ function U.ActionRow(spec)
     end
 
     local function OnClick(button)
-        local player = U.LocalTalronde()
+        local player = Owner()
         local selected = Selected(player)
         local shown, refusal = State(button, player, selected)
         if shown and refusal == nil then
@@ -136,7 +142,7 @@ function U.ActionRow(spec)
 
     -- Runs every frame; the buttons are drawn again only when what they show has changed.
     local function OnUpdate()
-        local player = U.LocalTalronde()
+        local player = Owner()
         if player ~= nil and spec.EachFrame ~= nil and spec.EachFrame(player) then dirty = true end
         local selected = Selected(player)
         local place = selected ~= nil and selected:GetID() .. ':' .. selected:GetX() .. ':' .. selected:GetY() or 'nothing'
