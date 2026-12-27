@@ -1,12 +1,13 @@
 -- X14 festival (#78, T16, T48): queues a festival project the way the production panel does. State: InGame.
--- Status: probe, not yet run in game. The request shape is the one of heragor_ui.lua enqueue (ProductionPanel.lua GetBuildInsertMode).
+-- Status: run in game for the local player, readings in docs/test-log.md. The request shape is the one of heragor_ui.lua enqueue (ProductionPanel.lua GetBuildInsertMode).
 -- Precondition: the source city follows the Sacred Festival and has the district (and, for the Holy Site, a building): x13_setup.lua. Game properties
 --   TSODTL_X14_P / TSODTL_X14_CITY name it, TSODTL_X14_PROJECT the project type (default PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL).
+--   Player TSODTL_X14_P is the local player (InGame cannot switch: PlayerManager.SetLocalPlayerAndObserver is in GameCore_Tuner).
 -- Run: python3 vendor/civ6-modding-suite/scripts/check/tuner_client.py run InGame mods/talronde-empire/tests/probes/x14_pulse.lua --timeout 60
 --   then, after a few seconds, x13_setup.lua with TSODTL_X13_CMD=finish on the same city (the CityProjectCompleted of a FinishProgress drives the pulse).
 -- Judge: requested=true, a following run shows current=<projectHash>; after finish Lua.log has "[TsoDTL] Belief: festival in city ..: pulse of 200 for religion .. to .. cities";
 --   queue and finish again inside 20 turns (standard speed): "cooling down until turn .., no pulse" and no pressure change.
--- Output: TSODTL_PROBE x14p part=enqueue city=.. project=.. canProduce=.. requested=.. current=.. projectHash=..
+-- Output: TSODTL_PROBE x14p part=enqueue city=.. project=.. canProduce=.. requested=.. current=.. projectHash=..  |  err=not_local_player
 -- helpers repeated in every probe: the tuner sends one file at a time
 local TAG = "TSODTL_PROBE"
 local function fmt(v)
@@ -44,7 +45,8 @@ local pid = prop("TSODTL_X14_P") or 0
 local name = prop("TSODTL_X14_PROJECT") or "PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL"
 local project = GameInfo.Projects[name]
 if pid ~= Game.GetLocalPlayer() then
-    emit("x14p", "part", "local", "switched", pcall(PlayerManager.SetLocalPlayerAndObserver, pid))
+    emit("x14p", "part", "enqueue", "err", "not_local_player", "want", pid, "local", Game.GetLocalPlayer())
+    return
 end
 local player = Players[pid]
 local cid = prop("TSODTL_X14_CITY")

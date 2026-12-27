@@ -50,13 +50,16 @@
 - 脉冲对 `FESTIVAL_RANGE` 内每个存活玩家（主要文明、城邦、自由城市）的城各加一次，含祭典城自己；宗教是祭典城的主流宗教。`AddReligiousPressure` 的第一个参数 8 照官方高棉场景与探针 P5。
 - 同城冷却记在城市属性上，只挡脉冲，不挡项目排产。
 
-### 作用域结论（待实机，X13 / X14，步骤见 `tests/belief_harness/RUN.txt`）
+### 作用域结论（X13 / X14，读数见 test-log 第 16 轮，步骤见 `tests/belief_harness/RUN.txt`）
 
-| 项 | 预期 | 状态 |
+| 项 | 结论 | 状态 |
 |---|---|---|
-| `Game.GetReligion():GetReligions()` 在 Gameplay 带 `Beliefs` 列表（官方只见 UI 使用；脚本认信教城全靠它） | 带 | 待实机 |
-| 城市挂载的玩家级解锁修正到达创教者 | 到达 | 待实机 |
-| 同一形状到达信奉该宗教的非创教外国玩家 | 到达 | 待实机 |
-| 欣喜若狂压力增强作用于外国信奉者城 | 作用 | 待实机 |
-| `CityReligionChanged`、`CityReligionFollowersChanged`、`BeliefAdded`、`ReligionFounded` 在 Gameplay 触发 | 触发；不触发时只在回合开始同步 | 待实机 |
-| `AddReligiousPressure` 跨国、7 格内外的量 | 每城 +`FESTIVAL_PULSE`，范围外 0 | 待实机 |
+| `Game.GetReligion():GetReligions()` 在 Gameplay 带 `Beliefs` 列表（脚本认信教城靠它） | 带 | 实机确认 |
+| 城市挂载的玩家级解锁修正：创教者与信奉该宗教的非创教外国玩家 | 都到达，含水上乐园项目；改信后建筑门当即撤掉、项目不可排产，转回即恢复 | 实机确认 |
+| 欣喜若狂压力增强 | 对外国信奉者城生效；源城对外压力约翻倍（有圣地 2→4，无圣地 1→2） | 实机确认 |
+| 脉冲 | 6 格以内（含本城）计入 `FESTIVAL_PULSE` 200，7 格及以外不计；冷却生效，读档后保持 | 实机确认 |
+| `GetReligionsInCity`（界面）的压力值 | 缓存值，过回合或信徒变化才刷新 | 实机确认 |
+| Gameplay 事件 `BeliefAdded`、`ReligionFounded`、`CityReligionChanged`、`CityReligionFollowersChanged`、`BuildingConstructed`、`CityBuilt`、`CityProjectCompleted` | 触发 | 实机确认 |
+| `CityConquered`、`CityTransfered`（攻占与城市转让） | 回合开始的同步兜底 | 未测 |
+| 塔尔隆德靠高宜居度与极限竞技场自然达到欣喜若狂 | 标记由 `TsoDTL_Eggs.lua` 写 | 未测 |
+| 长局节奏（压力与冷却的强弱） | — | 未测 |

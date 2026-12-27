@@ -1,5 +1,5 @@
 -- X14 read (#78, impl-plan 4.3 WP8, 4.4 X14, T16): the outward pressure of the source city and the religion pressures of every city within 10 plots. State: InGame.
--- Status: probe, not yet run in game.
+-- Status: run in game, readings in docs/test-log.md.
 -- Precondition: a running game with a religion holding the Sacred Festival; Game properties TSODTL_X14_P / TSODTL_X14_CITY name the source city (default: player 0's
 --   capital), TSODTL_X14_LABEL tags the reading (set them from GameCore_Tuner, e.g. Game:SetProperty("TSODTL_X14_LABEL","base1")).
 -- Run: python3 vendor/civ6-modding-suite/scripts/check/tuner_client.py run InGame mods/talronde-empire/tests/probes/x14_pressure.lua --timeout 60
@@ -7,8 +7,8 @@
 --   pressure modifier: source outward ("out") before and after the source turns Ecstatic, read after the marker is 1 and one more turn: after about 2 x before
 --     (ECSTATIC_PRESSURE_PCT = 100); a neighbour's religion pressure then grows per turn by about F more, F being the source's own contribution before.
 --     No change = the modifier does not reach a follower city (report it; b and c of D4 are only measured if this fails).
---   pulse (T16): a reading just before and just after x14_pulse.lua completes the festival, no turn between: each city with dist <= 6 gains 200 of the religion,
---     each city with dist >= 7 gains 0.
+--   pulse (T16): GetReligionsInCity is cached, so read after one more turn. Over the turn with the festival each city with dist <= 6 gains 200 of the religion
+--     on top of its usual gain per turn (measured over the turn before), each city with dist >= 7 only the usual gain.
 -- Output: TSODTL_PROBE x14 part=source label=.. player=.. city=.. majority=.. out=..  |  part=target label=.. player=.. city=.. dist=.. r<n>_<key>=..
 -- helpers repeated in every probe: the tuner sends one file at a time
 local TAG = "TSODTL_PROBE"

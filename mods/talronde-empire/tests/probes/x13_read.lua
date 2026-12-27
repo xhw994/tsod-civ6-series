@@ -1,5 +1,5 @@
 -- X13 read (#78, impl-plan 4.3 WP8, 4.4 X13, T48): per city, the gate buildings, the Ecstatic marker and whether each festival project can be produced. State: InGame.
--- Status: probe, not yet run in game.
+-- Status: run in game, readings in docs/test-log.md.
 -- Precondition: a running game with the main mod and tests/belief_harness enabled; the situations are made by x13_setup.lua and a turn pass between.
 -- Run: python3 vendor/civ6-modding-suite/scripts/check/tuner_client.py run InGame mods/talronde-empire/tests/probes/x13_read.lua --timeout 60
 -- Judge (tests/belief_harness/RUN.txt section "X13" holds the situations). Each project reads <listed>/<can>: CanProduce(hash, true) is the production
@@ -51,7 +51,8 @@ local PROJECTS = {
 }
 local function has(c, name)
     local row = GameInfo.Buildings[name]
-    return row ~= nil and call(c:GetBuildings(), "HasBuilding", row.Index) or "no_row"
+    if row == nil then return "no_row" end
+    return fmt(call(c:GetBuildings(), "HasBuilding", row.Index))
 end
 
 for i = 0, 63 do
@@ -70,9 +71,9 @@ for i = 0, 63 do
                 out[#out + 1] = row ~= nil and fmt(call(q, "CanProduce", row.Hash, true)) .. "/" .. fmt(call(q, "CanProduce", row.Hash, false)) or "no_row"
             end
             out[#out + 1] = "ecstatic"
-            out[#out + 1] = plot:GetProperty("TSOD_TALRONDE_ECSTATIC")
+            out[#out + 1] = fmt(plot:GetProperty("TSOD_TALRONDE_ECSTATIC"))
             out[#out + 1] = "by"
-            out[#out + 1] = plot:GetProperty("TSOD_TALRONDE_ECSTATIC_BY")
+            out[#out + 1] = fmt(plot:GetProperty("TSOD_TALRONDE_ECSTATIC_BY"))
             emitList("x13r", out, #out)
         end
     end

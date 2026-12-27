@@ -1,5 +1,5 @@
 -- X13 event check (#78, impl-plan 4.3 WP8, 4.4 X13): which of the events Scripts/TsoDTL_Belief.lua listens to fire in the Gameplay state. State: GameCore_Tuner.
--- Status: probe, not yet run in game.
+-- Status: run in game, readings in docs/test-log.md.
 -- Precondition: a running game with the main mod. Run it once, before x13_setup.lua, in the same game: it adds listeners that print on every event.
 -- Run: python3 vendor/civ6-modding-suite/scripts/check/tuner_client.py run GameCore_Tuner mods/talronde-empire/tests/probes/x13_listen.lua --timeout 30
 -- Judge: after x13_setup found / convert and a finished festival (x14_pulse.lua), Lua.log should hold a line for BeliefAdded or ReligionFounded, CityReligionChanged

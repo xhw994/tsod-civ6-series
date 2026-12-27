@@ -29,9 +29,16 @@
       </Properties>
       <File>TsoDTL_BeliefProbe_Text.sql</File>
     </UpdateText>
+    <UpdateIcons id="TsoDTL_BeliefProbe_Icons" criteria="TsoDTL_BeliefProbe_Expansion2">
+      <Properties>
+        <LoadOrder>19420</LoadOrder>
+      </Properties>
+      <File>TsoDTL_BeliefProbe_Icons.sql</File>
+    </UpdateIcons>
   </InGameActions>
   <Files>
     <File>TsoDTL_BeliefProbe.sql</File>
     <File>TsoDTL_BeliefProbe_Text.sql</File>
+    <File>TsoDTL_BeliefProbe_Icons.sql</File>
   </Files>
 </Mod>

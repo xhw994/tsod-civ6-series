@@ -337,4 +337,14 @@ test('data: parameters equal docs/balance-analysis.md, the Ecstatic rule equals 
     check(text:find('每20回合', 1, true) and text:find('every 20 turns', 1, true), 'cooldown in both languages')
     check(text:find('6单元格', 1, true) and text:find('within 6 tiles', 1, true), 'range in both languages')
     check(text:find('+100%', 1, true), 'pressure percentage')
+    -- The production panel shows Name: the three projects must not share one.
+    for _, language in ipairs({ 'zh_Hans_CN', 'en_US' }) do
+        local seen = {}
+        for _, suffix in ipairs({ '', '_WATER', '_HOLY_SITE' }) do
+            local tag = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL' .. suffix .. '_NAME'
+            local name = text:match("%('" .. language .. "',%s*'" .. tag .. "',%s*'([^']*)'%)")
+            check(name ~= nil and not seen[name], language .. ' own project name ' .. suffix)
+            seen[name or ''] = true
+        end
+    end
 end)

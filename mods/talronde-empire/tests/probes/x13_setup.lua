@@ -1,5 +1,5 @@
 -- X13 / X14 setup (#78, impl-plan 4.3 WP8, 4.4 X13 X14): founds religions, converts cities and places districts. State: GameCore_Tuner.
--- Status: probe, not yet run in game.
+-- Status: run in game, readings in docs/test-log.md.
 -- Precondition: a running game with the main mod and tests/belief_harness enabled, every major player with a capital (x0_found_capitals.lua).
 -- One command per call, in Game properties: TSODTL_X13_CMD (default "list"), TSODTL_X13_P (player), TSODTL_X13_CITY (city id, default the capital), TSODTL_X13_A.
 --   list      every major's cities (id, position, majority religion) and every religion with its Beliefs as the Gameplay state reads them

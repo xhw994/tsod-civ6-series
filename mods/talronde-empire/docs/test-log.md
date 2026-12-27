@@ -471,3 +471,27 @@
 - `IconAliases` 的目标要先定义；语句失败后同一个文件剩下的语句不执行。
 - 主菜单阶段的图标库没有只在游戏内加载的官方图标和图集；这类失败在 `Database.log` 里只有一行 `[Database] ERROR`，不带文件名。
 - 盔甲组名在所有模组间通用：成员指到别的模组的组，就显示那个模组的模型。
+
+### 第 16 轮 · 2026-12-26 · Linux 盒子 · #78 神圣祭典（X13、X14、T48）
+
+构建：145dc3c 的脚本与数据叠在 Windows 烘焙包上，另开 `tests/belief_harness`。小地图，维多利亚（0，创教）、安达尔（1）、罗斯福（2），回合 1–29；另开局走官方创教界面。
+
+**通过**
+- Gameplay 读到信条列表：`x13 part=religion religion=1 founder=0 beliefs=BELIEF_TSOD_TALRONDE_SACRED_FESTIVAL`。
+- 项目解锁：创教者与外国信奉者的信教城都能排产，含水上乐园；圣地无建筑时圣地项目不可排产，补神社后可排产；改信当即撤掉建筑门，转回即恢复；无信教城的玩家不列出项目。
+- 欣喜若狂：`ecstatic=1`，`by` 为城主玩家号加 1；源城对外压力有圣地 2→4、无圣地 1→2，邻城每回合增量 2→4。
+- 脉冲与冷却：`[TsoDTL] Belief: festival in city 65536 of player 0: pulse of 200 for religion 1 to 3 cities`（距离 0、5、6；7、8 不计）；塔尔隆德圣地项目 350→550；冷却内 `cooling down until turn 25, no pulse`；正常过回合完成同样生效。
+- 读档：门槛建筑、项目、欣喜若狂标记与冷却一致。
+- 事件：`BeliefAdded`、`ReligionFounded`、`CityReligionChanged`、`CityReligionFollowersChanged`、`BuildingConstructed`、`CityBuilt`、`CityProjectCompleted` 在 Gameplay 触发。
+- T48a：维多利亚与安达尔在官方创教界面都能选「神圣祭典」，名称、说明、图标正常。
+- `Lua.log`、`Database.log`、`Modding.log` 没有本模组的报错。
+
+**缺陷（已改，未实机复验）**
+- 生产面板里娱乐中心与圣地两个项目同名同图标：水上乐园与圣地项目名加后缀。
+- harness 对照信条缺图标（`ReligionScreen.lua:954`）；探针 `x13_read` 错列、`x14_pulse` 在 InGame 切本地玩家无效。
+
+**未测**：攻占与城市转让；靠极限竞技场自然达到欣喜若狂；长局节奏。
+
+**新引擎事实**
+- `GetReligionsInCity` 的压力值是缓存，过回合或信徒变化才刷新。
+- InGame 状态没有 `PlayerManager.SetLocalPlayerAndObserver`。

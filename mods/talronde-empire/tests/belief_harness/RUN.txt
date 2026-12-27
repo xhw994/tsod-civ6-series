@@ -3,12 +3,12 @@
 名称       [测试] 塔尔隆德 · 信条探针（TSODTalrondeBeliefProbe），永不发布
 GUID       00f6afac-b39b-4503-b8bb-6c7373d70ea9（uuid4，已在仓库里查过，与 ids.md §1、series-map.md §1 和其它 harness 的 GUID 不重复）
 做法       impl-plan §0.4：主包走做法甲（临时 modinfo），harness 走做法乙（手写 modinfo，criteria TsoDTL_BeliefProbe_Expansion2，AffectsSavedGames = 1）
-进游戏的文件  TSODTalrondeBeliefProbe.modinfo、TsoDTL_BeliefProbe.sql、TsoDTL_BeliefProbe_Text.sql（LoadOrder 19400 / 19410）
+进游戏的文件  TSODTalrondeBeliefProbe.modinfo、TsoDTL_BeliefProbe.sql、TsoDTL_BeliefProbe_Text.sql、TsoDTL_BeliefProbe_Icons.sql（LoadOrder 19400 / 19410 / 19420）
 探针脚本   ../probes/x13_listen.lua（Gameplay：事件是否触发）、x13_setup.lua（Gameplay：创教、转化、建区、建城、完成项目）、x13_read.lua（InGame：建筑门、项目、标记）、
            x14_pressure.lua（InGame：对外压力与邻城宗教压力）、x14_pulse.lua（InGame：排入项目）。每个文件头写了状态、前置、运行命令、判据与输出行。
 数据       BELIEF_TSOD_TALRONDE_BELIEF_PROBE（对照追随者信条，只由探针加给一个宗教）、两个对照项目（经城市挂载解锁 / 直接写进 BeliefModifiers 解锁，没有建筑门）、
            TSOD_TALRONDE_BELIEF_PROBE_AMENITY_10（+10 宜居度，X14 造欣喜若狂用）。不依赖主包，不挂任何特性。
-状态       全部探针只用桩环境跑过语法与运行路径，没有实机运行过。第一次实机运行出错时先看 Lua.log 里该探针或 [TsoDTL] Belief 的错误行。
+状态       探针已实机运行，读数与结论见 docs/test-log.md 第 16 轮。出错时先看 Lua.log 里该探针或 [TsoDTL] Belief 的错误行。
 
 ────────────────────────────────────────────────────────────
 0 前置与变量
@@ -41,7 +41,7 @@ GUID       00f6afac-b39b-4503-b8bb-6c7373d70ea9（uuid4，已在仓库里查过�
     cp -r "$CIV6_USER_DIR/Mods/TSODTalrondeEmpire" "$W/previous-package"    # 有旧包先备份，测完放回
     mkdir -p "$CIV6_USER_DIR/Mods/TSODTalrondeEmpire" && cp -r "$X/." "$CIV6_USER_DIR/Mods/TSODTalrondeEmpire/"
   harness：
-    mkdir -p "$D" && cp $H/TSODTalrondeBeliefProbe.modinfo $H/TsoDTL_BeliefProbe.sql $H/TsoDTL_BeliefProbe_Text.sql "$D/"
+    mkdir -p "$D" && cp $H/TSODTalrondeBeliefProbe.modinfo $H/TsoDTL_BeliefProbe.sql $H/TsoDTL_BeliefProbe_Text.sql $H/TsoDTL_BeliefProbe_Icons.sql "$D/"
   bash $M/tools/devbox_start.sh                              # 到主菜单，游戏扫描 Mods 入库
   $T run MainMenu -e 'Events.UserConfirmedClose()'           # 关游戏
   python3 $M/mods/talronde-empire/tests/enya_harness/drive/modgroup_extra.py "$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Mods.sqlite" $MAIN $GUID
@@ -94,15 +94,16 @@ GUID       00f6afac-b39b-4503-b8bb-6c7373d70ea9（uuid4，已在仓库里查过�
     判据：source 行 out 在 ecs1 / ecs2 约为 base 的 2 倍；邻城 R0 压力的每回合增量比 base2 − base1 多约 base 的 out。
       out 不变 = 修正没有作用到信教城（按 D4 报告，再测 b、c）。base 期间 C0 已欣喜若狂的话，这组对照无效，换一座城。
     对照：C1（外国，塔尔隆德）同样读一次欣喜若狂前后的 out，确认外国信奉者城也放大。
-  4.2 脉冲（T16）
+  4.2 脉冲（T16）。GetReligionsInCity 的压力值是缓存，过一回合（或信徒变化）才刷新，读脉冲要隔一回合。
     x13 newcity 0 "" 7（至少一座距 C0 七格以上的城）。
-    set1 TSODTL_X14_LABEL '"pre"'; 读 x14_pressure。
-    $T run InGame $P/x14_pulse.lua --timeout 60；等几秒后 x13 finish 0 C0；标 post 立刻再读（中间不过回合）。
-    判据：Lua.log 有 "Belief: festival in city .. of player 0: pulse of 200 for religion R0 to N cities"；dist ≤ 6 的每座城（含 C0）R0 压力 +200，
-      dist ≥ 7 的城 +0；N = dist ≤ 6 的城数。
-    冷却：同城立刻再排一次并 finish，日志 "cooling down until turn .., no pulse"，压力不变。过到冷却结束回合后再完成一次，有脉冲。
+    set1 TSODTL_X14_LABEL '"pre0"'; 读 x14_pressure；过一回合，标 "pre" 再读（pre − pre0 = 每城平常的每回合增量 d）。
+    $T run InGame $P/x14_pulse.lua --timeout 60；等几秒后 x13 finish 0 C0；过一回合，标 post 读。
+    判据：Lua.log 有 "Belief: festival in city .. of player 0: pulse of 200 for religion R0 to N cities"；dist ≤ 6 的每座城（含 C0）R0 压力 post − pre
+      = 200 + d，dist ≥ 7 的城 = d；N = dist ≤ 6 的城数。
+    冷却：同城立刻再排一次并 finish，日志 "cooling down until turn .., no pulse"，过一回合读到的增量只有 d。过到冷却结束回合后再完成一次，有脉冲。
     圣地项目与塔尔隆德：set1 TSODTL_X14_P 1; set1 TSODTL_X14_CITY C1; set1 TSODTL_X14_PROJECT '"PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE"'，
-      同样排入并 finish 1 C1，有脉冲（player 1）。
+      x14_pulse 只能给本地玩家排产，InGame 切不了本地玩家：先 $T run GameCore_Tuner -e 'PlayerManager.SetLocalPlayerAndObserver(1)'，等几秒，
+      同样排入并 finish 1 C1，有脉冲（player 1）；测完用同一命令切回 0。
 
 5 T48 实机验收（界面，鼠标点；每条截一张图）
 

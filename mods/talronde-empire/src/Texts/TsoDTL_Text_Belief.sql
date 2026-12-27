@@ -22,8 +22,8 @@ VALUES
      'City project. On completion, applies 200 religious pressure of this city''s majority religion to this city and every city within 6 tiles. At most once every 20 turns per city (Standard speed); completing it during the cooldown applies no pressure.[NEWLINE][NEWLINE]Requires: an Entertainment Complex district and a majority religion with the Sacred Festival belief.'),
 
     -- Water Park project
-    ('zh_Hans_CN', 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_WATER_NAME',       '神圣祭典'),
-    ('en_US',      'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_WATER_NAME',       'Sacred Festival'),
+    ('zh_Hans_CN', 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_WATER_NAME',       '神圣祭典（海滨）'),
+    ('en_US',      'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_WATER_NAME',       'Sacred Festival (Coastal)'),
     ('zh_Hans_CN', 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_WATER_SHORT_NAME', '神圣祭典（海滨）'),
     ('en_US',      'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_WATER_SHORT_NAME', 'Sacred Festival (Coastal)'),
     ('zh_Hans_CN', 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_WATER_DESCRIPTION',
@@ -32,8 +32,8 @@ VALUES
      'City project. On completion, applies 200 religious pressure of this city''s majority religion to this city and every city within 6 tiles. At most once every 20 turns per city (Standard speed); completing it during the cooldown applies no pressure.[NEWLINE][NEWLINE]Requires: a Water Park district and a majority religion with the Sacred Festival belief.'),
 
     -- Holy Site project
-    ('zh_Hans_CN', 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE_NAME',       '神圣祭典'),
-    ('en_US',      'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE_NAME',       'Sacred Festival'),
+    ('zh_Hans_CN', 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE_NAME',       '神圣祭典（圣地）'),
+    ('en_US',      'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE_NAME',       'Sacred Festival (Holy Site)'),
     ('zh_Hans_CN', 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE_SHORT_NAME', '神圣祭典（圣地）'),
     ('en_US',      'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE_SHORT_NAME', 'Sacred Festival (Holy Site)'),
     ('zh_Hans_CN', 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE_DESCRIPTION',
