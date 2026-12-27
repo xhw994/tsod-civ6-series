@@ -304,6 +304,7 @@ function CMDS.foe()
     if enemy == nil then return say('foe no probe enemy: run enemy first') end
     UnitManager.RestoreMovement(enemy)
     UnitManager.RestoreUnitAttacks(enemy)
+    if subject ~= nil then UnitManager.FinishMoves(subject) end      -- the AI plays this player once it is not local: hold the target in place
     Game:SetProperty(KEY .. 'OWNER', pid)
     PlayerManager.SetLocalPlayerAndObserver(ownerID)
     say('foe localPlayer=' .. ownerID .. ' (order with the q3 rightclick probe, then run "back")')

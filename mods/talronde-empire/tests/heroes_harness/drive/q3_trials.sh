@@ -7,8 +7,22 @@ case "$WHO" in body|warrior|crossbow|sword) ;; *) echo "usage: q3_trials.sh body
 run() { "$@" | grep -F TSODTL_PROBE; }
 seq_hits=
 control_hit=
+# a popup locks the event queue (orders do not run, reads go stale): close any with Escape before each trial
+nopop() {
+    local p _
+    for _ in $(seq 1 8); do
+        p=$(timeout 80 python3 "$SUITE/scripts/check/live_game.py" blockers 2>&1 | grep '^popup')
+        [ -z "$p" ] && return 0
+        echo "closing $p"
+        xdotool key Escape
+        sleep 2
+    done
+    echo "popups remain: $p"
+    return 1
+}
 for n in 1 2 3 4 5 6 7 8 9 10; do
     control=; [ "$n" = 10 ] && control=1
+    nopop || exit 1
     out=$(gp heroes_q3_trials.lua setup "{who='$WHO', n=$n}")
     echo "$out" | grep -F TSODTL_PROBE
     echo "$out" | grep -q 'trial ready' || { echo "trial $n of $WHO not set up, stopping"; exit 1; }
