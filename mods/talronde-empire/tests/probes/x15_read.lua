@@ -109,7 +109,7 @@ for _, entry in ipairs(PROJECTS) do
     else
         local ok, canStart = pcall(CityManager.CanStartOperation, city, CityOperationTypes.BUILD, { [CityOperationTypes.PARAM_PROJECT_TYPE] = row.Hash }, true)
         emit("x15r", "part", "project", "project", entry[1], "index", row.Index, "listed", call(queue, "CanProduce", row.Hash, true),
-            "can", call(queue, "CanProduce", row.Hash, false), "canStart", ok and canStart or "ERR", "cost", call(queue, "GetProjectCost", row.Index),
+            "can", call(queue, "CanProduce", row.Hash, false), "canStart", ok and tostring(canStart) or "ERR", "cost", call(queue, "GetProjectCost", row.Index),
             "progress", call(queue, "GetProjectProgress", row.Index), "current", call(queue, "GetCurrentProductionTypeHash") == row.Hash)
     end
 end
