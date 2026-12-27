@@ -555,7 +555,7 @@
 
 ### 第 19 轮 · 2026-12-27 · Linux 盒子 · #79 龙身攻击与人形模型实机（RUN.txt 第 11、12 节）
 
-构建：74ba51d 的临时构建，盖 12-25 交接包的美术，`deploy_art.sh A`。盒子 Proton 版，10 fps，调试端口操作，Steam 全程离线。开英雄与传说模式；动画段在对局内存里用 `UserConfiguration.SetValue` 关掉快速战斗与快速移动，没写 `UserOptions.txt`。截图与录像在盒子的 `~/Workspace/acceptance-issue79/`（`shots/round19/`、`*.mp4`），不入库。
+构建：74ba51d 的临时构建，盖 12-25 交接包的美术，`deploy_art.sh A`。盒子 Proton 版，10 fps，调试端口操作，Steam 全程离线。开英雄与传说模式；动画段在对局内存里用 `UserConfiguration.SetValue` 关掉快速战斗与快速移动，没执行 `SaveOptions`，但游戏还是把两项 0 写进了 `UserOptions.txt`，收尾时已用开工备份覆盖回去。截图与录像在盒子的 `~/Workspace/acceptance-issue79/`（`shots/round19/`、`*.mp4`），不入库。
 
 **缺陷（失败）**
 
