@@ -7,7 +7,7 @@ local function emit(...)
     print(table.concat(parts, ' '))
 end
 local function row(t, k) return GameInfo[t] ~= nil and GameInfo[t][k] ~= nil end
-emit('ruleset', GameConfiguration.GetRuleSet(), 'heroesMode', GameConfiguration.GetValue('GAMEMODE_HEROES'))
+emit('ruleset', GameConfiguration.GetValue('RULESET'), 'heroesMode', GameConfiguration.GetValue('GAMEMODE_HEROES'))
 emit('hero', row('Units', 'UNIT_TSOD_TALRONDE_HERO_MELITA'), 'dragon', row('Units', 'UNIT_TSOD_TALRONDE_MELITA_DRAGON'),
     'class', row('HeroClasses', 'HEROCLASS_TSOD_TALRONDE_MELITA'), 'project', row('Projects', 'PROJECT_CREATE_HERO_TSOD_TALRONDE_MELITA'),
     'resource', row('Resources', 'RESOURCE_TSOD_TALRONDE_MELITA_PATRON'))

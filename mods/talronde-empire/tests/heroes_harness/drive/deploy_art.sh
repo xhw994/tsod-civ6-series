@@ -27,7 +27,10 @@ fi
 python3 "$HARNESS/drive/overlay.py" "$D" --art "$HANDOVER" $REPLACE --model "${MODEL:-himiko}" ${LOOSE_DDS:+--loose-dds} || exit 1
 
 # back up the installed build once: a second deploy must not overwrite it with a probe build
-if [ -d "$DEST" ] && [ ! -e "$BACKUP" ]; then mkdir -p "$(dirname "$BACKUP")" && cp -a "$DEST" "$BACKUP" || exit 1; fi
+if [ ! -e "$BACKUP" ] && [ ! -e "$BACKUP.absent" ]; then
+    mkdir -p "$(dirname "$BACKUP")" || exit 1
+    if [ -d "$DEST" ]; then cp -a "$DEST" "$BACKUP" || exit 1; else touch "$BACKUP.absent"; fi
+fi
 rm -rf "$DEST" && cp -a "$D" "$DEST" && rm -rf "$W" && echo "deployed config $1 to $DEST (backup: $BACKUP)"
 
 # the game scans Mods at the start; then the group of the config is written with the game closed

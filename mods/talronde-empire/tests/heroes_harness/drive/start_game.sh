@@ -28,7 +28,7 @@ lua=$(mktemp)
         echo "PlayerConfigurations[$slot]:SetLeaderTypeName(\"$leader\")"
         slot=$((slot + 1))
     done
-    echo 'print("TSODTL_PROBE start heroes=" .. tostring(GameConfiguration.GetValue("GAMEMODE_HEROES")))'
+    echo 'print("TSODTL_PROBE start heroes=" .. tostring((GameConfiguration.GetValue("GAMEMODE_HEROES"))))'
     echo 'Network.HostGame(ServerType.SERVER_TYPE_NONE)'
 } > "$lua"
 timeout 90 $TUNER run MainMenu "$lua" | head -8
@@ -39,7 +39,11 @@ for _ in $(seq 1 80); do
 done
 for _ in $(seq 1 10); do
     sleep 4
-    xdotool key Escape 2>/dev/null
+    # Escape goes to the focused window: take the focus only from an idle desktop, never type into another program
+    W="Sid Meier's Civilization VI (DX12)"
+    idle=$(gdbus call --session --dest org.gnome.Mutter.IdleMonitor --object-path /org/gnome/Mutter/IdleMonitor/Core --method org.gnome.Mutter.IdleMonitor.GetIdletime | sed 's/.*uint64 \([0-9]*\).*/\1/')
+    [ "$(xdotool getactivewindow getwindowname)" != "$W" ] && [ "$idle" -gt 60000 ] && xdotool search --name "$W" windowactivate && sleep 1
+    [ "$(xdotool getactivewindow getwindowname)" = "$W" ] && xdotool key Escape
     sleep 4
     timeout 60 $TUNER states | grep -q ' InGame$' && {
         timeout 90 $TUNER run GameCore_Tuner "$MOD/tests/probes/x0_found_capitals.lua" | grep -F TSODTL_PROBE

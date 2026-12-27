@@ -100,7 +100,7 @@
   不通过：出现开分部行走方案的 C6（改 #72 的 IsBranchUnit，归统筹者）。
 
 11 清理
-  关游戏；rm -rf "$CIV6_USER_DIR/Mods/TSODTalrondeEmpire" && cp -a ~/Workspace/tsod-probe-backup/TSODTalrondeEmpire "$CIV6_USER_DIR/Mods/"
+  关游戏；rm -rf "$CIV6_USER_DIR/Mods/TSODTalrondeEmpire"；有 ~/Workspace/tsod-probe-backup/TSODTalrondeEmpire 就 cp -a 回 "$CIV6_USER_DIR/Mods/"（只有 .absent 标记表示原来没装）
   python3 ../../tools/devbox_modgroup.py "$LOCALDIR/Mods.sqlite"（回到平时的分组；塔尔隆德要继续开就加 --also b2076a79-a97c-4a10-9bf3-f3249ae961fd）
   UserOptions.txt 的 TutorialLevel 改回 1；删掉自己产生的存档；删 ~/Workspace/tsod-probe-backup。
 
