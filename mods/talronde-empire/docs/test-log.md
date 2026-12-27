@@ -495,3 +495,37 @@
 **新引擎事实**
 - `GetReligionsInCity` 的压力值是缓存，过回合或信徒变化才刷新。
 - InGame 状态没有 `PlayerManager.SetLocalPlayerAndObserver`。
+
+### 第 18 轮 · 2026-12-27 · Linux 盒子 · #78 消耗式门槛（X15）与正式逻辑回归（X13、X14、T48）
+
+构建：aa86f21 的 `Core/TsoDTL_Belief.sql`、`Scripts/TsoDTL_Belief.lua`、文本与图标别名叠在 Windows 烘焙包上，另开 `tests/belief_harness`；正式门槛用仓库原样（市中心）。小地图，维多利亚（0，创教）、安达尔（1）、罗斯福（2）。X15 一局（回合 1–5，含一次读档），回归一局（回合 1–39，含一次读档）。Steam 全程离线。
+
+**通过（X15，harness 门槛与项目）**
+- 门槛在市中心、项目在娱乐中心或圣地：没门槛时三个项目都 `listed=false`；`CreateBuilding` 后 `listed=true can=true canStart=true`；撤掉又不列出。
+- 跨区域消耗：`FinishProgress` 后门槛 `has=false`，`CityProjectCompleted` 一次（圣地项目吃市中心门槛、娱乐中心项目吃市中心门槛、娱乐中心项目吃无区域门槛各一次）。
+- 无区域门槛：能 `CreateBuilding`（`hasNone=true`），落在市中心地块（`at=16,11:DISTRICT_CITY_CENTER`），能被消耗；读档后 `has`、`at` 不变；`TransferCity` 赠给 2 号后两种门槛都保留。
+- 同城排两个：队列 `EC_CENTER, HOLY_CENTER`，完成第一个时门槛被吃掉，第二个立刻从队列移除（`size=0`），过回合没有第二次完成。
+- 生产中撤门槛（进度 2）：同回合项目仍在队首（`current=true`，`listed=false`），建回门槛后照常、进度 2；撤门槛后过回合，队首项仍在队列但 `current=false`、进度不增不减、没有完成事件；此时建回门槛，队列变空，进度保留，重新排入后接着原进度（重复两次结果相同）。
+
+**失败（X15）**
+- 无区域门槛在城市详情里看得见：和市中心门槛一样列在市中心名下（「[测试] 门槛（无区域）」）。把 `PrereqDistrict` 改成 NULL 不能让门槛隐藏，正式数据保持市中心。
+
+**通过（回归，正式门槛与项目）**
+- 列出条件：有娱乐中心与圣地（无建筑）的信教城 `gate=true ec=true holy=true`；临海水上乐园城 `water=true`；外国信奉者（1 号）同样列出；不信教城、信教无场地区域城、信另一宗教的城 `gate=false`。
+- 区域经队列完工当回合出现门槛与项目（`OnDistrictConstructed` 之后 `gate=true ec=true/true`）。
+- 生产面板两个项目同名「神圣祭典」，说明完整；城市详情市中心名下显示「神圣祭典：可开展」。
+- 脉冲：`festival in city 65536 of player 0: pulse of 200 for religion 1 to 2 cities`（距离 4、6 两城）。过一回合 R0 压力增量：距 4 为 205、距 6 为 206，距 8、9 为 3–9，本城 3。
+- 冷却：回合 9 完成后当即 `gate=false`，回合 10–28 一直不列出，回合 29 恢复（真实过回合）。
+- 正常生产完成（不用 `FinishProgress`，9 回合工期的排产，回合 29 排入、回合 39 读到完成）同样发脉冲并收回门槛。
+- 标记：非塔尔隆德信教城 `ecstatic=0 by=1`，变欣喜若狂后 `ecstatic=1 by=1`，不信教城 `nil`；塔尔隆德城 `by=2`。源城对外压力 2→4，邻城每回合增量多 2。
+- 读档（冷却中）：门槛、项目、标记与 `TSOD_TALRONDE_FESTIVAL_PULSE_TURN=9` 一致。
+- `Lua.log` 无 Runtime Error，`Database.log` 没有 `[Gameplay] ERROR`。
+
+**未测**：官方创教界面（T48a，第 16 轮读数）；塔尔隆德城完成祭典的脉冲；塔尔隆德靠极限竞技场自然欣喜若狂；攻占。
+
+**探针**
+- `x15_read` 在 `CanStartOperation` 返回 false 时打印 `canStart=ERR`（`ok and canStart or "ERR"`）。
+
+**新引擎事实**
+- 弹窗锁住事件队列期间（自然奇观等），InGame 读到的 `Game` 属性和城市建筑是旧值，`GameCore_Tuner` 读到的是新值。
+- 只有娱乐中心被掠夺时门槛仍在（`HasDistrict` 只看完工），娱乐中心项目列出但不可排产。
