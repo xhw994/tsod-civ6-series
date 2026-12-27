@@ -523,7 +523,7 @@ def make_anm_xml(clip: str) -> str:
 """
 
 
-def make_ast_xml(name: str, clip: str) -> str:
+def make_ast_xml(name: str, clip: str, groups=(("Gorgon_Hull", "Gorgon_Main"), ("Gorgon_Swarm", "Gorgon_DragonRider"))) -> str:
     bindings = [
         ("BREATHING_A", "AircraftCarrier_IdleA"),
         ("BREATHING_COMBAT_A", "AircraftCarrier_IdleA"),
@@ -582,7 +582,7 @@ def make_ast_xml(name: str, clip: str) -> str:
             <m_MeshName text="{mesh_name}" />
             <m_StateName text="Default" />
           </Element>"""
-        for mesh_name, mat_name in [("Gorgon_Hull", "Gorgon_Main"), ("Gorgon_Swarm", "Gorgon_DragonRider")]
+        for mesh_name, mat_name in groups
     )
     return f"""<?xml version='1.0' encoding='UTF-8'?>
 <AssetObjects..AssetInstance>
@@ -636,7 +636,11 @@ def make_ast_xml(name: str, clip: str) -> str:
 """
 
 
-def make_xlp_xml(name: str, pkg: str) -> str:
+def make_xlp_xml(names, pkg: str) -> str:
+    entries = "\n".join(f"""    <Element>
+      <m_EntryID text="{n}" />
+      <m_ObjectName text="{n}" />
+    </Element>""" for n in names)
     return f"""<?xml version='1.0' encoding='UTF-8'?>
 <AssetObjects..XLP>
   <m_Version>
@@ -648,10 +652,7 @@ def make_xlp_xml(name: str, pkg: str) -> str:
   <m_ClassName text="Unit" />
   <m_PackageName text="{pkg}" />
   <m_Entries>
-    <Element>
-      <m_EntryID text="{name}" />
-      <m_ObjectName text="{name}" />
-    </Element>
+{entries}
   </m_Entries>
   <m_AllowedPlatforms>
     <Element>WINDOWS</Element>
@@ -751,7 +752,7 @@ def stage_pantry(fgx_path: Path, death_fgx: Path):
     (PANTRY_DIR / "Animations" / f"{CLIP}.anm").write_text(make_anm_xml(CLIP), encoding="utf-8")
 
     (PANTRY_DIR / "Assets" / f"{NAME}.ast").write_text(make_ast_xml(NAME, CLIP), encoding="utf-8")
-    (PANTRY_DIR / "XLPs" / f"{NAME}.xlp").write_text(make_xlp_xml(NAME, PKG), encoding="utf-8")
+    (PANTRY_DIR / "XLPs" / f"{NAME}.xlp").write_text(make_xlp_xml([NAME], PKG), encoding="utf-8")
     if (SRC_MOD / "ArtDefs" / "Units.artdef").exists():
         shutil.copy2(SRC_MOD / "ArtDefs" / "Units.artdef", PANTRY_DIR / "ArtDefs" / "Units.artdef")
 

@@ -11,30 +11,17 @@
   </m_Version>
   <m_Meshes>
     <Element>
-      <m_Name text="Gorgon_Hull" />
+      <m_Name text="Gorgon_Base" />
       <m_Groups>
         <Element>
-          <m_Name text="Gorgon_Main" />
+          <m_Name text="Gorgon_Base" />
           <m_nFirstPrim>0</m_nFirstPrim>
-          <m_nPrims>9772</m_nPrims>
+          <m_nPrims>5848</m_nPrims>
         </Element>
       </m_Groups>
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
-      <m_nPrimitiveCount>9772</m_nPrimitiveCount>
-      <m_nVertexCount>9952</m_nVertexCount>
-    </Element>
-    <Element>
-      <m_Name text="Gorgon_Swarm" />
-      <m_Groups>
-        <Element>
-          <m_Name text="Gorgon_DragonRider" />
-          <m_nFirstPrim>0</m_nFirstPrim>
-          <m_nPrims>9456</m_nPrims>
-        </Element>
-      </m_Groups>
-      <m_nBoundBoneCount>1</m_nBoundBoneCount>
-      <m_nPrimitiveCount>9456</m_nPrimitiveCount>
-      <m_nVertexCount>9536</m_nVertexCount>
+      <m_nPrimitiveCount>5848</m_nPrimitiveCount>
+      <m_nVertexCount>6256</m_nVertexCount>
     </Element>
   </m_Meshes>
   <m_Bones>
