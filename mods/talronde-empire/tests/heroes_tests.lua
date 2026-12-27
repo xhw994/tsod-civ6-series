@@ -83,6 +83,17 @@ local function world(opts)
         return Map.GetPlot(x + step[1], y + step[2])
     end
 
+    -- What a script's own PlaceUnit and Kill cause is delivered only after the running handler returns (live round 20).
+    local fire, queue, depth = W.fire, {}, 0
+    local function post(...) table.insert(queue, { ... }) end
+    W.fire = function(...)
+        depth = depth + 1
+        local n = fire(...)
+        while depth == 1 and #queue > 0 do fire(unpack(table.remove(queue, 1))) end
+        depth = depth - 1
+        return n
+    end
+
     W.make_unit = function(playerID, typeName, x, y)
         local owner = W.players[playerID]
         W.nextUnit = W.nextUnit + 1
@@ -114,12 +125,15 @@ local function world(opts)
         table.insert(owner.units, unit)
         return unit
     end
-    -- What the engine does when a unit leaves the map, for any reason.
-    W.remove = function(unit)
+    local function take(unit)
         for i, other in ipairs(unit.owner.units) do
             if other == unit then table.remove(unit.owner.units, i) break end
         end
         unit.dead = true
+    end
+    -- What the engine does when a unit leaves the map on its own (combat, lifespan).
+    W.remove = function(unit)
+        take(unit)
         W.fire('Events.UnitRemovedFromMap', unit.owner.id, unit.id)
     end
     UnitManager = {
@@ -133,11 +147,12 @@ local function world(opts)
             if W.refuse[x .. ',' .. y] then return end
             unit.x, unit.y = x, y
             table.insert(W.places, unit.id .. '@' .. x .. ',' .. y)
-            W.fire('Events.UnitMoved', unit.owner.id, unit.id, x, y)
+            post('Events.UnitTeleported', unit.owner.id, unit.id, x, y)     -- never UnitMoved
         end,
         Kill = function(unit)
             table.insert(W.killed, unit.id)
-            W.remove(unit)
+            take(unit)
+            post('Events.UnitRemovedFromMap', unit.owner.id, unit.id)
         end,
     }
     GameEvents[EV_ADD] = { Call = function(name) table.insert(W.addCalls, name) end }
@@ -241,7 +256,7 @@ test('wiring: events, commands and the branch unit', function()
     local W = world()
     for _, name in ipairs({ 'Events.LoadScreenClose', 'Events.CityAddedToMap', 'GameEvents.PlayerTurnStarted',
         'GameEvents.PlayerTurnStartComplete', 'Events.PlayerTurnDeactivated', 'Events.UnitAddedToMap', 'Events.UnitMoved',
-        'Events.UnitDamageChanged', 'Events.UnitRemovedFromMap', TO_DRAGON, TO_ENVOY, CAST }) do
+        'Events.UnitTeleported', 'Events.UnitDamageChanged', 'Events.UnitRemovedFromMap', TO_DRAGON, TO_ENVOY, CAST }) do
         check_eq(#(W.handlers[name] or {}), 1, name)
     end
     W.fire('Events.LoadScreenClose')
@@ -293,6 +308,7 @@ test('claim: a dead player and an empty slot are never read', function()
         W.fire('Events.PlayerTurnDeactivated', id)
         W.fire('Events.UnitAddedToMap', id, 1, 0, 0)
         W.fire('Events.UnitMoved', id, 1, 0, 0)
+        W.fire('Events.UnitTeleported', id, 1, 0, 0)
         W.fire('Events.UnitDamageChanged', id, 1)
         W.fire('Events.UnitRemovedFromMap', id, 1)
     end
@@ -424,6 +440,102 @@ test('follow: the hero travels under the dragon', function()
     no_errors(W)
 end)
 
+-- One melee kill as the engine reports it (live round 20): no UnitMoved, and the body is on the new tile from the first event.
+local function advance(W, unit, x, y)
+    local owner, id = unit:GetOwner(), unit.id
+    unit.x, unit.y = x, y
+    W.fire('GameEvents.OnCombatOccurred', owner, id, 1, 999)
+    W.fire('Events.UnitDamageChanged', owner, id, unit.damage, 0, 100)
+    W.fire('Events.UnitKilledInCombat', 1, 999, owner, id)
+    W.fire('Events.UnitMovementPointsChanged', owner, id, unit.moves)
+    W.fire('Events.UnitTeleported', owner, id, x, y)
+end
+
+test('follow: a melee advance sends no UnitMoved, the hero goes with the body on its teleport', function()
+    local W, p, hero = claimed()
+    local dragon = as_dragon(W, p)
+    local placed = #W.places
+    advance(W, dragon, 6, 5)
+    check(hero.x == 6 and hero.y == 5, 'the hero is on the new tile')
+    check(rec(p, 'BX') == 6 and rec(p, 'BY') == 5, 'the new tile is recorded')
+    check_eq(W.places[#W.places], hero.id .. '@6,5', 'the hero arrived after the body')
+    check_eq(#W.places - placed, 1, 'one placement: its own teleport asks for nothing more')
+    check_eq(hero.moves, 0, 'no movement while resting')
+    no_errors(W)
+end)
+
+test('follow: into a captured city, the body is still outside at CityConquered', function()
+    local W, p, hero = claimed()
+    add_player(W, 1, { civ = ROME })
+    local dragon = as_dragon(W, p)
+    W.fire('GameEvents.CityConquered', 0, 1, 1, 5, 6)
+    check(hero.x == 5 and hero.y == 5, 'nothing to follow yet')
+    dragon.x, dragon.y = 5, 6
+    W.fire('GameEvents.OnCombatOccurred', 0, dragon.id, -1, -1)
+    W.fire('Events.UnitDamageChanged', 0, dragon.id, 9, 0, 100)
+    W.fire('Events.UnitMovementPointsChanged', 0, dragon.id, 2)
+    W.fire('Events.UnitTeleported', 0, dragon.id, 5, 6)
+    check(hero.x == 5 and hero.y == 6, 'the hero is in the city')
+    check(rec(p, 'BX') == 5 and rec(p, 'BY') == 6, 'the city tile is recorded')
+    check_eq(W.places[#W.places], hero.id .. '@5,6', 'the hero arrived after the body')
+    no_errors(W)
+end)
+
+test('follow: a queued event names an old tile, the units themselves are read', function()
+    local W, p, hero = claimed()
+    local dragon = as_dragon(W, p)
+    dragon.x, dragon.y = 7, 5
+    W.fire('Events.UnitMoved', 0, dragon.id, 6, 5)
+    check(hero.x == 7 and hero.y == 5, 'after a move event')
+    check(rec(p, 'BX') == 7 and rec(p, 'BY') == 5, 'its tile is recorded')
+    dragon.x, dragon.y = 8, 5
+    W.fire('Events.UnitTeleported', 0, dragon.id, 6, 5)
+    check(hero.x == 8 and hero.y == 5, 'after a teleport event')
+    check(rec(p, 'BX') == 8 and rec(p, 'BY') == 5, 'its tile is recorded too')
+    no_errors(W)
+end)
+
+test('follow: the turn end and a load record the tile no event told', function()
+    local W, p, hero = claimed()
+    local dragon = as_dragon(W, p)
+    dragon.x, dragon.y = 3, 3
+    W.fire('Events.PlayerTurnDeactivated', 0)
+    check(hero.x == 3 and hero.y == 3, 'the hero at the turn end')
+    check(rec(p, 'BX') == 3 and rec(p, 'BY') == 3, 'the record at the turn end')
+    dragon.x, dragon.y = 4, 3
+    W.fire('Events.LoadScreenClose')
+    check(hero.x == 4 and hero.y == 3, 'the hero after a load')
+    check(rec(p, 'BX') == 4 and rec(p, 'BY') == 3, 'the record after a load')
+    no_errors(W)
+end)
+
+test('follow: nothing is realigned while the script places its own units', function()
+    local W, p, hero = claimed()
+    local init = UnitManager.InitUnit
+    UnitManager.InitUnit = function(...)
+        -- a handler running in the middle of the switch: the hero has stepped aside and is still the recorded body
+        W.fire('Events.UnitMoved', 0, hero.id, hero.x, hero.y)
+        W.fire('Events.UnitTeleported', 0, hero.id, hero.x, hero.y)
+        check(rec(p, 'BX') == 5 and rec(p, 'BY') == 5, 'the tile stepped aside to is not the body tile')
+        return init(...)
+    end
+    W.fire(TO_DRAGON, 0, hero.id)
+    check(body(p) ~= hero and hero.x == 5 and hero.y == 5, 'switched, the hero under the dragon')
+    no_errors(W)
+end)
+
+test('follow: a teleport of the resting hero is not answered, so a placement cannot ask for the next', function()
+    local W, p, hero = claimed()
+    as_dragon(W, p)
+    hero.x, hero.y = 6, 7
+    local placed = #W.places
+    W.fire('Events.UnitTeleported', 0, hero.id, 6, 7)
+    check_eq(#W.places, placed, 'no placement')
+    W.fire('Events.PlayerTurnDeactivated', 0)
+    check(hero.x == 5 and hero.y == 5, 'the turn end brings it back')
+    no_errors(W)
+end)
+
 -- ---------------------------------------------------------------- 7. Death
 
 test('death: a dragon killed in combat takes the hero down on that tile, once', function()
@@ -437,6 +549,35 @@ test('death: a dragon killed in combat takes the hero down on that tile, once', 
     check_eq(#W.killed, 1, 'killed once')
     check_eq(rec(p, 'HERO'), nil, 'the record is cleared')
     check_eq(rec(p, 'BODY'), nil, 'body too')
+    no_errors(W)
+end)
+
+test('death: after an advance the hero falls on the new tile; a dying body is already off the map', function()
+    local W, p, hero = claimed()
+    local dragon = as_dragon(W, p)
+    advance(W, dragon, 6, 5)
+    dragon.x, dragon.y = -9999, -9999
+    W.fire('GameEvents.OnCombatOccurred', 1, 999, 0, dragon.id)
+    W.fire('Events.UnitDamageChanged', 0, dragon.id, 100, 99, 100)
+    W.fire('Events.UnitTeleported', 0, dragon.id, -9999, -9999)
+    W.fire('Events.PlayerTurnDeactivated', 0)
+    W.fire('Events.LoadScreenClose')
+    check(hero.x == 6 and hero.y == 5, 'the hero is not taken off the map')
+    check(rec(p, 'BX') == 6 and rec(p, 'BY') == 5, 'the last tile is kept')
+    W.remove(dragon)
+    check_eq(hero.dead, true, 'killed')
+    check(hero.x == 6 and hero.y == 5, 'where the body last stood')
+    check_eq(rec(p, 'HERO'), nil, 'record cleared')
+    no_errors(W)
+end)
+
+test('death: a move reported after the body left the map still names its last tile', function()
+    local W, p, hero = claimed()
+    local dragon = as_dragon(W, p)
+    dragon.x, dragon.y = -9999, -9999
+    W.fire('Events.UnitMoved', 0, dragon.id, 6, 6)
+    W.remove(dragon)
+    check(hero.dead == true and hero.x == 6 and hero.y == 6, 'the hero falls there')
     no_errors(W)
 end)
 

@@ -461,13 +461,18 @@ local function ReturnForLastTurn(player)
     if lifespan ~= nil and lifespan <= LAST_LIFESPAN then Melita.Switch(player:GetID(), body:GetID(), ENVOY_FORM, true) end
 end
 
--- Puts the resting hero back under its body. The engine may push one of two stacked units to a neighbour (seen when a turn ends
--- under AI control), so this runs at the turn's end and whenever the hero is moved by anything but this script.
-local function Reunite(player)
-    local hero, body = Melita.GetHero(player), Melita.GetBody(player)
-    if m_Busy or hero == nil or body == nil or hero:GetID() == body:GetID() then return end
+-- Aligns the recorded body tile and the resting hero with the body; safe to repeat. It reads the units, since a queued event can
+-- name an old tile. A dying body is already at -9999: the last tile stays for the hero to fall on.
+local function Reconcile(player)
+    local body = Melita.GetBody(player)
+    if m_Busy or body == nil then return end
+    local x, y = body:GetX(), body:GetY()
+    if x < 0 or y < 0 then return end
+    if x ~= Get(player, 'BX') or y ~= Get(player, 'BY') then RememberBodyTile(player, body) end
+    local hero = Melita.GetHero(player)
+    if hero == nil or hero:GetID() == body:GetID() then return end
     m_Busy = true
-    Guarded('reunite', Follow, hero, body:GetX(), body:GetY())
+    Guarded('reconcile', Follow, hero, x, y)
     m_Busy = false
 end
 
@@ -495,11 +500,8 @@ function Melita.ProcessTurn(playerID)
     if body == nil then return HeroFallsWithBody(player, 'the body was lost') end
     MirrorLifespan(player, hero)
     Set(player, 'DAMAGE', body:GetDamage())
-    RememberBodyTile(player, body)
-    if body:GetID() ~= hero:GetID() then
-        Follow(hero, body:GetX(), body:GetY())
-        SpendMoves(hero)
-    end
+    Reconcile(player)
+    if body:GetID() ~= hero:GetID() then SpendMoves(hero) end
     Melita.Sync(body)
     Melita.Sync(hero)
     ReturnForLastTurn(player)
@@ -538,17 +540,24 @@ function Melita.OnUnitAdded(playerID, unitID)
     Melita.Sync(unit)
 end
 
+-- The event's tile is recorded first: the body may have left the map by the time the event arrives.
 function Melita.OnUnitMoved(playerID, unitID, x, y)
     local player = LivePlayer(playerID)
     if player == nil or m_Busy then return end
-    if unitID == Get(player, 'HERO') and unitID ~= Get(player, 'BODY') then
-        Reunite(player)
-    elseif unitID == Get(player, 'BODY') and x ~= nil and x >= 0 then
+    if unitID == Get(player, 'BODY') and x ~= nil and x >= 0 then
         Set(player, 'BX', x)
         Set(player, 'BY', y)
-        local hero = Melita.GetHero(player)
-        if hero ~= nil and hero:GetID() ~= unitID then Follow(hero, x, y) end
+    elseif unitID ~= Get(player, 'HERO') then
+        return
     end
+    Reconcile(player)
+end
+
+-- A melee advance, also into a captured city, sends this and no UnitMoved. Only the body counts: the script's own placements of the
+-- resting hero come back through this event after m_Busy is off, and a refused one must not ask for another.
+function Melita.OnUnitTeleported(playerID, unitID, x, y)
+    local player = LivePlayer(playerID)
+    if player ~= nil and unitID == Get(player, 'BODY') then Melita.OnUnitMoved(playerID, unitID, x, y) end
 end
 
 function Melita.OnUnitDamageChanged(playerID, unitID)
@@ -574,7 +583,7 @@ function Melita.OnTurnEnded(playerID)
     local player = LivePlayer(playerID)
     if player == nil or Get(player, 'HERO') == nil then return end
     ReturnForLastTurn(player)
-    Reunite(player)
+    Reconcile(player)
 end
 
 -- A loaded game: every resting hero is brought back under its body.
@@ -584,7 +593,7 @@ function Melita.FollowAll()
         if player ~= nil and Get(player, 'HERO') ~= nil then
             local hero, body = Melita.GetHero(player), Melita.GetBody(player)
             if hero ~= nil and body ~= nil and hero:GetID() ~= body:GetID() then
-                Follow(hero, body:GetX(), body:GetY())
+                Reconcile(player)
                 SpendMoves(hero)
                 Melita.Sync(hero)
             end
@@ -630,6 +639,7 @@ Register(GameEvents, 'PlayerTurnStartComplete', Melita.ProcessAiTurn)
 Register(Events, 'PlayerTurnDeactivated', Melita.OnTurnEnded)
 Register(Events, 'UnitAddedToMap', Melita.OnUnitAdded)
 Register(Events, 'UnitMoved', Melita.OnUnitMoved)
+Register(Events, 'UnitTeleported', Melita.OnUnitTeleported)
 Register(Events, 'UnitDamageChanged', Melita.OnUnitDamageChanged)
 Register(Events, 'UnitRemovedFromMap', Melita.OnUnitRemoved)
 Register(GameEvents, EVENT_TO_DRAGON, OnSwitchCommand(DRAGON_FORM))
