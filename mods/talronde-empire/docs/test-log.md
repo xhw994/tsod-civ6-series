@@ -600,3 +600,55 @@
 - 受击动画（录的那个 AI 回合里人形没有挨打）。
 - 经实际战斗致死的阵亡动画。
 - 龙身远程攻击的动画（缺陷 1；挪开英雄的那次没录）。
+
+### 第 20 轮 · 2026-12-27 · Linux 盒子 · #79 四个缺陷的探针（RUN.txt 第 13 节）
+
+构建：6aa01cd 的临时构建，盖 12-25 交接包的美术。13.1、13.2 用配置 A；13.3、13.4 加 `PROBE_UNITS=1`；13.5 加 `HERO_STACK=support`；白银对照用配置 D。10 fps，调试端口操作，Steam 全程离线。记录在盒子的 `~/Workspace/acceptance-issue79/r20/`，不入库。
+
+**13.1 叠放根因：成立**
+
+龙身与停放英雄同格时 `canRANGE_ATTACK` 依次为 false（英雄在脚下）、true（挪开）、false（放回），没有 `FAILURE_REASONS`。叠放时近战路径先走到另一格再打。普通弓手对照：单独 true；后到己方勇士 false；后到建造者 true；后到停放英雄 false。
+
+**13.2 事件**
+
+- 普通移动：`UnitMoved` → `UnitMovementPointsChanged` → `UnitMoveComplete`，本 mod 当场把英雄挪到新格。
+- 近战击杀推进：没有 `UnitMoved`、`UnitMoveComplete`。下一次下令前依次有 `GameEvents.OnCombatOccurred`、`UnitDamageChanged`、`UnitKilledInCombat`、`UnitMovementPointsChanged`、`UnitTeleported`（龙身），这些事件里龙身都已在新格；`BX/BY` 不更新。
+- 占城：`GameEvents.CityConquered`（这时龙身还在旧格）→ `OnCombatOccurred`（新格）→ `UnitDamageChanged`、`UnitMovementPointsChanged`、`UnitTeleported`。没有 `UnitMoved`。
+- 阵亡：`OnCombatOccurred` → `UnitDamageChanged`(100) → `UnitRemovedFromMap` → `UnitKilledInCombat`，从第一个起龙身坐标已是 -9999。原地被打死时英雄倒在正确的格（19,14）。
+
+**13.3 叠放列：`Stackable` 无效，改辅助编队有效**
+
+- 可叠勇士作后到单位时，弓手和弩手远程都是 false（a1、a2）。
+- 可叠勇士脚下是长矛兵、两个可叠勇士同格时，近战都要先挪格，留下排队目标（b1、b2）。
+- 辅助投石兵单独能远程；弓手脚下是后到的辅助投石兵能远程（c、d）。
+- 辅助投石兵单独被近战是普通战斗（5 对 20，被打死，敌军进格），没有被俘。
+- 弓手加可叠勇士的叠放格被近战，伤到勇士（a3）。
+- 可叠单位和弓手都走不进有己方长矛兵的格（e）。
+
+**13.4 近战对等试验：不叠放的失手是探针做法造成的**
+
+- 龙身、勇士、弩手、剑客结果完全相同：1–9 次是命中、失手交替，对照失手。失手时移动力和攻击次数没用掉，留下排队目标；原地再下同一条令仍不打。
+- 共同点：脚本把刚打过的单位传走并补移动力、攻击次数后，第一条近战令只排队。
+- 改成打完后正常过一回合再打，龙身和勇士两次都命中。
+
+**13.5 所选列（英雄改 `FORMATION_CLASS_SUPPORT`）**
+
+- 停放英雄在脚下时龙身 `canRANGE_ATTACK=true`，远程打中（勇士 48），龙身不挪格。
+- 正常过回合后原地右键近战打中（勇士 68，龙身受 15），龙身不挪格。同一回合脚本补攻击次数后的那一次只排队，是上一节的做法问题。
+- 敌军近战打叠放格：只有龙身掉血。
+- 人形能走进有己方长矛兵的格（对照弓手不能）；同格被近战时长矛兵掉血，人形不掉。
+
+**白银对照（配置 D）：有同样问题**
+
+索尔德林切到 `UNIT_TSOD_SILVER_SOLDRINA`，停放英雄同格时 `canRANGE_ATTACK=false`，挪开是 true。
+
+**探针脚本改动**
+
+- `p3 foe`：换本地玩家后原玩家由 AI 接管，会挪走目标单位，改为先 `FinishMoves`。
+- `q3_trials.sh`：每次试验前先关弹窗。
+- a3 要先 `foe` 再 `stack`：先叠后换，非法叠放的单位会被挤开。
+
+**新引擎事实**
+
+- 陆军单位设 `Stackable=1` 不能让同编队叠放变合法（脚下这格仍不能出手，也不能走进己方单位的格）。
+- 带战斗力的辅助编队单位能远程、能被近战打、能与军事单位合法同格，同格时军事单位挨打。
