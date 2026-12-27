@@ -1,7 +1,8 @@
 """Probe overlay for a scratch build (#79): the cooked art of a Windows build, the two official UI replacements (configs C and D), another human
-model (P4) and the loose DDS textures (P6).
+model (P4), the loose DDS textures (P6), the probe variants of base units (Q3 A2/B) and a candidate stacking column (Q3).
 
-Usage: overlay.py <scratch mod dir> --art <cooked mod dir> [--replace] [--model merchant|himiko|spy] [--loose-dds]
+Usage: overlay.py <scratch mod dir> --art <cooked mod dir> [--replace] [--model merchant|himiko|spy] [--loose-dds] [--probe-units]
+                  [--hero-stack stackable|both|support]
 """
 import argparse
 import shutil
@@ -15,6 +16,12 @@ SRC = HARNESS.parents[1] / 'src'
 CRITERIA, ORDER = 'TsoDTL_HeroesMode', 210100        # above Silver's replacements (210000)
 ID = 'TSOD_TALRONDE_HEROES_PROBE_'
 DDS = ('Heroes105_Melita.dds', 'Heroes_Melita.dds', 'ICON_UNIT_TSOD_TALRONDE_MELITA_256.dds', 'ICON_UNIT_TSOD_TALRONDE_MELITA_PORTRAIT_256.dds')
+HERO, DRAGON = 'UNIT_TSOD_TALRONDE_HERO_MELITA', 'UNIT_TSOD_TALRONDE_MELITA_DRAGON'
+HERO_STACK = {      # the columns the plan of #79 weighs, one candidate per build
+    'stackable': "UPDATE Units SET Stackable = 1 WHERE UnitType = '%s';" % HERO,
+    'both': "UPDATE Units SET Stackable = 1 WHERE UnitType IN ('%s', '%s');" % (HERO, DRAGON),
+    'support': "UPDATE Units SET FormationClass = 'FORMATION_CLASS_SUPPORT' WHERE UnitType = '%s';" % HERO,
+}
 
 
 def add_file(mod, rel):
@@ -100,6 +107,12 @@ def loose_dds(out, mod, replaced):
         popup.write_text(text.replace(old, '= {Normal = "Heroes_Melita.dds", Expired = "Heroes_Melita.dds"};   -- P6, until #80'), encoding='utf-8', newline='\n')
 
 
+def probe_sql(out, mod, name, filename, text):
+    (out / 'Probe').mkdir(exist_ok=True)
+    (out / 'Probe' / filename).write_text(text, encoding='utf-8', newline='\n')
+    add_action(mod, 'UpdateDatabase', name, ['Probe/' + filename])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('out', type=Path)
@@ -107,6 +120,8 @@ def main():
     ap.add_argument('--replace', action='store_true')
     ap.add_argument('--model', choices=('merchant', 'himiko', 'spy'), default='merchant')
     ap.add_argument('--loose-dds', action='store_true')
+    ap.add_argument('--probe-units', action='store_true')
+    ap.add_argument('--hero-stack', choices=tuple(HERO_STACK))
     a = ap.parse_args()
     modinfo = a.out / 'TSODTalrondeEmpire.modinfo'
     tree = ET.parse(modinfo)
@@ -117,9 +132,15 @@ def main():
         replace(a.out, mod)
     if a.loose_dds:
         loose_dds(a.out, mod, a.replace)
+    if a.probe_units:
+        probe_sql(a.out, mod, 'UNITS_Q3', 'heroes_q3_units.sql', (HERE / 'heroes_q3_units.sql').read_text(encoding='utf-8'))
+    if a.hero_stack:
+        probe_sql(a.out, mod, 'HERO_STACK', 'heroes_q3_hero_stack.sql', HERO_STACK[a.hero_stack] + '\n')
     ET.indent(mod, space='  ')
     modinfo.write_bytes(b'\xef\xbb\xbf' + ET.tostring(mod, encoding='utf-8', xml_declaration=True) + b'\n')
     print('overlay: art from %s, replace=%s, model=%s, loose-dds=%s' % (a.art, a.replace, a.model, a.loose_dds))
+    if a.probe_units or a.hero_stack:
+        print('overlay: probe-units=%s, hero-stack=%s' % (a.probe_units, a.hero_stack))
 
 
 if __name__ == '__main__':

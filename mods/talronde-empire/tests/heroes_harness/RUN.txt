@@ -4,9 +4,12 @@
 做法        不另写 mod：用当前源码做一份临时构建（drive/deploy_art.sh），盖上一个 Windows 烘焙包的美术产物，C、D 配置再加两条探针用的
             ReplaceUIScript，部署到 Mods/TSODTalrondeEmpire/（正式 mod 的 GUID b2076a79-a97c-4a10-9bf3-f3249ae961fd）。测完换回原来装的包。
 探针脚本    probes/heroes_p0_env.lua 至 heroes_p8_ai.lua（每个文件头写了状态、命令与判据）；P6 复用 p5
+            probes/heroes_q3_rightclick.lua、heroes_q3_events.lua、heroes_q3_trials.lua（13 节）
 驱动脚本    drive/common.sh、deploy_art.sh、start_game.sh、p0_logs.sh、modgroup.py、overlay.py、p6_icons.sql
+            drive/q3_trials.sh、heroes_q3_units.sql（13 节）
 界面替换    replace/HeroesPopup_TsoDTL.lua、UnitFlagManager_TsoDTL.lua（只在 C、D 里装，进不进 mod 由 Dylan 定）
-状态        P0、P1、P2、P3、P5、P7、P8 已在游戏里跑过；P4 缺女间谍截图与动画核对，P6、Q3/Q4（11 节）未跑。结果见 docs/test-log.md 第 17 轮
+状态        P0、P1、P2、P3、P5、P7、P8（docs/test-log.md 第 17 轮）与 Q3/Q4（11 节，第 19 轮）已在游戏里跑过；P4 缺女间谍截图与动画核对，
+            P6、13 节未跑
 
 ────────────────────────────────────────────────────────────
 0 前置与变量（本 mod 目录 mods/talronde-empire 下执行）
@@ -107,16 +110,18 @@
 
 11 Q3/Q4 探针（龙身近战与远程、人形模型），部署同 P3（任一配置，modgroup.py all）
   开局：bash $H/drive/start_game.sh LEADER_TSOD_TALRONDE_HERAGOR LEADER_TSOD_GAWAIN_CECIL LEADER_VICTORIA；p3 prep；ui3 summon；p3 finish。
-  p3、ui3 同 5 节。下令后等动画结束再读；每次下令前 p3 restore。敌军是勇士（战斗力 20）。远古时代龙身近战 37、远程 32。
-  ui3 read 读上一次 melee / rightclick / attack 的目标格、龙身与英雄；读档会丢掉记下的目标格。
+  p3、ui3 同 5 节。敌军是勇士（战斗力 20）。远古时代龙身近战 37、远程 32。
+  每次下令前 p3 restore; ui3 cancel; settle（清掉排队目标）；下令后 settle 再读（drive/common.sh：UI.IsGameCoreBusy() 为 false 后再等 2 秒）。
+  p3 enemy、p3 city 锁定目标格，之后的 attackinfo、rightclick、melee、attack、read 只认这一格（别的敌军再近也不打）；
+  再 p3 enemy 换目标，p3 clean 解除。ui3 read 读锁定的格、龙身与英雄（here 是龙身所在格的全部单位，queued、busy 是排队目标与引擎忙否）。
   Q3-1 默认攻击判定（人形对照，再龙身）
     p3 war；p3 enemy；ui3 attackinfo；ui3 rightclick；ui3 read
       通过：GetCombat=20、GetRangedCombat=32，op=RANGE_ATTACK；勇士受伤，人形不受伤。
     p3 restore；ui3 switch_dragon；p3 restore；p3 enemy；ui3 attackinfo
       通过：GetCombat=37、GetRangedCombat=32，canRANGE_ATTACK=true、canMOVE_TO_ATTACK=true；记下 sim=nil 的 type。下令见 Q3-2。
   Q3-2 真近战（紧接 Q3-1）
-    记下 attackinfo 里 sim=MELEE 的 toTarget、toBody；ui3 rightclick → 打印 op=MOVE_TO；等动画；ui3 read。
-    再来一次：p3 restore；p3 enemy；ui3 melee；ui3 read。
+    记下 attackinfo 里 sim=MELEE 的 toTarget、toBody；ui3 rightclick → 打印 op=MOVE_TO；settle；ui3 read。
+    再来一次：p3 restore；p3 enemy；ui3 melee；settle；ui3 read。
       通过：两次都是勇士 damage 比下令行的 targetDamage 大、龙身 damage 增加（受反击，远程攻击不受反击），增量在 toTarget、toBody 附近；
             can=true 不算通过，只认 read 里的实际伤害。记下下令后的 moves、attacks。
   Q3-3 真远程与预览、中世纪两个数
@@ -124,14 +129,14 @@
       通过：单位面板与 GetCombat=55、GetRangedCombat=32（远程的时代增长是攻击时的战斗力修正，面板只显示基础值）；
             sim=RANGED：strength=32、modifier=18（lines 里是“蓝龙”的 +8、+10，记下是两条还是合成一条），合计远程 50；sim=MELEE：strength=55。
             别的来源的战力修正逐条看 lines，扣掉后再判。预览面板与单位面板各截一张图。
-    ui3 attack；等动画；ui3 read
+    ui3 attack；settle；ui3 read
       通过：勇士 damage 比 targetDamage 大，龙身 damage 不变、位置不变。
     做完 p3 era 0。
   Q3-4 击杀推进后停放英雄跟随
-    p3 restore；p3 enemy 90；ui3 melee；等动画；ui3 read；p3 state
+    p3 restore；p3 enemy 90；ui3 melee；settle；ui3 read；p3 state
       通过：勇士消失，龙身在 read 打印的目标格，英雄同格且带 PARKED；龙身的伤害按击杀回复 25 减少（记下前后读数）。
   Q3-5 占城、英雄跟进、城里切回人形
-    先存档（占掉塞西尔唯一的城，它就出局）；p3 restore；p3 city；ui3 attackinfo；ui3 melee；等动画
+    先存档（占掉塞西尔唯一的城，它就出局）；p3 restore；p3 city；ui3 attackinfo；ui3 melee；settle
     占城弹窗选“保留”：$TUNER run RazeCity -e 'OnButton3()'（状态名以 $TUNER states 为准，不行就用鼠标点）
     ui3 read；p3 state
       通过：read 里目标城 owner=本地玩家号，龙身与停放英雄都在城市格。
@@ -163,7 +168,123 @@
   python3 ../../tools/devbox_modgroup.py "$LOCALDIR/Mods.sqlite"（回到平时的分组；塔尔隆德要继续开就加 --also b2076a79-a97c-4a10-9bf3-f3249ae961fd）
   UserOptions.txt 的 TutorialLevel 改回 1；删掉自己产生的存档；删 ~/Workspace/tsod-probe-backup。
 
-13 X15 回报格式（impl-plan §4.4、§4.5，由统筹者核对后贴 #79）
+13 Q3 缺陷探针（#79 第 19 轮的四个缺陷；改正式源码之前跑，顺序 A1 → C → A2 → B）
+  构建：A1、C 用现有构建（配置 A，不带 PROBE_UNITS、HERO_STACK）；A2、B 用 PROBE_UNITS=1 重新部署。只改部署出去的临时副本。
+  前提：查 gh project #2 与 #79 评论，没有别的会话在用游戏；0 节各项；游戏关着时 bash ~/Workspace/acceptance-perf/lowfps.sh apply（10 fps）。
+  简写（在 source 过 common.sh 的同一个 shell 里定义）：
+    p3()    { gp heroes_p3_gp.lua "$@"; }
+    ui3()   { ui heroes_p3_ui.lua "$@"; }
+    rc()    { wi heroes_q3_rightclick.lua "$@"; }          玩家右键的同一条代码（WorldInput 状态的 MoveUnitToPlot）
+    ev()    { gp heroes_q3_events.lua "$@"; }
+    order() { ui3 cancel; settle; "$@"; settle; ui3 read; }      清排队、等不忙、下令、等不忙、读数
+  出手单位：默认龙身；p3 subject "'UNIT_ARCHER'" 换成在首都附近空地新造的己方单位（p3 subject 不带参数换回龙身）。
+  类型名一律写成 "'UNIT_X'"。p3 stack、p3 neighbor 造的单位和敌军都带标记，p3 clean 一次清掉并解除出手单位与锁定。
+
+13.1 A1 叠放根因（现有构建）
+  bash $H/drive/deploy_art.sh A
+  bash $H/drive/start_game.sh LEADER_TSOD_TALRONDE_HERAGOR LEADER_VICTORIA LEADER_GANDHI
+  p3 prep; ui3 summon; p3 finish; p3 war; p3 restore; ui3 switch_dragon; settle; p3 restore; order ui3 move; p3 restore; p3 state
+    order ui3 move 让龙身走出城市格。预期：war 行 atWar=true；state 里 FORM=2，英雄与龙身同格且带 PARKED。
+  龙身（attackinfo 打印 canRANGE_ATTACK、canMOVE_TO_ATTACK、两种命令的 failureReasons 与 reason=、路径）：
+    p3 enemy; ui3 attackinfo                ① 脚下是停放英雄
+    p3 unstack; ui3 attackinfo              ② 英雄传回首都
+    p3 restack; ui3 attackinfo              ③ 英雄放回（BX/BY 照脚本写）
+    预期：① false，② true，③ false。① 的 reason= 原文记下来。
+  普通弓手三组对照（脚下 = 后到的单位，stack 打印 onSubject=true 和这一格的单位）：
+    p3 subject "'UNIT_ARCHER'"; p3 enemy; ui3 attackinfo                                 基线，预期 canRANGE_ATTACK=true
+    p3 stack "'UNIT_WARRIOR'"; ui3 attackinfo                                            预期 false
+    p3 subject "'UNIT_ARCHER'"; p3 enemy; p3 stack "'UNIT_BUILDER'"; ui3 attackinfo      预期 true
+    p3 subject "'UNIT_ARCHER'"; p3 enemy; p3 stack "'HERO'"; ui3 attackinfo              预期 false
+    p3 clean; p3 restack
+  判读：
+    叠勇士 false、叠建造者 true、叠停放英雄 false → 缺陷 1 根因成立（同编队类的非法叠放，脚下这格不能出手）。做 C、A2。
+    叠勇士仍 true → 根因不成立：把 ① 和弓手各组的 reason= 交统筹者，不做 A2。
+    基线就是 false → 局面问题（目标、移动力、攻击次数），看 reason= 排掉再做。
+
+13.2 C 事件（同一局）
+  p3 restore; ev                            装监听：逐个打印 hooked / unavailable（unavailable 的照记；GameEvents 打 hooked 不代表会触发）
+  事件行进 Lua.log：grep -F q3ev "$CIV6_LOGS_DIR/Lua.log" | tail -n 40
+    每行 n=序号 turn=回合 事件名(参数) body=单位号@格 hero=单位号@格 bx=,by=（本 mod 的处理先于探针，hero 与 BX/BY 是处理之后的值）
+  ① 普通移动：ev mark "'move'"; p3 restore; order ui3 move
+       预期有龙身的 UnitMoved 行，body 是新格。一行事件都没有 → 这个状态收不到事件，停下报告。
+  ② 击杀推进：ev mark "'kill'"; p3 unstack; p3 restore; p3 enemy 90; order ui3 melee; p3 state
+       预期敌军消失、龙身在敌军原来的格。没打出去就 p3 restore; order ui3 melee 再来（目标仍锁定）。
+  ③ 占城：ev mark "'capture'"
+       $TUNER run InGame -e 'Network.SaveGame({Name="TSODTL_Q3C", Location=SaveLocations.LOCAL_STORAGE, Type=SaveTypes.SINGLE_PLAYER, IsAutosave=false, IsQuicksave=false})'
+       ls "$CIV6_USER_DIR/Saves/Single/" | grep TSODTL_Q3C        没有文件 = 有顾问弹窗没关
+       p3 restore; p3 city; ui3 attackinfo; order ui3 melee
+       $TUNER run RazeCity -e 'OnButton3()'；settle；ui3 read；p3 state        龙身在城市格；没占下就 p3 restore; order ui3 melee
+  ④ 阵亡：ev mark "'death'"; p3 restore; order ui3 move           龙身出城
+       p3 war; p3 wound; p3 enemy; endturn                        占城后 Victoria 出局，war 改对下一个文明宣；过完回合看 p3 state
+       AI 没出手就确定性地下令：p3 restore; p3 wound; p3 enemy; p3 foe; settle; rc foe; settle; p3 back
+         （foe 把本地玩家换成敌军所属方，rc foe 让那个勇士右键龙身，back 换回来）
+  ev off
+  判读（逐段记事件顺序、各行的 body 格与 bx,by）：
+    ②、③ 之后、下一次下令或回合结束之前就有事件带龙身新格（UnitTeleported、UnitMoveComplete、UnitMovementPointsChanged、
+      UnitDamageChanged、UnitKilledInCombat、OnCombatOccurred、CityConquered 之中）→ 跟随挂到这些事件上。
+    只有回合开始/结束的行带新格 → 需要界面兜底。
+    ②、③ 出现带新格的 UnitMoved → 与第 19 轮结论矛盾，照原文报告。
+    ④ 里龙身的 UnitDamageChanged 在 UnitRemovedFromMap 之前且是阵亡格 → 受伤时刷新 BX/BY 就够；否则照实记顺序。
+
+13.3 A2 叠放列（PROBE_UNITS=1）
+  关游戏
+  PROBE_UNITS=1 bash $H/drive/deploy_art.sh A
+  bash $H/drive/start_game.sh LEADER_TSOD_TALRONDE_HERAGOR LEADER_VICTORIA LEADER_GANDHI
+  grep -i 'error\|constraint' "$CIV6_LOGS_DIR/Database.log"                  预期没有 Units 或探针文件的错误
+  p3 prep; ui3 summon; p3 finish; p3 war; p3 restore; ui3 switch_dragon; settle; p3 restore; order ui3 move; p3 restore
+  探针单位：UNIT_WARRIOR 可叠（Stackable=1）；UNIT_SLINGER 改辅助编队；UNIT_CROSSBOWMAN（远程晋升类）、UNIT_SWORDSMAN（近战晋升类）
+  都是 37/32、射程 2、移动 3。“普通单位”用 UNIT_SPEARMAN（不可叠的陆战单位）。
+  打没打中看 read 里锁定格敌军的 damage；近战另看出手单位有没有先挪到别的格再打。
+  a 普通出手单位，脚下是可叠勇士：
+    a1 p3 subject "'UNIT_ARCHER'"; p3 enemy; p3 stack "'UNIT_WARRIOR'"; ui3 attackinfo; order ui3 attack
+    a2 p3 subject "'UNIT_CROSSBOWMAN'"; p3 enemy; p3 stack "'UNIT_WARRIOR'"; ui3 attackinfo; order ui3 attack
+       p3 restore; p3 enemy; order rc                                       原地右键近战
+    a3 敌军近战打叠放格：p3 subject "'UNIT_ARCHER'"; p3 enemy; p3 stack "'UNIT_WARRIOR'"
+       p3 foe; settle; rc foe; settle; p3 back; settle; ui3 read            here 行看伤在弓手还是勇士身上
+  b 可叠出手单位，脚下是普通长矛兵：
+    b1 p3 subject "'UNIT_WARRIOR'"; p3 enemy; p3 stack "'UNIT_SPEARMAN'"; ui3 attackinfo; order rc
+    b2 两个都可叠：p3 subject "'UNIT_WARRIOR'"; p3 enemy; p3 stack "'UNIT_WARRIOR'"; ui3 attackinfo; order rc
+  c 辅助投石兵单独：p3 subject "'UNIT_SLINGER'"; p3 enemy; ui3 attackinfo; order ui3 attack
+    被近战时：p3 restore; p3 enemy; p3 foe; settle; rc foe; settle; p3 back; settle; ui3 read
+      掉血 = 照常战斗；read unit gone = 被俘或被直接消灭（记下哪一种，Lua.log 与画面核对）
+  d 弓手脚下是辅助投石兵：p3 subject "'UNIT_ARCHER'"; p3 enemy; p3 stack "'UNIT_SLINGER'"; ui3 attackinfo; order ui3 attack
+  e 可叠单位能否走进有己方军队的格（walk 打印 canMOVE_TO、canSWAP、路径，再下 MOVE_TO）：
+    p3 subject "'UNIT_WARRIOR'"; p3 neighbor "'UNIT_SPEARMAN'"; ui3 walk; settle; ui3 read
+    对照：p3 subject "'UNIT_ARCHER'"; p3 neighbor "'UNIT_SPEARMAN'"; ui3 walk; settle; ui3 read
+    read 里出手单位停在目标格且 here 有两个单位 = 能走进。
+  p3 clean
+  判读（选列）：
+    a1、a2 都能出手 → 被叠的那个可叠就够：只给停放英雄 Stackable=1（HERO_STACK=stackable）。
+    a 不行、b1 或 b2 行 → 出手的龙身也要可叠：两个类型都加（HERO_STACK=both），先贴 #79 问（方案 Q1）。
+    e 能走进 → 可叠的人形也能与己方军队同格，归 Q1。
+    Stackable 对 a、b 都没用，c 能远程且被近战是战斗、d 能远程 → 英雄改辅助编队（HERO_STACK=support），先问（方案 Q2）。
+    都不行 → 三类型方案，交统筹者。
+
+13.4 B 对等试验（同一局，13.3 的构建）
+  p3 clean; p3 state; p3 war                               龙身 FORM=2
+  gp heroes_q3_trials.lua init                             选 3 组攻守格和 4 个停放格（首都附近平地），打印出来
+  for who in body warrior crossbow sword; do bash $H/drive/q3_trials.sh $who | tee /tmp/q3b_$who.txt; done
+  grep summary /tmp/q3b_*.txt
+  每个出手单位 10 次，格子顺序相同：1–6 非致命，7–9 敌军伤害 90（致命），10 是对照（不 cancel、不等待，下令后先读一次再照常读）。
+  每次：trial ready（停放英雄已传回首都）→ cancel → 等不忙 → 右键 → 等不忙 → result → queue。
+  result 末尾 HIT = 敌军掉血或消失，MISS = 没有；MISS 时看 queue 行的 queued 与 at。脚本停在 "not set up" 时看上面的 abort 行。
+  判读：
+    四个单位 trials1-9 全 HIT → 缺陷 2 的不叠放部分是探针问题，只修探针。
+    只有龙身失手 → p3 bare（去掉形态与时代能力）; bash $H/drive/q3_trials.sh body; p3 dress
+        bare 后全 HIT → 原因在形态能力的修正里，交统筹者；仍失手 → 照实记。
+    龙身和弩手（远程晋升类）失手，勇士、剑客全 HIT → 远程类单位的近战本身不稳，贴 #79 问（方案 Q3）。
+    四个都失手 → 下令或局面问题，把 result、queue 行交统筹者。
+    trials 全 HIT 而 control=MISS → 第 19 轮的失手来自不清排队、不等待。
+  结束：p3 clean; p3 restack; grep -c 'Runtime Error' "$CIV6_LOGS_DIR/Lua.log"（预期 0）
+
+13.5 核对所选列（13.3 定列之后）
+  关游戏；HERO_STACK=stackable|both|support bash $H/drive/deploy_art.sh A；开局、召出、切龙、出城同 13.1。
+    p3 enemy; ui3 attackinfo                                  停放英雄在脚下时 canRANGE_ATTACK=true
+    p3 restore; order ui3 attack; p3 restore; p3 enemy; order rc      远程和原地近战都打中，龙身不挪格
+    p3 restore; ui3 switch_envoy; settle; p3 restore; p3 neighbor "'UNIT_SPEARMAN'"; ui3 walk; settle; ui3 read   人形能否与己方军队同格
+  探针做完按 12 节清理，另删存档 TSODTL_Q3C，游戏关着时 bash ~/Workspace/acceptance-perf/lowfps.sh restore。
+
+14 X15 回报格式（impl-plan §4.4、§4.5，由统筹者核对后贴 #79）
   **X15 已测结果（test-log 第 N 轮）**
   - 不替换（配置 A、B）：<三种弹窗各自的 Lua.log 原文>；停放时两面旗。
   - 替换（配置 C、D）：<三种弹窗截图结论>；停放一面旗；白银同开时索尔德林正常。

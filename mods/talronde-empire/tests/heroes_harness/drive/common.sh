@@ -24,6 +24,16 @@ probe() {
 }
 gp() { probe GameCore_Tuner "$@"; }   # gp <probe file> [command] [number]
 ui() { probe InGame "$@"; }           # ui <probe file> [command] [number]
+wi() { probe WorldInput "$@"; }       # wi <probe file> [command]: the state of the right-click code
+# settle: waits until the game core is idle, then two seconds more for the animation; fails after about a minute.
+settle() {
+    local _
+    for _ in $(seq 1 15); do
+        if $TUNER run InGame -e 'print("busy=" .. tostring(UI.IsGameCoreBusy()))' | grep -q 'busy=false'; then sleep 2; return 0; fi
+        sleep 2
+    done
+    echo "settle: the game core is still busy"; return 1
+}
 # endturn: asks once for the end of the local turn (tests/probes/x6_endturn.lua); the turn changes a few seconds later, a late blocker needs it again
 endturn() { $TUNER run InGame "$MOD/tests/probes/x6_endturn.lua" --timeout 30; }
 running() { ps -eo comm | grep -q CivilizationVI; }

@@ -2,7 +2,8 @@
 # Build the mod as it is now into a scratch folder, overlay the cooked art of a Windows build (and, for C/D, the two probe replacements), check it,
 # and deploy it to Mods/TSODTalrondeEmpire with the mod group of that config (game closed). Usage: deploy_art.sh A|B|C|D
 #   A  Talronde alone, no replacement      B  with Silver, no replacement      C  Talronde alone, replacement      D  with Silver, replacement
-# Env: MODEL=himiko|spy (P4, another human model; default: the build's own), LOOSE_DDS=1 (P6), SKIP_CHECKS=1, HANDOVER=<cooked Talronde build folder>.
+# Env: MODEL=himiko|spy (P4, another human model; default: the build's own), LOOSE_DDS=1 (P6), SKIP_CHECKS=1, HANDOVER=<cooked Talronde build folder>,
+#      PROBE_UNITS=1 (Q3 A2/B: probe variants of base units), HERO_STACK=stackable|both|support (Q3: a candidate fix on Melita's types).
 # The installed folder is moved to $BACKUP first; restore it when the probes are done (RUN.txt, cleanup).
 . "$(dirname "$0")/common.sh"
 case "$1" in A) REPLACE=; SERIES=talronde ;; B) REPLACE=; SERIES=silver ;; C) REPLACE=--replace; SERIES=talronde ;;
@@ -24,7 +25,8 @@ if [ -z "$SKIP_CHECKS" ]; then
         python3 "$SUITE/scripts/check/$check.py" "$D" | tail -n 4
     done
 fi
-python3 "$HARNESS/drive/overlay.py" "$D" --art "$HANDOVER" $REPLACE --model "${MODEL:-merchant}" ${LOOSE_DDS:+--loose-dds} || exit 1
+python3 "$HARNESS/drive/overlay.py" "$D" --art "$HANDOVER" $REPLACE --model "${MODEL:-merchant}" ${LOOSE_DDS:+--loose-dds} \
+    ${PROBE_UNITS:+--probe-units} ${HERO_STACK:+--hero-stack "$HERO_STACK"} || exit 1
 
 # back up the installed build once: a second deploy must not overwrite it with a probe build
 if [ ! -e "$BACKUP" ] && [ ! -e "$BACKUP.absent" ]; then
