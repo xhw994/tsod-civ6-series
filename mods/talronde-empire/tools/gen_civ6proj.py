@@ -13,7 +13,8 @@ Registration is by convention, so adding a source file never needs a hand edit:
   Icons/*              UpdateIcons; Aliases and Notifications borrow official icons, which exist only in game, so they run
                        in game only, after the others
   Scripts/*.lua        AddGameplayScripts
-  UI/*.xml, UI/*.lua   AddUserInterfaces (InGame) + ImportFiles; no official UI context is ever replaced
+  UI/*.xml, UI/*.lua   AddUserInterfaces (InGame) + ImportFiles; UI/*_Heroes.* in own actions with the Heroes criteria;
+                       no official UI context is ever replaced
   Platforms/*/Audio/   UpdateAudio lists only the Windows ini
 An action with no files is not written. Run after adding or removing a file:  python tools/gen_civ6proj.py [--check]
 """
@@ -99,6 +100,7 @@ def build_actions():
     scripts = files("Scripts", ".lua")
     ui_xml = files("UI", ".xml")
     ui_import = ui_xml + files("UI", ".lua")
+    ui_heroes = [f for f in ui_import if compat_of(f) == "Heroes"]
     art = ["(Mod Art Dependency File)"] if files("ArtDefs", ".artdef") or files("XLPs", ".xlp") else []
 
     ig = [
@@ -112,12 +114,14 @@ def build_actions():
         action("UpdateArt", f"{P}_IG_Art", 18300, art),
         action("ImportFiles", f"{P}_IG_ImportLib", 18300, files("Lib", ".lua"), XP2),
         action("AddGameplayScripts", f"{P}_IG_Scripts", 18400, scripts, XP2),
-        action("ImportFiles", f"{P}_IG_ImportUI", 18400, ui_import, XP2),
+        action("ImportFiles", f"{P}_IG_ImportUI", 18400, [f for f in ui_import if f not in ui_heroes], XP2),
+        action("ImportFiles", f"{P}_IG_ImportUI_Heroes", 18400, ui_heroes, HEROES),
         action("UpdateAudio", f"{P}_IG_Audio", 18400,
                [f for f in audio_files() if f.startswith("Platforms/Windows/Audio/") and f.endswith(".ini")]),
     ]
     for x in ui_xml:
-        ig.append(action("AddUserInterfaces", f"{P}_IG_UI_{short(x)}", 18400, [x], XP2, "<Context>InGame</Context>"))
+        criteria = HEROES if x in ui_heroes else XP2
+        ig.append(action("AddUserInterfaces", f"{P}_IG_UI_{short(x)}", 18400, [x], criteria, "<Context>InGame</Context>"))
     used = {f for f in files("Compat", ".sql") if compat_of(f) is None}
     ig.append(action("UpdateDatabase", f"{P}_IG_Compat", 18700, sorted(used), XP2))
     for key, (cid, _) in COMPAT.items():

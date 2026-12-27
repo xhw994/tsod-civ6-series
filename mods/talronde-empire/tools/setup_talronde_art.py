@@ -26,8 +26,8 @@ for d in (SRC / "ArtDefs", SRC / "XLPs", SRC / "Icons"):
     d.mkdir(parents=True, exist_ok=True)
 
 
-# Assets whose gameplay rows do not exist yet: drawn and kept in src/, but neither packed nor registered.
-# Set a key to True in the package that adds the rows (#79 Melita, #84 Guardian Shield, #78 needs no texture).
+# Assets drawn and kept in src/ but neither packed nor registered. MELITA (#79) turns True when #80 bakes her textures, official icons stand in
+# until then; GUARDIAN_SHIELD when #84 adds its rows (#78 needs no texture).
 READY = {"MELITA": False, "GUARDIAN_SHIELD": False}
 
 # Official icons shown under this mod's names. docs/art-todo.md says why each one fits.
@@ -39,13 +39,23 @@ BORROWED = {
     "ICON_UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN": "ICON_UNIT_GIANT_DEATH_ROBOT",
     "ICON_UNIT_TSOD_TALRONDE_RAMPANT_GUARDIAN_PORTRAIT": "ICON_UNIT_GIANT_DEATH_ROBOT_PORTRAIT",
 }
-BORROWED_HEROES = {  # Babylon pack, present whenever the Heroes criteria hold
+BORROWED_HEROES = {  # her buttons and the dragon body's unit icon; Babylon pack, present whenever the Heroes criteria hold
     "ICON_TSOD_TALRONDE_MELITA_COMMISSION": "ICON_UNITCOMMAND_GRANT_ENVOY",
     "ICON_TSOD_TALRONDE_MELITA_HEART_OVERLOAD": "ICON_UNITCOMMAND_RESTORE_UNIT_MOVES",
     "ICON_TSOD_TALRONDE_MELITA_TRANSFORM": "ICON_TSOD_TALRONDE_DRAGON_SWITCH",
     "ICON_UNIT_TSOD_TALRONDE_MELITA_DRAGON": "ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON",
     "ICON_UNIT_TSOD_TALRONDE_MELITA_DRAGON_FOW": "ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_FOW",
 }
+
+
+MELITA_STAND_INS = {  # until READY["MELITA"]: Himiko's unit and relic icons, the Pureblood Dragon's portrait
+    "ICON_UNIT_TSOD_TALRONDE_HERO_MELITA": "ICON_UNIT_HERO_HIMIKO",
+    "ICON_UNIT_TSOD_TALRONDE_HERO_MELITA_PORTRAIT": "ICON_UNIT_HERO_HIMIKO_PORTRAIT",
+    "ICON_UNIT_TSOD_TALRONDE_MELITA_DRAGON_PORTRAIT": "ICON_UNIT_TSOD_TALRONDE_PUREBLOOD_DRAGON_PORTRAIT",
+} | {
+    f"ICON_GREATWORK_HERO_{kind}_TSOD_TALRONDE_MELITA{fow}": f"ICON_GREATWORK_HERO_{kind}_HIMIKO{fow}"
+    for kind in ("SYMBOL", "EPIC") for fow in ("", "_FOW")
+} | {"ICON_RESOURCE_TSOD_TALRONDE_MELITA_PATRON": "ICON_UNIT_HERO_HIMIKO"}
 
 
 def held(name: str) -> bool:
@@ -416,6 +426,13 @@ def generate_artdefs():
                             node.find("m_nValue").text = str(cnt)
         unit_entries.append(bu)
 
+    # Melita (#79): the human form is Babylon's Himiko unit, the dragon the Pureblood model in sapphire until #80 bakes her own
+    himiko = find_el(paths.civ6_game_dir() / "DLC" / "Babylon" / "ArtDefs" / "Units.artdef", "Units", "UNIT_HERO_HIMIKO")
+    himiko.find("m_Name").set("text", "UNIT_TSOD_TALRONDE_HERO_MELITA")
+    tints.append(make_tint("TalrondeDragon_Melita", (40, 90, 200), (150, 190, 240)))
+    members.append(make_dragon_member("TSOD_MelitaDragon_Member", "TalrondeDragon_Melita"))
+    unit_entries += [himiko, make_dragon_unit("UNIT_TSOD_TALRONDE_MELITA_DRAGON", "TSOD_MelitaDragon_Member", 0.50)]
+
     write_xml(wrap_artdef("Units", 4, 0, 406, 985, [
         ("Units", False, unit_entries),
         ("UnitMemberTypes", False, members),
@@ -485,9 +502,10 @@ def generate_art_xml():
 # ---------------------------------------------------------------------------
 # 4. Icon SQLs
 # ---------------------------------------------------------------------------
-def atlas_sql(icon: str, sizes: list[int], include_fow: bool = False, fow_sizes: list[int] | None = None) -> str:
+def atlas_sql(icon: str, sizes: list[int], include_fow: bool = False, fow_sizes: list[int] | None = None, texture: str | None = None) -> str:
     atlas = "ICON_ATLAS_" + (icon[5:] if icon.startswith("ICON_") else icon)
-    rows = ",\n".join(f"    ('{atlas}', {s}, 1, 1, '{icon}_{s}')" for s in sizes)
+    texture = texture or icon
+    rows = ",\n".join(f"    ('{atlas}', {s}, 1, 1, '{texture}_{s}')" for s in sizes)
     sql = (
         f"INSERT INTO IconTextureAtlases (Name, IconSize, IconsPerRow, IconsPerColumn, Filename) VALUES\n{rows};\n"
         f"INSERT INTO IconDefinitions (Name, Atlas, \"Index\") VALUES ('{icon}', '{atlas}', 0);\n"
@@ -495,7 +513,7 @@ def atlas_sql(icon: str, sizes: list[int], include_fow: bool = False, fow_sizes:
     if include_fow:
         fsizes = fow_sizes or sizes
         f_atlas = atlas + "_FOW"
-        frows = ",\n".join(f"    ('{f_atlas}', {s}, 1, 1, '{icon}_FOW_{s}')" for s in fsizes)
+        frows = ",\n".join(f"    ('{f_atlas}', {s}, 1, 1, '{texture}_FOW_{s}')" for s in fsizes)
         sql += (
             f"INSERT INTO IconTextureAtlases (Name, IconSize, IconsPerRow, IconsPerColumn, Filename) VALUES\n{frows};\n"
             f"INSERT INTO IconDefinitions (Name, Atlas, \"Index\") VALUES ('{icon}_FOW', '{f_atlas}', 0);\n"
@@ -556,19 +574,31 @@ INSERT INTO IconDefinitions (Name, Atlas, "Index") VALUES
 """
     (ic_dir / "TsoDTL_Icons_Notifications.sql").write_text(n_sql, encoding="utf-8", newline="\n")
 
-    # 5. TsoDTL_Icons_Heroes.sql (#79), only once Melita's rows exist
-    heroes_sql = ic_dir / "TsoDTL_Icons_Heroes.sql"
+    # 5. TsoDTL_Icons_Heroes.sql (#79): the Heroes criteria, in game only. The aliases come last: a failed alias drops the rest of its file.
+    hero, dragon = "ICON_UNIT_TSOD_TALRONDE_HERO_MELITA", "ICON_UNIT_TSOD_TALRONDE_MELITA_DRAGON"
+    h_sql = ["-- Melita (#79): hero, relic, project and button icons; loads only with the Heroes criteria, in game.\n"]
     if READY["MELITA"]:
-        h_sql = ["-- Melita (#79): hero icons, portraits and two relics; loads only with the Heroes criteria\n"]
-        h_sql.append(atlas_sql("ICON_UNIT_TSOD_TALRONDE_MELITA", art_pipeline.SIZES["unit"], include_fow=True))
-        for u in ("MELITA", "MELITA_DRAGON"):
-            h_sql.append(atlas_sql(f"ICON_UNIT_TSOD_TALRONDE_{u}_PORTRAIT", art_pipeline.SIZES["unitportrait"]))
-        for rk in ("MELITA_RELIC_1", "MELITA_RELIC_2"):
-            h_sql.append(atlas_sql(f"ICON_GREATWORK_TSOD_TALRONDE_{rk}", [45, 64, 256], include_fow=True, fow_sizes=[256]))
-        h_sql.append(alias_sql(BORROWED_HEROES))
-        heroes_sql.write_text("\n".join(h_sql), encoding="utf-8", newline="\n")
+        h_sql.append(atlas_sql(hero, art_pipeline.SIZES["unit"], include_fow=True, texture="ICON_UNIT_TSOD_TALRONDE_MELITA"))
+        h_sql.append(atlas_sql(hero + "_PORTRAIT", art_pipeline.SIZES["unitportrait"], texture="ICON_UNIT_TSOD_TALRONDE_MELITA_PORTRAIT"))
+        h_sql.append(atlas_sql(dragon + "_PORTRAIT", art_pipeline.SIZES["unitportrait"]))
+        for kind, number in (("SYMBOL", 1), ("EPIC", 2)):
+            h_sql.append(atlas_sql(f"ICON_GREATWORK_HERO_{kind}_TSOD_TALRONDE_MELITA", [45, 64, 256], include_fow=True, fow_sizes=[256],
+                                   texture=f"ICON_GREATWORK_TSOD_TALRONDE_MELITA_RELIC_{number}"))
+        stand_ins, portrait105 = {"ICON_RESOURCE_TSOD_TALRONDE_MELITA_PATRON": hero}, "Heroes105_Melita"
     else:
-        heroes_sql.unlink(missing_ok=True)
+        stand_ins, portrait105 = MELITA_STAND_INS, "Heroes105_Himiko"
+    # The class portrait of the hero list is an artdef icon for the official heroes; this atlas names a 105 texture by its logical name.
+    class_icon = "ICON_HEROCLASS_TSOD_TALRONDE_MELITA_PORTRAIT"
+    class_atlas = "ICON_ATLAS_" + class_icon[5:]
+    h_sql.append(
+        "INSERT INTO IconTextureAtlases (Name, IconSize, IconsPerRow, IconsPerColumn, Filename) VALUES\n"
+        f"    ('{class_atlas}', 105, 1, 1, '{portrait105}');\n"
+        "INSERT INTO IconDefinitions (Name, Atlas, \"Index\") VALUES\n"
+        f"    ('{class_icon}', '{class_atlas}', 0),\n"
+        "    ('ICON_PROJECT_CREATE_HERO_TSOD_TALRONDE_MELITA', 'ICON_ATLAS_BABYLON_PROJECTS', 0);\n"
+    )
+    h_sql.append(alias_sql(stand_ins | BORROWED_HEROES))
+    (ic_dir / "TsoDTL_Icons_Heroes.sql").write_text("\n".join(h_sql), encoding="utf-8", newline="\n")
     print("Wrote the Talronde icon SQL files")
 
 
