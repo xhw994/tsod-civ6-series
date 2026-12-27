@@ -1,0 +1,112 @@
+塔尔隆德 · 梅丽塔探针 harness（#79）：英雄弹窗与停放旗帜（X15）、形态循环、外观与图标、寿命与双遗物、AI（impl-plan §4.3 WP9、§4.4 X15，T49–T51）
+
+名称        heroes_harness（ids.md §9，探针 ID 前缀 TSOD_TALRONDE_HEROES_PROBE_，永不发布）
+做法        不另写 mod：用当前源码做一份临时构建（drive/deploy_art.sh），盖上一个 Windows 烘焙包的美术产物，C、D 配置再加两条探针用的
+            ReplaceUIScript，部署到 Mods/TSODTalrondeEmpire/（正式 mod 的 GUID b2076a79-a97c-4a10-9bf3-f3249ae961fd）。测完换回原来装的包。
+探针脚本    probes/heroes_p0_env.lua 至 heroes_p8_ai.lua（每个文件头写了状态、命令与判据）；P6 复用 p5
+驱动脚本    drive/common.sh、deploy_art.sh、start_game.sh、p0_logs.sh、modgroup.py、overlay.py、p6_icons.sql
+界面替换    replace/HeroesPopup_TsoDTL.lua、UnitFlagManager_TsoDTL.lua（只在 C、D 里装，进不进 mod 由 Dylan 定）
+状态        脚本与探针未在游戏里跑过
+
+────────────────────────────────────────────────────────────
+0 前置与变量（本 mod 目录 mods/talronde-empire 下执行）
+
+  . tests/heroes_harness/drive/common.sh      给出 probe / gp / ui / endturn / running，以及 $TUNER、$LOCALDIR
+  H=tests/heroes_harness
+- 开游戏前 ps -eo comm | grep CivilizationVI；有进程在跑就不开。同一时刻一局，只写 Mods/TSODTalrondeEmpire/ 这一个目录。
+- UserOptions.txt 的 TutorialLevel 改 -1（测完改回 1），否则顾问弹窗卡回合。
+- 调试端口 4318 同时只接受一个客户端：先停掉其它 tuner_client 与后台过回合脚本。
+- 不在对局里读档：先 Events.UserConfirmedClose() 回主菜单。Lua.log 只在游戏关着时清空。
+- 工作树里套件子模块是空的：common.sh 会退回主检出 ~/Workspace/tsod-civ6-series（或设 CIV6_MODDING、DEVBOX_ROOT）。
+- 过回合：endturn 只请求一次，几秒后回合号才变；被弹窗卡住时按 devbox.md 用鼠标点掉再发。
+
+1 部署与开局
+
+  bash $H/drive/deploy_art.sh A|B|C|D        游戏关着。跑静态检查、备份原包到 ~/Workspace/tsod-probe-backup/、部署、写模组分组
+      A 塔尔隆德单开、不替换    B 加开白银、不替换    C 塔尔隆德单开、替换    D 加开白银、替换
+      MODEL=himiko|merchant|spy（P4）   LOOSE_DDS=1（P6）   HANDOVER=<烘焙包目录，默认 ~/Workspace/handover-2026-12-25/TSODTalrondeEmpire>
+  要连塞西尔一起开（P3 认领测试）：部署后 python3 $H/drive/modgroup.py "$LOCALDIR/Mods.sqlite" all
+  bash $H/drive/start_game.sh <本地领袖> [<AI 领袖> ...]    风云变幻、英雄模式开（HEROES=0 关）、建首都、打印 p0
+      GAME_SPEED=GAMESPEED_ONLINE 时过时代快（P7）。
+      开局后 p0 里 heroesMode 不是开的值：在高级开局设置里手点「英雄与传奇」再开一局。
+
+2 P0 环境与零副作用（T49、T51 的一半）
+  模式关：HEROES=0 bash $H/drive/start_game.sh LEADER_TSOD_TALRONDE_HERAGOR LEADER_VICTORIA；bash $H/drive/p0_logs.sh
+    通过：p0 里 hero、dragon、class、project、resource 全 false；Lua.log 没有 Melita 行；Database.log、Modding.log 没有 TsoDTL 的错误。
+  模式开，同一套文件：bash $H/drive/start_game.sh ...同上...；bash $H/drive/p0_logs.sh /tmp/DebugGameplay_heroes.sqlite
+    通过：Database.log 干净；Lua.log 有 "[TsoDTL] Melita: script loaded"；塔尔隆德 patron=1、其余 0；claimed=nil。
+    然后（游戏开着关着都行）python3 $SUITE/scripts/check/db_load_test.py . --prefix TALRONDE --cache /tmp/DebugGameplay_heroes.sqlite
+  不通过：条件被跳过不会报错，查 Modding.log 里动作有没有执行。
+
+3 P1 弹窗（X15a），配置 A、B、C、D 各一局
+  开局：发现弹窗 → ui heroes_p1_popups.lua discovered（资格授予在载入时，通知已经在列表里）
+  召唤：gp heroes_p3_gp.lua prep；ui heroes_p3_ui.lua summon；gp heroes_p3_gp.lua finish
+  寿命到期：gp heroes_p3_gp.lua lifespan 2；endturn 两次；ui heroes_p1_popups.lua expired
+  战死（同一英雄只能死一次，另开一局或召回后做）：人形时 gp heroes_p3_gp.lua lethal，弹窗自己开
+  判定：截图；grep -n HeroesPopup Lua.log。预期 A、B 在第 169（发现）、230（寿命到期）、287（战死）行报 nil 索引；
+        C、D 三种弹窗都出现，梅丽塔显示卑弥呼肖像；D 里索尔德林的弹窗仍是他自己的肖像；Lua.log 无 HeroesPopup 错误。
+  不通过：C 报语法错就换回带类型注解的副本；D 里索尔德林的行不对，逐字对照白银那一行。
+
+4 P2 旗帜与模型（X15b），配置同 P1
+  召唤后 ui heroes_p3_ui.lua switch_dragon，再 ui heroes_p2_flags.lua（镜头到龙身）并截图。
+  通过：这一格有身体和英雄两个单位；数旗子 C、D 一面，A、B 两面；pitch 约 3.14；读档后再跑一次，pitch 仍是 3.14。
+  D：另开一局以 LEADER_TSOD_BELSETIA_MORNINGSTAR 为本地玩家召出索尔德林并切龙停放（白银自己的按钮），他也只剩一面旗。
+  不通过：旗帜没藏住先查 IsRestingMelita 读到的属性（p3 state）；D 里白银的隐藏失效，记下实测。
+
+5 P3 形态循环（T50 的实机部分），任一配置，用 modgroup.py all，开局
+  bash $H/drive/start_game.sh LEADER_TSOD_TALRONDE_HERAGOR LEADER_TSOD_GAWAIN_CECIL LEADER_VICTORIA
+  下面 p3 = gp heroes_p3_gp.lua，ui3 = ui heroes_p3_ui.lua。切换和特技都用光移动力，发下一条命令前 p3 restore；同回合放过特技不能切换，要 endturn。
+  1 认领：p3 prep；ui3 summon；p3 finish；p3 state → claimed=本地玩家号，塔尔隆德与塞西尔 patron=0，LIFESPAN 30、CHARGES 6。
+  2 切龙：ui3 switch_dragon；p3 state → FORM=2、身体换成龙、伤害与充能继承、moves=0、英雄带 PARKED 且同格；界面选中龙身。
+  3 跟随：p3 restore；ui3 move（两次，中间 restore）；p3 state → 英雄与身体同格。
+  4 切回与外国领土：ui3 switch_envoy；p3 restore；p3 foreign；ui3 switch_dragon → 按钮灰，Lua.log 有 FOREIGN。
+  5 拜访：p3 restore；ui3 cast → 金币、外交支持 +15、一次加速，城市属性写入；p3 restore；ui3 cast → 拒（VISITED）。
+  6 宣战后切龙：endturn；p3 war；p3 restore；ui3 switch_dragon → 放行。
+  7 硬着陆：p3 restore；p3 enemy；ui3 cast → 相邻敌军 -30、移动力清空、DAZED、充能 -1、浮字出现。
+  8 龙身阵亡：endturn 让敌军打（p3 wound 把龙身伤害设为 99），或直接 p3 killbody → 英雄在阵亡格离场、记录清空；
+    p7 sites 的古遗址数 +1；ui heroes_p7_ui.lua works 里起源城纪念碑有史诗。
+  9 读档：7 之前存一次档，回主菜单读回来，p3 state → 记录与停放都恢复。
+  不通过：按 Lua.log 修脚本；同类问题先查白银 test-log 第 36–42 轮。
+
+6 P4 外观（Q4 备选）
+  MODEL=himiko、merchant、spy 各部署一次（改部署副本的 ArtDef 引用，改完重启游戏再开局）；ui heroes_p4_looks.lua 定位后截图。
+  通过：人形三个候选都看得见（不通过记下是哪个）；龙形是蓝色的纯血巨龙；开与不开白银各截一次；移动（p3 move）、攻击（p3 enemy、war 后 ui3 attack）、
+        死亡（p3 lethal）动画都播放。
+  不通过：人形不出换候选；龙形看不见查 .dep、BLP 与盔甲组名。
+
+7 P5 图标
+  开局召唤后 ui heroes_p5_icons.lua：每个名字至少一个尺寸解析到贴图（MISSING 为失败）。
+  通过：单位旗、单位面板肖像、英雄清单头像、召唤项目、巨作页遗物、四个按钮图标都不空白；Database.log 没有 IconAliases 外键错误。
+  不通过：头像空白换别的官方 Heroes105_* 再试；别名报错查目标是否只在游戏内存在。项目说明里的资格资源字体图标若是生字，记下。
+
+8 P6（可选）散装 DDS
+  LOOSE_DDS=1 bash $H/drive/deploy_art.sh C（要看弹窗就用 C 或 D）；ui heroes_p5_icons.lua 看贴图名带 .dds，再看头像、弹窗、单位图标
+  （单位图标与肖像只给了 256，只在大尺寸处判断）。通过或不通过都记进 test-log 供 #80 参考。
+
+9 P7 寿命到期、双遗物与召回（DoD）
+  GAME_SPEED=GAMESPEED_ONLINE 开局并召唤；ui3 switch_dragon；gp heroes_p7_relic.lua sites 记数。
+  1 gp heroes_p3_gp.lua lifespan 2；endturn → 最后一回合自动回人形，随后离场；p7 sites +1；ui heroes_p7_ui.lua works 里纪念碑有史诗。
+  2 gp heroes_p7_relic.lua museum；ui heroes_p7_ui.lua dig（走到遗址后再跑一次发掘，中间 endturn）；works 里出现
+    GREATWORK_HERO_SYMBOL_TSOD_TALRONDE_MELITA。
+  3 过到下一个世界时代（p8 autoplay 或连续 endturn）；p7 sites 看 era；在起源城用信仰召回（信仰不够：
+    $TUNER run GameCore_Tuner -e 'Players[0]:GetReligion():ChangeFaithBalance(3000)'）→ p3 state：新记录、满寿命满充能、patron 仍为 0。
+  象征物挖不出来时：记下遗址里挖出的是什么，按 impl-plan §4.5 贴「已测选项 + 推荐」，文本里不写「不掉落」。
+
+10 P8 AI
+  bash $H/drive/start_game.sh LEADER_TSOD_TALRONDE_HERAGOR LEADER_TSOD_TALRONDE_ANDAR
+  p8 = gp heroes_p8_ai.lua。p8 give；p8 vault（让 #72 的 AI 开分部回合跑起来）；p8 state；p8 enemy；p8 war；endturn 过 10 回合（或 p8 autoplay 10）。
+  通过：Lua.log 无运行时错误；交战时切龙、放硬着陆，和平时拜访；
+        没有 "opened a branch ... unit <英雄单位号>" 的行（英雄单位号见 p8 state 的 HERO），停放中的英雄没被叫去走路。
+  不通过：出现开分部行走方案的 C6（改 #72 的 IsBranchUnit，归统筹者）。
+
+11 清理
+  关游戏；rm -rf "$CIV6_USER_DIR/Mods/TSODTalrondeEmpire" && cp -a ~/Workspace/tsod-probe-backup/TSODTalrondeEmpire "$CIV6_USER_DIR/Mods/"
+  python3 ../../tools/devbox_modgroup.py "$LOCALDIR/Mods.sqlite"（回到平时的分组；塔尔隆德要继续开就加 --also b2076a79-a97c-4a10-9bf3-f3249ae961fd）
+  UserOptions.txt 的 TutorialLevel 改回 1；删掉自己产生的存档；删 ~/Workspace/tsod-probe-backup。
+
+12 X15 回报格式（impl-plan §4.4、§4.5，由统筹者核对后贴 #79）
+  **X15 已测结果（test-log 第 N 轮）**
+  - 不替换（配置 A、B）：<三种弹窗各自的 Lua.log 原文>；停放时两面旗。
+  - 替换（配置 C、D）：<三种弹窗截图结论>；停放一面旗；白银同开时索尔德林正常。
+  - 形态做法：两个单位类型加停放（索尔德林结构），P3 结果。单单位做法换不了模型，龙形会显示人形模型。
+  - 选项与推荐：见方案 Q5。
