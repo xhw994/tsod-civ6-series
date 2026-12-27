@@ -426,9 +426,20 @@ def generate_artdefs():
                             node.find("m_nValue").text = str(cnt)
         unit_entries.append(bu)
 
-    # Melita (#79): the human form is Babylon's Himiko unit, the dragon the Pureblood model in sapphire until #80 bakes her own
+    # Melita (#79): the human form is Himiko's unit entry wearing the female medieval Great Merchant in purple; the dragon is
+    # the Pureblood model in sapphire until #80 bakes her own.
     himiko = find_el(paths.civ6_game_dir() / "DLC" / "Babylon" / "ArtDefs" / "Units.artdef", "Units", "UNIT_HERO_HIMIKO")
     himiko.find("m_Name").set("text", "UNIT_TSOD_TALRONDE_HERO_MELITA")
+    set_param(himiko, "Type", "TSOD_MelitaHuman_Member")
+    human = find_el(BASE_ART / "Units.artdef", "UnitMemberTypes", "Great_Merchant_Female_Medieval")
+    human.find("m_Name").set("text", "TSOD_MelitaHuman_Member")
+    for node in human.findall(".//m_Values/*"):
+        pn = node.find("m_ParamName")
+        if pn is not None and pn.get("text") == "Tint" and node.find("m_ElementName").get("text") == "GreatPeople_Commercial":
+            node.find("m_ElementName").set("text", "TalrondeMelita_Purple")
+            node.find("m_ArtDefPath").set("text", "Units.artdef")
+    tints.append(make_tint("TalrondeMelita_Purple", (120, 60, 170), (190, 150, 220)))
+    members.append(human)
     tints.append(make_tint("TalrondeDragon_Melita", (40, 90, 200), (150, 190, 240)))
     members.append(make_dragon_member("TSOD_MelitaDragon_Member", "TalrondeDragon_Melita"))
     unit_entries += [himiko, make_dragon_unit("UNIT_TSOD_TALRONDE_MELITA_DRAGON", "TSOD_MelitaDragon_Member", 0.50)]

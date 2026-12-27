@@ -225,7 +225,7 @@
 | 停放能力（英雄本体藏在身体之下） | `ABILITY_TSOD_TALRONDE_MELITA_PARKED` | #79 |
 | 硬着陆的减益能力（一回合） | `ABILITY_TSOD_TALRONDE_MELITA_DAZED` | #79 |
 | 修正族（形态、时代、拜访与硬着陆） | `TSOD_TALRONDE_MELITA_*`，远程攻击需求组 `REQSET_TSOD_TALRONDE_MELITA_RANGED_ATTACK` | #79 |
-| 单位美术条目（`ArtDefs/Units.artdef`） | 单位 `UNIT_TSOD_TALRONDE_HERO_MELITA`（照巴比伦 `UNIT_HERO_HIMIKO`）、`UNIT_TSOD_TALRONDE_MELITA_DRAGON`；成员 `TSOD_MelitaDragon_Member`，染色 `TalrondeDragon_Melita` | #79 |
+| 单位美术条目（`ArtDefs/Units.artdef`） | 单位 `UNIT_TSOD_TALRONDE_HERO_MELITA`（照巴比伦 `UNIT_HERO_HIMIKO`）、`UNIT_TSOD_TALRONDE_MELITA_DRAGON`；成员 `TSOD_MelitaHuman_Member`（官方女性伟大商人中世纪款）、`TSOD_MelitaDragon_Member`，染色 `TalrondeMelita_Purple`、`TalrondeDragon_Melita` | #79 |
 | 命令 | `TSOD_TALRONDE_MELITA_SWITCH_ENVOY`、`TSOD_TALRONDE_MELITA_SWITCH_DRAGON`、`TSOD_TALRONDE_MELITA_CAST_SKILL` | #79 |
 
 特技随形态决定（人形是拜访，龙形是硬着陆），目标由脚本选，命令不带坐标。
@@ -558,13 +558,13 @@
 | 龙神恩雅 | Dragon God Enya | 官方 | 译本 31 |
 | 失控龙神恩雅 | Uncontrolled Dragon God Enya | 自拟 | 照失控神卫写 |
 | 梅丽塔·珀尼亚 | Melita Ponia | 官方 | 译本 429 |
-| 贵宾专员 | VIP Commissioner | 自拟 | #79 人形形态名，待 Dylan 过目 |
-| 蓝龙梅丽塔 | Melita, Blue Dragon | 自拟 | #79 龙形单位名 |
+| 贵宾专员 | VIP Commissioner | Dylan 12-27 定 | 自拟；#79 人形形态名 |
+| 蓝龙梅丽塔 | Melita, The Blue Dragon | Dylan 12-27 定 | 自拟；#79 龙形单位名 |
 | 秘银之环 | Mithril Ring | 官方 | 卷1，第0029章，1571行；#79 召唤资格资源名 |
-| 《带炫酷灯环的第三颗辅助心脏》 | The Third Auxiliary Heart with Neon Rings | 自拟 | 原著与译本都没有，待 Dylan 过目 |
-| 《恶龙与骑士》 | The Dragon and the Knight | 自拟 | 原著与译本都没有，待 Dylan 过目 |
-| 秘银贵宾委托 | Mithril VIP Commission | 自拟 | #79 人形特技名，待 Dylan 过目 |
-| 梅丽塔式硬着陆 | Melita-Style Hard Landing | 自拟 | #79 龙形特技名，待 Dylan 过目 |
+| 《带炫酷灯环的第三颗辅助心脏》 | The Third Auxiliary Heart with Neon Rings | Dylan 12-27 定 | 自拟；原著与译本都没有 |
+| 《恶龙与骑士》 | The Dragon and the Knight | Dylan 12-27 定 | 自拟；原著与译本都没有 |
+| 秘银贵宾委托 | Mithril VIP Commission | 自拟 | #79 人形特技名，待 Q2 定 |
+| 梅丽塔式硬着陆 | Melita-Style Hard Landing | Dylan 12-27 定 | 自拟；#79 龙形特技名 |
 | 硬着陆震慑 | Hard Landing Shock | 自拟 | #79 硬着陆减益名 |
 | 圣龙公国 | Sacred Dragon Kingdom | 官方 | 译本 240 |
 | 秘银宝库 | Mithril Vault | 官方 | 译本 252 |
@@ -642,7 +642,7 @@
 | 三位领袖的议程显示名与联动态度取值（D11） | 「还款日」「迈向星空」「选择和试错」与态度取值已按 dialogue-draft §3.4、§4.3 写进文本与数据文件（§3.6–§3.8、§3.13），待点头；ID 按领袖取，不随显示名变化 |
 | 文明能力与领袖能力的显示名（D10） | 已定：文明「生命静滞」、安达尔「信誉的力量」、赫拉戈尔「最终极的忤逆」、恩雅「永恒摇篮」；账本面板「秘银总账」 |
 | 文明显示名（D1） | 已定「塔尔隆德」 |
-| 《恶龙与骑士》《带炫酷灯环的第三颗辅助心脏》的英文名 | 原著与译本都没有这两个名字；现用 §6 的自拟名，待 Dylan 过目 |
+| 《恶龙与骑士》《带炫酷灯环的第三颗辅助心脏》的英文名 | 已定：用 §6 的自拟名，Dylan 12-27（原著与译本都没有这两个名字） |
 | 安苏·王国守护者之盾 | #84。英文未定：`Guardian Shield of Anzu` 或译本的 `Shield of the Protector of Anzu Kingdom`。对象类型不用 `GREATWORKOBJECT_RELIC`（master §10.1）。数据库 ID 待探针后登记，必须含 `TALRONDE` |
 
 ### 7.3 怪物所属阵营

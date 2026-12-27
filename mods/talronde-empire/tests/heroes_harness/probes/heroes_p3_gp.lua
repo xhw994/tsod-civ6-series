@@ -1,8 +1,10 @@
 -- P3 (#79), Gameplay side: sets up and reads the form cycle of the local player's Melita. State: GameCore_Tuner. Run through drive/common.sh:
 --   gp heroes_p3_gp.lua <CMD> [ARG]
 -- CMD: state (default) | prep (monument in the capital) | finish (complete the capital's production) | foreign (body next to another major's city)
---      | enemy (a warrior of another major next to the body) | war (declare on that major) | restore (movement and attacks of the body)
---      | wound (body damage 99) | killbody (remove the body as if it died) | lethal (max damage on the body) | lifespan ARG (hero's turns left)
+--      | enemy [ARG] (a warrior of another major next to the body, with ARG damage) | war (declare on that major) | restore (movement and
+--      attacks of the body) | wound (body damage 99) | killbody (remove the body as if it died) | lethal (max damage on the body)
+--      | lifespan ARG (hero's turns left) | era ARG (the first ARG era steps on the body, until the next sync)
+--      | city (war, body next to that major's capital with its defences nearly gone; taking it removes a one-city player)
 local cmd, arg = CMD or 'state', ARG
 CMD, ARG = nil, nil
 local function say(text) print('TSODTL_PROBE heroes p3 ' .. text) end
@@ -91,7 +93,8 @@ function CMDS.enemy()
     local plot = freeLandAround(body:GetX(), body:GetY())
     if plot == nil then return say('enemy no free tile') end
     local enemy = UnitManager.InitUnit(otherMajor():GetID(), 'UNIT_WARRIOR', plot:GetX(), plot:GetY())
-    say('enemy id=' .. tostring(enemy and enemy:GetID()) .. ' at=' .. plot:GetX() .. ',' .. plot:GetY())
+    if enemy ~= nil and arg ~= nil then enemy:SetDamage(arg) end
+    say('enemy id=' .. tostring(enemy and enemy:GetID()) .. ' at=' .. plot:GetX() .. ',' .. plot:GetY() .. ' damage=' .. tostring(enemy and enemy:GetDamage()))
 end
 function CMDS.war()
     local other = otherMajor():GetID()
@@ -118,6 +121,33 @@ end
 function CMDS.lifespan()
     hero:SetProperty('LIFESPAN', arg)
     say('lifespan set=' .. tostring((hero:GetProperty('LIFESPAN'))))
+end
+
+function CMDS.era()
+    for step = 1, 8 do
+        local name, want = 'ABILITY_TSOD_TALRONDE_MELITA_ERA_' .. step, step <= (arg or 0) and 1 or 0
+        local have = body:GetAbility():GetAbilityCount(name)
+        if want ~= have then body:GetAbility():ChangeAbilityCount(name, want - have) end
+    end
+    describe('era body', body)
+end
+function CMDS.city()
+    local other = otherMajor()
+    CMDS.war()
+    local city = other:GetCities():GetCapitalCity()
+    local plot = freeLandAround(city:GetX(), city:GetY())
+    if plot == nil then return say('city no free tile') end
+    UnitManager.PlaceUnit(body, plot:GetX(), plot:GetY())
+    CMDS.restore()
+    for _, district in other:GetDistricts():Members() do
+        if district:GetX() == city:GetX() and district:GetY() == city:GetY() then
+            local function left(kind) return district:GetMaxDamage(kind) - district:GetDamage(kind) end
+            district:ChangeDamage(DefenseTypes.DISTRICT_OUTER, left(DefenseTypes.DISTRICT_OUTER))
+            district:ChangeDamage(DefenseTypes.DISTRICT_GARRISON, left(DefenseTypes.DISTRICT_GARRISON) - 1)
+            say('city garrison left=' .. left(DefenseTypes.DISTRICT_GARRISON) .. ' wall left=' .. left(DefenseTypes.DISTRICT_OUTER))
+        end
+    end
+    say('city owner=' .. other:GetID() .. ' at=' .. city:GetX() .. ',' .. city:GetY() .. ' body at=' .. body:GetX() .. ',' .. body:GetY())
 end
 
 local handler = CMDS[cmd]

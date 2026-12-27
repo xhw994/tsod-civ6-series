@@ -1,11 +1,9 @@
 """Probe overlay for a scratch build (#79): the cooked art of a Windows build, the two official UI replacements (configs C and D), another human
 model (P4) and the loose DDS textures (P6).
 
-Usage: overlay.py <scratch mod dir> --art <cooked mod dir> [--replace] [--model himiko|merchant|spy] [--loose-dds]
+Usage: overlay.py <scratch mod dir> --art <cooked mod dir> [--replace] [--model merchant|himiko|spy] [--loose-dds]
 """
 import argparse
-import copy
-import os
 import shutil
 import sys
 import xml.etree.ElementTree as ET
@@ -77,32 +75,12 @@ def named(col, name):
 
 
 def model(out, which):
+    if which == 'merchant':                              # the human model of the build itself
+        return
     path = out / 'ArtDefs' / 'Units.artdef'
     tree = ET.parse(path)
-    root = tree.getroot()
-    ref = member_param(named(collection(root, 'Units'), 'UNIT_TSOD_TALRONDE_HERO_MELITA'))
-    if which == 'himiko':
-        ref.set('text', 'Himiko')
-    elif which == 'spy':
-        ref.set('text', 'Spy_Medieval_Female')
-    else:                                                # the female Great Merchant in a purple tint of her own
-        base = ET.parse(Path(os.environ['CIV6_GAME_DIR']) / 'Base' / 'ArtDefs' / 'Units.artdef').getroot()
-        member = copy.deepcopy(named(collection(base, 'UnitMemberTypes'), 'Great_Merchant_Female_Medieval'))
-        member.find('m_Name').set('text', 'TSOD_MelitaHuman_Member')
-        for node in member.findall('.//m_Values/*'):
-            name = node.find('m_ParamName')
-            if name is not None and name.get('text') == 'Tint' and node.find('m_ElementName').get('text') == 'GreatPeople_Commercial':
-                node.find('m_ElementName').set('text', 'TalrondeMelita_Purple')
-                node.find('m_ArtDefPath').set('text', 'Units.artdef')
-        tint = copy.deepcopy(named(collection(root, 'UnitTintTypes'), 'TalrondeDragon_Melita'))
-        tint.find('m_Name').set('text', 'TalrondeMelita_Purple')
-        colors = [v for v in tint.iter('Element') if v.find('m_r') is not None]
-        for value, rgb in zip(colors, ((120, 60, 170), (190, 150, 220))):
-            for key, channel in zip(('m_r', 'm_g', 'm_b'), rgb):
-                value.find(key).text = '%.6f' % channel
-        collection(root, 'UnitTintTypes').append(tint)
-        collection(root, 'UnitMemberTypes').append(member)
-        ref.set('text', 'TSOD_MelitaHuman_Member')
+    ref = member_param(named(collection(tree.getroot(), 'Units'), 'UNIT_TSOD_TALRONDE_HERO_MELITA'))
+    ref.set('text', {'himiko': 'Himiko', 'spy': 'Spy_Medieval_Female'}[which])
     tree.write(path, encoding='UTF-8', xml_declaration=True)
 
 
@@ -127,7 +105,7 @@ def main():
     ap.add_argument('out', type=Path)
     ap.add_argument('--art', type=Path, required=True)
     ap.add_argument('--replace', action='store_true')
-    ap.add_argument('--model', choices=('himiko', 'merchant', 'spy'), default='himiko')
+    ap.add_argument('--model', choices=('merchant', 'himiko', 'spy'), default='merchant')
     ap.add_argument('--loose-dds', action='store_true')
     a = ap.parse_args()
     modinfo = a.out / 'TSODTalrondeEmpire.modinfo'

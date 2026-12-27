@@ -6,7 +6,7 @@
 探针脚本    probes/heroes_p0_env.lua 至 heroes_p8_ai.lua（每个文件头写了状态、命令与判据）；P6 复用 p5
 驱动脚本    drive/common.sh、deploy_art.sh、start_game.sh、p0_logs.sh、modgroup.py、overlay.py、p6_icons.sql
 界面替换    replace/HeroesPopup_TsoDTL.lua、UnitFlagManager_TsoDTL.lua（只在 C、D 里装，进不进 mod 由 Dylan 定）
-状态        P0、P1、P2、P3、P5、P7、P8 已在游戏里跑过；P4 缺女间谍截图与动画核对，P6 未跑。结果见 docs/test-log.md 第 17 轮
+状态        P0、P1、P2、P3、P5、P7、P8 已在游戏里跑过；P4 缺女间谍截图与动画核对，P6、Q3/Q4（11 节）未跑。结果见 docs/test-log.md 第 17 轮
 
 ────────────────────────────────────────────────────────────
 0 前置与变量（本 mod 目录 mods/talronde-empire 下执行）
@@ -24,7 +24,7 @@
 
   bash $H/drive/deploy_art.sh A|B|C|D        游戏关着。跑静态检查、备份原包到 ~/Workspace/tsod-probe-backup/、部署、写模组分组
       A 塔尔隆德单开、不替换    B 加开白银、不替换    C 塔尔隆德单开、替换    D 加开白银、替换
-      MODEL=himiko|merchant|spy（P4）   LOOSE_DDS=1（P6）   HANDOVER=<烘焙包目录，默认 ~/Workspace/handover-2026-12-25/TSODTalrondeEmpire>
+      MODEL=himiko|spy（P4 对照）   LOOSE_DDS=1（P6）   HANDOVER=<烘焙包目录，默认 ~/Workspace/handover-2026-12-25/TSODTalrondeEmpire>
   要连塞西尔一起开（P3 认领测试）：部署后 python3 $H/drive/modgroup.py "$LOCALDIR/Mods.sqlite" all
   bash $H/drive/start_game.sh <本地领袖> [<AI 领袖> ...]    风云变幻、英雄模式开（HEROES=0 关）、建首都、打印 p0
       GAME_SPEED=GAMESPEED_ONLINE 时过时代快（P7）。
@@ -73,8 +73,9 @@
   不通过：按 Lua.log 修脚本；同类问题先查白银 test-log 第 36–42 轮。
 
 6 P4 外观（Q4 备选）
-  MODEL=himiko、merchant、spy 各部署一次（改部署副本的 ArtDef 引用，改完重启游戏再开局）；ui heroes_p4_looks.lua 定位后截图。
-  通过：人形三个候选都看得见（不通过记下是哪个）；龙形是蓝色的纯血巨龙；开与不开白银各截一次；移动（p3 move）、攻击（p3 enemy、war 后 ui3 attack）、
+  默认部署是正式人形（女性伟大商人中世纪款染紫）；MODEL=himiko、spy 换成对照模型（改部署副本的 ArtDef 引用，改完重启游戏再开局）。
+  ui heroes_p4_looks.lua 定位后截图。
+  通过：正式人形与对照都看得见（不通过记下是哪个）；龙形是蓝色的纯血巨龙；开与不开白银各截一次；移动（ui3 move）、攻击（p3 enemy、war 后 ui3 attack）、
         死亡（p3 lethal）动画都播放。
   不通过：人形不出换候选；龙形看不见查 .dep、BLP 与盔甲组名。
 
@@ -104,12 +105,65 @@
         没有 "opened a branch ... unit <英雄单位号>" 的行（英雄单位号见 p8 state 的 HERO），停放中的英雄没被叫去走路。
   不通过：出现开分部行走方案的 C6（改 #72 的 IsBranchUnit，归统筹者）。
 
-11 清理
+11 Q3/Q4 探针（龙身近战与远程、人形模型），部署同 P3（任一配置，modgroup.py all）
+  开局：bash $H/drive/start_game.sh LEADER_TSOD_TALRONDE_HERAGOR LEADER_TSOD_GAWAIN_CECIL LEADER_VICTORIA；p3 prep；ui3 summon；p3 finish。
+  p3、ui3 同 5 节。下令后等动画结束再读；每次下令前 p3 restore。敌军是勇士（战斗力 20）。远古时代龙身近战 37、远程 32。
+  ui3 read 读上一次 melee / rightclick / attack 的目标格、龙身与英雄；读档会丢掉记下的目标格。
+  Q3-1 默认攻击判定（人形对照，再龙身）
+    p3 war；p3 enemy；ui3 attackinfo；ui3 rightclick；ui3 read
+      通过：GetCombat=20、GetRangedCombat=32，op=RANGE_ATTACK；勇士受伤，人形不受伤。
+    p3 restore；ui3 switch_dragon；p3 restore；p3 enemy；ui3 attackinfo
+      通过：GetCombat=37、GetRangedCombat=32，canRANGE_ATTACK=true、canMOVE_TO_ATTACK=true；记下 sim=nil 的 type。下令见 Q3-2。
+  Q3-2 真近战（紧接 Q3-1）
+    记下 attackinfo 里 sim=MELEE 的 toTarget、toBody；ui3 rightclick → 打印 op=MOVE_TO；等动画；ui3 read。
+    再来一次：p3 restore；p3 enemy；ui3 melee；ui3 read。
+      通过：两次都是勇士 damage 比下令行的 targetDamage 大、龙身 damage 增加（受反击，远程攻击不受反击），增量在 toTarget、toBody 附近；
+            can=true 不算通过，只认 read 里的实际伤害。记下下令后的 moves、attacks。
+  Q3-3 真远程与预览、中世纪两个数
+    p3 restore；p3 enemy；p3 era 2（给龙身前两级时代能力，下一次同步即按当前时代撤掉，本条在同一回合做完）；ui3 attackinfo
+      通过：单位面板与 GetCombat=55、GetRangedCombat=32（远程的时代增长是攻击时的战斗力修正，面板只显示基础值）；
+            sim=RANGED：strength=32、modifier=18（lines 里是“蓝龙”的 +8、+10，记下是两条还是合成一条），合计远程 50；sim=MELEE：strength=55。
+            别的来源的战力修正逐条看 lines，扣掉后再判。预览面板与单位面板各截一张图。
+    ui3 attack；等动画；ui3 read
+      通过：勇士 damage 比 targetDamage 大，龙身 damage 不变、位置不变。
+    做完 p3 era 0。
+  Q3-4 击杀推进后停放英雄跟随
+    p3 restore；p3 enemy 90；ui3 melee；等动画；ui3 read；p3 state
+      通过：勇士消失，龙身在 read 打印的目标格，英雄同格且带 PARKED；龙身的伤害按击杀回复 25 减少（记下前后读数）。
+  Q3-5 占城、英雄跟进、城里切回人形
+    先存档（占掉塞西尔唯一的城，它就出局）；p3 restore；p3 city；ui3 attackinfo；ui3 melee；等动画
+    占城弹窗选“保留”：$TUNER run RazeCity -e 'OnButton3()'（状态名以 $TUNER states 为准，不行就用鼠标点）
+    ui3 read；p3 state
+      通过：read 里目标城 owner=本地玩家号，龙身与停放英雄都在城市格。
+    p3 restore；ui3 switch_envoy；p3 state
+      通过：FORM=1、BODY=HERO，人形在城市格、看得见；过一回合 Lua.log 无错误，记录还在。
+  Q3-6 重跑 P3 回归
+    读 Q3-5 之前的档或新开局，按 5 节 1–9 重跑。
+      通过：5 节各项判据不变。
+  Q3-7 AI
+    bash $H/drive/start_game.sh LEADER_TSOD_TALRONDE_HERAGOR LEADER_TSOD_TALRONDE_ANDAR；p8 = gp heroes_p8_ai.lua。
+    p8 give；p8 war；p8 enemy；endturn；p8 state（FORM=2 后继续）
+    清掉 AI 的次数，免得硬着陆混进读数：$TUNER run GameCore_Tuner -e 'Players[1]:SetProperty("TSOD_TALRONDE_MELITA_CHARGES", 0)'
+    p8 enemy；下面这行在 endturn 前后各跑一次（本地玩家单位的位置与伤害），连做 3 回合：
+    $TUNER run GameCore_Tuner -e 'for _, u in Players[0]:GetUnits():Members() do print(u:GetID(), u:GetX(), u:GetY(), u:GetDamage()) end'
+      通过：Lua.log 无运行时错误；AI 的龙身对相邻的本地勇士出手（勇士受伤或消失），记下是近战（龙身受反击或推进）还是远程。
+            3 回合都没出手照实记下。
+  Q4-1 人形模型与切换
+    部署不设 MODEL。召唤后 ui heroes_p4_looks.lua，截图；p3 restore；ui3 switch_dragon，截图；p3 restore；ui3 switch_envoy，截图
+    动作：p3 restore；ui3 move；p3 war；p3 enemy；p3 restore；ui3 attack；最后 p3 lethal
+      通过：人形是紫色衣着的中世纪女性伟大商人，龙形是蓝色巨龙，切换往返模型都换对；移动、死亡有动画。
+            该成员没有战斗动作配置（Combat=NoCombat），远程攻击有没有动作与弹道照实记下。
+  Q4-5 单位面板英文名
+    游戏关着时把 "$LOCALDIR/AppOptions.txt" 的 DisplayLanguage 改为 en_US，开局召唤并切龙；ui heroes_p4_looks.lua；截单位面板；测完改回 zh_Hans_CN。
+      通过：单位面板显示 Melita, The Blue Dragon（面板按大写排）。
+
+────────────────────────────────────────────────────────────
+12 清理
   关游戏；rm -rf "$CIV6_USER_DIR/Mods/TSODTalrondeEmpire"；有 ~/Workspace/tsod-probe-backup/TSODTalrondeEmpire 就 cp -a 回 "$CIV6_USER_DIR/Mods/"（只有 .absent 标记表示原来没装）
   python3 ../../tools/devbox_modgroup.py "$LOCALDIR/Mods.sqlite"（回到平时的分组；塔尔隆德要继续开就加 --also b2076a79-a97c-4a10-9bf3-f3249ae961fd）
   UserOptions.txt 的 TutorialLevel 改回 1；删掉自己产生的存档；删 ~/Workspace/tsod-probe-backup。
 
-12 X15 回报格式（impl-plan §4.4、§4.5，由统筹者核对后贴 #79）
+13 X15 回报格式（impl-plan §4.4、§4.5，由统筹者核对后贴 #79）
   **X15 已测结果（test-log 第 N 轮）**
   - 不替换（配置 A、B）：<三种弹窗各自的 Lua.log 原文>；停放时两面旗。
   - 替换（配置 C、D）：<三种弹窗截图结论>；停放一面旗；白银同开时索尔德林正常。

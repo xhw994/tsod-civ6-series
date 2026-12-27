@@ -33,7 +33,7 @@ end
 local function world(opts)
     opts = opts or {}
     local units = {
-        { UnitType = HERO, Combat = 20, RangedCombat = 32 }, { UnitType = DRAGON, Combat = 20, RangedCombat = 32 },
+        { UnitType = HERO, Combat = 20, RangedCombat = 32 }, { UnitType = DRAGON, Combat = 37, RangedCombat = 32 },
         { UnitType = 'UNIT_ARCHER', Combat = 15, RangedCombat = 25 }, { UnitType = 'UNIT_WARRIOR', Combat = 20 },
         { UnitType = 'UNIT_BUILDER' },
     }
@@ -723,4 +723,38 @@ test('properties: every record value is a number, so it reads back unchanged', f
     end
     check(n >= 9, 'the record is written')
     no_errors(W)
+end)
+
+-- ---------------------------------------------------------------- 15. Data
+
+test('data: the dragon body is a ranged unit whose melee is 5 above its ranged strength, in every era', function()
+    local rows = Stub.rows('src/Compat/TsoDTL_Compat_Heroes.sql')
+    local dragon = Stub.find_row(rows.Units, { UnitType = DRAGON })
+    check_eq(dragon.Combat - dragon.RangedCombat, 5, 'melee above ranged at the start')
+    check_eq(dragon.PromotionClass, 'PROMOTION_CLASS_RANGED', 'ranged promotions')
+    for _, ai in ipairs({ 'UNITTYPE_MELEE', 'UNITTYPE_RANGED' }) do
+        check(Stub.find_row(rows.UnitAiInfos, { UnitType = DRAGON, AiType = ai }), 'AI type ' .. ai)
+    end
+    for step = 1, 8 do
+        local id = 'TSOD_TALRONDE_MELITA_ERA_' .. step
+        local melee = Stub.find_row(rows.ModifierArguments, { ModifierId = id .. '_MELEE', Name = 'Amount' })
+        local ranged = Stub.find_row(rows.ModifierArguments, { ModifierId = id .. '_RANGED', Name = 'Amount' })
+        check(melee ~= nil and ranged ~= nil and melee.Value == ranged.Value, 'era step ' .. step .. ' is the same for both')
+        check(Stub.find_row(rows.ModifierStrings, { ModifierId = id .. '_RANGED', Context = 'Preview' }), 'preview text of ranged step ' .. step)
+    end
+end)
+
+test('data: the dragon form ability changes no combat strength', function()
+    local rows = Stub.rows('src/Compat/TsoDTL_Compat_Heroes.sql')
+    local ids = {}
+    for _, row in ipairs(rows.UnitAbilityModifiers) do
+        if row.UnitAbilityType == FORM_DRAGON then table.insert(ids, row.ModifierId) end
+    end
+    table.sort(ids)
+    check_eq(table.concat(ids, ' '), 'IGNOREZOC_IGNORE_ZOC SAMURAI_NO_REDUCTION_DAMAGE TSOD_TALRONDE_MELITA_DRAGON_IGNORE_TERRAIN'
+        .. ' TSOD_TALRONDE_MELITA_DRAGON_KILL_HEAL', 'form modifiers')
+    for _, id in ipairs(ids) do
+        local own = Stub.find_row(rows.Modifiers, { ModifierId = id })
+        check(own == nil or not own.ModifierType:find('COMBAT_STRENGTH'), id .. ' is not a strength modifier')
+    end
 end)

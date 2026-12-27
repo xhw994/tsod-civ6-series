@@ -56,16 +56,17 @@ INSERT INTO TypeTags (Type, Tag) VALUES
     ('UNIT_TSOD_TALRONDE_HERO_MELITA', 'CLASS_ALL_ERAS');
 
 -- The dragon body is a plain unit, not a hero: no hero class, project or relics, and it cannot be trained or bought (the script swaps the body).
--- Its whole class choice (Q3 on #79, option A: ranged) is the Units row, UnitAiInfos and TypeTags below; a melee body changes only these.
+-- A ranged-class unit that also attacks in melee: Combat is 5 above RangedCombat, so the official right-click order is a melee attack.
 INSERT INTO Units
     (UnitType, Cost, Combat, RangedCombat, Range, BaseMoves, BaseSightRange, ZoneOfControl, Domain, CanEarnExperience, FormationClass,
      PromotionClass, Name, Description, CanTrain, MustPurchase)
 VALUES
-    ('UNIT_TSOD_TALRONDE_MELITA_DRAGON', 200, 20, 32, 2, 3, 3, 1, 'DOMAIN_LAND', 0, 'FORMATION_CLASS_LAND_COMBAT', 'PROMOTION_CLASS_RANGED',
+    ('UNIT_TSOD_TALRONDE_MELITA_DRAGON', 200, 37, 32, 2, 3, 3, 1, 'DOMAIN_LAND', 0, 'FORMATION_CLASS_LAND_COMBAT', 'PROMOTION_CLASS_RANGED',
      'LOC_UNIT_TSOD_TALRONDE_MELITA_DRAGON_NAME', 'LOC_UNIT_TSOD_TALRONDE_MELITA_DRAGON_DESCRIPTION', 0, 0);
 INSERT INTO UnitAiInfos (UnitType, AiType) VALUES
     ('UNIT_TSOD_TALRONDE_MELITA_DRAGON', 'UNITAI_COMBAT'),
     ('UNIT_TSOD_TALRONDE_MELITA_DRAGON', 'UNITTYPE_RANGED'),
+    ('UNIT_TSOD_TALRONDE_MELITA_DRAGON', 'UNITTYPE_MELEE'),
     ('UNIT_TSOD_TALRONDE_MELITA_DRAGON', 'UNITTYPE_LAND_COMBAT');
 INSERT INTO TypeTags (Type, Tag) VALUES
     ('UNIT_TSOD_TALRONDE_MELITA_DRAGON', 'CLASS_HERO_TSOD_TALRONDE_MELITA'),
@@ -185,8 +186,6 @@ INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
 INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
     ('TSOD_TALRONDE_MELITA_ENVOY_MOVES',          'MODIFIER_PLAYER_UNIT_ADJUST_MOVEMENT',            NULL),
     ('TSOD_TALRONDE_MELITA_ENVOY_RANGED_MALUS',   'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',            'REQSET_TSOD_TALRONDE_MELITA_RANGED_ATTACK'),
-    ('TSOD_TALRONDE_MELITA_DRAGON_MELEE',         'MODIFIER_UNIT_ADJUST_BASE_COMBAT_STRENGTH',       NULL),
-    ('TSOD_TALRONDE_MELITA_DRAGON_RANGED_MALUS',  'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',            'REQSET_TSOD_TALRONDE_MELITA_RANGED_ATTACK'),
     ('TSOD_TALRONDE_MELITA_DRAGON_KILL_HEAL',     'MODIFIER_PLAYER_UNIT_ADJUST_HEAL_FROM_COMBAT',    NULL),
     ('TSOD_TALRONDE_MELITA_DRAGON_IGNORE_TERRAIN','MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_TERRAIN_COST', NULL),
     ('TSOD_TALRONDE_MELITA_DAZED_STRENGTH',       'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',            NULL),
@@ -197,8 +196,6 @@ INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
 INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('TSOD_TALRONDE_MELITA_ENVOY_MOVES',            'Amount', '2'),
     ('TSOD_TALRONDE_MELITA_ENVOY_RANGED_MALUS',     'Amount', '-15'),
-    ('TSOD_TALRONDE_MELITA_DRAGON_MELEE',           'Amount', '15'),
-    ('TSOD_TALRONDE_MELITA_DRAGON_RANGED_MALUS',    'Amount', '-25'),
     ('TSOD_TALRONDE_MELITA_DRAGON_KILL_HEAL',       'Amount', '25'),
     ('TSOD_TALRONDE_MELITA_DRAGON_IGNORE_TERRAIN',  'Ignore', 'true'),
     ('TSOD_TALRONDE_MELITA_DRAGON_IGNORE_TERRAIN',  'Type',   'ALL'),
@@ -209,7 +206,6 @@ INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('TSOD_TALRONDE_MELITA_PARKED_NO_ZOC',          'Exert',  '0');
 INSERT INTO ModifierStrings (ModifierId, Context, Text) VALUES
     ('TSOD_TALRONDE_MELITA_ENVOY_RANGED_MALUS',  'Preview', 'LOC_ABILITY_TSOD_TALRONDE_MELITA_FORM_ENVOY_PREVIEW'),
-    ('TSOD_TALRONDE_MELITA_DRAGON_RANGED_MALUS', 'Preview', 'LOC_ABILITY_TSOD_TALRONDE_MELITA_FORM_DRAGON_RANGED_PREVIEW'),
     ('TSOD_TALRONDE_MELITA_DAZED_STRENGTH',      'Preview', 'LOC_ABILITY_TSOD_TALRONDE_MELITA_DAZED_PREVIEW');
 
 -- Official modifier rows reused by id: Wukong's stealth, foreign lands without open borders, Ignore-ZOC, Samurai no wound penalty.
@@ -219,8 +215,6 @@ INSERT INTO UnitAbilityModifiers (UnitAbilityType, ModifierId) VALUES
     ('ABILITY_TSOD_TALRONDE_MELITA_FORM_ENVOY',  'IGNOREZOC_IGNORE_ZOC'),
     ('ABILITY_TSOD_TALRONDE_MELITA_FORM_ENVOY',  'MOD_ENTER_FOREIGN_LANDS'),
     ('ABILITY_TSOD_TALRONDE_MELITA_FORM_ENVOY',  'TSOD_TALRONDE_MELITA_ENVOY_RANGED_MALUS'),
-    ('ABILITY_TSOD_TALRONDE_MELITA_FORM_DRAGON', 'TSOD_TALRONDE_MELITA_DRAGON_MELEE'),
-    ('ABILITY_TSOD_TALRONDE_MELITA_FORM_DRAGON', 'TSOD_TALRONDE_MELITA_DRAGON_RANGED_MALUS'),
     ('ABILITY_TSOD_TALRONDE_MELITA_FORM_DRAGON', 'SAMURAI_NO_REDUCTION_DAMAGE'),
     ('ABILITY_TSOD_TALRONDE_MELITA_FORM_DRAGON', 'TSOD_TALRONDE_MELITA_DRAGON_KILL_HEAL'),
     ('ABILITY_TSOD_TALRONDE_MELITA_FORM_DRAGON', 'IGNOREZOC_IGNORE_ZOC'),
@@ -232,10 +226,10 @@ INSERT INTO UnitAbilityModifiers (UnitAbilityType, ModifierId) VALUES
     ('ABILITY_TSOD_TALRONDE_MELITA_PARKED',      'TSOD_TALRONDE_MELITA_PARKED_HIDDEN'),
     ('ABILITY_TSOD_TALRONDE_MELITA_PARKED',      'TSOD_TALRONDE_MELITA_PARKED_NO_ZOC');
 
--- 5. Era strength of the dragon body. The hero grows by HeroClassProgressions; these abilities (granted by the script from the game era, one per era
--- from Classical on, cumulative) add the same steps to the body: melee 20 -> 28/38/48/60/72/84/90/94, ranged 32 -> 40/50/62/74/88/102/108/112.
-CREATE TEMPORARY TABLE TsoDTL_MelitaEras (Step INTEGER, Melee INTEGER, Ranged INTEGER);
-INSERT INTO TsoDTL_MelitaEras VALUES (1, 8, 8), (2, 10, 10), (3, 10, 12), (4, 12, 12), (5, 12, 14), (6, 12, 14), (7, 6, 6), (8, 4, 4);
+-- 5. Era strength of the dragon body, one cumulative ability per game era from Classical on (script-granted), same step for melee and ranged:
+-- melee 37 -> 45/55/67/79/93/107/113/117, ranged 32 -> 40/50/62/74/88/102/108/112 (the hero's own ranged growth).
+CREATE TEMPORARY TABLE TsoDTL_MelitaEras (Step INTEGER, Amount INTEGER);
+INSERT INTO TsoDTL_MelitaEras VALUES (1, 8), (2, 10), (3, 12), (4, 12), (5, 14), (6, 14), (7, 6), (8, 4);
 
 INSERT INTO Types (Type, Kind)
 SELECT 'ABILITY_TSOD_TALRONDE_MELITA_ERA_' || Step, 'KIND_ABILITY' FROM TsoDTL_MelitaEras ORDER BY Step;
@@ -249,9 +243,12 @@ INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
 SELECT 'TSOD_TALRONDE_MELITA_ERA_' || Step || '_RANGED', 'MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH', 'REQSET_TSOD_TALRONDE_MELITA_RANGED_ATTACK'
 FROM TsoDTL_MelitaEras ORDER BY Step;
 INSERT INTO ModifierArguments (ModifierId, Name, Value)
-SELECT 'TSOD_TALRONDE_MELITA_ERA_' || Step || '_MELEE', 'Amount', Melee FROM TsoDTL_MelitaEras ORDER BY Step;
+SELECT 'TSOD_TALRONDE_MELITA_ERA_' || Step || '_MELEE', 'Amount', Amount FROM TsoDTL_MelitaEras ORDER BY Step;
 INSERT INTO ModifierArguments (ModifierId, Name, Value)
-SELECT 'TSOD_TALRONDE_MELITA_ERA_' || Step || '_RANGED', 'Amount', Ranged FROM TsoDTL_MelitaEras ORDER BY Step;
+SELECT 'TSOD_TALRONDE_MELITA_ERA_' || Step || '_RANGED', 'Amount', Amount FROM TsoDTL_MelitaEras ORDER BY Step;
+INSERT INTO ModifierStrings (ModifierId, Context, Text)
+SELECT 'TSOD_TALRONDE_MELITA_ERA_' || Step || '_RANGED', 'Preview', 'LOC_ABILITY_TSOD_TALRONDE_MELITA_FORM_DRAGON_RANGED_PREVIEW'
+FROM TsoDTL_MelitaEras ORDER BY Step;
 INSERT INTO UnitAbilityModifiers (UnitAbilityType, ModifierId)
 SELECT 'ABILITY_TSOD_TALRONDE_MELITA_ERA_' || Step, 'TSOD_TALRONDE_MELITA_ERA_' || Step || '_MELEE' FROM TsoDTL_MelitaEras ORDER BY Step;
 INSERT INTO UnitAbilityModifiers (UnitAbilityType, ModifierId)

@@ -1,5 +1,5 @@
 -- P4 (#79): puts the camera and the selection on Melita for the looks screenshots and prints what stands there. State: InGame.
--- Judge (screenshots): human form is visible (MODEL=himiko|merchant|spy, deploy_art.sh), dragon form is a blue Pureblood dragon, with and without
+-- Judge (screenshots): human form is visible (the build's model; MODEL=himiko|spy, deploy_art.sh), dragon form is a blue Pureblood dragon, with and without
 -- Silver; move, attack and death animations play (heroes_p3_ui.lua move / attack, heroes_p3_gp.lua lethal).
 local me = Game.GetLocalPlayer()
 local player = Players[me]
