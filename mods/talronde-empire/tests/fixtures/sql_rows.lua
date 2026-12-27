@@ -1291,7 +1291,7 @@ return {
     { Type = 'LEADER_TSOD_TALRONDE_ENYA', Usage = 'Unique', PrimaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_PRIMARY', SecondaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_SECONDARY', Alt1PrimaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT1_PRIMARY', Alt1SecondaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT1_SECONDARY', Alt2PrimaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT2_PRIMARY', Alt2SecondaryColor = 'COLOR_PLAYER_TSOD_TALRONDE_ENYA_ALT2_SECONDARY' },
   },
 } },
-['src/Core/TsoDTL_Belief.sql'] = { adler32 = 3579357109, rows = {
+['src/Core/TsoDTL_Belief.sql'] = { adler32 = 1998511163, rows = {
   BeliefModifiers = {
     { BeliefType = 'BELIEF_TSOD_TALRONDE_SACRED_FESTIVAL', ModifierID = 'TSOD_TALRONDE_FESTIVAL_PRESSURE_ATTACH' },
     { BeliefType = 'BELIEF_TSOD_TALRONDE_SACRED_FESTIVAL', ModifierID = 'TSOD_TALRONDE_FESTIVAL_UNLOCK_ATTACH' },
@@ -1302,8 +1302,7 @@ return {
     { BeliefType = 'BELIEF_TSOD_TALRONDE_SACRED_FESTIVAL', Name = 'LOC_BELIEF_TSOD_TALRONDE_SACRED_FESTIVAL_NAME', Description = 'LOC_BELIEF_TSOD_TALRONDE_SACRED_FESTIVAL_DESCRIPTION', BeliefClassType = 'BELIEF_CLASS_FOLLOWER' },
   },
   Buildings = {
-    { BuildingType = 'BUILDING_TSOD_TALRONDE_FESTIVAL_FOLLOWER', Name = 'LOC_BUILDING_TSOD_TALRONDE_FESTIVAL_FOLLOWER_NAME', Cost = 1, MaxPlayerInstances = -1, MaxWorldInstances = -1, Capital = 0, PrereqDistrict = 'DISTRICT_CITY_CENTER', Description = 'LOC_BUILDING_TSOD_TALRONDE_FESTIVAL_FOLLOWER_DESCRIPTION', RequiresPlacement = 0, RequiresRiver = 0, Housing = 0, Entertainment = 0, EnabledByReligion = 0, AllowsHolyCity = 0, MustPurchase = 1, Maintenance = 0, IsWonder = 0, OuterDefenseStrength = 0, MustBeLake = 0, MustNotBeLake = 0, RegionalRange = 0, AdjacentToMountain = 0, ObsoleteEra = 'NO_ERA', RequiresReligion = 0, GrantFortification = 0, DefenseModifier = 0, InternalOnly = 1, RequiresAdjacentRiver = 0, MustBeAdjacentLand = 0, AdjacentCapital = 0, UnlocksGovernmentPolicy = 0 },
-    { BuildingType = 'BUILDING_TSOD_TALRONDE_FESTIVAL_SHRINE', Name = 'LOC_BUILDING_TSOD_TALRONDE_FESTIVAL_SHRINE_NAME', Cost = 1, MaxPlayerInstances = -1, MaxWorldInstances = -1, Capital = 0, PrereqDistrict = 'DISTRICT_CITY_CENTER', Description = 'LOC_BUILDING_TSOD_TALRONDE_FESTIVAL_SHRINE_DESCRIPTION', RequiresPlacement = 0, RequiresRiver = 0, Housing = 0, Entertainment = 0, EnabledByReligion = 0, AllowsHolyCity = 0, MustPurchase = 1, Maintenance = 0, IsWonder = 0, OuterDefenseStrength = 0, MustBeLake = 0, MustNotBeLake = 0, RegionalRange = 0, AdjacentToMountain = 0, ObsoleteEra = 'NO_ERA', RequiresReligion = 0, GrantFortification = 0, DefenseModifier = 0, InternalOnly = 1, RequiresAdjacentRiver = 0, MustBeAdjacentLand = 0, AdjacentCapital = 0, UnlocksGovernmentPolicy = 0 },
+    { BuildingType = 'BUILDING_TSOD_TALRONDE_FESTIVAL_READY', Name = 'LOC_BUILDING_TSOD_TALRONDE_FESTIVAL_READY_NAME', Cost = 1, MaxPlayerInstances = -1, MaxWorldInstances = -1, Capital = 0, PrereqDistrict = 'DISTRICT_CITY_CENTER', Description = 'LOC_BUILDING_TSOD_TALRONDE_FESTIVAL_READY_DESCRIPTION', RequiresPlacement = 0, RequiresRiver = 0, Housing = 0, Entertainment = 0, EnabledByReligion = 0, AllowsHolyCity = 0, MustPurchase = 1, Maintenance = 0, IsWonder = 0, OuterDefenseStrength = 0, MustBeLake = 0, MustNotBeLake = 0, RegionalRange = 0, AdjacentToMountain = 0, ObsoleteEra = 'NO_ERA', RequiresReligion = 0, GrantFortification = 0, DefenseModifier = 0, InternalOnly = 1, RequiresAdjacentRiver = 0, MustBeAdjacentLand = 0, AdjacentCapital = 0, UnlocksGovernmentPolicy = 0 },
   },
   ModifierArguments = {
     { ModifierId = 'TSOD_TALRONDE_FESTIVAL_PRESSURE_ATTACH', Name = 'ModifierId', Type = 'ARGTYPE_IDENTITY', Value = 'TSOD_TALRONDE_FESTIVAL_PRESSURE' },
@@ -1325,18 +1324,27 @@ return {
     { ModifierId = 'TSOD_TALRONDE_FESTIVAL_UNLOCK_WATER', ModifierType = 'MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT', RunOnce = 0, NewOnly = 0, Permanent = 0, Repeatable = 0 },
     { ModifierId = 'TSOD_TALRONDE_FESTIVAL_UNLOCK_HOLY_SITE', ModifierType = 'MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT', RunOnce = 0, NewOnly = 0, Permanent = 0, Repeatable = 0 },
   },
+  Project_BuildingCosts = {
+    { ProjectType = 'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL', ConsumedBuildingType = 'BUILDING_TSOD_TALRONDE_FESTIVAL_READY' },
+    { ProjectType = 'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_WATER', ConsumedBuildingType = 'BUILDING_TSOD_TALRONDE_FESTIVAL_READY' },
+    { ProjectType = 'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE', ConsumedBuildingType = 'BUILDING_TSOD_TALRONDE_FESTIVAL_READY' },
+  },
   Projects = {
-    { ProjectType = 'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL', Name = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_NAME', ShortName = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_SHORT_NAME', Description = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_DESCRIPTION', Cost = 25, CostProgressionModel = 'COST_PROGRESSION_GAME_PROGRESS', CostProgressionParam1 = 1500, PrereqDistrict = 'DISTRICT_ENTERTAINMENT_COMPLEX', RequiredBuilding = 'BUILDING_TSOD_TALRONDE_FESTIVAL_FOLLOWER', SpaceRace = 0, OuterDefenseRepair = 0, AdvisorType = 'ADVISOR_GENERIC', WMD = 0, UnlocksFromEffect = 1 },
-    { ProjectType = 'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_WATER', Name = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_WATER_NAME', ShortName = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_WATER_SHORT_NAME', Description = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_WATER_DESCRIPTION', Cost = 25, CostProgressionModel = 'COST_PROGRESSION_GAME_PROGRESS', CostProgressionParam1 = 1500, PrereqDistrict = 'DISTRICT_WATER_ENTERTAINMENT_COMPLEX', RequiredBuilding = 'BUILDING_TSOD_TALRONDE_FESTIVAL_FOLLOWER', SpaceRace = 0, OuterDefenseRepair = 0, AdvisorType = 'ADVISOR_GENERIC', WMD = 0, UnlocksFromEffect = 1 },
-    { ProjectType = 'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE', Name = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE_NAME', ShortName = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE_SHORT_NAME', Description = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE_DESCRIPTION', Cost = 25, CostProgressionModel = 'COST_PROGRESSION_GAME_PROGRESS', CostProgressionParam1 = 1500, PrereqDistrict = 'DISTRICT_HOLY_SITE', RequiredBuilding = 'BUILDING_TSOD_TALRONDE_FESTIVAL_SHRINE', SpaceRace = 0, OuterDefenseRepair = 0, AdvisorType = 'ADVISOR_RELIGIOUS', WMD = 0, UnlocksFromEffect = 1 },
+    { ProjectType = 'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL', Name = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_NAME', ShortName = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_NAME', Description = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_DESCRIPTION', Cost = 25, CostProgressionModel = 'COST_PROGRESSION_GAME_PROGRESS', CostProgressionParam1 = 1500, PrereqDistrict = 'DISTRICT_ENTERTAINMENT_COMPLEX', SpaceRace = 0, OuterDefenseRepair = 0, AdvisorType = 'ADVISOR_GENERIC', WMD = 0, UnlocksFromEffect = 1 },
+    { ProjectType = 'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_WATER', Name = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_NAME', ShortName = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_NAME', Description = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_DESCRIPTION', Cost = 25, CostProgressionModel = 'COST_PROGRESSION_GAME_PROGRESS', CostProgressionParam1 = 1500, PrereqDistrict = 'DISTRICT_WATER_ENTERTAINMENT_COMPLEX', SpaceRace = 0, OuterDefenseRepair = 0, AdvisorType = 'ADVISOR_GENERIC', WMD = 0, UnlocksFromEffect = 1 },
+    { ProjectType = 'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE', Name = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_NAME', ShortName = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_NAME', Description = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_DESCRIPTION', Cost = 25, CostProgressionModel = 'COST_PROGRESSION_GAME_PROGRESS', CostProgressionParam1 = 1500, PrereqDistrict = 'DISTRICT_HOLY_SITE', SpaceRace = 0, OuterDefenseRepair = 0, AdvisorType = 'ADVISOR_RELIGIOUS', WMD = 0, UnlocksFromEffect = 1 },
+  },
+  Projects_XP2 = {
+    { ProjectType = 'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL', RequiredPowerWhileActive = 0, ReligiousPressureModifier = 0, UnlocksFromEffect = 1 },
+    { ProjectType = 'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_WATER', RequiredPowerWhileActive = 0, ReligiousPressureModifier = 0, UnlocksFromEffect = 1 },
+    { ProjectType = 'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE', RequiredPowerWhileActive = 0, ReligiousPressureModifier = 0, UnlocksFromEffect = 1 },
   },
   Types = {
     { Type = 'BELIEF_TSOD_TALRONDE_SACRED_FESTIVAL', Kind = 'KIND_BELIEF' },
     { Type = 'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL', Kind = 'KIND_PROJECT' },
     { Type = 'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_WATER', Kind = 'KIND_PROJECT' },
     { Type = 'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE', Kind = 'KIND_PROJECT' },
-    { Type = 'BUILDING_TSOD_TALRONDE_FESTIVAL_FOLLOWER', Kind = 'KIND_BUILDING' },
-    { Type = 'BUILDING_TSOD_TALRONDE_FESTIVAL_SHRINE', Kind = 'KIND_BUILDING' },
+    { Type = 'BUILDING_TSOD_TALRONDE_FESTIVAL_READY', Kind = 'KIND_BUILDING' },
   },
 } },
 ['src/Compat/TsoDTL_Compat_Leaders.sql'] = { adler32 = 1798949351, rows = {

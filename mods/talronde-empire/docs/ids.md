@@ -203,10 +203,9 @@
 | 信条与项目的修正族（欣喜若狂压力增强用 #71 的 `REQSET_TSOD_TALRONDE_CITY_ECSTATIC`） | `TSOD_TALRONDE_FESTIVAL_*` | #78 |
 | 压力增强：经城市挂载的外层与城市级内层 | `TSOD_TALRONDE_FESTIVAL_PRESSURE_ATTACH`、`TSOD_TALRONDE_FESTIVAL_PRESSURE` | #78 |
 | 项目解锁：三对外层与内层（内层用 #74 的 `MODIFIER_TSOD_TALRONDE_PLAYER_ALLOW_PROJECT`） | `TSOD_TALRONDE_FESTIVAL_UNLOCK_ATTACH`、`_UNLOCK_WATER_ATTACH`、`_UNLOCK_HOLY_SITE_ATTACH`，`TSOD_TALRONDE_FESTIVAL_UNLOCK`、`_UNLOCK_WATER`、`_UNLOCK_HOLY_SITE` | #78 |
-| 项目门槛建筑：信教城（市中心，`InternalOnly = 1`、`MustPurchase = 1`，脚本授予与撤销；娱乐中心与水上乐园项目的 `RequiredBuilding`） | `BUILDING_TSOD_TALRONDE_FESTIVAL_FOLLOWER` | #78 |
-| 项目门槛建筑：信教且圣地里有建筑的城（圣地项目的 `RequiredBuilding`） | `BUILDING_TSOD_TALRONDE_FESTIVAL_SHRINE` | #78 |
+| 项目门槛建筑（市中心，`InternalOnly = 1`、`MustPurchase = 1`，脚本授予与撤销：主流宗教带本信条、有完工的场地区域、不在冷却；三个项目用 `Project_BuildingCosts` 消耗它） | `BUILDING_TSOD_TALRONDE_FESTIVAL_READY` | #78 |
 
-信条与项目共用一个名字「神圣祭典」（Sacred Festival，§6）；水上乐园与圣地项目名带后缀「（海滨）」「（圣地）」，生产面板靠它区分。
+信条与三个项目共用一个名字「神圣祭典」（Sacred Festival，§6）。
 
 ### 3.10 梅丽塔（#79，仅英雄与传奇模式；全部在 `Compat/TsoDTL_Compat_Heroes.sql` 与 `.lua`）
 
@@ -359,7 +358,7 @@
 | 同上，`HERAGOR`；另有代理发射项目 `LOC_PROJECT_TSOD_TALRONDE_HERAGOR_LAUNCH_NAME` / `_SHORT_NAME` / `_DESCRIPTION`，议程态度 `LOC_DIPLO_MODIFIER_TSOD_TALRONDE_HERAGOR_AGENDA_{HIGH,LOW}_SCIENCE`（恩雅同理为 `_ENYA_AGENDA_{NOT_WARMONGER,WARMONGER}`，安达尔为 `_ANDAR_AGENDA_{TRADE,SURPRISE_WAR}`） | `Heragor` | #76 |
 | 同上，`ENYA` | `Enya` | #77 |
 | `LOC_DIPLO_MODIFIER_TSOD_TALRONDE_<MOD>_<该领袖>_TO_*`、`LOC_DIPLO_MODIFIER_TSOD_TALRONDE_<MOD>_*_TO_<该领袖>`，`LOC_TSOD_TALRONDE_GREETING_<该领袖>_*` | `Compat_Andar` / `Compat_Heragor` / `Compat_Enya`（不是 gen 认的 `Text_Compat`，随 `IG_Text` 加载；都不带 criteria，对方没装时无人引用，无害） | #75 / #76 / #77 |
-| `LOC_BELIEF_TSOD_TALRONDE_SACRED_FESTIVAL_*`，`LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_*`（含 `_WATER`、`_HOLY_SITE`，各带 `_NAME` / `_SHORT_NAME` / `_DESCRIPTION`），`LOC_BUILDING_TSOD_TALRONDE_FESTIVAL_{FOLLOWER,SHRINE}_{NAME,DESCRIPTION}`，`LOC_TSOD_TALRONDE_FESTIVAL_*` | `Belief` | #78 |
+| `LOC_BELIEF_TSOD_TALRONDE_SACRED_FESTIVAL_*`，`LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_{NAME,DESCRIPTION}`（三个项目共用），`LOC_BUILDING_TSOD_TALRONDE_FESTIVAL_READY_{NAME,DESCRIPTION}`，`LOC_TSOD_TALRONDE_FESTIVAL_*` | `Belief` | #78 |
 | `LOC_UNIT_TSOD_TALRONDE_HERO_MELITA_*`，`LOC_UNIT_TSOD_TALRONDE_MELITA_DRAGON_*`，`LOC_RESOURCE_TSOD_TALRONDE_MELITA_PATRON_NAME`，`LOC_PROJECT_CREATE_HERO_TSOD_TALRONDE_MELITA_*`，`LOC_GREATWORK_HERO_SYMBOL_TSOD_TALRONDE_MELITA_NAME`、`LOC_GREATWORK_HERO_EPIC_TSOD_TALRONDE_MELITA_NAME`，`LOC_ABILITY_TSOD_TALRONDE_MELITA_*`，`LOC_TSOD_TALRONDE_MELITA_*` | `Heroes`（`TsoDTL_HeroesMode`） | #79 |
 | 全部 `LOC_PEDIA_*`（文明、领袖及领袖引语、单位、区域、建筑、人物、地点） | `Pedia` | 后续（§8） |
 
@@ -391,7 +390,7 @@
 | `TsoDTL_Andar.sql`、`TsoDTL_Heragor.sql`、`TsoDTL_Enya.sql`（领袖能力修正、议程特性的 `Types` 与 `Traits` 行） | #75、#76、#77 | 同上 |
 | `TsoDTL_LeaderAgendas.sql`（三位领袖的议程、议程修正、AI 清单） | #75、#76、#77 | 同上 |
 | `TsoDTL_Pedia.sql`（百科分组、页面、领袖引语绑定） | 后续 | 同上 |
-| `TsoDTL_Belief.sql`（信条、三个项目、两个门槛建筑） | #78 | IG UpdateDatabase `TsoDTL_IG_Belief`（18200） |
+| `TsoDTL_Belief.sql`（信条、三个项目、门槛建筑） | #78 | IG UpdateDatabase `TsoDTL_IG_Belief`（18200） |
 
 ### 5.2 联动与英雄彩蛋（`src/Compat/`）
 
@@ -690,7 +689,8 @@ harness 是手写 `.modinfo` 的机制探针（做法乙，impl-plan §0.4）：
 | #77 | 旅游基数、旅游百分比修正、闸门（地块属性位）与宜居度 | `TSOD_TALRONDE_ENYA_PROBE_BASE_TOURISM`、`_ENYA_PROBE_PCT_25`、`_ENYA_PROBE_GATE`、`_ENYA_PROBE_GATE_PCT`、`_ENYA_PROBE_AMENITY_10` |
 | #77 | 需求与需求组 | `REQ_TSOD_TALRONDE_ENYA_PROBE_{CC,GATE_BIT,GATE_PLAYER}`、`REQSET_TSOD_TALRONDE_ENYA_PROBE_{CC,GATE_DISTRICT,GATE_PLAYER}` |
 | #78 | 对照信条、两个对照项目、解锁修正类型与修正、宜居度、对照信条图标别名 | `BELIEF_TSOD_TALRONDE_BELIEF_PROBE`、`PROJECT_TSOD_TALRONDE_BELIEF_PROBE_{ATTACH,OWNER}`、`MODIFIER_TSOD_TALRONDE_BELIEF_PROBE_ALLOW_PROJECT`、`TSOD_TALRONDE_BELIEF_PROBE_{ATTACH,UNLOCK_ATTACH,UNLOCK_OWNER,AMENITY_10}`、`ICON_BELIEF_TSOD_TALRONDE_BELIEF_PROBE` |
-| #75–#78 | 探针脚本读写的 Game 属性（只在探针里用，名字以 `TSODTL_` 开头，不进正式脚本） | `TSODTL_ANDAR_*`、`TSODTL_HERAGOR_CMD`、`TSODTL_HERAGOR_UICMD`、`TSODTL_X13_*`、`TSODTL_X14_*` 等 |
+| #78 | 消耗式门槛（X15）：两个门槛建筑、三个消耗它们的项目、各自的解锁修正与图标别名 | `BUILDING_TSOD_TALRONDE_BELIEF_PROBE_GATE_{CENTER,NONE}`、`PROJECT_TSOD_TALRONDE_BELIEF_PROBE_{EC_CENTER,HOLY_CENTER,EC_NONE}`、`TSOD_TALRONDE_BELIEF_PROBE_{EC_CENTER,HOLY_CENTER,EC_NONE}_{ATTACH,UNLOCK}` |
+| #75–#78 | 探针脚本读写的 Game 属性（只在探针里用，名字以 `TSODTL_` 开头，不进正式脚本） | `TSODTL_ANDAR_*`、`TSODTL_HERAGOR_CMD`、`TSODTL_HERAGOR_UICMD`、`TSODTL_X13_*`、`TSODTL_X14_*`、`TSODTL_X15_*` 等 |
 
 测试文件与脚本（`tests/`）：
 
@@ -699,7 +699,7 @@ harness 是手写 `.modinfo` 的机制探针（做法乙，impl-plan §0.4）：
 | `andar_tests.lua`、`heragor_tests.lua`、`enya_tests.lua` | LuaJIT 桩测试，由 `run_tests.lua` 按 `*_tests.lua` 收集 | #75、#76、#77 |
 | `andar_harness/`、`heragor_harness/`、`enya_harness/` | 各含 `RUN.txt`（部署与判据）、`drive/`（实机驱动脚本）、手写 `.modinfo` 与探针数据；`heragor_harness/` 与 `enya_harness/` 另有 `dryrun/`（用桩调试端口的干跑） | #75、#76、#77 |
 | `probes/andar_*.lua`、`probes/heragor_*.lua`、`probes/enya_*.lua` | 探针脚本，经 `tuner_client.py run` 在 `GameCore_Tuner` 或 `InGame` 里跑 | #75、#76、#77 |
-| `belief_tests.lua`、`belief_harness/`（`RUN.txt`、手写 `.modinfo` 与探针数据）、`probes/x13_*.lua`、`probes/x14_*.lua` | 信条桩测试、实机步骤与探针 | #78 |
+| `belief_tests.lua`、`belief_harness/`（`RUN.txt`、手写 `.modinfo` 与探针数据）、`probes/x13_*.lua`、`probes/x14_*.lua`、`probes/x15_*.lua` | 信条桩测试、实机步骤与探针 | #78 |
 
 ## 10. 设计解读与出入
 

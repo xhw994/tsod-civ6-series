@@ -1,3 +1,9 @@
--- The official religion screen asks for an icon of the control belief (#78, X13). IconAliases is an icon database table: UpdateIcons only.
+-- Icons the official screens ask for: the control belief (#78, X13) and the X15 gates and projects.
+-- IconAliases is an icon database table: UpdateIcons only.
 INSERT INTO IconAliases (Name, OtherName) VALUES
-    ('ICON_BELIEF_TSOD_TALRONDE_BELIEF_PROBE', 'ICON_BELIEF_CHORAL_MUSIC');
+    ('ICON_BELIEF_TSOD_TALRONDE_BELIEF_PROBE', 'ICON_BELIEF_CHORAL_MUSIC'),
+    ('ICON_BUILDING_TSOD_TALRONDE_BELIEF_PROBE_GATE_CENTER', 'ICON_BUILDING_MONUMENT'),
+    ('ICON_BUILDING_TSOD_TALRONDE_BELIEF_PROBE_GATE_NONE', 'ICON_BUILDING_MONUMENT'),
+    ('ICON_PROJECT_TSOD_TALRONDE_BELIEF_PROBE_EC_CENTER', 'ICON_PROJECT_BREAD_AND_CIRCUSES'),
+    ('ICON_PROJECT_TSOD_TALRONDE_BELIEF_PROBE_HOLY_CENTER', 'ICON_PROJECT_BREAD_AND_CIRCUSES'),
+    ('ICON_PROJECT_TSOD_TALRONDE_BELIEF_PROBE_EC_NONE', 'ICON_PROJECT_BREAD_AND_CIRCUSES');

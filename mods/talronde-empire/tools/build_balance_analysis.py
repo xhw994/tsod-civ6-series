@@ -433,7 +433,7 @@ def render(base, res):
             [[r['pct'], r['followers'], f(r['source_output']), f(r['extra_per_turn'], 1), pct(r['share_of_natural_intake'])] for r in end['ecstatic']]))
     w('取 +%s%%（翻倍）：8 个信徒的源城每回合多出 %s，占自然流入的 %s，对每座范围内的城是增量，不会单独翻盘；+50%% 在同样条件下只多出 %s。\n'
       % (f(S['ECSTATIC_PRESSURE_PCT']), f(e8['extra_per_turn'], 1), pct(e8['share_of_natural_intake']), f(e8_50['extra_per_turn'], 1)))
-    w('**神圣祭典脉冲（FESTIVAL_PULSE）**：对 FESTIVAL_RANGE = %s 格内每座城加一次压力，冷却 FESTIVAL_COOLDOWN = %s 回合；摇篮圣约合并在内，只有这一项祭典。\n' % (f(S['FESTIVAL_RANGE']), f(S['FESTIVAL_COOLDOWN'])))
+    w('**神圣祭典脉冲（FESTIVAL_PULSE）**：对 FESTIVAL_RANGE = %s 格内每座其他城加一次压力，冷却 FESTIVAL_COOLDOWN = %s 回合；摇篮圣约合并在内，只有这一项祭典。\n' % (f(S['FESTIVAL_RANGE']), f(S['FESTIVAL_COOLDOWN'])))
     w(table(['脉冲', '范围内祭典城数', '相当于自然流入回合', '每回合多出', '流入倍数', '占战斗胜利', '翻盘典型差距所需次数'],
             [[r['pulse'], r['festival_cities'], f(r['turns_of_natural_intake'], 1), f(r['extra_per_turn'], 1), f(r['intake_multiplier']) + '×', pct(r['share_of_combat_victory']),
               r['cycles_to_flip_typical_gap']] for r in end['festival']]))

@@ -7,4 +7,14 @@ INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text) VALUES
     ('zh_Hans_CN', 'LOC_PROJECT_TSOD_TALRONDE_BELIEF_PROBE_ATTACH_NAME', '[测试] 经城市挂载解锁'),
     ('en_US',      'LOC_PROJECT_TSOD_TALRONDE_BELIEF_PROBE_ATTACH_NAME', '[Test] Unlocked through following cities'),
     ('zh_Hans_CN', 'LOC_PROJECT_TSOD_TALRONDE_BELIEF_PROBE_OWNER_NAME',  '[测试] 直接解锁'),
-    ('en_US',      'LOC_PROJECT_TSOD_TALRONDE_BELIEF_PROBE_OWNER_NAME',  '[Test] Unlocked directly');
+    ('en_US',      'LOC_PROJECT_TSOD_TALRONDE_BELIEF_PROBE_OWNER_NAME',  '[Test] Unlocked directly'),
+    ('zh_Hans_CN', 'LOC_BUILDING_TSOD_TALRONDE_BELIEF_PROBE_GATE_CENTER_NAME', '[测试] 门槛（市中心）'),
+    ('en_US', 'LOC_BUILDING_TSOD_TALRONDE_BELIEF_PROBE_GATE_CENTER_NAME', '[Test] Gate, City Center'),
+    ('zh_Hans_CN', 'LOC_BUILDING_TSOD_TALRONDE_BELIEF_PROBE_GATE_NONE_NAME', '[测试] 门槛（无区域）'),
+    ('en_US', 'LOC_BUILDING_TSOD_TALRONDE_BELIEF_PROBE_GATE_NONE_NAME', '[Test] Gate, no district'),
+    ('zh_Hans_CN', 'LOC_PROJECT_TSOD_TALRONDE_BELIEF_PROBE_EC_CENTER_NAME', '[测试] 娱乐中心耗市中心门槛'),
+    ('en_US', 'LOC_PROJECT_TSOD_TALRONDE_BELIEF_PROBE_EC_CENTER_NAME', '[Test] Entertainment Complex, center gate'),
+    ('zh_Hans_CN', 'LOC_PROJECT_TSOD_TALRONDE_BELIEF_PROBE_HOLY_CENTER_NAME', '[测试] 圣地耗市中心门槛'),
+    ('en_US', 'LOC_PROJECT_TSOD_TALRONDE_BELIEF_PROBE_HOLY_CENTER_NAME', '[Test] Holy Site, center gate'),
+    ('zh_Hans_CN', 'LOC_PROJECT_TSOD_TALRONDE_BELIEF_PROBE_EC_NONE_NAME', '[测试] 娱乐中心耗无区域门槛'),
+    ('en_US', 'LOC_PROJECT_TSOD_TALRONDE_BELIEF_PROBE_EC_NONE_NAME', '[Test] Entertainment Complex, no-district gate');

@@ -1,14 +1,17 @@
-塔尔隆德 · 信条探针 harness：X13 信条作用域与项目解锁、X14 压力方案、T16、T48 实机验收（#78，impl-plan §4.3 WP8）
+塔尔隆德 · 信条探针 harness：X13 信条作用域与项目解锁、X14 压力方案、X15 消耗式门槛、T16、T48 实机验收（#78，impl-plan §4.3 WP8）
 
 名称       [测试] 塔尔隆德 · 信条探针（TSODTalrondeBeliefProbe），永不发布
 GUID       00f6afac-b39b-4503-b8bb-6c7373d70ea9（uuid4，已在仓库里查过，与 ids.md §1、series-map.md §1 和其它 harness 的 GUID 不重复）
 做法       impl-plan §0.4：主包走做法甲（临时 modinfo），harness 走做法乙（手写 modinfo，criteria TsoDTL_BeliefProbe_Expansion2，AffectsSavedGames = 1）
 进游戏的文件  TSODTalrondeBeliefProbe.modinfo、TsoDTL_BeliefProbe.sql、TsoDTL_BeliefProbe_Text.sql、TsoDTL_BeliefProbe_Icons.sql（LoadOrder 19400 / 19410 / 19420）
-探针脚本   ../probes/x13_listen.lua（Gameplay：事件是否触发）、x13_setup.lua（Gameplay：创教、转化、建区、建城、完成项目）、x13_read.lua（InGame：建筑门、项目、标记）、
-           x14_pressure.lua（InGame：对外压力与邻城宗教压力）、x14_pulse.lua（InGame：排入项目）。每个文件头写了状态、前置、运行命令、判据与输出行。
-数据       BELIEF_TSOD_TALRONDE_BELIEF_PROBE（对照追随者信条，只由探针加给一个宗教）、两个对照项目（经城市挂载解锁 / 直接写进 BeliefModifiers 解锁，没有建筑门）、
-           TSOD_TALRONDE_BELIEF_PROBE_AMENITY_10（+10 宜居度，X14 造欣喜若狂用）。不依赖主包，不挂任何特性。
-状态       探针已实机运行，读数与结论见 docs/test-log.md 第 16 轮。出错时先看 Lua.log 里该探针或 [TsoDTL] Belief 的错误行。
+探针脚本   ../probes/x13_listen.lua（Gameplay：事件是否触发）、x13_setup.lua（Gameplay：创教、转化、建区、建城、完成项目）、x13_read.lua（InGame：门槛建筑、项目、标记）、
+           x14_pressure.lua（InGame：对外压力与邻城宗教压力）、x14_pulse.lua（InGame：排入项目）、
+           x15_setup.lua（Gameplay：建、撤、消耗门槛，转让城）、x15_read.lua（InGame：门槛所在地块、项目、队列）。每个文件头写了状态、前置、运行命令、判据与输出行。
+数据       BELIEF_TSOD_TALRONDE_BELIEF_PROBE（对照追随者信条，只由探针加给一个宗教）、两个对照项目（经城市挂载解锁 / 直接写进 BeliefModifiers 解锁，不带门槛建筑）、
+           TSOD_TALRONDE_BELIEF_PROBE_AMENITY_10（+10 宜居度，X14 造欣喜若狂用）、X15 的两个门槛建筑（市中心 / 无区域）与三个消耗它们的项目
+           （对照信条经城市挂载解锁）。不依赖主包，不挂任何特性。
+状态       X13、X14 读数见 docs/test-log.md 第 16 轮。单一门槛建筑、项目列出条件、只压其他城市这三项判据与 X15 全部未实机。
+           出错时先看 Lua.log 里该探针或 [TsoDTL] Belief 的错误行。
 
 ────────────────────────────────────────────────────────────
 0 前置与变量
@@ -27,6 +30,12 @@ GUID       00f6afac-b39b-4503-b8bb-6c7373d70ea9（uuid4，已在仓库里查过�
           set1 TSODTL_X13_CMD "\"$1\""; [ -n "$2" ] && set1 TSODTL_X13_P "$2"; [ -n "$3" ] && set1 TSODTL_X13_CITY "$3"; [ -n "$4" ] && set1 TSODTL_X13_A "$4"
           $T run GameCore_Tuner $P/x13_setup.lua --timeout 60; }
   rd() { $T run InGame $P/x13_read.lua --timeout 60; }
+  clr15() { $T run GameCore_Tuner -e "for _,k in ipairs({'CMD','P','CITY','A','QUEUE','APPEND'}) do Game:SetProperty('TSODTL_X15_'..k, nil) end"; }
+  x15() { clr15; set1 TSODTL_X15_CMD "\"$1\""; [ -n "$2" ] && set1 TSODTL_X15_P "$2"; [ -n "$3" ] && set1 TSODTL_X15_CITY "$3"; [ -n "$4" ] && set1 TSODTL_X15_A "$4"
+          $T run GameCore_Tuner $P/x15_setup.lua --timeout 60; }                                        # 用法 x15 命令 [玩家] [城] [参数]
+  r15() { clr15; [ -n "$1" ] && set1 TSODTL_X15_P "$1"; [ -n "$2" ] && set1 TSODTL_X15_CITY "$2"       # 用法 r15 [玩家] [城] [队首项目] [追加项目]
+          [ -n "$3" ] && set1 TSODTL_X15_QUEUE "\"$3\""; [ -n "$4" ] && set1 TSODTL_X15_APPEND "\"$4\""
+          $T run InGame $P/x15_read.lua --timeout 60; }
 
 - 开游戏前 ps -eo comm | grep CivilizationVI；有进程在跑就不开。同一时刻一局。
 - UserOptions.txt 的 TutorialLevel 改 -1（测完改回 1）。
@@ -61,11 +70,11 @@ GUID       00f6afac-b39b-4503-b8bb-6c7373d70ea9（uuid4，已在仓库里查过�
   x13 found 0                 # 0 号创教，信条 = 神圣祭典
   x13 found 2 "" '"probe"'    # 2 号创教，信条 = 对照信条
   判定 A（脚本能不能读到信条）：part=religion 行里 0 号宗教的 beliefs=BELIEF_TSOD_TALRONDE_SACRED_FESTIVAL。beliefs=nil = Gameplay 没有 Beliefs 列表，
-    脚本认不出信教城（建筑门、脉冲、标记全部不工作），停在这里回报；备选做法是 UI 脚本读 Beliefs 后经 EXECUTE_SCRIPT 交给 Gameplay。
+    脚本认不出信教城（门槛建筑、脉冲、标记全部不工作），停在这里回报；备选做法是 UI 脚本读 Beliefs 后经 EXECUTE_SCRIPT 交给 Gameplay。
   记下两个宗教号：R0（0 号）、R2（2 号）。用 x13 list 读各城号：C0、C1、C2 是三个首都。
 
   造局面：
-    x13 convert 0 C0 R0; x13 district 0 C0 '"DISTRICT_ENTERTAINMENT_COMPLEX"'; x13 district 0 C0 '"DISTRICT_HOLY_SITE"'; x13 building 0 C0 '"BUILDING_SHRINE"'
+    x13 convert 0 C0 R0; x13 district 0 C0 '"DISTRICT_ENTERTAINMENT_COMPLEX"'; x13 district 0 C0 '"DISTRICT_HOLY_SITE"'
     x13 convert 1 C1 R0; x13 district 1 C1 '"DISTRICT_ENTERTAINMENT_COMPLEX"'; x13 district 1 C1 '"DISTRICT_HOLY_SITE"'          # 圣地里不建建筑
     x13 convert 2 C2 R2; x13 district 2 C2 '"DISTRICT_ENTERTAINMENT_COMPLEX"'
     x13 newcity 0 "" 8          # 0 号第二座城 C3，距首都 8 格以上，不转化
@@ -73,17 +82,16 @@ GUID       00f6afac-b39b-4503-b8bb-6c7373d70ea9（uuid4，已在仓库里查过�
   过一回合（InGame：$T run InGame $P/enya_endturn.lua），再 rd。
 
   判定 B（每个项目读作 <列出>/<可排产>）：
-    C0 创教者信教城       gate=true  shrine=true   ec=true/true   holy=true/true
-    C1 非创教外国信教城   gate=true  shrine=false  ec=true/true   holy 不可排产（*/false）     ← ec 为 false/false = 经城市挂载到不了外国玩家，追随者类覆盖不了外国信奉者
-    C2 信另一宗教的城     gate=false shrine=false  ec=false/false                             （2 号没有任何神圣祭典信教城）
-    C3 解锁玩家的非信教城 gate=false               ec=*/false                                  ← */true = 建筑门没起作用
-    给 C1 补神社（x13 building 1 C1 '"BUILDING_SHRINE"'，过一回合）后 shrine=true、holy=true/true。
+    C0 创教者信教城       gate=true  ec=true/true   holy=true/true
+    C1 非创教外国信教城   gate=true  ec=true/true   holy=true/true（圣地里没有建筑）    ← gate=true 而项目 false/false = 经城市挂载到不了外国玩家
+    C2 信另一宗教的城     gate=false ec=false/false                                  （2 号没有任何神圣祭典信教城）
+    C3 解锁玩家的非信教城 gate=false ec=false/false                                  ← */true = 消耗式门槛没起作用
     probeAttach / probeOwner：记下在哪些玩家的城列出（对照信条在 2 号的宗教上）。probeAttach 应在 2 号列出；probeOwner 照实记录，不影响正式数据。
     水上乐园项目：任选一座临海信教城建水上乐园后读 water；地图没有合适的城就记「未测」。
-  判定 C（事件，x13ev part=fired 行）：记下哪些事件在 Gameplay 触发。CityReligionChanged / FollowersChanged 都没触发时，建筑门与标记只在回合开始同步。
-    另在界面里正常建一次神社（不是 CreateBuilding）核对 BuildingConstructed 与圣地项目当回合出现。
+  判定 C（事件，x13ev part=fired 行）：记下哪些事件在 Gameplay 触发。CityReligionChanged / FollowersChanged 都没触发时，门槛与标记只在回合开始同步。
+    另让一座信教城在生产中完工一个场地区域（界面排产后 x13 finish）：有 OnDistrictConstructed 行，门槛当回合出现。
   判定 D（标记）：过一回合后 C0 的 by=1；C2、C3 的 by=nil；C1（塔尔隆德）的 by=2，由 Eggs 写。
-  判定 E（移除）：x13 convert 1 C1 -1，过一回合，C1 gate=false，项目不可排产；再转回 R0 继续。
+  判定 E（移除）：x13 convert 1 C1 -1，过一回合，C1 gate=false，项目不列出；再转回 R0 继续。
 
 4 X14 压力方案与 T16
 
@@ -98,24 +106,74 @@ GUID       00f6afac-b39b-4503-b8bb-6c7373d70ea9（uuid4，已在仓库里查过�
     x13 newcity 0 "" 7（至少一座距 C0 七格以上的城）。
     set1 TSODTL_X14_LABEL '"pre0"'; 读 x14_pressure；过一回合，标 "pre" 再读（pre − pre0 = 每城平常的每回合增量 d）。
     $T run InGame $P/x14_pulse.lua --timeout 60；等几秒后 x13 finish 0 C0；过一回合，标 post 读。
-    判据：Lua.log 有 "Belief: festival in city .. of player 0: pulse of 200 for religion R0 to N cities"；dist ≤ 6 的每座城（含 C0）R0 压力 post − pre
-      = 200 + d，dist ≥ 7 的城 = d；N = dist ≤ 6 的城数。
-    冷却：同城立刻再排一次并 finish，日志 "cooling down until turn .., no pulse"，过一回合读到的增量只有 d。过到冷却结束回合后再完成一次，有脉冲。
+    判据：Lua.log 有 "Belief: festival in city .. of player 0: pulse of 200 for religion R0 to N cities"；0 < dist ≤ 6 的每座城 R0 压力 post − pre
+      = 200 + d，C0 自己与 dist ≥ 7 的城 = d；N = 0 < dist ≤ 6 的城数。
+    冷却：完成后立刻 rd，C0 gate=false ec=false/false；x14_pulse 再排一次，canProduce=false、队列不变。过到冷却结束回合后 gate=true，再完成一次有脉冲。
     圣地项目与塔尔隆德：set1 TSODTL_X14_P 1; set1 TSODTL_X14_CITY C1; set1 TSODTL_X14_PROJECT '"PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE"'，
       x14_pulse 只能给本地玩家排产，InGame 切不了本地玩家：先 $T run GameCore_Tuner -e 'PlayerManager.SetLocalPlayerAndObserver(1)'，等几秒，
       同样排入并 finish 1 C1，有脉冲（player 1）；测完用同一命令切回 0。
 
-5 T48 实机验收（界面，鼠标点；每条截一张图）
+5 X15 消耗式门槛（只用 harness 数据；另开一局，第 2 节开局即可）
+
+  排产请求与完成事件晚一步生效：每个排产、finish 之后等 3 秒再 r15。项目完成看 x13ev part=fired event=CityProjectCompleted a=玩家 b=城 c=项目序号
+  （序号在 r15 的 part=project index=）。每步把 r15 的原文行记下来。
+  准备：
+    $T run GameCore_Tuner $P/x13_listen.lua --timeout 30
+    x13 found 0 "" '"probe"'                     # 0 号创教，信条 = 对照信条；记下宗教号 R
+    x13 convert 0 C0 R; x13 district 0 C0 '"DISTRICT_ENTERTAINMENT_COMPLEX"'; x13 district 0 C0 '"DISTRICT_HOLY_SITE"'
+    过一回合（$T run InGame $P/enya_endturn.lua）；r15 0 C0
+      期望：gate center / none 都 has=false at=none；ec_center、holy_center、ec_none 都 listed=false canStart=false
+  a 两种门槛建在哪
+    x15 create 0 C0 '"center"'                   # 期望 ok=true hasCenter=true
+    x15 create 0 C0 '"none"'                     # 期望 ok=true；hasNone 照实记（false = 无区域建筑建不出来，c、f 里无区域门槛的步骤记「不可行」）
+    r15 0 C0                                     # 期望 center at=<首都格>:DISTRICT_CITY_CENTER；none 的 at 照实记（at=none = 没有地块列出它）
+    打开首都的城市详情看建筑列表里两个门槛列不列、列在哪，截图。
+  b 列出与可开展
+    r15 0 C0（两个门槛都在）                     # 期望三个项目 listed=true can=true canStart=true（无区域门槛建不出来时 ec_none 为 false）
+    x15 remove 0 C0 '"center"'; x15 remove 0 C0 '"none"'; r15 0 C0      # 期望三个都 listed=false canStart=false，has=false
+  c 跨区域消耗与无区域门槛消耗
+    x15 create 0 C0 '"center"'; r15 0 C0 holy_center; r15 0 C0          # 期望 items=0:PROJECT_..._HOLY_CENTER，current=true
+    x15 finish 0 C0; r15 0 C0                    # 期望 gate center has=false（圣地里的项目吃掉市中心的门槛），一条 CityProjectCompleted，队列里没有它
+    x15 create 0 C0 '"center"'; r15 0 C0 ec_center; x15 finish 0 C0; r15 0 C0      # 期望 center has=false
+    x15 create 0 C0 '"none"'; r15 0 C0 ec_none; x15 finish 0 C0; r15 0 C0          # 期望 none has=false
+      has 仍为 true = 消耗不生效：照实回报，正式门槛改用 RequiredBuilding（项目列出但灰着）
+  d 同城排两个
+    x15 create 0 C0 '"center"'; r15 0 C0 ec_center; r15 0 C0 "" holy_center; r15 0 C0
+                                                 # 期望 items=0:..EC_CENTER,1:..HOLY_CENTER（追加不进队列就照实记）
+    x15 finish 0 C0; r15 0 C0                    # 期望 center has=false、一条 CityProjectCompleted；记 HOLY 是否还在队列、current、can、canStart
+    过一回合; r15 0 C0                           # 记 HOLY 是否被移除、有没有第二条 CityProjectCompleted（有 = 没有门槛也能完成）
+    HOLY 仍在队首时：x15 finish 0 C0; r15 0 C0   # 记是否完成
+  e 生产中撤门槛
+    x15 create 0 C0 '"center"'; r15 0 C0 holy_center; x15 progress 0 C0 2; r15 0 C0
+                                                 # 期望 holy_center current=true progress=2 cost=5
+    x15 remove 0 C0 '"center"'; r15 0 C0         # 同一回合：记 items、current、progress、canStart
+    x15 create 0 C0 '"center"'; r15 0 C0         # 记 progress 是否还是 2
+    x15 remove 0 C0 '"center"'; 过一回合; r15 0 C0   # 记队列是否还有它、有没有 CityProjectCompleted
+    x15 create 0 C0 '"center"'; r15 0 C0         # 记 holy_center 的 progress
+  f 无区域门槛的读档与易主
+    x13 newcity 0 "" 8                           # 0 号第二座城 C3
+    x15 create 0 C3 '"none"'; x15 create 0 C3 '"center"'; r15 0 C3       # 记 at
+    $T run InGame -e 'Network.SaveGame({Name="TSODTL_X15",Location=SaveLocations.LOCAL_STORAGE,Type=SaveTypes.SINGLE_PLAYER,IsAutosave=false,IsQuicksave=false})'
+    ls "$CIV6_USER_DIR/Saves/Single/" | grep TSODTL_X15
+    游戏内读档会卡死，回主菜单读：$T run InGame -e 'Events.UserConfirmedClose()'；进程退出后 bash $M/tools/devbox_start.sh；
+      $T run MainMenu -e 'Network.LoadGame({Name="TSODTL_X15",Location=SaveLocations.LOCAL_STORAGE,Type=SaveTypes.SINGLE_PLAYER,IsAutosave=false,IsQuicksave=false,Directory=SaveDirectories.DEFAULT},ServerType.SERVER_TYPE_NONE)'
+      Lua.log 出现 OnLoadGameViewStateDone 后按 Escape（DISPLAY=:0 XAUTHORITY=/run/user/1000/gdm/Xauthority xdotool key Escape）
+    r15 0 C3                                     # 期望两个门槛 has 与 at 和存档前相同
+    x15 give 0 C3 2                              # 转让给 2 号；记 new=（新城号）与 hasCenter / hasNone
+    r15 2 新城号                                 # 记 has 与 at
+  结论要答：两种门槛建在哪个地块、能否完全看不见；跨区域与无区域消耗是否生效；两个排产的结局；撤门槛后队列与进度；无区域门槛读档与易主后是否保留。
+
+6 T48 实机验收（界面，鼠标点；每条截一张图）
 
   a 任意文明创教可选：另开一局（任选非塔尔隆德文明），给 0 号一个大预言家并在圣地激活，走官方创教界面；追随者信条列表里有「神圣祭典」，
     名称、说明、图标（借用官方图标）正常，选中后宗教界面里显示。再开一局用塔尔隆德文明做同样的事。
-  b 项目出现：有娱乐中心的信教城生产面板里有「神圣祭典」项目，说明文字完整、无原始 LOC；圣地里有建筑时圣地项目可排产；
-    非信教城里项目为灰，提示需要「信奉神圣祭典」。城市详情的市中心建筑列表会列出「信奉神圣祭典」「神圣祭典：圣地建筑」（预期行为，记下观感）。
+  b 项目出现：有娱乐中心或圣地（不要求建筑）的信教城生产面板里有「神圣祭典」项目（两种区域都有时列两条同名），说明文字完整、无原始 LOC；
+    非信教城与冷却中的城不列出。城市详情的市中心建筑列表只在可开展时列出「神圣祭典：可开展」。
   c 正常完成一次项目（不用 FinishProgress）：完成后周边城市的宗教压力上涨（城市宗教界面），日志有 pulse 行。
   d 塔尔隆德配合：塔尔隆德选此信条后，欣喜若狂的城（高宜居 + 极限竞技场）对外压力读数约为普通信教城的两倍，不用使徒能靠项目与压力让邻城改信；记回合与城数。
-  e 读档：存档后从主菜单读回，建筑门、项目、冷却（再完成一次仍提示 cooling down）保持。
+  e 读档：存档后从主菜单读回，门槛建筑、项目、冷却（冷却中的城仍不列出项目）保持。
 
-6 记录
+7 记录
 
-  测试记录写 docs/test-log.md（原文日志行、判定结果）；作用域结论更新 docs/notes.md「神圣祭典」一节里标「待实机」的各条；X14 结论按 impl-plan §4.4 结案或贴对比。
+  测试记录写 docs/test-log.md（原文日志行、判定结果）；作用域结论更新 docs/notes.md「神圣祭典」一节里标「未实机」的各条；X14 结论按 impl-plan §4.4 结案或贴对比。
   测完：游戏里回主菜单后退出；放回 $W/previous-package；删 $D；TutorialLevel 改回 1。

@@ -3,8 +3,8 @@
 -- Precondition: a running game with the main mod. Run it once, before x13_setup.lua, in the same game: it adds listeners that print on every event.
 -- Run: python3 vendor/civ6-modding-suite/scripts/check/tuner_client.py run GameCore_Tuner mods/talronde-empire/tests/probes/x13_listen.lua --timeout 30
 -- Judge: after x13_setup found / convert and a finished festival (x14_pulse.lua), Lua.log should hold a line for BeliefAdded or ReligionFounded, CityReligionChanged
---   or CityReligionFollowersChanged, BuildingConstructed (shrine built in the game, not by CreateBuilding) and CityProjectCompleted. A name with no line never
---   fired in Gameplay; the script then relies on the turn start (GameEvents.PlayerTurnStarted), which is still the case for every resync.
+--   or CityReligionFollowersChanged, OnDistrictConstructed (a district the city finishes in production; a = player, b = district, c = x) and CityProjectCompleted.
+--   A name with no line never fired in Gameplay; the script then relies on the turn start (GameEvents.PlayerTurnStarted), which resyncs every city.
 -- Output: TSODTL_PROBE x13ev part=bind event=.. ok=..  |  part=fired event=.. a=.. b=.. c=..
 -- helpers repeated in every probe: the tuner sends one file at a time
 local TAG = "TSODTL_PROBE"
@@ -46,7 +46,7 @@ end
 TSODTL_X13_LISTENING = true
 local EVENTS = {
     { "Events", "BeliefAdded" }, { "Events", "ReligionFounded" }, { "Events", "CityReligionChanged" }, { "Events", "CityReligionFollowersChanged" },
-    { "Events", "CityTransfered" }, { "Events", "CityProjectCompleted" }, { "GameEvents", "BuildingConstructed" }, { "GameEvents", "CityBuilt" },
+    { "Events", "CityTransfered" }, { "Events", "CityProjectCompleted" }, { "GameEvents", "OnDistrictConstructed" }, { "GameEvents", "CityBuilt" },
     { "GameEvents", "CityConquered" },
 }
 for _, entry in ipairs(EVENTS) do

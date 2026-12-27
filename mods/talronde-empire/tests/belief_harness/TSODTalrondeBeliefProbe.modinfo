@@ -3,7 +3,7 @@
   <Properties>
     <Name>[测试] 塔尔隆德 · 信条探针</Name>
     <Teaser>只在跑 X13 与信条实机测试时启用。</Teaser>
-    <Description>测试用开关，正式游戏不要启用：信条项目解锁的两种对照形状，以及一个宜居度修正。数据不挂到任何特性；对照信条只由探针脚本加给某个宗教。</Description>
+    <Description>测试用开关，正式游戏不要启用：信条项目解锁的两种对照形状、两种门槛建筑和消耗它们的项目，以及一个宜居度修正。数据不挂到任何特性；对照信条只由探针脚本加给某个宗教。</Description>
     <Authors>Xegnal</Authors>
     <AffectsSavedGames>1</AffectsSavedGames>
     <CompatibleVersions>2.0</CompatibleVersions>

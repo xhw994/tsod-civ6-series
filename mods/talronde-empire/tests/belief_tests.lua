@@ -1,7 +1,7 @@
 -- Tests for the Sacred Festival belief (#78): src/Scripts/TsoDTL_Belief.lua against the stub engine, the rows of Core/TsoDTL_Belief.sql and its text.
--- The stubs below extend tests/stub_engine.lua locally: religions with beliefs, majority religions, city buildings, plot distance, game speed.
+-- The stubs below extend tests/stub_engine.lua locally: religions with beliefs, majority religions, city districts and buildings, plot distance, game speed.
 -- They prove the script logic and the consistency of the data. Whether the belief modifiers reach the cities, whether Gameplay reads a religion's Beliefs
--- and whether the pressure moves needs Lua.log and the UI state of a real game (tests/belief_harness/RUN.txt, tests/probes/x13_*.lua, x14_*.lua).
+-- and whether the pressure moves needs Lua.log and the UI state of a real game (tests/belief_harness/RUN.txt, tests/probes/x13_*.lua, x14_*.lua, x15_*.lua).
 
 local Stub = require('stub_engine')
 
@@ -10,7 +10,8 @@ local real_print = print
 local CIV, ROME = 'CIVILIZATION_TSOD_TALRONDE', 'CIVILIZATION_ROME'
 local BELIEF = 'BELIEF_TSOD_TALRONDE_SACRED_FESTIVAL'
 local EC, WATER, HOLY = 'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL', 'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_WATER', 'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE'
-local GATE, SHRINE_GATE = 'BUILDING_TSOD_TALRONDE_FESTIVAL_FOLLOWER', 'BUILDING_TSOD_TALRONDE_FESTIVAL_SHRINE'
+local GATE = 'BUILDING_TSOD_TALRONDE_FESTIVAL_READY'
+local CENTER, ARENA_DISTRICT, WATER_PARK, HOLY_SITE = 'DISTRICT_CITY_CENTER', 'DISTRICT_ENTERTAINMENT_COMPLEX', 'DISTRICT_WATER_ENTERTAINMENT_COMPLEX', 'DISTRICT_HOLY_SITE'
 local ECSTATIC, BY = 'TSOD_TALRONDE_ECSTATIC', 'TSOD_TALRONDE_ECSTATIC_BY'
 local FESTIVAL_FAITH, OTHER_FAITH = 3, 4  -- religion indices: the first holds the belief, the second does not
 local COMPLETED = 'Events.CityProjectCompleted'
@@ -23,13 +24,24 @@ local function read(relpath)
 end
 
 local BUILDING_ROWS = {
-    { BuildingType = 'BUILDING_SHRINE', PrereqDistrict = 'DISTRICT_HOLY_SITE' },
-    { BuildingType = 'BUILDING_TEMPLE', PrereqDistrict = 'DISTRICT_HOLY_SITE' },
-    { BuildingType = 'BUILDING_STAVE_CHURCH', PrereqDistrict = 'DISTRICT_HOLY_SITE' },
-    { BuildingType = 'BUILDING_ARENA', PrereqDistrict = 'DISTRICT_ENTERTAINMENT_COMPLEX' },
-    { BuildingType = GATE, PrereqDistrict = 'DISTRICT_CITY_CENTER', InternalOnly = true },
-    { BuildingType = SHRINE_GATE, PrereqDistrict = 'DISTRICT_CITY_CENTER', InternalOnly = true },
+    { BuildingType = 'BUILDING_ARENA', PrereqDistrict = ARENA_DISTRICT },
+    { BuildingType = GATE, PrereqDistrict = CENTER, InternalOnly = true },
 }
+
+local DISTRICTS = { CENTER, ARENA_DISTRICT, WATER_PARK, HOLY_SITE, 'DISTRICT_LAVRA', 'DISTRICT_STREET_CARNIVAL', 'DISTRICT_WATER_STREET_CARNIVAL',
+    'DISTRICT_HIPPODROME', 'DISTRICT_COMMERCIAL_HUB' }
+
+local REPLACEMENTS = {
+    DISTRICT_LAVRA = HOLY_SITE, DISTRICT_STREET_CARNIVAL = ARENA_DISTRICT, DISTRICT_WATER_STREET_CARNIVAL = WATER_PARK,
+    DISTRICT_HIPPODROME = ARENA_DISTRICT,
+}
+
+local function district_rows()
+    local rows, replaces = {}, {}
+    for _, name in ipairs(DISTRICTS) do table.insert(rows, { DistrictType = name }) end
+    for unique, base in pairs(REPLACEMENTS) do table.insert(replaces, { CivUniqueDistrictType = unique, ReplacesDistrictType = base }) end
+    return rows, replaces
+end
 
 local function add_player(W, id, civ, opts)
     local p = W.player(id, civ, civ == CIV and 'LEADER_TSOD_TALRONDE_ANDAR' or 'LEADER_TRAJAN', opts)
@@ -42,13 +54,25 @@ local function add_player(W, id, civ, opts)
     return p
 end
 
--- A city with a majority religion, buildings and happiness. opts: religion, amenities, pop, happiness, buildings (list of types).
+-- A city with a majority religion, districts, buildings and happiness. opts: religion, amenities, pop, happiness, buildings (list of types),
+-- districts (finished), placed (not finished yet).
 local function add_city(W, player, id, x, y, opts)
     opts = opts or {}
     local c = W.city(player, id, x, y)
     c.religion, c.pop, c.amenities, c.happiness = opts.religion or -1, opts.pop or 4, opts.amenities or 0, opts.happiness
-    c.buildings, c.pillaged, c.pressure = {}, {}, {}
+    c.buildings, c.pillaged, c.pressure, c.districts = {}, {}, {}, {}
     for _, name in ipairs(opts.buildings or {}) do c.buildings[GameInfo.Buildings[name].Index] = true end
+    for _, name in ipairs(opts.districts or {}) do c.districts[GameInfo.Districts[name].Index] = 'built' end
+    for _, name in ipairs(opts.placed or {}) do c.districts[GameInfo.Districts[name].Index] = 'placed' end
+    function c:GetDistricts()
+        local city = self
+        return {
+            HasDistrict = function(_, index, finished)
+                if finished then return city.districts[index] == 'built' end
+                return city.districts[index] ~= nil
+            end,
+        }
+    end
     function c:GetPopulation() return self.pop end
     function c:GetGrowth()
         local city = self
@@ -88,12 +112,15 @@ local function plot_of(city) return Map.GetPlot(city.x, city.y) end
 -- opts: speed (CostMultiplier), beliefs (the Beliefs of the festival religion; the default holds the belief).
 local function world(opts)
     opts = opts or {}
+    local districts, replaces = district_rows()
     local W = Stub.reset({
         turn = 50,
         gameinfo = {
             Beliefs = Stub.info_table({ { BeliefType = 'BELIEF_CHORAL_MUSIC' }, { BeliefType = BELIEF } }, 'BeliefType'),
             Projects = Stub.info_table({ { ProjectType = EC }, { ProjectType = WATER }, { ProjectType = HOLY }, { ProjectType = 'PROJECT_OTHER' } }, 'ProjectType'),
             Buildings = Stub.info_table(BUILDING_ROWS, 'BuildingType'),
+            Districts = Stub.info_table(districts, 'DistrictType'),
+            DistrictReplaces = Stub.info_table(replaces),
             Happinesses = Stub.info_table({ { HappinessType = 'HAPPINESS_UNHAPPY' }, { HappinessType = 'HAPPINESS_CONTENT' },
                                             { HappinessType = 'HAPPINESS_HAPPY' }, { HappinessType = 'HAPPINESS_ECSTATIC' } }, 'HappinessType'),
             GameSpeeds = { [0] = { CostMultiplier = opts.speed or 100 } },
@@ -138,11 +165,11 @@ local function pulse_world(opts)
     return W, host, near, minor, far
 end
 
-test('pulse: completion presses every city within 6 plots, the host included, with the host religion and owner', function()
+test('pulse: completion presses every other city within 6 plots with the host religion and owner, not the host', function()
     for _, project in ipairs({ EC, WATER, HOLY }) do
         local W, host, near, minor, far = pulse_world()
         complete(W, host, project)
-        for name, city in pairs({ host = host, near = near, minor = minor }) do
+        for name, city in pairs({ near = near, minor = minor }) do
             check_eq(#city.pressure, 1, project .. ': ' .. name .. ' took one pulse')
             local p = city.pressure[1] or {}
             check_eq(p.religion, FESTIVAL_FAITH, project .. ': religion of the host on ' .. name)
@@ -150,6 +177,7 @@ test('pulse: completion presses every city within 6 plots, the host included, wi
             check_eq(p.source, 1, project .. ': owner of the host on ' .. name)
             check_eq(p.reason, 8, project .. ': reason on ' .. name)
         end
+        check_eq(#host.pressure, 0, project .. ': the festival city takes none')
         check_eq(#far.pressure, 0, project .. ': 7 plots is out of range')
     end
 end)
@@ -159,12 +187,13 @@ test('pulse: a Talronde festival city does the same', function()
     local host = add_city(W, W.players[0], 1, 2, 2, { religion = FESTIVAL_FAITH })
     local other = add_city(W, W.players[2], 21, 4, 4)
     complete(W, host)
+    check_eq(#host.pressure, 0, 'not the host')
     check_eq(#other.pressure, 1, 'pulsed')
     check_eq((other.pressure[1] or {}).source, 0, 'source is the Talronde owner')
 end)
 
 test('pulse: none from a city that does not follow the belief, a cancelled project or another project', function()
-    local W, host, near = pulse_world()
+    local W, host, near, minor = pulse_world()
     for _, religion in ipairs({ OTHER_FAITH, -1 }) do
         host.religion = religion
         complete(W, host)
@@ -173,37 +202,38 @@ test('pulse: none from a city that does not follow the belief, a cancelled proje
     complete(W, host, EC, true)
     W.fire(COMPLETED, 1, 11, GameInfo.Projects['PROJECT_OTHER'].Index, -1, 0, 0, false)
     complete(W, near)
-    check_eq(#host.pressure + #near.pressure, 0, 'nothing pressed')
+    check_eq(#host.pressure + #near.pressure + #minor.pressure, 0, 'nothing pressed')
     W.religions[1].Beliefs = {}
     complete(W, host)
-    check_eq(#host.pressure, 0, 'a religion without the belief')
+    check_eq(#near.pressure, 0, 'a religion without the belief')
 end)
 
 test('cooldown: the same city waits 20 turns, another city does not wait', function()
-    local W, host = pulse_world()
+    local W, host, near = pulse_world()
     local second = add_city(W, W.players[1], 12, 1, 1, { religion = FESTIVAL_FAITH })
     complete(W, host)                      -- turn 50
-    check_eq(#host.pressure, 1, 'first pulse')
+    check_eq(#near.pressure, 1, 'first pulse')
     W.turn = 69
     complete(W, host)
-    check_eq(#host.pressure, 1, 'turn 69: still cooling down')
+    check_eq(#near.pressure, 1, 'turn 69: still cooling down')
     complete(W, second)
-    check_eq(#second.pressure, 2, 'second city pulses on its own clock')  -- one from the first pulse, one from its own
+    check_eq(#near.pressure, 2, 'second city pulses on its own clock')
+    check_eq(#host.pressure, 1, 'and presses the first one')
     W.turn = 70
     complete(W, host)
-    check_eq(#host.pressure, 3, 'turn 70: 20 turns later the host pulses again')  -- 1 own + 1 from second + 1 own
+    check_eq(#near.pressure, 3, 'turn 70: 20 turns later the host pulses again')
 end)
 
 test('cooldown: scaled by game speed (13 / 30 / 60 turns)', function()
     for speed, turns in pairs({ [67] = 13, [150] = 30, [300] = 60 }) do
-        local W, host = pulse_world({ speed = speed })
+        local W, host, near = pulse_world({ speed = speed })
         complete(W, host)
         W.turn = 50 + turns - 1
         complete(W, host)
-        check_eq(#host.pressure, 1, speed .. ': one turn early')
+        check_eq(#near.pressure, 1, speed .. ': one turn early')
         W.turn = 50 + turns
         complete(W, host)
-        check_eq(#host.pressure, 2, speed .. ': on time')
+        check_eq(#near.pressure, 2, speed .. ': on time')
     end
 end)
 
@@ -253,40 +283,99 @@ test('markers: a marker left by the former owner is replaced or cleared for the 
     check_eq(plot_of(lost).props[BY], 0, 'cleared')
 end)
 
-test('gates: follower cities get the follower gate, the shrine gate needs a Holy Site building, both go when the city stops following', function()
+test('gate: a follower city needs a finished festival district, a Holy Site without a building and every replacement count', function()
+    local venues = { ARENA_DISTRICT, WATER_PARK, HOLY_SITE, 'DISTRICT_LAVRA', 'DISTRICT_STREET_CARNIVAL', 'DISTRICT_WATER_STREET_CARNIVAL',
+        'DISTRICT_HIPPODROME' }
+    for i, district in ipairs(venues) do
+        local W = world()
+        local city = add_city(W, W.players[1], 11, 0, 0, { religion = FESTIVAL_FAITH, districts = { CENTER, district } })
+        local talronde = add_city(W, W.players[0], 1, 4, 0, { religion = FESTIVAL_FAITH, districts = { district } })
+        local other = add_city(W, W.players[2], 21, 8, 0, { religion = OTHER_FAITH, districts = { district } })
+        W.fire('Events.LoadScreenClose')
+        check(has(city, GATE), district .. ': a foreign follower city')
+        check(has(talronde, GATE), district .. ': a Talronde follower city')
+        check(not has(other, GATE), district .. ': another religion')
+    end
     local W = world()
-    local plain = add_city(W, W.players[1], 11, 0, 0, { religion = FESTIVAL_FAITH, buildings = { 'BUILDING_ARENA' } })
-    local shrine = add_city(W, W.players[1], 12, 3, 0, { religion = FESTIVAL_FAITH, buildings = { 'BUILDING_SHRINE' } })
-    local church = add_city(W, W.players[0], 1, 6, 0, { religion = FESTIVAL_FAITH, buildings = { 'BUILDING_STAVE_CHURCH' } })
-    local other = add_city(W, W.players[2], 21, 9, 0, { religion = OTHER_FAITH, buildings = { 'BUILDING_SHRINE' } })
+    local bare = add_city(W, W.players[1], 11, 0, 0, { religion = FESTIVAL_FAITH, districts = { CENTER, 'DISTRICT_COMMERCIAL_HUB' } })
+    local placed = add_city(W, W.players[1], 12, 3, 0, { religion = FESTIVAL_FAITH, placed = { HOLY_SITE, ARENA_DISTRICT } })
+    local none = add_city(W, W.players[1], 13, 6, 0, { districts = { HOLY_SITE } })
     W.fire('Events.LoadScreenClose')
-    check(has(plain, GATE) and not has(plain, SHRINE_GATE), 'follower without a Holy Site building')
-    check(has(shrine, GATE) and has(shrine, SHRINE_GATE), 'follower with a shrine')
-    check(has(church, GATE) and has(church, SHRINE_GATE), 'a Talronde city with a civilization building of the district')
-    check(not has(other, GATE) and not has(other, SHRINE_GATE), 'another religion')
-    shrine.religion = OTHER_FAITH
-    W.fire('Events.CityReligionChanged', 1, 12)
-    check(not has(shrine, GATE) and not has(shrine, SHRINE_GATE), 'both removed')
-    check(shrine.buildings[GameInfo.Buildings['BUILDING_SHRINE'].Index], 'the shrine stays')
+    check(not has(bare, GATE), 'no festival district')
+    check(not has(placed, GATE), 'the district is not finished')
+    check(not has(none, GATE), 'no religion')
 end)
 
-test('gates: a new Holy Site building opens the shrine gate at once, a pillaged gate is made anew', function()
+test('gate: removed when the city stops following, other buildings stay', function()
+    local W = world()
+    local city = add_city(W, W.players[1], 11, 0, 0, { religion = FESTIVAL_FAITH, districts = { ARENA_DISTRICT }, buildings = { 'BUILDING_ARENA' } })
+    turn_start(W, 1)
+    check(has(city, GATE), 'granted')
+    city.religion = OTHER_FAITH
+    W.fire('Events.CityReligionChanged', 1, 11)
+    check(not has(city, GATE), 'removed')
+    check(has(city, 'BUILDING_ARENA'), 'the Arena stays')
+    city.religion = FESTIVAL_FAITH
+    W.fire('Events.CityReligionFollowersChanged', 1, 11)
+    check(has(city, GATE), 'granted again')
+end)
+
+test('gate: a finished district opens it at once, a pillaged gate is made anew', function()
     local W = world()
     local city = add_city(W, W.players[1], 11, 0, 0, { religion = FESTIVAL_FAITH })
     turn_start(W, 1)
-    check(not has(city, SHRINE_GATE), 'no building yet')
-    local shrine = GameInfo.Buildings['BUILDING_SHRINE'].Index
-    city.buildings[shrine] = true
-    W.fire('GameEvents.BuildingConstructed', 1, 11, shrine, 0, true)
-    check(has(city, SHRINE_GATE), 'opened on construction')
+    check(not has(city, GATE), 'no district yet')
+    local holy = GameInfo.Districts[HOLY_SITE].Index
+    city.districts[holy] = 'built'
+    W.fire('GameEvents.OnDistrictConstructed', 1, holy, 1, 0)
+    check(has(city, GATE), 'opened on construction')
     city.pillaged[GameInfo.Buildings[GATE].Index] = true
     turn_start(W, 1)
     check(has(city, GATE) and not city.pillaged[GameInfo.Buildings[GATE].Index], 'repaired by replacing it')
 end)
 
+test('gate: gone on completion, back at turn 20 (13 / 30 / 60 at other speeds), also when the engine did not consume it', function()
+    for speed, turns in pairs({ [100] = 20, [67] = 13, [150] = 30, [300] = 60 }) do
+        for _, consumed in ipairs({ true, false }) do
+            local W = world({ speed = speed })
+            local city = add_city(W, W.players[1], 11, 0, 0, { religion = FESTIVAL_FAITH, districts = { ARENA_DISTRICT } })
+            local what = speed .. (consumed and ', consumed' or ', kept')
+            turn_start(W, 1)
+            check(has(city, GATE), what .. ': ready before the festival')
+            if consumed then city.buildings[GameInfo.Buildings[GATE].Index] = nil end  -- Project_BuildingCosts
+            complete(W, city)
+            check(not has(city, GATE), what .. ': gone at once')
+            W.turn = 50 + turns - 1
+            turn_start(W, 1)
+            W.fire('Events.LoadScreenClose')
+            check(not has(city, GATE), what .. ': one turn early')
+            W.turn = 50 + turns
+            turn_start(W, 1)
+            check(has(city, GATE), what .. ': back when the cooldown ends')
+        end
+    end
+end)
+
+test('gate: changing the religion back and forth does not end the cooldown early', function()
+    local W = world()
+    local city = add_city(W, W.players[1], 11, 0, 0, { religion = FESTIVAL_FAITH, districts = { HOLY_SITE } })
+    turn_start(W, 1)
+    complete(W, city, HOLY)
+    W.turn = 55
+    city.religion = OTHER_FAITH
+    W.fire('Events.CityReligionChanged', 1, 11)
+    city.religion = FESTIVAL_FAITH
+    W.fire('Events.CityReligionChanged', 1, 11)
+    W.fire('GameEvents.OnDistrictConstructed', 1, GameInfo.Districts[HOLY_SITE].Index, 0, 0)
+    check(not has(city, GATE), 'still cooling down')
+    W.turn = 70
+    turn_start(W, 1)
+    check(has(city, GATE), 'ready')
+end)
+
 test('nobody holds the belief: no building, no property is written', function()
     local W = world({ beliefs = {} })
-    local city = add_city(W, W.players[1], 11, 0, 0, { religion = FESTIVAL_FAITH, happiness = 3 })
+    local city = add_city(W, W.players[1], 11, 0, 0, { religion = FESTIVAL_FAITH, happiness = 3, districts = { HOLY_SITE } })
     W.fire('Events.LoadScreenClose')
     turn_start(W, 1)
     check(next(city.buildings) == nil, 'no building')
@@ -297,7 +386,7 @@ end)
 
 local function sql() return Stub.rows('src/Core/TsoDTL_Belief.sql') end
 
-test('data: a follower belief with four city-following attach modifiers, projects behind the gates', function()
+test('data: a follower belief with four city-following attach modifiers, three projects that consume one gate', function()
     local rows = sql()
     check(Stub.find_row(rows.Beliefs, { BeliefType = BELIEF, BeliefClassType = 'BELIEF_CLASS_FOLLOWER' }), 'follower class (D9)')
     check_eq(#rows.BeliefModifiers, 4, 'one pressure and three unlock attaches')
@@ -308,15 +397,20 @@ test('data: a follower belief with four city-following attach modifiers, project
     end
     check(Stub.find_row(rows.Modifiers, { ModifierId = 'TSOD_TALRONDE_FESTIVAL_PRESSURE', ModifierType = 'MODIFIER_SINGLE_CITY_RELIGION_PRESSURE',
         SubjectRequirementSetId = 'REQSET_TSOD_TALRONDE_CITY_ECSTATIC' }), 'pressure only while Ecstatic, with the marker of #71')
-    local gates = { [EC] = GATE, [WATER] = GATE, [HOLY] = SHRINE_GATE }
-    local districts = { [EC] = 'DISTRICT_ENTERTAINMENT_COMPLEX', [WATER] = 'DISTRICT_WATER_ENTERTAINMENT_COMPLEX', [HOLY] = 'DISTRICT_HOLY_SITE' }
-    for project, gate in pairs(gates) do
-        check(Stub.find_row(rows.Projects, { ProjectType = project, RequiredBuilding = gate, PrereqDistrict = districts[project], UnlocksFromEffect = 1 }), project)
+    local districts = { [EC] = ARENA_DISTRICT, [WATER] = WATER_PARK, [HOLY] = HOLY_SITE }
+    check_eq(#rows.Projects, 3, 'three projects')
+    check_eq(#rows.Project_BuildingCosts, 3, 'three building costs')
+    for project, district in pairs(districts) do
+        local row = Stub.find_row(rows.Projects, { ProjectType = project, PrereqDistrict = district, UnlocksFromEffect = 1,
+            Name = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_NAME', ShortName = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_NAME',
+            Description = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_DESCRIPTION' })
+        check(row ~= nil and row.RequiredBuilding == nil, project .. ': one name and description, no RequiredBuilding')
+        check(Stub.find_row(rows.Projects_XP2, { ProjectType = project, UnlocksFromEffect = 1 }), project .. ': the row Project_BuildingCosts references')
+        check(Stub.find_row(rows.Project_BuildingCosts, { ProjectType = project, ConsumedBuildingType = GATE }), project .. ' consumes the gate')
         check(Stub.find_row(rows.ModifierArguments, { Name = 'ProjectType', Value = project }), project .. ' is unlocked by the belief')
     end
-    for _, gate in ipairs({ GATE, SHRINE_GATE }) do
-        check(Stub.find_row(rows.Buildings, { BuildingType = gate, InternalOnly = 1, MustPurchase = 1, PrereqDistrict = 'DISTRICT_CITY_CENTER' }), gate)
-    end
+    check_eq(#rows.Buildings, 1, 'one gate')
+    check(Stub.find_row(rows.Buildings, { BuildingType = GATE, InternalOnly = 1, MustPurchase = 1, Maintenance = 0, PrereqDistrict = CENTER }), GATE)
 end)
 
 test('data: parameters equal docs/balance-analysis.md, the Ecstatic rule equals Eggs, the text states the same numbers', function()
@@ -337,14 +431,23 @@ test('data: parameters equal docs/balance-analysis.md, the Ecstatic rule equals 
     check(text:find('每20回合', 1, true) and text:find('every 20 turns', 1, true), 'cooldown in both languages')
     check(text:find('6单元格', 1, true) and text:find('within 6 tiles', 1, true), 'range in both languages')
     check(text:find('+100%', 1, true), 'pressure percentage')
-    -- The production panel shows Name: the three projects must not share one.
-    for _, language in ipairs({ 'zh_Hans_CN', 'en_US' }) do
-        local seen = {}
-        for _, suffix in ipairs({ '', '_WATER', '_HOLY_SITE' }) do
-            local tag = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL' .. suffix .. '_NAME'
-            local name = text:match("%('" .. language .. "',%s*'" .. tag .. "',%s*'([^']*)'%)")
-            check(name ~= nil and not seen[name], language .. ' own project name ' .. suffix)
-            seen[name or ''] = true
-        end
+    local function value(language, tag)
+        return text:match("%('" .. language .. "',%s*'" .. tag .. "',%s*'([^\n]*)'%)[,;]")
     end
+    local function description(language, tag)
+        return text:match("%('" .. language .. "',%s*'" .. tag .. "',%s*\n%s*'([^\n]*)'%)[,;]")
+    end
+    local project = 'LOC_PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_DESCRIPTION'
+    local belief = 'LOC_BELIEF_TSOD_TALRONDE_SACRED_FESTIVAL_DESCRIPTION'
+    local gate = 'LOC_BUILDING_TSOD_TALRONDE_FESTIVAL_READY_NAME'
+    check_eq(value('zh_Hans_CN', gate), '神圣祭典：可开展', 'gate name')
+    check_eq(value('en_US', gate), 'Sacred Festival: Ready', 'gate name')
+    local zh, en = description('zh_Hans_CN', project) or '', description('en_US', project) or ''
+    check(zh:find('冷却期内不能开展', 1, true) and en:find('cannot be run during the cooldown', 1, true), 'no run during the cooldown')
+    check(zh:find('娱乐中心', 1, true) and zh:find('水上乐园', 1, true) and zh:find('圣地', 1, true), 'the three districts')
+    check(en:find('Entertainment Complex, Water Park or Holy Site', 1, true), 'the three districts')
+    check((description('zh_Hans_CN', belief) or ''):find('其他城市', 1, true), 'other cities only')
+    check((description('en_US', belief) or ''):find('every other city', 1, true), 'other cities only')
+    check(zh:find('其他城市', 1, true) and en:find('every other city', 1, true), 'other cities only')
+    check(not text:find('建有建筑', 1, true) and not text:find('with a building', 1, true), 'no building requirement')
 end)

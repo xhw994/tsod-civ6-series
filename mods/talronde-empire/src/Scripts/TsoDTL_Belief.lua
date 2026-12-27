@@ -1,4 +1,4 @@
--- Sacred Festival (#78, Gameplay): the pressure pulse of the festival projects, the two hidden project gate buildings and the Ecstatic markers of
+-- Sacred Festival (#78, Gameplay): the pressure pulse of the festival projects, the hidden project gate building and the Ecstatic markers of
 -- non-Talronde cities. The belief modifiers are in Core/TsoDTL_Belief.sql; Scripts/TsoDTL_Eggs.lua writes the markers of Talronde cities.
 
 include('TsoDTL_Lib')
@@ -12,9 +12,9 @@ local PROJECTS = {
     'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_WATER',
     'PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE',
 }
-local GATE_FOLLOWER = 'BUILDING_TSOD_TALRONDE_FESTIVAL_FOLLOWER'
-local GATE_SHRINE = 'BUILDING_TSOD_TALRONDE_FESTIVAL_SHRINE'
-local HOLY_SITE = 'DISTRICT_HOLY_SITE'
+local GATE = 'BUILDING_TSOD_TALRONDE_FESTIVAL_READY'
+-- The districts a festival can be held in; their replacements count too.
+local VENUES = { DISTRICT_ENTERTAINMENT_COMPLEX = true, DISTRICT_WATER_ENTERTAINMENT_COMPLEX = true, DISTRICT_HOLY_SITE = true }
 
 -- Parameters, docs/balance-analysis.md section 6. The cooldown is a standard-speed turn count, scaled by game speed.
 local FESTIVAL_PULSE = 200
@@ -30,7 +30,7 @@ local KEY_ECSTATIC = 'TSOD_TALRONDE_ECSTATIC'               -- City Center plot:
 local KEY_ECSTATIC_BY = 'TSOD_TALRONDE_ECSTATIC_BY'         -- City Center plot: owner of the city + 1, 0 for none
 
 local m_Ecstatic = GameInfo.Happinesses ~= nil and GameInfo.Happinesses['HAPPINESS_ECSTATIC'] or nil
-local m_Projects, m_HolyBuildings = {}, {}
+local m_Projects, m_Venues = {}, {}
 
 local function CityOf(playerID, cityID)
     local player = Players[playerID]
@@ -58,20 +58,26 @@ local function FestivalReligionOf(city, religions)
     return religions[religion] and religion or nil
 end
 
--- ---------------------------------------------------------------- Gate buildings and markers
+-- ---------------------------------------------------------------- Gate building and markers
 
--- "A Holy Site religious building": any building of the district, a civilization's own one included.
-local function HasHolySiteBuilding(city)
-    local buildings = city:GetBuildings()
-    for index in pairs(m_HolyBuildings) do
-        if buildings:HasBuilding(index) then return true end
+local function HasVenue(city)
+    local districts = city:GetDistricts()
+    for index in pairs(m_Venues) do
+        if districts:HasDistrict(index, true) then return true end  -- true: finished districts only
     end
     return false
 end
 
+-- The first turn the city may hold a festival again, nil when it is not cooling down.
+local function CoolingDown(city)
+    local last = city:GetProperty(KEY_PULSE_TURN)
+    local ready = last ~= nil and last + T.Scale(FESTIVAL_COOLDOWN) or nil
+    return ready ~= nil and Game.GetCurrentGameTurn() < ready and ready or nil
+end
+
 -- A pillaged gate (a disaster can pillage City Center buildings) is made anew.
-local function SetGate(city, buildingType, want)
-    local row = GameInfo.Buildings[buildingType]
+local function SetGate(city, want)
+    local row = GameInfo.Buildings[GATE]
     if row == nil then return end
     local buildings = city:GetBuildings()
     local has = buildings:HasBuilding(row.Index)
@@ -99,8 +105,7 @@ end
 
 local function SyncCity(city, religions)
     local follows = FestivalReligionOf(city, religions) ~= nil
-    SetGate(city, GATE_FOLLOWER, follows)
-    SetGate(city, GATE_SHRINE, follows and HasHolySiteBuilding(city))
+    SetGate(city, follows and HasVenue(city) and not CoolingDown(city))
     SyncMarker(city, follows)
 end
 
@@ -122,12 +127,14 @@ end
 
 -- ---------------------------------------------------------------- Pulse
 
--- Every city within range, the festival city included, takes the pressure of the festival city's religion.
+-- Every other city within range takes the pressure of the festival city's religion.
 local function Pulse(host, religion)
     local owner, count = host:GetOwner(), 0
     for _, player in ipairs(PlayerManager.GetAlive()) do
         for _, city in player:GetCities():Members() do
-            if T.Distance(host, city) <= FESTIVAL_RANGE then
+            local distance = T.Distance(host, city)
+            -- Religious pressure acts on other cities; `distance > 0` leaves the festival city out.
+            if distance > 0 and distance <= FESTIVAL_RANGE then
                 city:GetReligion():AddReligiousPressure(PRESSURE_REASON, religion, FESTIVAL_PULSE, owner)
                 count = count + 1
             end
@@ -140,20 +147,21 @@ local function CompleteFestival(playerID, cityID)
     local city = CityOf(playerID, cityID)
     if city == nil then return end
     local who = 'festival in city ' .. cityID .. ' of player ' .. playerID
-    local religion = FestivalReligionOf(city, FestivalReligions())
+    local religions = FestivalReligions()
+    local religion = FestivalReligionOf(city, religions)
     if religion == nil then
         Log(who .. ': the majority religion lacks the belief, no pulse')
         return
     end
-    local turn, last = Game.GetCurrentGameTurn(), city:GetProperty(KEY_PULSE_TURN)
-    local cooldown = T.Scale(FESTIVAL_COOLDOWN)
-    if last ~= nil and turn - last < cooldown then
-        Log(who .. ': cooling down until turn ' .. (last + cooldown) .. ', no pulse')
+    local ready = CoolingDown(city)
+    if ready ~= nil then
+        Log(who .. ': cooling down until turn ' .. ready .. ', no pulse')
         return
     end
-    city:SetProperty(KEY_PULSE_TURN, turn)
+    city:SetProperty(KEY_PULSE_TURN, Game.GetCurrentGameTurn())
     local count = Pulse(city, religion)
     Log(who .. ': pulse of ' .. FESTIVAL_PULSE .. ' for religion ' .. religion .. ' to ' .. count .. ' cities')
+    SyncCity(city, religions)  -- the cooldown has started: no gate until it ends
 end
 
 -- ---------------------------------------------------------------- Events
@@ -170,9 +178,9 @@ local function OnCityConquered(newPlayerID, oldPlayerID, newCityID)
     Guarded('conquest', SyncOne, newPlayerID, newCityID)
 end
 
--- A new Holy Site building opens the Holy Site project; the gates themselves are City Center buildings and do not come back here.
-local function OnBuildingConstructed(playerID, cityID, buildingID)
-    if m_HolyBuildings[buildingID] then Guarded('building', SyncOne, playerID, cityID) end
+-- A finished venue opens the festival at once; the event names no city.
+local function OnDistrictConstructed(playerID)
+    Guarded('district', SyncPlayer, playerID, FestivalReligions())
 end
 
 -- A religion or a belief appeared, or a game was loaded: every city is checked again.
@@ -188,14 +196,18 @@ for _, name in ipairs(PROJECTS) do
     local row = GameInfo.Projects[name]
     if row ~= nil then m_Projects[row.Index] = true end
 end
-for row in GameInfo.Buildings() do
-    if row.PrereqDistrict == HOLY_SITE and not row.IsWonder and not row.InternalOnly then m_HolyBuildings[row.Index] = true end
+for row in GameInfo.Districts() do
+    if VENUES[row.DistrictType] then m_Venues[row.Index] = true end
+end
+for row in GameInfo.DistrictReplaces() do
+    local district = VENUES[row.ReplacesDistrictType] and GameInfo.Districts[row.CivUniqueDistrictType] or nil
+    if district ~= nil then m_Venues[district.Index] = true end
 end
 
 Register(GameEvents, 'PlayerTurnStarted', OnPlayerTurnStarted)
 Register(GameEvents, 'CityBuilt', OnCityChanged)
 Register(GameEvents, 'CityConquered', OnCityConquered)
-Register(GameEvents, 'BuildingConstructed', OnBuildingConstructed)
+Register(GameEvents, 'OnDistrictConstructed', OnDistrictConstructed)
 Register(Events, 'CityTransfered', OnCityChanged)
 Register(Events, 'CityReligionChanged', OnCityChanged)
 Register(Events, 'CityReligionFollowersChanged', OnCityChanged)

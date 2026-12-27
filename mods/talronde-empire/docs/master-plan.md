@@ -372,8 +372,8 @@
   - 欣喜若狂由 Lua 判定后在市中心地块写属性标记（§4.7）；条件读该标记。
   - 剔除：商路传教、类似十一税的「每信教外国城 +2 金」、娱乐区固定 +6 信仰；不写死绑定秘银分部，任何文明与信奉该宗教的外国繁荣城市遵守同一规则。
 - **词条 2**：信条解锁可重复开展的城市项目「神圣祭典」（类似娱乐中心的「面包与马戏」）：
-  - 拥有娱乐中心（或水上乐园）或圣地宗教建筑的信教城市可开展；
-  - 每次项目完成（`Events.CityProjectCompleted`），在 FESTIVAL_RANGE 范围内向周围城市释放一次强度 FESTIVAL_PULSE 的宗教压力脉冲（`CityReligion:AddReligiousPressure`），同城冷却 FESTIVAL_COOLDOWN，防止无限病毒式秒洗全图。
+  - 拥有娱乐中心、水上乐园或圣地区域（含替代区域，不要求建筑）的信教城市可开展，冷却期内不能开展；
+  - 每次项目完成（`Events.CityProjectCompleted`），向 FESTIVAL_RANGE 范围内的其他城市释放一次强度 FESTIVAL_PULSE 的宗教压力脉冲（`CityReligion:AddReligiousPressure`），同城冷却 FESTIVAL_COOLDOWN，防止无限病毒式秒洗全图。
   - 官方「面包与马戏」项目：`PrereqDistrict` 为娱乐中心、无科技市政前置；本项目用 `Projects.UnlocksFromEffect = 1` 由信条解锁。
 - **技术核验**：`MODIFIER_PLAYER_ALLOW_PROJECT` / `EFFECT_ADD_PLAYER_PROJECT_AVAILABILITY`（仅迭起兴衰与风云变幻，官方先例只见于场景）能否按城市主流宗教或创教玩家解锁项目；非创教的外国信教城市能否受益，核实 `COLLECTION_ALL_CITIES` + `REQUIREMENT_CITY_FOLLOWS_RELIGION` 的作用域；结论写入 notes.md。
 - 名称：信条与项目合并为一个词条，中文「神圣祭典」，英文 Sacred Festival（Dylan 12-13）。名字源自原著龙族觐见龙神的节日（§2.10）；译本小写写作 sacred festival 与 divine festival，项目采用 Sacred Festival。
