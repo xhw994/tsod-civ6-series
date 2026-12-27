@@ -1,0 +1,120 @@
+塔尔隆德 · 信条探针 harness：X13 信条作用域与项目解锁、X14 压力方案、T16、T48 实机验收（#78，impl-plan §4.3 WP8）
+
+名称       [测试] 塔尔隆德 · 信条探针（TSODTalrondeBeliefProbe），永不发布
+GUID       00f6afac-b39b-4503-b8bb-6c7373d70ea9（uuid4，已在仓库里查过，与 ids.md §1、series-map.md §1 和其它 harness 的 GUID 不重复）
+做法       impl-plan §0.4：主包走做法甲（临时 modinfo），harness 走做法乙（手写 modinfo，criteria TsoDTL_BeliefProbe_Expansion2，AffectsSavedGames = 1）
+进游戏的文件  TSODTalrondeBeliefProbe.modinfo、TsoDTL_BeliefProbe.sql、TsoDTL_BeliefProbe_Text.sql（LoadOrder 19400 / 19410）
+探针脚本   ../probes/x13_listen.lua（Gameplay：事件是否触发）、x13_setup.lua（Gameplay：创教、转化、建区、建城、完成项目）、x13_read.lua（InGame：建筑门、项目、标记）、
+           x14_pressure.lua（InGame：对外压力与邻城宗教压力）、x14_pulse.lua（InGame：排入项目）。每个文件头写了状态、前置、运行命令、判据与输出行。
+数据       BELIEF_TSOD_TALRONDE_BELIEF_PROBE（对照追随者信条，只由探针加给一个宗教）、两个对照项目（经城市挂载解锁 / 直接写进 BeliefModifiers 解锁，没有建筑门）、
+           TSOD_TALRONDE_BELIEF_PROBE_AMENITY_10（+10 宜居度，X14 造欣喜若狂用）。不依赖主包，不挂任何特性。
+状态       全部探针只用桩环境跑过语法与运行路径，没有实机运行过。第一次实机运行出错时先看 Lua.log 里该探针或 [TsoDTL] Belief 的错误行。
+
+────────────────────────────────────────────────────────────
+0 前置与变量
+
+  . ~/.civ6env
+  R=<本分支 feat/talronde-78-sacred-festival 的工作树根>        # 主包与探针从这里取
+  M=~/Workspace/tsod-civ6-series                               # 主工作区：套件子模块和开局脚本在这里（工作树的 vendor/ 是空的）
+  T="python3 $M/vendor/civ6-modding-suite/scripts/check/tuner_client.py"
+  P=$R/mods/talronde-empire/tests/probes
+  H=$R/mods/talronde-empire/tests/belief_harness
+  D="$CIV6_USER_DIR/Mods/TSODTalrondeBeliefProbe"
+  GUID=00f6afac-b39b-4503-b8bb-6c7373d70ea9
+  MAIN=b2076a79-a97c-4a10-9bf3-f3249ae961fd                    # 塔尔隆德主包
+  set1() { $T run GameCore_Tuner -e "Game:SetProperty(\"$1\",$2)"; }                                    # 写探针参数
+  x13() { $T run GameCore_Tuner -e "for _,k in ipairs({'CMD','P','CITY','A'}) do Game:SetProperty('TSODTL_X13_'..k, nil) end"   # 用法 x13 命令 [玩家] [城] [参数]
+          set1 TSODTL_X13_CMD "\"$1\""; [ -n "$2" ] && set1 TSODTL_X13_P "$2"; [ -n "$3" ] && set1 TSODTL_X13_CITY "$3"; [ -n "$4" ] && set1 TSODTL_X13_A "$4"
+          $T run GameCore_Tuner $P/x13_setup.lua --timeout 60; }
+  rd() { $T run InGame $P/x13_read.lua --timeout 60; }
+
+- 开游戏前 ps -eo comm | grep CivilizationVI；有进程在跑就不开。同一时刻一局。
+- UserOptions.txt 的 TutorialLevel 改 -1（测完改回 1）。
+- 调试端口 4318 同时只接受一个客户端。
+- Lua.log 只在游戏关着时清空；每步记下日志行数，只看之后写的行。测完立刻摘原文行写进 docs/test-log.md。
+
+1 部署（游戏关着）
+
+  主包（做法甲）：在新建临时目录 W 里放本分支 mods/talronde-empire 的 tools/ 与 src/ 副本，
+    W=$(mktemp -d); X=$(mktemp -d); cp -r $R/mods/talronde-empire/tools $R/mods/talronde-empire/src "$W/"
+    python3 $W/tools/gen_civ6proj.py && python3 $M/tools/scratch_modinfo.py $W/src/TSODTalrondeEmpire.civ6proj --out "$X"
+    cp -r "$CIV6_USER_DIR/Mods/TSODTalrondeEmpire" "$W/previous-package"    # 有旧包先备份，测完放回
+    mkdir -p "$CIV6_USER_DIR/Mods/TSODTalrondeEmpire" && cp -r "$X/." "$CIV6_USER_DIR/Mods/TSODTalrondeEmpire/"
+  harness：
+    mkdir -p "$D" && cp $H/TSODTalrondeBeliefProbe.modinfo $H/TsoDTL_BeliefProbe.sql $H/TsoDTL_BeliefProbe_Text.sql "$D/"
+  bash $M/tools/devbox_start.sh                              # 到主菜单，游戏扫描 Mods 入库
+  $T run MainMenu -e 'Events.UserConfirmedClose()'           # 关游戏
+  python3 $M/mods/talronde-empire/tests/enya_harness/drive/modgroup_extra.py "$CIV6_PFX/AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Mods.sqlite" $MAIN $GUID
+
+2 开局
+
+    bash $M/mods/talronde-empire/tests/enya_harness/drive/start_game.sh MAPSIZE_SMALL LEADER_VICTORIA LEADER_TSOD_TALRONDE_ANDAR LEADER_T_ROOSEVELT
+
+  0 号 = 维多利亚（本地玩家，创「神圣祭典」的宗教）、1 号 = 安达尔（塔尔隆德，非创教信奉者）、2 号 = 罗斯福（创对照宗教）。脚本结束时每位玩家已有首都。
+  确认两个包都在，两个都应为 true：
+    $T run GameCore_Tuner -e 'print(GameInfo.Beliefs["BELIEF_TSOD_TALRONDE_SACRED_FESTIVAL"] ~= nil, GameInfo.Beliefs["BELIEF_TSOD_TALRONDE_BELIEF_PROBE"] ~= nil)'
+  Database.log 里没有 TALRONDE 相关错误行；Lua.log 有 "[TsoDTL] Belief: script loaded"。
+
+3 X13 作用域与项目解锁
+
+  $T run GameCore_Tuner $P/x13_listen.lua --timeout 30
+  x13 found 0                 # 0 号创教，信条 = 神圣祭典
+  x13 found 2 "" '"probe"'    # 2 号创教，信条 = 对照信条
+  判定 A（脚本能不能读到信条）：part=religion 行里 0 号宗教的 beliefs=BELIEF_TSOD_TALRONDE_SACRED_FESTIVAL。beliefs=nil = Gameplay 没有 Beliefs 列表，
+    脚本认不出信教城（建筑门、脉冲、标记全部不工作），停在这里回报；备选做法是 UI 脚本读 Beliefs 后经 EXECUTE_SCRIPT 交给 Gameplay。
+  记下两个宗教号：R0（0 号）、R2（2 号）。用 x13 list 读各城号：C0、C1、C2 是三个首都。
+
+  造局面：
+    x13 convert 0 C0 R0; x13 district 0 C0 '"DISTRICT_ENTERTAINMENT_COMPLEX"'; x13 district 0 C0 '"DISTRICT_HOLY_SITE"'; x13 building 0 C0 '"BUILDING_SHRINE"'
+    x13 convert 1 C1 R0; x13 district 1 C1 '"DISTRICT_ENTERTAINMENT_COMPLEX"'; x13 district 1 C1 '"DISTRICT_HOLY_SITE"'          # 圣地里不建建筑
+    x13 convert 2 C2 R2; x13 district 2 C2 '"DISTRICT_ENTERTAINMENT_COMPLEX"'
+    x13 newcity 0 "" 8          # 0 号第二座城 C3，距首都 8 格以上，不转化
+    x13 district 0 C3 '"DISTRICT_ENTERTAINMENT_COMPLEX"'
+  过一回合（InGame：$T run InGame $P/enya_endturn.lua），再 rd。
+
+  判定 B（每个项目读作 <列出>/<可排产>）：
+    C0 创教者信教城       gate=true  shrine=true   ec=true/true   holy=true/true
+    C1 非创教外国信教城   gate=true  shrine=false  ec=true/true   holy 不可排产（*/false）     ← ec 为 false/false = 经城市挂载到不了外国玩家，追随者类覆盖不了外国信奉者
+    C2 信另一宗教的城     gate=false shrine=false  ec=false/false                             （2 号没有任何神圣祭典信教城）
+    C3 解锁玩家的非信教城 gate=false               ec=*/false                                  ← */true = 建筑门没起作用
+    给 C1 补神社（x13 building 1 C1 '"BUILDING_SHRINE"'，过一回合）后 shrine=true、holy=true/true。
+    probeAttach / probeOwner：记下在哪些玩家的城列出（对照信条在 2 号的宗教上）。probeAttach 应在 2 号列出；probeOwner 照实记录，不影响正式数据。
+    水上乐园项目：任选一座临海信教城建水上乐园后读 water；地图没有合适的城就记「未测」。
+  判定 C（事件，x13ev part=fired 行）：记下哪些事件在 Gameplay 触发。CityReligionChanged / FollowersChanged 都没触发时，建筑门与标记只在回合开始同步。
+    另在界面里正常建一次神社（不是 CreateBuilding）核对 BuildingConstructed 与圣地项目当回合出现。
+  判定 D（标记）：过一回合后 C0 的 by=1；C2、C3 的 by=nil；C1（塔尔隆德）的 by=2，由 Eggs 写。
+  判定 E（移除）：x13 convert 1 C1 -1，过一回合，C1 gate=false，项目不可排产；再转回 R0 继续。
+
+4 X14 压力方案与 T16
+
+  4.1 压力修正（源城 S = C0，邻城 = C1 或任一 10 格内的城；需要时 x13 newcity 建一座 4–6 格的城）
+    set1 TSODTL_X14_P 0; set1 TSODTL_X14_CITY C0
+    set1 TSODTL_X14_LABEL '"base1"'; $T run InGame $P/x14_pressure.lua --timeout 60；过一回合，标 base2 再读。
+    x13 amenity 0 C0（C0 变欣喜若狂）；过一回合后 rd 应读到 C0 的 ecstatic=1、happy 为欣喜若狂档；再过一回合标 ecs1 读，过一回合标 ecs2 读。
+    判据：source 行 out 在 ecs1 / ecs2 约为 base 的 2 倍；邻城 R0 压力的每回合增量比 base2 − base1 多约 base 的 out。
+      out 不变 = 修正没有作用到信教城（按 D4 报告，再测 b、c）。base 期间 C0 已欣喜若狂的话，这组对照无效，换一座城。
+    对照：C1（外国，塔尔隆德）同样读一次欣喜若狂前后的 out，确认外国信奉者城也放大。
+  4.2 脉冲（T16）
+    x13 newcity 0 "" 7（至少一座距 C0 七格以上的城）。
+    set1 TSODTL_X14_LABEL '"pre"'; 读 x14_pressure。
+    $T run InGame $P/x14_pulse.lua --timeout 60；等几秒后 x13 finish 0 C0；标 post 立刻再读（中间不过回合）。
+    判据：Lua.log 有 "Belief: festival in city .. of player 0: pulse of 200 for religion R0 to N cities"；dist ≤ 6 的每座城（含 C0）R0 压力 +200，
+      dist ≥ 7 的城 +0；N = dist ≤ 6 的城数。
+    冷却：同城立刻再排一次并 finish，日志 "cooling down until turn .., no pulse"，压力不变。过到冷却结束回合后再完成一次，有脉冲。
+    圣地项目与塔尔隆德：set1 TSODTL_X14_P 1; set1 TSODTL_X14_CITY C1; set1 TSODTL_X14_PROJECT '"PROJECT_TSOD_TALRONDE_SACRED_FESTIVAL_HOLY_SITE"'，
+      同样排入并 finish 1 C1，有脉冲（player 1）。
+
+5 T48 实机验收（界面，鼠标点；每条截一张图）
+
+  a 任意文明创教可选：另开一局（任选非塔尔隆德文明），给 0 号一个大预言家并在圣地激活，走官方创教界面；追随者信条列表里有「神圣祭典」，
+    名称、说明、图标（借用官方图标）正常，选中后宗教界面里显示。再开一局用塔尔隆德文明做同样的事。
+  b 项目出现：有娱乐中心的信教城生产面板里有「神圣祭典」项目，说明文字完整、无原始 LOC；圣地里有建筑时圣地项目可排产；
+    非信教城里项目为灰，提示需要「信奉神圣祭典」。城市详情的市中心建筑列表会列出「信奉神圣祭典」「神圣祭典：圣地建筑」（预期行为，记下观感）。
+  c 正常完成一次项目（不用 FinishProgress）：完成后周边城市的宗教压力上涨（城市宗教界面），日志有 pulse 行。
+  d 塔尔隆德配合：塔尔隆德选此信条后，欣喜若狂的城（高宜居 + 极限竞技场）对外压力读数约为普通信教城的两倍，不用使徒能靠项目与压力让邻城改信；记回合与城数。
+  e 读档：存档后从主菜单读回，建筑门、项目、冷却（再完成一次仍提示 cooling down）保持。
+
+6 记录
+
+  测试记录写 docs/test-log.md（原文日志行、判定结果）；作用域结论更新 docs/notes.md「神圣祭典」一节里标「待实机」的各条；X14 结论按 impl-plan §4.4 结案或贴对比。
+  测完：游戏里回主菜单后退出；放回 $W/previous-package；删 $D；TutorialLevel 改回 1。

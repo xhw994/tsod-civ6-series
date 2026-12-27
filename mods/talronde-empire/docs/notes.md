@@ -37,3 +37,26 @@
 ### 未实机确认的其他项
 
 登月之后火星、系外行星项目的接续；非标准游戏速度；发射进行中存读档。
+
+## Core/TsoDTL_Belief.sql 与 Scripts/TsoDTL_Belief.lua：神圣祭典（#78）
+
+### 引擎依据（官方游戏文件与套件知识库）
+
+- 追随者类信条的官方写法：`MODIFIER_ALL_CITIES_ATTACH_MODIFIER` 加 `CITY_FOLLOWS_RELIGION_REQUIREMENTS`，内层挂城市级修正（`Base/Assets/Gameplay/Data/Beliefs.xml`）。
+- 项目可用性只有玩家级效果 `EFFECT_ADD_PLAYER_PROJECT_AVAILABILITY`；`Projects` 没有按城的条件列，只有 `PrereqDistrict`、`RequiredBuilding` 等。所以「信教城市可开展」靠脚本授予与撤销的两个隐藏建筑做 `RequiredBuilding`（官方虚空歌者「解锁加 `RequiredBuilding`」同形）。
+- `InternalOnly = 1` 让建筑不进生产列表与百科；城市详情的区域建筑列表（`CityPanelOverview.lua`）不看这一列，两个门槛建筑会列在市中心下。计分项里没有建筑数。
+- 压力增强用 `MODIFIER_SINGLE_CITY_RELIGION_PRESSURE`，只放大该城自己的对外输出（P5）；「欣喜若狂」读 #71 的地块属性需求组。
+- 标记写入范围：只写非塔尔隆德玩家、主流宗教带本信条的城（回合开始、读档、建城、易主、宗教变化时）；停止信奉时写 0 与 0。塔尔隆德城由 `TsoDTL_Eggs.lua` 写。没有任何宗教带本信条时不建任何门槛建筑，只把 `ECSTATIC_BY` 非 0 的非塔尔隆德城清成 0 与 0。
+- 脉冲对 `FESTIVAL_RANGE` 内每个存活玩家（主要文明、城邦、自由城市）的城各加一次，含祭典城自己；宗教是祭典城的主流宗教。`AddReligiousPressure` 的第一个参数 8 照官方高棉场景与探针 P5。
+- 同城冷却记在城市属性上，只挡脉冲，不挡项目排产。
+
+### 作用域结论（待实机，X13 / X14，步骤见 `tests/belief_harness/RUN.txt`）
+
+| 项 | 预期 | 状态 |
+|---|---|---|
+| `Game.GetReligion():GetReligions()` 在 Gameplay 带 `Beliefs` 列表（官方只见 UI 使用；脚本认信教城全靠它） | 带 | 待实机 |
+| 城市挂载的玩家级解锁修正到达创教者 | 到达 | 待实机 |
+| 同一形状到达信奉该宗教的非创教外国玩家 | 到达 | 待实机 |
+| 欣喜若狂压力增强作用于外国信奉者城 | 作用 | 待实机 |
+| `CityReligionChanged`、`CityReligionFollowersChanged`、`BeliefAdded`、`ReligionFounded` 在 Gameplay 触发 | 触发；不触发时只在回合开始同步 | 待实机 |
+| `AddReligiousPressure` 跨国、7 格内外的量 | 每城 +`FESTIVAL_PULSE`，范围外 0 | 待实机 |

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod id="00f6afac-b39b-4503-b8bb-6c7373d70ea9" version="1">
+  <Properties>
+    <Name>[测试] 塔尔隆德 · 信条探针</Name>
+    <Teaser>只在跑 X13 与信条实机测试时启用。</Teaser>
+    <Description>测试用开关，正式游戏不要启用：信条项目解锁的两种对照形状，以及一个宜居度修正。数据不挂到任何特性；对照信条只由探针脚本加给某个宗教。</Description>
+    <Authors>Xegnal</Authors>
+    <AffectsSavedGames>1</AffectsSavedGames>
+    <CompatibleVersions>2.0</CompatibleVersions>
+  </Properties>
+  <Dependencies>
+    <Mod id="4873eb62-8ccc-4574-b784-dda455e74e68" title="Expansion: Gathering Storm" />
+  </Dependencies>
+  <ActionCriteria>
+    <Criteria id="TsoDTL_BeliefProbe_Expansion2">
+      <RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse>
+    </Criteria>
+  </ActionCriteria>
+  <InGameActions>
+    <UpdateDatabase id="TsoDTL_BeliefProbe_Data" criteria="TsoDTL_BeliefProbe_Expansion2">
+      <Properties>
+        <LoadOrder>19400</LoadOrder>
+      </Properties>
+      <File>TsoDTL_BeliefProbe.sql</File>
+    </UpdateDatabase>
+    <UpdateText id="TsoDTL_BeliefProbe_Text">
+      <Properties>
+        <LoadOrder>19410</LoadOrder>
+      </Properties>
+      <File>TsoDTL_BeliefProbe_Text.sql</File>
+    </UpdateText>
+  </InGameActions>
+  <Files>
+    <File>TsoDTL_BeliefProbe.sql</File>
+    <File>TsoDTL_BeliefProbe_Text.sql</File>
+  </Files>
+</Mod>

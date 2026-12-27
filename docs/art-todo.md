@@ -59,8 +59,9 @@
 | 错乱之龙三阶段（图标、迷雾、肖像） | 本 mod 的纯血巨龙 | 同一种龙，旗色区分敌我 |
 | 成年礼开始的通知 | `ICON_ATLAS_NOTIFICATIONS` 89 | 红色的蛮族警告，提示怪潮来袭 |
 | 成年礼结束的通知 | `ICON_ATLAS_EXPANSION1_NOTIFICATIONS` 0 | 金色卷轴，历史时刻的通知 |
-| 神圣祭典信条（#78 登记） | `ICON_BELIEF_GODDESS_OF_FESTIVALS` | 官方的节庆女神 |
-| 神圣祭典项目（#78 登记） | `ICON_PROJECT_BREAD_AND_CIRCUSES` | 设计上就是「面包与马戏」一类的项目 |
+| 神圣祭典信条 | `ICON_BELIEF_GODDESS_OF_FESTIVALS` | 官方的节庆女神 |
+| 神圣祭典项目（娱乐中心、水上乐园、圣地） | `ICON_PROJECT_BREAD_AND_CIRCUSES` | 设计上就是「面包与马戏」一类的项目 |
+| 项目门槛建筑（信奉神圣祭典；圣地建筑），只在城市详情里列出 | `ICON_BUILDING_MONUMENT`、`ICON_BUILDING_SHRINE` | 不可建造的标记建筑；圣地那个对应神社 |
 | 梅丽塔委托（#79 登记） | `ICON_UNITCOMMAND_GRANT_ENVOY` | 派出使者 |
 | 梅丽塔心脏过载（#79 登记） | `ICON_UNITCOMMAND_RESTORE_UNIT_MOVES` | 恢复移动力的英雄技能，巴比伦包，英雄模式下必有 |
 | 梅丽塔切形态（#79 登记） | 本 mod 的人龙切换按钮 | 同一个动作 |
@@ -103,6 +104,5 @@
 
 | 任务 | 做什么 |
 |---|---|
-| #78 神圣祭典 | 在 `BORROWED` 加上信条与项目两行 |
 | #79 梅丽塔 | `READY["MELITA"] = True`，`tools/pack_game_dragons.py` 的 `TsoDTL_Units` 加回 `TSOD_MelitaDragon` |
 | #84 守护者之盾 | `READY["GUARDIAN_SHIELD"] = True` |
