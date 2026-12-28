@@ -2,7 +2,7 @@
 
 《黎明之剑》（Sword of Dawnbreaker）系列的 Civ6 mod、系列文档和系列脚本。通用的 Civ6 做法在 submodule `vendor/civ6-modding-suite`。
 
-默认分支是 `main`。从这里开始改；原来的 `TSOD*` 仓库保留，不再作为工作区。
+默认分支是 `main`。只以本仓库为准，原来的 `TSOD*` 独立仓库已下线。
 
 ```
 mods/cecil-empire/          塞西尔帝国

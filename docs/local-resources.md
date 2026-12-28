@@ -47,7 +47,7 @@ Windows 从注册表 `HKCU\Software\Valve\Steam` 的 `SteamPath` 拿。没有这
 | 素材库 | `library/`。不在时设 `TSOD_LIBRARY` |
 | 套件 | `vendor/civ6-modding-suite/`。不在时设 `CIV6_MODDING` |
 | 各 mod | `mods/cecil-empire`、`typhon-empire`、`dream-city`、`silver-empire`、`talronde-empire`、`sorin-giant-tree`、`cult-societies` |
-| 旧的独立目录 | `$TSOD_WORKSPACE/TSOD*`。只留未跟踪的工作文件，不再当仓库用 |
+| 旧的独立仓库 | 已下线，只以本仓库为准。删某台机器上剩下的 `TSOD*` 目录前，先对照 `release-sources.md` 里的模型母本 |
 
 定位逻辑在 `tools/paths.py`。
 

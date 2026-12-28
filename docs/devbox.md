@@ -6,7 +6,7 @@
 
 1. 本页。
 2. 套件仓库的 `maintenance/handoff/linux-box.md`：套件自己的限制和待测项。
-3. 要做的 mod 仓库里的 `docs/`（白银的进 Git；其余不进，已单独拷到盒子）：测试记录 `test-log.md`；白银另有 `handoff-star-temple-modeling.md`、`handoff-oath-ring.md`；塞西尔的琥珀模型看 `amber-model.md`。
+3. 要做的 mod 的 `mods/<name>/docs/`：测试记录 `test-log.md`；白银另有 `handoff-star-temple-modeling.md`、`handoff-oath-ring.md`；塞西尔的琥珀模型看 `amber-model.md`。
 
 ## 2. 目录
 
@@ -19,8 +19,9 @@ Windows 那边的 SSH 别名 `claw` 指的就是这台盒子。盒子的 `~/Work
 | 素材库 | 图片和小说在旧目录 `~/Workspace/Civ6 modding/黎明之剑-素材`（11 月 22 日前后的拷贝），仓库里的 `library/` 只有两个索引 | 从 Windows 拷来，不进 Git。`tools/paths.py` 在 `library/` 不全时找到旧目录 |
 | 套件资料源 | `~/Workspace/Civ6 modding/civ6-sources` | 不进 Git |
 | 文字文档 | 随 `git pull` 在 `mods/<name>/docs/` | 已入库 |
-| 工作模型和美术母图 | 旧目录 `~/Workspace/TSOD*` 里的 `models/`、`art/` | 不进 Git，盒子上只供查阅。里面的工具脚本和文本记录已在本仓库 |
-| 索林构建中间件、套件资料源 | `TSODSorinGiantTree/.sorin-build`、`Civ6 modding/.kb-src`、`.sf-src` | 不进本仓库 |
+| 旧独立目录里 Git 外的图和笔记 | `~/tsod-legacy-leftovers.tar.gz` | 旧目录下线时打包，要查阅时解到临时目录。不含做失败的琥珀模型和 `.sorin-build` |
+| CivNexus6（改过的版本） | 仓库里的 `mods/cecil-empire/models/amber/civnexus6/` | 不进 Git，几个模型脚本要用 |
+| 套件资料源 | `~/Workspace/Civ6 modding/.kb-src`、`.sf-src` | 不进本仓库 |
 | Windows 的游戏存档 | `~/Workspace/windows-saves`（要用时拷进 `$CIV6_USER_DIR/Saves/`） | 同上 |
 | Windows 的会话记录 | `~/.claude/projects/` | 同上 |
 | Windows 构建好的 mod 包 | `~/Workspace/mods-cooked/<mod>`，已装进游戏的 `Mods/` | 从 Windows 的 `Mods` 目录拷 |
@@ -28,7 +29,7 @@ Windows 那边的 SSH 别名 `claw` 指的就是这台盒子。盒子的 `~/Work
 | 记忆 | `~/.claude/projects/<工作目录编码>/memory` | 会话从 `~/Workspace/Civ6 modding` 打开时读到。目录名由本机路径编码，含用户名，不写进仓库。里面的 Windows 路径和操作按本页换算 |
 | 看板 | `gh project item-list 2 --owner xhw994` 和本仓库的 issue | 带 `[Win]` 的是 Windows 的活 |
 
-本仓库是公开的，`vendor/civ6-modding-suite` 子模块是私有的。推送本仓库、拉取和推送子模块都要先 `gh auth login`。旧的独立仓库还在，工作区以本仓库为准。
+本仓库是公开的，`vendor/civ6-modding-suite` 子模块是私有的。推送本仓库、拉取和推送子模块都要先 `gh auth login`。只以本仓库为准，原来的 `TSOD*` 独立仓库已下线。
 
 ## 3. 游戏
 

@@ -79,7 +79,7 @@ python $SUITE/scripts/make/build_mod.py mods/sorin-giant-tree --deploy
 
 默认分支是 `main`。旁支只作归档，不并进工作区：`archive/cecil/wip-amber`、`archive/typhon/war-god-religion`、`archive/typhon/claude-affectionate-hopper`。
 
-旧的独立仓库保留。新的修改写在这里。
+只以本仓库为准，原来的 `TSOD*` 独立仓库已下线。
 
 ## 技能
 

@@ -58,7 +58,7 @@ run tools/check_fgx.py -- $W/compatible/SORIN_Construction.fbx $W/construction.n
 
 ## Windows 上要做的和验收标准
 
-在 `.sorin-build\tree-fbx\` 下建好 `fgx`、`readback\new`、`readback\shipped` 三个文件夹。`<CivNexus6>` 是塞西尔仓库的 `models\amber\civnexus6\bin\Release`。
+在 `.sorin-build\tree-fbx\` 下建好 `fgx`、`readback\new`、`readback\shipped` 三个文件夹。`<CivNexus6>` 是 `..\cecil-empire\models\amber\civnexus6\bin\Release`（相对本 mod 目录；不进 Git，还在旧塞西尔目录里的话先移过来）。
 
 1. 转换（`compatible` 里要同时有两个 FBX；输出 8 个 `.fgx`）：
 
@@ -110,10 +110,10 @@ run tools/check_fgx.py -- $W/compatible/SORIN_Construction.fbx $W/construction.n
 读回已入库文件（只拷贝，不改原件；用 `~/.cache/fgx_to_cn6` 里自己的 Wine 前缀，不碰游戏的）：
 
 ```bash
-tools/fgx_to_cn6.sh <塞西尔仓库>/models/amber/civnexus6/bin/Release $W/readback/shipped ArtSource/Geometries/*.fgx
+tools/fgx_to_cn6.sh ../cecil-empire/models/amber/civnexus6/bin/Release $W/readback/shipped ArtSource/Geometries/*.fgx
 ```
 
-它依赖塞西尔工作区里编好的 CivNexus6（不在 git 里）和 Steam 的 Proton Experimental。Windows 转出的新 `.fgx` 拷到盒子上也能用它读回验收。
+它依赖上面路径里编好的 CivNexus6（不在 git 里）和 Steam 的 Proton Experimental。Windows 转出的新 `.fgx` 拷到盒子上也能用它读回验收。
 
 ## 做法依据（逐角实测）
 
