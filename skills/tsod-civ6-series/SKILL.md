@@ -48,6 +48,7 @@ metadata:
 15. **issue 和看板由我们推进，不用问。** 看板是 <https://github.com/users/xhw994/projects/2/views/1>。完成定义全部满足且实机验证过的 issue，留言写结果和证据后关掉，看板状态同步挪；只剩 Windows 美术的，留言写清楚要做什么并移交，不关。被后续反馈接替的旧卡，留言指向新卡后以「not planned」关掉。盒子上改看板需要 `gh` 令牌带 `project` 权限（`gh auth refresh -s project`）。
 16. **分工按个人 dotfiles 的 agent-roles 规则。** 规划、写代码、测试、实机验收各交给对应档位的子代理，档位和模型以 dotfiles 为准。派活时写清本系列的规矩（本节）和盒子的限制（`../../docs/devbox.md`），子代理看不到对话历史；同一时间只开一局游戏。
 17. **反馈写进 GitHub issue，不只口头。** 用户给的反馈（实测结果、设计意见、验收意见）都要记到对应 issue 留言，口头说过的也要补记；没有对应 issue 的，先开一张再记。
+18. **过程产物放 job 目录，收尾清理自己的垃圾。** 开工建 job，收尾跑 `done`（命令、目录和保留期限见下面「过程产物与清理」）。子代理结束前删掉自己产生的临时文件、探针构建、临时 mod、测试存档和后台进程，只留下要交付的东西；派活时写清 job 目录的绝对路径、这条规则和要清理什么。脚本只清 job 目录，游戏目录和进程要自己收：改动盒子的游戏目录（`Mods/`、`Saves/`、用户设置）要复原到开工时的状态，做法见 `../../docs/devbox.md` §5。回报里列出删了哪些、留下哪些，留下的要说明用途。长期要留的证据，把结论本身写全进 issue 留言或 `test-log.md`，不能只给本地路径：job 目录到期会整个删掉。
 
 ## 路由
 
@@ -92,6 +93,34 @@ python tools/check_release_sources.py
 ```
 
 脚本只读不写。素材库和 suite 的位置由 `tools/paths.py` 决定。
+
+### 过程产物与清理
+
+清理脚本不在本仓库，在个人 dotfiles 仓库的 `common/agents/bin/mod_artifacts.py`（盒子上是 `~/Workspace/dotfiles/...`）。Windows 上把 `python3` 换成 `python`；Workspace 在 `~/Documents/Workspace` 的机器，`ART` 也跟着换。
+
+```bash
+ART=~/Workspace/dotfiles/common/agents/bin/mod_artifacts.py
+python3 "$ART" new civ6 <短job名> --issue <N>   # 开工：建 job，打印它的绝对路径
+python3 "$ART" sweep                            # 开工：清遗留的 tmp 和到期的 job
+python3 "$ART" done <job绝对路径>               # 收尾：清空本 job 的 tmp/
+```
+
+job 目录是 `<根>/civ6/<job>/`。根是环境变量 `MOD_ARTIFACTS`，未设时 `~/Documents/Workspace` 存在就用它下面的 `_artifacts`，否则用 `~/Workspace/_artifacts`。
+
+| 子目录 | 放什么 |
+|---|---|
+| `tmp/` | 可重建的：烘焙和对比包、探针脚本和构建、测试 worktree、中间截图和日志 |
+| `keep/` | 要交付或当验收证据的 |
+
+- 子代理的大件产物也放 job 目录，不放 `/tmp` 会话临时区、`~/Workspace` 根或家目录根。
+- job 名要短（如 `i78-fest`）：worktree 里烘焙的完整路径超过 260 字符会漏文件（套件 `domains/build/long-output-path.md`）。
+- **开 job 一定带 `--issue`**，派子代理自己 `new` 时也一样。没有 issue 号的 job 永远不会自动删。一个 job 名只属于一张 issue，换 issue 换名字。
+- 共用一个 job 时，子代理各用 `tmp/` 下自己的子目录，只删自己的；`done` 清整个 `tmp/`，由开 job 的会话在子代理都结束后跑。
+- `tmp/` 在 `done` 时删；超过 24 小时没动的由 `sweep` 删。不要把唯一副本放这里。
+- **保留期限：job 的 issue 关闭满 14 天，`sweep` 删掉整个 job 目录，`keep/` 也删**（24 小时内动过的先不删）。issue 开着或重开、没有 issue 号、`gh` 查不到状态的一律保留。
+- 有进程在用、git worktree 或 clone 里有未提交、未推送的内容时，脚本跳过并说明原因。
+- `mods-cooked/`、`windows-saves/`、现有的 `handover-*` 是输入物，不挪；已有的旧目录不迁移、不删除。
+- 脚本不存在（没拉到 dotfiles）时照同样的目录结构手工放、手工清，不要因此中断。
 
 ## 新 mod 开工清单
 
