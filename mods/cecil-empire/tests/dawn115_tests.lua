@@ -247,6 +247,7 @@ local function SetupWorld()
         end,
     }
     Players = setmetatable({}, { __index = function(_, pid) return W.players[pid] and W.players[pid].obj or nil end })
+    PlayerConfigurations = setmetatable({}, { __index = function() return { GetCivilizationTypeName = function() return 'CIVILIZATION_TSOD_CECIL_EMPIRE' end } end })
     ExposedMembers = {}
 end
 

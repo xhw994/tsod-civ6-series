@@ -319,16 +319,17 @@ INSERT INTO TraitModifiers (TraitType, ModifierId) VALUES
     ('TRAIT_UNIT_TSOD_GORGON_PLATFORM', 'TSOD_CE_GORGON_GRANT_AURA_M2'),
     ('TRAIT_UNIT_TSOD_GORGON_PLATFORM', 'TSOD_CE_GORGON_GRANT_AURA_M2_DEFENSE');
 
--- The official observer +1 stays on after its observer is deleted, until the siege unit moves, so a script +1 beside it reads +2.
--- Cecil is therefore left out of the official requirement set, and Scripts/TsoDCE_Gorgon.lua gives the observer and aura +1 as one ability.
+-- The official observer +1 outlives a deleted observer until the siege unit moves, so a script +1 beside it would read +2: Cecil is taken out of
+-- the official set and Scripts/TsoDCE_Gorgon.lua gives its observer and aura +1 as one ability.
+-- PLAYER_HAS_CIVILIZATION_OR_LEADER_TRAIT is never met here (measured: Inverse is always true); PLAYER_TYPE_MATCHES reads the unit's owner.
 INSERT INTO Requirements (RequirementId, RequirementType, Inverse) VALUES
-    ('REQ_TSOD_CE_GORGON_NOT_PLATFORM_CIV', 'REQUIREMENT_PLAYER_HAS_CIVILIZATION_OR_LEADER_TRAIT', 1);
+    ('REQ_TSOD_CE_GORGON_NOT_CECIL', 'REQUIREMENT_PLAYER_TYPE_MATCHES', 1);
 
 INSERT INTO RequirementArguments (RequirementId, Name, Value) VALUES
-    ('REQ_TSOD_CE_GORGON_NOT_PLATFORM_CIV', 'TraitType', 'TRAIT_UNIT_TSOD_GORGON_PLATFORM');
+    ('REQ_TSOD_CE_GORGON_NOT_CECIL', 'CivilizationType', 'CIVILIZATION_TSOD_CECIL_EMPIRE');
 
 INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
-    ('RANGE_BONUS_REQUIREMENTS', 'REQ_TSOD_CE_GORGON_NOT_PLATFORM_CIV');
+    ('RANGE_BONUS_REQUIREMENTS', 'REQ_TSOD_CE_GORGON_NOT_CECIL');
 
 -- 6. Project 115 (#82): Dawn of the Mortal World.
 -- ABILITY_TSOD_CE_GORGON_DAWN_LINKED (already declared Inactive=1 above) grants +1 AirSlot (verified variant B from #81 Step 0).

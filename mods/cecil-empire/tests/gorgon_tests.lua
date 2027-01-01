@@ -101,7 +101,7 @@ local function MakeGameInfo(tOpts)
             { UnitAbilityType = 'ABILITY_RECEIVE_TSOD_GORGON_PLATFORM_SIEGE_BONUS' }, { UnitAbilityType = 'ABILITY_TSOD_CE_GORGON_AURA_RANGE' },
         }, 'UnitAbilityType'),
         Yields = InfoTable({ { YieldType = 'YIELD_FOOD' }, { YieldType = 'YIELD_PRODUCTION' } }, 'YieldType'),
-        CivilizationTraits = InfoTable({ { CivilizationType = 'CIVILIZATION_CECIL', TraitType = 'TRAIT_UNIT_TSOD_GORGON_PLATFORM' } }),
+        CivilizationTraits = InfoTable({ { CivilizationType = 'CIVILIZATION_TSOD_CECIL_EMPIRE', TraitType = 'TRAIT_UNIT_TSOD_GORGON_PLATFORM' } }),
         LeaderTraits = InfoTable({}),
         RequirementArguments = (not tOpts.noRequirementTable) and InfoTable(aReq) or nil,
     }
@@ -176,21 +176,23 @@ local function AddedRangeRequirements()
     local tList = {}
     for sReq in sSql:gmatch("%(%s*'RANGE_BONUS_REQUIREMENTS'%s*,%s*'([%w_]+)'%s*%)") do
         local sType, sInverse = sSql:match("%(%s*'" .. sReq .. "'%s*,%s*'(REQUIREMENT_[%w_]+)'%s*,%s*(%d)%s*%)")
-        local sTrait = sSql:match("%(%s*'" .. sReq .. "'%s*,%s*'TraitType'%s*,%s*'([%w_]+)'%s*%)")
-        assert(sType == 'REQUIREMENT_PLAYER_HAS_CIVILIZATION_OR_LEADER_TRAIT' and sTrait ~= nil, 'the stub cannot evaluate ' .. sReq)
-        tList[#tList + 1] = { trait = sTrait, inverse = sInverse == '1' }
+        local sName, sValue = sSql:match("%(%s*'" .. sReq .. "'%s*,%s*'(%w+)'%s*,%s*'([%w_]+)'%s*%)")
+        tList[#tList + 1] = { id = sReq, type = sType, inverse = sInverse == '1', name = sName, value = sValue }
     end
     tAddedRequirements = tList
     return tList
 end
 
+-- What a player requirement answers for a unit subject, as measured in game with a one-requirement range ability on a Cecil and a Brazilian gun.
+local SUBJECT_ANSWER = {
+    REQUIREMENT_PLAYER_HAS_CIVILIZATION_OR_LEADER_TRAIT = function() return false end, -- never met, even for the trait's holder
+    REQUIREMENT_PLAYER_TYPE_MATCHES = function(tReq, sCiv) return tReq.name == 'CivilizationType' and tReq.value == sCiv end,
+}
+
 local function OfficialAllows(iPlayer)
     for _, tReq in ipairs(AddedRangeRequirements()) do
-        local bHas = false
-        for row in GameInfo.CivilizationTraits() do
-            if row.TraitType == tReq.trait and row.CivilizationType == W.players[iPlayer].civ then bHas = true end
-        end
-        if bHas == tReq.inverse then return false end
+        local fAnswer = assert(SUBJECT_ANSWER[tReq.type], 'not measured in game: ' .. tostring(tReq.type) .. ' of ' .. tReq.id)
+        if fAnswer(tReq, W.players[iPlayer].civ) == tReq.inverse then return false end
     end
     return true
 end
@@ -290,7 +292,7 @@ local function NewPlayer(iID, tOpts)
     tOpts = tOpts or {}
     local P = { id = iID, human = tOpts.human == true, major = tOpts.major ~= false, props = {}, cities = {}, techs = {}, resources = {}, war = {}, met = {}, noUnits = tOpts.noUnits }
     W.players[iID] = P
-    P.civ = tOpts.cecil and 'CIVILIZATION_CECIL' or 'CIVILIZATION_OTHER'
+    P.civ = tOpts.cecil and 'CIVILIZATION_TSOD_CECIL_EMPIRE' or 'CIVILIZATION_OTHER'
     PlayerConfigurations[iID] = {
         GetCivilizationTypeName = function() return P.civ end,
         GetLeaderTypeName = function() return 'LEADER_OF_' .. P.civ end,

@@ -59,7 +59,7 @@ local RECEIVERS = {
 }
 local R_AIR, R_RANGE = 2, 4
 local OBSERVER_TAG = 'CLASS_OBSERVATION'             -- what the official range requirement looks for
-local PLATFORM_TRAIT = 'TRAIT_UNIT_TSOD_GORGON_PLATFORM' -- TsoDCE_Units.sql takes its holders out of the official range bonus
+local CECIL_CIV = 'CIVILIZATION_TSOD_CECIL_EMPIRE'   -- TsoDCE_Units.sql takes this civilization out of the official range bonus; keep both in step
 local FLEET_STR_ABILITY = { 'ABILITY_TSOD_CE_GORGON_FLEET_STR_0', 'ABILITY_TSOD_CE_GORGON_FLEET_STR_1', 'ABILITY_TSOD_CE_GORGON_FLEET_STR_2' } -- +1/+2/+4 for Air & Siege
 local ENGINEER_KINDS = { RAILROAD = 'ROUTE_RAILROAD', FORT = 'IMPROVEMENT_FORT', AIRSTRIP = 'IMPROVEMENT_AIRSTRIP' }
 
@@ -77,7 +77,6 @@ local tResByIndex = {}      -- [resource index] = { index, type, key, kind = 'ST
 local tKeysPy, tKeysLedger = {}, {}
 local tKnownProps = nil     -- property names some requirement reads; nil means every carrier is assumed to exist
 local tOwners = {}          -- [playerID] = true once the player has had a Gorgon
-local tCecil = {}           -- [playerID] = whether the player holds PLATFORM_TRAIT, filled on first use
 local tDirty = {}
 local tBuffDirty = {}       -- [playerID] = true: only the receiver abilities need a look (a unit moved or appeared)
 local tBuffTags = {}        -- [index in RECEIVERS] = set of tags the receiver ability is attached to
@@ -273,34 +272,9 @@ local function CenterPlot(pCity)
     return Map.GetPlot(pCity:GetX(), pCity:GetY())
 end
 
-local function HasPlatformTrait(iPlayer)
-    local pConfig = PlayerConfigurations[iPlayer]
-    if pConfig == nil then
-        return false
-    end
-    local sCiv, sLeader = pConfig:GetCivilizationTypeName(), pConfig:GetLeaderTypeName()
-    for tRow in GameInfo.CivilizationTraits() do
-        if tRow.TraitType == PLATFORM_TRAIT and tRow.CivilizationType == sCiv then
-            return true
-        end
-    end
-    for tRow in GameInfo.LeaderTraits() do
-        if tRow.TraitType == PLATFORM_TRAIT and tRow.LeaderType == sLeader then
-            return true
-        end
-    end
-    return false
-end
-
 local function IsCecil(iPlayer)
-    if tCecil[iPlayer] == nil then
-        local bOk, vResult = pcall(HasPlatformTrait, iPlayer)
-        if not bOk then
-            Log('traits of player ' .. tostring(iPlayer) .. ' not readable: ' .. tostring(vResult))
-        end
-        tCecil[iPlayer] = bOk and vResult == true
-    end
-    return tCecil[iPlayer]
+    local pConfig = PlayerConfigurations[iPlayer]
+    return pConfig ~= nil and pConfig:GetCivilizationTypeName() == CECIL_CIV
 end
 
 -- Players whose units can hold a receiver ability: a platform's owner, and Cecil for the observer +1 even without a platform.
