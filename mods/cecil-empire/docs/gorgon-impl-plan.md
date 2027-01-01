@@ -10,7 +10,7 @@
 - `M/src/TSODCecilEmpire.civ6proj` 手工维护，`ModVersion 4`，没有 `Scripts/` 目录；版本 4 固定在 `7d0b452`，Windows 构建、尚未上传。#81 进版本 5。
 - 盒子 `Mods/TSODCecilEmpire` 与 `mods-cooked/TSODCecilEmpire` 是版本 3（带做失败的琥珀模型），不能当上传包；测试不动它。
 - 数据（盒子缓存库 1.0.12.74）：`TECH_FLIGHT` 1250、`TECH_COMPUTERS` 1660；观测气球 `TECH_FLIGHT` 造价 240 升级为无人机；无人机 `TECH_COMPUTERS` 造价 420。`Units.AirSlots > 0` 官方只有航母（海）。奢侈品（`Frequency>0 OR SeaFrequency>0`）共 28 种。`MODIFIER_PLAYER_ADJUST_FREE_RESOURCE_IMPORT` 官方只用在战略资源上，奢侈品没有官方先例（盒子探针已通过，见 §2）。`MODIFIER_PLAYER_UNIT_GRANT_AIR_SLOTS` 存在（航母晋升在用）。
-- 引擎按标签写死：`CLASS_DRONE` 的 +5，没有修正行；`ABILITY_UNOBSTRUCTED_VIEW` 戈尔贡现在就有。攻城 +1 射程是数据：能力 `ABILITY_RECEIVE_RANGE_BONUS`（挂 `CLASS_FORWARD_OBSERVER`，即各攻城单位）的修正 `RECEIVE_RANGE_BONUS`（`MODIFIER_UNIT_ADJUST_ATTACK_RANGE`，+1），需求是相邻有己方 `CLASS_OBSERVATION` 单位；戈尔贡带该标签，所以相邻的 +1 三个模块都有。`ABILITY_OBSERVATION_STRENGTH_BONUS` 只有说明文字、没有修正。医疗回血是 `CLASS_MEDIC` 上的 `MEDIC_INCREASE_HEAL_RATE`（+20，相邻），戈尔贡不加 `CLASS_MEDIC`。
+- 引擎按标签写死：`CLASS_DRONE` 的 +5，没有修正行；`ABILITY_UNOBSTRUCTED_VIEW` 戈尔贡现在就有。攻城 +1 射程是数据：能力 `ABILITY_RECEIVE_RANGE_BONUS`（挂 `CLASS_FORWARD_OBSERVER`，即各攻城单位）的修正 `RECEIVE_RANGE_BONUS`（`MODIFIER_UNIT_ADJUST_ATTACK_RANGE`，+1），需求是相邻有己方 `CLASS_OBSERVATION` 单位；戈尔贡带该标签，所以相邻的 +1 三个模块都有。实测（#92）：观测单位被删除后这个 +1 仍保留到该攻城单位移动（过回合不消），观测单位移动离开时不保留。`ABILITY_OBSERVATION_STRENGTH_BONUS` 只有说明文字、没有修正。医疗回血是 `CLASS_MEDIC` 上的 `MEDIC_INCREASE_HEAL_RATE`（+20，相邻），戈尔贡不加 `CLASS_MEDIC`。
 - 同一 UpdateDatabase 动作内按文件名序加载，外键在全部动作之后才校验，所以账本 SQL 放单独动作（LoadOrder 110）。
 - 区域格的 `Plot:GetYield` 为 0，市中心格保留地块产出（套件卡，已实机）。UI 发出的 EXECUTE_SCRIPT 只在本地玩家自己的回合有效。Gameplay 侧没有 `BuildQueue:CanProduce`，UI 侧可用（P2 实测）。新加的 TraitModifiers 只在新局挂上，验收一律新开局。
 - 官方英译本有 "Gorgon Platform(s)"、"Project 115"、"Dawn of the Mortal World"；第 1324、1334、1375 章没有官方英文。
@@ -30,13 +30,14 @@ Step 0 已在盒子实机测完（证据与原始日志见 `M/docs/test-log.md`�
 | H6 | 不通过：Gameplay 的 `PlayerDiplomacy` 没有开放边界方法，UI 有 `HasOpenBordersFrom` | A3：UI 回传本地玩家状态，AI 要求站在对方领土内（§4 契约） |
 | H8 | 通过：Gameplay 的 `Unit:ChangeMovesRemaining`（-1 后 +1 还原）、`Plot:GetWorkerCount`、`Cities.GetPlotPurchaseCity`（己方格返回城市、无主格返回 nil）可用 | B 包直接用 |
 | H9 | 通过：Gameplay 写单位属性，UI 读回同值 | 模态窗读单位属性做预览 |
-| A1 | `ChangeAbilityCount` 去掉 `ABILITY_OBSERVATION_STRENGTH_BONUS` 后相邻攻城单位仍 +1（nearRange 3）；该能力只有说明文字，射程来自 §1 的 `RECEIVE_RANGE_BONUS` | 相邻的 +1 由原版给，三个模块都有 |
+| A1 | `ChangeAbilityCount` 去掉 `ABILITY_OBSERVATION_STRENGTH_BONUS` 后相邻攻城单位仍 +1（nearRange 3）；该能力只有说明文字，射程来自 §1 的 `RECEIVE_RANGE_BONUS` | 相邻的 +1 三个模块都有；塞西尔单位由脚本给（§4） |
 
 引擎事实（已实测，B、C、tester 要用）：
 
 - Gameplay 一侧，`pCity:GetYield`、`GetGrowth():GetFoodSurplus()` 当回合反映新写的位；UI 一侧的余粮、城市食物滞后一回合，UI 的 `Plot:GetYield` 当回合就变。
 - Gameplay `SetTech` 之后，UI 的本地玩家 `HasTech` 到下一回合才更新；`CanProduce(hash, true)` 当回合已更新。需要科技判断时用 `CanProduce` 或放在 Gameplay 侧。
 - 宜居度读数与 UI `GetResourceAmount` 当回合就变。
+- 单位出现的事件是 `Events.UnitAddedToMap` 与 `Events.UnitUpgraded`；`GameEvents.UnitAddedToMap` 订阅不报错，实测不触发（#92）。购买、生产、脚本生成走 `Events.UnitAddedToMap` 当回合生效，待实机复验。
 - 偶发：新开局回合 1 卡在 `kRecieveMessage_AIProcessing` 十分钟以上，反复切本地玩家后积压的命令才一起执行；重开一局无此现象，原因没查清。盒子上遇到就重开。
 
 实现包内测（Step 0 没测，归实现包）：
@@ -61,7 +62,7 @@ Step 0 已在盒子实机测完（证据与原始日志见 `M/docs/test-log.md`�
 
 - 底座数值：`PrereqTech TECH_FLIGHT`、造价 280、维护 2、`BaseMoves` 3、视野 5、`AirSlots=1`、`AntiAirCombat` 75；`UnitReplaces UNIT_DRONE` 保留，不加替身单位，不改 TechTree。
 - 范围：模块 1、模块 2 的光环 2 格（含 115 号工程之后）；后勤增产 1 格，115 号工程后 2 格；信号基站 2 格。
-- +1 射程：距己方 `CLASS_OBSERVATION` 单位 1 格内由原版给；模块 1、2 光环里更远的己方攻城单位由脚本开 `ABILITY_TSOD_CE_GORGON_AURA_RANGE`（`Inactive`，挂 `CLASS_FORWARD_OBSERVER`），两者不叠加。
+- +1 射程：塞西尔单位只有一个来源。原版 `RANGE_BONUS_REQUIREMENTS` 加需求 `REQ_TSOD_CE_GORGON_NOT_PLATFORM_CIV`（拥有者没有 `TRAIT_UNIT_TSOD_GORGON_PLATFORM`），塞西尔退出原版观测加成；脚本对距己方 `CLASS_OBSERVATION` 单位 1 格内、或处在模块 1、2 光环里的己方攻城单位开 `ABILITY_TSOD_CE_GORGON_AURA_RANGE`（`Inactive`，挂 `CLASS_FORWARD_OBSERVER`），场上没有平台时也维护。原因是原版加成在观测单位被删除后还留着，脚本另给 +1 会叠成 +2。其他文明保持原版；他们若拿到戈尔贡平台，脚本不给射程。伟人、晋升给的射程另算。
 - 载机：#81 只用底座 `AirSlots=1`（变体甲）。#82 加载机位用变体乙：`MODIFIER_PLAYER_UNIT_GRANT_AIR_SLOTS` 挂在 `Inactive=1` 的能力上（`ABILITY_TSOD_CE_GORGON_DAWN_LINKED` 或 #82 自建），Gorgon.lua 用 `ChangeAbilityCount` 开关。
 - 数据库 ID：`ABILITY_TSOD_CE_GORGON_MOD_COMBAT / _SUPPORT / _FARM / ABILITY_TSOD_CE_GORGON_DAWN_LINKED`（全部 `Inactive=1`，挂 `CLASS_TSOD_GORGON_PLATFORM`）；光环接收能力 `ABILITY_TSOD_CE_GORGON_AURA_*`；修正与需求 `TSOD_CE_GORGON_*`、`REQ_TSOD_CE_GORGON_*`、`REQSET_TSOD_CE_GORGON_*`。
 - 地块属性：光环 `TSOD_CE_GORGON_AURA_M1`、`_M2`（值 1，对应模块 1、模块 2 的光环；Gameplay 按格去重写入）；账本位族与位宽（值 = 各位 2^bit 之和，超出上限截断并写日志）：
@@ -133,6 +134,7 @@ Step 0 已在盒子实机测完（证据与原始日志见 `M/docs/test-log.md`�
 6. 旧存档：特性修正只在新局挂上，验收一律新开局，发布说明照版本 4 写「要开新档」。
 7. 联机：Gameplay 不用 `math.random`、不读本地玩家（UI 回传的开放边界按发令玩家记账），UI 只显示与请求；其他真人玩家的开放边界 UI 读不到；盒子测不了联机。
 8. 子模块指针：工作区里那条没提交的指针改动不是本任务的，不得暂存 `vendor/`。
+9. 观测射程：别的 mod 若把 `RECEIVE_RANGE_BONUS` 换到另一个需求集，塞西尔又会同时吃到原版与脚本两个 +1。
 
 ## 6 盒子与 Windows 的边界
 

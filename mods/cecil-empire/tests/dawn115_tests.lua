@@ -483,7 +483,7 @@ do
     dofile(SCRIPT)
     local newcomer = AddUnit(P0, 'UNIT_TSOD_GORGON_PLATFORM', 5, 5, 2)
     AddUnit(P0, 'UNIT_TSOD_GORGON_PLATFORM', 6, 5, 1)
-    Fire('GameEvents.UnitAddedToMap', 0, newcomer.id)
+    Fire('Events.UnitAddedToMap', 0, newcomer.id)
     Fire('Events.GameCoreEventPublishComplete')
     check(newcomer.abilities.ABILITY_TSOD_CE_GORGON_DAWN_LINKED == 1, 'reload: new Gorgon gets DAWN_LINKED')
     check(Bits(PlotAt(5, 5).obj, 'TSOD_CE_GORGON_FLEET_', 4) == 2, 'reload: 2 ships restore FLEET=2')

@@ -188,7 +188,7 @@ UPDATE Units SET AntiAirCombat = 75 WHERE UnitType = 'UNIT_TSOD_GORGON_PLATFORM'
 -- 2. Module abilities (Inactive, on the platform only) and aura receivers (Inactive):
 -- M1 land and M1 air (+5 strength each, no requirement: the script holds the ability on exactly the owner's units within the aura),
 -- M2 heal per turn and after action, and M2 defense (+5 strength when defending; granted by the trait below, read the plot property),
--- AURA_RANGE (+1 siege range for the plots of the M1 / M2 aura that the official one-plot observer bonus does not reach; script-switched).
+-- AURA_RANGE (+1 siege range inside the M1 / M2 aura or beside an own observation unit; script-switched, Cecil's only source of that +1).
 -- The receivers have no name or description: the module abilities and the combat preview lines carry the text, and the aircraft pages stay clean.
 -- Which units a receiver reaches is decided by its TypeTags (the way the official combat strength abilities pick their unit classes).
 INSERT INTO Types (Type, Kind) VALUES
@@ -237,7 +237,7 @@ INSERT INTO TypeTags (Type, Tag) VALUES
     ('ABILITY_TSOD_CE_GORGON_AURA_M1_AIR', 'CLASS_AIRCRAFT'),
     ('ABILITY_TSOD_CE_GORGON_AURA_M2',     'CLASS_ALL_UNITS'),
     ('ABILITY_TSOD_CE_GORGON_AURA_M2_DEFENSE', 'CLASS_ALL_COMBAT_UNITS'),
-    -- the class the official RECEIVE_RANGE_BONUS (adjacent CLASS_OBSERVATION, +1 range) is attached to, so both reach the same units
+    -- the class the official RECEIVE_RANGE_BONUS (adjacent CLASS_OBSERVATION, +1 range) is attached to, which ours stands in for
     ('ABILITY_TSOD_CE_GORGON_AURA_RANGE',  'CLASS_FORWARD_OBSERVER');
 
 -- 3. Requirements. The AURA_M2 plot property (value 1) is what the script writes around a platform in the support module.
@@ -312,6 +312,17 @@ INSERT INTO UnitAbilityModifiers (UnitAbilityType, ModifierId) VALUES
 INSERT INTO TraitModifiers (TraitType, ModifierId) VALUES
     ('TRAIT_UNIT_TSOD_GORGON_PLATFORM', 'TSOD_CE_GORGON_GRANT_AURA_M2'),
     ('TRAIT_UNIT_TSOD_GORGON_PLATFORM', 'TSOD_CE_GORGON_GRANT_AURA_M2_DEFENSE');
+
+-- The official observer +1 stays on after its observer is deleted, until the siege unit moves, so a script +1 beside it reads +2.
+-- Cecil is therefore left out of the official requirement set, and Scripts/TsoDCE_Gorgon.lua gives the observer and aura +1 as one ability.
+INSERT INTO Requirements (RequirementId, RequirementType, Inverse) VALUES
+    ('REQ_TSOD_CE_GORGON_NOT_PLATFORM_CIV', 'REQUIREMENT_PLAYER_HAS_CIVILIZATION_OR_LEADER_TRAIT', 1);
+
+INSERT INTO RequirementArguments (RequirementId, Name, Value) VALUES
+    ('REQ_TSOD_CE_GORGON_NOT_PLATFORM_CIV', 'TraitType', 'TRAIT_UNIT_TSOD_GORGON_PLATFORM');
+
+INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
+    ('RANGE_BONUS_REQUIREMENTS', 'REQ_TSOD_CE_GORGON_NOT_PLATFORM_CIV');
 
 -- 6. Project 115 (#82): Dawn of the Mortal World.
 -- ABILITY_TSOD_CE_GORGON_DAWN_LINKED (already declared Inactive=1 above) grants +1 AirSlot (verified variant B from #81 Step 0).

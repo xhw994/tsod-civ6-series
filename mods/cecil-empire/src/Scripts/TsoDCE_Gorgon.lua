@@ -13,8 +13,8 @@
 -- Module 1 receivers: a combat strength modifier reads the plot of the defender only, so the attacker's own aura plot cannot switch it.
 -- The script switches ABILITY_TSOD_CE_GORGON_AURA_M1 (land classes), ABILITY_TSOD_CE_GORGON_AURA_M1_AIR (aircraft) and the siege +5 ability on each
 -- unit of a platform owner inside a module 1 aura and off outside it; the unit property TSOD_CE_GORGON_M1_BUFF (1 on, 0 off) records the state.
--- Siege +1 range: the engine already gives it within one plot of an own observation unit, so ABILITY_TSOD_CE_GORGON_AURA_RANGE is held only on
--- siege units inside a module 1 or 2 aura and farther than that (unit property TSOD_CE_GORGON_RANGE_BUFF). Which units a receiver reaches comes from its TypeTags.
+-- Siege +1 range: TsoDCE_Units.sql switches the official observer bonus off for Cecil, so ABILITY_TSOD_CE_GORGON_AURA_RANGE is held on each Cecil siege
+-- unit inside a module 1 or 2 aura or within one plot of an own observation unit (unit property TSOD_CE_GORGON_RANGE_BUFF). TypeTags pick the receivers.
 -- Aircraft inside a module 1 aura that are damaged also regain 10 damage at the start of their owner's turn.
 
 local UNIT_TYPE = 'UNIT_TSOD_GORGON_PLATFORM'
@@ -23,7 +23,7 @@ local KEY = 'TSOD_CE_GORGON_'
 -- ---------------------------------------------------------------- constants (one place)
 local AURA_RADIUS = 2                        -- combat and support module auras, with or without Project 115
 local FARM_RADIUS = { [0] = 1, [1] = 2 }     -- logistics reach by DAWN (0 default, 1 after Project 115)
-local OBSERVER_REACH = 1                     -- the official observer bonus: siege +1 range this close to an own observation unit
+local OBSERVER_REACH = 1                     -- siege +1 range this close to an own observation unit, as the official bonus it replaces
 local FARM_PERCENT = { [0] = 75, [1] = 100 } -- share of an unworked plot's yield credited to its city, by DAWN
 local WORKED_PERCENT = 50                    -- bonus on a worked plot, percent of the snapshot base
 local COOLDOWN_TURNS = 3                     -- switch cooldown outside own land
@@ -59,6 +59,7 @@ local RECEIVERS = {
 }
 local R_AIR, R_RANGE = 2, 4
 local OBSERVER_TAG = 'CLASS_OBSERVATION'             -- what the official range requirement looks for
+local PLATFORM_TRAIT = 'TRAIT_UNIT_TSOD_GORGON_PLATFORM' -- TsoDCE_Units.sql takes its holders out of the official range bonus
 local FLEET_STR_ABILITY = { 'ABILITY_TSOD_CE_GORGON_FLEET_STR_0', 'ABILITY_TSOD_CE_GORGON_FLEET_STR_1', 'ABILITY_TSOD_CE_GORGON_FLEET_STR_2' } -- +1/+2/+4 for Air & Siege
 local ENGINEER_KINDS = { RAILROAD = 'ROUTE_RAILROAD', FORT = 'IMPROVEMENT_FORT', AIRSTRIP = 'IMPROVEMENT_AIRSTRIP' }
 
@@ -76,6 +77,7 @@ local tResByIndex = {}      -- [resource index] = { index, type, key, kind = 'ST
 local tKeysPy, tKeysLedger = {}, {}
 local tKnownProps = nil     -- property names some requirement reads; nil means every carrier is assumed to exist
 local tOwners = {}          -- [playerID] = true once the player has had a Gorgon
+local tCecil = {}           -- [playerID] = whether the player holds PLATFORM_TRAIT, filled on first use
 local tDirty = {}
 local tBuffDirty = {}       -- [playerID] = true: only the receiver abilities need a look (a unit moved or appeared)
 local tBuffTags = {}        -- [index in RECEIVERS] = set of tags the receiver ability is attached to
@@ -269,6 +271,41 @@ end
 
 local function CenterPlot(pCity)
     return Map.GetPlot(pCity:GetX(), pCity:GetY())
+end
+
+local function HasPlatformTrait(iPlayer)
+    local pConfig = PlayerConfigurations[iPlayer]
+    if pConfig == nil then
+        return false
+    end
+    local sCiv, sLeader = pConfig:GetCivilizationTypeName(), pConfig:GetLeaderTypeName()
+    for tRow in GameInfo.CivilizationTraits() do
+        if tRow.TraitType == PLATFORM_TRAIT and tRow.CivilizationType == sCiv then
+            return true
+        end
+    end
+    for tRow in GameInfo.LeaderTraits() do
+        if tRow.TraitType == PLATFORM_TRAIT and tRow.LeaderType == sLeader then
+            return true
+        end
+    end
+    return false
+end
+
+local function IsCecil(iPlayer)
+    if tCecil[iPlayer] == nil then
+        local bOk, vResult = pcall(HasPlatformTrait, iPlayer)
+        if not bOk then
+            Log('traits of player ' .. tostring(iPlayer) .. ' not readable: ' .. tostring(vResult))
+        end
+        tCecil[iPlayer] = bOk and vResult == true
+    end
+    return tCecil[iPlayer]
+end
+
+-- Players whose units can hold a receiver ability: a platform's owner, and Cecil for the observer +1 even without a platform.
+local function HasReceivers(iPlayer)
+    return tOwners[iPlayer] == true or IsCecil(iPlayer)
 end
 
 -- ---------------------------------------------------------------- carriers (which property bits the database reads)
@@ -1134,7 +1171,7 @@ local function BuffKinds(pUnit)
     return tKinds
 end
 
--- Plots where the engine already gives siege units +1 range; the range receiver stays off there, so the two never add up.
+-- Plots within reach of an own observation unit: a Cecil siege unit there gets the range receiver, with or without a platform.
 local function ObservedSet(pUnits)
     local tSet = {}
     for _, pUnit in pUnits:Members() do
@@ -1221,7 +1258,8 @@ local function SyncBuffs(pPlayer, iPlayer, tCombat, tSupport)
     if pUnits == nil then
         return 0, 0, 0
     end
-    local tObserved = (next(tCombat) ~= nil or next(tSupport) ~= nil) and ObservedSet(pUnits) or {}
+    local bCecil = IsCecil(iPlayer)
+    local tObserved = bCecil and ObservedSet(pUnits) or {}
     local iOn, iRanged, iChanged = 0, 0, 0
     for _, pUnit in pUnits:Members() do
         local tKinds = BuffKinds(pUnit)
@@ -1234,7 +1272,8 @@ local function SyncBuffs(pPlayer, iPlayer, tCombat, tSupport)
             local pPlot = PlotOf(pUnit)
             local iIndex = pPlot ~= nil and pPlot:GetIndex() or nil
             local bCombat = iIndex ~= nil and tCombat[iIndex] ~= nil
-            local bRange = iIndex ~= nil and (bCombat or tSupport[iIndex] ~= nil) and not tObserved[iIndex]
+            -- other owners keep the official bonus, which can outlive its observer, so the script gives them no range of its own
+            local bRange = bCecil and iIndex ~= nil and (bCombat or tSupport[iIndex] ~= nil or tObserved[iIndex] == true)
             local bOk, bChanged = pcall(function()
                 local bAny = false
                 for iKind, sAbility in ipairs(RECEIVERS) do
@@ -1373,10 +1412,10 @@ Reconcile = function(iPlayer)
     return vResult
 end
 
--- A unit moved or appeared: only the receiver abilities can have changed.
+-- A unit moved, appeared or was lost: only the receiver abilities can have changed.
 local function SyncBuffsOnly(iPlayer)
     local pPlayer = Players[iPlayer]
-    if pPlayer == nil or not tOwners[iPlayer] then
+    if pPlayer == nil or not HasReceivers(iPlayer) then
         return
     end
     if bBusy then
@@ -1406,8 +1445,9 @@ local function Flush()
     tDirty, tBuffDirty = {}, {}
     bAnyDirty = false
     for iPlayer in pairs(tPending) do
-        Reconcile(iPlayer)
-        tBuffPending[iPlayer] = nil
+        if Reconcile(iPlayer) ~= nil then
+            tBuffPending[iPlayer] = nil
+        end
     end
     for iPlayer in pairs(tBuffPending) do
         SyncBuffsOnly(iPlayer)
@@ -1424,6 +1464,9 @@ local function ScanOwners()
         local pPlayer = Players[iPlayer]
         if pPlayer ~= nil and (#ListGorgons(pPlayer) > 0 or (pPlayer:GetProperty(K_MARKS) or '') ~= '' or IsDawn(pPlayer)) then
             tOwners[iPlayer] = true
+        end
+        if pPlayer ~= nil and IsCecil(iPlayer) then
+            MarkBuffDirty(iPlayer)
         end
     end
 end
@@ -1444,6 +1487,8 @@ local function OnPlayerTurnStarted(iPlayer)
         if not bOk then
             Log('aircraft heal failed for player ' .. iPlayer .. ': ' .. tostring(sErr))
         end
+    else
+        SyncBuffsOnly(iPlayer)
     end
     Flush()
 end
@@ -1506,17 +1551,18 @@ local function OnBordersRequest(iPlayer, tParams)
     end
 end
 
-local function OnGorgonAdded(iPlayer, iUnit)
+-- A unit appeared (bought, trained, granted by a script) or was upgraded; the first platform starts counting here.
+local function OnUnitAdded(iPlayer, iUnit)
     if FindGorgon(iPlayer, iUnit) ~= nil then
         tOwners[iPlayer] = true
         MarkDirty(iPlayer)
-    elseif tOwners[iPlayer] then
+    elseif HasReceivers(iPlayer) then
         MarkBuffDirty(iPlayer)
     end
 end
 
 local function OnUnitMoved(iPlayer, iUnit)
-    if not tOwners[iPlayer] then
+    if not HasReceivers(iPlayer) then
         return
     end
     if FindGorgon(iPlayer, iUnit) ~= nil then
@@ -1529,6 +1575,8 @@ end
 local function OnUnitGone(iPlayer)
     if tOwners[iPlayer] then
         MarkDirty(iPlayer)
+    elseif IsCecil(iPlayer) then
+        MarkBuffDirty(iPlayer)
     end
 end
 
@@ -1636,10 +1684,11 @@ local function Initialize()
 
     Register('game', 'PlayerTurnStarted', OnPlayerTurnStarted)
     Register('game', 'PlayerTurnStartComplete', OnPlayerTurnStartComplete)
-    Register('game', 'UnitAddedToMap', OnGorgonAdded)
     Register('game', 'TsoDCE_GorgonSwitch', OnSwitchRequest)
     Register('game', 'TsoDCE_GorgonEngineer', OnEngineerRequest)
     Register('game', 'TsoDCE_GorgonBorders', OnBordersRequest)
+    Register('events', 'UnitAddedToMap', OnUnitAdded)       -- Events only: GameEvents.UnitAddedToMap never fired in game, with no error
+    Register('events', 'UnitUpgraded', OnUnitAdded)
     Register('events', 'UnitMoveComplete', OnUnitMoved)
     Register('events', 'UnitTeleported', OnUnitMoved)
     Register('events', 'UnitRemovedFromMap', OnUnitGone)
