@@ -707,3 +707,23 @@ INSERT OR REPLACE INTO Units_Presentation (UnitType, UIFlagOffset) VALUES ('UNIT
 没测：Windows 重烘后的真模型、`pack_v3.py --hover` 生成的浮动动画、真正入库的飞机、界面类模组下的旗标、阵亡动画（坠落幅度没跟着加大，按数值会停在半空；此前记录支援单位阵亡时动画不可见）。
 
 测完已关游戏，Mods、用户设置和存档目录复原。
+
+### 戈尔贡攻城射程修复复验（issue #92，`f3aa7c2`）· 2027-01-01（Linux 盒子，Steam 离线）
+
+包：v3 烘焙包，盖上 `f3aa7c2` 的脚本、SQL、文本，补 4 张底色贴图。新开局，塞西尔。A1 不通过，按约定停下，后面的项没测。
+
+启动：`Database.log` Gameplay 外键校验通过，没有指向本 mod 的错误；`Lua.log` 有 `module initialized`，没有 failed / traits of player。库里 `RANGE_BONUS_REQUIREMENTS`（`TEST_ALL`）两条需求都在，`REQ_TSOD_CE_GORGON_NOT_PLATFORM_CIV` 为 `Inverse`、参数 `TRAIT_UNIT_TSOD_GORGON_PLATFORM`；`Units_Presentation` 戈尔贡 `UIFlagOffset=25`。
+
+**A1 不通过：退出原版观测加成的需求没有生效，射程仍可叠成 +2。** 场上没有戈尔贡，火炮用投石车（基础射程 2，无晋升，脚本生成），靶子是 3、4 格处的蛮族单位。
+
+| 步骤 | 火炮射程 | 3 格 / 4 格可攻击 | `RANGE_BUFF` | 脚本射程能力计数 |
+|---|---|---|---|---|
+| 无观测单位 | 2 | 否 / 否 | 无 | 0 |
+| 旁边放观测气球 | 4 | 是 / 是 | 1 | 1 |
+| 玩家命令删除气球 | 3 | 是 / 否 | 0 | 0 |
+
+火炮身上仍有 `ABILITY_RECEIVE_RANGE_BONUS`。气球在时是原版 +1 加脚本 +1；删除后脚本撤掉自己的，原版那份照旧残留。需求行已进库但没有挡住原版修正，原因没查。复现做了两遍（两门新生成的火炮，气球在时都是 4，删除后都是 3）。
+
+没测：A2–A7、B（第一座平台当回合生效）、C 的默认镜头截图、D（停驻飞机）。
+
+测完已关游戏，Mod、`UserOptions.txt`、`Mods.sqlite` 复原，本轮自动存档已删，用户目录哈希核对通过。
