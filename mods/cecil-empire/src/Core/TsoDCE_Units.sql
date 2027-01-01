@@ -35,6 +35,12 @@ INSERT INTO
 VALUES
     ('UNIT_TSOD_GORGON_PLATFORM', 'UNIT_DRONE');
 
+-- Lifts the unit flag off the raised hull, which it otherwise covers at the default camera.
+INSERT INTO
+    Units_Presentation (UnitType, UIFlagOffset)
+VALUES
+    ('UNIT_TSOD_GORGON_PLATFORM', 25);
+
 INSERT INTO
     Units (
         UnitType,
