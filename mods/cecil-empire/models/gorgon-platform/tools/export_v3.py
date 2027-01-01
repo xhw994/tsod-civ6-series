@@ -16,7 +16,8 @@ import spec  # noqa: E402
 
 OUT = spec.ROOT / "game-v3" / "civ6"
 MESHES = {"base": "Gorgon_Base", "support": "Gorgon_Support", "combat": "Gorgon_Combat", "cargo": "Gorgon_Cargo"}
-LENGTH, LOWEST = 245.0, 45.0                    # host units: hull length along the heading, ground clearance of the keel tip
+LENGTH = 245.0                                  # host units: hull length along the heading
+LOWEST = 245.0                                  # ground clearance of the keel tip: hull at the height of the official drone, clear of neighbours
 HULL_LENGTH = 0.840
 TINT_RADIUS = 0.336                             # the deck inside the rim keeps its own steel colour
 

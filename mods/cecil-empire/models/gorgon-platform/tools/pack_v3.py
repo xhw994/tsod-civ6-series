@@ -2,11 +2,13 @@
 
 The platform asset carries one attachment point per module. Units.artdef shows each point for its module ability, the way
 UNIT_GIANT_DEATH_ROBOT and UNIT_LAHORE_NIHANG do. The death clip of the earlier model moves the same bone and is reused.
-Run: python -X utf8 tools/pack_v3.py [--cook] [--install <mod src folder>]
+--hover adds a slow bob to the idle and move slots; platform and modules share the clip and stay together.
+Run: python -X utf8 tools/pack_v3.py [--hover] [--cook] [--install <mod src folder>]
 """
 import argparse
 import json
 import math
+import re
 import shutil
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -29,6 +31,10 @@ PARTS = {                                       # asset: (mesh and material, bak
     "TSOD_GorgonSupport": ("Gorgon_Support", "support"),
     "TSOD_GorgonCargo": ("Gorgon_Cargo", "cargo"),
 }
+HOVER = "TSOD_GorgonPlatform_Hover"
+HOVER_TIME = 4.6666667                          # length of GDR_Death, the clip it is written into
+HOVER_SLOTS = ("IDLE_A", "IDLE_B", "IDLE_C", "IDLE_D", "IDLE_COMBAT_A", "IDLE_COMBAT_B", "IDLE_COMBAT_C", "IDLE_COMBAT_D",
+               "RUN_A", "RUN_COMBAT", "RUN_STOP", "RUN_COMBAT_STOP", "FORWARD_A")
 POINTS = ("TSOD_GORGON_COMBAT", "TSOD_GORGON_SUPPORT", "TSOD_GORGON_CARGO")
 PAINT = ((0.55, 0.42), (0.50, 0.40))            # metallic, roughness of Steel and SteelLight in build_v3_base.PALETTE
 MAPS = (                                        # baked map, game map, invert, class, format, filter, gamma, size
@@ -112,8 +118,25 @@ def attachment_points():
     return f"      <m_attachmentPoints>\n        <m_Points>{points}\n        </m_Points>\n      </m_attachmentPoints>\n"
 
 
-def asset_xml(asset, mesh):
+def hover_clip(tool):
+    """One closed loop on the same bone as the death clip: 10 host units up and down, about one degree of sway."""
+    rest, keys = kit.qnorm((0.5, 0.5, 0.5, -0.5)), []
+    for i in range(141):
+        w = math.tau * i / 140
+        q = kit.qmul(kit.euler_to_quat(math.radians(1.0) * math.sin(w + 1.0), math.radians(0.8) * math.sin(w + 2.4), 0.0), rest)
+        keys.append(" ".join(f"{v:.7f}" for v in (HOVER_TIME * i / 140, 0.0, 0.0, 10.0 * math.sin(w), *q)))
+    txt, out = GEO / "hover-keys.txt", PANTRY / "Animations" / f"{HOVER}.fgx"
+    txt.write_text("\n".join(keys) + "\n", encoding="utf-8")
+    source = kit.paths.civ6_sdk_assets() / "Civ6" / "DLC" / "Expansion2" / "pantry" / "Animations" / "GDR_Death.fgx"
+    print(kit.run_cmd([tool, "death", source, txt, out, HOVER]))
+    (PANTRY / "Animations" / f"{HOVER}.anm").write_text(kit.make_anm_xml(HOVER), encoding="utf-8")
+
+
+def asset_xml(asset, mesh, hover=False):
     xml = kit.make_ast_xml(asset, CLIP, [(mesh, mesh)])
+    for slot in HOVER_SLOTS if hover else ():
+        xml, n = re.subn(rf'(<m_SlotName text="{slot}" />\s*<m_AnimationName text=")[^"]*', rf"\g<1>{HOVER}", xml)
+        assert n == 1, slot
     if asset == XLP:
         mark = "    </m_behaviorDataSets>\n"
         assert xml.count(mark) == 1
@@ -143,6 +166,7 @@ def cook():
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--hover", action="store_true")
     ap.add_argument("--cook", action="store_true")
     ap.add_argument("--install", type=Path)
     args = ap.parse_args()
@@ -154,9 +178,11 @@ def main():
         skeleton, meshes = build_fgx(tool, asset, mesh)
         shutil.copy2(GEO / f"{asset}.fgx", PANTRY / "Geometries")
         (PANTRY / "Geometries" / f"{asset}.geo").write_text(kit.make_geo_xml(asset, meshes, skeleton), encoding="utf-8")
-        (PANTRY / "Assets" / f"{asset}.ast").write_text(asset_xml(asset, mesh), encoding="utf-8")
+        (PANTRY / "Assets" / f"{asset}.ast").write_text(asset_xml(asset, mesh, args.hover), encoding="utf-8")
         textures(mesh, part)
     shutil.copy2(kit.DEATH_DIR / f"{CLIP}.fgx", PANTRY / "Animations")
+    if args.hover:
+        hover_clip(tool)
     (PANTRY / "Animations" / f"{CLIP}.anm").write_text(kit.make_anm_xml(CLIP), encoding="utf-8")
     (PANTRY / "XLPs" / f"{XLP}.xlp").write_text(kit.make_xlp_xml(list(PARTS), PKG), encoding="utf-8")
     print("PANTRY", sum(f.stat().st_size for f in PANTRY.rglob("*") if f.is_file()) >> 20, "MB")
