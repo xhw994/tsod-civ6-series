@@ -656,3 +656,54 @@ F2（载入画面不再多一个高文）已于 11-27 实机通过。
 没测：在岗地块 +50% 的距离对照、停驻在平台上的飞机（用空地上的飞机测的）、大国开放边界下的基站、真实完成 115 号工程、存读档、AI。
 
 测完已关游戏，Mods 与用户设置复原，本轮自动存档已删。
+
+### 戈尔贡抬高、缺贴图与模块挂件方案实机（issue #92）· 2027-01-01（Linux 盒子，Steam 离线）
+
+包：v3 烘焙包，补上缺的 4 张底色贴图。盒子不能烘焙：抬高用替身动画演示（把装着的 `SHARED_DATA/ANIMATION_GDR_*` 换成同大小、只移动 `GDR_Root` 的片段），模型文件没动。
+
+**贴图花屏：** 原因是 v3 包缺 4 张 `*_DiffuseTint`，Windows、MacOS 两个目录和 modinfo 里都没有。放进 `Platforms/Windows/BLPs/SHARED_DATA/` 后平台和三种上层都正常。下次烘焙要确认这 4 个文件进了两个平台目录和 modinfo。
+
+**爆面：** 补贴图后，用原 `Units.artdef` 在真单位上依次切到模块 1、2、3，没有复现。触发原因没有单独查证。
+
+**抬高：**
+
+| 做法 | 结果 |
+|---|---|
+| `UnitMovementTypes` 的 `FlyingHeight`（机器人、无人机的移动类型各改成 15，以及官方 `Biplane` 的 32） | 平台仍在地面 |
+| 纯 artdef：隐形官方部件加多级 `V:` 子变体 | 能抬起来，但 `AttachmentVisibility` 只认直接挂在 Root 资产点位上的普通部件，三种上层会同时出现。不能用 |
+| 几何本身抬高 | 采用。`export_v3.py` 的 `LOWEST` 45 → 245，即抬 20 模型单位、15 世界单位，机身中线约 28，和官方无人机持平 |
+
+替身动画按 0、10、15、20、25 五档标定过，高度与数值成正比。下面是抬 20 模型单位、轻微浮动时的结果：
+
+| 验收 | 结果 |
+|---|---|
+| 相邻格单位 | 人和旗标都看得清；西北格最近的一名士兵与盘沿略有重叠 |
+| 同格单位 | 引擎同一格只显示最后选中的那个，平台和步兵不会同时出现；官方无人机也一样 |
+| 选中圈、血条 | 不被挡 |
+| 旗标 | 不被挡，反过来会挡住平台：近景盖住上层，默认镜头几乎盖住整座平台。见下条 |
+| 移动 | 平台和上层一起滑行，不脱节 |
+| 切换模块 | 当场生效，上层贴着甲板 |
+| 同格轰炸机被选中 | 飞机停在地面格子中央，平台不显示；改选平台后飞机不显示。飞机是脚本放的，机位计数仍是 0/1，没有真正入库 |
+
+Windows 要做的（`LOWEST` 和 `--hover` 已提交）：
+
+1. 在 `models/gorgon-platform` 下跑 `blender -b --factory-startup --python-exit-code 1 --python tools/export_v3.py`。输出里 `Gorgon_Base` 的 `height` 最低值应是 245。
+2. 跑 `python -X utf8 tools/pack_v3.py --hover --cook --install ../../src`。`--hover` 给待机和移动加约 1 模型单位的上下浮动；出错就去掉它再跑，平台照样在高处，只是不浮动。
+3. 正常构建部署，确认 `Platforms/Windows` 和 `Platforms/MacOS` 的 `BLPs/SHARED_DATA` 都有 `TEXTURE_DiffuseTint_Gorgon_{Base,Combat,Support,Cargo}_BaseColor_Gorgon_{同名}_TintMask`，modinfo 也列了它们。
+
+**旗标要一起抬（还没改）：** 官方 `Units_Presentation.UIFlagOffset` 只在镜头拉近时加高旗标，机器人用 20。在界面里给戈尔贡试了 15、25、30、40：25 时近景、中景露出整座平台，默认镜头露出大半；拉到最远时仍被旗标盖住。建议在 `TsoDCE_Units.sql` 加：
+
+```sql
+INSERT OR REPLACE INTO Units_Presentation (UnitType, UIFlagOffset) VALUES ('UNIT_TSOD_GORGON_PLATFORM', 25);
+```
+
+**用官方部件拼上层（纯文本）：** `units/units` 里的部件可以直接挂，不用烘焙。`Drone_A`、`AntiAir`、`ObservationBalloon`、`SupplyConvoy_A`、`HelicopterA` 试过能显示；无人机、气球、直升机自带待机动画。规则：
+
+- 普通部件直接挂平台的点位，能跟着模块切换（用本模组的上层测的，没用官方部件测切换）；但三个点位都在原点，部件自己的 `Scale` 只管大小，位置改不了。
+- 要挪位置得套 `V:`，就失去切换。所以选定的方案要么在 `pack_v3.py` 里给平台加带偏移的点位，要么把部件做进上层模型，都要在 Windows 重烘。
+- `V:` 嵌套时，偏移是各级点位相加，只有最末一级会乘自己的缩放（前面各级缩放取 0.5、1、2 时结果相同）；部件大小 = 主缩放 × 末级缩放 × 部件 `Scale`。
+- `GDR_Shield` 会放出橙色六边形力场，不能当支架。
+
+没测：Windows 重烘后的真模型、`pack_v3.py --hover` 生成的浮动动画、真正入库的飞机、界面类模组下的旗标、阵亡动画（坠落幅度没跟着加大，按数值会停在半空；此前记录支援单位阵亡时动画不可见）。
+
+测完已关游戏，Mods、用户设置和存档目录复原。
