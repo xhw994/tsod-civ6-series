@@ -645,12 +645,17 @@ check(Controls.EngReason.text == 'LOC_TSOD_CE_GORGON_REASON_NOT_SUPPORT', 'engin
 uG = LoadWithGorgon()
 Click(Controls.TsoDCE_GorgonButton)
 check(Controls.DawnBar.hidden, 'bar: hidden by default')
+check(Controls.Card3Desc.text == 'LOC_ABILITY_TSOD_CE_GORGON_MOD_FARM_DESC', 'dawn: module 3 card shows base description before Project 115')
 Players[0].props[P .. 'ACTIVE_COUNT'] = 5
 Fire('GameCoreEventPublishComplete')
 check(Controls.DawnBar.hidden, 'bar: a fleet count alone does not show it')
+check(Controls.Card3Desc.text == 'LOC_ABILITY_TSOD_CE_GORGON_MOD_FARM_DESC', 'dawn: a fleet count alone does not switch module 3 description')
 Players[0].props[P .. 'DAWN'] = 1
 Fire('GameCoreEventPublishComplete')
 check(Controls.DawnBar.hidden == false and Controls.DawnBarText.text == 'LOC_TSOD_CE_GORGON_DAWN_STATUS(5,12,25,2)', 'bar: shown with linked count, space race % and combat strength once DAWN is 1')
+check(Controls.Card3Desc.text == 'LOC_ABILITY_TSOD_CE_GORGON_MOD_FARM_DAWN_DESCRIPTION', 'dawn: module 3 card switches to DAWN description once DAWN is 1')
+check(Controls.Card1Desc.text == 'LOC_ABILITY_TSOD_CE_GORGON_MOD_COMBAT_DESC' and Controls.Card2Desc.text == 'LOC_ABILITY_TSOD_CE_GORGON_MOD_SUPPORT_DESC',
+    'dawn: module 1 and module 2 descriptions stay unchanged once DAWN is 1')
 check(Controls.DawnFleetList.hidden, 'bar: fleet list hidden when empty')
 Players[0].props[P .. 'ACTIVE_COUNT'] = 12
 Players[0].props[P .. 'FLEET_LIST'] = 'M1(10,12) M3(14,18)'
@@ -663,6 +668,7 @@ check(Controls.DawnBarText.text == 'LOC_TSOD_CE_GORGON_DAWN_STATUS(12,12,60,6)',
 Players[0].props[P .. 'DAWN'] = 0
 Fire('GameCoreEventPublishComplete')
 check(Controls.DawnBar.hidden, 'bar: hidden again when DAWN is not 1')
+check(Controls.Card3Desc.text == 'LOC_ABILITY_TSOD_CE_GORGON_MOD_FARM_DESC', 'dawn: module 3 card reverts to base description when DAWN is not 1')
 
 -- Open borders -------------------------------------------------------------------------
 Setup()

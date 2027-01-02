@@ -22,7 +22,7 @@ local DEFAULT_MODULE = 1
 local MODULES = {
     { Ability = 'ABILITY_TSOD_CE_GORGON_MOD_COMBAT' },
     { Ability = 'ABILITY_TSOD_CE_GORGON_MOD_SUPPORT' },
-    { Ability = 'ABILITY_TSOD_CE_GORGON_MOD_FARM' },
+    { Ability = 'ABILITY_TSOD_CE_GORGON_MOD_FARM', DawnDesc = 'LOC_ABILITY_TSOD_CE_GORGON_MOD_FARM_DAWN_DESCRIPTION' },
 }
 local ENGINEERING_MODULE = 2
 -- Kind is what TsoDCE_GorgonEngineer takes; the button text is the official name of the route or improvement.
@@ -291,14 +291,21 @@ local function AbilityText(sAbility, sColumn)
     return Locale.Lookup(sTag)
 end
 
+local function IsDawn()
+    local _, pPlayer = LocalPlayer()
+    return pPlayer ~= nil and Num(pPlayer:GetProperty(PROP .. 'DAWN')) == 1, pPlayer
+end
+
 local function RefreshCards(pUnit, iCurrent, tPreview)
+    local bDawn = IsDawn()
     local sBlock = RefitBlock(pUnit)
     for iModule, tModule in ipairs(MODULES) do
         local sCard = 'Card' .. iModule
         local bCurrent = iModule == iCurrent
         local pSwitch = Controls[sCard .. 'Switch']
+        local sDesc = (bDawn and tModule.DawnDesc ~= nil) and Locale.Lookup(tModule.DawnDesc) or AbilityText(tModule.Ability, 'Description')
         Controls[sCard .. 'Name']:SetText(AbilityText(tModule.Ability, 'Name'))
-        Controls[sCard .. 'Desc']:SetText(AbilityText(tModule.Ability, 'Description'))
+        Controls[sCard .. 'Desc']:SetText(sDesc)
         Controls[sCard .. 'Preview']:SetText(PreviewLines(iModule, tPreview))
         Controls[sCard .. 'Highlight']:SetHide(not bCurrent)
         pSwitch:SetText(Locale.Lookup(bCurrent and 'LOC_TSOD_CE_GORGON_MODULE_CURRENT' or 'LOC_TSOD_CE_GORGON_MODULE_SELECT'))
@@ -351,8 +358,7 @@ local function RefreshEngineering(iCurrent, tPreview)
 end
 
 local function RefreshDawnBar()
-    local _, pPlayer = LocalPlayer()
-    local bDawn = pPlayer ~= nil and Num(pPlayer:GetProperty(PROP .. 'DAWN')) == 1
+    local bDawn, pPlayer = IsDawn()
     Controls.DawnBar:SetHide(not bDawn)
     if bDawn then
         local iActive = Num(pPlayer:GetProperty(PROP .. 'ACTIVE_COUNT'))

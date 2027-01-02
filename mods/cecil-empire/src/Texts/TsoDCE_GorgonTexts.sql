@@ -22,6 +22,11 @@ VALUES
         '1个单元格内：[NEWLINE]有市民工作的己方改良地块产出+50%。[NEWLINE]无人工作的己方改良地块，75%产出计入所属城市。[NEWLINE]空运无主、敌方或己方未改良地块上的战略和奢侈品资源（奢侈品不可交易）；已拥有的奢侈品改为每回合+6 [ICON_Gold] 金币。'
     ),
     (
+        'LOC_ABILITY_TSOD_CE_GORGON_MOD_FARM_DAWN_DESCRIPTION',
+        'zh_Hans_CN',
+        '2个单元格内：[NEWLINE]有市民工作的己方改良地块产出+50%。[NEWLINE]无人工作的己方改良地块，100%产出计入所属城市。[NEWLINE]空运无主、敌方或己方未改良地块上的战略和奢侈品资源（奢侈品不可交易）；已拥有的奢侈品改为每回合+6 [ICON_Gold] 金币。'
+    ),
+    (
         'LOC_TSOD_CE_GORGON_AURA_M1_MODIFIER',
         'zh_Hans_CN',
         '来自作战火控型戈尔贡平台的+{1_Amount} [ICON_Strength] 战斗力'
@@ -139,6 +144,10 @@ VALUES
     (
         'LOC_ABILITY_TSOD_CE_GORGON_MOD_FARM_DESCRIPTION',
         'Within 1 tile:[NEWLINE]Own worked improved tiles get +50% yields.[NEWLINE]Own unworked improved tiles give 75% of their yields to their city.[NEWLINE]Airlifts strategic and luxury resources (luxuries non-tradable) from unowned, enemy or own unimproved tiles; a luxury already owned gives +6 [ICON_Gold] Gold per turn instead.'
+    ),
+    (
+        'LOC_ABILITY_TSOD_CE_GORGON_MOD_FARM_DAWN_DESCRIPTION',
+        'Within 2 tiles:[NEWLINE]Own worked improved tiles get +50% yields.[NEWLINE]Own unworked improved tiles give 100% of their yields to their city.[NEWLINE]Airlifts strategic and luxury resources (luxuries non-tradable) from unowned, enemy or own unimproved tiles; a luxury already owned gives +6 [ICON_Gold] Gold per turn instead.'
     ),
     (
         'LOC_TSOD_CE_GORGON_AURA_M1_MODIFIER',
