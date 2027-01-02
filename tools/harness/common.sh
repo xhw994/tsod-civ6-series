@@ -78,7 +78,8 @@ AUTOPLAY_POLL=${AUTOPLAY_POLL:-10}
 ERR_REGEX=${ERR_REGEX:-'(runtime error|attempt to|error:|\[ERROR\]).*(TSOD|TsoD)|(TSOD|TsoD).*(runtime error|attempt to|failed)'}
 
 LOGSTART=${LOGSTART:-0}
-TMP=${TMP:-$(mktemp -d)}
+# Never reuse an inherited TMP (Git Bash sets it): it is removed on exit.
+TMP=$(mktemp -d)
 if [ -z "${HARNESS_NO_TMP_TRAP:-}" ]; then
     trap 'rm -rf "$TMP"' EXIT
 fi
