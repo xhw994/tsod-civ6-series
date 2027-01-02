@@ -42,6 +42,7 @@ local AI_SWITCH_MARGIN = 2                   -- an AI platform switches only whe
 local AI_FRIEND, AI_STATION, AI_PY, AI_CC, AI_RES = 3, 6, 2, 2, 3
 
 local YIELDS = { 'FOOD', 'PRODUCTION', 'GOLD', 'SCIENCE', 'CULTURE', 'FAITH' }
+local YIELD_SET = { FOOD = true, PRODUCTION = true, GOLD = true, SCIENCE = true, CULTURE = true, FAITH = true }
 local BITS = { PY = 4, CC = 7, STRAT = 4, GOLD = 8, FAVOR = 7, FLEET = 4 }
 
 local MODULE_ABILITY = {
@@ -74,6 +75,9 @@ local Gorgon = {}
 local iGorgonType = nil
 local iDawnProject = nil
 local tResByIndex = {}      -- [resource index] = { index, type, key, kind = 'STRAT' | 'LUX', tech }
+local tImpBase = {}         -- [ImprovementType] = { [yield] = YieldChange } (key presence marks a base row, even 0)
+local tImpBonus = {}        -- [ImprovementType] = { { yield, amount, tech, civic, valid }, ... }
+local tImpAdj = {}          -- [ImprovementType] = { { yield, amount, tiles, tech, civic, ... }, ... }
 local tKeysPy, tKeysLedger = {}, {}
 local tKnownProps = nil     -- property names some requirement reads; nil means every carrier is assumed to exist
 local tOwners = {}          -- [playerID] = true once the player has had a Gorgon
@@ -307,6 +311,121 @@ local function HasCarrier(sKey)
     return tKnownProps == nil or tKnownProps[sKey] == true
 end
 
+local function YieldKeyOf(sYieldType)
+    if type(sYieldType) ~= 'string' then
+        return nil
+    end
+    local sKey = sYieldType:gsub('^YIELD_', '')
+    return YIELD_SET[sKey] and sKey or nil
+end
+
+local function LookupIndex(sTable, sType)
+    if sType == nil or sType == '' then
+        return nil, true
+    end
+    local tTable = GameInfo[sTable]
+    local tRow = tTable ~= nil and tTable[sType] or nil
+    if tRow == nil then
+        return nil, false
+    end
+    return tRow.Index, true
+end
+
+-- Gameplay pPlot:GetYield omits improvement yields (verified live, 7df2911) and plot-property modifiers (H4).
+-- Cache standard DB tables so improvement base, tech/civic bonus and adjacency yields can be added on Gameplay and AI.
+-- Known boundary: ImprovementModifiers, trait/policy/pantheon/belief/power/era/third-party plot-yield modifiers are not included.
+local function BuildImprovementTables()
+    tImpBase, tImpBonus, tImpAdj = {}, {}, {}
+    local bBaseOk, sBaseErr = pcall(function()
+        if GameInfo.Improvement_YieldChanges == nil then
+            return
+        end
+        for tRow in GameInfo.Improvement_YieldChanges() do
+            local sYield = YieldKeyOf(tRow.YieldType)
+            if tRow.ImprovementType ~= nil and sYield ~= nil then
+                local tMap = tImpBase[tRow.ImprovementType]
+                if tMap == nil then
+                    tMap = {}
+                    tImpBase[tRow.ImprovementType] = tMap
+                end
+                tMap[sYield] = (tMap[sYield] or 0) + (tRow.YieldChange or 0)
+            end
+        end
+    end)
+    if not bBaseOk then
+        Log('Improvement_YieldChanges not readable: ' .. tostring(sBaseErr))
+    end
+    local bBonusOk, sBonusErr = pcall(function()
+        if GameInfo.Improvement_BonusYieldChanges == nil then
+            return
+        end
+        for tRow in GameInfo.Improvement_BonusYieldChanges() do
+            local sYield = YieldKeyOf(tRow.YieldType)
+            if tRow.ImprovementType ~= nil and sYield ~= nil and (tRow.BonusYieldChange or 0) ~= 0 then
+                local iTech, bTechOk = LookupIndex('Technologies', tRow.PrereqTech)
+                local iCivic, bCivicOk = LookupIndex('Civics', tRow.PrereqCivic)
+                if bTechOk and bCivicOk then
+                    local tList = tImpBonus[tRow.ImprovementType]
+                    if tList == nil then
+                        tList = {}
+                        tImpBonus[tRow.ImprovementType] = tList
+                    end
+                    table.insert(tList, { yield = sYield, amount = tRow.BonusYieldChange, tech = iTech, civic = iCivic })
+                end
+            end
+        end
+    end)
+    if not bBonusOk then
+        Log('Improvement_BonusYieldChanges not readable: ' .. tostring(sBonusErr))
+    end
+    local bAdjOk, sAdjErr = pcall(function()
+        if GameInfo.Improvement_Adjacencies == nil or GameInfo.Adjacency_YieldChanges == nil then
+            return
+        end
+        for tLink in GameInfo.Improvement_Adjacencies() do
+            local tAdj = tLink.YieldChangeId ~= nil and GameInfo.Adjacency_YieldChanges[tLink.YieldChangeId] or nil
+            local sYield = tAdj ~= nil and YieldKeyOf(tAdj.YieldType) or nil
+            if tLink.ImprovementType ~= nil and tAdj ~= nil and sYield ~= nil and (tAdj.YieldChange or 0) ~= 0 then
+                local iTech, bTechOk = LookupIndex('Technologies', tAdj.PrereqTech)
+                local iCivic, bCivicOk = LookupIndex('Civics', tAdj.PrereqCivic)
+                local iObsTech = LookupIndex('Technologies', tAdj.ObsoleteTech)
+                local iObsCivic = LookupIndex('Civics', tAdj.ObsoleteCivic)
+                local iAdjImp, bImpOk = LookupIndex('Improvements', tAdj.AdjacentImprovement)
+                local iAdjDist, bDistOk = LookupIndex('Districts', tAdj.AdjacentDistrict)
+                local iAdjTerrain, bTerOk = LookupIndex('Terrains', tAdj.AdjacentTerrain)
+                local iAdjFeature, bFeatOk = LookupIndex('Features', tAdj.AdjacentFeature)
+                local sResClass = (tAdj.AdjacentResourceClass ~= nil and tAdj.AdjacentResourceClass ~= ''
+                    and tAdj.AdjacentResourceClass ~= 'NO_RESOURCECLASS') and tAdj.AdjacentResourceClass or nil
+                if bTechOk and bCivicOk and bImpOk and bDistOk and bTerOk and bFeatOk then
+                    local tList = tImpAdj[tLink.ImprovementType]
+                    if tList == nil then
+                        tList = {}
+                        tImpAdj[tLink.ImprovementType] = tList
+                    end
+                    table.insert(tList, {
+                        yield = sYield,
+                        amount = tAdj.YieldChange,
+                        tiles = math.max(1, math.floor(tAdj.TilesRequired or 1)),
+                        tech = iTech, civic = iCivic, obsTech = iObsTech, obsCivic = iObsCivic,
+                        adjImp = iAdjImp, adjDist = iAdjDist, adjTerrain = iAdjTerrain, adjFeature = iAdjFeature,
+                        adjRiver = tAdj.AdjacentRiver == true or tAdj.AdjacentRiver == 1,
+                        adjWonder = tAdj.AdjacentWonder == true or tAdj.AdjacentWonder == 1,
+                        adjNatWonder = tAdj.AdjacentNaturalWonder == true or tAdj.AdjacentNaturalWonder == 1,
+                        adjRes = tAdj.AdjacentResource == true or tAdj.AdjacentResource == 1,
+                        adjResClass = sResClass,
+                        adjSeaRes = tAdj.AdjacentSeaResource == true or tAdj.AdjacentSeaResource == 1,
+                        otherDist = tAdj.OtherDistrictAdjacent == true or tAdj.OtherDistrictAdjacent == 1,
+                        selfOnly = tAdj.Self == true or tAdj.Self == 1,
+                    })
+                end
+            end
+        end
+    end)
+    if not bAdjOk then
+        Log('Improvement_Adjacencies not readable: ' .. tostring(sAdjErr))
+    end
+end
+
 local function BuildTables()
     tResByIndex = {}
     tKeysPy, tKeysLedger = {}, {}
@@ -345,6 +464,7 @@ local function BuildTables()
             end
         end
     end
+    BuildImprovementTables()
 end
 
 -- The unit classes each receiver ability is attached to, read from its TypeTags rows, and the classes of each unit type.
@@ -578,8 +698,182 @@ local function BuildPlan(tScans)
     return tPlan
 end
 
+local function PlayerHasTech(pPlayer, iTech)
+    if iTech == nil then
+        return true
+    end
+    local bOk, bHas = pcall(function() return pPlayer:GetTechs():HasTech(iTech) == true end)
+    return bOk and bHas
+end
+
+local function PlayerHasCivic(pPlayer, iCivic)
+    if iCivic == nil then
+        return true
+    end
+    local bOk, bHas = pcall(function() return pPlayer:GetCulture():HasCivic(iCivic) == true end)
+    return bOk and bHas
+end
+
+local function RulePrereqOk(pPlayer, tRule)
+    return PlayerHasTech(pPlayer, tRule.tech) and PlayerHasCivic(pPlayer, tRule.civic)
+        and (tRule.obsTech == nil or not PlayerHasTech(pPlayer, tRule.obsTech))
+        and (tRule.obsCivic == nil or not PlayerHasCivic(pPlayer, tRule.obsCivic))
+end
+
+local function PlotCall(pPlot, sMethod)
+    local fMethod = pPlot[sMethod]
+    if type(fMethod) ~= 'function' then
+        return nil
+    end
+    local bOk, vValue = pcall(fMethod, pPlot)
+    return bOk and vValue or nil
+end
+
+local function VisibleResourceRow(pPlayer, pPlot)
+    local iRes = pPlot:GetResourceType()
+    if iRes == nil or iRes < 0 or GameInfo.Resources == nil then
+        return nil
+    end
+    local tInfo = GameInfo.Resources[iRes]
+    if tInfo == nil then
+        return nil
+    end
+    if tInfo.PrereqTech ~= nil then
+        local iTech, bOk = LookupIndex('Technologies', tInfo.PrereqTech)
+        if not bOk or not PlayerHasTech(pPlayer, iTech) then
+            return nil
+        end
+    end
+    return tInfo
+end
+
+local function PlotMatchesAdjacency(pPlayer, pTarget, tRule)
+    if tRule.adjImp ~= nil and (pTarget:GetImprovementType() ~= tRule.adjImp or pTarget:IsImprovementPillaged() == true) then
+        return false
+    end
+    if tRule.adjDist ~= nil and pTarget:GetDistrictType() ~= tRule.adjDist then
+        return false
+    end
+    if tRule.otherDist then
+        local iDist = pTarget:GetDistrictType()
+        if iDist == nil or iDist < 0 then
+            return false
+        end
+    end
+    if tRule.adjTerrain ~= nil and PlotCall(pTarget, 'GetTerrainType') ~= tRule.adjTerrain then
+        return false
+    end
+    if tRule.adjFeature ~= nil and PlotCall(pTarget, 'GetFeatureType') ~= tRule.adjFeature then
+        return false
+    end
+    if tRule.adjWonder then
+        local iWonder = pTarget:GetWonderType()
+        if iWonder == nil or iWonder < 0 then
+            return false
+        end
+    end
+    if tRule.adjNatWonder then
+        local bNat = PlotCall(pTarget, 'IsNaturalWonder')
+        if bNat == nil then
+            local iFeat = PlotCall(pTarget, 'GetFeatureType')
+            local tFeat = (iFeat ~= nil and iFeat >= 0 and GameInfo.Features ~= nil) and GameInfo.Features[iFeat] or nil
+            bNat = tFeat ~= nil and (tFeat.NaturalWonder == true or tFeat.NaturalWonder == 1)
+        end
+        if not bNat then
+            return false
+        end
+    end
+    if tRule.adjRes or tRule.adjResClass ~= nil or tRule.adjSeaRes then
+        local tRes = VisibleResourceRow(pPlayer, pTarget)
+        if tRes == nil then
+            return false
+        end
+        if tRule.adjResClass ~= nil and tRes.ResourceClassType ~= tRule.adjResClass then
+            return false
+        end
+        if tRule.adjSeaRes and PlotCall(pTarget, 'IsWater') ~= true then
+            return false
+        end
+    end
+    return true
+end
+
+local function ImprovementYields(pPlayer, pPlot)
+    local tExtra = {}
+    local iImp = pPlot:GetImprovementType()
+    if iImp == nil or iImp < 0 or pPlot:IsImprovementPillaged() == true or GameInfo.Improvements == nil then
+        return tExtra
+    end
+    local tImpRow = GameInfo.Improvements[iImp]
+    local sImp = tImpRow ~= nil and tImpRow.ImprovementType or nil
+    if sImp == nil then
+        return tExtra
+    end
+    local tBase = tImpBase[sImp]
+    if tBase ~= nil then
+        for sYield, iAmt in pairs(tBase) do
+            tExtra[sYield] = (tExtra[sYield] or 0) + iAmt
+        end
+    end
+    local tBonuses = tImpBonus[sImp]
+    if tBonuses ~= nil and tBase ~= nil then
+        for _, tRule in ipairs(tBonuses) do
+            -- Engine rule: a bonus yield row applies only when a base row exists for the same improvement and yield (even 0).
+            if tBase[tRule.yield] ~= nil and RulePrereqOk(pPlayer, tRule) then
+                tExtra[tRule.yield] = (tExtra[tRule.yield] or 0) + tRule.amount
+            end
+        end
+    end
+    local tAdjs = tImpAdj[sImp]
+    if tAdjs ~= nil then
+        local tNeighbors = nil
+        for _, tRule in ipairs(tAdjs) do
+            if RulePrereqOk(pPlayer, tRule) then
+                local iCount = 0
+                if tRule.adjRiver then
+                    iCount = PlotCall(pPlot, 'IsRiver') == true and 1 or 0
+                elseif tRule.selfOnly then
+                    iCount = PlotMatchesAdjacency(pPlayer, pPlot, tRule) and 1 or 0
+                else
+                    if tNeighbors == nil then
+                        tNeighbors = {}
+                        local iSelf = pPlot:GetIndex()
+                        for _, pNear in ipairs(Disk(pPlot, 1)) do
+                            if pNear:GetIndex() ~= iSelf then
+                                table.insert(tNeighbors, pNear)
+                            end
+                        end
+                    end
+                    for _, pNear in ipairs(tNeighbors) do
+                        if PlotMatchesAdjacency(pPlayer, pNear, tRule) then
+                            iCount = iCount + 1
+                        end
+                    end
+                end
+                local iBonus = math.floor(iCount / tRule.tiles) * tRule.amount
+                if iBonus ~= 0 then
+                    tExtra[tRule.yield] = (tExtra[tRule.yield] or 0) + iBonus
+                end
+            end
+        end
+    end
+    return tExtra
+end
+
+-- Base tile yield (from Gameplay Plot:GetYield) plus standard DB improvement yields omitted on the Gameplay side.
+local function RawYields(pPlayer, pPlot)
+    local tYields = {}
+    local tExtra = ImprovementYields(pPlayer, pPlot)
+    for _, sYield in ipairs(YIELDS) do
+        local iIndex = YieldIndex(sYield)
+        local iBase = iIndex ~= nil and math.floor(pPlot:GetYield(iIndex) or 0) or 0
+        tYields[sYield] = iBase + (tExtra[sYield] or 0)
+    end
+    return tYields
+end
+
 -- Snapshot of the six base yields. They are read from the plot only while it carries none of our +50% bits; later passes reuse the stored base.
-local function BaseYields(pPlot, bWrite)
+local function BaseYields(pPlayer, pPlot, bWrite)
     local tBase = {}
     if HasPyBits(pPlot) then
         local bComplete = true
@@ -597,11 +891,7 @@ local function BaseYields(pPlot, bWrite)
             ClearKeys(pPlot, tKeysPy)
         end
     end
-    for _, sYield in ipairs(YIELDS) do
-        local iIndex = YieldIndex(sYield)
-        tBase[sYield] = iIndex ~= nil and math.floor(pPlot:GetYield(iIndex) or 0) or 0
-    end
-    return tBase
+    return RawYields(pPlayer, pPlot)
 end
 
 local function Bonuses(tBase)
@@ -665,7 +955,7 @@ local function BuildWants(pPlayer, iPlayer, tPlan, iDawn, iActive)
     end
 
     for iIndex, pPlot in pairs(tPlan.py) do
-        local tBase = BaseYields(pPlot, true)
+        local tBase = BaseYields(pPlayer, pPlot, true)
         NewWant(tWants, pPlot).py = { base = tBase, bonus = Bonuses(tBase) }
         tInfo.py = tInfo.py + 1
     end
@@ -684,9 +974,9 @@ local function BuildWants(pPlayer, iPlayer, tPlan, iDawn, iActive)
             local iCity = pCity:GetID()
             tCities[iCity] = pCity
             tSums[iCity] = tSums[iCity] or {}
+            local tPlotYields = RawYields(pPlayer, pPlot)
             for _, sYield in ipairs(YIELDS) do
-                local iYield = YieldIndex(sYield)
-                tSums[iCity][sYield] = (tSums[iCity][sYield] or 0) + (iYield ~= nil and math.floor(pPlot:GetYield(iYield) or 0) or 0)
+                tSums[iCity][sYield] = (tSums[iCity][sYield] or 0) + (tPlotYields[sYield] or 0)
             end
             tInfo.cc = tInfo.cc + 1
         end
@@ -1051,15 +1341,15 @@ local function BuildPreview(pPlayer, iPlayer, tScan, iDawn)
     local pUnit, pPlot = tScan.unit, tScan.plot
     local tBoost, tProxy = {}, {}
     for _, pFarm in ipairs(tScan.pyList) do
-        local tBonus = Bonuses(BaseYields(pFarm, false))
+        local tBonus = Bonuses(BaseYields(pPlayer, pFarm, false))
         for _, sYield in ipairs(YIELDS) do
             tBoost[sYield] = (tBoost[sYield] or 0) + tBonus[sYield]
         end
     end
     for _, pFarm in ipairs(tScan.ccList) do
+        local tFarmYields = RawYields(pPlayer, pFarm)
         for _, sYield in ipairs(YIELDS) do
-            local iYield = YieldIndex(sYield)
-            tProxy[sYield] = (tProxy[sYield] or 0) + (iYield ~= nil and math.floor(pFarm:GetYield(iYield) or 0) or 0)
+            tProxy[sYield] = (tProxy[sYield] or 0) + (tFarmYields[sYield] or 0)
         end
     end
     local tStrat, tLux, iLuxGold, tSeen = {}, {}, 0, {}
@@ -1561,7 +1851,9 @@ end
 local function InvalidatePlot(iX, iY)
     local pPlot = Map.GetPlot(iX, iY)
     if pPlot ~= nil then
-        tInvalidPlots[pPlot:GetIndex()] = true
+        for _, pNear in ipairs(Disk(pPlot, 1)) do
+            tInvalidPlots[pNear:GetIndex()] = true
+        end
     end
     MarkDirty(nil, true)
 end

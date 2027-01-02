@@ -1711,6 +1711,166 @@ do
     check(AbilityOf(u, 'ABILITY_TSOD_CE_GORGON_MOD_COMBAT') == 1 and Land(w) == 1, 'first platform by upgrade: takes effect the same turn')
 end
 
+-- ================================================================ improvement yields omitted by Gameplay Plot:GetYield (7df2911)
+do
+    local function SetupImpScene(tOpts)
+        tOpts = tOpts or {}
+        NewWorld(tOpts)
+        GameInfo.Improvements = InfoTable({
+            { ImprovementType = 'IMPROVEMENT_FARM' },
+            { ImprovementType = 'IMPROVEMENT_MINE' },
+            { ImprovementType = 'IMPROVEMENT_FORT' },
+            { ImprovementType = 'IMPROVEMENT_AIRSTRIP' },
+        }, 'ImprovementType')
+        GameInfo.Technologies = InfoTable({
+            { TechnologyType = 'TECH_BRONZE_WORKING' },
+            { TechnologyType = 'TECH_INDUSTRIALIZATION' },
+            { TechnologyType = 'TECH_ANIMAL_HUSBANDRY' },
+            { TechnologyType = 'TECH_APPRENTICESHIP' },
+            { TechnologyType = 'TECH_REPLACEABLE_PARTS' },
+        }, 'TechnologyType')
+        GameInfo.Civics = InfoTable({
+            { CivicType = 'CIVIC_FEUDALISM' },
+        }, 'CivicType')
+        GameInfo.Improvement_YieldChanges = InfoTable({
+            { ImprovementType = 'IMPROVEMENT_FARM', YieldType = 'YIELD_FOOD', YieldChange = 1 },
+            { ImprovementType = 'IMPROVEMENT_FARM', YieldType = 'YIELD_PRODUCTION', YieldChange = 0 },
+            { ImprovementType = 'IMPROVEMENT_MINE', YieldType = 'YIELD_PRODUCTION', YieldChange = 1 },
+            -- no YIELD_GOLD base row on mine: bonus gold row below must be ignored
+        })
+        GameInfo.Improvement_BonusYieldChanges = InfoTable({
+            { Id = 6, ImprovementType = 'IMPROVEMENT_MINE', YieldType = 'YIELD_PRODUCTION', BonusYieldChange = 1, PrereqTech = 'TECH_APPRENTICESHIP' },
+            { Id = 7, ImprovementType = 'IMPROVEMENT_MINE', YieldType = 'YIELD_PRODUCTION', BonusYieldChange = 1, PrereqTech = 'TECH_INDUSTRIALIZATION' },
+            { Id = 99, ImprovementType = 'IMPROVEMENT_MINE', YieldType = 'YIELD_GOLD', BonusYieldChange = 5, PrereqTech = 'TECH_APPRENTICESHIP' },
+            { Id = 100, ImprovementType = 'IMPROVEMENT_FARM', YieldType = 'YIELD_PRODUCTION', BonusYieldChange = 1, PrereqCivic = 'CIVIC_FEUDALISM' },
+        })
+        GameInfo.Adjacency_YieldChanges = InfoTable({
+            { ID = 'Farms_MedievalAdjacency', YieldType = 'YIELD_FOOD', YieldChange = 1, TilesRequired = 2,
+                AdjacentImprovement = 'IMPROVEMENT_FARM', PrereqCivic = 'CIVIC_FEUDALISM', ObsoleteTech = 'TECH_REPLACEABLE_PARTS' },
+            { ID = 'Farms_MechanizedAdjacency', YieldType = 'YIELD_FOOD', YieldChange = 1, TilesRequired = 1,
+                AdjacentImprovement = 'IMPROVEMENT_FARM', PrereqTech = 'TECH_REPLACEABLE_PARTS' },
+        }, 'ID')
+        GameInfo.Improvement_Adjacencies = InfoTable({
+            { ImprovementType = 'IMPROVEMENT_FARM', YieldChangeId = 'Farms_MedievalAdjacency' },
+            { ImprovementType = 'IMPROVEMENT_FARM', YieldChangeId = 'Farms_MechanizedAdjacency' },
+        })
+
+        local P0 = NewPlayer(0, { human = true, cecil = true })
+        local P1 = NewPlayer(1, { human = false, cecil = true })
+        P0.civics, P1.civics = {}, {}
+        local origGetObj0 = Players[0]
+        local origGetObj1 = Players[1]
+        function origGetObj0:GetCulture() return { HasCivic = function(_, i) return P0.civics[i] == true end } end
+        function origGetObj1:GetCulture() return { HasCivic = function(_, i) return P1.civics[i] == true end } end
+        -- Only give Apprenticeship (not Industrialization) to match 7df2911 mine (1/2 base -> 1/4 total)
+        P0.techs[GameInfo.Technologies.TECH_APPRENTICESHIP.Index] = true
+        P1.techs[GameInfo.Technologies.TECH_APPRENTICESHIP.Index] = true
+        local A = AddCity(P0, 1, 6, 6, 3)
+        local C = AddCity(P1, 1, 18, 6, 3)
+        dofile(SCRIPT)
+        return { P0 = P0, P1 = P1, A = A, C = C, api = ExposedMembers.TsoDCE_Gorgon }
+    end
+
+    local iFarm = 0
+    local iMine = 1
+
+    -- Worked farm (base 2/0 + farm 1/0 = 3/0 -> +50% = +2 food) and mine (base 1/2 + mine 1 + App 1 = 1/4 -> +50% = +1 food, +2 prod)
+    for _, sMode in ipairs({ 'exclude', 'include' }) do
+        local S = SetupImpScene({ yieldMode = sMode })
+        local u = AddGorgon(S.P0, 6, 6, 3)
+        local pFarm = PlotAt(7, 6); pFarm.improvement = iFarm; pFarm.workers = 1; pFarm.base = { 2, 0, 0, 0, 0, 0 }
+        local pMine = PlotAt(6, 7); pMine.improvement = iMine; pMine.workers = 1; pMine.base = { 1, 2, 0, 0, 0, 0 }
+        local pUnimp = PlotAt(5, 6); pUnimp.improvement = -1; pUnimp.workers = 1; pUnimp.base = { 2, 2, 0, 0, 0, 0 }
+        local pPill = PlotAt(5, 7); pPill.improvement = iMine; pPill.pillaged = true; pPill.workers = 1; pPill.base = { 1, 2, 0, 0, 0, 0 }
+        Refresh(S)
+        check(PyOf(pFarm, 'FOOD') == 2 and PyOf(pFarm, 'PRODUCTION') == 0 and pFarm.props.TSOD_CE_GORGON_BASE_FOOD == 3,
+            'imp(' .. sMode .. '): worked grassland farm 2+1=3 -> +2 food')
+        check(PyOf(pMine, 'FOOD') == 1 and PyOf(pMine, 'PRODUCTION') == 2 and pMine.props.TSOD_CE_GORGON_BASE_PRODUCTION == 4,
+            'imp(' .. sMode .. '): worked plains hills mine 2+1+1=4 -> +2 prod, +1 food')
+        check(PyOf(pMine, 'GOLD') == 0, 'imp(' .. sMode .. '): bonus row without base row is ignored')
+        check(PyOf(pUnimp, 'FOOD') == 0 and PyOf(pUnimp, 'PRODUCTION') == 0, 'imp(' .. sMode .. '): unimproved plot gets nothing')
+        check(PyOf(pPill, 'FOOD') == 0 and PyOf(pPill, 'PRODUCTION') == 0, 'imp(' .. sMode .. '): pillaged improvement gets nothing')
+        local t = ParsePreview(u:GetProperty('TSOD_CE_GORGON_PREVIEW'))
+        check(t.M3_FOOD == '3' and t.M3_PRODUCTION == '2' and t.M3_GOLD == '0',
+            'imp(' .. sMode .. '): preview matches ledger (M3_FOOD=3, M3_PRODUCTION=2)')
+        -- Repeated passes must never double-count improvement yields or PY bits
+        for i = 1, 3 do Refresh(S) end
+        check(PyOf(pFarm, 'FOOD') == 2 and PyOf(pMine, 'PRODUCTION') == 2,
+            'imp(' .. sMode .. '): repeated passes never snowball improvement yields')
+    end
+
+    -- Unworked farm + mine: 75% before Project 115, 100% after (7df2911)
+    do
+        local S = SetupImpScene({})
+        local u = AddGorgon(S.P0, 6, 6, 3)
+        local pFarm = PlotAt(7, 6); pFarm.improvement = iFarm; pFarm.workers = 0; pFarm.base = { 2, 0, 0, 0, 0, 0 }
+        local pMine = PlotAt(6, 7); pMine.improvement = iMine; pMine.workers = 0; pMine.base = { 1, 2, 0, 0, 0, 0 }
+        local pPill = PlotAt(5, 6); pPill.improvement = iFarm; pPill.pillaged = true; pPill.workers = 0; pPill.base = { 2, 0, 0, 0, 0, 0 }
+        local pUnimp = PlotAt(5, 7); pUnimp.improvement = -1; pUnimp.workers = 0; pUnimp.base = { 2, 2, 0, 0, 0, 0 }
+        Refresh(S)
+        -- Total unworked: 4 food, 4 prod -> 75% = 3 food, 3 prod
+        check(S.api.CityLedger(S.A.obj, 'FOOD') == 3 and S.api.CityLedger(S.A.obj, 'PRODUCTION') == 3,
+            'imp idle 75%: farm(3/0)+mine(1/4)=4/4 -> city +3 food, +3 prod')
+        local t75 = ParsePreview(u:GetProperty('TSOD_CE_GORGON_PREVIEW'))
+        check(t75.M3_PROXY == '2' and t75.M3_FOOD == '3' and t75.M3_PRODUCTION == '3',
+            'imp idle 75%: preview matches ledger')
+        S.P0.props.TSOD_CE_GORGON_DAWN = 1
+        Refresh(S)
+        check(S.api.CityLedger(S.A.obj, 'FOOD') == 4 and S.api.CityLedger(S.A.obj, 'PRODUCTION') == 4,
+            'imp idle 100%: farm(3/0)+mine(1/4)=4/4 -> city +4 food, +4 prod')
+        local t100 = ParsePreview(u:GetProperty('TSOD_CE_GORGON_PREVIEW'))
+        check(t100.M3_FOOD == '4' and t100.M3_PRODUCTION == '4',
+            'imp idle 100%: preview matches ledger')
+    end
+
+    -- Tech/civic unlocks & Feudalism farm adjacency + neighbor invalidation
+    do
+        local S = SetupImpScene({})
+        AddGorgon(S.P0, 6, 6, 3)
+        local pMine = PlotAt(7, 6); pMine.improvement = iMine; pMine.workers = 1; pMine.base = { 1, 2, 0, 0, 0, 0 }
+        -- Farm triangle: (6,7) adjacent to (5,7) and (7,7) — wait check odd-r distance: (6,7) to (5,7) is 1, (6,7) to (7,7) is 1
+        local pF1 = PlotAt(6, 7); pF1.improvement = iFarm; pF1.workers = 1; pF1.base = { 2, 0, 0, 0, 0, 0 }
+        local pF2 = PlotAt(5, 7); pF2.improvement = iFarm; pF2.workers = 0; pF2.base = { 2, 0, 0, 0, 0, 0 }
+        local pF3 = PlotAt(7, 7); pF3.improvement = -1; pF3.workers = 0; pF3.base = { 2, 0, 0, 0, 0, 0 }
+        Refresh(S)
+        check(PyOf(pMine, 'PRODUCTION') == 2 and PyOf(pF1, 'FOOD') == 2, 'imp civic: before Feudalism farm is 3/0 (+2)')
+        -- Unlock Industrialization (+1 mine prod) and Feudalism (+1 farm prod via base-0 row + adjacency once 2 adjacent farms)
+        S.P0.techs[GameInfo.Technologies.TECH_INDUSTRIALIZATION.Index] = true
+        Fire('Events.ResearchCompleted', 0, GameInfo.Technologies.TECH_INDUSTRIALIZATION.Index)
+        Publish()
+        check(pMine.props.TSOD_CE_GORGON_BASE_PRODUCTION == 5 and PyOf(pMine, 'PRODUCTION') == 3,
+            'imp tech: Industrialization raises mine 4->5 (+3 prod)')
+        S.P0.civics[GameInfo.Civics.CIVIC_FEUDALISM.Index] = true
+        Fire('Events.CivicCompleted', 0, GameInfo.Civics.CIVIC_FEUDALISM.Index)
+        Publish()
+        check(pF1.props.TSOD_CE_GORGON_BASE_PRODUCTION == 1 and PyOf(pF1, 'PRODUCTION') == 1,
+            'imp civic: Feudalism unlocks farm bonus prod on base-0 row')
+        check(pF1.props.TSOD_CE_GORGON_BASE_FOOD == 3, 'imp adj: only 1 adjacent farm gives +0 adjacency')
+        -- Build second adjacent farm at (7,7): neighbor invalidation refreshes (6,7)
+        pF3.improvement = iFarm
+        Fire('Events.ImprovementAddedToMap', 7, 7, iFarm, 0)
+        Publish()
+        check(pF1.props.TSOD_CE_GORGON_BASE_FOOD == 4 and PyOf(pF1, 'FOOD') == 2,
+            'imp adj: 2 adjacent farms with Feudalism raise food 3->4')
+        -- Pillage one adjacent farm: adjacency drops back to 0
+        pF3.pillaged = true
+        Fire('Events.ImprovementChanged', 7, 7, iFarm, 0, -1, false, true)
+        Publish()
+        check(pF1.props.TSOD_CE_GORGON_BASE_FOOD == 3,
+            'imp adj: pillaged neighbor no longer grants farm adjacency')
+    end
+
+    -- AI Cecil (no UI) gets the exact same improvement yields
+    do
+        local S = SetupImpScene({})
+        AddGorgon(S.P1, 18, 6, 3)
+        local pMine = PlotAt(19, 6); pMine.improvement = iMine; pMine.workers = 1; pMine.base = { 1, 2, 0, 0, 0, 0 }
+        Fire('GameEvents.PlayerTurnStarted', 1)
+        check(pMine.props.TSOD_CE_GORGON_BASE_PRODUCTION == 4 and PyOf(pMine, 'PRODUCTION') == 2,
+            'imp AI: AI Cecil gets full improvement yields without UI')
+    end
+end
+
 -- ================================================================ turn start path
 do
     local S = Scene({})
