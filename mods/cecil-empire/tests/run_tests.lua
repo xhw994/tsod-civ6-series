@@ -317,6 +317,65 @@ cecil.gppPerTurn[iSci] = 10
 Fire('Events.TurnBegin')
 check(cecil.gppAdded[iSci] == 20, 'gawain: both bonuses are capped at 100%')
 
+-- Bug #94-2: exact integer percentages, combined half-up rounding, no float drift
+do
+    local iPro = ClassIndex('GREAT_PERSON_CLASS_PROPHET')
+    local iGen = ClassIndex('GREAT_PERSON_CLASS_GENERAL')
+    local tCases = {
+        { 1, 0, 0 }, { 2, 1, 0 }, { 3, 1, 0 }, { 4, 1, 0 }, { 10, 3, 1 },
+    }
+    for _, t in ipairs(tCases) do
+        local iBase, iWantPro, iWantGen = t[1], t[2], t[3]
+        Load(function()
+            Players[0].props.TSOD_GawainGreatPeopleActivated = { PROPHET = 1 }
+        end)
+        cecil = Players[0]
+        cecil.gppPerTurn[iPro] = iBase
+        cecil.gppPerTurn[iGen] = iBase
+        Fire('Events.TurnBegin')
+        local iGotPro = cecil.gppAdded[iPro] or 0
+        local iGotGen = cecil.gppAdded[iGen] or 0
+        check(iGotPro == iWantPro and iGotGen == iWantGen,
+            string.format('gawain rounding: 1 prophet at %d/t -> prophet +%d (got %d), other +%d (got %d)',
+                iBase, iWantPro, iGotPro, iWantGen, iGotGen))
+    end
+
+    -- 2 scientists (30% + 10% = 40%): old float math gave ceil(10*0.30000000000000004)+ceil(10*0.1)=5
+    Load(function()
+        Players[0].props.TSOD_GawainGreatPeopleActivated = { SCIENTIST = 2 }
+    end)
+    cecil = Players[0]
+    cecil.gppPerTurn[iSci] = 10
+    Fire('Events.TurnBegin')
+    check(cecil.gppAdded[iSci] == 4, 'gawain rounding: 2 scientists at 10/t give +4 (no float overshoot to 5)')
+
+    -- 6 total recruited (30% all classes): old float math gave ceil(10*0.30000000000000004)=4
+    Load(function()
+        Players[0].props.TSOD_GawainGreatPeopleActivated = { GENERAL = 2, ADMIRAL = 2, ENGINEER = 2 }
+    end)
+    cecil = Players[0]
+    cecil.gppPerTurn[iSci] = 10
+    Fire('Events.TurnBegin')
+    check(cecil.gppAdded[iSci] == 3, 'gawain rounding: 6 total recruited at 10/t give +3 (no float overshoot to 4)')
+end
+
+-- Bug #94-3: missing activation list on one Cecil player must not skip later Cecil players
+Load(function()
+    Players[2] = NewPlayer(2, 'LEADER_TSOD_GAWAIN_CECIL', 'CIVILIZATION_TSOD_CECIL_EMPIRE')
+    PlayerConfigurations[2] = {
+        GetLeaderTypeName = function() return Players[2].leader end,
+        GetCivilizationTypeName = function() return Players[2].civ end,
+    }
+    PlayerManager = { GetWasEverAliveIDs = function() return { 0, 1, 2 } end }
+    Players[2].props.TSOD_GawainGreatPeopleActivated = { SCIENTIST = 1 }
+    Players[2].gppPerTurn[ClassIndex('GREAT_PERSON_CLASS_SCIENTIST')] = 10
+end)
+Players[0].props.TSOD_GawainGreatPeopleActivated = nil
+Players[0].gppPerTurn[iSci] = 10
+Fire('Events.TurnBegin')
+check(Players[0].gppAdded[iSci] == nil and Players[2].gppAdded[iSci] == 3,
+    'gawain multi-cecil: missing list on player 0 does not skip player 2')
+
 -- Great person actions --------------------------------------------------------
 Load()
 cecil = Players[0]

@@ -300,49 +300,32 @@ function OnTurnBegin()
         local tGreatPeopleActivatedList = pPlayer:GetProperty(GawainGreatPeopleActivated)
         if not tGreatPeopleActivatedList then
             print('Error: Great person activated list was not intialized properly')
-            return
-        end
-
-        -- Calculate total Great People recruited
-        local activatedCountTotal = 0
-        for _, count in pairs(tGreatPeopleActivatedList) do
-            activatedCountTotal = activatedCountTotal + (count or 0)
-        end
-        local multiplierByTotal = math.min(0.05 * activatedCountTotal, 1)
-
-        -- Calculate and grant bonus points based on recruited Great People
-        for _, classSuffix in ipairs(AllClasses) do
-            local classType = 'GREAT_PERSON_CLASS_' .. classSuffix
-            local classId = GameInfo.GreatPersonClasses[classType].Index
-            local points = pPlayer:GetGreatPeoplePoints():CalculatePointsPerTurn(classId)
-            local bonusPoint = 0
-
-            -- Grant bonus on same great person type
-            local activatedCountByType = tGreatPeopleActivatedList[classSuffix]
-            if (activatedCountByType and activatedCountByType > 0) then
-                local multiplierByType = math.min(0.2 + 0.1 * (activatedCountByType - 1), 1)
-                local bonusPointsByType = math.ceil(points * multiplierByType)
-                bonusPoint = bonusPoint + bonusPointsByType
-                if (bonusPointsByType > 0) then
-                    print(string.format('Granting %d points for %d activated GREAT_%s people', bonusPointsByType,
-                        activatedCountByType, classSuffix))
-                end
+        else
+            -- Calculate total Great People recruited (integer percentages avoid float drift)
+            local activatedCountTotal = 0
+            for _, count in pairs(tGreatPeopleActivatedList) do
+                activatedCountTotal = activatedCountTotal + (count or 0)
             end
+            local bonusPctByTotal = math.min(5 * activatedCountTotal, 100)
 
-            -- Grant bonus on all recruited great person individuals
-            if multiplierByTotal > 0 then
-                local bonusPointsByTotal = math.ceil(points * multiplierByTotal)
-                bonusPoint = bonusPoint + bonusPointsByTotal
-                if (bonusPointsByTotal > 0) then
-                    print(string.format('Granting %d bonus GREAT_%s points for %d total activated great people',
-                        bonusPointsByTotal, classSuffix,
-                        activatedCountTotal))
+            -- Merge both percentages before rounding half-up (matches Gorgon PercentOf)
+            local pPoints = pPlayer:GetGreatPeoplePoints()
+            for _, classSuffix in ipairs(AllClasses) do
+                local classType = 'GREAT_PERSON_CLASS_' .. classSuffix
+                local classId = GameInfo.GreatPersonClasses[classType].Index
+                local points = pPoints:CalculatePointsPerTurn(classId)
+                if points and points > 0 then
+                    local activatedCountByType = tGreatPeopleActivatedList[classSuffix]
+                    local bonusPctByType = (activatedCountByType and activatedCountByType > 0)
+                        and math.min(20 + 10 * (activatedCountByType - 1), 100) or 0
+                    local totalPct = bonusPctByType + bonusPctByTotal
+                    local bonusPoint = totalPct > 0 and math.floor((points * totalPct + 50) / 100) or 0
+                    if bonusPoint > 0 then
+                        pPoints:ChangePointsTotal(classId, bonusPoint)
+                        print(string.format('Granting %d bonus GREAT_%s points (+%d%% type, +%d%% total)',
+                            bonusPoint, classSuffix, bonusPctByType, bonusPctByTotal))
+                    end
                 end
-            end
-
-            -- Apply the total bonus points
-            if bonusPoint > 0 then
-                pPlayer:GetGreatPeoplePoints():ChangePointsTotal(classId, bonusPoint)
             end
         end
     end
