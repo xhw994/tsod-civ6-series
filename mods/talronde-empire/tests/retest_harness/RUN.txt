@@ -1,3 +1,4 @@
+[统一入口：bash tools/harness/run_case.sh talronde g1|g2|g3|g4|g5|all|dryrun]
 塔尔隆德 · 复测 harness：#72（龙使、账本、金币日志）、#73（AI 补给与变龙、宣战放行、货币科技）、#74（结束通知、奖励日志、熄灯存读档与暂停、Boss 伤害）、
 联动初见问候（#75）；G5：#71 至 #77 里前面各局与其他 harness 没覆盖的完成定义子项（第 8 节）
 

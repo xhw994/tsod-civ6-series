@@ -1,3 +1,4 @@
+[已归档 · Phase 0/WP 探针；loan_drive.sh 与 foreclosure_drive.sh 仍在用，可经 tools/harness/run_case.sh talronde loan|foreclosure 运行；start_game.sh / modgroup_extra.py 已迁至 tools/harness/start_game.sh 与 tools/devbox_modgroup.py]
 塔尔隆德 · 安达尔探针 harness：X11 放贷交易识别与金币买区域原型，T41 区域购买与能见度，T42 / T13 放贷与追讨（#75，impl-plan §4.3 WP5、§4.4 X11，T40–T42、T13）
 
 名称       [测试] 塔尔隆德 · 安达尔探针（TSODTalrondeAndarProbe），永不发布

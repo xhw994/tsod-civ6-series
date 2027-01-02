@@ -234,7 +234,7 @@ local tmp = os.tmpname()
 os.remove(tmp)
 os.execute("mkdir -p " .. tmp)
 local function drive(script, extraCfg)
-    local env = string.format("TUNER='bash %s/tests/dragon_harness/dryrun/standin_tuner.sh' STANDIN_STATE=%s/state.lua LUALOG=%s/Lua.log ALL=%s/all.txt SETTLE=0 GP_WAIT=0 PASS_WAIT=0 STANDIN_CFG='%s' ",
+    local env = string.format("STANDIN_STUB=%s/tests/dragon_harness/dryrun/stub_env.lua TUNER='bash ../../tools/harness/standin.sh' STANDIN_STATE=%s/state.lua LUALOG=%s/Lua.log ALL=%s/all.txt SETTLE=0 GP_WAIT=0 PASS_WAIT=0 STANDIN_CFG='%s' ",
         ".", tmp, tmp, tmp, extraCfg or "{}")
     os.remove(tmp .. "/state.lua") os.remove(tmp .. "/all.txt") os.execute("> " .. tmp .. "/Lua.log")
     return sh(env .. "bash tests/dragon_harness/drive/" .. script)

@@ -46,7 +46,7 @@ metadata:
 13. **新 mod 建在本仓库 `mods/<kebab-name>/`，不另开仓库。** 仓库根 `.gitattributes` 是 `* -text`。入库的是发布文件和能重建它们的源。素材库 `library/` 被故意忽略，脚本通过 `tools/paths.py` 读它，不把图片拷进 mod 仓库。
 14. **实机验证过的结论要有知识卡。** 在游戏里实测确认、但还没有对应知识卡的结论，当轮就新建一张：通用结论进 `civ6-modding` 套件，只对本系列或本机成立的进本仓库 `docs/`（如盒子操作进 `docs/devbox.md`）。被推翻的结论改卡，不另开一张。做法见 `../../docs/workflow.md` §4。
 15. **issue 和看板由我们推进，不用问。** 看板是 <https://github.com/users/xhw994/projects/2/views/1>。完成定义全部满足且实机验证过的 issue，留言写结果和证据后关掉，看板状态同步挪；只剩 Windows 美术的，留言写清楚要做什么并移交，不关。被后续反馈接替的旧卡，留言指向新卡后以「not planned」关掉。盒子上改看板需要 `gh` 令牌带 `project` 权限（`gh auth refresh -s project`）。
-16. **分工按个人 dotfiles 的 agent-roles 规则。** 规划、写代码、测试、实机验收各交给对应档位的子代理，档位和模型以 dotfiles 为准。派活时写清本系列的规矩（本节）和盒子的限制（`../../docs/devbox.md`），子代理看不到对话历史；同一时间只开一局游戏。
+16. **分工按个人 dotfiles 的 agent-roles 规则。** 规划、写代码、测试、实机验收各交给对应档位的子代理，档位和模型以 dotfiles 为准。**每个用例新开一个 `tester` 子代理**（隔离上下文，只回传结论与证据，不改被测代码，不贴整份原始日志）。派活时写清本系列的规矩（本节）和盒子的限制（`../../docs/devbox.md`），子代理看不到对话历史；同一时间只开一局游戏。
 17. **反馈写进 GitHub issue，不只口头。** 用户给的反馈（实测结果、设计意见、验收意见）都要记到对应 issue 留言，口头说过的也要补记；没有对应 issue 的，先开一张再记。
 18. **过程产物放 job 目录，收尾清理自己的垃圾。** 开工建 job，收尾跑 `done`（命令、目录和保留期限见下面「过程产物与清理」）。子代理结束前删掉自己产生的临时文件、探针构建、临时 mod、测试存档和后台进程，只留下要交付的东西；派活时写清 job 目录的绝对路径、这条规则和要清理什么。脚本只清 job 目录，游戏目录和进程要自己收：改动盒子的游戏目录（`Mods/`、`Saves/`、用户设置）要复原到开工时的状态，做法见 `../../docs/devbox.md` §5。回报里列出删了哪些、留下哪些，留下的要说明用途。长期要留的证据，把结论本身写全进 issue 留言或 `test-log.md`，不能只给本地路径：job 目录到期会整个删掉。
 
@@ -69,8 +69,9 @@ metadata:
 | 历史时刻、国徽、配色、模型 | `../../docs/art.md` §4–5 | `civ6-modding/domains/art/index.md` |
 | 读对局状态和存档属性，查回合为什么不动 | `../../docs/devbox.md` §4 | `civ6-modding/domains/build/tuner/live-game-script.md` |
 | 构建、部署、日志排错 | `AGENTS.md` | `civ6-modding/domains/build/index.md` |
-| 实测轮次、test-log、桩测试、数据库加载测试 | `../../docs/workflow.md` §4 | `civ6-modding/domains/test/index.md` |
-| 在 Linux 盒子上开发、部署、实测 | `../../docs/devbox.md` | `civ6-modding/domains/test/index.md` |
+| 实测轮次、test-log、桩测试、数据库加载测试 | `../../docs/workflow.md` §4 | `civ6-modding/domains/test/index.md`（`log_triage.py`、`test_summary.py`） |
+| 在 Linux 盒子上开发、部署、实测、裁窗截图 | `../../docs/devbox.md` | `civ6-modding/domains/test/index.md` |
+| 跨 mod 共享测试 harness（`tools/harness/run_case.sh`）与去重审计 | `../../docs/research/harness-dedup-audit.md` | `civ6-modding/domains/test/index.md` |
 | README、封面、发布清单 | `../../docs/release.md` | `civ6-modding/domains/publish/index.md` |
 | 本机路径 | `../../docs/local-resources.md` | — |
 

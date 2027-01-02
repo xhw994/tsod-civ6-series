@@ -1,3 +1,4 @@
+[已归档 · Phase 0/WP 探针，已被 retest_harness 与 tools/harness/run_case.sh 接替；start_game.sh / modgroup_extra.py / standin_tuner.sh 已迁至 tools/harness/ 与 tools/devbox_modgroup.py]
 塔尔隆德 · 成年礼探针 harness：X9 怪群阵营、X10 P7（使徒转化与纪律政策卡）、T11 分波节奏与兵力、T12 献祭回报（#74，impl-plan §4.4 X9、X10，§5.2 T11、T12、T37）
 
 名称       [测试] 塔尔隆德 · 成年礼探针（TSODTalrondeRiteProbe），永不发布

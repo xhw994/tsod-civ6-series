@@ -1,3 +1,4 @@
+[已归档 · Phase 0/WP 探针，已被 retest_harness 与 tools/harness/run_case.sh 接替；start_game.sh 已迁至 tools/harness/start_game.sh]
 塔尔隆德 · 龙卵底座探针 harness：X1 停长方式 a、X2 欣喜若狂标记、X3 城名池耗尽（#71，impl-plan §4.4 X1–X3，T1、T25、T26）
 
 名称       [测试] 塔尔隆德 · 龙卵底座探针（TSODTalrondeEggsProbe），永不发布
