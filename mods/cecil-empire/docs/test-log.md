@@ -929,3 +929,27 @@ INSERT OR REPLACE INTO Units_Presentation (UnitType, UIFlagOffset) VALUES ('UNIT
 没测：旧版和基线存档里已研发完成 115 号工程的情况；热座和联机；AI 的模块 1 加成在实战中的结算；AI 在更长对局里是否生产或购买平台。
 
 测完已关游戏，换回基线包，本轮存档与自动存档已删，设置、`HallofFame.sqlite`、`Mods.sqlite`、自动配置按开测前备份还原，用户目录哈希核对通过。
+
+### 戈尔贡补测：英文界面（issue #92）· 2027-01-02（Linux 盒子，Steam 离线）
+
+包：4 张底色替身贴图的测试包，Core、Scripts、Texts、UI 与 `ddef197` 一致；`DisplayLanguage en_US`（只改 AppData 的 `AppOptions.txt`，测完改回简中）。高文开小对局，单位、属性、地形由调试端口布置。模块窗口没有用鼠标点开：在窗口自己的 Lua 状态里重跑安装版 `TsoDCE_GorgonModal.lua`（不调用 `Initialize`）后调用它的打开、切换、建造函数。证据在盒子 `_artifacts/civ6/i92-gorgon/keep/t8-*`。
+
+**通过（没有 LOC 键、中文残留、溢出、截断或重叠）：**
+
+- 单位面板名称、扳手按钮提示。
+- 模块窗口三张卡片、切换与已装配按钮、规则行；提示「已装配」「没有移动力」「冷却 1 more turn / 3 more turns」「建造次数用完」「需要基建模块」「此格不能建造」；三个模块的预览行。外国城市那一行和超长资源列表是写 `PREVIEW` 属性造出来的，只查版面。
+- 115 号工程状态栏：实有 12 座平台，两段文字完整。
+- 生产面板的 Gorgon Platform、Project 115: Dawn of the Mortal World 条目与提示文本，金币购买列表；真实完成项目后的通知文本。
+- 百科 Gorgon Platform 页（描述、三段历史、属性、造价）和 Rebecca Cecil 页。
+- 战斗预览修正文字（读 `SimulateAttackVersus` 结果）：模块 1 对陆军和空军、模块 2 防御、平台攻城 +5、115 舰队 +2 与 +4（两行同名，合计 6）。
+- 规则数值：模块 1、2 写 2 格，模块 3 写 1 格；火炮射程只 +1（3）；玻利瓦尔的火炮没有平台能力、射程 2，他的城不能造 115 号工程和平台。
+- 53 个戈尔贡与 115 文本键逐个查询无缺键、无中文；`Lua.log` 0 个 Runtime Error。
+
+**不通过：**
+
+1. 115 工程完成后，后勤卡片仍写 "Within 1 tile" 和 "give 75% of their yields"，同一窗口的状态栏写 "Logistics range 2, Farming 100%"，预览行按 100% 计。平台能力提示里也同时有这段和 "Dawn Sky Link" 的 2 格说明。说明文字是固定的。
+2. 平台能力提示带着官方观测能力的 "Grants +1 [Range] Range to Siege class units within 1 hex."，与模块说明的 2 tiles 不一致，读起来像另有一份 +1（实际射程只 +1）。复现：选中任一戈尔贡平台，看生命条提示里的能力列表。
+
+**没测：** 鼠标悬停出来的提示框版面（盒子限制模拟输入，提示文字从控件读取）；「只能在自己的回合整备」（窗口在回合结束时关闭）。
+
+测完已关游戏，换回基线包，设置、`HallofFame.sqlite`、`Mods.sqlite`、自动配置按开测前备份还原，本轮自动存档已删，用户目录哈希核对通过。
