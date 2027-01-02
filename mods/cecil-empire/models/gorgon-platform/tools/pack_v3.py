@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pack_game_gorgon as kit  # noqa: E402
+import paint_v3  # noqa: E402
 import spec  # noqa: E402
 
 OUT = spec.ROOT / "game-v3"
@@ -91,11 +92,13 @@ def textures(mesh, part):
         kit.write_uncompressed_dds(im, folder / f"{name}.dds", fmt)
         w = im.size[0]
         (folder / f"{name}.tex").write_text(kit.make_tex_xml(name, w, w, int(math.log2(w)) + 1, cls, "PF_" + fmt, filt, gamma), encoding="utf-8")
+    mask = tint_mask(part)
+    maps = {src: Image.open(TEX / f"{part}_{src}.png").convert("L" if fmt == "R8_UNORM" else "RGB") for src, _, _, _, fmt, *_ in MAPS}
+    maps["BaseColor"], maps["Metallic"] = paint_v3.grade_images(maps["BaseColor"], maps["Metallic"], mask)
     for src, dst, invert, cls, fmt, filt, gamma, size in MAPS:
-        im = Image.open(TEX / f"{part}_{src}.png").convert("L" if fmt == "R8_UNORM" else "RGB")
-        im = im.resize((size, size), Image.Resampling.LANCZOS)
+        im = maps[src].resize((size, size), Image.Resampling.LANCZOS)
         put(im.point(lambda v: 255 - v) if invert else im, f"{mesh}_{dst}", cls, fmt, filt, gamma)
-    put(tint_mask(part), f"{mesh}_TintMask", "Generic_TintMask", "R8_UNORM", "FT_GAUSSIAN", "1.000000")
+    put(mask, f"{mesh}_TintMask", "Generic_TintMask", "R8_UNORM", "FT_GAUSSIAN", "1.000000")
     (PANTRY / "Materials" / f"{mesh}.mtl").write_text(kit.make_mtl_xml(mesh, mesh, f"{mesh}_AO", f"{mesh}_TintMask"), encoding="utf-8")
 
 

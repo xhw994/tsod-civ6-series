@@ -685,7 +685,7 @@ F2（载入画面不再多一个高文）已于 11-27 实机通过。
 | 切换模块 | 当场生效，上层贴着甲板 |
 | 同格轰炸机被选中 | 飞机停在地面格子中央，平台不显示；改选平台后飞机不显示。飞机是脚本放的，机位计数仍是 0/1，没有真正入库 |
 
-Windows 要做的（`LOWEST` 和 `--hover` 已提交）：
+Windows 要做的（`LOWEST`、`--hover`、`LAYOUT`、`paint_v3` 提亮与蓝色 tint 已合并到文末「方案甲明暗对齐与一次烘焙步骤」一节）：
 
 1. 在 `models/gorgon-platform` 下跑 `blender -b --factory-startup --python-exit-code 1 --python tools/export_v3.py`。输出里 `Gorgon_Base` 的 `height` 最低值应是 245。
 2. 跑 `python -X utf8 tools/pack_v3.py --hover --cook --install ../../src`。`--hover` 给待机和移动加约 1 模型单位的上下浮动；出错就去掉它再跑，平台照样在高处，只是不浮动。
@@ -792,3 +792,41 @@ INSERT OR REPLACE INTO Units_Presentation (UnitType, UIFlagOffset) VALUES ('UNIT
 过程注意：开局后先用脚本删掉开拓者再建城，会当场判负；要先建城。
 
 测完已关游戏，Mod、`UserOptions.txt`、`Mods.sqlite`、自动配置复原，本轮自动存档已删，用户目录哈希核对通过。
+
+### 戈尔贡方案甲明暗对齐与“一次烘焙”步骤（issue #92）· 2027-01-02（Linux 盒子，Steam 离线）
+
+包：v3 烘焙包（`handover-2026-12-27/TSODCecilEmpire`），盖上 `cecil-gorgon-v3` 最新脚本/SQL/文本，补 4 张 `DiffuseTint` 替身贴图。同一局存档 `i92_tint.Civ6Save` 上摆放塞西尔（P0）的作战火控/防守基建/后勤增产三座平台，以及印加（P1，南美文化）的作战火控平台，默认镜头和近景各拍图对比概念图（`preview-A.jpg`）。
+
+**档位对比与选定：**
+
+| 档位 | `paint_v3` 参数（涂装区 / 裸钢区） | `Units.artdef` tint | 实机结论 |
+|---|---|---|---|
+| 当前（无提亮） | 无 | 绿（`Vehicle_Woodland` 等） | 明显偏暗且呈橄榄绿，与概念图不符 |
+| 当前 + 全蓝 | 无 | 36 项全改 `MaryannuChariotArcher` | 近景蓝色饱和但暗部偏沉（甲板灰 106–120，蓝 B 127）；默认镜头下偏暗不易读 |
+| `T1` / `T2`（绿） | 见下（测在 `Units-blue` 下未命中的印加南美文化平台上） | `Vehicle_Jungle` | `T1` 明暗合理、`T2` 偏白，但仍为橄榄绿 |
+| **`T1` + 全蓝（选定）** | **`PAINT=(2.7, 0.05)`、`BARE=(1.15, 0.35)`** | **36 项全改 `MaryannuChariotArcher`** | 最接近概念图（蓝 B 162–175 对概念 160–168，甲板灰 120–138 对概念 125–145），默认镜头清晰易读，未过曝、保留金属反差；印加平台同色无怪异 |
+| `T2` + 蓝 | `PAINT=(3.2, 0.03)`、`BARE=(1.45, 0.15)` | `MaryannuChariotArcher` | 炮管顶面与装甲边偏白过曝，金属质感减弱 |
+
+**文化 tint 发现：** `src/ArtDefs/Units.artdef` 的 `UnitAttachmentBins` 中 4 个戈尔贡部件各含 9 条文化项（共 36 条：`Any` 4 条 `Vehicle_Woodland`，其余 8 种文化用 `Vehicle_Desert` / `Vehicle_Mustard` / `Vehicle_Grey` / `Vehicle_Jungle` 各 8 条）。只改 `Any` 时印加（南美文化）仍显示绿色，已把这 36 条全部改为官方单一蓝色 `MaryannuChariotArcher`（RGB 88, 146, 218），XML 解析与实机验证通过。
+
+**本轮已提交改动（分支 `cecil-gorgon-v3`）：** `models/gorgon-platform/tools/pack_v3.py` 接入新增的 `paint_v3.py`（`T1` 参数，不重烘贴图）；`src/ArtDefs/Units.artdef` 36 条戈尔贡 tint 改 `MaryannuChariotArcher`。
+
+**Windows 一次烘焙完整步骤：**
+
+1. 拉取最新 `cecil-gorgon-v3`（含 `export_v3.py` 的 `LAYOUT` 重排 + `LOWEST=245`、`pack_v3.py` + `paint_v3.py` 的 `T1` 提亮、`Units.artdef` 全蓝 tint、`Units_Presentation.UIFlagOffset=25`）。
+2. 在 `mods/cecil-empire/models/gorgon-platform` 下运行 `blender -b --factory-startup --python-exit-code 1 --python tools/export_v3.py`。确认输出 `Gorgon_Base` 的 `height` 最低值为 `245`，且 `LAYOUT` 断言通过。贴图无需在 Blender 重烘。
+3. 运行 `python -X utf8 tools/pack_v3.py --hover --cook --install ../../src`（自动调用 `paint_v3` 执行 `T1` 提亮与降金属度，并给待机/移动加约 1 模型单位浮动；若 `--hover` 报错则去掉它重跑，平台仍保持抬高）。
+4. 在仓库根运行 `python vendor/civ6-modding-suite/scripts/make/build_mod.py mods/cecil-empire/src/TSODCecilEmpire.civ6proj` 正常构建部署。确认构建出的 `Artdefs/Units.artdef` 仍保留 36 处 `MaryannuChariotArcher`。
+5. 确认 `Platforms/Windows/BLPs/SHARED_DATA/`、`Platforms/MacOS/BLPs/SHARED_DATA/` 与 `TSODCecilEmpire.modinfo` 都包含全部 4 张 `TEXTURE_DiffuseTint_Gorgon_{Base,Combat,Support,Cargo}_BaseColor_Gorgon_{同名}_TintMask`。
+
+**烘焙后实机复核项：**
+
+- 明暗与配色对照 `preview-A.jpg`（蓝色装甲边、亮银灰甲板、铜色卡扣，炮管顶面不过曝、保留金属质感）；再找另一个文化文明（如印加）确认同色不怪。
+- 旗标 `UIFlagOffset=25` 在抬高（`LOWEST=245`）后的默认镜头与近景都不盖住舰体。
+- `LAYOUT` 放大重排后的三套上层贴合甲板，作战火控型 3 架伴飞龙骑兵位置合适、不与邻格严重穿模，浮动和移动时不脱节。
+- 真单位切换模块 1 → 2 → 3 → 1 无爆面。
+- 顺便复核科技树单位图标（#81/#83 遗留）。
+
+**盒子验证边界：** 盒子无 Blender 烘焙链/Civ6 SDK，本次用 `SHARED_DATA` 替身贴图与未抬高/未重排的 v3 旧几何验证明暗和 tint；正式几何（`LAYOUT` + `LOWEST=245`）、`--hover` 浮动动画、Windows Cooker 产出的 4 张 `DiffuseTint` 与 `BLP` 需在 Windows 烘焙后实机复核。
+
+测完已关游戏，Mod、`UserOptions.txt`、`AppOptions.txt`、`Mods.sqlite`、`HallofFame.sqlite`、自动配置均已复原，本轮存档与自动存档已删，用户目录哈希核对通过。

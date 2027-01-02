@@ -1440,7 +1440,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Woodland"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -1483,7 +1483,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Desert"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -1526,7 +1526,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Mustard"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -1569,7 +1569,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Grey"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -1612,7 +1612,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Grey"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -1655,7 +1655,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Desert"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -1698,7 +1698,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Mustard"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -1741,7 +1741,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Jungle"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -1784,7 +1784,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Jungle"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -1840,7 +1840,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Woodland"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -1883,7 +1883,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Desert"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -1926,7 +1926,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Mustard"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -1969,7 +1969,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Grey"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2012,7 +2012,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Grey"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2055,7 +2055,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Desert"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2098,7 +2098,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Mustard"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2141,7 +2141,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Jungle"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2184,7 +2184,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Jungle"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2240,7 +2240,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Woodland"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2283,7 +2283,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Desert"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2326,7 +2326,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Mustard"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2369,7 +2369,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Grey"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2412,7 +2412,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Grey"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2455,7 +2455,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Desert"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2498,7 +2498,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Mustard"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2541,7 +2541,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Jungle"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2584,7 +2584,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Jungle"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2640,7 +2640,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Woodland"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2683,7 +2683,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Desert"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2726,7 +2726,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Mustard"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2769,7 +2769,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Grey"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2812,7 +2812,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Grey"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2855,7 +2855,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Desert"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2898,7 +2898,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Mustard"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2941,7 +2941,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Jungle"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -2984,7 +2984,7 @@
 										<m_Fields>
 											<m_Values>
 												<Element class="AssetObjects..ArtDefReferenceValue">
-													<m_ElementName text="Vehicle_Jungle"/>
+													<m_ElementName text="MaryannuChariotArcher"/>
 													<m_RootCollectionName text="UnitTintTypes"/>
 													<m_ArtDefPath text="Units.artdef"/>
 													<m_CollectionIsLocked>true</m_CollectionIsLocked>
