@@ -20,7 +20,9 @@
 #   --also GUID         enable an extra mod/harness GUID via devbox_modgroup.py (repeatable)
 #   --map SIZE          map size (default MAPSIZE_SMALL)
 #   --leader LEADER     override slot 0 leader
-#   --keep-open         do not close game on exit (still skips restore while running)
+#   --keep-open         do not close game or Steam on exit (still skips restore while running)
+#   --keep-steam        close game and restore Mods/, but keep Steam running for another case
+#   --skip-81-check     allow steam -shutdown without checking #81 (only for isolated manual runs)
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -124,6 +126,9 @@ cleanup_run_case() {
         stop_game || true
         rm -f "$SAVE_DIR"/TSOD_CASE_*.Civ6Save
         restore_mods
+        if [ "${KEEP_STEAM:-0}" != 1 ]; then
+            stop_steam || true
+        fi
     fi
 }
 trap cleanup_run_case EXIT
@@ -173,6 +178,7 @@ run_smoke() {
     local leader="$MOD_LEADER" leader2="LEADER_VICTORIA"
     local extra_guids=()
     KEEP_OPEN=0
+    KEEP_STEAM=0
 
     while [ $# -gt 0 ]; do
         case "$1" in
@@ -185,11 +191,15 @@ run_smoke() {
             --leader) leader="$2"; shift 2 ;;
             --opponent) leader2="$2"; shift 2 ;;
             --keep-open) KEEP_OPEN=1; shift ;;
+            --keep-steam) KEEP_STEAM=1; shift ;;
+            --skip-81-check) STEAM_SHUTDOWN_SKIP_81=1; shift ;;
             *) echo "run_case smoke: unknown option '$1'" >&2; return 2 ;;
         esac
     done
 
+    OOM_MARK=$(date '+%Y-%m-%d %H:%M:%S')
     guard
+    mem_snapshot "before-start"
     [ -d "$CIV6_USER_DIR/Mods/$MOD_FOLDER" ] || {
         res "smoke-mod" FAIL "$CIV6_USER_DIR/Mods/$MOD_FOLDER not installed"
         return 1
@@ -219,9 +229,11 @@ run_smoke() {
 
     LIVE_STARTED=1
     if ! start_game "$map_size" "$leader" "$leader2"; then
+        abort_if_oom "$OOM_MARK"
         res "smoke-start" FAIL "game failed to start for $leader"
         return 1
     fi
+    mem_snapshot "in-game"
     local seat0
     seat0=$($TUNER run GameCore_Tuner -e 'print("SEAT0=" .. tostring(PlayerConfigurations[0]:GetLeaderTypeName()))' --timeout 30 2>/dev/null \
         | sed -n 's/.*SEAT0=\([^[:space:]]*\).*/\1/p' | tail -n 1)
@@ -230,7 +242,7 @@ run_smoke() {
     local t0 t1 i
     t0=$(turn_now)
     for i in $(seq 1 "$turns"); do
-        pass_turn true || { res "smoke-turn" FAIL "pass_turn failed at step $i (turn $t0)"; return 1; }
+        pass_turn true || { abort_if_oom "$OOM_MARK"; res "smoke-turn" FAIL "pass_turn failed at step $i (turn $t0)"; return 1; }
     done
     t1=$(turn_now)
     expect "smoke-turn" $([ -n "$t1" ] && [ "$t1" -ge $((t0 + turns)) ] && echo 1 || echo 0) "turn $t0 -> $t1"
@@ -239,6 +251,7 @@ run_smoke() {
         if autoplay_turns "$autoplay_n"; then
             res "smoke-autoplay" PASS "autoplayed $autoplay_n turn(s) to turn ${TURN:-?}"
         else
+            abort_if_oom "$OOM_MARK"
             res "smoke-autoplay" FAIL "autoplay did not finish $autoplay_n turn(s)"
         fi
     fi
@@ -248,6 +261,7 @@ run_smoke() {
         if rt_save "$sname" && rt_load "$sname"; then
             res "smoke-reload" PASS "saved and reloaded $sname (turn $(turn_now))"
         else
+            abort_if_oom "$OOM_MARK"
             res "smoke-reload" FAIL "save/load failed for $sname"
         fi
         rm -f "$SAVE_DIR/$sname.Civ6Save"
@@ -271,6 +285,10 @@ run_smoke() {
         LIVE_STARTED=0
         rm -f "$SAVE_DIR"/TSOD_CASE_*.Civ6Save
         restore_mods
+        if [ "$KEEP_STEAM" != 1 ]; then
+            stop_steam || true
+        fi
+        mem_snapshot "after-stop"
     fi
 
     triage_logs "$MOD_PREFIX" || true

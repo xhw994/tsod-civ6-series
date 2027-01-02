@@ -1,5 +1,7 @@
 #!/bin/bash
 # Shared Gathering Storm game starter for all TSOD mod harnesses.
+# Starts Steam offline silently (steam -silent, renkomei offline) only if not running,
+# waits until Steam is ready, then launches Civ6. Never auto-restarts on OOM (exits 3).
 # Usage:
 #   bash tools/harness/start_game.sh <MapSize> <LeaderSlot0> [LeaderSlot1 ...]
 # Environment:

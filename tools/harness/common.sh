@@ -46,6 +46,14 @@ TUNER=${TUNER:-"python3 $SUITE_DIR/scripts/check/tuner_client.py --wait $TUNER_W
 DEVBOX_START=${DEVBOX_START:-"bash $ROOT/tools/devbox_start.sh"}
 DEVBOX_SHOT=${DEVBOX_SHOT:-"bash $ROOT/tools/devbox_shot.sh"}
 MODGROUP=${MODGROUP:-"python3 $ROOT/tools/devbox_modgroup.py"}
+STEAM_BIN=${STEAM_BIN:-/usr/games/steam}
+STEAM_ACCOUNT=${STEAM_ACCOUNT:-renkomei}
+STEAM_WAIT=${STEAM_WAIT:-90}
+STEAM_SETTLE=${STEAM_SETTLE:-8}
+STEAM_STOP_WAIT=${STEAM_STOP_WAIT:-60}
+WINDOW_ISSUE=${WINDOW_ISSUE:-81}
+WINDOW_REPO=${WINDOW_REPO:-xhw994/tsod-civ6-series}
+OOM_MARK=${OOM_MARK:-$(date '+%Y-%m-%d %H:%M:%S')}
 
 LUALOG=${LUALOG:-"${CIV6_LOGS_DIR:-}/Lua.log"}
 SAVE_DIR=${SAVE_DIR:-"${CIV6_USER_DIR:-}/Saves/Single"}
@@ -154,17 +162,23 @@ uierrors() {
     tail -n +$((from + 1)) "$LUALOG" 2>/dev/null | grep -iE "$ERR_REGEX"
 }
 
-# ---------------------------------------------------------------- game process & tuner guard
+# ---------------------------------------------------------------- game process, Steam lifecycle & OOM guard
 game_pid() { ps -eo pid,comm | awk '/CivilizationVI/ { print $1; exit }'; }
+steam_main_pid() { ps -eo pid,comm | awk '$2 == "steam" { print $1; exit }'; }
+steam_pids() { ps -eo pid,comm | awk '$2 == "steam" || $2 == "steamwebhelper" { print $1 }'; }
 own_game() {
     local p
     p=$(game_pid)
     [ -n "$p" ] && [ -n "${RT_STATE:-}" ] && [ "$p" = "$(cat "$RT_STATE/owner" 2>/dev/null)" ]
 }
 
+tuner_client_busy() {
+    ps -eo comm,args | awk '$1 ~ /^python/ && /(tuner_client|live_game)\.py/ { found = 1 } END { exit !found }'
+}
+
 # guard: exit 2 when port 4318 is busy or a foreign Civ6 instance is running
 guard() {
-    if ps -eo comm,args | awk '$1 ~ /^python/ && /(tuner_client|live_game)\.py/ { found = 1 } END { exit !found }'; then
+    if tuner_client_busy; then
         echo "STOP: a tuner client is already talking to the game"
         exit 2
     fi
@@ -173,6 +187,161 @@ guard() {
         echo "STOP: a game is running (pid $(game_pid)) that this harness did not start; FORCE=1 only after checking that nobody else uses it"
         exit 2
     fi
+}
+
+# detect_oom [since]: returns 0 if kernel OOM killed Civ6/Steam since timestamp (prints lines), 1 if clean.
+detect_oom() {
+    local since="${1:-${OOM_MARK:-10 minutes ago}}"
+    if [ -n "${RT_DRY:-}" ]; then
+        if [ -n "${DRY_OOM_HIT:-}" ]; then
+            echo "$DRY_OOM_HIT"
+            return 0
+        fi
+        return 1
+    fi
+    local hits=""
+    if command -v journalctl >/dev/null 2>&1; then
+        hits=$(journalctl -k --since "$since" --no-pager 2>/dev/null \
+            | grep -E '(Out of memory: Killed process|oom-kill:).*(CivilizationVI|steam|steamwebhelper)' || true)
+    fi
+    if [ -n "$hits" ]; then
+        echo "$hits"
+        return 0
+    fi
+    return 1
+}
+
+# abort_if_oom [since]: hard stop (exit 3) when OOM killed Civ6/Steam; never auto-restart.
+abort_if_oom() {
+    local hits
+    if hits=$(detect_oom "${1:-}"); then
+        say "OOM STOP: OS OOM killer terminated Civ6 or Steam; DO NOT auto-restart. Report in #89 and stop."
+        echo "$hits" >&2
+        if [ -n "${RESULTS:-}" ] && [ -f "$RESULTS" ]; then
+            res "oom-kill" FAIL "OOM killed Civ6/Steam (no auto-restart; report in #89)"
+        fi
+        exit 3
+    fi
+}
+
+mem_snapshot() {
+    local label="${1:-mem}"
+    local avail swap_free civ_mb steam_mb steam_n
+    avail=$(awk '/^MemAvailable:/ {printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || echo 0)
+    swap_free=$(awk '/^SwapFree:/ {printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || echo 0)
+    civ_mb=$(ps -eo rss,comm | awk '/CivilizationVI/ {s+=$1} END {printf "%d", s/1024}')
+    steam_mb=$(ps -eo rss,comm | awk '$2 == "steam" || $2 == "steamwebhelper" {s+=$1} END {printf "%d", s/1024}')
+    steam_n=$(steam_pids | grep -c . || true)
+    say "mem[$label]: MemAvailable=${avail}MiB SwapFree=${swap_free}MiB Civ6=${civ_mb}MiB Steam=${steam_mb}MiB(${steam_n} procs)"
+}
+
+verify_steam_offline_config() {
+    [ -n "${RT_DRY:-}" ] && return 0
+    local vdf="${STEAM_LOGINUSERS:-$HOME/.steam/steam/config/loginusers.vdf}"
+    [ -f "$vdf" ] || { say "STOP: Steam loginusers.vdf not found ($vdf)"; return 1; }
+    python3 - "$vdf" "$STEAM_ACCOUNT" <<'PY'
+import re, sys
+text = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+acct = sys.argv[2]
+for m in re.finditer(r'"\d+"\s*\{([^}]*)\}', text, re.S):
+    blk = m.group(1)
+    if re.search(r'"AccountName"\s+"' + re.escape(acct) + r'"', blk):
+        if re.search(r'"WantsOfflineMode"\s+"1"', blk):
+            sys.exit(0)
+        sys.exit(f"STOP: Steam account '{acct}' does not have WantsOfflineMode=1")
+sys.exit(f"STOP: Steam account '{acct}' not found in {sys.argv[1]}")
+PY
+}
+
+# ensure_steam_offline: launch Steam silently in offline mode only if not running, and wait until IPC is ready.
+ensure_steam_offline() {
+    [ -n "${RT_DRY:-}" ] && return 0
+    abort_if_oom "$OOM_MARK"
+    if command -v xdpyinfo >/dev/null 2>&1 && ! xdpyinfo -display "$DISPLAY" >/dev/null 2>&1; then
+        say "STOP: cannot open X display $DISPLAY (is the desktop session logged in?)"
+        return 1
+    fi
+    if [ -n "$(steam_main_pid)" ] && pgrep -x steamwebhelper >/dev/null 2>&1 && [ -p "$HOME/.steam/steam.pipe" ]; then
+        return 0
+    fi
+    verify_steam_offline_config || return 1
+    if [ -z "$(steam_main_pid)" ]; then
+        say "starting Steam offline (-silent, account $STEAM_ACCOUNT)"
+        setsid -f "$STEAM_BIN" -silent >/dev/null 2>&1
+    fi
+    local waited=0 spid="" scomm=""
+    while [ "$waited" -lt "$STEAM_WAIT" ]; do
+        abort_if_oom "$OOM_MARK"
+        if [ -f "$HOME/.steam/steam.pid" ]; then
+            spid=$(tr -d '[:space:]' < "$HOME/.steam/steam.pid" 2>/dev/null || true)
+            scomm=$(ps -p "$spid" -o comm= 2>/dev/null | tr -d '[:space:]' || true)
+            # Require live steam binary + steamwebhelper so a stale steam.pipe from a prior shutdown cannot fool readiness.
+            if [ "$scomm" = "steam" ] && pgrep -x steamwebhelper >/dev/null 2>&1 && [ -p "$HOME/.steam/steam.pipe" ]; then
+                nap "$STEAM_SETTLE"
+                abort_if_oom "$OOM_MARK"
+                say "Steam ready (pid $spid)"
+                return 0
+            fi
+        fi
+        nap 2
+        waited=$((waited + 2))
+    done
+    abort_if_oom "$OOM_MARK"
+    say "Steam did not become ready within ${STEAM_WAIT}s"
+    return 1
+}
+
+# window_released_on_81: returns 0 only when the latest comment on #81 confirms '窗口已释放'.
+window_released_on_81() {
+    if [ -n "${RT_DRY:-}" ]; then
+        [ "${DRY_WINDOW_RELEASED:-1}" = 1 ] && return 0
+        return 1
+    fi
+    command -v gh >/dev/null 2>&1 || { say "gh not found; refusing Steam shutdown without #81 check"; return 1; }
+    local latest
+    latest=$(timeout 20 gh issue view "$WINDOW_ISSUE" --repo "$WINDOW_REPO" \
+        --json comments --jq '.comments[-1].body' 2>/dev/null || true)
+    if [[ "$latest" == *"窗口已释放"* ]]; then
+        return 0
+    fi
+    say "skipping Steam shutdown: #$WINDOW_ISSUE latest comment does not say '窗口已释放'"
+    return 1
+}
+
+# stop_steam: cleanly shut down Steam after Civ6 exits and #81 confirms window release; verify 0 steamwebhelper remain.
+stop_steam() {
+    if [ -n "$(game_pid)" ]; then
+        say "skipping Steam shutdown: Civ6 is still running (pid $(game_pid))"
+        return 1
+    fi
+    if tuner_client_busy; then
+        say "skipping Steam shutdown: another tuner/live_game client is active"
+        return 1
+    fi
+    if [ "${STEAM_SHUTDOWN_SKIP_81:-0}" != 1 ]; then
+        window_released_on_81 || return 1
+    fi
+    if [ -n "${RT_DRY:-}" ] && [ -z "${DRY_TEST_STEAM:-}" ]; then
+        return 0
+    fi
+    if [ -z "$(steam_pids)" ]; then
+        say "Steam already stopped (0 steam/steamwebhelper processes)"
+        return 0
+    fi
+    say "shutting down Steam ($STEAM_BIN -shutdown)"
+    "$STEAM_BIN" -shutdown >/dev/null 2>&1 || true
+    local waited=0 rem
+    while [ "$waited" -lt "$STEAM_STOP_WAIT" ]; do
+        rem=$(steam_pids)
+        if [ -z "$rem" ]; then
+            say "Steam stopped cleanly (0 steam/steamwebhelper processes)"
+            return 0
+        fi
+        nap 2
+        waited=$((waited + 2))
+    done
+    say "Steam did not exit within ${STEAM_STOP_WAIT}s; remaining: $(ps -eo pid,comm | awk '$2 == "steam" || $2 == "steamwebhelper" { printf "%s:%s ", $1, $2 }')"
+    return 1
 }
 
 has_state() { $TUNER states 2>/dev/null | grep -q " $1\$"; }
@@ -458,10 +627,13 @@ start_game() {
     shift
     [ -n "${RT_STATE:-}" ] || harness_init_state
     guard
+    abort_if_oom "$OOM_MARK"
     if [ -n "$(game_pid)" ]; then
-        to_menu || { say "main menu not reached"; return 1; }
+        to_menu || { abort_if_oom "$OOM_MARK"; say "main menu not reached"; return 1; }
+    else
+        ensure_steam_offline || return 1
     fi
-    $DEVBOX_START || { say "devbox_start failed"; return 1; }
+    $DEVBOX_START || { abort_if_oom "$OOM_MARK"; say "devbox_start failed"; return 1; }
     game_pid > "$RT_STATE/owner"
     nap 25
     START=$(loglines)
@@ -482,7 +654,7 @@ start_game() {
         echo 'Network.HostGame(ServerType.SERVER_TYPE_NONE)'
     } > "$f"
     $TUNER run MainMenu "$f" --timeout 90 >/dev/null 2>&1
-    finish_loading "$before" || { say "InGame state not seen"; return 1; }
+    finish_loading "$before" || { abort_if_oom "$OOM_MARK"; say "InGame state not seen"; return 1; }
     if [ "${FOUND_CAPITALS:-1}" = 1 ]; then
         $TUNER run GameCore_Tuner "$HARNESS_CAPITALS_LUA" --timeout 60 2>&1 | grep -E 'TSODTL_PROBE|TSOD_HARNESS' || true
     fi
