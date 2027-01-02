@@ -9,17 +9,21 @@
 --   M3_STRAT / M3_LUX (RESOURCE_* air-lifted, an empty value means none), M3_LUXGOLD (gold for luxuries already owned).
 -- The preview is what this plot offers on its own; it is not de-duplicated against other platforms.
 --
+-- Reach: the combat and support module auras two plots; logistics one plot (two after Project 115); the signal station two plots.
 -- Module 1 receivers: a combat strength modifier reads the plot of the defender only, so the attacker's own aura plot cannot switch it.
--- The script switches ABILITY_TSOD_CE_GORGON_AURA_M1 (land classes) and ABILITY_TSOD_CE_GORGON_AURA_M1_AIR (aircraft) on each unit of a platform owner
--- that stands inside the aura of a module 1 platform (radius R) and off outside it; the unit property TSOD_CE_GORGON_M1_BUFF (1 on, 0 off) records the state.
--- Which units a receiver reaches comes from the TypeTags rows of the ability, so siege units (no such tag) never get it.
--- Aircraft inside the aura that are damaged also regain 10 damage at the start of their owner's turn.
+-- The script switches ABILITY_TSOD_CE_GORGON_AURA_M1 (land classes), ABILITY_TSOD_CE_GORGON_AURA_M1_AIR (aircraft) and the siege +5 ability on each
+-- unit of a platform owner inside a module 1 aura and off outside it; the unit property TSOD_CE_GORGON_M1_BUFF (1 on, 0 off) records the state.
+-- Siege +1 range: TsoDCE_Units.sql switches the official observer bonus off for Cecil, so ABILITY_TSOD_CE_GORGON_AURA_RANGE is held on each Cecil siege
+-- unit inside a module 1 or 2 aura or within one plot of an own observation unit (unit property TSOD_CE_GORGON_RANGE_BUFF). TypeTags pick the receivers.
+-- Aircraft inside a module 1 aura that are damaged also regain 10 damage at the start of their owner's turn.
 
 local UNIT_TYPE = 'UNIT_TSOD_GORGON_PLATFORM'
 local KEY = 'TSOD_CE_GORGON_'
 
 -- ---------------------------------------------------------------- constants (one place)
-local RADIUS = { [0] = 1, [1] = 2 }         -- scan radius R by DAWN (0 default, 1 after Project 115)
+local AURA_RADIUS = 2                        -- combat and support module auras, with or without Project 115
+local FARM_RADIUS = { [0] = 1, [1] = 2 }     -- logistics reach by DAWN (0 default, 1 after Project 115)
+local OBSERVER_REACH = 1                     -- siege +1 range this close to an own observation unit, as the official bonus it replaces
 local FARM_PERCENT = { [0] = 75, [1] = 100 } -- share of an unworked plot's yield credited to its city, by DAWN
 local WORKED_PERCENT = 50                    -- bonus on a worked plot, percent of the snapshot base
 local COOLDOWN_TURNS = 3                     -- switch cooldown outside own land
@@ -46,14 +50,23 @@ local MODULE_ABILITY = {
     'ABILITY_TSOD_CE_GORGON_MOD_FARM',
 }
 local DAWN_ABILITY = 'ABILITY_TSOD_CE_GORGON_DAWN_LINKED'
-local BUFF_ABILITY = { 'ABILITY_TSOD_CE_GORGON_AURA_M1', 'ABILITY_TSOD_CE_GORGON_AURA_M1_AIR' }   -- land classes, aircraft
+-- Receiver abilities switched per unit: the first three follow the module 1 aura, the range one the module 1 and 2 auras.
+local RECEIVERS = {
+    'ABILITY_TSOD_CE_GORGON_AURA_M1',                    -- land classes, +5
+    'ABILITY_TSOD_CE_GORGON_AURA_M1_AIR',                -- aircraft, +5
+    'ABILITY_RECEIVE_TSOD_GORGON_PLATFORM_SIEGE_BONUS',  -- siege units, +5
+    'ABILITY_TSOD_CE_GORGON_AURA_RANGE',                 -- siege units, +1 range
+}
+local R_AIR, R_RANGE = 2, 4
+local OBSERVER_TAG = 'CLASS_OBSERVATION'             -- what the official range requirement looks for
+local CECIL_CIV = 'CIVILIZATION_TSOD_CECIL_EMPIRE'   -- TsoDCE_Units.sql takes this civilization out of the official range bonus; keep both in step
 local FLEET_STR_ABILITY = { 'ABILITY_TSOD_CE_GORGON_FLEET_STR_0', 'ABILITY_TSOD_CE_GORGON_FLEET_STR_1', 'ABILITY_TSOD_CE_GORGON_FLEET_STR_2' } -- +1/+2/+4 for Air & Siege
 local ENGINEER_KINDS = { RAILROAD = 'ROUTE_RAILROAD', FORT = 'IMPROVEMENT_FORT', AIRSTRIP = 'IMPROVEMENT_AIRSTRIP' }
 
 local K_MOD, K_COOLDOWN, K_CHARGES, K_PREVIEW = KEY .. 'MOD', KEY .. 'COOLDOWN_UNTIL', KEY .. 'ENG_CHARGES', KEY .. 'PREVIEW'
 local K_MARKS, K_DAWN, K_ACTIVE, K_FLEET_LIST = KEY .. 'MARKS', KEY .. 'DAWN', KEY .. 'ACTIVE_COUNT', KEY .. 'FLEET_LIST'
 local K_AURA = { KEY .. 'AURA_M1', KEY .. 'AURA_M2' }
-local K_BUFF = KEY .. 'M1_BUFF'
+local K_BUFF, K_RANGE = KEY .. 'M1_BUFF', KEY .. 'RANGE_BUFF'
 
 local NO_TEAM = -1
 
@@ -65,11 +78,11 @@ local tKeysPy, tKeysLedger = {}, {}
 local tKnownProps = nil     -- property names some requirement reads; nil means every carrier is assumed to exist
 local tOwners = {}          -- [playerID] = true once the player has had a Gorgon
 local tDirty = {}
-local tBuffDirty = {}       -- [playerID] = true: only the module 1 receiver abilities need a look (a unit moved or appeared)
-local tBuffTags = { {}, {} }  -- [1 land | 2 air] = set of tags the receiver ability is attached to
+local tBuffDirty = {}       -- [playerID] = true: only the receiver abilities need a look (a unit moved or appeared)
+local tBuffTags = {}        -- [index in RECEIVERS] = set of tags the receiver ability is attached to
 local tFleetTags = {}       -- set of tags FLEET_STR_ABILITY is attached to (CLASS_AIRCRAFT, CLASS_SIEGE)
-local tUnitTags = {}        -- [UnitType] = set of those tags the unit carries
-local tBuffKinds = {}       -- [unit type index] = { land receiver applies, air receiver applies }
+local tUnitTags = {}        -- [UnitType] = set of those tags and OBSERVER_TAG the unit carries
+local tBuffKinds = {}       -- [unit type index] = { [index in RECEIVERS] = receiver applies }
 local tFleetEligible = {}   -- [unit type index] = true when the fleet combat strength bonus applies
 local bAnyDirty = false
 local bBusy = false
@@ -259,6 +272,16 @@ local function CenterPlot(pCity)
     return Map.GetPlot(pCity:GetX(), pCity:GetY())
 end
 
+local function IsCecil(iPlayer)
+    local pConfig = PlayerConfigurations[iPlayer]
+    return pConfig ~= nil and pConfig:GetCivilizationTypeName() == CECIL_CIV
+end
+
+-- Players whose units can hold a receiver ability: a platform's owner, and Cecil for the observer +1 even without a platform.
+local function HasReceivers(iPlayer)
+    return tOwners[iPlayer] == true or IsCecil(iPlayer)
+end
+
 -- ---------------------------------------------------------------- carriers (which property bits the database reads)
 
 local function CollectKnownProps()
@@ -324,13 +347,16 @@ local function BuildTables()
     end
 end
 
--- The unit classes each module 1 receiver ability is attached to, read from its TypeTags rows, and the receiver kinds of each unit type.
+-- The unit classes each receiver ability is attached to, read from its TypeTags rows, and the classes of each unit type.
 local function BuildBuffTables()
-    tBuffTags, tFleetTags, tUnitTags, tBuffKinds, tFleetEligible = { {}, {} }, {}, {}, {}, {}
+    tBuffTags, tFleetTags, tUnitTags, tBuffKinds, tFleetEligible = {}, {}, {}, {}, {}
+    for iKind = 1, #RECEIVERS do
+        tBuffTags[iKind] = {}
+    end
     local bOk, sErr = pcall(function()
-        local tWanted = {}
+        local tWanted = { [OBSERVER_TAG] = true }
         for tRow in GameInfo.TypeTags() do
-            for iKind, sAbility in ipairs(BUFF_ABILITY) do
+            for iKind, sAbility in ipairs(RECEIVERS) do
                 if tRow.Type == sAbility then
                     tBuffTags[iKind][tRow.Tag] = true
                     tWanted[tRow.Tag] = true
@@ -349,9 +375,9 @@ local function BuildBuffTables()
         end
     end)
     if not bOk then
-        Log('type tags not readable, the module 1 receivers stay off: ' .. tostring(sErr))
+        Log('type tags not readable, the aura receivers stay off: ' .. tostring(sErr))
     elseif next(tBuffTags[1]) == nil and next(tBuffTags[2]) == nil then
-        Log('no TypeTags rows for the module 1 receiver abilities, they stay off')
+        Log('no TypeTags rows for the aura receiver abilities, they stay off')
     end
 end
 
@@ -470,14 +496,16 @@ local function CountUnits(iPlayer, pUnit, pPlot, iRadius, bMilitary)
     return iCount
 end
 
-local function ScanUnit(pPlayer, iPlayer, pUnit, iModule, iRadius)
+local function ScanUnit(pPlayer, iPlayer, pUnit, iModule, iDawn)
     local pPlot = PlotOf(pUnit)
     local tScan = {
         unit = pUnit, id = pUnit:GetID(), plot = pPlot, module = iModule,
         aura = {}, py = {}, pyList = {}, cc = {}, ccList = {}, res = {}, cities = {}, cityList = {},
     }
-    for _, pNear in ipairs(Disk(pPlot, iRadius)) do
+    for _, pNear in ipairs(Disk(pPlot, AURA_RADIUS)) do
         tScan.aura[pNear:GetIndex()] = pNear
+    end
+    for _, pNear in ipairs(Disk(pPlot, FARM_RADIUS[iDawn])) do
         local sClass = FarmClass(iPlayer, pNear)
         if sClass == 'PY' then
             tScan.py[pNear:GetIndex()] = pNear
@@ -505,8 +533,8 @@ local function ScanUnit(pPlayer, iPlayer, pUnit, iModule, iRadius)
             end
         end
     end
-    tScan.friends = CountUnits(iPlayer, pUnit, pPlot, iRadius, true)
-    tScan.inAura = CountUnits(iPlayer, pUnit, pPlot, iRadius, false)
+    tScan.friends = CountUnits(iPlayer, pUnit, pPlot, AURA_RADIUS, true)
+    tScan.inAura = CountUnits(iPlayer, pUnit, pPlot, AURA_RADIUS, false)
     return tScan
 end
 
@@ -861,7 +889,7 @@ local function MarkDirty(iPlayer, bEveryOwner)
     bAnyDirty = true
 end
 
--- Only the module 1 receiver abilities of this player need a look at the next safe point.
+-- Only the receiver abilities of this player need a look at the next safe point.
 local function MarkBuffDirty(iPlayer)
     if iPlayer ~= nil and iPlayer >= 0 then
         tBuffDirty[iPlayer] = true
@@ -906,10 +934,10 @@ local function ModuleScores(tScan)
 end
 
 local function AutoSwitch(pPlayer, iPlayer)
-    local iRadius = RADIUS[DawnIndex(pPlayer)]
+    local iDawn = DawnIndex(pPlayer)
     for _, pUnit in ipairs(ListGorgons(pPlayer)) do
         local iCurrent = GetModule(pUnit)
-        local tScores = ModuleScores(ScanUnit(pPlayer, iPlayer, pUnit, iCurrent, iRadius))
+        local tScores = ModuleScores(ScanUnit(pPlayer, iPlayer, pUnit, iCurrent, iDawn))
         local iBest = iCurrent
         for iModule = 1, 3 do
             if tScores[iModule] > tScores[iBest] then
@@ -1074,43 +1102,62 @@ local function BuildPreview(pPlayer, iPlayer, tScan, iDawn)
     return table.concat(tParts, ';')
 end
 
--- ---------------------------------------------------------------- module 1 receivers
+-- ---------------------------------------------------------------- aura receivers
 
--- The plots inside the aura of any module 1 platform of the player (radius R), keyed by plot index.
-local function Aura1Set(pPlayer)
-    local tSet = {}
-    local iRadius = RADIUS[DawnIndex(pPlayer)]
+-- The plots inside the aura of the player's combat module platforms and of its support module platforms, keyed by plot index.
+local function AuraSets(pPlayer)
+    local tCombat, tSupport = {}, {}
     for _, pUnit in ipairs(ListGorgons(pPlayer)) do
-        if GetModule(pUnit) == 1 then
-            for _, pNear in ipairs(Disk(PlotOf(pUnit), iRadius)) do
+        local iModule = GetModule(pUnit)
+        local tSet = (iModule == 1 and tCombat) or (iModule == 2 and tSupport) or nil
+        if tSet ~= nil then
+            for _, pNear in ipairs(Disk(PlotOf(pUnit), AURA_RADIUS)) do
                 tSet[pNear:GetIndex()] = pNear
             end
         end
     end
-    return tSet
+    return tCombat, tSupport
 end
 
--- Which receiver abilities apply to this unit type: { land, air }, from the tags of the abilities.
+local function TagsOf(pUnit)
+    local tRow = GameInfo.Units[pUnit:GetType()]
+    return tRow ~= nil and tUnitTags[tRow.UnitType] or nil
+end
+
+-- Which receiver abilities apply to this unit type, by index in RECEIVERS, from the tags of the abilities.
 local function BuffKinds(pUnit)
     local iType = pUnit:GetType()
     local tKinds = tBuffKinds[iType]
     if tKinds == nil then
-        tKinds = { false, false }
-        local tRow = GameInfo.Units[iType]
-        local tTags = tRow ~= nil and tUnitTags[tRow.UnitType] or nil
-        if tTags ~= nil then
-            for iKind = 1, 2 do
-                for sTag in pairs(tBuffTags[iKind]) do
-                    if tTags[sTag] then
-                        tKinds[iKind] = true
-                        break
-                    end
+        tKinds = {}
+        local tTags = TagsOf(pUnit)
+        for iKind = 1, #RECEIVERS do
+            tKinds[iKind] = false
+            for sTag in pairs(tBuffTags[iKind]) do
+                if tTags ~= nil and tTags[sTag] then
+                    tKinds[iKind] = true
+                    break
                 end
             end
         end
         tBuffKinds[iType] = tKinds
     end
     return tKinds
+end
+
+-- Plots within reach of an own observation unit: a Cecil siege unit there gets the range receiver, with or without a platform.
+local function ObservedSet(pUnits)
+    local tSet = {}
+    for _, pUnit in pUnits:Members() do
+        local tTags = TagsOf(pUnit)
+        local pPlot = (tTags ~= nil and tTags[OBSERVER_TAG]) and PlotOf(pUnit) or nil
+        if pPlot ~= nil then
+            for _, pNear in ipairs(Disk(pPlot, OBSERVER_REACH)) do
+                tSet[pNear:GetIndex()] = true
+            end
+        end
+    end
+    return tSet
 end
 
 local function IsFleetEligible(pUnit)
@@ -1177,25 +1224,42 @@ local function FormatFleetList(tScans)
     return table.concat(tEntries, ' ')
 end
 
--- Sets the receiver abilities of every unit of the player from the aura set, so a pass can be repeated, a game loaded or a unit lost without
--- leaving a count behind: the engine's own count is read and brought to 0 or 1. Returns the number of units with the buff on and the number changed.
-local function SyncBuffs(pPlayer, iPlayer, tAura)
+-- Sets the receiver abilities of every unit of the player from the aura sets, so a pass can be repeated, a game loaded or a unit lost without
+-- leaving a count behind: the engine's own count is read and brought to 0 or 1.
+-- Returns the number of units with a module 1 strength buff on, the number with the range buff on and the number changed.
+local function SyncBuffs(pPlayer, iPlayer, tCombat, tSupport)
     local pUnits = pPlayer:GetUnits()
     if pUnits == nil then
-        return 0, 0
+        return 0, 0, 0
     end
-    local iOn, iChanged = 0, 0
+    local bCecil = IsCecil(iPlayer)
+    local tObserved = bCecil and ObservedSet(pUnits) or {}
+    local iOn, iRanged, iChanged = 0, 0, 0
     for _, pUnit in pUnits:Members() do
         local tKinds = BuffKinds(pUnit)
-        local bEligible = tKinds[1] or tKinds[2]
-        local iHeld = pUnit:GetProperty(K_BUFF) or 0
-        if bEligible or iHeld > 0 then
+        local bStrength, bSiegeRange = false, tKinds[R_RANGE]
+        for iKind = 1, R_RANGE - 1 do
+            bStrength = bStrength or tKinds[iKind]
+        end
+        local iHeld, iRangeHeld = pUnit:GetProperty(K_BUFF) or 0, pUnit:GetProperty(K_RANGE) or 0
+        if bStrength or bSiegeRange or iHeld > 0 or iRangeHeld > 0 then
             local pPlot = PlotOf(pUnit)
-            local bInside = bEligible and pPlot ~= nil and tAura[pPlot:GetIndex()] ~= nil
+            local iIndex = pPlot ~= nil and pPlot:GetIndex() or nil
+            local bCombat = iIndex ~= nil and tCombat[iIndex] ~= nil
+            -- other owners keep the official bonus, which can outlive its observer, so the script gives them no range of its own
+            local bRange = bCecil and iIndex ~= nil and (bCombat or tSupport[iIndex] ~= nil or tObserved[iIndex] == true)
             local bOk, bChanged = pcall(function()
-                local bLand = SetAbility(pUnit, BUFF_ABILITY[1], (bInside and tKinds[1]) and 1 or 0)
-                local bAir = SetAbility(pUnit, BUFF_ABILITY[2], (bInside and tKinds[2]) and 1 or 0)
-                return bLand or bAir
+                local bAny = false
+                for iKind, sAbility in ipairs(RECEIVERS) do
+                    local bInside = bCombat
+                    if iKind == R_RANGE then
+                        bInside = bRange
+                    end
+                    if SetAbility(pUnit, sAbility, (bInside and tKinds[iKind]) and 1 or 0) then
+                        bAny = true
+                    end
+                end
+                return bAny
             end)
             if not bOk then
                 Log('receiver sync failed for unit ' .. pUnit:GetID() .. ': ' .. tostring(bChanged))
@@ -1203,18 +1267,22 @@ local function SyncBuffs(pPlayer, iPlayer, tAura)
                 if bChanged then
                     iChanged = iChanged + 1
                 end
-                local iWant = bInside and 1 or 0
+                local iWant = (bCombat and bStrength) and 1 or 0
+                local iRangeWant = (bRange and bSiegeRange) and 1 or 0
                 if iHeld ~= iWant then
                     pUnit:SetProperty(K_BUFF, iWant)
                 end
-                iOn = iOn + iWant
+                if iRangeHeld ~= iRangeWant then
+                    pUnit:SetProperty(K_RANGE, iRangeWant)
+                end
+                iOn, iRanged = iOn + iWant, iRanged + iRangeWant
             end
         end
     end
     if iChanged > 0 then
-        Log('player ' .. iPlayer .. ': module 1 receivers on ' .. iOn .. ' units, ' .. iChanged .. ' changed')
+        Log('player ' .. iPlayer .. ': aura receivers, module 1 strength on ' .. iOn .. ' units, siege range on ' .. iRanged .. ', ' .. iChanged .. ' changed')
     end
-    return iOn, iChanged
+    return iOn, iRanged, iChanged
 end
 
 -- Damaged aircraft inside a module 1 aura regain AIR_HEAL damage (never below 0). Returns the number of aircraft healed.
@@ -1223,13 +1291,13 @@ local function HealAircraft(pPlayer, iPlayer)
     if pUnits == nil then
         return 0
     end
-    local tAura = Aura1Set(pPlayer)
+    local tAura = AuraSets(pPlayer)
     if next(tAura) == nil then
         return 0
     end
     local iUnits, iPoints = 0, 0
     for _, pUnit in pUnits:Members() do
-        if BuffKinds(pUnit)[2] then
+        if BuffKinds(pUnit)[R_AIR] then
             local iDamage = pUnit:GetDamage() or 0
             local pPlot = PlotOf(pUnit)
             if iDamage > 0 and pPlot ~= nil and tAura[pPlot:GetIndex()] ~= nil then
@@ -1269,13 +1337,13 @@ local function ReconcilePlayer(iPlayer)
     local tScans = {}
     for _, pUnit in ipairs(tGorgons) do
         local iModule = EnsureUnitState(pUnit, iDawn == 1)
-        table.insert(tScans, ScanUnit(pPlayer, iPlayer, pUnit, iModule, RADIUS[iDawn]))
+        table.insert(tScans, ScanUnit(pPlayer, iPlayer, pUnit, iModule, iDawn))
     end
     local tPlan = BuildPlan(tScans)
     ClearStalePy(pPlayer, iPlayer, tPlan)
     local tWants, tInfo = BuildWants(pPlayer, iPlayer, tPlan, iDawn, #tGorgons)
     local iChanges = WriteWants(pPlayer, tWants)
-    tInfo.buffs = SyncBuffs(pPlayer, iPlayer, tPlan.aura1)
+    tInfo.buffs, tInfo.rangeBuffs = SyncBuffs(pPlayer, iPlayer, tPlan.aura1, tPlan.aura2)
     tInfo.fleetStr = SyncFleetBuffs(pPlayer, iPlayer, iDawn, #tGorgons)
     if (pPlayer:GetProperty(K_ACTIVE) or 0) ~= #tGorgons then
         pPlayer:SetProperty(K_ACTIVE, #tGorgons)
@@ -1318,10 +1386,10 @@ Reconcile = function(iPlayer)
     return vResult
 end
 
--- A unit moved or appeared: only the receiver abilities can have changed.
+-- A unit moved, appeared or was lost: only the receiver abilities can have changed.
 local function SyncBuffsOnly(iPlayer)
     local pPlayer = Players[iPlayer]
-    if pPlayer == nil or not tOwners[iPlayer] then
+    if pPlayer == nil or not HasReceivers(iPlayer) then
         return
     end
     if bBusy then
@@ -1330,10 +1398,10 @@ local function SyncBuffsOnly(iPlayer)
     end
     bBusy = true
     local bOk, vResult = pcall(function()
-        local iOn = SyncBuffs(pPlayer, iPlayer, Aura1Set(pPlayer))
+        local iOn, iRanged = SyncBuffs(pPlayer, iPlayer, AuraSets(pPlayer))
         local iFleetStr = SyncFleetBuffs(pPlayer, iPlayer, DawnIndex(pPlayer), #ListGorgons(pPlayer))
         if tBreakdown[iPlayer] ~= nil then
-            tBreakdown[iPlayer].buffs = iOn
+            tBreakdown[iPlayer].buffs, tBreakdown[iPlayer].rangeBuffs = iOn, iRanged
             tBreakdown[iPlayer].fleetStr = iFleetStr
         end
     end)
@@ -1351,8 +1419,9 @@ local function Flush()
     tDirty, tBuffDirty = {}, {}
     bAnyDirty = false
     for iPlayer in pairs(tPending) do
-        Reconcile(iPlayer)
-        tBuffPending[iPlayer] = nil
+        if Reconcile(iPlayer) ~= nil then
+            tBuffPending[iPlayer] = nil
+        end
     end
     for iPlayer in pairs(tBuffPending) do
         SyncBuffsOnly(iPlayer)
@@ -1369,6 +1438,9 @@ local function ScanOwners()
         local pPlayer = Players[iPlayer]
         if pPlayer ~= nil and (#ListGorgons(pPlayer) > 0 or (pPlayer:GetProperty(K_MARKS) or '') ~= '' or IsDawn(pPlayer)) then
             tOwners[iPlayer] = true
+        end
+        if pPlayer ~= nil and IsCecil(iPlayer) then
+            MarkBuffDirty(iPlayer)
         end
     end
 end
@@ -1389,6 +1461,8 @@ local function OnPlayerTurnStarted(iPlayer)
         if not bOk then
             Log('aircraft heal failed for player ' .. iPlayer .. ': ' .. tostring(sErr))
         end
+    else
+        SyncBuffsOnly(iPlayer)
     end
     Flush()
 end
@@ -1451,17 +1525,18 @@ local function OnBordersRequest(iPlayer, tParams)
     end
 end
 
-local function OnGorgonAdded(iPlayer, iUnit)
+-- A unit appeared (bought, trained, granted by a script) or was upgraded; the first platform starts counting here.
+local function OnUnitAdded(iPlayer, iUnit)
     if FindGorgon(iPlayer, iUnit) ~= nil then
         tOwners[iPlayer] = true
         MarkDirty(iPlayer)
-    elseif tOwners[iPlayer] then
+    elseif HasReceivers(iPlayer) then
         MarkBuffDirty(iPlayer)
     end
 end
 
 local function OnUnitMoved(iPlayer, iUnit)
-    if not tOwners[iPlayer] then
+    if not HasReceivers(iPlayer) then
         return
     end
     if FindGorgon(iPlayer, iUnit) ~= nil then
@@ -1474,6 +1549,8 @@ end
 local function OnUnitGone(iPlayer)
     if tOwners[iPlayer] then
         MarkDirty(iPlayer)
+    elseif IsCecil(iPlayer) then
+        MarkBuffDirty(iPlayer)
     end
 end
 
@@ -1581,10 +1658,11 @@ local function Initialize()
 
     Register('game', 'PlayerTurnStarted', OnPlayerTurnStarted)
     Register('game', 'PlayerTurnStartComplete', OnPlayerTurnStartComplete)
-    Register('game', 'UnitAddedToMap', OnGorgonAdded)
     Register('game', 'TsoDCE_GorgonSwitch', OnSwitchRequest)
     Register('game', 'TsoDCE_GorgonEngineer', OnEngineerRequest)
     Register('game', 'TsoDCE_GorgonBorders', OnBordersRequest)
+    Register('events', 'UnitAddedToMap', OnUnitAdded)       -- Events only: GameEvents.UnitAddedToMap never fired in game, with no error
+    Register('events', 'UnitUpgraded', OnUnitAdded)
     Register('events', 'UnitMoveComplete', OnUnitMoved)
     Register('events', 'UnitTeleported', OnUnitMoved)
     Register('events', 'UnitRemovedFromMap', OnUnitGone)

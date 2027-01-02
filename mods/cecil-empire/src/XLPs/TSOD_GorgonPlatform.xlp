@@ -13,6 +13,18 @@
       <m_EntryID text="TSOD_GorgonPlatform" />
       <m_ObjectName text="TSOD_GorgonPlatform" />
     </Element>
+    <Element>
+      <m_EntryID text="TSOD_GorgonCombat" />
+      <m_ObjectName text="TSOD_GorgonCombat" />
+    </Element>
+    <Element>
+      <m_EntryID text="TSOD_GorgonSupport" />
+      <m_ObjectName text="TSOD_GorgonSupport" />
+    </Element>
+    <Element>
+      <m_EntryID text="TSOD_GorgonCargo" />
+      <m_ObjectName text="TSOD_GorgonCargo" />
+    </Element>
   </m_Entries>
   <m_AllowedPlatforms>
     <Element>WINDOWS</Element>

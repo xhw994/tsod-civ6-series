@@ -154,6 +154,67 @@
           </Element>
         </m_Bindings>
       </m_animationBindings>
+      <m_attachmentPoints>
+        <m_Points>
+          <Element>
+            <m_CookParams>
+              <m_Values />
+            </m_CookParams>
+            <m_position>
+              <x>0.000000</x>
+              <y>0.000000</y>
+              <z>0.000000</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000</x>
+              <y>0.000000</y>
+              <z>0.000000</z>
+            </m_orientation>
+            <m_Name text="TSOD_GORGON_COMBAT" />
+            <m_BoneName text="Root" />
+            <m_ModelInstanceName text="Root" />
+            <m_scale>1.000000</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values />
+            </m_CookParams>
+            <m_position>
+              <x>0.000000</x>
+              <y>0.000000</y>
+              <z>0.000000</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000</x>
+              <y>0.000000</y>
+              <z>0.000000</z>
+            </m_orientation>
+            <m_Name text="TSOD_GORGON_SUPPORT" />
+            <m_BoneName text="Root" />
+            <m_ModelInstanceName text="Root" />
+            <m_scale>1.000000</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values />
+            </m_CookParams>
+            <m_position>
+              <x>0.000000</x>
+              <y>0.000000</y>
+              <z>0.000000</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000</x>
+              <y>0.000000</y>
+              <z>0.000000</z>
+            </m_orientation>
+            <m_Name text="TSOD_GORGON_CARGO" />
+            <m_BoneName text="Root" />
+            <m_ModelInstanceName text="Root" />
+            <m_scale>1.000000</m_scale>
+          </Element>
+        </m_Points>
+      </m_attachmentPoints>
     </m_behaviorDataSets>
     <m_behaviorInstances />
     <m_dsgName text="potential_any_graph_with_jump" />
@@ -169,28 +230,14 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="Gorgon_Main" />
+                  <m_ObjectName text="Gorgon_Base" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
               </m_Values>
             </m_Values>
-            <m_GroupName text="Gorgon_Main" />
-            <m_MeshName text="Gorgon_Hull" />
-            <m_StateName text="Default" />
-          </Element>
-          <Element>
-            <m_Values>
-              <m_Values>
-                <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="Gorgon_DragonRider" />
-                  <m_eObjectType>MATERIAL</m_eObjectType>
-                  <m_ParamName text="Material" />
-                </Element>
-              </m_Values>
-            </m_Values>
-            <m_GroupName text="Gorgon_DragonRider" />
-            <m_MeshName text="Gorgon_Swarm" />
+            <m_GroupName text="Gorgon_Base" />
+            <m_MeshName text="Gorgon_Base" />
             <m_StateName text="Default" />
           </Element>
         </m_GroupStates>

@@ -7,13 +7,13 @@ VALUES
     (
         'LOC_ABILITY_TSOD_CE_GORGON_MOD_COMBAT_DESCRIPTION',
         'zh_Hans_CN',
-        '+15 [ICON_AntiAir_Large] 防空力量。[NEWLINE]1个单元格内的己方陆地战斗单位和停驻的空中单位+5 [ICON_Strength] 战斗力。[NEWLINE]停驻的空中单位每回合回复10生命值。'
+        '+15 [ICON_AntiAir_Large] 防空力量。[NEWLINE]2个单元格内的己方陆地战斗单位和停驻的空中单位+5 [ICON_Strength] 战斗力，攻城类单位+1 [ICON_Range] 射程。[NEWLINE]停驻的空中单位每回合回复10生命值。'
     ),
     ('LOC_ABILITY_TSOD_CE_GORGON_MOD_SUPPORT_NAME', 'zh_Hans_CN', '防守基建型'),
     (
         'LOC_ABILITY_TSOD_CE_GORGON_MOD_SUPPORT_DESCRIPTION',
         'zh_Hans_CN',
-        '+25 [ICON_AntiAir_Large] 防空力量，+2视野，可发现隐形单位。[NEWLINE]1个单元格内的己方单位每回合回复35生命值（移动或攻击后也可），战斗单位防御时+5 [ICON_Strength] 战斗力。[NEWLINE]可建造铁路、堡垒或飞机跑道，共2次。[NEWLINE]和平停驻在开放边界的他国或城邦时，2个单元格内每座外国城市每回合+2 [ICON_Favor] 外交支持、+8 [ICON_Gold] 金币。'
+        '+25 [ICON_AntiAir_Large] 防空力量，+2视野，可发现隐形单位。[NEWLINE]2个单元格内的己方单位每回合回复35生命值（移动或攻击后也可），战斗单位防御时+5 [ICON_Strength] 战斗力，攻城类单位+1 [ICON_Range] 射程。[NEWLINE]可建造铁路、堡垒或飞机跑道，共2次。[NEWLINE]和平停驻在开放边界的他国或城邦时，2个单元格内每座外国城市每回合+2 [ICON_Favor] 外交支持、+8 [ICON_Gold] 金币。'
     ),
     ('LOC_ABILITY_TSOD_CE_GORGON_MOD_FARM_NAME', 'zh_Hans_CN', '后勤增产型'),
     (
@@ -88,13 +88,13 @@ VALUES
     (
         'LOC_PROJECT_TSOD_CE_DAWN_115_DESCRIPTION',
         'zh_Hans_CN',
-        '一次性帝国终局项目（需先研究“火箭技术”）。[NEWLINE]完成后获得+4时代分与+30 [ICON_Favor] 外交支持，并激活全帝国戈尔贡平台的空天链路：[NEWLINE][ICON_Bullet]所有现役与新造戈尔贡平台+1飞机容量（1→2）。[NEWLINE][ICON_Bullet]三种模块的作用范围扩展至2个单元格，无人改良地块代耕率提升至100%。[NEWLINE][ICON_Bullet]编队联动（上限12座）：每座在役戈尔贡平台使所有城市太空竞赛项目+5% [ICON_Production] 生产力（最高+60%），每2座使己方空中与攻城单位+1 [ICON_Strength] 战斗力（最高+6）。'
+        '一次性帝国终局项目（需先研究“火箭技术”）。[NEWLINE]完成后获得+4时代分与+30 [ICON_Favor] 外交支持，并激活全帝国戈尔贡平台的空天链路：[NEWLINE][ICON_Bullet]所有现役与新造戈尔贡平台+1飞机容量（1→2）。[NEWLINE][ICON_Bullet]后勤增产型的作用范围扩展至2个单元格，无人改良地块代耕率提升至100%。[NEWLINE][ICON_Bullet]编队联动（上限12座）：每座在役戈尔贡平台使所有城市太空竞赛项目+5% [ICON_Production] 生产力（最高+60%），每2座使己方空中与攻城单位+1 [ICON_Strength] 战斗力（最高+6）。'
     ),
     ('LOC_ABILITY_TSOD_CE_GORGON_DAWN_LINKED_NAME', 'zh_Hans_CN', '尘世黎明链路'),
     (
         'LOC_ABILITY_TSOD_CE_GORGON_DAWN_LINKED_DESCRIPTION',
         'zh_Hans_CN',
-        '已接入115号工程空天链路：+1飞机容量，扫描半径扩展至2个单元格，无人改良地块代耕率提升至100%。'
+        '已接入115号工程空天链路：+1飞机容量，后勤增产型的作用范围扩展至2个单元格，无人改良地块代耕率提升至100%。'
     ),
     (
         'LOC_TSOD_CE_GORGON_FLEET_STR_MODIFIER',
@@ -114,7 +114,7 @@ VALUES
     (
         'LOC_TSOD_CE_GORGON_DAWN_STATUS',
         'zh_Hans_CN',
-        '115号工程 · 空天链路（{1_Num} / {2_Num}） · 半径 R=2 · 代耕 100% · 载机槽 2 · 太空项目 +{3_Num}% · 空军与攻城 +{4_Num} 战斗力'
+        '115号工程 · 空天链路（{1_Num} / {2_Num}） · 后勤增产范围2个单元格 · 代耕 100% · 载机槽 2 · 太空项目 +{3_Num}% · 空军与攻城 +{4_Num} 战斗力'
     ),
     (
         'LOC_TSOD_CE_GORGON_DAWN_FLEET_LIST',
@@ -128,12 +128,12 @@ VALUES
     ('LOC_ABILITY_TSOD_CE_GORGON_MOD_COMBAT_NAME', 'Combat Fire Control'),
     (
         'LOC_ABILITY_TSOD_CE_GORGON_MOD_COMBAT_DESCRIPTION',
-        '+15 [ICON_AntiAir_Large] Anti-Air Strength.[NEWLINE]Friendly land combat units and based air units within 1 tile get +5 [ICON_Strength] Combat Strength.[NEWLINE]Based air units heal 10 HP each turn.'
+        '+15 [ICON_AntiAir_Large] Anti-Air Strength.[NEWLINE]Friendly land combat units and based air units within 2 tiles get +5 [ICON_Strength] Combat Strength; Siege class units also get +1 [ICON_Range] Range.[NEWLINE]Based air units heal 10 HP each turn.'
     ),
     ('LOC_ABILITY_TSOD_CE_GORGON_MOD_SUPPORT_NAME', 'Defense and Infrastructure'),
     (
         'LOC_ABILITY_TSOD_CE_GORGON_MOD_SUPPORT_DESCRIPTION',
-        '+25 [ICON_AntiAir_Large] Anti-Air Strength, +2 sight, and reveals stealth units.[NEWLINE]Friendly units within 1 tile heal +35 HP per turn, even after moving or attacking; combat units get +5 [ICON_Strength] Combat Strength when defending.[NEWLINE]Can build a Railroad, Fort or Airstrip, 2 times in total.[NEWLINE]At peace in open-border foreign or city-state territory: +2 [ICON_Favor] Diplomatic Favor and +8 [ICON_Gold] Gold per turn for each foreign city within 2 tiles.'
+        '+25 [ICON_AntiAir_Large] Anti-Air Strength, +2 sight, and reveals stealth units.[NEWLINE]Friendly units within 2 tiles heal +35 HP per turn, even after moving or attacking; combat units get +5 [ICON_Strength] Combat Strength when defending; Siege class units get +1 [ICON_Range] Range.[NEWLINE]Can build a Railroad, Fort or Airstrip, 2 times in total.[NEWLINE]At peace in open-border foreign or city-state territory: +2 [ICON_Favor] Diplomatic Favor and +8 [ICON_Gold] Gold per turn for each foreign city within 2 tiles.'
     ),
     ('LOC_ABILITY_TSOD_CE_GORGON_MOD_FARM_NAME', 'Logistics and Harvest'),
     (
@@ -201,12 +201,12 @@ VALUES
     ('LOC_PROJECT_TSOD_CE_DAWN_115_SHORT_NAME', 'Project 115'),
     (
         'LOC_PROJECT_TSOD_CE_DAWN_115_DESCRIPTION',
-        'One-time empire capstone project (requires Rocketry).[NEWLINE]On completion, grants +4 Era Score and +30 [ICON_Favor] Diplomatic Favor, and activates the Sky Link across all Gorgon Platforms:[NEWLINE][ICON_Bullet]All active and future Gorgon Platforms gain +1 air slot (1 to 2).[NEWLINE][ICON_Bullet]Every module''s range expands to 2 tiles; unworked tile farming rises to 100%.[NEWLINE][ICON_Bullet]Fleet link (up to 12 active): +5% [ICON_Production] Production toward Space Race projects in all cities per active Gorgon (up to +60%), and +1 [ICON_Strength] Combat Strength to Air and Siege units per 2 active Gorgons (up to +6).'
+        'One-time empire capstone project (requires Rocketry).[NEWLINE]On completion, grants +4 Era Score and +30 [ICON_Favor] Diplomatic Favor, and activates the Sky Link across all Gorgon Platforms:[NEWLINE][ICON_Bullet]All active and future Gorgon Platforms gain +1 air slot (1 to 2).[NEWLINE][ICON_Bullet]The Logistics and Harvest module''s range expands to 2 tiles; unworked tile farming rises to 100%.[NEWLINE][ICON_Bullet]Fleet link (up to 12 active): +5% [ICON_Production] Production toward Space Race projects in all cities per active Gorgon (up to +60%), and +1 [ICON_Strength] Combat Strength to Air and Siege units per 2 active Gorgons (up to +6).'
     ),
     ('LOC_ABILITY_TSOD_CE_GORGON_DAWN_LINKED_NAME', 'Dawn Sky Link'),
     (
         'LOC_ABILITY_TSOD_CE_GORGON_DAWN_LINKED_DESCRIPTION',
-        'Linked to Project 115: +1 air slot, scan radius expanded to 2 tiles, and 100% yield credit from unworked improved tiles.'
+        'Linked to Project 115: +1 air slot, the Logistics and Harvest module reaches 2 tiles, and 100% yield credit from unworked improved tiles.'
     ),
     (
         'LOC_TSOD_CE_GORGON_FLEET_STR_MODIFIER',
@@ -222,7 +222,7 @@ VALUES
     ),
     (
         'LOC_TSOD_CE_GORGON_DAWN_STATUS',
-        'Project 115: Sky Link ({1_Num} / {2_Num}) - Radius R=2, Farming 100%, Air Slots 2, Space Race +{3_Num}%, Air & Siege +{4_Num} Strength'
+        'Project 115: Sky Link ({1_Num} / {2_Num}) - Logistics range 2, Farming 100%, Air Slots 2, Space Race +{3_Num}%, Air & Siege +{4_Num} Strength'
     ),
     (
         'LOC_TSOD_CE_GORGON_DAWN_FLEET_LIST',

@@ -57,6 +57,8 @@ local function MakeGameInfo(tOpts)
             { UnitType = 'UNIT_TSOD_GORGON_PLATFORM', Domain = 'DOMAIN_LAND' },
             { UnitType = 'UNIT_CATAPULT', Domain = 'DOMAIN_LAND', Combat = 25, Bombard = 40 },
             { UnitType = 'UNIT_BIPLANE', Domain = 'DOMAIN_AIR', Combat = 60 },
+            { UnitType = 'UNIT_OBSERVATION_BALLOON', Domain = 'DOMAIN_LAND' },
+            { UnitType = 'UNIT_DRONE', Domain = 'DOMAIN_LAND' },
         }, 'UnitType'),
         TypeTags = InfoTable({
             { Type = 'ABILITY_TSOD_CE_GORGON_MOD_COMBAT', Tag = 'CLASS_TSOD_GORGON_PLATFORM' },
@@ -64,11 +66,17 @@ local function MakeGameInfo(tOpts)
             { Type = 'ABILITY_TSOD_CE_GORGON_AURA_M1', Tag = 'CLASS_RANGED' },
             { Type = 'ABILITY_TSOD_CE_GORGON_AURA_M1_AIR', Tag = 'CLASS_AIRCRAFT' },
             { Type = 'ABILITY_TSOD_CE_GORGON_AURA_M2', Tag = 'CLASS_ALL_UNITS' },
+            { Type = 'ABILITY_RECEIVE_TSOD_GORGON_PLATFORM_SIEGE_BONUS', Tag = 'CLASS_SIEGE' },
+            { Type = 'ABILITY_TSOD_CE_GORGON_AURA_RANGE', Tag = 'CLASS_FORWARD_OBSERVER' },
             { Type = 'UNIT_WARRIOR', Tag = 'CLASS_MELEE' },
             { Type = 'UNIT_ARCHER', Tag = 'CLASS_RANGED' },
             { Type = 'UNIT_FIGHTER', Tag = 'CLASS_AIRCRAFT' },
             { Type = 'UNIT_BIPLANE', Tag = 'CLASS_AIRCRAFT' },
             { Type = 'UNIT_CATAPULT', Tag = 'CLASS_SIEGE' },
+            { Type = 'UNIT_CATAPULT', Tag = 'CLASS_FORWARD_OBSERVER' },
+            { Type = 'UNIT_TSOD_GORGON_PLATFORM', Tag = 'CLASS_OBSERVATION' },
+            { Type = 'UNIT_OBSERVATION_BALLOON', Tag = 'CLASS_OBSERVATION' },
+            { Type = 'UNIT_DRONE', Tag = 'CLASS_OBSERVATION' },
             { Type = 'UNIT_SETTLER', Tag = 'CLASS_CIVILIAN' },
             { Type = 'UNIT_BUILDER', Tag = 'CLASS_CIVILIAN' },
             { Type = 'UNIT_TSOD_GORGON_PLATFORM', Tag = 'CLASS_TSOD_GORGON_PLATFORM' },
@@ -90,8 +98,11 @@ local function MakeGameInfo(tOpts)
             { UnitAbilityType = 'ABILITY_TSOD_CE_GORGON_MOD_COMBAT' }, { UnitAbilityType = 'ABILITY_TSOD_CE_GORGON_MOD_SUPPORT' },
             { UnitAbilityType = 'ABILITY_TSOD_CE_GORGON_MOD_FARM' }, { UnitAbilityType = 'ABILITY_TSOD_CE_GORGON_DAWN_LINKED' },
             { UnitAbilityType = 'ABILITY_TSOD_CE_GORGON_AURA_M1' }, { UnitAbilityType = 'ABILITY_TSOD_CE_GORGON_AURA_M1_AIR' },
+            { UnitAbilityType = 'ABILITY_RECEIVE_TSOD_GORGON_PLATFORM_SIEGE_BONUS' }, { UnitAbilityType = 'ABILITY_TSOD_CE_GORGON_AURA_RANGE' },
         }, 'UnitAbilityType'),
         Yields = InfoTable({ { YieldType = 'YIELD_FOOD' }, { YieldType = 'YIELD_PRODUCTION' } }, 'YieldType'),
+        CivilizationTraits = InfoTable({ { CivilizationType = 'CIVILIZATION_TSOD_CECIL_EMPIRE', TraitType = 'TRAIT_UNIT_TSOD_GORGON_PLATFORM' } }),
+        LeaderTraits = InfoTable({}),
         RequirementArguments = (not tOpts.noRequirementTable) and InfoTable(aReq) or nil,
     }
 end
@@ -142,6 +153,75 @@ local function BuildPlot(x, y)
         return iValue
     end
     return p
+end
+
+-- ---------------------------------------------------------------- the official observer bonus, as measured in game
+-- RECEIVE_RANGE_BONUS gives a siege unit +1 with an own observation unit on or beside its plot. The engine looks again when the siege unit
+-- moves or when an observation unit appears or moves, never when one is removed: the bonus outlives a deleted observer.
+local function HasTag(rec, sTag)
+    local sType = GameInfo.Units[rec.type].UnitType
+    for row in GameInfo.TypeTags() do
+        if row.Type == sType and row.Tag == sTag then return true end
+    end
+    return false
+end
+
+-- The requirements the mod adds to the official RANGE_BONUS_REQUIREMENTS, read once from its SQL.
+local tAddedRequirements
+local function AddedRangeRequirements()
+    if tAddedRequirements ~= nil then return tAddedRequirements end
+    local hFile = assert(io.open(ROOT .. '/src/Core/TsoDCE_Units.sql', 'r'))
+    local sSql = hFile:read('*a'):gsub('%-%-[^\n]*', '')
+    hFile:close()
+    local tList = {}
+    for sReq in sSql:gmatch("%(%s*'RANGE_BONUS_REQUIREMENTS'%s*,%s*'([%w_]+)'%s*%)") do
+        local sType, sInverse = sSql:match("%(%s*'" .. sReq .. "'%s*,%s*'(REQUIREMENT_[%w_]+)'%s*,%s*(%d)%s*%)")
+        local sName, sValue = sSql:match("%(%s*'" .. sReq .. "'%s*,%s*'(%w+)'%s*,%s*'([%w_]+)'%s*%)")
+        tList[#tList + 1] = { id = sReq, type = sType, inverse = sInverse == '1', name = sName, value = sValue }
+    end
+    tAddedRequirements = tList
+    return tList
+end
+
+-- What a player requirement answers for a unit subject, as measured in game with a one-requirement range ability on a Cecil and a Brazilian gun.
+local SUBJECT_ANSWER = {
+    REQUIREMENT_PLAYER_HAS_CIVILIZATION_OR_LEADER_TRAIT = function() return false end, -- never met, even for the trait's holder
+    REQUIREMENT_PLAYER_TYPE_MATCHES = function(tReq, sCiv) return tReq.name == 'CivilizationType' and tReq.value == sCiv end,
+}
+
+local function OfficialAllows(iPlayer)
+    for _, tReq in ipairs(AddedRangeRequirements()) do
+        local fAnswer = assert(SUBJECT_ANSWER[tReq.type], 'not measured in game: ' .. tostring(tReq.type) .. ' of ' .. tReq.id)
+        if fAnswer(tReq, W.players[iPlayer].civ) == tReq.inverse then return false end
+    end
+    return true
+end
+
+local function EvaluateOfficial(rec)
+    local bOn = false
+    if HasTag(rec, 'CLASS_FORWARD_OBSERVER') and OfficialAllows(rec.owner) then
+        for _, other in pairs(W.units) do
+            if other.owner == rec.owner and other ~= rec and HasTag(other, 'CLASS_OBSERVATION')
+                and HexDistance(rec.x, rec.y, other.x, other.y) <= 1 then
+                bOn = true
+            end
+        end
+    end
+    rec.official = bOn
+end
+
+-- A unit appeared or moved: the engine evaluates it, and the siege units around the old and new plot of an observation unit.
+local function EngineSaw(rec)
+    if HasTag(rec, 'CLASS_OBSERVATION') then
+        for _, other in pairs(W.units) do
+            if other.owner == rec.owner and (HexDistance(other.x, other.y, rec.x, rec.y) <= 1
+                or (rec.seenX ~= nil and HexDistance(other.x, other.y, rec.seenX, rec.seenY) <= 1)) then
+                EvaluateOfficial(other)
+            end
+        end
+    end
+    EvaluateOfficial(rec)
+    rec.seenX, rec.seenY = rec.x, rec.y
 end
 
 -- ---------------------------------------------------------------- the world
@@ -212,6 +292,11 @@ local function NewPlayer(iID, tOpts)
     tOpts = tOpts or {}
     local P = { id = iID, human = tOpts.human == true, major = tOpts.major ~= false, props = {}, cities = {}, techs = {}, resources = {}, war = {}, met = {}, noUnits = tOpts.noUnits }
     W.players[iID] = P
+    P.civ = tOpts.cecil and 'CIVILIZATION_TSOD_CECIL_EMPIRE' or 'CIVILIZATION_OTHER'
+    PlayerConfigurations[iID] = {
+        GetCivilizationTypeName = function() return P.civ end,
+        GetLeaderTypeName = function() return 'LEADER_OF_' .. P.civ end,
+    }
     local pl = {}
     function pl:GetID() return iID end
     function pl:IsHuman() return P.human end
@@ -312,6 +397,7 @@ local function NewUnit(P, sType, x, y, tProps)
     end
     rec.obj = u
     W.units[rec.id] = rec
+    EngineSaw(rec)
     return u, rec
 end
 
@@ -339,12 +425,12 @@ local function Resource(x, y, sType)
     return p
 end
 
--- Standard scene: player 0 (human, capital A at 6,6 radius 3 and city B at 6,12 radius 2), AI major 1 (city C at 18,6 radius 1),
+-- Standard scene: player 0 (human Cecil, capital A at 6,6 radius 3 and city B at 6,12 radius 2), AI major 1 (city C at 18,6 radius 1),
 -- minor 2 (city D at 6,20 radius 1), an unused slot 5 whose GetUnits() is nil.
 local function Scene(tOpts)
     NewWorld(tOpts)
-    local P0 = NewPlayer(0, { human = true })
-    local P1 = NewPlayer(1, {})
+    local P0 = NewPlayer(0, { human = true, cecil = true })
+    local P1 = NewPlayer(1, { cecil = tOpts ~= nil and tOpts.cecilAI == true })
     local P2 = NewPlayer(2, { major = false })
     NewPlayer(5, { noUnits = true })
     local A = AddCity(P0, 1, 6, 6, 3)
@@ -361,7 +447,13 @@ local function Scene(tOpts)
     return { P0 = P0, P1 = P1, P2 = P2, A = A, B = B, C = C, D = D, api = ExposedMembers.TsoDCE_Gorgon }
 end
 
+-- The engine raises Events.UnitAddedToMap for a unit that appears; GameEvents.UnitAddedToMap never fired in game.
 local function Fire(sName, ...)
+    if sName == 'Events.UnitAddedToMap' or sName == 'Events.UnitMoveComplete' or sName == 'Events.UnitTeleported' then
+        local iPlayer, iUnit = ...
+        local rec = W.units[iUnit]
+        if rec ~= nil and rec.owner == iPlayer then EngineSaw(rec) end
+    end
     for _, f in ipairs(W.handlers[sName] or {}) do f(...) end
 end
 local function Publish() Fire('Events.GameCoreEventPublishComplete') end
@@ -426,7 +518,7 @@ do
     Refresh(S)
     check(W.sets == iSets, 'idempotence: a repeated pass writes no property')
     local u2 = AddGorgon(S.P0, 8, 6, 2)
-    Fire('GameEvents.UnitAddedToMap', 0, u2:GetID())
+    Fire('Events.UnitAddedToMap', 0, u2:GetID())
     Publish()
     check(W.units[u2:GetID()].abilities.ABILITY_TSOD_CE_GORGON_MOD_SUPPORT == 1 and S.P0.props['TSOD_CE_GORGON_ACTIVE_COUNT'] == 2,
         'new platform: abilities follow its module and ACTIVE_COUNT counts it after the publish-complete flush')
@@ -452,7 +544,7 @@ do
     Fire('Events.UnitMoveComplete', 1, g1:GetID(), 17, 6)
     Publish()
     check(W.passes[1] == nil, 'throttle: a platform no add event has announced is ignored on move')
-    Fire('GameEvents.UnitAddedToMap', 1, g1:GetID())
+    Fire('Events.UnitAddedToMap', 1, g1:GetID())
     Publish()
     check(W.passes[1] == 1, 'throttle: the add event registers it and one pass runs')
 end
@@ -606,25 +698,47 @@ do
     end
     local tWant = {}
     for _, g in ipairs({ { 7, 6 }, { 8, 6 } }) do
-        for _, p in pairs(W.plots) do if HexDistance(g[1], g[2], p.x, p.y) <= 1 then tWant[p.index] = true end end
+        for _, p in pairs(W.plots) do if HexDistance(g[1], g[2], p.x, p.y) <= 2 then tWant[p.index] = true end end
     end
-    check(iUnion == Count(tWant), 'aura: AURA_M1 is set on exactly the union of the two radius-1 discs (' .. iUnion .. ' vs ' .. Count(tWant) .. ')')
+    check(iUnion == Count(tWant), 'aura: AURA_M1 is set on exactly the union of the two radius-2 discs (' .. iUnion .. ' vs ' .. Count(tWant) .. ')')
     check(PlotAt(7, 6).props.TSOD_CE_GORGON_AURA_M1 == 1 and PlotAt(8, 6).props.TSOD_CE_GORGON_AURA_M1 == 1, 'aura: the platforms\' own plots are marked')
     check(W.setCount.TSOD_CE_GORGON_AURA_M1 == Count(tWant), 'aura: each plot is written once however many platforms cover it (' .. tostring(W.setCount.TSOD_CE_GORGON_AURA_M1) .. ')')
     -- one platform leaves: its exclusive plots clear, the shared plots stay
-    W.units[g2:GetID()].x, W.units[g2:GetID()].y = 12, 6
+    W.units[g2:GetID()].x, W.units[g2:GetID()].y = 16, 6
     Refresh(S)
-    check(PlotAt(8, 6).props.TSOD_CE_GORGON_AURA_M1 == 1 and PlotAt(9, 6).props.TSOD_CE_GORGON_AURA_M1 == 0, 'aura: a plot still covered by the other platform stays marked, an uncovered one is cleared')
-    check(PlotAt(12, 6).props.TSOD_CE_GORGON_AURA_M1 == 1, 'aura: the moved platform marks its new disc')
+    check(PlotAt(9, 6).props.TSOD_CE_GORGON_AURA_M1 == 1 and PlotAt(10, 6).props.TSOD_CE_GORGON_AURA_M1 == 0, 'aura: a plot still covered by the other platform stays marked, an uncovered one is cleared')
+    check(PlotAt(16, 6).props.TSOD_CE_GORGON_AURA_M1 == 1, 'aura: the moved platform marks its new disc')
     W.units[g2:GetID()].x, W.units[g2:GetID()].y = 7, 7
     g2:SetProperty('TSOD_CE_GORGON_MOD', 2)
     Refresh(S)
-    check(PlotAt(7, 7).props.TSOD_CE_GORGON_AURA_M2 == 1 and PlotAt(12, 6).props.TSOD_CE_GORGON_AURA_M1 == 0, 'aura: module 2 writes AURA_M2 and the old disc is cleared')
+    check(PlotAt(7, 7).props.TSOD_CE_GORGON_AURA_M2 == 1 and PlotAt(16, 6).props.TSOD_CE_GORGON_AURA_M1 == 0, 'aura: module 2 writes AURA_M2 and the old disc is cleared')
     check(S.P0.props.TSOD_CE_GORGON_MARKS ~= nil and S.P0.props.TSOD_CE_GORGON_MARKS ~= '', 'aura: MARKS lists the marked plots')
-    -- the aura reaches R: radius 2 at dawn
-    S.P0.props.TSOD_CE_GORGON_DAWN = 1
+    -- the module auras reach two plots, and Project 115 does not widen them
+    for _, iDawn in ipairs({ 0, 1 }) do
+        S.P0.props.TSOD_CE_GORGON_DAWN = iDawn
+        Refresh(S)
+        check(PlotAt(9, 6).props.TSOD_CE_GORGON_AURA_M1 == 1 and (PlotAt(10, 6).props.TSOD_CE_GORGON_AURA_M1 or 0) == 0,
+            'aura: module 1 reaches two plots and not three (DAWN ' .. iDawn .. ')')
+    end
+end
+do
+    -- module 2: the heal, heal-after-action and defense modifiers all read AURA_M2, so the mark is their reach
+    local S = Scene({})
+    local g1 = AddGorgon(S.P0, 7, 6, 2)
+    local g2 = AddGorgon(S.P0, 8, 6, 2)
+    for _, iDawn in ipairs({ 0, 1 }) do
+        S.P0.props.TSOD_CE_GORGON_DAWN = iDawn
+        Refresh(S)
+        check(PlotAt(5, 6).props.TSOD_CE_GORGON_AURA_M2 == 1 and PlotAt(10, 6).props.TSOD_CE_GORGON_AURA_M2 == 1,
+            'aura M2: two plots from either platform is marked (DAWN ' .. iDawn .. ')')
+        check((PlotAt(4, 6).props.TSOD_CE_GORGON_AURA_M2 or 0) == 0 and (PlotAt(11, 6).props.TSOD_CE_GORGON_AURA_M2 or 0) == 0,
+            'aura M2: three plots away is not (DAWN ' .. iDawn .. ')')
+        check(PlotAt(7, 5).props.TSOD_CE_GORGON_AURA_M2 == 1, 'aura M2: a plot under both platforms holds 1, so the heal is granted once')
+    end
+    W.units[g1:GetID()] = nil
+    W.units[g2:GetID()] = nil
     Refresh(S)
-    check(PlotAt(9, 6).props.TSOD_CE_GORGON_AURA_M1 == 1, 'aura: at dawn the aura reaches two plots (9,6 is two from 7,6)')
+    check(PlotAt(7, 5).props.TSOD_CE_GORGON_AURA_M2 == 0, 'aura M2: no platform left, no mark')
 end
 
 -- ================================================================ switching
@@ -945,7 +1059,7 @@ do
     check(W.units[u:GetID()].abilities.ABILITY_TSOD_CE_GORGON_DAWN_LINKED == 1, 'dawn on: the linked ability is switched on for every platform')
     check(Bits(Center(S.A), 'TSOD_CE_GORGON_FLEET_', 4) == 2, 'dawn on: the fleet size is written to the capital centre')
     local newcomer = AddGorgon(S.P0, 5, 6, 1)
-    Fire('GameEvents.UnitAddedToMap', 0, newcomer:GetID())
+    Fire('Events.UnitAddedToMap', 0, newcomer:GetID())
     Publish()
     check(W.units[newcomer:GetID()].abilities.ABILITY_TSOD_CE_GORGON_DAWN_LINKED == 1 and Bits(Center(S.A), 'TSOD_CE_GORGON_FLEET_', 4) == 3,
         'dawn on: a new platform gets the ability and joins the fleet count')
@@ -1065,6 +1179,20 @@ do
     check(Prop(h, 'MOD') == 1, 'AI: a human player\'s platform never switches by itself')
 end
 
+do
+    -- the AI counts the army over the two-plot aura
+    local S = AiScene()
+    local u = AddGorgon(S.P0, 7, 6, 3)
+    NewUnit(S.P0, 'UNIT_WARRIOR', 9, 6); NewUnit(S.P0, 'UNIT_ARCHER', 5, 6)
+    Fire('GameEvents.PlayerTurnStartComplete', 0)
+    check(Prop(u, 'MOD') == 1, 'AI: an army two plots away counts for the combat module')
+    local S2 = AiScene()
+    local u2 = AddGorgon(S2.P0, 7, 6, 3)
+    NewUnit(S2.P0, 'UNIT_WARRIOR', 10, 6); NewUnit(S2.P0, 'UNIT_ARCHER', 4, 6)
+    Fire('GameEvents.PlayerTurnStartComplete', 0)
+    check(Prop(u2, 'MOD') == 3, 'AI: an army three plots away does not')
+end
+
 -- ================================================================ preview
 local function ParsePreview(s)
     local t = {}
@@ -1120,12 +1248,31 @@ do
     local t = ParsePreview(u:GetProperty('TSOD_CE_GORGON_PREVIEW'))
     check(t.M3_RATE == '100' and t.M3_FOOD == '3', 'preview: at dawn the rate is 100 and the credit is whole')
 end
+do
+    -- the aura counts use two plots while the farm counts keep the logistics reach
+    local S = Scene({})
+    local u = AddGorgon(S.P0, 7, 6, 1)
+    NewUnit(S.P0, 'UNIT_WARRIOR', 9, 6); NewUnit(S.P0, 'UNIT_BUILDER', 5, 6); NewUnit(S.P0, 'UNIT_WARRIOR', 10, 6)
+    Farm(9, 6, true, 3, 1)
+    Refresh(S)
+    local t = ParsePreview(u:GetProperty('TSOD_CE_GORGON_PREVIEW'))
+    check(t.M1_UNITS == '1' and t.M2_UNITS == '2', 'preview: units two plots away are counted, three are not (' .. t.M1_UNITS .. '/' .. t.M2_UNITS .. ')')
+    check(t.M3_BOOST == '0', 'preview: a farm two plots away is out of the logistics reach')
+    S.P0.props.TSOD_CE_GORGON_DAWN = 1
+    Refresh(S)
+    check(ParsePreview(u:GetProperty('TSOD_CE_GORGON_PREVIEW')).M3_BOOST == '1', 'preview: and inside it after Project 115')
+end
 
 -- ================================================================ module 1 receivers and the aircraft heal
 local function AbilityOf(u, sAbility) return W.units[u:GetID()].abilities[sAbility] or 0 end
 local function BuffOf(u) return u:GetProperty('TSOD_CE_GORGON_M1_BUFF') end
 local function Land(u) return AbilityOf(u, 'ABILITY_TSOD_CE_GORGON_AURA_M1') end
 local function Air(u) return AbilityOf(u, 'ABILITY_TSOD_CE_GORGON_AURA_M1_AIR') end
+local function Siege(u) return AbilityOf(u, 'ABILITY_RECEIVE_TSOD_GORGON_PLATFORM_SIEGE_BONUS') end
+local function Range(u) return AbilityOf(u, 'ABILITY_TSOD_CE_GORGON_AURA_RANGE') end
+local function RangeBuffOf(u) return u:GetProperty('TSOD_CE_GORGON_RANGE_BUFF') end
+-- the attack range the unit really has above its base: the official observer bonus plus ours
+local function RangeBonus(u) return (W.units[u:GetID()].official and 1 or 0) + Range(u) end
 local function MoveTo(u, x, y)
     W.units[u:GetID()].x, W.units[u:GetID()].y = x, y
     Fire('Events.UnitMoveComplete', W.units[u:GetID()].owner, u:GetID(), x, y)
@@ -1143,12 +1290,14 @@ do
     Refresh(S)
     check(Land(inW) == 1 and Land(inA) == 1 and BuffOf(inW) == 1 and BuffOf(inA) == 1, 'receivers: melee and ranged units inside the module 1 aura get the land ability and M1_BUFF=1')
     check(Air(inF) == 1 and Land(inF) == 0 and BuffOf(inF) == 1, 'receivers: an aircraft gets the air ability only')
-    check(Land(inC) == 0 and Air(inC) == 0 and BuffOf(inC) == nil, 'receivers: a siege unit (no receiver tag) gets nothing')
+    check(Land(inC) == 0 and Air(inC) == 0 and Siege(inC) == 1 and BuffOf(inC) == 1, 'receivers: a siege unit gets the siege bonus and neither of the other two')
+    check(RangeBonus(inC) == 1, 'receivers: next to the platform the gun has one +1')
+    check(Siege(inW) == 0 and Range(inW) == 0, 'receivers: a melee unit gets neither siege ability')
     check(Land(inB) == 0 and BuffOf(inB) == nil, 'receivers: a civilian gets nothing')
     check(Land(out) == 0 and BuffOf(out) == nil, 'receivers: a unit outside the aura gets nothing')
     check(Land(foreign) == 0 and BuffOf(foreign) == nil, 'receivers: a unit of another player in the aura gets nothing')
     check(Land(g) == 0 and Air(g) == 0, 'receivers: the platform itself carries none of the receiver tags')
-    check(S.api.GetBreakdown(0).buffs == 3, 'receivers: the breakdown counts the units with the buff on (' .. tostring(S.api.GetBreakdown(0).buffs) .. ')')
+    check(S.api.GetBreakdown(0).buffs == 4 and S.api.GetBreakdown(0).rangeBuffs == 1, 'receivers: the breakdown counts the units with the buff on (' .. tostring(S.api.GetBreakdown(0).buffs) .. ')')
 
     -- repeating a pass adds and removes nothing
     local iCalls = W.units[inW:GetID()].abilityCalls
@@ -1174,7 +1323,7 @@ do
 
     -- a new unit built inside the aura
     local fresh = NewUnit(S.P0, 'UNIT_ARCHER', 6, 7)
-    Fire('GameEvents.UnitAddedToMap', 0, fresh:GetID())
+    Fire('Events.UnitAddedToMap', 0, fresh:GetID())
     Publish()
     check(Land(fresh) == 1 and BuffOf(fresh) == 1 and W.passes[0] == iPasses, 'receivers: a unit that appears inside the aura gets the ability at the flush')
 
@@ -1231,19 +1380,123 @@ do
     check(Land(u1) == 0 and BuffOf(u1) == 0, 'receivers: when the second platform goes too, the unit loses it')
 end
 do
-    -- the reach follows the dawn radius
+    -- the module 1 receivers reach two plots, with or without Project 115
     local S = Scene({})
     AddGorgon(S.P0, 7, 6, 1)
-    local near = NewUnit(S.P0, 'UNIT_WARRIOR', 8, 6)
-    local far = NewUnit(S.P0, 'UNIT_WARRIOR', 9, 6)
-    Refresh(S)
-    check(Land(near) == 1 and Land(far) == 0, 'receivers: without dawn the reach is one plot')
+    local near = NewUnit(S.P0, 'UNIT_WARRIOR', 9, 6)
+    local far = NewUnit(S.P0, 'UNIT_WARRIOR', 10, 6)
+    local nearAir = NewUnit(S.P0, 'UNIT_FIGHTER', 5, 6)
+    local farAir = NewUnit(S.P0, 'UNIT_FIGHTER', 4, 6)
+    for _, iDawn in ipairs({ 0, 1, 0 }) do
+        S.P0.props.TSOD_CE_GORGON_DAWN = iDawn
+        Refresh(S)
+        check(Land(near) == 1 and Air(nearAir) == 1, 'receivers: a unit two plots away is inside (DAWN ' .. iDawn .. ')')
+        check(Land(far) == 0 and Air(farAir) == 0 and BuffOf(far) == nil, 'receivers: a unit three plots away is outside (DAWN ' .. iDawn .. ')')
+    end
+end
+
+-- ================================================================ siege units: +5 strength and +1 range
+do
+    -- distances from (7,6): same plot, (8,6) one, (9,6) two, (10,6) three
+    local S = Scene({})
+    local g = AddGorgon(S.P0, 7, 6, 1)
+    local on = NewUnit(S.P0, 'UNIT_CATAPULT', 7, 6)
+    local one = NewUnit(S.P0, 'UNIT_CATAPULT', 8, 6)
+    local two = NewUnit(S.P0, 'UNIT_CATAPULT', 9, 6)
+    local three = NewUnit(S.P0, 'UNIT_CATAPULT', 10, 6)
+    local foreign = NewUnit(S.P1, 'UNIT_CATAPULT', 5, 6)
+    for _, iDawn in ipairs({ 0, 1, 0 }) do
+        S.P0.props.TSOD_CE_GORGON_DAWN = iDawn
+        Refresh(S)
+        check(Siege(on) == 1 and Siege(one) == 1 and Siege(two) == 1 and Siege(three) == 0, 'siege +5: module 1 reaches two plots, not three (DAWN ' .. iDawn .. ')')
+        check(RangeBonus(on) == 1 and RangeBonus(one) == 1 and RangeBonus(two) == 1 and RangeBonus(three) == 0,
+            'siege range: +1 out to two plots, not three (DAWN ' .. iDawn .. ')')
+    end
+    check(BuffOf(two) == 1 and RangeBuffOf(two) == 1 and RangeBuffOf(one) == 1 and RangeBuffOf(three) == nil, 'siege: the unit properties record both states')
+    check(Land(two) == 0, 'siege: no land receiver on top, so the +5 is not doubled')
+    check(Siege(foreign) == 0 and Range(foreign) == 0, 'siege: another player\'s catapult gets nothing')
+    check(S.api.GetBreakdown(0).rangeBuffs == 3, 'siege: the breakdown counts the range buffs (' .. tostring(S.api.GetBreakdown(0).rangeBuffs) .. ')')
+    local iCalls = W.units[two:GetID()].abilityCalls
+    for i = 1, 3 do Refresh(S) end
+    check(W.units[two:GetID()].abilityCalls == iCalls, 'siege: repeated passes never add an ability twice')
+
+    -- module 2: the range reaches two plots, no strength bonus
+    check(S.api.TrySwitch(0, g:GetID(), 2), 'siege: setup, module 2')
+    check(Siege(on) == 0 and Siege(two) == 0 and BuffOf(two) == 0, 'siege +5: switching to module 2 removes it')
+    check(RangeBonus(on) == 1 and RangeBonus(one) == 1 and RangeBonus(two) == 1 and RangeBonus(three) == 0, 'siege range: module 2 covers two plots, not three')
+    -- module 3: only the one-plot observer reach is left, even after Project 115
+    W.units[g:GetID()].moves = 3
     S.P0.props.TSOD_CE_GORGON_DAWN = 1
-    Refresh(S)
-    check(Land(far) == 1, 'receivers: at dawn the reach is two plots')
+    check(S.api.TrySwitch(0, g:GetID(), 3), 'siege: setup, module 3')
+    check(RangeBonus(two) == 0 and RangeBuffOf(two) == 0 and Siege(one) == 0 and RangeBonus(one) == 1, 'siege: a module 3 platform reaches one plot only, with or without dawn')
     S.P0.props.TSOD_CE_GORGON_DAWN = 0
+    W.units[g:GetID()].moves = 3
+    check(S.api.TrySwitch(0, g:GetID(), 1), 'siege: setup, module 1 again')
+    check(Siege(two) == 1 and Range(two) == 1, 'siege: both come back')
+
+    -- moves take the light path: no full pass (the first flush drains what the switches left)
+    Publish()
+    local iPasses = W.passes[0]
+    MoveTo(two, 7, 5); Publish()
+    check(RangeBonus(two) == 1 and Siege(two) == 1, 'siege range: stepping next to the platform keeps one +1')
+    MoveTo(two, 9, 6); Publish()
+    check(RangeBonus(two) == 1, 'siege range: and back')
+    MoveTo(two, 10, 6); Publish()
+    check(Range(two) == 0 and Siege(two) == 0 and RangeBuffOf(two) == 0, 'siege: leaving the aura removes both')
+    MoveTo(two, 9, 6); Publish()
+    check(W.passes[0] == iPasses, 'siege: a unit move runs no full pass')
+
+    -- an own observation balloon or drone next to the unit adds nothing on top of the aura
+    for _, sType in ipairs({ 'UNIT_OBSERVATION_BALLOON', 'UNIT_DRONE' }) do
+        local balloon = NewUnit(S.P0, sType, 11, 6)
+        Fire('Events.UnitAddedToMap', 0, balloon:GetID()); Publish()
+        check(RangeBonus(two) == 1, 'siege range: ' .. sType .. ' two plots away reaches nothing, the aura gives +1')
+        MoveTo(balloon, 10, 6); Publish()
+        check(RangeBonus(two) == 1 and Siege(two) == 1, 'siege range: ' .. sType .. ' next to the unit adds no second +1')
+        MoveTo(balloon, 9, 6); Publish()
+        check(RangeBonus(two) == 1, 'siege range: ' .. sType .. ' on the unit\'s plot adds none either')
+        MoveTo(balloon, 11, 6); Publish()
+        check(RangeBonus(two) == 1, 'siege range: ' .. sType .. ' leaving keeps the aura +1')
+        W.units[balloon:GetID()] = nil
+        Fire('Events.UnitRemovedFromMap', 0, balloon:GetID()); Publish()
+    end
+    local theirs = NewUnit(S.P1, 'UNIT_OBSERVATION_BALLOON', 10, 6)
     Refresh(S)
-    check(Land(far) == 0 and Land(near) == 1 and BuffOf(far) == 0, 'receivers: and back to one plot')
+    check(RangeBonus(two) == 1, 'siege range: another player\'s balloon adds nothing')
+    W.units[theirs:GetID()] = nil
+
+    -- another own platform of any module next to the unit is an observation unit too
+    local g3 = AddGorgon(S.P0, 10, 6, 3)
+    Refresh(S)
+    check(RangeBonus(two) == 1 and Siege(two) == 1 and RangeBonus(three) == 1, 'siege range: next to a module 3 platform inside a module 1 aura, one +1')
+    W.units[g3:GetID()] = nil
+    Refresh(S)
+    check(RangeBonus(two) == 1 and RangeBonus(three) == 0, 'siege range: that platform gone, the aura +1 stays and the outside unit loses it')
+
+    -- the platform is destroyed
+    W.units[g:GetID()] = nil
+    Fire('Events.UnitRemovedFromMap', 0, g:GetID()); Publish()
+    check(Siege(on) == 0 and Siege(two) == 0 and Range(two) == 0 and BuffOf(two) == 0 and RangeBuffOf(two) == 0, 'siege: no platform left, everything is taken back')
+    check(not LogHas('failed'), 'siege: no failure on the way')
+end
+do
+    -- overlapping module 1 and module 2 platforms: one count of each ability
+    local S = Scene({})
+    AddGorgon(S.P0, 7, 6, 1)
+    AddGorgon(S.P0, 11, 6, 1)
+    AddGorgon(S.P0, 9, 8, 2)
+    local mid = NewUnit(S.P0, 'UNIT_CATAPULT', 9, 6)
+    for i = 1, 3 do Refresh(S) end
+    check(Siege(mid) == 1 and Range(mid) == 1, 'siege: under three platforms each ability is held exactly once (' .. Siege(mid) .. '/' .. Range(mid) .. ')')
+    -- a saved state with the abilities still on and no platform in the save
+    for id, u in pairs(W.units) do
+        if u.type == GameInfo.Units[GORGON].Index then W.units[id] = nil end
+    end
+    W.handlers = {}
+    ExposedMembers = {}
+    dofile(SCRIPT)
+    Publish()
+    check(Siege(mid) == 0 and Range(mid) == 0, 'siege: a loaded game without platforms takes both back')
 end
 do
     -- the AI owner gets the same
@@ -1251,7 +1504,7 @@ do
     AddGorgon(S.P1, 17, 6, 1)
     local u = NewUnit(S.P1, 'UNIT_WARRIOR', 17, 7)
     local mine = NewUnit(S.P0, 'UNIT_WARRIOR', 17, 5)
-    Fire('GameEvents.UnitAddedToMap', 1, 100)
+    Fire('Events.UnitAddedToMap', 1, 100)
     Publish()
     Fire('GameEvents.PlayerTurnStarted', 1)
     check(Land(u) == 1 and Land(mine) == 0, 'receivers: an AI platform buffs its own units and nobody else\'s')
@@ -1333,14 +1586,16 @@ do
     W.units[g:GetID()].moves = 3
     S.api.TrySwitch(0, g:GetID(), 1)
     W.units[g:GetID()].moves = 3
-    -- dawn: the aura reaches two plots
+    -- the heal reaches two plots, not three, with or without Project 115
+    local third = NewUnit(S.P0, 'UNIT_FIGHTER', 10, 6)
     W.units[outside:GetID()].x, W.units[outside:GetID()].y = 9, 6
-    W.units[outside:GetID()].damage = 20
-    Fire('GameEvents.PlayerTurnStarted', 0)
-    check(W.units[outside:GetID()].damage == 20, 'heal: two plots away is outside the aura without dawn')
-    S.P0.props.TSOD_CE_GORGON_DAWN = 1
-    Fire('GameEvents.PlayerTurnStarted', 0)
-    check(W.units[outside:GetID()].damage == 10, 'heal: at dawn two plots away is inside')
+    for _, iDawn in ipairs({ 0, 1 }) do
+        S.P0.props.TSOD_CE_GORGON_DAWN = iDawn
+        W.units[outside:GetID()].damage, W.units[third:GetID()].damage = 20, 20
+        Fire('GameEvents.PlayerTurnStarted', 0)
+        check(W.units[outside:GetID()].damage == 10, 'heal: two plots away is inside (DAWN ' .. iDawn .. ')')
+        check(W.units[third:GetID()].damage == 20, 'heal: three plots away is outside (DAWN ' .. iDawn .. ')')
+    end
     check(not LogHas('failed'), 'heal: no failure on the way')
 end
 do
@@ -1349,6 +1604,111 @@ do
     local f = NewUnit(S.P0, 'UNIT_FIGHTER', 7, 7); W.units[f:GetID()].damage = 60
     Fire('GameEvents.PlayerTurnStarted', 0)
     check(W.units[f:GetID()].damage == 60 and BuffOf(f) == nil and Air(f) == 0, 'heal: without a platform nothing is healed or buffed')
+end
+
+-- ================================================================ siege range: one +1, never two
+do
+    -- measured in game: the observer beside a gun two plots from a module 1 platform is deleted (range went to +2)
+    for _, sEye in ipairs({ 'UNIT_OBSERVATION_BALLOON', 'UNIT_DRONE', GORGON }) do
+        local S = Scene({})
+        AddGorgon(S.P0, 7, 6, 1)
+        local gun = NewUnit(S.P0, 'UNIT_CATAPULT', 9, 6)
+        local eye = sEye == GORGON and AddGorgon(S.P0, 10, 6, 3) or NewUnit(S.P0, sEye, 10, 6)
+        Refresh(S)
+        check(RangeBonus(gun) == 1, 'one +1: ' .. sEye .. ' beside a gun inside the aura (' .. RangeBonus(gun) .. ')')
+        W.units[eye:GetID()] = nil
+        Fire('Events.UnitRemovedFromMap', 0, eye:GetID()); Publish()
+        check(RangeBonus(gun) == 1, 'one +1: ' .. sEye .. ' deleted (' .. RangeBonus(gun) .. ')')
+        W.turn = W.turn + 1
+        Fire('GameEvents.PlayerTurnStarted', 0); Publish()
+        check(RangeBonus(gun) == 1, 'one +1: ' .. sEye .. ' deleted, next turn (' .. RangeBonus(gun) .. ')')
+        MoveTo(gun, 8, 7); Publish()
+        check(RangeBonus(gun) == 1, 'one +1: ' .. sEye .. ' deleted, the gun moved inside the aura')
+        MoveTo(gun, 12, 6); Publish()
+        check(RangeBonus(gun) == 0, 'one +1: ' .. sEye .. ' deleted, the gun left the aura')
+    end
+end
+do
+    -- no platform anywhere: a Cecil gun still gets the observer +1, and loses it with the observer
+    local S = Scene({})
+    local gun = NewUnit(S.P0, 'UNIT_CATAPULT', 9, 6)
+    local balloon = NewUnit(S.P0, 'UNIT_OBSERVATION_BALLOON', 12, 6)
+    Publish()
+    check(RangeBonus(gun) == 0, 'observer: too far, no range')
+    MoveTo(balloon, 10, 6); Publish()
+    check(RangeBonus(gun) == 1, 'observer: a balloon walking up gives +1 without any platform')
+    MoveTo(balloon, 12, 6); Publish()
+    check(RangeBonus(gun) == 0, 'observer: and walking away takes it back')
+    MoveTo(gun, 12, 6); Publish()
+    check(RangeBonus(gun) == 1, 'observer: the same plot counts')
+    W.units[balloon:GetID()] = nil
+    Fire('Events.UnitRemovedFromMap', 0, balloon:GetID()); Publish()
+    check(RangeBonus(gun) == 0 and RangeBuffOf(gun) == 0, 'observer: deleting it takes the +1 back at once (' .. RangeBonus(gun) .. ')')
+    local second = NewUnit(S.P0, 'UNIT_OBSERVATION_BALLOON', 13, 6)
+    Fire('Events.UnitAddedToMap', 0, second:GetID(), 13, 6); Publish()
+    check(RangeBonus(gun) == 1, 'observer: one that appears beside the gun gives +1')
+    W.units[gun:GetID()].abilities = {}
+    W.handlers = {}
+    ExposedMembers = {}
+    dofile(SCRIPT)
+    Publish()
+    check(RangeBonus(gun) == 1, 'observer: a loaded game gives it again')
+    local late = NewUnit(S.P0, 'UNIT_CATAPULT', 13, 7)
+    Fire('GameEvents.PlayerTurnStarted', 0)
+    check(RangeBonus(late) == 1, 'observer: the turn start covers a gun no event announced')
+end
+do
+    -- another civilization keeps the official bonus; on a captured platform the script adds no range
+    local S = Scene({})
+    AddGorgon(S.P1, 12, 16, 1)
+    local near = NewUnit(S.P1, 'UNIT_CATAPULT', 13, 16)
+    local far = NewUnit(S.P1, 'UNIT_CATAPULT', 14, 16)
+    Refresh(S, 1)
+    check(Siege(far) == 1 and RangeBonus(near) == 1 and Range(near) == 0 and RangeBonus(far) == 0,
+        'other civ: only the official adjacent +1 beside a captured platform')
+    local balloon = NewUnit(S.P1, 'UNIT_OBSERVATION_BALLOON', 15, 16)
+    MoveTo(balloon, 15, 16); Publish()
+    check(RangeBonus(far) == 1 and Range(far) == 0, 'other civ: its balloon works as in the base game')
+    W.units[balloon:GetID()] = nil
+    Fire('Events.UnitRemovedFromMap', 1, balloon:GetID()); Publish()
+    check(RangeBonus(far) == 1 and Range(far) == 0, 'other civ: the base game leftover is all it has, still +1')
+end
+do
+    -- an AI Cecil gets the range from the script as well
+    local S = Scene({ cecilAI = true })
+    AddGorgon(S.P1, 12, 16, 2)
+    local gun = NewUnit(S.P1, 'UNIT_CATAPULT', 14, 16)
+    local lone = NewUnit(S.P1, 'UNIT_CATAPULT', 20, 20)
+    NewUnit(S.P1, 'UNIT_OBSERVATION_BALLOON', 21, 20)
+    Fire('GameEvents.PlayerTurnStarted', 1)
+    check(RangeBonus(gun) == 1 and RangeBonus(lone) == 1, 'AI Cecil: +1 from the aura and from its balloon')
+end
+
+-- ================================================================ the first platform works the turn it appears
+for _, tCase in ipairs({
+    { sName = 'bought or trained in the capital', x = 6, y = 6 },      -- both raise Events.UnitAddedToMap (inferred)
+    { sName = 'granted by a script out in the field', x = 12, y = 9 },
+}) do
+    local S = Scene({})
+    local gun = NewUnit(S.P0, 'UNIT_CATAPULT', tCase.x + 1, tCase.y)
+    Publish()
+    local g = AddGorgon(S.P0, tCase.x, tCase.y, nil)
+    Fire('Events.UnitAddedToMap', 0, g:GetID(), tCase.x, tCase.y)
+    Publish()
+    check(AbilityOf(g, 'ABILITY_TSOD_CE_GORGON_MOD_COMBAT') == 1, 'first platform ' .. tCase.sName .. ': module ability the same turn')
+    check(Siege(gun) == 1 and BuffOf(gun) == 1 and RangeBonus(gun) == 1, 'first platform ' .. tCase.sName .. ': the adjacent gun is buffed')
+    check(PlotAt(tCase.x, tCase.y):GetProperty('TSOD_CE_GORGON_AURA_M1') == 1, 'first platform ' .. tCase.sName .. ': the aura is marked')
+end
+do
+    -- an observation balloon upgraded into the first platform
+    local S = Scene({})
+    local u = NewUnit(S.P0, 'UNIT_OBSERVATION_BALLOON', 7, 6)
+    local w = NewUnit(S.P0, 'UNIT_WARRIOR', 8, 6)
+    Publish()
+    W.units[u:GetID()].type = GameInfo.Units[GORGON].Index
+    Fire('Events.UnitUpgraded', 0, u:GetID())
+    Publish()
+    check(AbilityOf(u, 'ABILITY_TSOD_CE_GORGON_MOD_COMBAT') == 1 and Land(w) == 1, 'first platform by upgrade: takes effect the same turn')
 end
 
 -- ================================================================ turn start path
